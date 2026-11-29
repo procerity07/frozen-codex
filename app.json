@@ -7,19 +7,19 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#090E17",
+    "backgroundColor": "#0A0F1C",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#090E17"
+      "backgroundColor": "#0A0F1C"
     },
     "android": {
       "package": "com.frozencodex.companion",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#090E17"
+        "backgroundColor": "#121B2F"
       },
       "permissions": [
         "POST_NOTIFICATIONS",
@@ -57,7 +57,8 @@
       "releaseRepo": "procerity07/frozen-codex"
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
     }
   }
 }
