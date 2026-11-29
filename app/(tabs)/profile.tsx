@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Castle, Pencil, Settings, Shield, Sparkles, User, LayoutGrid } from 'lucide-react-native';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { MailGen } from '@/components/domain/BattleTools';
+import { UpgradeSuggestions } from '@/components/domain/UpgradeTools';
 import { MarchCard } from '@/components/domain/MarchCard';
 import { MyStatsCard } from '@/components/domain/MyStatsCard';
 import { Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic } from '@/components/ui';
@@ -89,6 +90,7 @@ export default function ProfileScreen() {
       </CollapsibleSection>
 
       <MarchCard heroes={heroes} roster={s.roster} />
+      <UpgradeSuggestions heroes={heroes} />
 
       <CollapsibleSection title="Alliance" icon={LayoutGrid} initiallyOpen={false}>
         <Card>

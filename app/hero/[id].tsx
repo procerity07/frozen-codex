@@ -7,6 +7,7 @@ import type { CombatRole, Hero, HeroAuditField, Match3Skill } from '@/types/game
 import { getHero } from '@/db/repo';
 import { bondGroups, events } from '@/data/seed';
 import { CurioCard } from '@/components/domain/CurioCard';
+import { HeroUpgradePlanner } from '@/components/domain/UpgradeTools';
 import { elementColors, palette, rarityColors, rarityLabels, space, tint, type } from '@/theme';
 import { Badge, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, RarityStars, Row, Screen, CollapsibleSection, MoreText, TroopEmblem } from '@/components/ui';
 import { combatRoleLabel, isFieldVerified, skillsCheckedInGame } from '@/lib/heroData';
@@ -94,6 +95,7 @@ export default function HeroDetail() {
       </Card>
 
       <MyHeroCard hero={hero} />
+      {entry ? <HeroUpgradePlanner hero={hero} entry={entry} /> : null}
 
 
       {!skillsCheckedInGame(hero) ? (

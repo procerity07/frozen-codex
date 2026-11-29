@@ -53,6 +53,8 @@ export interface AppState {
   myStats: Record<string, number>;
   /** Curio set up per hero: exclusive or Code of Light, quality, ascension stars and enhancement. */
   curioChoice: Record<string, CurioChoice>;
+  /** Speedups the player owns, by size in minutes. */
+  speedups: Record<string, number>;
 
   setTroopFocus: (f: TroopFocus) => void;
   setRealm: (r: Partial<AppState['realm']>) => void;
@@ -90,6 +92,7 @@ export interface AppState {
   setTranslateMode: (m: string) => void;
   setMyStat: (key: string, value: number) => void;
   setCurioChoice: (heroId: string, c: CurioChoice) => void;
+  setSpeedup: (minutes: string, qty: number) => void;
 }
 
 export type PersistedState = Omit<AppState, { [K in keyof AppState]: AppState[K] extends (...a: never[]) => unknown ? K : never }[keyof AppState]>;
@@ -123,6 +126,7 @@ export const defaultState: PersistedState = {
   translateMode: 'auto',
   myStats: {},
   curioChoice: {},
+  speedups: {},
 };
 
 export const useAppStore = create<AppState>()(
@@ -132,6 +136,7 @@ export const useAppStore = create<AppState>()(
       setTroopFocus: (troopFocus) => set({ troopFocus }),
       setTranslateMode: (translateMode) => set({ translateMode }),
       setCurioChoice: (heroId, c) => set({ curioChoice: { ...get().curioChoice, [heroId]: c } }),
+      setSpeedup: (m, qty) => set({ speedups: { ...get().speedups, [m]: Math.max(0, Math.floor(qty) || 0) } }),
       setMyStat: (key, value) => set({ myStats: { ...get().myStats, [key]: value } }),
       setRealm: (r) => set({ realm: { ...get().realm, ...r } }),
       addCastle: (name) => set({ castles: [...get().castles, { id: `farm-${Date.now().toString(36)}`, name: name.trim() || `Farm ${get().castles.length}`, kind: 'farm' }] }),

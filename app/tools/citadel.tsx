@@ -1,5 +1,6 @@
 import { Switch, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
+import { SpeedupCalc } from '@/components/domain/UpgradeTools';
 import { citadelLevels, heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
 import { Button, Card, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table } from '@/components/ui';
@@ -65,6 +66,7 @@ export default function CitadelPlanner() {
           </Text>
         ) : null}
       </Card>
+      <SpeedupCalc needSeconds={plan.netSeconds} label={`Citadel ${from} → ${to}`} />
 
       <SectionHeader title="Boosts" subtitle="Switch each on or off; values are kept" />
       <Card>
