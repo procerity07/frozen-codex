@@ -57,7 +57,7 @@ export function MarchCard({ heroes, roster }: { heroes: Hero[]; roster: Record<s
           </View>
         )}
         {plan.notes.map((n) => <Text key={n} style={[type.caption, { marginTop: space.sm, color: palette.gold }]}>{n}</Text>)}
-        <Text style={[type.caption, { marginTop: space.sm }]}>Ranked by stars, then enhancement (+5 gives the 500% troop skill, so it wins among heroes of the same stars), then skills that boost {troop}, then level. In an advanced march the fifth hero is another troop type with a {troop} ATK skill (hybrid) or a Troop ATK skill; heroes that only boost their own type are never used.</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Ranked by enhancement first (the troop skill: +3 = 200%, +5 = 500%, so a 4★ +5 beats a 5★ +3), then stars when enhancement is equal, then skills that boost {troop}, then level. In an advanced march the fifth hero is another troop type with a {troop} ATK skill (hybrid) or a Troop ATK skill; heroes that only boost their own type are never used.</Text>
       </Card>
       </CollapsibleSection>
     </>

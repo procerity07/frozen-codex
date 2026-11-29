@@ -59,15 +59,15 @@ function score(p: { entry: RosterEntry; mainPct: number; helps: Buff[] }, type: 
   // Type-specific ATK is worth far more than general Troop ATK; locked skills count for half until unlocked.
   const w = (b: Buff) => (b.target === type ? (b.stat === 'ATK' ? 100 : 30) : b.stat === 'ATK' ? 40 : 15) * (b.unlocked ? 1 : 0.5);
   const buffs = p.helps.reduce((t, b) => t + w(b), 0);
-  // Star rarity first (a 5★ outclasses a 3★ at +5), then enhancement (+5 = 500% troop skill) among the same
-  // stars, then skills for the chosen type (unlocked count double), then level.
-  return p.entry.stars * 1_000_000 + p.mainPct * 1000 + buffs + p.entry.level / 100;
+  // Enhancement first: every hero's main troop skill is 100/120/150/200/300/500% of troop ATK, so a 4★ +5 (500%)
+  // beats a 5★ +3 (200%). Star rarity only breaks ties at the same enhancement, then skills for the type, then level.
+  return p.mainPct * 1_000_000 + p.entry.stars * 10_000 + buffs + p.entry.level / 100;
 }
 
 export interface MarchPlan { type: MarchType; mode: MarchMode; picks: MarchPick[]; notes: string[] }
 
 /**
- * Best march from the player's own heroes. Ranked by stars, then enhancement (+5 preferred), then skills and level.
+ * Best march from the player's own heroes. Ranked by enhancement (troop skill %), then stars, then skills and level.
  * Beginner: the five best heroes of the chosen type.
  * Advanced: the four best of the type, plus a fifth that boosts the type from another troop type:
  * a hybrid (its own skill for the chosen type's ATK) first, otherwise a Troop ATK hero. Heroes whose skills
