@@ -10,6 +10,10 @@ import com.google.mlkit.nl.translate.TranslatorOptions
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import android.net.Uri
 import java.util.Locale
 
 /** English -> phone language, fully on the device. The language model (~30 MB) downloads once. */
@@ -74,6 +78,18 @@ class MlTranslateModule : Module() {
       RemoteModelManager.getInstance().deleteDownloadedModel(TranslateRemoteModel.Builder(lang).build())
         .addOnSuccessListener { promise.resolve(true) }
         .addOnFailureListener { e -> promise.reject("ERR_DELETE", e.message ?: "Could not delete", e) }
+    }
+
+    /** Reads the text in a screenshot on the device (for adding heroes from screenshots). */
+    AsyncFunction("recognizeText") { uri: String, promise: Promise ->
+      val ctx = appContext.reactContext
+      if (ctx == null) { promise.reject("ERR_CTX", "No context", null); return@AsyncFunction }
+      try {
+        val image = InputImage.fromFilePath(ctx, Uri.parse(uri))
+        TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(image)
+          .addOnSuccessListener { r -> promise.resolve(r.textBlocks.flatMap { b -> b.lines.map { it.text } }) }
+          .addOnFailureListener { e -> promise.reject("ERR_OCR", e.message ?: "Could not read the screenshot", e) }
+      } catch (e: Exception) { promise.reject("ERR_OCR", e.message ?: "Could not open the screenshot", e) }
     }
 
     OnDestroy { clients.values.forEach { it.close() }; clients.clear() }

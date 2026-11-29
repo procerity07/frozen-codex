@@ -1,9 +1,14 @@
 import { memo, useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Check } from 'lucide-react-native';
+import { Check, ClipboardPaste, Copy, ScanText, Wand2 } from 'lucide-react-native';
+import * as Clipboard from 'expo-clipboard';
 import { heroes as allHeroes } from '@/data/seed';
-import { Chip, ChipRow, Field, haptic } from '@/components/ui';
+import { BottomSheet, Button, Chip, ChipRow, Field, haptic } from '@/components/ui';
+import { parseHeroScan, type ScanMatch } from '@/lib/heroScan';
+import { makeShareCode, readShareCode } from '@/lib/shareCode';
+import { canScan, scanScreenshots } from '@/services/ocr';
+import type { CurioChoice } from '@/store/useAppStore';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { clampEntry, enhancementLabel, hasBonds, maxEnhancement, maxStars, newEntry, type RosterEntry } from '@/lib/roster';
 import { useAppStore } from '@/store/useAppStore';
@@ -84,6 +89,69 @@ export default function RosterSetup() {
     .filter((h) => (!rar || h.rarity === rar) && (!onlyOwned || roster[h.id]) && (!q || h.name.toLowerCase().includes(q.toLowerCase())))
     .sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name)), [q, rar, onlyOwned, roster]);
   const count = Object.keys(roster).length;
+  const merge = useAppStore((s) => s.mergeRoster);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [scan, setScan] = useState<(ScanMatch & { pick: boolean })[] | null>(null);
+  const [sheet, setSheet] = useState<'fill' | 'code' | null>(null);
+  const [paste, setPaste] = useState('');
+  const [fill, setFill] = useState({ level: '', enhancement: -1, stars: 0 });
+
+  const doScan = async () => {
+    setMsg(''); setBusy(true);
+    try {
+      const lines = await scanScreenshots();
+      if (!lines) return;
+      const m = parseHeroScan(lines, allHeroes);
+      if (!m.length) setMsg('No hero names found. Try a clearer screenshot of your hero list or a hero page.');
+      else setScan(m.map((x) => ({ ...x, pick: true })));
+    } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+  };
+  const addScan = () => {
+    if (!scan) return;
+    const out: Record<string, RosterEntry> = {};
+    for (const m of scan) {
+      if (!m.pick) continue;
+      const h = allHeroes.find((x) => x.id === m.heroId)!;
+      const cur = roster[h.id] ?? newEntry(h);
+      out[h.id] = clampEntry(h, { ...cur, ...(m.level !== null ? { level: m.level } : {}), ...(m.stars !== null ? { stars: m.stars } : {}), ...(m.enhancement !== null ? { enhancement: m.enhancement } : {}) });
+    }
+    merge(out); setScan(null); setMsg(`${Object.keys(out).length} heroes added or updated. Check stars and enhancement below.`);
+  };
+  const applyFill = () => {
+    const lv = Number(fill.level.replace(/\D/g, ''));
+    const out: Record<string, RosterEntry> = {};
+    for (const h of list) {
+      const cur = roster[h.id];
+      if (!cur) continue;
+      out[h.id] = clampEntry(h, { ...cur, ...(fill.level ? { level: lv } : {}), ...(fill.enhancement >= 0 ? { enhancement: fill.enhancement } : {}), ...(fill.stars ? { stars: fill.stars } : {}) });
+    }
+    merge(out); setSheet(null); setMsg(`Updated ${Object.keys(out).length} owned heroes in this list.`);
+  };
+  const tickAll = () => {
+    const out: Record<string, RosterEntry> = {};
+    for (const h of list) if (!roster[h.id]) out[h.id] = newEntry(h);
+    merge(out); setMsg(`Ticked ${Object.keys(out).length} heroes.`);
+  };
+  const copyCode = async () => {
+    const st = useAppStore.getState();
+    const code = makeShareCode({ roster: st.roster, curioChoice: st.curioChoice, citadel: st.citadel, myStats: st.myStats, realm: st.realm });
+    await Clipboard.setStringAsync(code);
+    setMsg('Code copied. Paste it in Frozen Codex on your other phone or the website.');
+  };
+  const useCode = () => {
+    try {
+      const d = readShareCode(paste, allHeroes);
+      const st = useAppStore.getState();
+      merge(d.roster);
+      if (d.curioChoice) useAppStore.setState({ curioChoice: { ...st.curioChoice, ...(d.curioChoice as Record<string, CurioChoice>) } });
+      if (d.myStats) useAppStore.setState({ myStats: { ...st.myStats, ...d.myStats } });
+      if (d.citadel && typeof d.citadel === 'object') st.setCitadel(d.citadel as Partial<typeof st.citadel>);
+      if (d.realm && typeof d.realm === 'object') st.setRealm(d.realm as Partial<typeof st.realm>);
+      setSheet(null); setPaste('');
+      setMsg(`Loaded ${Object.keys(d.roster).length} heroes${d.skipped ? ` (${d.skipped} unknown skipped)` : ''}.`);
+    } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); setSheet(null); }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
@@ -96,6 +164,12 @@ export default function RosterSetup() {
           {RARITIES.map((r) => <Chip key={r} label={`${r}★`} active={rar === r} onPress={() => setRar(r)} />)}
           <Chip label={`Owned (${count})`} active={onlyOwned} onPress={() => setOnlyOwned(!onlyOwned)} />
         </ChipRow>
+        <View style={{ flexDirection: 'row', gap: space.xs, flexWrap: 'wrap' }}>
+          {canScan() ? <Button compact icon={ScanText} variant="gold" label={busy ? 'Reading…' : 'Scan screenshots'} disabled={busy} onPress={() => { void doScan(); }} /> : null}
+          <Button compact icon={Wand2} variant="secondary" label="Quick fill" onPress={() => setSheet('fill')} />
+          <Button compact icon={Copy} variant="secondary" label="Share code" onPress={() => setSheet('code')} />
+        </View>
+        {msg ? <Text style={[type.caption, { color: palette.gold }]}>{msg}</Text> : null}
       </View>
       <FlatList
         data={list}
@@ -105,6 +179,42 @@ export default function RosterSetup() {
         keyboardShouldPersistTaps="handled"
         initialNumToRender={20}
       />
+      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Untick any that are wrong. Missing values keep what you had.">
+        {(scan ?? []).map((m, i) => (
+          <Pressable key={m.heroId} onPress={() => setScan(scan!.map((x, j) => (j === i ? { ...x, pick: !x.pick } : x)))} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs }}>
+            <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: m.pick ? palette.cyan : palette.border, backgroundColor: m.pick ? palette.cyan : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{m.pick ? <Check size={14} color={palette.bg} /> : null}</View>
+            <Text style={[type.body, { flex: 1 }]} noTranslate>{m.name}</Text>
+            <Text style={type.caption} noTranslate>{[m.stars ? `${m.stars}★` : null, m.level !== null ? `Lv. ${m.level}` : null, m.enhancement !== null ? `+${m.enhancement}` : null].filter(Boolean).join(' · ') || 'name only'}</Text>
+          </Pressable>
+        ))}
+        <View style={{ marginTop: space.md }}><Button label="Add to my heroes" onPress={addScan} /></View>
+      </BottomSheet>
+      <BottomSheet visible={sheet === 'fill'} onClose={() => setSheet(null)} title="Quick fill" subtitle="Applies to the heroes shown in the list right now (use the filters first)." heightRatio={0.6}>
+        <Button variant="secondary" label={`Tick all ${list.length} heroes shown`} onPress={() => { tickAll(); setSheet(null); }} />
+        <Text style={[type.heading, { marginTop: space.md }]}>Set owned heroes shown to</Text>
+        <Field label="Level (leave blank to keep)" value={fill.level} onChangeText={(t) => setFill({ ...fill, level: t })} keyboardType="number-pad" placeholder="e.g. 131" />
+        <Text style={type.caption}>Enhancement</Text>
+        <ChipRow>
+          <Chip label="Keep" active={fill.enhancement < 0} onPress={() => setFill({ ...fill, enhancement: -1 })} />
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <Chip key={n} label={enhancementLabel(n)} active={fill.enhancement === n} onPress={() => setFill({ ...fill, enhancement: n })} />)}
+        </ChipRow>
+        <Text style={type.caption}>Stars</Text>
+        <ChipRow>
+          <Chip label="Keep" active={!fill.stars} onPress={() => setFill({ ...fill, stars: 0 })} />
+          {[2, 3, 4, 5, 6].map((n) => <Chip key={n} label={`${n}★`} active={fill.stars === n} onPress={() => setFill({ ...fill, stars: n })} />)}
+        </ChipRow>
+        <View style={{ marginTop: space.md }}><Button label="Apply" onPress={applyFill} /></View>
+      </BottomSheet>
+      <BottomSheet visible={sheet === 'code'} onClose={() => setSheet(null)} title="Share code" subtitle="Move your heroes, curios, citadel and stats between your phone and the website." heightRatio={0.6}>
+        <Button icon={Copy} label="Copy my code" onPress={() => { void copyCode().then(() => setSheet(null)); }} />
+        <Text style={[type.heading, { marginTop: space.md }]}>Load a code</Text>
+        <Field placeholder="Paste a code starting with FC1." value={paste} onChangeText={setPaste} autoCapitalize="none" autoCorrect={false} />
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <View style={{ flex: 1 }}><Button variant="secondary" icon={ClipboardPaste} label="Paste" onPress={() => { void Clipboard.getStringAsync().then(setPaste); }} /></View>
+          <View style={{ flex: 1 }}><Button label="Load" disabled={!paste.trim()} onPress={useCode} /></View>
+        </View>
+        <Text style={type.caption}>Loading adds or updates heroes and keeps the rest.</Text>
+      </BottomSheet>
     </View>
   );
 }

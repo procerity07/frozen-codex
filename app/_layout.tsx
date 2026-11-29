@@ -1,3 +1,4 @@
+import '@/lib/webAlert';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Text, UIManager, View } from 'react-native';
 import { Stack } from 'expo-router';
