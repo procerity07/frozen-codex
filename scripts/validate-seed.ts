@@ -28,7 +28,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Hero } from '../src/types/game';
 import { ftsQuery, fuzzyScore } from '../src/lib/fuzzy';
-import { bagPoints, colExchange, phaseProgress, planCitadel, reKillPoints, simulateCasualties, bondExpBetween, bondGiftPlan, curioCost } from '../src/lib/calculators';
+import { bagPoints, colExchange, phaseProgress, planCitadel, reKillPoints, bondExpBetween, bondGiftPlan, curioCost } from '../src/lib/calculators';
 import { cycleForDate, nextUtcOccurrence, rotationWeek, weekIndex, msUntilUtcMidnight } from '../src/lib/time';
 import { doubleDipPlan } from '../src/lib/planner';
 import { eventsOn, todayThemes } from '../src/lib/schedule';
@@ -117,10 +117,6 @@ ok(!/\p{Extended_Pictographic}/u.test(allSeedText), 'seed data must not contain 
   ok(colExchange(12000, 10, 'lost').powerNeeded === 30_000_000, 'CoL 12k lost = 30M power');
   ok(colExchange(100, 1, 'killed').powerNeeded === 1_000_000, 'CoL 100 killed = 1M power');
   ok(reKillPoints([10, 10, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1]) === 10 + 180, 'RE points');
-  const cas = simulateCasualties({ incoming: 300000, medicalTentCap: 100000, medicalTentUsed: 0, sanctuaryCap: 50000, sanctuaryUsed: 0, allianceHospitalCap: 100000, permadeathRate: 0 });
-  ok(cas.medicalTent === 100000 && cas.sanctuary === 50000 && cas.allianceHospital === 100000 && cas.dead === 50000, 'casualty cascade');
-  const cas30 = simulateCasualties({ incoming: 100, medicalTentCap: 1000, medicalTentUsed: 0, sanctuaryCap: 0, sanctuaryUsed: 0, allianceHospitalCap: 0, permadeathRate: 0.3 });
-  ok(cas30.dead === 30 && cas30.medicalTent === 70, 'CoL 30% permadeath');
   const plan = planCitadel(seed.citadelLevels, 10, 12, { food: 1e12 }, { civilSpeedPct: 0, builderGearPct: 0, vipPct: 0, institutePct: 100, costReductionPct: 0 });
   ok(plan.levels.length === 2 && plan.deficit.food === 0 && plan.deficit.wood > 0 && Math.abs(plan.netSeconds - plan.baseSeconds / 2) < 1e-6, 'citadel plan');
   ok(plan.unknownTimeLevels.length === 0 && plan.baseSeconds === 57_447 + 89_459, 'every level 11-12 has a build time (wiki)');
@@ -250,6 +246,7 @@ ok(!/\p{Extended_Pictographic}/u.test(allSeedText), 'seed data must not contain 
   // Stale v2 pack cannot overwrite corrected events; existing installs get corrected events on re-seed.
   const stale = await mergePackEvents(rdb as unknown as SQLiteDatabase, oldPack.packs.events!);
   ok(stale.applied === 0 && stale.skipped.length === oldPack.packs.events!.length, `stale v2 events skipped (${stale.skipped.length})`);
+  ok(!(await rdb.getAllAsync<{ id: string }>("SELECT id FROM events WHERE id = 'alliance-duel'")).length, 'removed events are not re-added by old packs');
   const edb = nodeDb();
   for (const m of migrations) await edb.execAsync(m);
   await upsertEvents(edb as unknown as SQLiteDatabase, oldPack.packs.events!, 'ota');

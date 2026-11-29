@@ -278,8 +278,7 @@ export interface BagItem {
 
 export type BagDayKey =
   | 'AL1' | 'AL2' | 'AL3' | 'AL4' | 'AL5' | 'AL6' | 'AL7'
-  | 'AR1' | 'AR2' | 'AR3' | 'AR4' | 'AR5' | 'AR6'
-  | 'AD1' | 'AD2' | 'AD3' | 'AD4' | 'AD5' | 'AD6';
+  | 'AR1' | 'AR2' | 'AR3' | 'AR4' | 'AR5' | 'AR6';
 
 export interface SophiaQuestion {
   id: string;

@@ -12,7 +12,7 @@ const DAY_KEYS = Object.keys(bagDayLabels) as BagDayKey[];
 const GROUPS: BagItem['group'][] = ['Shards', 'Scrolls', 'Bond', 'AP & Stamina', 'Speedups', 'Dragon', 'Curio', 'Essences'];
 
 /** Points from saved items for one event (Ace Lord, Arms Race or Duel days), shown inside the event page. */
-export function PointsPlanner({ prefix }: { prefix: 'AL' | 'AR' | 'AD' }) {
+export function PointsPlanner({ prefix }: { prefix: 'AL' | 'AR' }) {
   const inv = useAppStore((s) => s.bagInventory);
   const setQty = useAppStore((s) => s.setBagQty);
   const reset = useAppStore((s) => s.resetBag);
@@ -63,10 +63,11 @@ export function PointsPlanner({ prefix }: { prefix: 'AL' | 'AR' | 'AD' }) {
               const total = earned + result.total;
               return (
                 <View key={p.phase} style={{ marginBottom: space.sm }}>
-                  <Row style={{ justifyContent: 'space-between' }}>
-                    <Text style={type.body}>Phase {p.phase} · {p.reward}</Text>
-                    <Text style={type.numberSmall}>{fmt(p.points)}</Text>
+                  <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <Text style={[type.body, { flex: 1, fontWeight: '600' }]}>Phase {p.phase}</Text>
+                    <Text style={[type.numberSmall, { color: palette.gold }]}>{fmt(p.points)}</Text>
                   </Row>
+                  <Text style={type.caption}>{p.reward}</Text>
                   <View style={{ marginTop: 4 }}><ProgressBar ratio={total / p.points} color={total >= p.points ? palette.success : palette.cyan} /></View>
                 </View>
               );

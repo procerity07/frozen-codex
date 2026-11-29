@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import type { GameEvent, GiftCode, Hero, SophiaQuestion } from '@/types/game';
-import { events, giftCodes, heroes, sophiaQuestions, SEED_VERSION } from '@/data/seed';
+import { events, giftCodes, heroes, REMOVED_EVENT_IDS, sophiaQuestions, SEED_VERSION } from '@/data/seed';
 import { heroRevision, normalizeHero } from '@/lib/heroData';
 
 export function heroSearchBody(h: Hero): string {
@@ -122,6 +122,7 @@ export async function mergePackEvents(db: SQLiteDatabase, rows: GameEvent[]): Pr
   const accept: GameEvent[] = [];
   const skipped: string[] = [];
   for (const e of rows) {
+    if (REMOVED_EVENT_IDS.includes(e.id)) { skipped.push(e.id); continue; }
     if (rev.has(e.id) && eventRevision(e) < rev.get(e.id)!) skipped.push(e.id);
     else accept.push(e);
   }
@@ -137,6 +138,10 @@ export async function seedDatabase(db: SQLiteDatabase) {
   await db.withTransactionAsync(async () => {
     await upsertHeroes(db, await bundledHeroesToSeed(db), 'seed');
     await upsertEvents(db, await bundledEventsToSeed(db), 'seed');
+    for (const id of REMOVED_EVENT_IDS) {
+      await db.runAsync('DELETE FROM events WHERE id = ?', id);
+      await db.runAsync('DELETE FROM events_fts WHERE id = ?', id);
+    }
     // Sophia's Test holds only real in-game questions: drop everything (including older made-up rows,
     // from this app or an online pack) and reload the bundled list.
     await db.runAsync('DELETE FROM sophia');

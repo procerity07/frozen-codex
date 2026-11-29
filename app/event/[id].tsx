@@ -54,7 +54,7 @@ export default function EventDetail() {
   };
 
   const isAce = ev.id === 'ace-lord';
-  const planner = isAce ? 'AL' as const : ev.id === 'arms-race' ? 'AR' as const : ev.id === 'alliance-duel' ? 'AD' as const : null;
+  const planner = isAce ? 'AL' as const : ev.id === 'arms-race' ? 'AR' as const  : null;
   // Split the rules like the game's tabs: how to earn points, rewards, and the remaining rules.
   const isReward = (r: string) => /\b(rewards?|phase|rank|grade|trophy|trophies|tiers?|realm quests)\b/i.test(r) && /\d/.test(r);
   const isEarn = (r: string) => !isReward(r) && /\b(points?|pts|score)\b/i.test(r) && /\d/.test(r);

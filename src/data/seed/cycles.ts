@@ -14,18 +14,6 @@ export const cycleDays: CycleEventDays[] = [
     ],
   },
   {
-    eventId: 'alliance-duel',
-    days: [
-      { day: 1, weekday: 'Mon', theme: 'Rune & Holystone', scoring: ['Obtain rune/holystone essences, spinels, crystals, scrolls'] },
-      { day: 2, weekday: 'Tue', theme: 'Dragon & Totem', scoring: ['Dragon EXP', 'Totem materials'] },
-      { day: 3, weekday: 'Wed', theme: 'Draconic & Glory', scoring: ['Draconic Stone EXP', 'Marks of Glory'] },
-      { day: 4, weekday: 'Thu', theme: 'Hero Growth', scoring: ['Hero EXP', 'Omni Shards', 'Bond Gifts'] },
-      { day: 5, weekday: 'Fri', theme: 'Dragon Crystal & Curio', scoring: ['Dragon Crystals', 'Curio Spinels / Crystals'] },
-      { day: 6, weekday: 'Sat', theme: 'Duel Moment', scoring: ['Kill enemy troops'] },
-      { day: 7, weekday: 'Sun', theme: 'Duel Moment', scoring: ['Kill enemy troops'] },
-    ],
-  },
-  {
     eventId: 'arms-race',
     days: [
       { day: 1, weekday: 'Mon', theme: 'Hero Upgrade', scoring: ['Omni Shards', 'Hero EXP', 'Scrolls'] },
@@ -58,7 +46,7 @@ export const aceLordPhases: PhaseReward[] = [
   { phase: 2, points: 30000, reward: '3x 60m Speedup, 8x 60m Training Speedup, 150,000 Food, 150,000 Wood' },
   { phase: 3, points: 60000, reward: '3x 60m Speedup, 8x 60m Research Speedup, 150,000 Food, 150,000 Wood' },
   { phase: 4, points: 120000, reward: '3x 60m Speedup, 8x 60m Building Speedup, 150,000 Food, 150,000 Wood' },
-  { phase: 5, points: 300000, reward: '300-Diamond chest (in-game Day 3; earlier note said 400), 3x 60m Speedup, 1x 30% boost, 150,000 Food, 150,000 Wood' },
+  { phase: 5, points: 300000, reward: '300-Diamond chest, 3x 60m Speedup, 1x 30% boost, 150,000 Food, 150,000 Wood' },
   { phase: 6, points: 600000, reward: '2x Radiant Hero Choice Card I (Monica or Boyd shard this week), 3x 60m Speedup, 1x 30% boost, 30,000 Stone, 10,000 Iron' },
 ];
 
@@ -125,41 +113,39 @@ const b = (id: string, label: string, group: BagItem['group'], unit: string, poi
   ({ id, label, group, unit, points, confidence: 'estimate', verifiedDays });
 
 /**
- * Bag Hoard point values per day. Keys: AL = Ace Lord, AR = Arms Race, AD = Alliance Duel.
+ * Bag Hoard point values per day. Keys: AL = Ace Lord, AR = Arms Race.
  * Values are modelled from community spreadsheets and must be refreshed via the OTA data pack.
  */
 export const bagItems: BagItem[] = [
-  b('omni5', '5-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 30000, AR1: 10000, AD4: 8000 }, ['AL1']),
-  b('omni4', '4-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 10000, AR1: 3000, AD4: 2400 }, ['AL1']),
-  b('omni3', '3-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 3000, AR1: 600, AD4: 480 }, ['AL1']),
-  b('omni2', '2-Star Hero Shard', 'Shards', 'shard', { AL1: 750, AR1: 100, AD4: 80 }, ['AL1']),
+  b('omni5', '5-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 30000, AR1: 10000 }, ['AL1']),
+  b('omni4', '4-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 10000, AR1: 3000 }, ['AL1']),
+  b('omni3', '3-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 3000, AR1: 600 }, ['AL1']),
+  b('omni2', '2-Star Hero Shard', 'Shards', 'shard', { AL1: 750, AR1: 100 }, ['AL1']),
   b('timeless', 'Timeless Heroes Recruitment Scroll', 'Scrolls', 'scroll', { AL1: 20000, AR1: 1500 }, ['AL1']),
   b('deluxe', 'Deluxe Recruit Ticket', 'Scrolls', 'ticket', { AL1: 10000, AR1: 500 }, ['AL1']),
-  b('bond1', 'T1 Bond Gift', 'Bond', 'gift', { AL1: 75, AR1: 10, AD4: 10 }, ['AL1']),
-  b('bond2', 'T2 Bond Gift', 'Bond', 'gift', { AL1: 375, AR1: 50, AD4: 50 }, ['AL1']),
-  b('bond3', 'T3 Bond Gift', 'Bond', 'gift', { AL1: 750, AR1: 200, AD4: 200 }, ['AL1']),
-  b('bond4', 'T4 Bond Gift', 'Bond', 'gift', { AL1: 9375, AR1: 1000, AD4: 1000 }, ['AL1']),
-  b('bond5', 'T5 Bond Gift', 'Bond', 'gift', { AL1: 18750, AR1: 5000, AD4: 5000 }, ['AL1']),
+  b('bond1', 'T1 Bond Gift', 'Bond', 'gift', { AL1: 75, AR1: 10 }, ['AL1']),
+  b('bond2', 'T2 Bond Gift', 'Bond', 'gift', { AL1: 375, AR1: 50 }, ['AL1']),
+  b('bond3', 'T3 Bond Gift', 'Bond', 'gift', { AL1: 750, AR1: 200 }, ['AL1']),
+  b('bond4', 'T4 Bond Gift', 'Bond', 'gift', { AL1: 9375, AR1: 1000 }, ['AL1']),
+  b('bond5', 'T5 Bond Gift', 'Bond', 'gift', { AL1: 18750, AR1: 5000 }, ['AL1']),
   b('stamina', 'Stamina (per point)', 'AP & Stamina', 'stamina', { AL3: 30 }),
   b('ap', 'Action Points (per point)', 'AP & Stamina', 'AP', { AL3: 40 }),
   b('speedBuild', 'Build Speedup', 'Speedups', 'minute', { AL2: 30, AL7: 30, AR2: 25 }),
   b('speedResearch', 'Research Speedup', 'Speedups', 'minute', { AL2: 30, AL7: 30, AR2: 25 }),
   b('speedTrain', 'Training Speedup', 'Speedups', 'minute', { AL4: 30, AL7: 30 }),
   b('speedUniversal', 'Universal Speedup', 'Speedups', 'minute', { AL2: 30, AL4: 30, AL7: 30, AR2: 25 }),
-  b('draconicExp', 'Draconic Stone EXP', 'Dragon', '100 EXP', { AL5: 20, AR5: 20, AD3: 20 }),
+  b('draconicExp', 'Draconic Stone EXP', 'Dragon', '100 EXP', { AL5: 20, AR5: 20 }),
   b('refineCrest', 'Refinement Crest', 'Dragon', 'crest', { AL5: 2000 }),
-  b('dragonExp', 'Dragon EXP', 'Dragon', '100 EXP', { AR4: 15, AD2: 15 }),
-  b('curioSpinel', 'Curio Spinel', 'Curio', 'spinel', { AD5: 1500 }),
-  b('curioCrystal', 'Curio Crystal', 'Curio', 'crystal', { AD5: 6000 }),
+  b('dragonExp', 'Dragon EXP', 'Dragon', '100 EXP', { AR4: 15 }),
   b('gearEssence', 'Gear Essence', 'Essences', 'essence', { AL6: 20, AR3: 20 }),
   b('gearSpinel', 'Gear Energy Spinel', 'Essences', 'spinel', { AL6: 1000 }),
   b('gearCrystal', 'Gear Energy Crystal', 'Essences', 'crystal', { AL6: 5000 }),
-  b('runeEssence', 'Rune Essence', 'Essences', 'essence', { AL6: 20, AR2: 20, AD1: 20 }),
-  b('runeSpinel', 'Rune Spinel', 'Essences', 'spinel', { AL6: 1000, AR2: 1000, AD1: 1000 }),
-  b('runeCrystal', 'Rune Crystal', 'Essences', 'crystal', { AL6: 5000, AR2: 5000, AD1: 5000 }),
-  b('totemEssence', 'Totem Essence', 'Essences', 'essence', { AL6: 20, AR4: 20, AD2: 20 }),
-  b('holyEssence', 'Holystone Essence', 'Essences', 'essence', { AL6: 25, AR2: 25, AD1: 25 }),
-  b('arcaneCore', 'Arcane Core (Runic/Totemic)', 'Essences', 'core', { AL6: 20000, AR2: 20000, AD1: 20000 }),
+  b('runeEssence', 'Rune Essence', 'Essences', 'essence', { AL6: 20, AR2: 20 }),
+  b('runeSpinel', 'Rune Spinel', 'Essences', 'spinel', { AL6: 1000, AR2: 1000 }),
+  b('runeCrystal', 'Rune Crystal', 'Essences', 'crystal', { AL6: 5000, AR2: 5000 }),
+  b('totemEssence', 'Totem Essence', 'Essences', 'essence', { AL6: 20, AR4: 20 }),
+  b('holyEssence', 'Holystone Essence', 'Essences', 'essence', { AL6: 25, AR2: 25 }),
+  b('arcaneCore', 'Arcane Core (Runic/Totemic)', 'Essences', 'core', { AL6: 20000, AR2: 20000 }),
 ];
 
 export const bagDayLabels: Record<string, string> = {
@@ -167,8 +153,6 @@ export const bagDayLabels: Record<string, string> = {
   AL5: 'Ace Lord D5 · Draconic & Crest', AL6: 'Ace Lord D6 · Essences', AL7: 'Ace Lord D7 · All Speedups',
   AR1: 'Arms Race D1 · Hero Upgrade', AR2: 'Arms Race D2 · Dev + Rune', AR3: 'Arms Race D3 · Gear', AR4: 'Arms Race D4 · Dragon & Totem',
   AR5: 'Arms Race D5 · Draconic & Glory', AR6: 'Arms Race D6–7 · Diamonds',
-  AD1: 'Duel D1 · Rune & Holystone', AD2: 'Duel D2 · Dragon & Totem', AD3: 'Duel D3 · Draconic & Glory', AD4: 'Duel D4 · Hero Growth',
-  AD5: 'Duel D5 · Crystal & Curio', AD6: 'Duel D6–7 · Duel Moment',
 };
 
 export const eventCurrencies: EventCurrency[] = [

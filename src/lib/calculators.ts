@@ -49,33 +49,6 @@ export function reKillPoints(kills: number[]): number {
   return kills.reduce((s, k, i) => s + Math.max(0, k) * (reKillPointsByTier[i] ?? 0), 0);
 }
 
-/* ------------------------ Casualty / Sanctuary ------------------------ */
-
-export interface CasualtyInput {
-  incoming: number;
-  medicalTentCap: number;
-  medicalTentUsed: number;
-  sanctuaryCap: number;
-  sanctuaryUsed: number;
-  allianceHospitalCap: number;
-  /** Fraction of losses that are wounded at all (rest die immediately, e.g. 30% CoL structure permadeath). */
-  permadeathRate: number;
-}
-
-export interface CasualtyResult { medicalTent: number; sanctuary: number; allianceHospital: number; dead: number }
-
-export function simulateCasualties(i: CasualtyInput): CasualtyResult {
-  const incoming = Math.max(0, i.incoming);
-  const instantDead = Math.round(incoming * Math.min(1, Math.max(0, i.permadeathRate)));
-  let pool = incoming - instantDead;
-  const take = (cap: number) => { const t = Math.min(pool, Math.max(0, cap)); pool -= t; return t; };
-  const medicalTent = take(i.medicalTentCap - i.medicalTentUsed);
-  const sanctuary = take(i.sanctuaryCap - i.sanctuaryUsed);
-  const allianceHospital = take(i.allianceHospitalCap);
-  return { medicalTent, sanctuary, allianceHospital, dead: instantDead + pool };
-}
-
-/* --------------------------- Citadel deficit --------------------------- */
 
 export type ResourceKey = keyof ResourceCost;
 export const RESOURCE_KEYS: ResourceKey[] = ['food', 'wood', 'stone', 'iron', 'ancientTome', 'astronomyTome', 'gloryCodex', 'goldStatue'];
