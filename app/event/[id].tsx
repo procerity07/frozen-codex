@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Bell, BellOff, Coins, Gift, Lightbulb, ScrollText } from 'lucide-react-native';
+import { Bell, BellOff, Calculator, Coins, Gift, Lightbulb, ScrollText } from 'lucide-react-native';
 import type { GameEvent } from '@/types/game';
 import { getEvent } from '@/db/repo';
 import { cycleDays, eventCurrencies, heroes } from '@/data/seed';
@@ -13,6 +13,7 @@ import { cancelEventAlarm, ensurePermission, scheduleAllianceEventAlarm, schedul
 import { isAllianceTimed } from '@/lib/allianceTimes';
 import { AllianceTimeCard } from '@/components/domain/AllianceTimeCard';
 import { AceLordView } from '@/components/domain/AceLordView';
+import { PointsPlanner } from '@/components/domain/PointsPlanner';
 import { EventHeader } from '@/components/domain/EventHeader';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { GamePanel, GameTabs, PointRows, toPointRows } from '@/components/domain/GameUI';
@@ -52,6 +53,7 @@ export default function EventDetail() {
   };
 
   const isAce = ev.id === 'ace-lord';
+  const planner = isAce ? 'AL' as const : ev.id === 'arms-race' ? 'AR' as const : ev.id === 'alliance-duel' ? 'AD' as const : null;
   // Split the rules like the game's tabs: how to earn points, rewards, and the remaining rules.
   const isReward = (r: string) => /\b(rewards?|phase|rank|grade|trophy|trophies|tiers?|realm quests)\b/i.test(r) && /\d/.test(r);
   const isEarn = (r: string) => !isReward(r) && /\b(points?|pts|score)\b/i.test(r) && /\d/.test(r);
@@ -185,6 +187,7 @@ export default function EventDetail() {
           ) : null}
         </>
       )}
+      {planner ? <CollapsibleSection title="Plan my points" icon={Calculator} subtitle="Points from the items you're saving" initiallyOpen={false}><PointsPlanner prefix={planner} /></CollapsibleSection> : null}
       {isAce ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" initiallyOpen={false}>{infoCard}</CollapsibleSection> : null}
     </Screen>
   );
