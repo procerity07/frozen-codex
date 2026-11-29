@@ -8,9 +8,9 @@ import { formatDuration, royalSlot, utcWeekday } from '@/lib/time';
 import { todayEventRows } from '@/lib/todayEvents';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, radius, space, tint, type } from '@/theme';
-import { Card, SectionHeader, haptic } from '@/components/ui';
+import { Card, ProgressBar, SectionHeader, haptic } from '@/components/ui';
 
-interface Step { icon: LucideIcon; color: string; title: string; detail: string; href: Href; done?: boolean }
+interface Step { icon: LucideIcon; color: string; title: string; detail: string; href: Href; done?: boolean; progress?: number }
 
 /** "What to do today": the day's actions in one list, each a tap away. */
 export function TodayPlan({ now }: { now: Date }) {
@@ -44,7 +44,7 @@ export function TodayPlan({ now }: { now: Date }) {
   const doneMap = s.checklist.dateKey === todayKey ? s.checklist.done : {};
   const items = checklistTemplate;
   const left = items.filter((i) => !doneMap[`main:${i.id}`]).length;
-  steps.push({ icon: ClipboardCheck, color: palette.cyan, title: left ? `${left} daily task${left === 1 ? '' : 's'} left` : 'Daily checklist done', detail: 'Main castle · resets 00:00 UTC', href: '/' as Href, done: !left });
+  steps.push({ icon: ClipboardCheck, color: palette.cyan, title: left ? `${left} daily task${left === 1 ? '' : 's'} left` : 'Daily checklist done', detail: 'Main castle · resets 00:00 UTC', href: '/' as Href, done: !left, progress: items.length ? (items.length - left) / items.length : 0 });
 
   return (
     <>
@@ -59,6 +59,7 @@ export function TodayPlan({ now }: { now: Date }) {
             <View style={{ flex: 1 }}>
               <Text style={[type.body, { fontWeight: '600' }]} numberOfLines={2}>{st.title}</Text>
               <Text style={type.caption} numberOfLines={1}>{st.detail}</Text>
+              {st.progress !== undefined ? <View style={{ marginTop: 4 }}><ProgressBar ratio={st.progress} color={st.progress >= 1 ? palette.success : palette.gold} height={4} /></View> : null}
             </View>
             {st.href !== '/' ? <ChevronRight size={16} color={palette.textMuted} /> : null}
           </Pressable>

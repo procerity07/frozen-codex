@@ -14,6 +14,7 @@ import { isAllianceTimed } from '@/lib/allianceTimes';
 import { AllianceTimeCard } from '@/components/domain/AllianceTimeCard';
 import { AceLordView } from '@/components/domain/AceLordView';
 import { EventHeader } from '@/components/domain/EventHeader';
+import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { GamePanel, GameTabs, PointRows, toPointRows } from '@/components/domain/GameUI';
 import { cleanSourceNotes } from '@/lib/text';
 
@@ -176,7 +177,7 @@ export default function EventDetail() {
       {featured.length ? (
         <>
           <SectionHeader title="Featured heroes" />
-          <ChipRow>{featured.map((h) => <Chip key={h.id} label={h.name} onPress={() => router.push(`/hero/${h.id}`)} />)}</ChipRow>
+          <ChipRow>{featured.map((h) => <Chip key={h.id} label={h.name} leading={<HeroPortrait hero={h} size={22} />} onPress={() => router.push(`/hero/${h.id}`)} />)}</ChipRow>
         </>
       ) : null}
             </View>

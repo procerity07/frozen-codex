@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { heroes as allHeroes } from '@/data/seed';
 import { Chip, ChipRow, Field, haptic } from '@/components/ui';
+import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { clampEntry, enhancementLabel, hasBonds, maxEnhancement, maxStars, newEntry, type RosterEntry } from '@/lib/roster';
 import { useAppStore } from '@/store/useAppStore';
 import { elementColors, palette, radius, space, type } from '@/theme';
@@ -35,6 +36,7 @@ const Row = memo(function Row({ hero, entry, onSet, onRemove }: { hero: Hero; en
         <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: owned ? palette.cyan : palette.border, backgroundColor: owned ? palette.cyan : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
           {owned ? <Check size={16} color={palette.bg} /> : null}
         </View>
+        <HeroPortrait hero={hero} size={32} stars={entry ? e.stars : undefined} />
         <Text style={[type.body, { flex: 1, fontWeight: '600', color: elementColors[hero.element] ?? palette.text }]} noTranslate>{hero.name}</Text>
         <Text style={type.caption} noTranslate>{`${hero.rarity}★ · ${hero.unitType}`}</Text>
       </Pressable>

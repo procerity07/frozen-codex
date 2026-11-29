@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Castle, Pencil, Settings, Shield, Sparkles, User, LayoutGrid } from 'lucide-react-native';
+import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { MarchCard } from '@/components/domain/MarchCard';
 import { MyStatsCard } from '@/components/domain/MyStatsCard';
 import { Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic } from '@/components/ui';
@@ -109,6 +110,7 @@ export default function ProfileScreen() {
             {owned.map(({ h, e }) => (
               <Pressable key={h.id} onPress={() => { haptic(); router.push(`/hero/${h.id}`); }}>
                 <Row style={{ justifyContent: 'space-between' }}>
+                  <HeroPortrait hero={h} size={32} stars={e.stars} />
                   <Text style={[type.body, { color: elementColors[h.element] ?? palette.text, flex: 1 }]} noTranslate>{h.name}</Text>
                   <Text style={type.caption} noTranslate>{`${e.stars}★ · Lv ${e.level} · ${enhancementLabel(e.enhancement)}${h.rarity >= 5 ? ` · Bond ${e.bond}` : ''}`}</Text>
                 </Row>

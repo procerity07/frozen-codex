@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Hero, TroopFocus } from '@/types/game';
-import { palette, radius, space, type } from '@/theme';
+import { palette, radius, rarityColors, space, type } from '@/theme';
 import { Badge, RarityStars, TroopEmblem } from '@/components/ui';
 import { HeroPortrait } from './HeroPortrait';
 import type { RosterEntry } from '@/lib/roster';
@@ -15,7 +15,7 @@ export function matchesFocus(h: Hero, focus: TroopFocus): boolean {
 function HeroCardImpl({ hero, focus, onPress, owned }: { hero: Hero; focus: TroopFocus; onPress: () => void; owned?: RosterEntry }) {
   const highlighted = matchesFocus(hero, focus);
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [st.card, highlighted && { borderColor: palette.cyanLine }, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel={`${hero.name}, ${hero.rarity} star ${hero.element} ${hero.unitType}`}>
+    <Pressable onPress={onPress} style={({ pressed }) => [st.card, { borderLeftWidth: 3, borderLeftColor: (rarityColors as Record<number, string>)[owned?.stars ?? hero.rarity] ?? palette.border }, highlighted && { borderColor: palette.cyanLine }, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel={`${hero.name}, ${hero.rarity} star ${hero.element} ${hero.unitType}`}>
       <HeroPortrait hero={hero} size={48} stars={owned?.stars} />
       <View style={{ flex: 1, gap: 3 }}>
         <View style={st.nameRow}>

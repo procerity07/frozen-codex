@@ -8,7 +8,7 @@ import {
   totemEnergyTiers, totemSets, upgradeTable,
 } from '@/data/seed';
 import { palette, space, troopColors, type } from '@/theme';
-import { Accordion, Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem } from '@/components/ui';
+import { Accordion, Badge, ProgressBar, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { fmt, fmtFull, planCitadel } from '@/lib/calculators';
 import { formatDurationShort } from '@/lib/time';
@@ -84,6 +84,11 @@ function MyProgressCard() {
           <Text style={type.body}>{next.requires.length ? `Needs ${next.requires.map((r) => `${r.building} ${r.level}`).join(', ')}` : 'No building requirements'}</Text>
           <Text style={[type.caption, { marginTop: 4 }]}>{`Cost with your boosts: ${(Object.entries(plan.totals) as [string, number][]).filter(([, v]) => v > 0).map(([k, v]) => `${fmt(v)} ${label(k)}`).join(' · ')}`}</Text>
           {plan.netSeconds ? <Text style={type.caption}>{`Build time: ${formatDurationShort(plan.netSeconds)}`}</Text> : null}
+          {haveOwned && plan ? (() => {
+            const need = (Object.values(plan.totals) as number[]).reduce((a, b) => a + b, 0);
+            const miss = (Object.values(plan.deficit) as number[]).reduce((a, b) => a + b, 0);
+            return <View style={{ marginTop: space.sm }}><ProgressBar ratio={need ? 1 - miss / need : 1} color={miss ? palette.gold : palette.success} /></View>;
+          })() : null}
           {haveOwned ? (
             <Text style={[type.body, { marginTop: 4, color: short.length ? palette.warning : palette.success }]}>
               {short.length ? `Short: ${short.map(([k, v]) => `${fmt(v)} ${label(k)}`).join(' · ')}` : 'You have everything for the next level.'}

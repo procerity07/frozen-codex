@@ -37,8 +37,8 @@ export const rarityColors = {
   2: '#94A3B8',
   3: '#3B82F6',
   4: '#A855F7',
-  5: '#F59E0B',
-  6: '#F43F5E',
+  5: '#F2C94C',
+  6: '#EF4444',
 } as const;
 
 export const rarityLabels = {

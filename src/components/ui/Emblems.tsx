@@ -69,11 +69,13 @@ export function TroopEmblem({ type, size = 22 }: { type: UnitType | TroopFocus; 
 }
 
 export function RarityStars({ rarity, size = 11 }: { rarity: number; size?: number }) {
-  const c = (rarityColors as Record<number, string>)[rarity] ?? palette.textMuted;
+  // Stars are gold like in the game; 6★ get a red outline.
+  const c = '#F2C94C';
+  const edge = rarity >= 6 ? (rarityColors as Record<number, string>)[6] : 'transparent';
   return (
     <Svg width={size * rarity + (rarity - 1) * 2} height={size} viewBox={`0 0 ${rarity * 12 + (rarity - 1) * 2} 12`} accessibilityLabel={`${rarity} star`}>
       {Array.from({ length: rarity }, (_, i) => (
-        <Polygon key={i} transform={`translate(${i * 14} 0)`} points="6,0.5 7.6,4.2 11.5,4.5 8.5,7.1 9.4,11 6,8.9 2.6,11 3.5,7.1 0.5,4.5 4.4,4.2" fill={c} />
+        <Polygon key={i} transform={`translate(${i * 14} 0)`} points="6,0.5 7.6,4.2 11.5,4.5 8.5,7.1 9.4,11 6,8.9 2.6,11 3.5,7.1 0.5,4.5 4.4,4.2" fill={c} stroke={edge} strokeWidth={0.8} />
       ))}
     </Svg>
   );

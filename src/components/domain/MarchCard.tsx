@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Swords } from 'lucide-react-native';
+import { HeroPortrait } from './HeroPortrait';
 import { Card, Chip, Row, CollapsibleSection, haptic } from '@/components/ui';
 import { MARCH_TYPES, recommendMarch, type MarchMode, type MarchType } from '@/lib/march';
 import type { RosterEntry } from '@/lib/roster';
@@ -40,8 +41,9 @@ export function MarchCard({ heroes, roster }: { heroes: Hero[]; roster: Record<s
           <View style={{ marginTop: space.md, gap: space.sm }}>
             {plan.picks.map((p, i) => (
               <Pressable key={p.hero.id} onPress={() => { haptic(); router.push(`/hero/${p.hero.id}`); }}>
-                <Row style={{ alignItems: 'flex-start' }}>
-                  <Text style={[type.heading, { width: 22, color: palette.textSecondary }]} noTranslate>{i + 1}</Text>
+                <Row style={{ alignItems: 'center' }}>
+                  <Text style={[type.heading, { width: 18, color: palette.textSecondary }]} noTranslate>{i + 1}</Text>
+                  <HeroPortrait hero={p.hero} size={40} stars={p.entry.stars} />
                   <View style={{ flex: 1 }}>
                     <Row style={{ justifyContent: 'space-between' }}>
                       <Text style={[type.body, { color: elementColors[p.hero.element] ?? palette.text, fontWeight: '700' }]} noTranslate>{p.hero.name}</Text>

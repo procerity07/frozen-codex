@@ -40,7 +40,10 @@ export function AceLordView() {
       </ChipRow>
 
       <Text style={[type.heading, { marginTop: space.md }]}>Phase points</Text>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.xs }}>
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: palette.border, marginTop: space.sm, marginHorizontal: space.md, overflow: 'hidden' }}>
+        <View style={{ height: 6, width: live ? `${Math.round(((86_400_000 - msUntilUtcMidnight(now)) / 86_400_000) * 100)}%` : day < todayIdx + 1 && isAceWeek ? '100%' : '0%', backgroundColor: palette.cyan }} />
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: -12 }}>
         {phases.map((p) => (
           <View key={p.phase} style={{ alignItems: 'center', flex: 1 }}>
             <View style={{ width: 24, height: 24, borderRadius: 4, transform: [{ rotate: '45deg' }], backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.cyanLine, alignItems: 'center', justifyContent: 'center' }}>

@@ -5,7 +5,7 @@ import { Bell, Check, Gift, Hourglass, Plus, Timer, Trash } from 'lucide-react-n
 import type { LucideIcon } from 'lucide-react-native';
 import { checklistTemplate, events, royalArmsRace } from '@/data/seed';
 import { palette, radius, space, tint, type } from '@/theme';
-import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, Field, IconButton, Row, Screen, SectionHeader, haptic } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ProgressBar, Field, IconButton, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
 import { formatDuration, royalSlot, utcWeekday } from '@/lib/time';
@@ -102,6 +102,7 @@ function DailyChecklist({ now }: { now: Date }) {
   return (
     <>
       <CollapsibleSection title="Daily checklist" subtitle={`${castle.name} · resets 00:00 UTC`} right={<Badge label={`${completed}/${items.length}`} color={completed === items.length ? palette.success : palette.gold} />} initiallyOpen={false}>
+      <View style={{ marginBottom: space.sm }}><ProgressBar ratio={items.length ? completed / items.length : 0} color={completed === items.length ? palette.success : palette.gold} /></View>
       <ChipRow>
         {castles.map((c) => <Chip key={c.id} label={c.name} active={c.id === castle.id} onPress={() => setCastleId(c.id)} color={c.kind === 'main' ? palette.gold : palette.cyan} />)}
       </ChipRow>
