@@ -1,6 +1,6 @@
 {
-  "version": 81,
-  "publishedAt": "2026-11-29T02:49:35.739Z",
+  "version": 82,
+  "publishedAt": "2026-11-29T02:50:25.452Z",
   "packs": {
     "heroes": [
       {
@@ -10652,12 +10652,6 @@
         "status": "unknown"
       },
       {
-        "code": "ATMOSFAR",
-        "rewards": "All Core Locations Guide",
-        "addedOn": "2026-11-29",
-        "status": "unknown"
-      },
-      {
         "code": "D5C9P2",
         "rewards": "Found online, rewards not listed",
         "addedOn": "2026-11-29",
@@ -10667,17 +10661,11 @@
         "code": "PNC11NOV",
         "rewards": "Expires November 27th",
         "addedOn": "2026-11-29",
-        "status": "unknown"
+        "status": "expired"
       },
       {
         "code": "PNC1YEAR",
         "rewards": "free rewards",
-        "addedOn": "2026-11-29",
-        "status": "unknown"
-      },
-      {
-        "code": "TORAWASE",
-        "rewards": "The Girl in the Mirror – All Endings Walkthrough",
         "addedOn": "2026-11-29",
         "status": "unknown"
       },

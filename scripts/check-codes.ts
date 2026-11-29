@@ -26,21 +26,40 @@ const STOP = new Set(['CODES', 'CODE', 'ACTIVE', 'EXPIRED', 'UPDATE', 'UPDATED',
 const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&#8211;|&ndash;/g, '–').replace(/&nbsp;/g, ' ').replace(/&#\d+;/g, ' ');
 const strip = (s: string) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+/** "Expires November 27th" with no year: past if that date this year (or, in January, last December) is before today. */
+export function isPast(month: string, day: number, now = new Date()): boolean {
+  const m = MONTHS.indexOf(month.toLowerCase());
+  if (m < 0) return false;
+  let y = now.getUTCFullYear();
+  if (m > now.getUTCMonth() + 1) y -= 1; // a date months ahead is really last year
+  return Date.UTC(y, m, day, 23, 59) < now.getTime();
+}
+
 /** Codes on one page: the first token of each list item / bold text, split into active and expired by headings. */
 export function parseCodes(html: string): { active: Map<string, string>; expired: Set<string> } {
-  const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '');
+  let body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<aside[\s\S]*?<\/aside>|<nav[\s\S]*?<\/nav>|<footer[\s\S]*?<\/footer>/gi, '');
+  // Only the article: from <article> (or the first "codes" heading) to the end of it.
+  const art = /<article[\s\S]*?<\/article>/i.exec(body);
+  if (art) body = art[0];
+  else { const h = /<h[12][^>]*>[^<]*codes?[^<]*<\/h[12]>/i.exec(body); if (h) body = body.slice(h.index); }
   const active = new Map<string, string>();
   const expired = new Set<string>();
   let inExpired = false;
   const re = /<(h[1-4])[^>]*>([\s\S]*?)<\/\1>|<li[^>]*>([\s\S]*?)<\/li>|<(?:strong|b|code)[^>]*>([\s\S]*?)<\/(?:strong|b|code)>/gi;
   for (let m = re.exec(body); m; m = re.exec(body)) {
-    if (m[1]) { const h = strip(m[2]!).toLowerCase(); if (/expired|inactive|no longer/.test(h)) inExpired = true; else if (/active|working|new|valid|latest/.test(h)) inExpired = false; continue; }
+    if (m[1]) { const h = strip(m[2]!).toLowerCase(); if (/related|more (guides|games|codes for)|popular|trending|you may also|recommended|latest (posts|news)/.test(h)) break; if (/expired|inactive|no longer/.test(h)) inExpired = true; else if (/active|working|new|valid|latest/.test(h)) inExpired = false; continue; }
     const text = strip(m[3] ?? m[4] ?? '');
     const tok = /^([A-Z0-9]{5,14})\b(?:\s*[:–—-]\s*(.*))?$/.exec(text) ?? /^([A-Z0-9]{5,14})\s*[:–—-]\s*(.*)$/.exec(text);
     if (!tok) continue;
     const code = tok[1]!;
     if (STOP.has(code) || !/[A-Z]/.test(code) || /^\d+$/.test(code)) continue;
-    if (inExpired) expired.add(code);
+    const rest = tok[2] ?? '';
+    // Sidebar / link lists: long titles after the token, not rewards.
+    if (/walkthrough|guide|endings|locations|review|tier list/i.test(rest)) continue;
+    const exp = /expire[sd]?\s+(?:on\s+)?([A-Za-z]+)\s+(\d{1,2})/i.exec(rest);
+    const pastExpiry = exp ? isPast(exp[1]!, Number(exp[2])) : false;
+    if (inExpired || pastExpiry) expired.add(code);
     else if (!active.has(code)) active.set(code, (tok[2] ?? '').replace(/\(.*?\)/g, '').trim().slice(0, 80));
   }
   return { active, expired };
