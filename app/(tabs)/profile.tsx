@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Castle, Pencil, Settings, Shield, Sparkles, User, LayoutGrid } from 'lucide-react-native';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
+import { MailGen } from '@/components/domain/BattleTools';
 import { MarchCard } from '@/components/domain/MarchCard';
 import { MyStatsCard } from '@/components/domain/MyStatsCard';
 import { Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic } from '@/components/ui';
@@ -94,6 +95,7 @@ export default function ProfileScreen() {
           <Text style={type.bodySecondary}>Plan where every member's castle goes around the Fort.</Text>
           <View style={{ marginTop: space.sm }}><Button icon={LayoutGrid} label="Open Hive Planner" onPress={() => router.push('/tools/hive')} /></View>
         </Card>
+        <CollapsibleSection title="Alliance mail" subtitle="Ready-made messages for Discord or in-game mail" initiallyOpen={false}><MailGen /></CollapsibleSection>
       </CollapsibleSection>
 
       <CollapsibleSection title="Heroes in My Roster" icon={Shield} subtitle={`${owned.length} heroes`} right={<Badge label={String(owned.length)} color={palette.gold} />} initiallyOpen={false}>

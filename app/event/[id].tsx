@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Bell, BellOff, Calculator, Coins, Gift, Lightbulb, ScrollText } from 'lucide-react-native';
+import { Bell, BellOff, Calculator, Swords, Coins, Gift, Lightbulb, ScrollText } from 'lucide-react-native';
 import type { GameEvent } from '@/types/game';
 import { getEvent } from '@/db/repo';
 import { cycleDays, eventCurrencies, heroes } from '@/data/seed';
@@ -14,6 +14,7 @@ import { isAllianceTimed } from '@/lib/allianceTimes';
 import { AllianceTimeCard } from '@/components/domain/AllianceTimeCard';
 import { AceLordView } from '@/components/domain/AceLordView';
 import { PointsPlanner } from '@/components/domain/PointsPlanner';
+import { BattleFacts, ColCalc, hasBattleFacts, RePoints } from '@/components/domain/BattleTools';
 import { EventHeader } from '@/components/domain/EventHeader';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { GamePanel, GameTabs, PointRows, toPointRows } from '@/components/domain/GameUI';
@@ -187,6 +188,9 @@ export default function EventDetail() {
           ) : null}
         </>
       )}
+      {hasBattleFacts(ev.name) ? <CollapsibleSection title="Battle guide" icon={Swords} subtitle="Key facts at a glance" initiallyOpen={false}><BattleFacts name={ev.name} /></CollapsibleSection> : null}
+      {ev.name === 'Conquest of Lords' ? <CollapsibleSection title="Point exchange calculator" icon={Calculator} subtitle="Troops needed for an agreed trade" initiallyOpen={false}><ColCalc /></CollapsibleSection> : null}
+      {ev.name === 'Realm Expedition' ? <CollapsibleSection title="Kill points calculator" icon={Calculator} subtitle="Foreign troops only" initiallyOpen={false}><RePoints /></CollapsibleSection> : null}
       {planner ? <CollapsibleSection title="Plan my points" icon={Calculator} subtitle="Points from the items you're saving" initiallyOpen={false}><PointsPlanner prefix={planner} /></CollapsibleSection> : null}
       {isAce ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" initiallyOpen={false}>{infoCard}</CollapsibleSection> : null}
     </Screen>

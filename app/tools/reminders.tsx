@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
+import { events } from '@/data/seed';
 import { BellPlus, Pencil, Trash } from 'lucide-react-native';
 import { palette, radius, space, type } from '@/theme';
 import { Button, Card, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented, haptic } from '@/components/ui';
@@ -8,7 +9,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
 import { DAY_LABELS, describeDays, nextOccurrence, normalizeTime, type Reminder } from '@/lib/reminders';
 import { formatDuration } from '@/lib/time';
-import { cancelReminder, ensurePermission, scheduleReminder } from '@/services/notifications';
+import { cancelEventAlarm, cancelReminder, ensurePermission, scheduleReminder } from '@/services/notifications';
 
 const PRESETS: { title: string; days: number[]; time: string; zone: Reminder['zone'] }[] = [
   { title: 'Collect Instant Output', days: [], time: '12:00', zone: 'utc' },
@@ -25,6 +26,10 @@ export default function RemindersScreen() {
   const save = useAppStore((s) => s.saveReminder);
   const remove = useAppStore((s) => s.removeReminder);
   const [draft, setDraft] = useState<Reminder | null>(null);
+  const alarms = useAppStore((s) => s.alarms);
+  const setAlarm = useAppStore((s) => s.setAlarm);
+  const lead = useAppStore((s) => s.alarmLeadMinutes);
+  const eventAlarms = events.filter((e) => alarms[e.id]);
 
   const persist = async (r: Reminder) => {
     if (r.enabled && !(await ensurePermission())) {
@@ -48,8 +53,22 @@ export default function RemindersScreen() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: 'My reminders' }} />
-      <Text style={type.bodySecondary}>Make your own notifications for anything: shop resets, alliance help, a farm castle, an event time. Game time is UTC; local time follows your phone.</Text>
+      <Stack.Screen options={{ title: 'My alarms' }} />
+      <SectionHeader title="Event alarms" subtitle={eventAlarms.length ? `${lead} min before each start` : undefined} />
+      {eventAlarms.length ? eventAlarms.map((e) => (
+        <Card key={e.id}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Pressable style={{ flex: 1 }} onPress={() => router.push(`/event/${e.id}`)}>
+              <Text style={type.heading}>{e.name}</Text>
+              <Text style={type.caption}>{e.days.join(', ') || 'Varies'} · {e.startUtc} UTC</Text>
+            </Pressable>
+            <IconButton icon={Trash} label="Cancel alarm" color={palette.danger} onPress={() => { setAlarm(e.id, false); cancelEventAlarm(e.id).catch(() => undefined); }} />
+          </Row>
+        </Card>
+      )) : <Text style={type.caption}>None yet. Open any event and tap its alarm button.</Text>}
+
+      <SectionHeader title="My reminders" subtitle="Your own alarms for anything" />
+      <Text style={type.bodySecondary}>Shop resets, alliance help, a farm castle, anything. Game time is UTC; local time follows your phone.</Text>
       <Text style={[type.caption, { marginTop: space.sm }]}>Not getting reminders? In Android Settings → Apps → Frozen Codex → Battery, choose Unrestricted. Some phones (e.g. Samsung, Xiaomi) block notifications from apps they put to sleep.</Text>
 
       {draft ? (
@@ -87,7 +106,6 @@ export default function RemindersScreen() {
         </View>
       )}
 
-      <SectionHeader title="Your reminders" subtitle={`${reminders.length} saved`} />
       {sorted.length ? sorted.map((r) => {
         const next = r.enabled ? nextOccurrence(r, now) : null;
         return (

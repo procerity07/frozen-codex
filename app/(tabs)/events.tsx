@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Bell, BellOff, Brain, ChevronDown, ChevronRight, Search, Swords } from 'lucide-react-native';
+import { Bell, BellOff, Brain, ChevronDown, ChevronRight, Search } from 'lucide-react-native';
 import type { EventCategory, GameEvent } from '@/types/game';
 import { listEvents } from '@/db/repo';
 import { eventCurrencies, events as seedEvents, royalArmsRace } from '@/data/seed';
@@ -25,7 +25,7 @@ export default function EventsScreen() {
         <Segmented options={VIEWS} value={view} onChange={setView} />
         <Row>
           <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Brain} label="Sophia" onPress={() => router.push('/tools/sophia')} /></View>
-          <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Swords} label="Battle Guides" onPress={() => router.push('/tools/war-room')} /></View>
+          <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Bell} label="My Alarms" onPress={() => router.push('/tools/reminders')} /></View>
         </Row>
       </View>
       {view === 'Schedule' ? <CalendarView /> : view === 'All Events' ? <Registry /> : <ExpiryMatrix />}

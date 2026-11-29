@@ -11,7 +11,7 @@ import { palette, radius, space, type } from '@/theme';
 export const TOUR_STEPS: { tab: string; href: Href; title: string; text: string }[] = [
   { tab: 'Home', href: '/', title: 'Home', text: 'Your day step by step: today\'s theme, next event, gift codes and daily tasks. Search everything with the magnifier at the top.' },
   { tab: 'Heroes', href: '/heroes', title: 'Heroes', text: 'Look up any hero. Tap "I own this hero" to add them. This powers your march and bonuses.' },
-  { tab: 'Events', href: '/events', title: 'Events', text: "The weekly schedule, every event's rules and rewards, plus Sophia and Battle Guides. Ace Lord and Arms Race pages have a points planner. Set your alliance's event times here." },
+  { tab: 'Events', href: '/events', title: 'Events', text: "The weekly schedule, every event's rules and rewards, plus Sophia and My Alarms. Battle events have their guides and calculators on their own pages. Set your alliance's event times here." },
   { tab: 'Progress', href: '/progression', title: 'Progress', text: 'Citadel, gear, runes, totems and dragon data, with the Citadel Planner and Troop Training at the top.' },
   { tab: 'Guides', href: '/guides', title: 'Guides', text: 'Step-by-step playbooks for events and systems.' },
   { tab: 'Profile', href: '/profile', title: 'Profile', text: 'Your recommended march, heroes, total bonuses, Lord Details stats, the Hive Planner and ⚙️ Settings.' },

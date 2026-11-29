@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { Bell, Check, Gift, Hourglass, Plus, Timer, Trash } from 'lucide-react-native';
+import { Check, Gift, Hourglass, Plus, Timer, Trash } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { checklistTemplate, events, royalArmsRace } from '@/data/seed';
 import { palette, radius, space, tint, type } from '@/theme';
@@ -19,7 +19,6 @@ import { TodayPlan } from '@/components/domain/TodayPlan';
 
 const TOOLS: { label: string; sub: string; icon: LucideIcon; href: Href; color: string }[] = [
   { label: 'Gift Code Vault', sub: 'Copy & redeem', icon: Gift, href: '/tools/gift-codes', color: palette.gold },
-  { label: 'My Reminders', sub: 'Your own alarms', icon: Bell, href: '/tools/reminders', color: palette.gold },
 ];
 
 export default function HomeScreen() {

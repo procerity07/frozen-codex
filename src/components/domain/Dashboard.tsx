@@ -88,7 +88,7 @@ export function Dashboard({ now }: { now: Date }) {
       <Pressable onPress={() => { haptic(); router.push('/tools/reminders'); }} style={[st.line, { flexDirection: 'row', alignItems: 'center', gap: space.sm }]} accessibilityRole="button">
         <Bell size={15} color={palette.gold} />
         <Text style={[type.body, { flex: 1 }]}>
-          {nextReminder ? <>{nextReminder.r.title} in <Text style={{ color: palette.gold }}>{formatDuration(nextReminder.at.getTime() - now.getTime())}</Text></> : 'Set up your own reminders'}
+          {nextReminder ? <>{nextReminder.r.title} in <Text style={{ color: palette.gold }}>{formatDuration(nextReminder.at.getTime() - now.getTime())}</Text></> : 'Set up alarms and reminders'}
         </Text>
         <Text style={type.caption}>{s.reminders.length ? 'Manage' : 'Add'}</Text>
       </Pressable>
