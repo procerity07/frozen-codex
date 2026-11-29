@@ -93,10 +93,19 @@ const baseEvents: GameEvent[] = [
     rewards: ['Diamond chest', '5,000 Dragon EXP', 'Dragon Civil Pts and Dragon Military Pts', '1★ Gear Essence (Seal I) / 1★ Rune Essence (Seal II)', 'Gear Essence'], tips: ['Bring DoT (poison/burn) and multi-hit heroes — crowd control does nothing.'],
   }),
   ev({
-    name: 'Lich Attack', category: C('Weekly'), cadence: 'Weekly Sunday', cycleWeek: W('Both'), days: ['Sun'],
-    summary: 'Attack the Lich King with 10x march speed and zero soldier losses (Citadel Lv. 6+).',
-    rules: ['Citadel Lv. 6+.', 'No troop losses — attack as often as attempts allow.', 'Top 50 damage ranking.'],
-    rewards: ['Deluxe / Regal Recruit Tickets', 'EXP Potions', 'Lord EXP'],
+    name: 'Lich Attack', category: C('Weekly'), cadence: 'Weekly Sunday (ends Mon 00:00 UTC)', cycleWeek: W('Both'), days: ['Sun'],
+    summary: 'The Lich King appears in the Enchanted Woodland; everyone in the realm attacks it. 10x march speed, no soldier losses (Citadel Lv. 6+).',
+    rules: [
+      'The Lich King appears on the world map at the start and needs the whole realm to defeat it (in-game, 29 Nov 2026).',
+      'Each attack gives rewards based on the damage dealt.',
+      'Ranking rewards are sent after the event by damage rank. Top 50 Lords are rewarded.',
+      'Main castle (Citadel) Lv. 6 or higher to take part.',
+      'Fighting the Lich King does not lose soldiers.',
+      'Marches attacking the Lich King move at 10x speed.',
+      'Rank rewards: No.1 150x 1,000-EXP Potion, 50x 100K Lord EXP, 3 Deluxe Recruit Tickets · No.2 100, 40, 2 Deluxe · No.3 75, 30, 1 Deluxe · No.4–10 50, 25x 100K Lord EXP, 2 Regal Recruit Tickets · No.11–20 35, 200x 10K Lord EXP, 1 Regal · No.21–50 20, 150x 10K Lord EXP, 1 Basic Recruit Ticket.',
+    ],
+    rewards: ['1,000-EXP Potions (Hero EXP)', '100K and 10K Lord EXP', 'Deluxe Recruit Tickets (3–5★ heroes)', 'Regal Recruit Tickets (2–4★)', 'Basic Recruit Ticket (2–3★)'],
+    tips: ['No soldier losses: attack as often as you can.', 'The in-game event page shows the Lich Coordinates; tap Hunt to go straight there.'],
   }),
   ev({ name: 'Personal Activity', category: C('Weekly'), cadence: 'Bi-weekly Monday', cycleWeek: W('Both'), days: ['Mon'], summary: 'Personal activity point track.', rules: ['Daily quests and stamina use score.'], rewards: ['Rodriguez shards'], featuredHeroes: ['rodriguez'] }),
   ev({ name: 'Gather Resources', category: C('Weekly'), cadence: 'Bi-weekly Tuesday (Arms Race Week)', cycleWeek: W('Arms Race'), days: ['Tue'], summary: 'Gathering race.', rules: ['Resources gathered from the map score.'], rewards: ['Resource chests', 'Speedups'], tips: ['Lead gather marches with Gina.'] }),
@@ -250,7 +259,7 @@ const baseEvents: GameEvent[] = [
       'Supply chests appear in the central area as the event goes on; capturing one gives a large number of Fire Crystals.',
       'Once signed up you cannot immigrate until the event ends. You cannot pillage resources by attacking enemy castles.',
       'Ranking rewards are sent by mail after the event.',
-      'Personal rewards (points: diamond chest): 2,000 · 5,000 · 7,500 · 10,000 · 15,000 (200 each) · 20,000 · 30,000 · 40,000 · 60,000 · 80,000 (400 each) · 100,000 (800). Every phase also gives 20x 1,000 EXP flasks, a 10,000 Dragon item, 10 red and 10 green 1-star essence; phases 9–11 add 1 gold hero shard.',
+      'Personal rewards (points: diamond chest): 2,000 · 5,000 · 7,500 · 10,000 · 15,000 (200 each) · 20,000 · 30,000 · 40,000 · 60,000 · 80,000 (400 each) · 100,000 (800). Every phase also gives 20x 1,000-EXP Potions, a 10,000 Dragon item, 10 red and 10 green 1-star essence; phases 9–11 add 1 gold hero shard.',
       'Rank rewards: No.1 avatar frame, 10 gold hero shards, 50 chests, 200 + 200 Dragon 500-pt items · No.2 frame, 7, 30, 150 + 150 · No.3 frame, 5, 20, 100 + 100 · No.4–10 frame, 4, 15, 60 + 60 · No.11–20 3 red hero cards, 10 chests, 50 + 50 · No.21–40 2 cards, 5, 40 + 40 · No.41–80 1 card, 3, 20 + 20.',
     ],
     rewards: ['Avatar frame (top 10)', 'Gold hero shards', 'Diamond chests (up to 800)', 'Dragon Military and Civil 500-pt items', 'Red hero cards', '1-star essences'],
@@ -304,6 +313,6 @@ const baseEvents: GameEvent[] = [
 /** Events taken out of the app (not in the game). Deleted from saved data and never re-added by updates. */
 export const REMOVED_EVENT_IDS = ['alliance-duel'];
 
-export const EVENT_DATA_REVISION = 31; // 31 = Scorching Front sessions, rules and rewards (in-game); // 30 = Alliance Duel removed (not in the game); // 29 = Royal Arms Race phases, Elemental Seal III rules and phases (in-game); // 28 = Ace Lord D4, Army Expansion, Ancient Prologue Arms Race (in-game); // 27 = Conquest of Lords realm trophies for Bronze/Silver; // 26 = Conquest of Lords realm trophies for Gold and Platinum; // 25 = Conquest of Lords Diamond rewards and realm trophies; // 24 = Conquest of Lords Platinum rewards; // 23 = Conquest of Lords Gold rewards; // 22 = Conquest of Lords point tables and Realm Quests; // 21 = Conquest of Lords Silver rewards complete; // 20 = Conquest of Lords Bronze/Silver rewards; // 19 = Conquest of Lords in-game intro and grade rules (6-hour hold); // 18 = Conquest of Lords personal reward tiers and point quests (in-game); // 17 = Conquest of Lords Sat 12:00–Sun 10:00 (in-game); // 16 = in-game Event Schedule: Royal Arms Race Thu–Sat, Oblivion War Wed–Sat; // 15 = Oblivion War full in-game rules, slots, points and leagues; // 14 = Ace Lord Day 3 points and phase rewards; // 13 = Infernal Gate damage reward tiers; // 12 = Alliance Duel removed from the schedule; 11 = Oblivion War registration Wed, battle Fri; 10 = Shadow Expedition in-game rules; 9 = Wonder House in-game rules; 8 = Infernal Gate in-game rules and kill rewards; 5 = Elemental Seal reward names; 6 = Undead Scourge preview rewards; 7 = Curio point table and Ace Lord Day 2 (in-game)
+export const EVENT_DATA_REVISION = 32; // 32 = Lich Attack rules and rank rewards (in-game); EXP Potion name; // 31 = Scorching Front sessions, rules and rewards (in-game); // 30 = Alliance Duel removed (not in the game); // 29 = Royal Arms Race phases, Elemental Seal III rules and phases (in-game); // 28 = Ace Lord D4, Army Expansion, Ancient Prologue Arms Race (in-game); // 27 = Conquest of Lords realm trophies for Bronze/Silver; // 26 = Conquest of Lords realm trophies for Gold and Platinum; // 25 = Conquest of Lords Diamond rewards and realm trophies; // 24 = Conquest of Lords Platinum rewards; // 23 = Conquest of Lords Gold rewards; // 22 = Conquest of Lords point tables and Realm Quests; // 21 = Conquest of Lords Silver rewards complete; // 20 = Conquest of Lords Bronze/Silver rewards; // 19 = Conquest of Lords in-game intro and grade rules (6-hour hold); // 18 = Conquest of Lords personal reward tiers and point quests (in-game); // 17 = Conquest of Lords Sat 12:00–Sun 10:00 (in-game); // 16 = in-game Event Schedule: Royal Arms Race Thu–Sat, Oblivion War Wed–Sat; // 15 = Oblivion War full in-game rules, slots, points and leagues; // 14 = Ace Lord Day 3 points and phase rewards; // 13 = Infernal Gate damage reward tiers; // 12 = Alliance Duel removed from the schedule; 11 = Oblivion War registration Wed, battle Fri; 10 = Shadow Expedition in-game rules; 9 = Wonder House in-game rules; 8 = Infernal Gate in-game rules and kill rewards; 5 = Elemental Seal reward names; 6 = Undead Scourge preview rewards; 7 = Curio point table and Ace Lord Day 2 (in-game)
 
 export const events: GameEvent[] = baseEvents.map((e) => ({ ...e, revision: EVENT_DATA_REVISION }));
