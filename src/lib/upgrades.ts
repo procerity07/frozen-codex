@@ -1,6 +1,6 @@
 /** Hero upgrade costs and "what to upgrade next" suggestions, using only sourced cost data. */
 import type { Hero, TroopFocus } from '@/types/game';
-import { LEVEL_BRACKET_EXP, PROMOTION, SPECIALTY } from '@/data/seed/heroProgression';
+import { EVOLUTION_BOOKS, LEVEL_BRACKET_EXP, PROMOTION, SPECIALTY } from '@/data/seed/heroProgression';
 import { bondLevels } from '@/data/seed/heroSystems';
 import { bondExpBetween } from '@/lib/calculators';
 import { clampEntry, enhancementLabel, levelCap, maxEnhancement, promotionStatus, shardsBetween, unlockLevelOf, type RosterEntry } from '@/lib/roster';
@@ -38,6 +38,7 @@ export function skillUnlocks(hero: Hero): SkillUnlock[] {
 
 export interface HeroPlan {
   shards: number; exp: ExpEstimate; bondExp: number;
+  books: string[];
   unlocks: SkillUnlock[]; troopSkill: { from: number; to: number } | null; notes: string[];
 }
 
@@ -51,7 +52,12 @@ export function planHeroUpgrade(hero: Hero, cur: RosterEntry, target: Partial<Ro
   if (t.enhancement >= SPECIALTY.enhancement && t.level >= SPECIALTY.level && !(cur.enhancement >= SPECIALTY.enhancement && cur.level >= SPECIALTY.level)) notes.push('Unlocks Hero Specialty (+8 and Lv. 350).');
   const cap = levelCap(t.stars);
   if (target.level && cap && target.level > cap) notes.push(`${t.stars}★ heroes cap at Lv. ${cap}.`);
-  return { shards: shardsBetween(cur.enhancement, t.enhancement), exp: heroExpBetween(cur.level, t.level), bondExp: t.bond > cur.bond ? bondExpBetween(bondLevels, Math.max(1, cur.bond), t.bond) : 0, unlocks, troopSkill, notes };
+  // Evolution books needed: each band (above Lv. N up to the next band) the levels pass through.
+  const books = EVOLUTION_BOOKS.filter((b, i) => {
+    const top = EVOLUTION_BOOKS[i + 1]?.above ?? 400;
+    return t.level > b.above && cur.level < top;
+  }).map((b) => `${b.tier} (Lv. ${b.above + 1}+)`);
+  return { books, shards: shardsBetween(cur.enhancement, t.enhancement), exp: heroExpBetween(cur.level, t.level), bondExp: t.bond > cur.bond ? bondExpBetween(bondLevels, Math.max(1, cur.bond), t.bond) : 0, unlocks, troopSkill, notes };
 }
 
 export interface Suggestion { heroId: string; hero: string; title: string; detail: string; score: number }

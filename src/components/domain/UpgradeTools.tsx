@@ -34,6 +34,7 @@ export function HeroUpgradePlanner({ hero, entry }: { hero: Hero; entry: RosterE
         </Row>
         {p.exp.unknownRange ? <Text style={type.caption}>EXP for {p.exp.unknownRange} isn't known yet, so it's not included.</Text> : null}
         {!p.exp.exact && p.exp.exp ? <Text style={type.caption}>EXP is spread evenly inside each level bracket, so it's an estimate.</Text> : null}
+        {p.books.length ? <Text style={[type.body, { marginTop: space.sm }]}>Evolution Books: {p.books.join(', ')}</Text> : null}
         {p.bondExp ? <Text style={[type.body, { marginTop: space.sm }]}>Bond EXP about {fmtFull(p.bondExp)} (estimate)</Text> : null}
         {p.troopSkill ? <Text style={[type.body, { marginTop: space.sm }]}>Troop skill {p.troopSkill.from}% → <Text style={{ color: palette.gold }}>{p.troopSkill.to}%</Text></Text> : null}
         {p.unlocks.length ? (

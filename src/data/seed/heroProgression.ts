@@ -23,6 +23,15 @@ export const MAX_ENHANCEMENT = 8;
 /** 5★ → 6★ promotion. */
 export const PROMOTION = { fromStars: 5, toStars: 6, level: 310, enhancement: 5, heroExp: 500_000, t6Books: 2_000 } as const;
 
+/** Evolution Books by level band (in-game tooltips, 29 Nov 2026). T6 ascends 5★ heroes to 6★. */
+export const EVOLUTION_BOOKS = [
+  { tier: 'T1', above: 10, from: 'Mesdi Portal Ch. 1–24' },
+  { tier: 'T2', above: 30, from: 'Mesdi Portal Ch. 3–24' },
+  { tier: 'T3', above: 70, from: 'Mesdi Portal Ch. 8–24' },
+  { tier: 'T4', above: 130, from: 'Mesdi Portal Ch. 13–24' },
+  { tier: 'T5', above: 210, from: 'Mesdi Portal Ch. 19–24' },
+] as const;
+
 /** Hero Specialty unlocks at +8 enhancement and level 350. */
 export const SPECIALTY = { enhancement: 8, level: 350 } as const;
 
