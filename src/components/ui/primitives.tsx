@@ -18,7 +18,7 @@ export function SectionHeader({ title, subtitle, icon: Icon, right }: { title: s
       {Icon ? <View style={s.sectionIcon}><Icon size={16} color={palette.gold} strokeWidth={2} /></View> : <View style={s.sectionDiamond} />}
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <Text style={[type.heading, { letterSpacing: 0.3 }]}>{title}</Text>
+          <Text style={[type.heading, { flexShrink: 1, paddingRight: 2 }]} textBreakStrategy="simple">{title}</Text>
           <View style={s.sectionLine} />
         </View>
         {subtitle ? <Text style={[type.caption, { marginTop: 2 }]}>{subtitle}</Text> : null}
@@ -199,7 +199,7 @@ export const s = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.lg, marginBottom: space.sm },
   sectionIcon: { width: 28, height: 28, borderRadius: radius.sm, backgroundColor: palette.goldDim, borderWidth: 1, borderColor: palette.goldLine, alignItems: 'center', justifyContent: 'center' },
   sectionDiamond: { width: 9, height: 9, marginHorizontal: 4, transform: [{ rotate: '45deg' }], borderWidth: 1.5, borderColor: palette.gold },
-  sectionLine: { flex: 1, height: 1, backgroundColor: palette.goldLine, opacity: 0.6 },
+  sectionLine: { flexGrow: 1, flexShrink: 0, minWidth: 16, height: 1, backgroundColor: palette.goldLine, opacity: 0.6 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.borderStrong, backgroundColor: palette.modal },
   chipText: { fontSize: 13, fontWeight: '600', color: palette.textSecondary },
   chipRow: { gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm },

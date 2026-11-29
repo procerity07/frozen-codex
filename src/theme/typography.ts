@@ -5,9 +5,9 @@ const tabular: TextStyle['fontVariant'] = ['tabular-nums'];
 
 export const type = {
   // Titles and headings use Cinzel (classical fantasy capitals); body text stays the clean system font.
-  display: { fontSize: 26, lineHeight: 34, fontFamily: 'Cinzel_700Bold', color: palette.text, letterSpacing: 0.4 },
-  title: { fontSize: 20, lineHeight: 28, fontFamily: 'Cinzel_700Bold', color: palette.text, letterSpacing: 0.3 },
-  heading: { fontSize: 16, lineHeight: 22, fontFamily: 'Cinzel_700Bold', color: palette.text, letterSpacing: 0.3 },
+  display: { fontSize: 26, lineHeight: 34, fontFamily: 'Cinzel_700Bold', color: palette.text },
+  title: { fontSize: 20, lineHeight: 28, fontFamily: 'Cinzel_700Bold', color: palette.text },
+  heading: { fontSize: 16, lineHeight: 22, fontFamily: 'Cinzel_700Bold', color: palette.text },
   body: { fontSize: 14, lineHeight: 20, fontWeight: '400', color: palette.text },
   bodySecondary: { fontSize: 14, lineHeight: 20, fontWeight: '400', color: palette.textSecondary },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '500', color: palette.textSecondary },
