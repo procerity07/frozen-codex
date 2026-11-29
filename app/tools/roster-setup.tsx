@@ -105,9 +105,16 @@ export default function RosterSetup() {
       // Per-card reads (website) win over whole-screenshot reads; heroes found only one way are kept too.
       const m = parseHeroScan(r.lines, allHeroes).map((x) => {
         const c = r.cards.find((k) => k.heroId === x.heroId);
-        return c ? { ...x, enhancement: c.enhancement ?? x.enhancement, level: c.level ?? x.level } : x;
+        return c ? { ...x, enhancement: c.enhancement ?? x.enhancement, level: c.level ?? x.level, enhSure: c.enhSure, levelSure: c.levelSure } : x;
       });
-      for (const c of r.cards) if (!m.some((x) => x.heroId === c.heroId)) m.push({ heroId: c.heroId, name: allHeroes.find((h) => h.id === c.heroId)!.name, enhancement: c.enhancement, level: c.level, stars: null });
+      for (const c of r.cards) if (!m.some((x) => x.heroId === c.heroId)) m.push({ heroId: c.heroId, name: allHeroes.find((h) => h.id === c.heroId)!.name, enhancement: c.enhancement, level: c.level, stars: null, enhSure: c.enhSure, levelSure: c.levelSure });
+      // Game rules: below 5★ the cap is +5; 3★ reach Lv. 130 and 4★ Lv. 210. Anything past that needs a look.
+      for (const x of m) {
+        const h = allHeroes.find((k) => k.id === x.heroId)!;
+        if (x.enhancement !== null && x.enhancement > (h.rarity < 5 ? 5 : 8)) x.enhSure = false;
+        const cap = h.rarity <= 3 ? 130 : h.rarity === 4 ? 210 : 400;
+        if (x.level !== null && x.level > cap) x.levelSure = false;
+      }
       setMsg('');
       if (!m.length) setMsg('No hero names found. Try a clearer screenshot of your hero list or a hero page.');
       else setScan(m.map((x) => ({ ...x, pick: true })));
@@ -185,22 +192,22 @@ export default function RosterSetup() {
         keyboardShouldPersistTaps="handled"
         initialNumToRender={20}
       />
-      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Check each row against the game and fix any number here. ? = not read (keeps what you had). Stars are not read: set them after.">
+      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Numbers in a gold box were hard to read: check those against the game. ? = not read (keeps what you had). Stars are not read: set them after.">
         {(scan ?? []).map((m, i) => {
           const set = (p: Partial<ScanMatch>) => setScan(scan!.map((x, j) => (j === i ? { ...x, ...p } : x)));
           return (
             <View key={m.heroId} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 4, opacity: m.pick ? 1 : 0.5 }}>
               <Pressable onPress={() => set({ pick: !m.pick } as Partial<ScanMatch>)} hitSlop={6} style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: m.pick ? palette.cyan : palette.border, backgroundColor: m.pick ? palette.cyan : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{m.pick ? <Check size={14} color={palette.bg} /> : null}</Pressable>
               <Text style={[type.body, { flex: 1 }]} noTranslate numberOfLines={1}>{m.name}</Text>
-              <Mini label="Enh." value={m.enhancement === null ? '?' : `+${m.enhancement}`} onMinus={() => set({ enhancement: Math.max(0, (m.enhancement ?? 1) - 1) })} onPlus={() => set({ enhancement: Math.min(8, (m.enhancement ?? -1) + 1) })} />
+              <View style={m.enhSure === false ? { borderWidth: 2, borderColor: palette.gold, borderRadius: radius.sm } : undefined}><Mini label="Enh." value={m.enhancement === null ? '?' : `+${m.enhancement}`} onMinus={() => set({ enhancement: Math.max(0, (m.enhancement ?? 1) - 1), enhSure: true })} onPlus={() => set({ enhancement: Math.min(8, (m.enhancement ?? -1) + 1), enhSure: true })} /></View>
               <View style={{ alignItems: 'center' }}>
                 <Text style={[type.caption, { fontSize: 10 }]}>Level</Text>
                 <TextInput
                   defaultValue={m.level === null ? '' : String(m.level)}
-                  onEndEditing={(ev) => set({ level: Number(ev.nativeEvent.text.replace(/\D/g, '')) || null })}
+                  onEndEditing={(ev) => set({ level: Number(ev.nativeEvent.text.replace(/\D/g, '')) || null, levelSure: true })}
                   onBlur={(ev) => { const t = (ev as unknown as { target?: { value?: string } }).target?.value; if (typeof t === 'string') set({ level: Number(t.replace(/\D/g, '')) || null }); }}
                   keyboardType="number-pad" placeholder="?" placeholderTextColor={palette.textMuted}
-                  style={{ width: 52, height: 30, borderWidth: 1, borderColor: palette.border, borderRadius: radius.sm, color: palette.text, textAlign: 'center', minWidth: 0 }}
+                  style={{ width: 52, height: 30, borderWidth: m.levelSure === false ? 2 : 1, borderColor: m.levelSure === false ? palette.gold : palette.border, borderRadius: radius.sm, color: palette.text, textAlign: 'center', minWidth: 0 }}
                 />
               </View>
             </View>

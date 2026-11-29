@@ -1,6 +1,6 @@
 import type { Hero } from '@/types/game';
 
-export interface ScanMatch { heroId: string; name: string; level: number | null; stars: number | null; enhancement: number | null }
+export interface ScanMatch { heroId: string; name: string; level: number | null; stars: number | null; enhancement: number | null; /** false = please check (shown in gold) */ enhSure?: boolean; levelSure?: boolean }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
 

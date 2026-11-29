@@ -3,6 +3,7 @@ import { requireOptionalNativeModule } from 'expo';
 import * as DocumentPicker from 'expo-document-picker';
 import type { Hero } from '@/types/game';
 import { matchNameWord, parseEnhStrip, parseLevelStrip } from '@/lib/heroScan';
+import { readEnhancement, readLevel, type Bits } from '@/lib/digitMatch';
 
 interface OcrNative { recognizeText(uri: string): Promise<string[]> }
 const native = Platform.OS === 'android' ? requireOptionalNativeModule<OcrNative>('MlTranslate') : null;
@@ -28,10 +29,24 @@ function loadTesseract(): Promise<NonNullable<Window['Tesseract']>> {
 export const canScan = () => Platform.OS === 'web' || !!native?.recognizeText;
 
 /** Values read from one hero card's own number strip (more reliable than reading the whole screenshot). */
-export interface CardRead { heroId: string; enhancement: number | null; level: number | null }
+export interface CardRead { heroId: string; enhancement: number | null; level: number | null; enhSure: boolean; levelSure: boolean }
 export interface ScanResult { lines: string[]; cards: CardRead[] }
 
 const loadImage = (src: string) => new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not open the screenshot')); i.src = src; });
+
+const isOn = (r: number, g: number, b: number, mode: 'gold' | 'white') => (mode === 'gold' ? (r > 170 && g > 130 && b < 150) || (r > 200 && g > 200) : r > 185 && g > 185 && b > 185);
+
+/** Same crop at full size as on/off pixels, for the digit matcher. */
+function cropBits(img: HTMLImageElement, x: number, y: number, w: number, h: number, mode: 'gold' | 'white'): Bits {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  const g = c.getContext('2d')!;
+  g.drawImage(img, Math.round(x), Math.round(y), c.width, c.height, 0, 0, c.width, c.height);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  const bits = new Uint8Array(c.width * c.height);
+  for (let i = 0; i < bits.length; i++) bits[i] = isOn(d[i * 4]!, d[i * 4 + 1]!, d[i * 4 + 2]!, mode) ? 1 : 0;
+  return { w: c.width, h: c.height, bits };
+}
 
 /** Crops part of the image, scales it up and keeps only bright text (white or gold), as black on white. */
 function cleanCrop(img: HTMLImageElement, x: number, y: number, w: number, h: number, mode: 'gold' | 'white'): HTMLCanvasElement {
@@ -43,8 +58,7 @@ function cleanCrop(img: HTMLImageElement, x: number, y: number, w: number, h: nu
   const d = g.getImageData(0, 0, c.width, c.height);
   for (let i = 0; i < d.data.length; i += 4) {
     const r = d.data[i]!; const gg = d.data[i + 1]!; const b = d.data[i + 2]!;
-    const on = mode === 'gold' ? (r > 170 && gg > 130 && b < 150) || (r > 200 && gg > 200) : r > 185 && gg > 185 && b > 185;
-    const v = on ? 0 : 255;
+    const v = isOn(r, gg, b, mode) ? 0 : 255;
     d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
   }
   g.putImageData(d, 0, 0);
@@ -87,9 +101,20 @@ export async function scanScreenshots(heroes: Pick<Hero, 'id' | 'name'>[], onPro
         const col = Math.min(2, Math.floor(((w.bbox.x0 + w.bbox.x1) / 2) / colW));
         const top = Math.max(0, w.bbox.y0 - 1.06 * colW);
         const h16 = colW * 0.16;
-        const e = await plus.recognize(cleanCrop(img, col * colW + 0.02 * colW, top, 0.28 * colW, h16, 'gold'));
-        const l = await lv.recognize(cleanCrop(img, col * colW + 0.55 * colW, top, 0.43 * colW, h16, 'white'));
-        cards.push({ heroId: h!.id, enhancement: parseEnhStrip(e.data.text), level: parseLevelStrip(l.data.text) });
+        const ex = col * colW + 0.02 * colW; const lx = col * colW + 0.55 * colW;
+        // 1) Match against the game's own digits. 2) If unsure, ask the text reader; agreeing reads count as sure.
+        const em = readEnhancement(cropBits(img, ex, top, 0.28 * colW, h16, 'gold'));
+        const lm = readLevel(cropBits(img, lx, top, 0.43 * colW, h16, 'white'));
+        let enh = em.value; let enhSure = em.sure; let lvl = lm.value; let levelSure = lm.sure;
+        if (!enhSure) {
+          const t = parseEnhStrip((await plus.recognize(cleanCrop(img, ex, top, 0.28 * colW, h16, 'gold'))).data.text);
+          if (t !== null) { enhSure = t === enh; enh = t; }
+        }
+        if (!levelSure) {
+          const t = parseLevelStrip((await lv.recognize(cleanCrop(img, lx, top, 0.43 * colW, h16, 'white'))).data.text);
+          if (t !== null) { levelSure = t === lvl; lvl = t; }
+        }
+        cards.push({ heroId: h!.id, enhancement: enh, level: lvl, enhSure, levelSure });
       }
     }
   } finally {
