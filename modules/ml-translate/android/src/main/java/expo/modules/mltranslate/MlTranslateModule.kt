@@ -14,11 +14,36 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import android.net.Uri
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import java.util.Locale
 
 /** English -> phone language, fully on the device. The language model (~30 MB) downloads once. */
 class MlTranslateModule : Module() {
   private val clients = HashMap<String, Translator>()
+  private var cachedUri: String? = null
+  private var cachedBitmap: Bitmap? = null
+
+  /** Decodes a screenshot once and keeps it while its cards are read. */
+  private fun bitmapFor(uri: String): Bitmap {
+    if (cachedUri == uri) cachedBitmap?.let { return it }
+    val ctx = appContext.reactContext ?: throw IllegalStateException("No context")
+    val bmp = ctx.contentResolver.openInputStream(Uri.parse(uri)).use { BitmapFactory.decodeStream(it) }
+      ?: throw IllegalStateException("Could not open the screenshot")
+    cachedBitmap?.recycle(); cachedBitmap = bmp; cachedUri = uri
+    return bmp
+  }
+
+  /** Bright text (gold "+N" or white "Lv.N") becomes 1, everything else 0. */
+  private fun isOn(px: Int, gold: Boolean): Boolean {
+    val r = (px shr 16) and 0xFF; val g = (px shr 8) and 0xFF; val b = px and 0xFF
+    return if (gold) (r > 170 && g > 130 && b < 150) || (r > 200 && g > 200) else r > 185 && g > 185 && b > 185
+  }
+
+  private fun crop(bmp: Bitmap, x: Int, y: Int, w: Int, h: Int): Bitmap {
+    val cx = x.coerceIn(0, bmp.width - 1); val cy = y.coerceIn(0, bmp.height - 1)
+    return Bitmap.createBitmap(bmp, cx, cy, w.coerceAtMost(bmp.width - cx).coerceAtLeast(1), h.coerceAtMost(bmp.height - cy).coerceAtLeast(1))
+  }
 
   private fun client(tag: String): Translator? {
     val lang = TranslateLanguage.fromLanguageTag(tag) ?: return null
@@ -90,6 +115,47 @@ class MlTranslateModule : Module() {
           .addOnSuccessListener { r -> promise.resolve(r.textBlocks.flatMap { b -> b.lines.map { it.text } }) }
           .addOnFailureListener { e -> promise.reject("ERR_OCR", e.message ?: "Could not read the screenshot", e) }
       } catch (e: Exception) { promise.reject("ERR_OCR", e.message ?: "Could not open the screenshot", e) }
+    }
+
+    /** Words with positions, plus the image size (for reading each hero card separately). */
+    AsyncFunction("recognizeLayout") { uri: String, promise: Promise ->
+      try {
+        val bmp = bitmapFor(uri)
+        TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(InputImage.fromBitmap(bmp, 0))
+          .addOnSuccessListener { r ->
+            val words = r.textBlocks.flatMap { b -> b.lines.flatMap { l -> l.elements.map { e ->
+              val bb = e.boundingBox
+              mapOf("text" to e.text, "x0" to (bb?.left ?: 0), "y0" to (bb?.top ?: 0), "x1" to (bb?.right ?: 0), "y1" to (bb?.bottom ?: 0))
+            } } }
+            val lines = r.textBlocks.flatMap { b -> b.lines.map { it.text } }
+            promise.resolve(mapOf("width" to bmp.width, "height" to bmp.height, "words" to words, "lines" to lines))
+          }
+          .addOnFailureListener { e -> promise.reject("ERR_OCR", e.message ?: "Could not read the screenshot", e) }
+      } catch (e: Exception) { promise.reject("ERR_OCR", e.message ?: "Could not open the screenshot", e) }
+    }
+
+    /** One crop as a string of 0/1 pixels (row by row) for the digit matcher. */
+    AsyncFunction("cropBits") { uri: String, x: Int, y: Int, w: Int, h: Int, gold: Boolean, promise: Promise ->
+      try {
+        val c = crop(bitmapFor(uri), x, y, w, h)
+        val px = IntArray(c.width * c.height); c.getPixels(px, 0, c.width, 0, 0, c.width, c.height)
+        val sb = StringBuilder(px.size); for (p in px) sb.append(if (isOn(p, gold)) '1' else '0')
+        promise.resolve(mapOf("w" to c.width, "h" to c.height, "bits" to sb.toString()))
+      } catch (e: Exception) { promise.reject("ERR_CROP", e.message ?: "Could not crop", e) }
+    }
+
+    /** Backup read of one crop: scaled up 3x, black text on white, read by the text reader. */
+    AsyncFunction("readCrop") { uri: String, x: Int, y: Int, w: Int, h: Int, gold: Boolean, promise: Promise ->
+      try {
+        val c = crop(bitmapFor(uri), x, y, w, h)
+        val big = Bitmap.createScaledBitmap(c, c.width * 3, c.height * 3, true)
+        val px = IntArray(big.width * big.height); big.getPixels(px, 0, big.width, 0, 0, big.width, big.height)
+        for (i in px.indices) px[i] = if (isOn(px[i], gold)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
+        val out = Bitmap.createBitmap(px, big.width, big.height, Bitmap.Config.ARGB_8888)
+        TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(InputImage.fromBitmap(out, 0))
+          .addOnSuccessListener { r -> promise.resolve(r.text) }
+          .addOnFailureListener { e -> promise.reject("ERR_OCR", e.message ?: "Could not read", e) }
+      } catch (e: Exception) { promise.reject("ERR_CROP", e.message ?: "Could not crop", e) }
     }
 
     OnDestroy { clients.values.forEach { it.close() }; clients.clear() }

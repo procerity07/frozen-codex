@@ -5,7 +5,13 @@ import type { Hero } from '@/types/game';
 import { matchNameWord, parseEnhStrip, parseLevelStrip } from '@/lib/heroScan';
 import { readEnhancement, readLevel, type Bits } from '@/lib/digitMatch';
 
-interface OcrNative { recognizeText(uri: string): Promise<string[]> }
+interface NWord { text: string; x0: number; y0: number; x1: number; y1: number }
+interface OcrNative {
+  recognizeText(uri: string): Promise<string[]>;
+  recognizeLayout?(uri: string): Promise<{ width: number; height: number; words: NWord[]; lines: string[] }>;
+  cropBits?(uri: string, x: number, y: number, w: number, h: number, gold: boolean): Promise<{ w: number; h: number; bits: string }>;
+  readCrop?(uri: string, x: number, y: number, w: number, h: number, gold: boolean): Promise<string>;
+}
 const native = Platform.OS === 'android' ? requireOptionalNativeModule<OcrNative>('MlTranslate') : null;
 
 interface TWord { text: string; bbox: { x0: number; y0: number; x1: number; y1: number } }
@@ -65,6 +71,35 @@ function cleanCrop(img: HTMLImageElement, x: number, y: number, w: number, h: nu
   return c;
 }
 
+interface CardIO {
+  bits(x: number, y: number, w: number, h: number, gold: boolean): Promise<Bits>;
+  enhText(x: number, y: number, w: number, h: number): Promise<string>;
+  levelText(x: number, y: number, w: number, h: number): Promise<string>;
+}
+
+/**
+ * For each hero name on the screenshot, reads that card's "+N" and "Lv.N" from small crops above the name:
+ * 1) digit matching against the game's own font; 2) if unsure, the text reader as backup (agreeing = sure).
+ */
+async function readCards(words: TWord[], imgW: number, heroes: Pick<Hero, 'id' | 'name'>[], cards: CardRead[], progress: (i: number, n: number) => void, io: CardIO) {
+  const named = words.map((w) => ({ w, h: matchNameWord(w.text, heroes) })).filter((x) => x.h && !cards.some((c) => c.heroId === x.h!.id));
+  const colW = imgW / 3;
+  for (const [i, { w, h }] of named.entries()) {
+    if (cards.some((c) => c.heroId === h!.id)) continue;
+    progress(i + 1, named.length);
+    const col = Math.min(2, Math.floor((w.bbox.x0 + w.bbox.x1) / 2 / colW));
+    const top = Math.max(0, w.bbox.y0 - 1.06 * colW);
+    const h16 = colW * 0.16;
+    const ex = col * colW + 0.02 * colW; const lx = col * colW + 0.55 * colW;
+    const em = readEnhancement(await io.bits(ex, top, 0.28 * colW, h16, true));
+    const lm = readLevel(await io.bits(lx, top, 0.43 * colW, h16, false));
+    let enh = em.value; let enhSure = em.sure; let lvl = lm.value; let levelSure = lm.sure;
+    if (!enhSure) { const t = parseEnhStrip(await io.enhText(ex, top, 0.28 * colW, h16)); if (t !== null) { enhSure = t === enh; enh = t; } }
+    if (!levelSure) { const t = parseLevelStrip(await io.levelText(lx, top, 0.43 * colW, h16)); if (t !== null) { levelSure = t === lvl; lvl = t; } }
+    cards.push({ heroId: h!.id, enhancement: enh, level: lvl, enhSure, levelSure });
+  }
+}
+
 /**
  * Lets the player pick screenshots and reads them on the device.
  * Website: finds hero names first, then reads each card's "+N" and "Lv.N" from its own small, cleaned crop,
@@ -77,7 +112,22 @@ export async function scanScreenshots(heroes: Pick<Hero, 'id' | 'name'>[], onPro
   const cards: CardRead[] = [];
   if (Platform.OS !== 'web') {
     if (!native) throw new Error('Screenshot reading needs the latest app version.');
-    for (const a of res.assets) lines.push(...(await native.recognizeText(a.uri)));
+    if (!native.recognizeLayout || !native.cropBits || !native.readCrop) {
+      for (const a of res.assets) lines.push(...(await native.recognizeText(a.uri)));
+      return { lines, cards };
+    }
+    for (const [ai, a] of res.assets.entries()) {
+      onProgress?.(`Reading screenshot ${ai + 1} of ${res.assets.length}…`);
+      const L = await native.recognizeLayout(a.uri);
+      lines.push(...L.lines);
+      const words = L.words.map((w) => ({ text: w.text, bbox: { x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 } }));
+      const r = (n: number) => Math.round(n);
+      await readCards(words, L.width, heroes, cards, (i, n) => onProgress?.(`Screenshot ${ai + 1}: reading hero ${i} of ${n}…`), {
+        bits: async (x, y, w, h, gold) => { const b = await native.cropBits!(a.uri, r(x), r(y), r(w), r(h), gold); return { w: b.w, h: b.h, bits: Uint8Array.from(b.bits, (c) => (c === '1' ? 1 : 0)) }; },
+        enhText: (x, y, w, h) => native.readCrop!(a.uri, r(x), r(y), r(w), r(h), true),
+        levelText: (x, y, w, h) => native.readCrop!(a.uri, r(x), r(y), r(w), r(h), false),
+      });
+    }
     return { lines, cards };
   }
   onProgress?.('Loading the text reader…');
@@ -94,28 +144,11 @@ export async function scanScreenshots(heroes: Pick<Hero, 'id' | 'name'>[], onPro
       const r = await full.recognize(img.src, {}, { blocks: true, text: true });
       lines.push(...r.data.text.split('\n'));
       const words = (r.data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
-      const named = words.map((w) => ({ w, h: matchNameWord(w.text, heroes) })).filter((x) => x.h && !cards.some((c) => c.heroId === x.h!.id));
-      const colW = img.naturalWidth / 3;
-      for (const [i, { w, h }] of named.entries()) {
-        onProgress?.(`Screenshot ${ai + 1}: reading hero ${i + 1} of ${named.length}…`);
-        const col = Math.min(2, Math.floor(((w.bbox.x0 + w.bbox.x1) / 2) / colW));
-        const top = Math.max(0, w.bbox.y0 - 1.06 * colW);
-        const h16 = colW * 0.16;
-        const ex = col * colW + 0.02 * colW; const lx = col * colW + 0.55 * colW;
-        // 1) Match against the game's own digits. 2) If unsure, ask the text reader; agreeing reads count as sure.
-        const em = readEnhancement(cropBits(img, ex, top, 0.28 * colW, h16, 'gold'));
-        const lm = readLevel(cropBits(img, lx, top, 0.43 * colW, h16, 'white'));
-        let enh = em.value; let enhSure = em.sure; let lvl = lm.value; let levelSure = lm.sure;
-        if (!enhSure) {
-          const t = parseEnhStrip((await plus.recognize(cleanCrop(img, ex, top, 0.28 * colW, h16, 'gold'))).data.text);
-          if (t !== null) { enhSure = t === enh; enh = t; }
-        }
-        if (!levelSure) {
-          const t = parseLevelStrip((await lv.recognize(cleanCrop(img, lx, top, 0.43 * colW, h16, 'white'))).data.text);
-          if (t !== null) { levelSure = t === lvl; lvl = t; }
-        }
-        cards.push({ heroId: h!.id, enhancement: enh, level: lvl, enhSure, levelSure });
-      }
+      await readCards(words, img.naturalWidth, heroes, cards, (i, n) => onProgress?.(`Screenshot ${ai + 1}: reading hero ${i} of ${n}…`), {
+        bits: async (x, y, w, h, gold) => cropBits(img, x, y, w, h, gold ? 'gold' : 'white'),
+        enhText: async (x, y, w, h) => (await plus.recognize(cleanCrop(img, x, y, w, h, 'gold'))).data.text,
+        levelText: async (x, y, w, h) => (await lv.recognize(cleanCrop(img, x, y, w, h, 'white'))).data.text,
+      });
     }
   } finally {
     await Promise.all([full.terminate(), plus.terminate(), lv.terminate()]);
