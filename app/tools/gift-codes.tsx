@@ -5,7 +5,8 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import * as WebBrowser from 'expo-web-browser';
 import { WebView } from 'react-native-webview';
-import { Check, Copy, ExternalLink, Plus, Trash } from 'lucide-react-native';
+import { Check, Copy, ExternalLink, Plus, RefreshCw, Trash } from 'lucide-react-native';
+import { checkForUpdates, DEFAULT_MANIFEST_URL } from '@/db/ota';
 import type { GiftCode } from '@/types/game';
 import { addGiftCode, listGiftCodes, removeGiftCode } from '@/db/repo';
 import { CODES_CHECKED_ON, GIFT_CODE_URL } from '@/data/seed';
@@ -25,6 +26,20 @@ export default function GiftCodeVault() {
   const toggleClaimed = useAppStore((s) => s.toggleClaimed);
   const realm = useAppStore((s) => s.realm);
   const setRealm = useAppStore((s) => s.setRealm);
+
+  const manifestUrl = useAppStore((s) => s.manifestUrl);
+  const [fetching, setFetching] = useState(false);
+  const [fetchMsg, setFetchMsg] = useState('');
+  const getLatest = async () => {
+    setFetching(true); setFetchMsg('');
+    const before = new Set(codes.map((c) => c.code));
+    const r = await checkForUpdates(manifestUrl.trim() || DEFAULT_MANIFEST_URL);
+    const now = await listGiftCodes().catch(() => codes);
+    setCodes(now);
+    const added = now.filter((c) => !before.has(c.code)).length;
+    setFetchMsg(r.status === 'error' ? `Couldn't check: ${r.message}` : added ? `${added} new code${added === 1 ? '' : 's'} added.` : 'You already have the latest codes.');
+    setFetching(false);
+  };
 
   const refresh = useCallback(() => { listGiftCodes().then(setCodes).catch(() => undefined); }, []);
   useEffect(refresh, [refresh]);
@@ -57,6 +72,10 @@ export default function GiftCodeVault() {
         </Row>
       </Card>
 
+      <View style={{ marginTop: space.md }}>
+        <Button icon={RefreshCw} variant="gold" label={fetching ? 'Checking…' : 'Get latest codes'} disabled={fetching} onPress={() => { void getLatest(); }} />
+        {fetchMsg ? <Text style={[type.caption, { marginTop: 4, color: palette.gold }]}>{fetchMsg}</Text> : <Text style={[type.caption, { marginTop: 4 }]}>New codes are found online twice a day. Tap to download them (also updates other app data).</Text>}
+      </View>
       <SectionHeader title="Codes" subtitle={`${codes.length - claimed.filter((c) => codes.some((x) => x.code === c)).length} unclaimed · tap to copy${CODES_CHECKED_ON ? ` · list updated ${CODES_CHECKED_ON}` : ''}`} />
       <Segmented options={['unclaimed', 'claimed', 'all'] as const} value={filter} onChange={setFilter} labels={{ unclaimed: 'Unclaimed', claimed: 'Claimed', all: 'All' }} />
       <View style={{ marginTop: space.md }}>
