@@ -21,7 +21,7 @@ export const guides: Guide[] = [
     id: 'monster-den', title: 'Monster Den Rally Optimization', summary: 'Maximise Strike Out points per stamina.',
     sections: [
       { heading: 'Rally composition', points: ['Lead with an element that counters the den boss.', 'Bring heroes with DoT for long fights.'] },
-      { heading: 'Point math', points: ['Dens Lv. 1–45 award 4,500–18,000 Strike Out points.', 'Raw stamina is worth 600 points — dens are the better use on weekends.'] },
+      { heading: 'Point math', points: ['Dens Lv. 1–50 award 4,500–18,000 Strike Out points (in-game); Lv. 35+ all give 18,000.', 'Raw stamina is worth 600 points — dens are the better use on weekends.'] },
     ],
   },
   {
