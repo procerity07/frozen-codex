@@ -237,10 +237,24 @@ const baseEvents: GameEvent[] = [
     rewards: ['Realm ranking chests', 'Diamonds'],
   }),
   ev({
-    name: 'Scorching Front', category: C('Cross-Realm War'), cadence: 'Weekly, Saturday to Monday', cycleWeek: W('Both'), days: ['Sat', 'Sun', 'Mon'],
-    summary: 'Volcano battle for Fire Crystals; runs Saturday to Monday 24:00 UTC.',
-    rules: ['Schedule confirmed from the in-game Event Schedule (week of 23 Nov 2026).', '1 Fire Crystal = 1 point.', '3 free teleports, then scaling diamond cost.', 'Goblin Rocket and Shield map pickups; central supply chests.', 'Realm Hospital fully heals for free after the event.'],
-    rewards: ['Ranking chests'],
+    name: 'Scorching Front', category: C('Cross-Realm War'), cadence: 'Weekly: sign up Sat–Sun, 6 sessions Sun 11:00 → Mon 08:55 UTC', cycleWeek: W('Both'), days: ['Sat', 'Sun', 'Mon'],
+    summary: 'Volcano battle for Fire Crystals. Sign up for ONE 55-minute session: Sun 11:00, 13:00 or 19:00, or Mon 01:00, 04:00 or 08:00 UTC (in-game, week of 29 Nov 2026).',
+    rules: [
+      'Sessions (in-game, 29–30 Nov 2026, UTC): Sun 11:00–11:55, 13:00–13:55, 19:00–19:55 · Mon 01:00–01:55, 04:00–04:55, 08:00–08:55. Registration closes when the first session starts.',
+      'Each round has several sessions and you can sign up for only one.',
+      'Fire Crystals of different levels sit in the volcano; higher levels collect faster. Players are ranked by crystals collected.',
+      '1 Fire Crystal = 1 point.',
+      'Soldiers who die go to the Realm Hospital (no resources needed) and are fully healed after the event.',
+      'No Random or Advanced Teleport. 3 free teleports per event, then each teleport costs more Diamonds.',
+      'Goblin Explosive Rocket and Goblin Defense Shield items spawn on the map and give battle advantages (not against castles).',
+      'Supply chests appear in the central area as the event goes on; capturing one gives a large number of Fire Crystals.',
+      'Once signed up you cannot immigrate until the event ends. You cannot pillage resources by attacking enemy castles.',
+      'Ranking rewards are sent by mail after the event.',
+      'Personal rewards (points: diamond chest): 2,000 · 5,000 · 7,500 · 10,000 · 15,000 (200 each) · 20,000 · 30,000 · 40,000 · 60,000 · 80,000 (400 each) · 100,000 (800). Every phase also gives 20x 1,000 EXP flasks, a 10,000 Dragon item, 10 red and 10 green 1-star essence; phases 9–11 add 1 gold hero shard.',
+      'Rank rewards: No.1 avatar frame, 10 gold hero shards, 50 chests, 200 + 200 Dragon 500-pt items · No.2 frame, 7, 30, 150 + 150 · No.3 frame, 5, 20, 100 + 100 · No.4–10 frame, 4, 15, 60 + 60 · No.11–20 3 red hero cards, 10 chests, 50 + 50 · No.21–40 2 cards, 5, 40 + 40 · No.41–80 1 card, 3, 20 + 20.',
+    ],
+    rewards: ['Avatar frame (top 10)', 'Gold hero shards', 'Diamond chests (up to 800)', 'Dragon Military and Civil 500-pt items', 'Red hero cards', '1-star essences'],
+    tips: ['Pick the session when most of your alliance is online — you only get one.', 'Save your 3 free teleports for supply chests in the centre.', 'Deaths are healed free afterwards, so fight hard.'],
   }),
 
   // ---------------- E. Mini-games ----------------
@@ -290,6 +304,6 @@ const baseEvents: GameEvent[] = [
 /** Events taken out of the app (not in the game). Deleted from saved data and never re-added by updates. */
 export const REMOVED_EVENT_IDS = ['alliance-duel'];
 
-export const EVENT_DATA_REVISION = 30; // 30 = Alliance Duel removed (not in the game); // 29 = Royal Arms Race phases, Elemental Seal III rules and phases (in-game); // 28 = Ace Lord D4, Army Expansion, Ancient Prologue Arms Race (in-game); // 27 = Conquest of Lords realm trophies for Bronze/Silver; // 26 = Conquest of Lords realm trophies for Gold and Platinum; // 25 = Conquest of Lords Diamond rewards and realm trophies; // 24 = Conquest of Lords Platinum rewards; // 23 = Conquest of Lords Gold rewards; // 22 = Conquest of Lords point tables and Realm Quests; // 21 = Conquest of Lords Silver rewards complete; // 20 = Conquest of Lords Bronze/Silver rewards; // 19 = Conquest of Lords in-game intro and grade rules (6-hour hold); // 18 = Conquest of Lords personal reward tiers and point quests (in-game); // 17 = Conquest of Lords Sat 12:00–Sun 10:00 (in-game); // 16 = in-game Event Schedule: Royal Arms Race Thu–Sat, Oblivion War Wed–Sat; // 15 = Oblivion War full in-game rules, slots, points and leagues; // 14 = Ace Lord Day 3 points and phase rewards; // 13 = Infernal Gate damage reward tiers; // 12 = Alliance Duel removed from the schedule; 11 = Oblivion War registration Wed, battle Fri; 10 = Shadow Expedition in-game rules; 9 = Wonder House in-game rules; 8 = Infernal Gate in-game rules and kill rewards; 5 = Elemental Seal reward names; 6 = Undead Scourge preview rewards; 7 = Curio point table and Ace Lord Day 2 (in-game)
+export const EVENT_DATA_REVISION = 31; // 31 = Scorching Front sessions, rules and rewards (in-game); // 30 = Alliance Duel removed (not in the game); // 29 = Royal Arms Race phases, Elemental Seal III rules and phases (in-game); // 28 = Ace Lord D4, Army Expansion, Ancient Prologue Arms Race (in-game); // 27 = Conquest of Lords realm trophies for Bronze/Silver; // 26 = Conquest of Lords realm trophies for Gold and Platinum; // 25 = Conquest of Lords Diamond rewards and realm trophies; // 24 = Conquest of Lords Platinum rewards; // 23 = Conquest of Lords Gold rewards; // 22 = Conquest of Lords point tables and Realm Quests; // 21 = Conquest of Lords Silver rewards complete; // 20 = Conquest of Lords Bronze/Silver rewards; // 19 = Conquest of Lords in-game intro and grade rules (6-hour hold); // 18 = Conquest of Lords personal reward tiers and point quests (in-game); // 17 = Conquest of Lords Sat 12:00–Sun 10:00 (in-game); // 16 = in-game Event Schedule: Royal Arms Race Thu–Sat, Oblivion War Wed–Sat; // 15 = Oblivion War full in-game rules, slots, points and leagues; // 14 = Ace Lord Day 3 points and phase rewards; // 13 = Infernal Gate damage reward tiers; // 12 = Alliance Duel removed from the schedule; 11 = Oblivion War registration Wed, battle Fri; 10 = Shadow Expedition in-game rules; 9 = Wonder House in-game rules; 8 = Infernal Gate in-game rules and kill rewards; 5 = Elemental Seal reward names; 6 = Undead Scourge preview rewards; 7 = Curio point table and Ace Lord Day 2 (in-game)
 
 export const events: GameEvent[] = baseEvents.map((e) => ({ ...e, revision: EVENT_DATA_REVISION }));

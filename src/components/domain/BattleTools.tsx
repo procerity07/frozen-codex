@@ -23,8 +23,8 @@ const WARS = [
   },
   {
     name: 'Scorching Front', color: palette.danger, rows: [
-      ['When', 'Weekly Sun/Mon · single sign-up session'], ['Win', 'Most Fire Crystals'], ['Hazards', 'Teleports: 3 free, then rising diamond cost'],
-      ['Safety', 'Goblin Shield pickups'], ['Deaths', 'Realm Hospital fully heals free after event'], ['Score', '1 Fire Crystal = 1 point · central supply chests'],
+      ['When', 'Sign up for ONE 55-min session · Sun 11:00, 13:00, 19:00 · Mon 01:00, 04:00, 08:00 UTC'], ['Win', 'Most Fire Crystals'], ['Hazards', 'Teleports: 3 free, then rising diamond cost'],
+      ['Safety', 'Goblin Shield and Rocket pickups · no pillaging castles'], ['Deaths', 'Realm Hospital fully heals free after event'], ['Score', '1 Fire Crystal = 1 point · central supply chests'],
     ],
   },
 ];
