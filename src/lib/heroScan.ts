@@ -99,3 +99,33 @@ export function parseHeroScan(lines: string[], heroes: Pick<Hero, 'id' | 'name' 
   });
   return [...found.values()];
 }
+
+/** Enhancement from a cropped, cleaned "+N" strip ("+17" = +1, "+71" = +1, "414" = +4). */
+export function parseEnhStrip(raw: string): number | null {
+  const ds = raw.trim().startsWith('+') ? raw.trim().slice(1) : raw.trim();
+  const i = ds.search(/[0-8]/);
+  if (i < 0) return null;
+  // The game's italic "+1" is often read as "7" or "71"; real +7 is rare (fix it on the review screen).
+  if (ds[i] === '7') return 1;
+  return Number(ds[i]);
+}
+
+/** Level from a cropped "Lv.N" strip: digits after the "Lv." part; "Lv." with no digits = Lv. 1 (the thin "1" is often dropped). */
+export function parseLevelStrip(raw: string): number | null {
+  const t = raw.trim();
+  const hasL = /[Lv.]/.test(t);
+  let d = t.replace(/^.*[Lv.]/, '').replace(/\D/g, '');
+  if (!d) return hasL ? 1 : null;
+  if (!hasL && d.length >= 2 && d[0] === '1' && (d.length === 4 || Number(d) > 400)) d = d.slice(1);
+  const n = Number(d);
+  return n >= 1 && n <= 400 ? n : null;
+}
+
+/** Name word → hero (exact first word, or one misread letter for names of 5+ letters). */
+export function matchNameWord(word: string, heroes: Pick<Hero, 'id' | 'name'>[]): Pick<Hero, 'id' | 'name'> | null {
+  const w = norm(word);
+  if (w.length < 3) return null;
+  return heroes.find((h) => norm(h.name.split(' ')[0]!) === w)
+    ?? heroes.find((h) => { const k = norm(h.name.split(' ')[0]!); return k.length >= 5 && lev1(w, k); })
+    ?? null;
+}

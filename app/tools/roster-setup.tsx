@@ -100,9 +100,15 @@ export default function RosterSetup() {
   const doScan = async () => {
     setMsg(''); setBusy(true);
     try {
-      const lines = await scanScreenshots();
-      if (!lines) return;
-      const m = parseHeroScan(lines, allHeroes);
+      const r = await scanScreenshots(allHeroes, setMsg);
+      if (!r) return;
+      // Per-card reads (website) win over whole-screenshot reads; heroes found only one way are kept too.
+      const m = parseHeroScan(r.lines, allHeroes).map((x) => {
+        const c = r.cards.find((k) => k.heroId === x.heroId);
+        return c ? { ...x, enhancement: c.enhancement ?? x.enhancement, level: c.level ?? x.level } : x;
+      });
+      for (const c of r.cards) if (!m.some((x) => x.heroId === c.heroId)) m.push({ heroId: c.heroId, name: allHeroes.find((h) => h.id === c.heroId)!.name, enhancement: c.enhancement, level: c.level, stars: null });
+      setMsg('');
       if (!m.length) setMsg('No hero names found. Try a clearer screenshot of your hero list or a hero page.');
       else setScan(m.map((x) => ({ ...x, pick: true })));
     } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
@@ -179,14 +185,27 @@ export default function RosterSetup() {
         keyboardShouldPersistTaps="handled"
         initialNumToRender={20}
       />
-      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Untick any that are wrong. Enhancement reads well; levels and stars often need fixing after. Missing values keep what you had.">
-        {(scan ?? []).map((m, i) => (
-          <Pressable key={m.heroId} onPress={() => setScan(scan!.map((x, j) => (j === i ? { ...x, pick: !x.pick } : x)))} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs }}>
-            <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: m.pick ? palette.cyan : palette.border, backgroundColor: m.pick ? palette.cyan : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{m.pick ? <Check size={14} color={palette.bg} /> : null}</View>
-            <Text style={[type.body, { flex: 1 }]} noTranslate>{m.name}</Text>
-            <Text style={type.caption} noTranslate>{[m.stars ? `${m.stars}★` : null, m.level !== null ? `Lv. ${m.level}` : null, m.enhancement !== null ? `+${m.enhancement}` : null].filter(Boolean).join(' · ') || 'name only'}</Text>
-          </Pressable>
-        ))}
+      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Check each row against the game and fix any number here. ? = not read (keeps what you had). Stars are not read: set them after.">
+        {(scan ?? []).map((m, i) => {
+          const set = (p: Partial<ScanMatch>) => setScan(scan!.map((x, j) => (j === i ? { ...x, ...p } : x)));
+          return (
+            <View key={m.heroId} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 4, opacity: m.pick ? 1 : 0.5 }}>
+              <Pressable onPress={() => set({ pick: !m.pick } as Partial<ScanMatch>)} hitSlop={6} style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: m.pick ? palette.cyan : palette.border, backgroundColor: m.pick ? palette.cyan : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{m.pick ? <Check size={14} color={palette.bg} /> : null}</Pressable>
+              <Text style={[type.body, { flex: 1 }]} noTranslate numberOfLines={1}>{m.name}</Text>
+              <Mini label="Enh." value={m.enhancement === null ? '?' : `+${m.enhancement}`} onMinus={() => set({ enhancement: Math.max(0, (m.enhancement ?? 1) - 1) })} onPlus={() => set({ enhancement: Math.min(8, (m.enhancement ?? -1) + 1) })} />
+              <View style={{ alignItems: 'center' }}>
+                <Text style={[type.caption, { fontSize: 10 }]}>Level</Text>
+                <TextInput
+                  defaultValue={m.level === null ? '' : String(m.level)}
+                  onEndEditing={(ev) => set({ level: Number(ev.nativeEvent.text.replace(/\D/g, '')) || null })}
+                  onBlur={(ev) => { const t = (ev as unknown as { target?: { value?: string } }).target?.value; if (typeof t === 'string') set({ level: Number(t.replace(/\D/g, '')) || null }); }}
+                  keyboardType="number-pad" placeholder="?" placeholderTextColor={palette.textMuted}
+                  style={{ width: 52, height: 30, borderWidth: 1, borderColor: palette.border, borderRadius: radius.sm, color: palette.text, textAlign: 'center', minWidth: 0 }}
+                />
+              </View>
+            </View>
+          );
+        })}
         <View style={{ marginTop: space.md }}><Button label="Add to my heroes" onPress={addScan} /></View>
       </BottomSheet>
       <BottomSheet visible={sheet === 'fill'} onClose={() => setSheet(null)} title="Quick fill" subtitle="Applies to the heroes shown in the list right now (use the filters first)." heightRatio={0.6}>
