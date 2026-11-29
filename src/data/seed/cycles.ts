@@ -73,6 +73,8 @@ export const aceLordDayPhases: Record<number, PhaseReward[]> = {
     { phase: 6, points: 600000, reward: '2x Hero Choice Card, 500-Diamond chest, 1x 30% boost, 30,000 Stone, Iron' },
   ],
   6: [
+    { phase: 1, points: 25000, reward: '6x 60m Speedup, 150,000 Food, 150,000 Wood (estimated)' },
+    { phase: 2, points: 50000, reward: '6x 60m Speedup, 150,000 Food, 150,000 Wood (estimated)' },
     { phase: 3, points: 100000, reward: '6x 60m Speedup, 150,000 Food, 150,000 Wood' },
     { phase: 4, points: 200000, reward: '6x 60m Speedup, 150,000 Food, 150,000 Wood' },
     { phase: 5, points: 400000, reward: '500-Diamond chest, 1x Build Speed +30% (1 hour), 150,000 Food, 150,000 Wood' },
