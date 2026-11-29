@@ -6,20 +6,44 @@ const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]
 
 interface Vals { enhancement: number | null; level: number | null }
 
-/** "+5 Lv.310 +4 Lv.295" → one entry per card, left to right. */
-function valuesIn(line: string): Vals[] {
-  const out: Vals[] = [];
-  const re = /\+\s?([0-8])(?!\d)|\b(?:lv|lvl|level)\.?\s*(\d{1,3})\b/gi;
-  for (let m = re.exec(line); m; m = re.exec(line)) {
-    if (m[1] !== undefined) out.push({ enhancement: Number(m[1]), level: null });
-    else {
-      const last = out[out.length - 1];
-      if (last && last.level === null) last.level = Number(m[2]);
-      else out.push({ enhancement: null, level: Number(m[2]) });
-    }
-  }
-  return out;
+/** Reads a level from text-reader output where "Lv." is often misread ("10237" = Lv.237, "3100" = Lv.310°). */
+export function cleanLevel(raw: string): number | null {
+  const d = raw.replace(/\D/g, '');
+  if (!d) return null;
+  const ok = (x: number) => x >= 1 && x <= 400;
+  const tries = d.length >= 5 ? [d.slice(-3), d.slice(0, 3)]
+    : d.length === 4 ? (d[0] === '1' ? [d.slice(1), d.slice(0, 3)] : [d.slice(0, 3), d.slice(1)])
+    : [d];
+  for (const t of tries) { const n = Number(t); if (ok(n)) return n; }
+  return null;
 }
+
+/** "+5 Lv.310 +4 Lv.295" (or misread "#5 3100 +4. £:295") → one entry per card, left to right. */
+export function valuesIn(line: string): Vals[] {
+  // Misread digits right after "+": U/O = 0, z = 2, S = 5, l/I = 1.
+  const DIG: Record<string, string> = { U: '0', O: '0', o: '0', D: '0', z: '2', Z: '2', S: '5', s: '5', l: '1', I: '1', '|': '1' };
+  const fixed = line.replace(/([+#])\s?([UOoDzZSsIl|])(?![A-Za-z])/g, (_, p: string, c: string) => p + DIG[c]);
+  const segs = fixed.split(/(?=[+#]\s?[0-8](?!\d))/).filter((x) => /^[+#]\s?[0-8]/.test(x));
+  return segs.map((seg) => {
+    const enh = Number(/^[+#]\s?([0-8])/.exec(seg)![1]);
+    const rest = seg.replace(/^[+#]\s?[0-8]/, '');
+    const nums = rest.match(/\d[\d:.,]*\d|\d/g) ?? [];
+    // "Lv.1" is often read as "Lvl" or "wl".
+    const lv = nums.length ? cleanLevel(nums[nums.length - 1]!) : /(?:lv|w|v)[l1I|]\b/i.test(rest) ? 1 : null;
+    return { enhancement: enh, level: lv };
+  });
+}
+
+const lev1 = (a: string, b: string) => {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; let j = 0; let edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+};
 
 /**
  * Finds hero names in text read from screenshots. On the game's hero grid the "+N  Lv.N" line sits
@@ -35,6 +59,7 @@ export function parseHeroScan(lines: string[], heroes: Pick<Hero, 'id' | 'name' 
   const clean = lines.map((l) => l.trim()).filter(Boolean);
   const found = new Map<string, ScanMatch>();
   const used = new Set<number>();
+  const nameLines = new Set<number>();
   clean.forEach((line, i) => {
     let n = norm(line);
     const names: { h: Pick<Hero, 'id' | 'name' | 'rarity'>; at: number }[] = [];
@@ -44,12 +69,20 @@ export function parseHeroScan(lines: string[], heroes: Pick<Hero, 'id' | 'name' 
       names.push({ h, at });
       n = n.slice(0, at) + '#'.repeat(k.length) + n.slice(at + k.length);
     }
+    // Fuzzy: one misread letter in a single-word name of 5+ letters ("Lyla" = Lylia).
+    for (const w of line.split(/\s+/)) {
+      const t = norm(w);
+      if (t.length < 4 || keys.some((x) => x.k === t)) continue;
+      const k = keys.find((x) => x.k.length >= 5 && !found.has(x.h.id) && !names.some((nm) => nm.h.id === x.h.id) && lev1(t, x.k));
+      if (k) names.push({ h: k.h, at: norm(line).indexOf(t) });
+    }
     if (!names.length) return;
+    nameLines.add(i);
     names.sort((a, b) => a.at - b.at);
     // Values for this row: the nearest unused line above (within 3) with as many cards as names.
     let vals: Vals[] = [];
-    for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
-      if (used.has(j)) continue;
+    for (let j = i - 1; j >= Math.max(0, i - 12); j--) {
+      if (used.has(j) || nameLines.has(j)) break;
       const v = valuesIn(clean[j]!);
       if (v.length === names.length || (v.length && names.length === 1)) { vals = v; used.add(j); break; }
     }

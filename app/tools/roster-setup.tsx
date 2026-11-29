@@ -179,7 +179,7 @@ export default function RosterSetup() {
         keyboardShouldPersistTaps="handled"
         initialNumToRender={20}
       />
-      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Untick any that are wrong. Missing values keep what you had.">
+      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Untick any that are wrong. Enhancement reads well; levels and stars often need fixing after. Missing values keep what you had.">
         {(scan ?? []).map((m, i) => (
           <Pressable key={m.heroId} onPress={() => setScan(scan!.map((x, j) => (j === i ? { ...x, pick: !x.pick } : x)))} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs }}>
             <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: m.pick ? palette.cyan : palette.border, backgroundColor: m.pick ? palette.cyan : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{m.pick ? <Check size={14} color={palette.bg} /> : null}</View>
