@@ -84,11 +84,13 @@ interface CardIO {
 async function readCards(words: TWord[], imgW: number, heroes: Pick<Hero, 'id' | 'name'>[], cards: CardRead[], progress: (i: number, n: number) => void, io: CardIO) {
   const named = words.map((w) => ({ w, h: matchNameWord(w.text, heroes) })).filter((x) => x.h && !cards.some((c) => c.heroId === x.h!.id));
   const colW = imgW / 3;
+  // Cards in one row share a number row; the bottom edge of the names is the steadiest anchor.
+  const rowBottom = (y: number) => { const ys = named.map((n) => n.w.bbox.y1).filter((v) => Math.abs(v - y) < 0.2 * colW).sort((a, b) => a - b); return ys[Math.floor(ys.length / 2)] ?? y; };
   for (const [i, { w, h }] of named.entries()) {
     if (cards.some((c) => c.heroId === h!.id)) continue;
     progress(i + 1, named.length);
     const col = Math.min(2, Math.floor((w.bbox.x0 + w.bbox.x1) / 2 / colW));
-    const top = Math.max(0, w.bbox.y0 - 1.06 * colW);
+    const top = Math.max(0, rowBottom(w.bbox.y1) - 1.135 * colW);
     const h16 = colW * 0.16;
     const ex = col * colW + 0.02 * colW; const lx = col * colW + 0.55 * colW;
     const em = readEnhancement(await io.bits(ex, top, 0.28 * colW, h16, true));
