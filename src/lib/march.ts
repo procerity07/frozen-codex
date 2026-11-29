@@ -44,73 +44,80 @@ export function heroBuffs(hero: Hero, level: number): Buff[] {
 export interface MarchPick {
   hero: Hero;
   entry: RosterEntry;
-  role: 'core' | 'hybrid' | 'troop-buffer' | 'filler';
+  role: 'core' | 'hybrid' | 'troop-buffer';
   mainPct: number;
-  /** Unlocked buffs that help the chosen troop type. */
+  /** Buffs that help the chosen troop type (unlocked or not). */
   helps: Buff[];
+  /** Troop skills this hero hasn't unlocked yet (needs more levels). */
+  locked: Buff[];
   reason: string;
 }
 
 const isMilitary = (h: Hero) => h.unitType !== 'Civil';
 
 function score(p: { entry: RosterEntry; mainPct: number; helps: Buff[] }, type: MarchType): number {
-  // Type-specific ATK (e.g. Cavalry ATK, up to 250–350% at 6★ +8) is worth far more than general Troop ATK
-  // (e.g. Sodoma 125% at 6★ +8), so it gets the biggest weight after enhancement.
-  const w = (b: Buff) => (b.target === type ? (b.stat === 'ATK' ? 100 : 30) : b.stat === 'ATK' ? 40 : 15);
+  // Type-specific ATK is worth far more than general Troop ATK; locked skills count for half until unlocked.
+  const w = (b: Buff) => (b.target === type ? (b.stat === 'ATK' ? 100 : 30) : b.stat === 'ATK' ? 40 : 15) * (b.unlocked ? 1 : 0.5);
   const buffs = p.helps.reduce((t, b) => t + w(b), 0);
-  // Enhancement (main troop skill) first, then buffs for the chosen type, then stars and level as tie-breakers.
-  return p.mainPct * 1000 + buffs + p.entry.stars * 5 + p.entry.level / 100;
+  // Star rarity first (a 5★ outclasses a 3★ at +5), then enhancement (+5 = 500% troop skill) among the same
+  // stars, then skills for the chosen type (unlocked count double), then level.
+  return p.entry.stars * 1_000_000 + p.mainPct * 1000 + buffs + p.entry.level / 100;
 }
 
 export interface MarchPlan { type: MarchType; mode: MarchMode; picks: MarchPick[]; notes: string[] }
 
+/**
+ * Best march from the player's own heroes. Ranked by stars, then enhancement (+5 preferred), then skills and level.
+ * Beginner: the five best heroes of the chosen type.
+ * Advanced: the four best of the type, plus a fifth that boosts the type from another troop type:
+ * a hybrid (its own skill for the chosen type's ATK) first, otherwise a Troop ATK hero. Heroes whose skills
+ * only boost a different type (e.g. Dolly's Archer stats in an Infantry march) are never used.
+ */
 export function recommendMarch(heroes: Hero[], roster: Record<string, RosterEntry>, type: MarchType, mode: MarchMode): MarchPlan {
   const owned = heroes.filter((h) => roster[h.id] && isMilitary(h)).map((h) => {
     const entry = clampEntry(h, roster[h.id]);
     const buffs = heroBuffs(h, entry.level);
-    const helps = buffs.filter((b) => b.unlocked && (b.target === type || b.target === 'Troop'));
-    return { hero: h, entry, mainPct: mainSkillPct(entry.enhancement), helps, buffs };
+    const helps = buffs.filter((b) => b.target === type || b.target === 'Troop');
+    return { hero: h, entry, mainPct: mainSkillPct(entry.enhancement), helps, locked: buffs.filter((b) => !b.unlocked) };
   });
+  type O = typeof owned[number];
+  const byScore = (a: O, b: O) => score(b, type) - score(a, type);
 
-  const core = owned.filter((o) => o.hero.unitType === type).sort((a, b) => score(b, type) - score(a, type));
+  const core = owned.filter((o) => o.hero.unitType === type).sort(byScore);
   const others = owned.filter((o) => o.hero.unitType !== type);
-  const hybrids = others.filter((o) => o.helps.some((b) => b.target === type && b.stat === 'ATK')).sort((a, b) => score(b, type) - score(a, type));
-  const buffers = others.filter((o) => !hybrids.includes(o) && o.helps.some((b) => b.target === 'Troop' && b.stat === 'ATK')).sort((a, b) => score(b, type) - score(a, type));
-  const rest = others.filter((o) => !hybrids.includes(o) && !buffers.includes(o)).sort((a, b) => score(b, type) - score(a, type));
+  const hybrids = others.filter((o) => o.helps.some((b) => b.target === type && b.stat === 'ATK')).sort(byScore);
+  const buffers = others.filter((o) => !hybrids.includes(o) && o.helps.some((b) => b.target === 'Troop' && b.stat === 'ATK')).sort(byScore);
 
-  const why = (o: typeof owned[number], role: MarchPick['role']): string => {
+  const why = (o: O, role: MarchPick['role']): string => {
     const base = `${o.entry.stars}★ ${enhancementLabel(o.entry.enhancement)} · Lv ${o.entry.level} · troop skill ${o.mainPct}%`;
-    if (role === 'hybrid') return `${base} · ${o.hero.unitType} hero whose ${o.helps.filter((b) => b.target === type).map((b) => b.skill).join(', ')} boosts your ${type}`;
-    if (role === 'troop-buffer') return `${base} · buffs all troops (${o.helps.filter((b) => b.target === 'Troop').map((b) => b.skill).join(', ')})`;
-    if (role === 'filler') return `${base} · fills the last slot (not ${type})`;
+    if (role === 'hybrid') return `${base} · ${o.hero.unitType} hero whose ${o.helps.filter((b) => b.target === type && b.stat === 'ATK').map((b) => b.skill).join(', ')} boosts your ${type}`;
+    if (role === 'troop-buffer') return `${base} · ${o.hero.unitType} hero with ${o.helps.filter((b) => b.target === 'Troop' && b.stat === 'ATK').map((b) => b.skill).join(', ')} for all troops`;
     const extra = o.helps.map((b) => b.skill);
     return extra.length ? `${base} · ${extra.join(', ')}` : base;
   };
-  const pick = (o: typeof owned[number], role: MarchPick['role']): MarchPick => ({ hero: o.hero, entry: o.entry, role, mainPct: o.mainPct, helps: o.helps, reason: why(o, role) });
+  const pick = (o: O, role: MarchPick['role']): MarchPick => ({ hero: o.hero, entry: o.entry, role, mainPct: o.mainPct, helps: o.helps, locked: o.locked, reason: why(o, role) });
 
   const picks: MarchPick[] = [];
   const notes: string[] = [];
-  const coreCount = mode === 'advanced' ? 4 : 5;
-  core.slice(0, coreCount).forEach((o) => picks.push(pick(o, 'core')));
-
-  const offPool: [typeof owned, MarchPick['role']][] = [[hybrids, 'hybrid'], [buffers, 'troop-buffer'], [rest, 'filler']];
   if (mode === 'advanced') {
-    for (const [pool, role] of offPool) {
-      if (pool[0]) { picks.push(pick(pool[0], role)); break; }
-    }
+    core.slice(0, 4).forEach((o) => picks.push(pick(o, 'core')));
+    const fifth = hybrids[0] ? pick(hybrids[0], 'hybrid') : buffers[0] ? pick(buffers[0], 'troop-buffer') : null;
+    if (fifth) picks.push(fifth);
+    else if (core[4]) { picks.push(pick(core[4], 'core')); notes.push(`No hybrid or Troop ATK hero of another type yet, so the fifth slot uses another ${type} hero.`); }
     if (core.length < 4) notes.push(`You have ${core.length} ${type} hero${core.length === 1 ? '' : 'es'} in My Heroes; an advanced march uses four.`);
-    if (!hybrids.length) notes.push(`No hybrid hero for ${type} yet (another type with a ${type} ATK skill unlocked). A Troop ATK hero is the next best fifth.`);
+    if (!hybrids.length && fifth) notes.push(`No hybrid for ${type} yet (another type with a ${type} ATK skill), so the fifth is a Troop ATK hero.`);
+  } else {
+    core.slice(0, 5).forEach((o) => picks.push(pick(o, 'core')));
   }
-  // Fill any empty slots with the best remaining heroes.
-  const used = new Set(picks.map((p) => p.hero.id));
-  for (const [pool, role] of [[core, 'core'], ...offPool] as [typeof owned, MarchPick['role']][]) {
-    for (const o of pool) {
-      if (picks.length >= 5) break;
-      if (!used.has(o.hero.id)) { picks.push(pick(o, role)); used.add(o.hero.id); }
-    }
-  }
+
   const low = picks.filter((p) => p.entry.enhancement < 5 && p.role === 'core');
   if (low.length) notes.push(`${low.map((p) => p.hero.name).join(', ')} ${low.length === 1 ? 'is' : 'are'} below +5. Reaching +5 raises the troop skill to 500%, the biggest single upgrade.`);
-  if (picks.length < 5) notes.push('Add more military heroes to My Heroes to fill all five slots.');
+  // Every hero should have all troop skills unlocked: say who needs levels, and for what.
+  for (const p of picks) {
+    if (!p.locked.length) continue;
+    const need = Math.max(...p.locked.map((b) => b.unlockLevel ?? 0));
+    notes.push(`Level up ${p.hero.name} to Lv. ${need} (now ${p.entry.level}) to unlock ${p.locked.map((b) => b.skill).join(', ')}.`);
+  }
+  if (picks.length < 5) notes.push(`Add more ${type} heroes (or a hybrid / Troop ATK hero of another type) to fill all five slots.`);
   return { type, mode, picks, notes };
 }

@@ -10,7 +10,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { elementColors, palette, space, type } from '@/theme';
 import type { Hero } from '@/types/game';
 
-const ROLE_LABEL = { core: 'Core', hybrid: 'Hybrid', 'troop-buffer': 'All-troop buff', filler: 'Filler' } as const;
+const ROLE_LABEL = { core: 'Core', hybrid: 'Hybrid', 'troop-buffer': 'Troop ATK' } as const;
 
 export function MarchCard({ heroes, roster }: { heroes: Hero[]; roster: Record<string, RosterEntry> }) {
   const focus = useAppStore((s) => s.troopFocus);
@@ -57,7 +57,7 @@ export function MarchCard({ heroes, roster }: { heroes: Hero[]; roster: Record<s
           </View>
         )}
         {plan.notes.map((n) => <Text key={n} style={[type.caption, { marginTop: space.sm, color: palette.gold }]}>{n}</Text>)}
-        <Text style={[type.caption, { marginTop: space.sm }]}>Ranked by enhancement first (+5 gives the 500% troop skill, so a 3★ +5 beats a 5★ +2), then by unlocked skills that boost {troop} ({troop} ATK counts far more than general Troop ATK), then stars and level.</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Ranked by stars, then enhancement (+5 gives the 500% troop skill, so it wins among heroes of the same stars), then skills that boost {troop}, then level. In an advanced march the fifth hero is another troop type with a {troop} ATK skill (hybrid) or a Troop ATK skill; heroes that only boost their own type are never used.</Text>
       </Card>
       </CollapsibleSection>
     </>

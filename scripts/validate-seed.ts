@@ -363,10 +363,12 @@ ok(searchEverything('boyd')[0]?.title === 'Boyd' && searchEverything('oblivion')
   };
   const adv = recommendMarch(seed.heroes, r, 'Cavalry', 'advanced');
   ok(adv.picks.length === 5 && adv.picks.filter((p) => p.hero.unitType === 'Cavalry').length === 4 && adv.picks.some((p) => p.hero.name === 'Selantia' && p.role === 'hybrid'), 'advanced Cavalry march: 4 Cavalry + Selantia as hybrid');
-  ok(['Boyd', 'Tania', 'Ysera', 'Christina'].every((n) => adv.picks.some((p) => p.hero.name === n)) && !adv.picks.some((p) => p.hero.name === 'Sodoma'), 'advanced Cavalry core prefers +5 heroes over a 5-star +3');
+  ok(['Boyd', 'Tania', 'Sodoma'].every((n) => adv.picks.some((p) => p.hero.name === n)), 'advanced Cavalry core: stars first, so 5-star Sodoma +3 is in');
   ok(!adv.picks.some((p) => p.hero.id === civil.id) && !recommendMarch(seed.heroes, r, 'Infantry', 'beginner').picks.some((p) => p.hero.id === civil.id), 'civil heroes are never in a march');
   const lowSel = recommendMarch(seed.heroes, { ...r, [H('Selantia').id]: e(5, 20, 5) }, 'Cavalry', 'advanced');
-  ok(lowSel.picks.find((p) => p.role !== 'core')?.hero.name === 'Freya', 'hybrid skill below its unlock level does not count; all-troop ATK hero is next');
+  ok(lowSel.picks.find((p) => p.role !== 'core')?.hero.name === 'Selantia' && lowSel.notes.some((n) => /Level up Selantia/.test(n)), 'underleveled hybrid is still used, with a level-up note');
+  const inf = recommendMarch(seed.heroes, { [H('Apan').id]: e(5, 1, 0), [H('Kujo Mamoru').id]: e(5, 60, 2), [H('Rodriguez').id]: e(5, 1, 0), [H('Wallace').id]: e(4, 70, 1), [H('Dolly').id]: e(4, 70, 1), [H('Tutanhet').id]: e(5, 70, 0) }, 'Infantry', 'advanced');
+  ok(!inf.picks.some((p) => p.hero.name === 'Dolly') && inf.picks.some((p) => p.hero.name === 'Tutanhet' && p.role === 'troop-buffer'), 'Infantry fifth: Tutanhet (Troop ATK), never Dolly (Archer-only stats)');
   const sodomaVs = recommendMarch(seed.heroes, { [H('Sodoma').id]: e(5, 140, 5), [H('Tania').id]: e(5, 140, 5) }, 'Cavalry', 'beginner').picks;
   ok(sodomaVs[0]?.hero.name === 'Tania' && sodomaVs[1]?.hero.name === 'Sodoma', 'Cavalry ATK hero ranks above all-troop Sodoma at the same enhancement; Sodoma still used');
   const beg = recommendMarch(seed.heroes, r, 'Cavalry', 'beginner');
@@ -374,7 +376,10 @@ ok(searchEverything('boyd')[0]?.title === 'Boyd' && searchEverything('oblivion')
   const three = seed.heroes.find((h) => h.rarity === 3 && h.unitType === 'Archer')!;
   const five = seed.heroes.find((h) => h.rarity === 5 && h.unitType === 'Archer' && h.id !== H('Freya').id)!;
   const rank = recommendMarch(seed.heroes, { [three.id]: e(3, 100, 5), [five.id]: e(5, 100, 2) }, 'Archer', 'beginner').picks;
-  ok(rank[0]?.hero.id === three.id, 'a 3-star +5 ranks above a 5-star +2');
+  ok(rank[0]?.hero.id === five.id, 'stars first: a 5-star +2 ranks above a 3-star +5');
+  const same = seed.heroes.filter((h) => h.rarity === 5 && h.unitType === 'Archer').slice(0, 2);
+  const rank5 = recommendMarch(seed.heroes, { [same[0]!.id]: e(5, 100, 2), [same[1]!.id]: e(5, 100, 5) }, 'Archer', 'beginner').picks;
+  ok(rank5[0]?.hero.id === same[1]!.id, 'same stars: +5 ranks first');
 }
 
 // Hive planner (tiles: castles and gate 2x2, fort 3x3, outposts 1x1)
