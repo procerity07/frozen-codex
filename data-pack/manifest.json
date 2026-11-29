@@ -1,6 +1,6 @@
 {
-  "version": 82,
-  "publishedAt": "2026-11-29T02:50:25.452Z",
+  "version": 83,
+  "publishedAt": "2026-11-29T02:51:00.189Z",
   "packs": {
     "heroes": [
       {
@@ -10654,6 +10654,12 @@
       {
         "code": "D5C9P2",
         "rewards": "Found online, rewards not listed",
+        "addedOn": "2026-11-29",
+        "status": "unknown"
+      },
+      {
+        "code": "LEAFJOY",
+        "rewards": "Expires December 04th",
         "addedOn": "2026-11-29",
         "status": "unknown"
       },
