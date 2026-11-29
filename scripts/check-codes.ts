@@ -1,0 +1,90 @@
+/*
+ * Automatic gift-code checker (runs on GitHub twice a day, see .github/workflows/check-codes.yml).
+ * Reads public code-listing pages, adds codes the app doesn't have yet as "unknown" (shown as
+ * "New - unverified"), and marks codes listed under an "Expired" heading as expired.
+ * Results go to src/data/seed/autoCodes.json; the data pack then updates, and players get them with
+ * "Check for database updates". It never marks a code as working: no site can prove that.
+ * Run locally: npx tsx scripts/check-codes.ts [--dry]
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+export const SOURCES = [
+  'https://www.pocketgamer.com/puzzles-chaos-frozen-castle/codes/',
+  'https://gamepretty.com/puzzles-chaos-frozen-castle-code/',
+  'https://progameguides.com/puzzles-chaos-frozen-castle/puzzles-and-chaos-codes',
+  'https://www.destructoid.com/puzzles-and-chaos-codes/',
+];
+
+export interface AutoCode { code: string; rewards: string; addedOn: string; status: 'unknown' | 'expired'; source: string }
+
+// Uppercase words that look like codes but are page text.
+const STOP = new Set(['CODES', 'CODE', 'ACTIVE', 'EXPIRED', 'UPDATE', 'UPDATED', 'REDEEM', 'REWARDS', 'NEW', 'WORKING', 'FAQ', 'NOTE', 'TIP',
+  'IOS', 'ANDROID', 'DISCORD', 'FACEBOOK', 'PUZZLES', 'CHAOS', 'FROZEN', 'CASTLE', 'GAME', 'GAMES', 'FREE', 'DIAMONDS', 'HTTPS', 'HTML',
+  'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER', 'NONE', 'LIST', 'MORE', 'CLAIM']);
+
+const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&#8211;|&ndash;/g, '–').replace(/&nbsp;/g, ' ').replace(/&#\d+;/g, ' ');
+const strip = (s: string) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+
+/** Codes on one page: the first token of each list item / bold text, split into active and expired by headings. */
+export function parseCodes(html: string): { active: Map<string, string>; expired: Set<string> } {
+  const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '');
+  const active = new Map<string, string>();
+  const expired = new Set<string>();
+  let inExpired = false;
+  const re = /<(h[1-4])[^>]*>([\s\S]*?)<\/\1>|<li[^>]*>([\s\S]*?)<\/li>|<(?:strong|b|code)[^>]*>([\s\S]*?)<\/(?:strong|b|code)>/gi;
+  for (let m = re.exec(body); m; m = re.exec(body)) {
+    if (m[1]) { const h = strip(m[2]!).toLowerCase(); if (/expired|inactive|no longer/.test(h)) inExpired = true; else if (/active|working|new|valid|latest/.test(h)) inExpired = false; continue; }
+    const text = strip(m[3] ?? m[4] ?? '');
+    const tok = /^([A-Z0-9]{5,14})\b(?:\s*[:–—-]\s*(.*))?$/.exec(text) ?? /^([A-Z0-9]{5,14})\s*[:–—-]\s*(.*)$/.exec(text);
+    if (!tok) continue;
+    const code = tok[1]!;
+    if (STOP.has(code) || !/[A-Z]/.test(code) || /^\d+$/.test(code)) continue;
+    if (inExpired) expired.add(code);
+    else if (!active.has(code)) active.set(code, (tok[2] ?? '').replace(/\(.*?\)/g, '').trim().slice(0, 80));
+  }
+  return { active, expired };
+}
+
+async function main() {
+  const dry = process.argv.includes('--dry');
+  const seedFile = join(__dirname, '..', 'src', 'data', 'seed', 'codes.ts');
+  const autoFile = join(__dirname, '..', 'src', 'data', 'seed', 'autoCodes.json');
+  const known = new Set([...readFileSync(seedFile, 'utf8').matchAll(/code: '([^']+)'/g)].map((m) => m[1]!.toUpperCase()));
+  const auto: AutoCode[] = JSON.parse(readFileSync(autoFile, 'utf8'));
+  const byCode = new Map(auto.map((c) => [c.code, c]));
+  const today = new Date().toISOString().slice(0, 10);
+  const expiredAll = new Set<string>();
+  let reached = 0;
+  for (const url of SOURCES) {
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; FrozenCodexCodeChecker/1.0)' }, signal: AbortSignal.timeout(20000) });
+      if (!res.ok) { console.log(`skip ${url}: HTTP ${res.status}`); continue; }
+      const { active, expired } = parseCodes(await res.text());
+      reached++;
+      console.log(`${url}: ${active.size} listed, ${expired.size} expired`);
+      expired.forEach((c) => expiredAll.add(c));
+      for (const [code, rewards] of active) {
+        if (known.has(code) || byCode.has(code)) continue;
+        const entry: AutoCode = { code, rewards: rewards || 'Found online, rewards not listed', addedOn: today, status: 'unknown', source: new URL(url).hostname };
+        byCode.set(code, entry);
+        console.log(`  new: ${code}`);
+      }
+    } catch (e) { console.log(`skip ${url}: ${e instanceof Error ? e.message : e}`); }
+  }
+  // Mark expired; also expired codes from the hand-made list (handled in codes.ts via EXPIRED_ONLINE).
+  for (const c of byCode.values()) if (expiredAll.has(c.code)) c.status = 'expired';
+  const knownExpired = [...expiredAll].filter((c) => known.has(c)).sort();
+  const out = [...byCode.values()].sort((a, b) => b.addedOn.localeCompare(a.addedOn) || a.code.localeCompare(b.code));
+  const payload = { checkedOn: today, sourcesReached: reached, expiredSeedCodes: knownExpired, codes: out };
+  if (reached === 0) { console.log('No source reachable; nothing changed.'); return; }
+  const prev = readFileSync(autoFile.replace('autoCodes.json', 'autoCodesMeta.json'), 'utf8');
+  const prevMeta = JSON.parse(prev) as { expiredSeedCodes: string[] };
+  const changed = JSON.stringify(out) !== JSON.stringify(auto) || JSON.stringify(knownExpired) !== JSON.stringify(prevMeta.expiredSeedCodes);
+  console.log(changed ? `Changes: ${out.length} found codes, ${knownExpired.length} listed codes expired.` : 'No changes.');
+  if (dry || !changed) return;
+  writeFileSync(autoFile, JSON.stringify(out, null, 2) + '\n');
+  writeFileSync(autoFile.replace('autoCodes.json', 'autoCodesMeta.json'), JSON.stringify({ checkedOn: payload.checkedOn, expiredSeedCodes: knownExpired }, null, 2) + '\n');
+}
+
+if (require.main === module) void main();

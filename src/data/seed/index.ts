@@ -3,7 +3,7 @@ export { heroAudit } from './heroAudit';
 export { bondGifts, bondGroups, bondLevels, curioStarCosts, elementWheel, troopTriangle } from './heroSystems';
 export { events, EVENT_DATA_REVISION, REMOVED_EVENT_IDS } from './events';
 export { aceCards, aceLordDayPhases, ACE_LORD_DAYS_LIKE_DAY1, aceLordPhases, armsRacePhases, bagDayLabels, bagItems, cycleDays, eventCurrencies, radiantCards, royalArmsRace } from './cycles';
-export { giftCodes, GIFT_CODE_URL } from './codes';
+export { CODES_CHECKED_ON, giftCodes, GIFT_CODE_URL } from './codes';
 export { sophiaQuestions } from './sophia';
 export * from './progression';
 export * from './curiosWiki';

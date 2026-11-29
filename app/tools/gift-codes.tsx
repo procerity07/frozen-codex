@@ -8,7 +8,7 @@ import { WebView } from 'react-native-webview';
 import { Check, Copy, ExternalLink, Plus, Trash } from 'lucide-react-native';
 import type { GiftCode } from '@/types/game';
 import { addGiftCode, listGiftCodes, removeGiftCode } from '@/db/repo';
-import { GIFT_CODE_URL } from '@/data/seed';
+import { CODES_CHECKED_ON, GIFT_CODE_URL } from '@/data/seed';
 import { palette, radius, space, type } from '@/theme';
 import { Badge, BottomSheet, Button, Card, Field, IconButton, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -36,7 +36,11 @@ export default function GiftCodeVault() {
     setTimeout(() => setCopied((c) => (c === code ? null : c)), 1500);
   };
 
-  const shown = codes.filter((c) => filter === 'all' || (filter === 'claimed' ? claimed.includes(c.code) : !claimed.includes(c.code)));
+  const isNew = (c: GiftCode) => c.status === 'unknown' && Date.now() - new Date(c.addedOn).getTime() < 30 * 86_400_000;
+  const rank = (c: GiftCode) => (c.status === 'active' ? 0 : isNew(c) ? 1 : c.status === 'unknown' ? 2 : 3);
+  const shown = codes
+    .filter((c) => filter === 'all' || (filter === 'claimed' ? claimed.includes(c.code) : !claimed.includes(c.code)))
+    .sort((a, b) => rank(a) - rank(b) || b.addedOn.localeCompare(a.addedOn));
 
   return (
     <Screen>
@@ -53,7 +57,7 @@ export default function GiftCodeVault() {
         </Row>
       </Card>
 
-      <SectionHeader title="Codes" subtitle={`${codes.length - claimed.filter((c) => codes.some((x) => x.code === c)).length} unclaimed · tap to copy`} />
+      <SectionHeader title="Codes" subtitle={`${codes.length - claimed.filter((c) => codes.some((x) => x.code === c)).length} unclaimed · tap to copy${CODES_CHECKED_ON ? ` · list updated ${CODES_CHECKED_ON}` : ''}`} />
       <Segmented options={['unclaimed', 'claimed', 'all'] as const} value={filter} onChange={setFilter} labels={{ unclaimed: 'Unclaimed', claimed: 'Claimed', all: 'All' }} />
       <View style={{ marginTop: space.md }}>
         {shown.map((c) => {
@@ -64,6 +68,7 @@ export default function GiftCodeVault() {
                 <Row gap={6}>
                   <Text style={[type.title, { fontVariant: ['tabular-nums'], letterSpacing: 0.5, color: isClaimed ? palette.textMuted : palette.text }]}>{c.code}</Text>
                   {c.userAdded ? <Badge label="Added" color={palette.cyan} /> : null}
+                  {c.status === 'active' ? <Badge label="Working" color={palette.success} /> : c.status === 'expired' ? <Badge label="Probably expired" color={palette.textMuted} /> : isNew(c) ? <Badge label="New – unverified" color={palette.gold} /> : null}
                 </Row>
                 <Text style={type.caption}>{copied === c.code ? 'Copied to clipboard' : c.rewards}</Text>
               </Pressable>

@@ -1,9 +1,11 @@
 import type { GiftCode } from '@/types/game';
+import autoCodes from './autoCodes.json';
+import autoMeta from './autoCodesMeta.json';
 
 export const GIFT_CODE_URL = 'https://gevents.37games.com/gamecode/index.html?gameId=285';
 
 /** Codes publicly shared by the publisher; status is "unknown" until a user marks it. */
-export const giftCodes: GiftCode[] = [
+const listedCodes: GiftCode[] = [
   { code: 'PNC333', rewards: 'Diamonds, speedups', addedOn: '2024-01-15', status: 'unknown' },
   { code: 'PNC888', rewards: 'Diamonds, resources', addedOn: '2024-02-01', status: 'unknown' },
   { code: 'PNC168', rewards: 'Speedups, stamina', addedOn: '2024-03-10', status: 'unknown' },
@@ -19,3 +21,16 @@ export const giftCodes: GiftCode[] = [
   { code: 'HP90DC', rewards: 'Discord milestone pack', addedOn: '2025-02-01', status: 'unknown' },
   { code: 'PNC123', rewards: 'Diamonds, speedups', addedOn: '2025-03-01', status: 'unknown' },
 ];
+
+/** Codes found online by the automatic checker (scripts/check-codes.ts). Never marked working automatically. */
+const found: GiftCode[] = (autoCodes as { code: string; rewards: string; addedOn: string; status: string }[])
+  .map((c) => ({ code: c.code, rewards: c.rewards, addedOn: c.addedOn, status: c.status === 'expired' ? 'expired' : 'unknown' }));
+const expiredOnline = new Set<string>(autoMeta.expiredSeedCodes as string[]);
+
+export const giftCodes: GiftCode[] = [
+  ...found,
+  ...listedCodes.map((c) => (c.status === 'unknown' && expiredOnline.has(c.code) ? { ...c, status: 'expired' as const } : c)),
+];
+
+/** Date the automatic checker last ran ('' = never). */
+export const CODES_CHECKED_ON: string = autoMeta.checkedOn;

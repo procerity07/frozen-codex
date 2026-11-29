@@ -4,6 +4,11 @@ on:
   push:
     # main builds and publishes a release; preview/* branches only build a test APK (no release).
     branches: [main, 'preview/**']
+    # Automatic gift-code updates reach phones through the data pack, so they don't need a new APK.
+    paths-ignore:
+      - 'src/data/seed/autoCodes.json'
+      - 'src/data/seed/autoCodesMeta.json'
+      - 'data-pack/**'
   workflow_dispatch:
 
 permissions:

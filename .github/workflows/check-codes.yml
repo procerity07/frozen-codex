@@ -1,0 +1,42 @@
+name: Check for new gift codes
+
+# Twice a day: read public code-listing sites, add new codes as "New - unverified" and mark expired ones.
+# Players get the result with "Check for database updates" (no new APK).
+on:
+  schedule:
+    - cron: '17 5,17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: frozen-codex-codes
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Check code sites
+        run: npx tsx scripts/check-codes.ts
+      - name: Refresh data pack
+        run: npm run -s pack
+      - name: Commit if anything changed
+        run: |
+          if git diff --quiet -- src/data/seed/autoCodes.json src/data/seed/autoCodesMeta.json data-pack; then
+            echo "No new or expired codes."
+            exit 0
+          fi
+          git config user.name "frozen-codex-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/seed/autoCodes.json src/data/seed/autoCodesMeta.json data-pack
+          git commit -m "Gift codes: automatic check $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 10; done
