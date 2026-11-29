@@ -18,6 +18,16 @@ export const guides: Guide[] = [
     ],
   },
   {
+    id: 'bag-items', title: 'Bag Items Explained', summary: 'What the teleports, recruit tickets, books and speedups in your bag do (in-game tooltips).',
+    sections: [
+      { heading: 'Teleports', points: ['Alliance Teleport (blue banner): moves your castle near your alliance.', 'Random Teleport (green banner, ?): random spot in the current realm.', 'Adv. Teleport (purple banner): a spot you choose in the current realm.', 'Scorching Front blocks Random and Adv. Teleport (3 free event teleports instead).'] },
+      { heading: 'Recruit tickets', points: ['Basic Recruit Ticket: 2–3★ heroes. From Mesdi Portal.', 'Regal Recruit Ticket: 2–4★ heroes. From chests.', 'Deluxe Recruit Ticket: 3–5★ heroes. From chests.', 'Trial Recruit Ticket: only for the Monthly Trial recruitment. From chests.', 'Timeless Heroes Recruitment Scroll: only for the Timeless Heroes Limited Recruitment event.'] },
+      { heading: 'Evolution Books (hero levels)', points: ['T1 (1★): above Lv. 10 · Mesdi Portal Ch. 1–24.', 'T2 (2★): above Lv. 30 · Ch. 3–24.', 'T3 (3★): above Lv. 70 · Ch. 8–24.', 'T4 (4★): above Lv. 130 · Ch. 13–24.', 'T5 (5★): above Lv. 210 · Ch. 19–24.', 'T6 (red star): ascends a hero to 6★ · Mesdi Portal Ch. 1–24 (Difficulty 2).'] },
+      { heading: 'Speedups: read the small icon', points: ['No icon: any queue.', 'Blue potion: Research.', 'Scroll: Healing.', 'Target: Training.', 'Hammer: Building.', 'Sizes seen: 1m, 5m, 10m, 15m, 30m, 60m, 3h, 8h.'] },
+      { heading: 'Boosts', points: ['Hammer 10/30/50%: Construction Speed for 1 hour.', 'Haste (boot, 25%): cuts the remaining march time by 25%.', '1,000-EXP Potion: Hero EXP. 100K / 10K Lord EXP books: Lord EXP.'] },
+    ],
+  },
+  {
     id: 'monster-den', title: 'Monster Den Rally Optimization', summary: 'Maximise Strike Out points per stamina.',
     sections: [
       { heading: 'Rally composition', points: ['Lead with an element that counters the den boss.', 'Bring heroes with DoT for long fights.'] },
