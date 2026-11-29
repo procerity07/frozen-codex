@@ -2,9 +2,20 @@ import { Redirect, Tabs } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
 import { BookOpen, CalendarDays, Crown, House, TrendingUp, User } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
+import type React from 'react';
 import { CommanderBar } from '@/components/domain/CommanderBar';
 import { palette } from '@/theme';
 import { AppTour } from '@/components/domain/AppTour';
+
+/** Active tab gets a soft gold glow behind its icon. */
+function TabIcon({ focused, children }: { focused: boolean; children: React.ReactNode }) {
+  return (
+    <View style={{ width: 44, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 15, backgroundColor: focused ? palette.goldDim : 'transparent', shadowColor: palette.gold, shadowOpacity: focused ? 0.6 : 0, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } }}>
+      {children}
+    </View>
+  );
+}
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
@@ -15,20 +26,25 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         header: () => <CommanderBar />,
-        tabBarActiveTintColor: palette.cyan,
+        tabBarActiveTintColor: palette.gold,
         tabBarInactiveTintColor: palette.textMuted,
-        tabBarStyle: { backgroundColor: palette.surface, borderTopColor: palette.goldLine, borderTopWidth: 1, height: 70 + insets.bottom, paddingTop: 6, paddingBottom: insets.bottom + 8 },
-        tabBarItemStyle: { paddingBottom: 4, height: 60 },
+        // Floating pill tab bar, raised off the bottom edge.
+        tabBarStyle: {
+          position: 'absolute', left: 12, right: 12, bottom: insets.bottom + 10, height: 66, borderRadius: 33,
+          backgroundColor: palette.surface, borderTopWidth: 1, borderWidth: 1, borderColor: palette.goldLine, borderTopColor: palette.goldLine,
+          paddingTop: 6, paddingBottom: 8, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 12,
+        },
+        tabBarItemStyle: { height: 52 },
         tabBarLabelStyle: { fontSize: 11, lineHeight: 16, fontWeight: '600', marginTop: 2, overflow: 'visible' },
-        sceneStyle: { backgroundColor: palette.bg },
+        sceneStyle: { backgroundColor: palette.bg, paddingBottom: 66 + insets.bottom + 14 },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color, size }) => <House color={color} size={size - 2} /> }} />
-      <Tabs.Screen name="heroes" options={{ title: 'Heroes', tabBarIcon: ({ color, size }) => <Crown color={color} size={size - 2} /> }} />
-      <Tabs.Screen name="events" options={{ title: 'Events', tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size - 2} /> }} />
-      <Tabs.Screen name="progression" options={{ title: 'Progress', tabBarIcon: ({ color, size }) => <TrendingUp color={color} size={size - 2} /> }} />
-      <Tabs.Screen name="guides" options={{ title: 'Guides', tabBarIcon: ({ color, size }) => <BookOpen color={color} size={size - 2} /> }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ color, size }) => <User color={color} size={size - 2} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><House color={color} size={size - 2} /></TabIcon> }} />
+      <Tabs.Screen name="heroes" options={{ title: 'Heroes', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Crown color={color} size={size - 2} /></TabIcon> }} />
+      <Tabs.Screen name="events" options={{ title: 'Events', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><CalendarDays color={color} size={size - 2} /></TabIcon> }} />
+      <Tabs.Screen name="progression" options={{ title: 'Progress', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><TrendingUp color={color} size={size - 2} /></TabIcon> }} />
+      <Tabs.Screen name="guides" options={{ title: 'Guides', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><BookOpen color={color} size={size - 2} /></TabIcon> }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><User color={color} size={size - 2} /></TabIcon> }} />
     </Tabs>
     <AppTour />
     </>

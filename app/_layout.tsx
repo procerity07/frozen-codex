@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Text, UIManager, View } from 'react-native';
 import { Stack } from 'expo-router';
+import * as Font from 'expo-font';
+import { Cinzel_700Bold } from '@expo-google-fonts/cinzel/700Bold';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
@@ -22,7 +24,7 @@ export default function RootLayout() {
 
   const boot = () => {
     setState('loading');
-    Promise.all([getDb(), waitForProfile()])
+    Promise.all([getDb(), waitForProfile(), Font.loadAsync({ Cinzel_700Bold }).catch(() => undefined)])
       .then(() => setState('ready'))
       .catch((e: unknown) => { setError(e instanceof Error ? e.message : String(e)); setState('error'); })
       .finally(() => { SplashScreen.hideAsync().catch(() => undefined); });

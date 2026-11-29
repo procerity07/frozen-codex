@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { FadeView, Pulse, haptic } from '@/components/ui';
+import { FadeView, Pulse, ResourceIcon, haptic } from '@/components/ui';
 import { palette, radius, space, type } from '@/theme';
 
 const GOLD = '#F2C94C';
@@ -87,8 +87,9 @@ export function ItemSlot({ label }: { label: string }) {
   const name = m ? m[2]! : label.trim();
   return (
     <View style={st.slot}>
+      <ResourceIcon name={name} />
       {count ? <Text style={st.slotCount} noTranslate>{count}</Text> : null}
-      <Text style={st.slotName} numberOfLines={1}>{name}</Text>
+      <Text style={st.slotName} numberOfLines={2}>{name}</Text>
     </View>
   );
 }
@@ -107,7 +108,7 @@ export function toPointRows(text: string): { label: string; value?: string }[] |
 const st = StyleSheet.create({
   banner: { marginTop: space.sm, borderWidth: 1, borderRadius: radius.lg, overflow: 'hidden', minHeight: 96 },
   ribbon: { marginTop: space.md, marginRight: space.xl, paddingVertical: 8, paddingHorizontal: space.md, backgroundColor: 'rgba(8,14,30,0.85)', borderTopWidth: 1, borderBottomWidth: 1, borderRightWidth: 1, borderTopRightRadius: 18, borderBottomRightRadius: 18 },
-  ribbonText: { fontSize: 19, fontWeight: '800', letterSpacing: 0.2 },
+  ribbonText: { fontSize: 19, fontFamily: 'Cinzel_700Bold', letterSpacing: 0.4 },
   line: { color: palette.text, fontSize: 15, fontWeight: '600', textShadowColor: '#000', textShadowRadius: 3 },
   tabs: { flexDirection: 'row', marginTop: space.md, backgroundColor: DEEP, borderRadius: radius.md, overflow: 'hidden' },
   tab: { flex: 1, alignItems: 'center', paddingTop: 10 },
@@ -119,7 +120,7 @@ const st = StyleSheet.create({
   rowValue: { color: palette.text, fontWeight: '700', fontVariant: ['tabular-nums'] },
   panel: { marginTop: space.sm, borderWidth: 1, borderColor: '#2A3B66', borderRadius: radius.md, overflow: 'hidden', backgroundColor: '#111A2E' },
   panelBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1C2A4A', paddingHorizontal: space.md, paddingVertical: 8 },
-  slot: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: '#1A2744', borderWidth: 1, borderColor: '#2A3B66' },
+  slot: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%', flexShrink: 1, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: '#1A2744', borderWidth: 1, borderColor: '#2A3B66' },
   slotCount: { color: GOLD, fontWeight: '800', fontSize: 12 },
-  slotName: { color: palette.text, fontSize: 12 },
+  slotName: { color: palette.text, fontSize: 12, flexShrink: 1 },
 });
