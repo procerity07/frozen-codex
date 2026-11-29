@@ -98,7 +98,7 @@ export function recommendMarch(heroes: Hero[], roster: Record<string, RosterEntr
     for (const [pool, role] of offPool) {
       if (pool[0]) { picks.push(pick(pool[0], role)); break; }
     }
-    if (core.length < 4) notes.push(`You have ${core.length} ${type} hero${core.length === 1 ? '' : 'es'} in My Roster; an advanced march uses four.`);
+    if (core.length < 4) notes.push(`You have ${core.length} ${type} hero${core.length === 1 ? '' : 'es'} in My Heroes; an advanced march uses four.`);
     if (!hybrids.length) notes.push(`No hybrid hero for ${type} yet (another type with a ${type} ATK skill unlocked). A Troop ATK hero is the next best fifth.`);
   }
   // Fill any empty slots with the best remaining heroes.
@@ -111,6 +111,6 @@ export function recommendMarch(heroes: Hero[], roster: Record<string, RosterEntr
   }
   const low = picks.filter((p) => p.entry.enhancement < 5 && p.role === 'core');
   if (low.length) notes.push(`${low.map((p) => p.hero.name).join(', ')} ${low.length === 1 ? 'is' : 'are'} below +5. Reaching +5 raises the troop skill to 500%, the biggest single upgrade.`);
-  if (picks.length < 5) notes.push('Add more military heroes to My Roster to fill all five slots.');
+  if (picks.length < 5) notes.push('Add more military heroes to My Heroes to fill all five slots.');
   return { type, mode, picks, notes };
 }

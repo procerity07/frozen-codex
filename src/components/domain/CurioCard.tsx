@@ -33,7 +33,7 @@ export function CurioCard({ hero }: { hero: Hero }) {
   const equipped = !!c.equipped && canEquip;
   const equipNote = hero.rarity < 5
     ? `${hero.rarity}★ heroes can't equip curios (needs Lv. ${CURIO_EQUIP_LEVEL}+). Shown for reference.`
-    : !owned ? `Add ${hero.name} to My Roster to equip a curio. Shown for reference.`
+    : !owned ? `Add ${hero.name} to My Heroes to equip a curio. Shown for reference.`
     : owned.level < CURIO_EQUIP_LEVEL ? `${hero.name} needs Lv. ${CURIO_EQUIP_LEVEL} to equip a curio (now Lv. ${owned.level}). Shown for reference.`
     : equipped ? 'Equipped: these passive stats apply.' : 'Not equipped: these stats do not apply until you equip it. Shown for reference.';
 

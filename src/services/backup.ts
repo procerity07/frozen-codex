@@ -44,7 +44,7 @@ export async function exportRoster(roster: Record<string, RosterEntry>): Promise
   file.create();
   file.write(JSON.stringify(makeRosterFile(roster), null, 2));
   if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Export hero roster' });
+    await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Export My Heroes' });
   }
 }
 

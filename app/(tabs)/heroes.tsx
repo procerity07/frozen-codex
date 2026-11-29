@@ -25,7 +25,7 @@ export default function HeroesScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xs }}>
-        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Mine: 'Roster' }} />
+        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Codex: 'All Heroes', Mine: 'My Heroes' }} />
       </View>
       {view === 'Codex' ? <Codex /> : view === 'Mine' ? <MyHeroes onBrowse={() => setView('Codex')} /> : <Reference />}
     </View>
@@ -109,10 +109,10 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
   if (!owned.length) {
     return (
       <Screen>
-        <EmptyState title="No heroes added yet" body="Open any hero in the Codex and tap “I own this hero” to start your roster." />
+        <EmptyState title="No heroes added yet" body="Open any hero in All Heroes and tap “I own this hero” to add it here." />
         <View style={{ alignItems: 'center', gap: space.sm }}>
           <Button label="Add all my heroes at once" onPress={() => router.push('/tools/roster-setup')} />
-          <Chip label="Browse the Codex" onPress={onBrowse} />
+          <Chip label="Browse All Heroes" onPress={onBrowse} />
         </View>
       </Screen>
     );

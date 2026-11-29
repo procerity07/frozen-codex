@@ -127,7 +127,7 @@ export default function Onboarding() {
               <Text style={type.heading}>Tips</Text>
               <Row style={{ marginTop: space.sm, alignItems: 'flex-start' }}>
                 <Crown color={palette.gold} size={16} />
-                <Text style={[type.bodySecondary, { flex: 1 }]}>Open any hero and tap "I own this hero" to build your roster and see your bonuses in My Heroes.</Text>
+                <Text style={[type.bodySecondary, { flex: 1 }]}>Open any hero and tap "I own this hero" to add them to My Heroes and see your bonuses.</Text>
               </Row>
               <Row style={{ marginTop: space.sm, alignItems: 'flex-start' }}>
                 <Search color={palette.cyan} size={16} />

@@ -1,0 +1,39 @@
+import { Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { PackageCheck } from 'lucide-react-native';
+import { palette, space, type } from '@/theme';
+import { Card, CollapsibleSection } from '@/components/ui';
+import { useAppStore } from '@/store/useAppStore';
+import { eventPrep } from '@/lib/eventPrep';
+
+/** "Use today / save for later" checklist for this week's Ace Lord or Arms Race. */
+export function EventPrepCard({ now }: { now: Date }) {
+  const anchor = useAppStore((s) => s.aceLordAnchorWeek);
+  const p = eventPrep(now, anchor);
+  const names = (list: { label: string }[]) => list.map((i) => i.label).join(', ');
+  return (
+    <CollapsibleSection title="Use or save" icon={PackageCheck} subtitle={`${p.event} items for the rest of this week`} initiallyOpen={false}>
+      <Card>
+        {p.today ? (
+          <View style={{ marginBottom: space.sm }}>
+            <Text style={[type.caption, { color: palette.success }]}>USE TODAY · Day {p.today.day} {p.today.label}</Text>
+            <Text style={type.body}>{p.today.items.length ? names(p.today.items) : 'No saved items score today.'}</Text>
+          </View>
+        ) : null}
+        {p.holdBack.length ? (
+          <View style={{ marginBottom: space.sm }}>
+            <Text style={[type.caption, { color: palette.gold }]}>DON'T USE YET</Text>
+            <Text style={type.body}>{names(p.holdBack)}</Text>
+          </View>
+        ) : null}
+        {p.later.map((d) => (
+          <View key={d.key} style={{ paddingVertical: 4, borderTopWidth: 1, borderTopColor: palette.border }}>
+            <Text style={type.caption}>Day {d.day}{d.key === 'AR6' ? '–7' : ''} · {d.label}</Text>
+            <Text style={type.body}>{d.items.length ? names(d.items) : 'Nothing from your bag scores (points come from actions).'}</Text>
+          </View>
+        ))}
+        <Pressable onPress={() => router.push(`/event/${p.eventId}`)}><Text style={[type.caption, { color: palette.cyan, marginTop: space.xs }]}>See points per item in {p.event} → Plan my points</Text></Pressable>
+      </Card>
+    </CollapsibleSection>
+  );
+}

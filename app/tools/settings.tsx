@@ -178,15 +178,15 @@ export default function SettingsScreen() {
         </Row>
       </Card>
       <Card>
-        <Text style={type.body}>Hero roster</Text>
+        <Text style={type.body}>My Heroes</Text>
         <Text style={type.caption}>{Object.keys(s.roster).length} heroes saved. Importing adds or updates heroes and keeps everything else.</Text>
         <Row style={{ marginTop: space.md }}>
-          <View style={{ flex: 1 }}><Button icon={Upload} variant="secondary" label="Export roster" onPress={() => { exportRoster(s.roster).catch((e: unknown) => Alert.alert('Export failed', String(e))); }} /></View>
-          <View style={{ flex: 1 }}><Button icon={Download} variant="secondary" label="Import roster" onPress={() => {
+          <View style={{ flex: 1 }}><Button icon={Upload} variant="secondary" label="Export My Heroes" onPress={() => { exportRoster(s.roster).catch((e: unknown) => Alert.alert('Export failed', String(e))); }} /></View>
+          <View style={{ flex: 1 }}><Button icon={Download} variant="secondary" label="Import My Heroes" onPress={() => {
             importRoster().then((r) => {
               if (!r) return;
               const n = Object.keys(r.entries).length;
-              Alert.alert('Import roster?', `${n} hero${n === 1 ? '' : 'es'} will be added or updated.${r.skipped.length ? ` ${r.skipped.length} unknown entr${r.skipped.length === 1 ? 'y' : 'ies'} skipped.` : ''}`, [
+              Alert.alert('Import My Heroes?', `${n} hero${n === 1 ? '' : 'es'} will be added or updated.${r.skipped.length ? ` ${r.skipped.length} unknown entr${r.skipped.length === 1 ? 'y' : 'ies'} skipped.` : ''}`, [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'Import', onPress: () => s.mergeRoster(r.entries) },
               ]);

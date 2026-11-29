@@ -136,10 +136,10 @@ export interface RosterFile { app: 'frozen-codex'; kind: 'roster'; version: 1; r
  * doesn't know are skipped; every value is clamped to game rules.
  */
 export function parseRosterFile(raw: unknown, heroes: Pick<Hero, 'id' | 'rarity'>[]): { entries: Record<string, RosterEntry>; skipped: string[] } {
-  if (typeof raw !== 'object' || raw === null) throw new Error('Not a roster file');
+  if (typeof raw !== 'object' || raw === null) throw new Error('Not a My Heroes file');
   const obj = raw as Record<string, unknown>;
   const src = (obj.roster ?? (typeof obj.profile === 'object' && obj.profile ? (obj.profile as Record<string, unknown>).roster : undefined)) as unknown;
-  if (typeof src !== 'object' || src === null || Array.isArray(src)) throw new Error('No roster found in this file');
+  if (typeof src !== 'object' || src === null || Array.isArray(src)) throw new Error('No heroes found in this file');
   const entries: Record<string, RosterEntry> = {};
   const skipped: string[] = [];
   for (const [id, value] of Object.entries(src as Record<string, unknown>)) {

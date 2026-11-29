@@ -20,7 +20,7 @@ export function MarchCard({ heroes, roster }: { heroes: Hero[]; roster: Record<s
 
   return (
     <>
-      <CollapsibleSection title="Recommended march" icon={Swords} subtitle="Built from your heroes in My Roster. Civil heroes are never used.">
+      <CollapsibleSection title="Recommended march" icon={Swords} subtitle="Built from My Heroes. Civil heroes are never used.">
       <Card>
         <Row style={{ flexWrap: 'wrap' }}>
           {MARCH_TYPES.map((t) => <Chip key={t} label={t} active={troop === t} onPress={() => setTroop(t)} />)}
@@ -32,11 +32,11 @@ export function MarchCard({ heroes, roster }: { heroes: Hero[]; roster: Record<s
         <Text style={[type.caption, { marginTop: space.xs }]}>
           {mode === 'advanced'
             ? `Four ${troop} heroes plus one off-type: in Monster Dens only four same-type troop skills activate. Best fifth: a hybrid whose skill boosts ${troop}, otherwise an all-troop ATK hero (e.g. Sodoma, Freya, Tutanhet).`
-            : `Five ${troop} heroes. Good while you are building up your roster.`}
+            : `Five ${troop} heroes. Good while you are building up your heroes.`}
         </Text>
 
         {plan.picks.length === 0 ? (
-          <Text style={[type.bodySecondary, { marginTop: space.md }]}>Add military heroes to My Roster (open a hero → "I own this hero") to get a recommendation.</Text>
+          <Text style={[type.bodySecondary, { marginTop: space.md }]}>Add military heroes to My Heroes (open a hero → "I own this hero") to get a recommendation.</Text>
         ) : (
           <View style={{ marginTop: space.md, gap: space.sm }}>
             {plan.picks.map((p, i) => (

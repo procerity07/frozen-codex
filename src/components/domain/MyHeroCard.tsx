@@ -22,7 +22,7 @@ export function MyHeroCard({ hero }: { hero: Hero }) {
       <>
         <SectionHeader title="My hero" icon={BookmarkPlus} />
         <Card>
-          <Text style={type.bodySecondary}>Add this hero to your Roster to track stars, level and enhancement{hasBonds(hero) ? ' and bond' : ''}.</Text>
+          <Text style={type.bodySecondary}>Add this hero to My Heroes to track stars, level and enhancement{hasBonds(hero) ? ' and bond' : ''}.</Text>
           <View style={{ marginTop: space.md }}>
             <Button icon={BookmarkPlus} label="I own this hero" onPress={() => setEntry(hero.id, newEntry(hero))} />
           </View>
@@ -80,7 +80,7 @@ export function MyHeroCard({ hero }: { hero: Hero }) {
         </View>
 
         <View style={{ marginTop: space.md }}>
-          <Button compact icon={Trash} variant="ghost" label="Remove from Roster" onPress={() => remove(hero.id)} />
+          <Button compact icon={Trash} variant="ghost" label="Remove from My Heroes" onPress={() => remove(hero.id)} />
         </View>
       </Card>
     </>

@@ -100,7 +100,7 @@ export default function ProfileScreen() {
         <CollapsibleSection title="Alliance mail" subtitle="Ready-made messages for Discord or in-game mail" initiallyOpen={false}><MailGen /></CollapsibleSection>
       </CollapsibleSection>
 
-      <CollapsibleSection title="Heroes in My Roster" icon={Shield} subtitle={`${owned.length} heroes`} right={<Badge label={String(owned.length)} color={palette.gold} />} initiallyOpen={false}>
+      <CollapsibleSection title="My Heroes" icon={Shield} subtitle={`${owned.length} heroes`} right={<Badge label={String(owned.length)} color={palette.gold} />} initiallyOpen={false}>
       {owned.length === 0 ? (
         <Card>
           <Text style={type.bodySecondary}>No heroes yet.</Text>
@@ -129,7 +129,7 @@ export default function ProfileScreen() {
 
       <CollapsibleSection title="Total hero bonuses" icon={Sparkles} subtitle="Civil (city) skills of your heroes added together. Tap a line to see where it comes from." initiallyOpen={false}>
       {groups.length === 0 ? (
-        <Card><Text style={type.bodySecondary}>Add heroes to My Roster to see your totals.</Text></Card>
+        <Card><Text style={type.bodySecondary}>Add heroes to My Heroes to see your totals.</Text></Card>
       ) : groups.map((g) => (
         <Pressable key={g.key} onPress={() => setOpen(open === g.key ? null : g.key)}>
           <Card>

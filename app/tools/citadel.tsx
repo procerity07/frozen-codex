@@ -116,7 +116,7 @@ export default function CitadelPlanner() {
             ))}
           </View>
         ) : (
-          <Text style={[type.caption, { marginTop: space.sm }]}>Tip: add William, Chloe, Elsa or Saya under Heroes › Roster to fill these in with one tap.</Text>
+          <Text style={[type.caption, { marginTop: space.sm }]}>Tip: add William, Chloe, Elsa or Saya under Heroes › My Heroes to fill these in with one tap.</Text>
         )}
       </Card>
 
