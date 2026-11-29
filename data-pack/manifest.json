@@ -1,6 +1,6 @@
 {
-  "version": 80,
-  "publishedAt": "2026-11-29T02:45:09.791Z",
+  "version": 81,
+  "publishedAt": "2026-11-29T02:49:35.739Z",
   "packs": {
     "heroes": [
       {
@@ -10645,6 +10645,42 @@
       }
     ],
     "giftCodes": [
+      {
+        "code": "100REALM",
+        "rewards": "free rewards",
+        "addedOn": "2026-11-29",
+        "status": "unknown"
+      },
+      {
+        "code": "ATMOSFAR",
+        "rewards": "All Core Locations Guide",
+        "addedOn": "2026-11-29",
+        "status": "unknown"
+      },
+      {
+        "code": "D5C9P2",
+        "rewards": "Found online, rewards not listed",
+        "addedOn": "2026-11-29",
+        "status": "unknown"
+      },
+      {
+        "code": "PNC11NOV",
+        "rewards": "Expires November 27th",
+        "addedOn": "2026-11-29",
+        "status": "unknown"
+      },
+      {
+        "code": "PNC1YEAR",
+        "rewards": "free rewards",
+        "addedOn": "2026-11-29",
+        "status": "unknown"
+      },
+      {
+        "code": "TORAWASE",
+        "rewards": "The Girl in the Mirror – All Endings Walkthrough",
+        "addedOn": "2026-11-29",
+        "status": "unknown"
+      },
       {
         "code": "PNC333",
         "rewards": "Diamonds, speedups",
