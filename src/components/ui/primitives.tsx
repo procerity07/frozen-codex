@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { AnimatedFill, FadeInView } from './Motion';
 import type { LucideIcon } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import type { Confidence } from '@/types/game';
@@ -8,7 +9,7 @@ import type { Confidence } from '@/types/game';
 export const haptic = () => { Haptics.selectionAsync().catch(() => undefined); };
 
 export function Card({ children, style, accent }: { children: ReactNode; style?: StyleProp<ViewStyle>; accent?: string }) {
-  return <View style={[s.card, accent ? { borderLeftWidth: 3, borderLeftColor: accent } : null, style]}>{children}</View>;
+  return <FadeInView style={[s.card, accent ? { borderLeftWidth: 3, borderLeftColor: accent } : null, style]}>{children}</FadeInView>;
 }
 
 export function SectionHeader({ title, subtitle, icon: Icon, right }: { title: string; subtitle?: string; icon?: LucideIcon; right?: ReactNode }) {
@@ -72,7 +73,7 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', disabl
       disabled={disabled}
       onPress={() => { haptic(); onPress(); }}
       accessibilityRole="button"
-      style={({ pressed }) => [s.button, compact && s.buttonCompact, { backgroundColor: bg }, variant === 'secondary' && { borderWidth: 1, borderColor: palette.borderStrong }, (pressed || disabled) && { opacity: disabled ? 0.4 : 0.8 }]}
+      style={({ pressed }) => [s.button, compact && s.buttonCompact, { backgroundColor: bg }, variant === 'secondary' && { borderWidth: 1, borderColor: palette.borderStrong }, (pressed || disabled) && { opacity: disabled ? 0.4 : 0.85, transform: [{ scale: disabled ? 1 : 0.97 }] }]}
     >
       {Icon ? <Icon size={16} color={fg} strokeWidth={2.2} /> : null}
       <Text style={[s.buttonText, { color: fg }]}>{label}</Text>
@@ -168,7 +169,7 @@ export function Stepper({ label, value, min, max, onChange, format, step = 1 }: 
 export function ProgressBar({ ratio, color = palette.cyan, height = 6 }: { ratio: number; color?: string; height?: number }) {
   return (
     <View style={{ height, backgroundColor: palette.border, borderRadius: height, overflow: 'hidden' }}>
-      <View style={{ width: `${Math.max(0, Math.min(1, ratio)) * 100}%`, height, backgroundColor: color, borderRadius: height }} />
+      <AnimatedFill ratio={ratio} color={color} height={height} />
     </View>
   );
 }

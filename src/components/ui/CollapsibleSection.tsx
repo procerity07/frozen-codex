@@ -3,6 +3,7 @@ import { LayoutAnimation, Pressable, View } from 'react-native';
 import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { palette } from '@/theme';
 import { SectionHeader, haptic } from './primitives';
+import { FadeView } from './Motion';
 
 /** A section header you can tap to fold its content away. */
 export function CollapsibleSection({ title, subtitle, icon, right, initiallyOpen = true, children }: {
@@ -20,7 +21,7 @@ export function CollapsibleSection({ title, subtitle, icon, right, initiallyOpen
         <SectionHeader title={title} subtitle={open ? subtitle : undefined} icon={icon}
           right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{right}<Chevron size={18} color={palette.textSecondary} /></View>} />
       </Pressable>
-      {open ? children : null}
+      {open ? <FadeView>{children}</FadeView> : null}
     </View>
   );
 }

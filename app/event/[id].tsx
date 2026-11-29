@@ -16,6 +16,7 @@ import { AceLordView } from '@/components/domain/AceLordView';
 import { EventHeader } from '@/components/domain/EventHeader';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { GamePanel, GameTabs, PointRows, toPointRows } from '@/components/domain/GameUI';
+import { FadeView } from '@/components/ui';
 import { cleanSourceNotes } from '@/lib/text';
 
 /** Rules shown before "Show all". */
@@ -116,7 +117,7 @@ export default function EventDetail() {
       {isAce ? null : (
         <>
           <GameTabs tabs={tabs} value={tab} onChange={setTab} />
-          {tab === 'earn' ? (
+          {tab === 'earn' ? (<FadeView key="earn">
             <View style={{ marginTop: space.sm, gap: space.sm }}>
               {earn.map((r, i) => {
                 const rows = toPointRows(r);
@@ -125,25 +126,25 @@ export default function EventDetail() {
                   <View key={i}>{head && head.length < 60 ? <Text style={[type.caption, { marginBottom: 4 }]}>{head}</Text> : null}<PointRows rows={toPointRows(r.includes(':') && head.length < 60 ? r.slice(head.length + 1) : r) ?? rows} /></View>
                 ) : <PointRows key={i} rows={[{ label: r }]} />;
               })}
-            </View>
+            </View></FadeView>
           ) : null}
-          {tab === 'rewards' ? (
+          {tab === 'rewards' ? (<FadeView key="rewards">
             <View>
               {(rewardRules.length ? rewardRules : ev.rewards).map((r, i) => {
                 const m = /^([^:]{3,60}):\s*(.*)$/.exec(r);
                 return <GamePanel key={i} title={m ? m[1]! : `Reward ${i + 1}`}><Text style={type.body}>{m ? m[2] : r}</Text></GamePanel>;
               })}
-            </View>
+            </View></FadeView>
           ) : null}
-          {tab === 'rules' ? (
+          {tab === 'rules' ? (<FadeView key="rules">
             <View style={{ marginTop: space.sm }}>
               <PointRows rows={(allRules ? plain : plain.slice(0, RULES_SHOWN)).map((r) => ({ label: r }))} />
               {plain.length > RULES_SHOWN ? (
                 <Pressable onPress={() => setAllRules(!allRules)} accessibilityRole="button" style={{ paddingVertical: space.sm }}><Text style={[type.caption, { color: palette.cyan, textAlign: 'center' }]}>{allRules ? 'Show fewer' : `Show all ${plain.length} rules`}</Text></Pressable>
               ) : null}
-            </View>
+            </View></FadeView>
           ) : null}
-          {tab === 'info' ? (
+          {tab === 'info' ? (<FadeView key="info">
             <View>
               {infoCard}
 
@@ -180,7 +181,7 @@ export default function EventDetail() {
           <ChipRow>{featured.map((h) => <Chip key={h.id} label={h.name} leading={<HeroPortrait hero={h} size={22} />} onPress={() => router.push(`/hero/${h.id}`)} />)}</ChipRow>
         </>
       ) : null}
-            </View>
+            </View></FadeView>
           ) : null}
         </>
       )}

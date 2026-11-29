@@ -7,3 +7,4 @@ export * from './ProgressRing';
 export * from './Screen';
 export * from './CollapsibleSection';
 export * from './MoreText';
+export * from './Motion';

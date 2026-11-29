@@ -7,7 +7,7 @@ import { todayEventRows, type TodayStatus } from '@/lib/todayEvents';
 import { formatDuration } from '@/lib/time';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, radius, space, type } from '@/theme';
-import { Button, Card, Row, SectionHeader, haptic } from '@/components/ui';
+import { Button, Card, Pulse, Row, SectionHeader, haptic } from '@/components/ui';
 import type { EventCategory } from '@/types/game';
 
 const CAT_COLOR: Record<EventCategory, string> = {
@@ -42,7 +42,7 @@ export function TodayEvents({ now }: { now: Date }) {
             <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: CAT_COLOR[r.ev.category] }} />
             <View style={{ flex: 1 }}>
               <Text style={[type.body, { fontWeight: '600' }]} numberOfLines={1}>{r.ev.name}</Text>
-              <Text style={[type.caption, { color: r.status === 'live' ? palette.success : palette.textSecondary }]}>{label(r.status, r.start, r.end)}</Text>
+              {r.status === 'live' ? <Pulse><Text style={[type.caption, { color: palette.success }]}>{label(r.status, r.start, r.end)}</Text></Pulse> : <Text style={[type.caption, { color: palette.textSecondary }]}>{label(r.status, r.start, r.end)}</Text>}
             </View>
             <Row gap={6}>
               {r.allianceTime ? <Users size={13} color={palette.gold} /> : null}

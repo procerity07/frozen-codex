@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { haptic } from '@/components/ui';
+import { FadeView, Pulse, haptic } from '@/components/ui';
 import { palette, radius, space, type } from '@/theme';
 
 const GOLD = '#F2C94C';
@@ -26,9 +26,10 @@ export function GameBanner({ title, lines, accent = GOLD, children }: { title: s
         <Text style={[st.ribbonText, { color: accent }]} numberOfLines={2}>{title}</Text>
       </View>
       <View style={{ padding: space.md, gap: 2 }}>
-        {(lines ?? []).map((l) => (
-          <Text key={l.label} style={st.line}>{`${l.label}: `}<Text style={{ color: l.color ?? GOLD, fontWeight: '700' }}>{l.value}</Text></Text>
-        ))}
+        {(lines ?? []).map((l) => {
+          const row = <Text key={l.label} style={st.line}>{`${l.label}: `}<Text style={{ color: l.color ?? GOLD, fontWeight: '700' }}>{l.value}</Text></Text>;
+          return l.label === 'Time Left' ? <Pulse key={l.label}>{row}</Pulse> : row;
+        })}
         {children}
       </View>
     </View>
