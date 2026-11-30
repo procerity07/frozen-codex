@@ -1,3 +1,4 @@
+import { WeekOverview } from '@/components/domain/WeekOverview';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -14,11 +15,11 @@ import { twoWeekCalendar } from '@/lib/schedule';
 import { doubleDipPlan } from '@/lib/planner';
 import { cancelEventAlarm, ensurePermission, scheduleEventAlarm } from '@/services/notifications';
 
-const VIEWS = ['Schedule', 'All Events', 'Item Expiry'] as const;
+const VIEWS = ['This Week', 'Schedule', 'All Events', 'Item Expiry'] as const;
 const CATS: EventCategory[] = ['Core Cycle', 'Weekly', 'Alliance', 'Cross-Realm War', 'Mini-Game', 'Recruitment & Seasonal'];
 
 export default function EventsScreen() {
-  const [view, setView] = useState<(typeof VIEWS)[number]>('Schedule');
+  const [view, setView] = useState<(typeof VIEWS)[number]>('This Week');
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm }}>
@@ -28,7 +29,7 @@ export default function EventsScreen() {
           <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Bell} label="My Alarms" onPress={() => router.push('/tools/reminders')} /></View>
         </Row>
       </View>
-      {view === 'Schedule' ? <CalendarView /> : view === 'All Events' ? <Registry /> : <ExpiryMatrix />}
+      {view === 'This Week' ? <WeekOverview /> : view === 'Schedule' ? <CalendarView /> : view === 'All Events' ? <Registry /> : <ExpiryMatrix />}
     </View>
   );
 }
