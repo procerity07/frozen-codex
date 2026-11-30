@@ -2,7 +2,7 @@ export { heroes, HERO_DATA_REVISION } from './heroes';
 export { heroAudit } from './heroAudit';
 export { bondGifts, bondGroups, bondLevels, curioStarCosts, elementWheel, troopTriangle } from './heroSystems';
 export { events, EVENT_DATA_REVISION, REMOVED_EVENT_IDS } from './events';
-export { aceCards, aceLordDayPhases, ACE_LORD_DAYS_LIKE_DAY1, aceLordPhases, armsRacePhases, bagDayLabels, bagItems, cycleDays, eventCurrencies, radiantCards, royalArmsRace } from './cycles';
+export { aceCards, aceLordDayPhases, ACE_LORD_DAYS_LIKE_DAY1, armsRaceDayPhases, aceLordPhases, armsRacePhases, bagDayLabels, bagItems, cycleDays, eventCurrencies, radiantCards, royalArmsRace } from './cycles';
 export { CODES_CHECKED_ON, giftCodes, GIFT_CODE_URL } from './codes';
 export { sophiaQuestions } from './sophia';
 export * from './progression';
@@ -17,4 +17,4 @@ export { checklistTemplate, guides } from './guides';
 // 7: in-game event pop-ups (Alliance Party, Undead Scourge, Elemental Seal).
 // 8: hero revision 2 (civil-skill value tables for My Heroes).
 // 9: hero revision 3 (in-game Saya table, five added heroes).
-export const SEED_VERSION = 111;
+export const SEED_VERSION = 112;

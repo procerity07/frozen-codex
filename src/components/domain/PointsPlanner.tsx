@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { RotateCcw } from 'lucide-react-native';
 import type { BagDayKey, BagItem } from '@/types/game';
-import { aceCards, aceLordPhases, armsRacePhases, bagDayLabels, bagItems, radiantCards } from '@/data/seed';
+import { aceCards, aceLordDayPhases, aceLordPhases, armsRaceDayPhases, armsRacePhases, bagDayLabels, bagItems, radiantCards } from '@/data/seed';
 import { elementColors, palette, space, type } from '@/theme';
 import { Accordion, Badge, Button, Card, Chip, ChipRow, ConfidenceNote, NumberField, ProgressBar, ProgressRing, Row, SectionHeader, Table } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -26,7 +26,8 @@ export function PointsPlanner({ prefix }: { prefix: 'AL' | 'AR' }) {
   const perDay = useMemo(() => keys.map((k) => ({ key: k, total: bagPoints(bagItems, inv, k).total })), [inv, keys]);
   const isAL = day.startsWith('AL');
   const isAR = day.startsWith('AR');
-  const phases = isAL ? aceLordPhases : armsRacePhases;
+  const dayNo = Number(day.slice(2));
+  const phases = isAL ? aceLordDayPhases[dayNo] ?? aceLordPhases : armsRaceDayPhases[dayNo] ?? armsRacePhases;
   const progress = phaseProgress(earned + result.total, phases);
   const cards = (isAL ? radiantCards : aceCards).filter((c) => ageWeeks >= c.minWeeks);
   const card = cards[cards.length - 1];

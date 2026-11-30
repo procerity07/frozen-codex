@@ -16,7 +16,7 @@ export const cycleDays: CycleEventDays[] = [
   {
     eventId: 'arms-race',
     days: [
-      { day: 1, weekday: 'Mon', theme: 'Hero Upgrade', scoring: ['Omni Shards', 'Hero EXP', 'Scrolls'] },
+      { day: 1, weekday: 'Mon', theme: 'Hero Upgrade', scoring: ['5★ Omni Hero Shard 20,000 · 4★ 8,000 · 3★ 2,000 · 2★ Hero Shard 500', 'Bond Gifts T1 75 · T2 375 · T3 750 · T4 9,375 · T5 18,750', 'Mythic Hero Choice Cards, Realm Cards and Hero Plaza exchanges: 0'] },
       { day: 2, weekday: 'Tue', theme: 'Development + Rune & Holystone', scoring: ['Construction/Research power', 'Rune & Holystone materials'] },
       { day: 3, weekday: 'Wed', theme: 'Enhance Gear', scoring: ['Gear Essence spent', 'Forbidden Treasures overlap'] },
       { day: 4, weekday: 'Thu', theme: 'Dragon Points & Totem', scoring: ['Dragon EXP', 'Totem materials'] },
@@ -51,6 +51,20 @@ export const aceLordPhases: PhaseReward[] = [
 ];
 
 /** Day-specific Ace Lord phases where the in-game screen differs from Day 1 (confirmed in-game). */
+/** Arms Race phase rewards per day (in-game). Days without a list use armsRacePhases. */
+export const armsRaceDayPhases: Record<number, PhaseReward[]> = {
+  1: [
+    { phase: 1, points: 12000, reward: '1 Blitz Pass, 50 1★ Rune Essence, 10x 10K Food, 10x 10K Wood' },
+    { phase: 2, points: 24000, reward: '1 Blitz Pass, 50 1★ Rune Essence, 10x 10K Food, 10x 10K Wood' },
+    { phase: 3, points: 44000, reward: '1 Blitz Pass, 50 1★ Rune Essence, 10x 10K Food, 10x 10K Wood' },
+    { phase: 4, points: 60000, reward: '150 1★ Rune Essence, 10x 10K Food, 10x 10K Wood' },
+    { phase: 5, points: 150000, reward: '200 Diamonds, 100 1★ Gear Essence, 10x 5,000 Stone, 4x 2,500 Iron' },
+    { phase: 6, points: 300000, reward: '100 1★ Totem Essence, 10x 5,000 Stone, 4x 2,500 Iron' },
+    { phase: 7, points: 450000, reward: '10x 20,000 Dragon EXP, 40x 500 Dragon Civil Pts, 10x 5,000 Stone, 4x 2,500 Iron' },
+    { phase: 8, points: 625000, reward: '500 Diamonds, 10x 20,000 Dragon EXP, 40x 500 Dragon Military Pts, 10x 5,000 Stone, 4x 2,500 Iron' },
+  ],
+};
+
 export const aceLordDayPhases: Record<number, PhaseReward[]> = {
   4: [
     { phase: 1, points: 15000, reward: '6x 60m Speedup, 150,000 Food, 150,000 Wood' },
@@ -117,17 +131,17 @@ const b = (id: string, label: string, group: BagItem['group'], unit: string, poi
  * Values are modelled from community spreadsheets and must be refreshed via the OTA data pack.
  */
 export const bagItems: BagItem[] = [
-  b('omni5', '5-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 30000, AR1: 10000 }, ['AL1']),
-  b('omni4', '4-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 10000, AR1: 3000 }, ['AL1']),
-  b('omni3', '3-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 3000, AR1: 600 }, ['AL1']),
-  b('omni2', '2-Star Hero Shard', 'Shards', 'shard', { AL1: 750, AR1: 100 }, ['AL1']),
-  b('timeless', 'Timeless Heroes Recruitment Scroll', 'Scrolls', 'scroll', { AL1: 20000, AR1: 1500 }, ['AL1']),
-  b('deluxe', 'Deluxe Recruit Ticket', 'Scrolls', 'ticket', { AL1: 10000, AR1: 500 }, ['AL1']),
-  b('bond1', 'T1 Bond Gift', 'Bond', 'gift', { AL1: 75, AR1: 10 }, ['AL1']),
-  b('bond2', 'T2 Bond Gift', 'Bond', 'gift', { AL1: 375, AR1: 50 }, ['AL1']),
-  b('bond3', 'T3 Bond Gift', 'Bond', 'gift', { AL1: 750, AR1: 200 }, ['AL1']),
-  b('bond4', 'T4 Bond Gift', 'Bond', 'gift', { AL1: 9375, AR1: 1000 }, ['AL1']),
-  b('bond5', 'T5 Bond Gift', 'Bond', 'gift', { AL1: 18750, AR1: 5000 }, ['AL1']),
+  b('omni5', '5-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 30000, AR1: 20000 }, ['AL1', 'AR1']),
+  b('omni4', '4-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 10000, AR1: 8000 }, ['AL1', 'AR1']),
+  b('omni3', '3-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 3000, AR1: 2000 }, ['AL1', 'AR1']),
+  b('omni2', '2-Star Hero Shard', 'Shards', 'shard', { AL1: 750, AR1: 500 }, ['AL1', 'AR1']),
+  b('timeless', 'Timeless Heroes Recruitment Scroll', 'Scrolls', 'scroll', { AL1: 20000 }, ['AL1']),
+  b('deluxe', 'Deluxe Recruit Ticket', 'Scrolls', 'ticket', { AL1: 10000 }, ['AL1']),
+  b('bond1', 'T1 Bond Gift', 'Bond', 'gift', { AL1: 75, AR1: 75 }, ['AL1', 'AR1']),
+  b('bond2', 'T2 Bond Gift', 'Bond', 'gift', { AL1: 375, AR1: 375 }, ['AL1', 'AR1']),
+  b('bond3', 'T3 Bond Gift', 'Bond', 'gift', { AL1: 750, AR1: 750 }, ['AL1', 'AR1']),
+  b('bond4', 'T4 Bond Gift', 'Bond', 'gift', { AL1: 9375, AR1: 9375 }, ['AL1', 'AR1']),
+  b('bond5', 'T5 Bond Gift', 'Bond', 'gift', { AL1: 18750, AR1: 18750 }, ['AL1', 'AR1']),
   b('stamina', 'Stamina (per point)', 'AP & Stamina', 'stamina', { AL3: 30 }),
   b('ap', 'Action Points (per point)', 'AP & Stamina', 'AP', { AL3: 40 }),
   b('speedBuild', 'Build Speedup', 'Speedups', 'minute', { AL2: 30, AL7: 30, AR2: 25 }),
