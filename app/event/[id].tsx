@@ -17,7 +17,7 @@ import { PointsPlanner } from '@/components/domain/PointsPlanner';
 import { BattleFacts, ColCalc, hasBattleFacts, RePoints } from '@/components/domain/BattleTools';
 import { EventHeader } from '@/components/domain/EventHeader';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
-import { GamePanel, GameTabs, PointRows, toPointRows } from '@/components/domain/GameUI';
+import { GameTabs, InfoLines, PointRows } from '@/components/domain/GameUI';
 import { FadeView } from '@/components/ui';
 import { cleanSourceNotes } from '@/lib/text';
 
@@ -122,31 +122,21 @@ export default function EventDetail() {
         <>
           <GameTabs tabs={tabs} value={tab} onChange={setTab} />
           {tab === 'earn' ? (<FadeView key="earn">
-            <View style={{ marginTop: space.sm, gap: space.sm }}>
-              {earn.map((r, i) => {
-                const rows = toPointRows(r);
-                const head = rows ? (r.split(':')[0] ?? '') : '';
-                return rows ? (
-                  <View key={i}>{head && head.length < 60 ? <Text style={[type.caption, { marginBottom: 4 }]}>{head}</Text> : null}<PointRows rows={toPointRows(r.includes(':') && head.length < 60 ? r.slice(head.length + 1) : r) ?? rows} /></View>
-                ) : <PointRows key={i} rows={[{ label: r }]} />;
-              })}
+            <View style={{ marginTop: space.sm }}><InfoLines lines={earn} panel={false} />
             </View></FadeView>
           ) : null}
           {tab === 'rewards' ? (<FadeView key="rewards">
             <View>
               {ev.rewardGroups?.length ? ev.rewardGroups.map((g) => (
                 <CollapsibleSection key={g.title} title={g.title} subtitle={g.summary} initiallyOpen={false}>
-                  <Card>{g.lines.map((l, i) => <Text key={i} style={[type.body, { marginBottom: 6 }]}>{l}</Text>)}</Card>
+                  <InfoLines lines={g.lines} panel={false} />
                 </CollapsibleSection>
-              )) : (rewardRules.length ? rewardRules : ev.rewards).map((r, i) => {
-                const m = /^([^:]{3,60}):\s*(.*)$/.exec(r);
-                return <GamePanel key={i} title={m ? m[1]! : `Reward ${i + 1}`}><Text style={type.body}>{m ? m[2] : r}</Text></GamePanel>;
-              })}
+              )) : rewardRules.length ? <InfoLines lines={rewardRules} /> : <PointRows rows={ev.rewards.map((r) => ({ label: r }))} />}
             </View></FadeView>
           ) : null}
           {tab === 'rules' ? (<FadeView key="rules">
             <View style={{ marginTop: space.sm }}>
-              <PointRows rows={(allRules ? plain : plain.slice(0, RULES_SHOWN)).map((r) => ({ label: r }))} />
+              <InfoLines lines={allRules ? plain : plain.slice(0, RULES_SHOWN)} panel={false} />
               {plain.length > RULES_SHOWN ? (
                 <Pressable onPress={() => setAllRules(!allRules)} accessibilityRole="button" style={{ paddingVertical: space.sm }}><Text style={[type.caption, { color: palette.cyan, textAlign: 'center' }]}>{allRules ? 'Show fewer' : `Show all ${plain.length} rules`}</Text></Pressable>
               ) : null}
@@ -162,13 +152,13 @@ export default function EventDetail() {
           {days.map((d) => (
             <Card key={d.day} style={{ padding: space.md }}>
               <Row style={{ justifyContent: 'space-between' }}><Text style={type.heading}>Day {d.day} · {d.theme}</Text><Text style={type.caption}>{d.weekday}</Text></Row>
-              <Text style={[type.caption, { marginTop: 2 }]}>{d.scoring.join(' · ')}</Text>
+              <View style={{ marginTop: 4 }}><InfoLines lines={d.scoring} panel={false} /></View>
             </Card>
           ))}
         </>
       ) : null}
 
-            {ev.tips.length ? (<CollapsibleSection title="Tips" icon={Lightbulb} initiallyOpen={false}><Card accent={palette.gold}>{ev.tips.map((r, i) => <Text key={i} style={[type.body, { marginBottom: 4 }]}>{r}</Text>)}</Card></CollapsibleSection>) : null}
+            {ev.tips.length ? (<CollapsibleSection title="Tips" icon={Lightbulb} initiallyOpen={false}><Card accent={palette.gold}>{ev.tips.map((r, i) => <Row key={i} style={{ alignItems: 'flex-start', marginBottom: 6 }}><Text style={[type.body, { color: palette.gold, width: 14 }]}>•</Text><Text style={[type.body, { flex: 1 }]}>{r}</Text></Row>)}</Card></CollapsibleSection>) : null}
 
       {currencies.length ? (
         <>

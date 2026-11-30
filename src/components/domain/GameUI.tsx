@@ -1,5 +1,6 @@
 /** Game-styled building blocks for event pages (banner, tabs, point rows, framed panels). */
 import type { ReactNode } from 'react';
+import { parseInfo } from '@/lib/infoParse';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { FadeView, Pulse, ResourceIcon, haptic } from '@/components/ui';
@@ -54,15 +55,31 @@ export function GameTabs<T extends string>({ tabs, value, onChange }: { tabs: { 
 }
 
 /** "How to Earn Points" style list: label on the left, +value on the right, alternating rows. */
-export function PointRows({ rows }: { rows: { label: string; value?: string }[] }) {
+export function PointRows({ rows }: { rows: { label: string; value?: string; lead?: string }[] }) {
   return (
     <View style={st.rowsBox}>
       {rows.map((r, i) => (
         <View key={`${i}-${r.label}`} style={[st.row, i % 2 ? st.rowAlt : null]}>
+          {r.lead ? <Text style={[st.rowValue, { minWidth: 64, marginRight: space.sm, textAlign: 'left' }]} noTranslate>{r.lead}</Text> : null}
           <Text style={[type.body, { flex: 1 }]}>{r.label}</Text>
           {r.value ? <Text style={st.rowValue} noTranslate>{r.value}</Text> : null}
         </View>
       ))}
+    </View>
+  );
+}
+
+/** One data line shown as a heading and tidy rows (values right-aligned in gold). */
+export function InfoLines({ lines, panel = true }: { lines: string[]; panel?: boolean }) {
+  const blocks = lines.map(parseInfo);
+  const loose = blocks.filter((b) => !b.title && b.rows.length === 1);
+  return (
+    <View style={{ gap: space.sm }}>
+      {blocks.map((b, i) => (b.title || b.rows.length > 1) ? (
+        panel ? <GamePanel key={i} title={b.title ?? ''}><PointRows rows={b.rows} /></GamePanel>
+          : <View key={i}>{b.title ? <Text style={[type.caption, { color: GOLD, marginBottom: 4, fontWeight: '700' }]}>{b.title}</Text> : null}<PointRows rows={b.rows} /></View>
+      ) : null)}
+      {loose.length ? <PointRows rows={loose.map((b) => b.rows[0]!)} /> : null}
     </View>
   );
 }
@@ -117,7 +134,7 @@ const st = StyleSheet.create({
   rowsBox: { borderWidth: 1, borderColor: palette.border, borderRadius: radius.md, overflow: 'hidden', backgroundColor: DEEP },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: space.md, gap: space.sm },
   rowAlt: { backgroundColor: '#0E1628' },
-  rowValue: { color: palette.text, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  rowValue: { color: GOLD, fontWeight: '700', fontVariant: ['tabular-nums'] },
   panel: { marginTop: space.sm, borderWidth: 1, borderColor: '#2A3B66', borderRadius: radius.md, overflow: 'hidden', backgroundColor: '#111A2E' },
   panelBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1C2A4A', paddingHorizontal: space.md, paddingVertical: 8 },
   slot: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%', flexShrink: 1, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: '#1A2744', borderWidth: 1, borderColor: '#2A3B66' },
