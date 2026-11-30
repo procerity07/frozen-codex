@@ -60,7 +60,8 @@ export default function EventDetail() {
   const isEarn = (r: string) => !isReward(r) && /\b(points?|pts|score)\b/i.test(r) && /\d/.test(r);
   // Rank rewards (top %, rank 1–3, daily/total/personal rank) are left out: only normal rewards are shown.
   // Only the top-% rank tables (e.g. Top 1% / Top 5% …) are left out; personal and alliance rank rewards stay.
-  const isRankReward = (r: string) => /top \d+(\.\d+)?%/i.test(r);
+  // Top-% rank tables are hidden, except Arms Race: its rank rewards are the only source of the Ace Hero cards.
+  const isRankReward = (r: string) => ev.id !== 'arms-race' && /top \d+(\.\d+)?%/i.test(r);
   const rules = ev.rules.map(cleanSourceNotes).filter((r) => !isRankReward(r));
   const earn = rules.filter(isEarn);
   const rewardRules = rules.filter(isReward);
