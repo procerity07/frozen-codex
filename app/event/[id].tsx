@@ -68,7 +68,7 @@ export default function EventDetail() {
   const plain = rules.filter((r) => !isEarn(r) && !isReward(r));
   const tabs = [
     ...(earn.length ? [{ key: 'earn' as const, label: 'Points' }] : []),
-    ...(rewardRules.length || ev.rewards.length ? [{ key: 'rewards' as const, label: 'Rewards' }] : []),
+    ...(ev.rewardGroups?.length || rewardRules.length || ev.rewards.length ? [{ key: 'rewards' as const, label: 'Rewards' }] : []),
     ...(plain.length ? [{ key: 'rules' as const, label: 'Rules' }] : []),
     { key: 'info' as const, label: 'Info' },
   ];
@@ -134,7 +134,11 @@ export default function EventDetail() {
           ) : null}
           {tab === 'rewards' ? (<FadeView key="rewards">
             <View>
-              {(rewardRules.length ? rewardRules : ev.rewards).map((r, i) => {
+              {ev.rewardGroups?.length ? ev.rewardGroups.map((g) => (
+                <CollapsibleSection key={g.title} title={g.title} subtitle={g.summary} initiallyOpen={false}>
+                  <Card>{g.lines.map((l, i) => <Text key={i} style={[type.body, { marginBottom: 6 }]}>{l}</Text>)}</Card>
+                </CollapsibleSection>
+              )) : (rewardRules.length ? rewardRules : ev.rewards).map((r, i) => {
                 const m = /^([^:]{3,60}):\s*(.*)$/.exec(r);
                 return <GamePanel key={i} title={m ? m[1]! : `Reward ${i + 1}`}><Text style={type.body}>{m ? m[2] : r}</Text></GamePanel>;
               })}

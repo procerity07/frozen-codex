@@ -216,6 +216,8 @@ export interface GameEvent {
   summary: string;
   rules: string[];
   rewards: string[];
+  /** Optional collapsible reward sections (e.g. one per Magnitude); shown instead of reward lines in the Rewards tab. */
+  rewardGroups?: { title: string; summary?: string; lines: string[] }[];
   tips: string[];
   featuredHeroes: string[];
   currencies: string[];

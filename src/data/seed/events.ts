@@ -245,22 +245,46 @@ const baseEvents: GameEvent[] = [
   }),
   ev({
     name: 'Alliance Trial', category: C('Alliance'), cadence: 'Weekly Mon–Wed', cycleWeek: W('Both'), days: ['Mon', 'Tue', 'Wed'],
-    summary: 'Alliance boss trial with a rotating, server-wide boss element. Higher Magnitudes cost more alliance points to start and give bigger rewards.',
+    summary: 'Alliance boss trial with a rotating, server-wide boss element. Pick a Magnitude: higher ones cost more to start and give bigger rewards.',
     rules: [
-      'Bosses seen (in-game, 30 Nov 2026): Magnitude 1 Lv.1 Arachnid Queen, Magnitude 2 Lv.2 Sandworm King. The boss element is server-wide and rotates ("Next Rotation").',
-      'Starting a Magnitude costs alliance points: Magnitude 1 = 1,000, Magnitude 2 = 1,500. Higher Magnitudes and their costs are not recorded yet.',
-      'Magnitude 1 alliance rewards: 60x 5m Heal Speedup, 210 red and 210 green 1★ essence, 2,000-Diamond chest, 3 chests. Personal: 2,800-Diamond chest, 160 purple, 40 blue, 160 green and 160 red 1★ essence, 200x 10K Wood, 200x 10K Food, 15 chests, 160 gold 1★ crystals, 200x 3,000 Stone, 200x 500 Iron, 1 exchange item.',
-      'Magnitude 2 alliance rewards: as Magnitude 1 plus 195 blue 1★ essence. Personal rewards are the same items as Magnitude 1.',
-      'Personal Total Point Reward, 20 tiers (seen at Magnitude 9): 1 at 30,000 · 2 at 90,000 · 3 at 180,000 · 4 at 300,000 · 5 at 450,000 · 6 at 600,000 · 7 at 750,000 · 8 at 900,000 · 9 at 1,050,000 · 10 at 1,200,000 · 11 at 1,350,000 · 12 at 1,500,000 · 13 at 1,650,000 · 14 at 1,800,000 · 15 at 1,950,000 · 16 at 2,100,000 · 17 at 2,250,000 · 18 at 2,400,000 · 19 at 2,700,000 · 20 at 3,000,000.',
-      'Tiers 1–4, 6–7, 9: 40 1★ essence (red, green, blue, purple in turn) + 20x 10K Food + 20x 10K Wood. Tier 8: 1 chest + Food + Wood. Tiers 5 and 10: 400-Diamond chest, 1 chest, 40 gold 1★ crystals, 20x 10K Food, 20x 10K Wood.',
-      'Tiers 11–14, 16–17, 19: 1 chest + 40 1★ essence (red, green, none, purple / red, green, purple) + 20x 3,000 Stone + 20x 500 Iron. Tier 18: 1 chest, 1 exchange item, Stone, Iron. Tier 15: 800-Diamond chest, 1 chest, 40 gold crystals, Stone, Iron. Tier 20: 1,200-Diamond chest, 3 chests, 40 gold crystals, Stone, Iron.',
-      'Alliance Total Point Reward (seen at Magnitude 9): tier N needs the alliance to reach 6,000,000 × N points (tier 12 = 120,000,000) AND you need at least 1,000 × N personal points to claim it.',
-      'Alliance tiers 1–4: 10x 5m Heal Speedup + 1★ essence in red, green, blue, gold and purple (5 each in tiers 1–2, 10 each in 3–4). Tier 5: 750-Diamond chest, 1 chest, 10x 5m Heal Speedup, 15 of each essence. Tier 6: 10x 5m speedup, 15 of each essence, 1 each of red, green and blue 4★ crystals.',
-      'Alliance tiers 7–11: 1 chest, 10x 5m Heal Speedup, 20–30 of each 1★ essence and 2–6 each of red, green and blue 4★ crystals (2, 3, 4, 5, 6). Tier 10 adds a 750-Diamond chest. Tier 12 (the last alliance tier): 1,500-Diamond chest, 1 chest, 10x 5m Heal Speedup, 30 of each 1★ essence (red, green, blue, gold, purple), 8 each of red, green and blue 4★ crystals.',
-      'The reward amounts shown on the boss screen are totals; these tiers are how they unlock. Both tier lists above are for Magnitude 9 only; other Magnitudes have their own (not recorded yet).',
+      'The boss element is server-wide and rotates each week ("Next Rotation").',
+      'Starting a Magnitude costs points (Magnitude 1 = 1,000, Magnitude 2 = 1,500).',
+      'Alliance rewards need two things: the alliance total points for the tier, and enough personal points of your own.',
     ],
-    rewards: ['Diamond chests (2,000 alliance, 2,800 personal)', '1★ essences (red, green, blue, purple)', 'Gold 1★ crystals', '10K Food and Wood, Stone, Iron', '5m Heal Speedups'],
-    tips: ['Score at least 1,000 personal points per alliance tier you want (12,000 for tier 12), or you cannot claim the alliance rewards even when the alliance reaches them.', 'Agree with your alliance which Magnitude to start: the start cost comes from alliance points.', 'Bring heroes strong against the boss element shown that week.'],
+    rewards: ['Diamond chests', '1★ essences', '4★ crystals', 'Gold crystals', 'Food, Wood, Stone, Iron', '5m Heal Speedups'],
+    rewardGroups: [
+      {
+        title: 'Magnitude 1 · Lv.1 Arachnid Queen', summary: 'Start cost 1,000',
+        lines: [
+          'Alliance: 60x 5m Heal Speedup, 210 red and 210 green 1★ essence, 2,000-Diamond chest, 3 chests.',
+          'Personal: 2,800-Diamond chest, 160 each of purple, green and red and 40 blue 1★ essence, 160 gold crystals, 200x each of 10K Food, 10K Wood, 3,000 Stone and 500 Iron, 15 chests, 1 exchange item.',
+          'Points needed for all rewards: not recorded yet.',
+        ],
+      },
+      {
+        title: 'Magnitude 2 · Lv.2 Sandworm King', summary: 'Start cost 1,500',
+        lines: [
+          'Alliance: as Magnitude 1 plus 195 blue 1★ essence.',
+          'Personal: same items as Magnitude 1.',
+          'Points needed for all rewards: not recorded yet.',
+        ],
+      },
+      {
+        title: 'Magnitude 9', summary: 'All personal rewards at 3,000,000 · all alliance rewards at 120,000,000',
+        lines: [
+          'Personal: you need 3,000,000 personal points to receive all 20 personal reward tiers.',
+          'Alliance: the alliance needs 120,000,000 total points and you need 12,000 personal points to receive all 12 alliance reward tiers.',
+          'Personal rewards include 400/800/1,200-Diamond chests, 1★ essences, gold crystals, chests, Food, Wood, Stone and Iron.',
+          'Alliance rewards include 750/1,500-Diamond chests, 5m Heal Speedups, 1★ essences in five colours and up to 8 each of red, green and blue 4★ crystals.',
+        ],
+      },
+    ],
+    tips: [
+      'Put a hero up for Assist: other members can borrow it for better points, and you receive Alliance Coins in return.',
+      'Use heroes of the opposite element to the boss to deal the most damage.',
+      'At round 10 the boss enrages. Use a hero that lowers rage (like Edmund), then Patty to freeze the rage for three turns, and keep that rotation going to maximise points. This does not work at Magnitude 12.',
+      'Agree as an alliance which Magnitude to start, and make sure you score enough personal points to claim the alliance rewards.',
+    ],
     confidence: 'verified',
   }),
   ev({ name: 'Alliance Party', category: C('Alliance'), cadence: 'Twice weekly, Tuesday and Friday', cycleWeek: W('Both'), days: ['Tue', 'Fri'], summary: 'Alliance social event, open all day (00:00–24:00 UTC).', rules: ['Schedule confirmed from the in-game Event Schedule (week of 23 Nov 2026).', 'Runs Tuesday and Friday, 00:00–24:00 UTC.', 'Join the party for points and shared rewards.'], rewards: ['Diamond chest', 'Upgrade item', 'Gold orb', '150K Wood', '150K Food'] }),
@@ -401,6 +425,6 @@ const baseEvents: GameEvent[] = [
 /** Events taken out of the app (not in the game). Deleted from saved data and never re-added by updates. */
 export const REMOVED_EVENT_IDS = ['alliance-duel'];
 
-export const EVENT_DATA_REVISION = 47; // 47 = Alliance Trial tier 12 is the last; tiers are Magnitude 9 only; // 46 = Alliance Trial alliance tiers 1-12 (Magnitude 9); // 45 = Alliance Trial personal point tiers (Magnitude 9); // 44 = Alliance Trial Magnitude 1-2 bosses, costs, rewards (in-game); // 43 = Personal Activity phases (in-game), phase 7 needs spending; // 42 = weekly pass events (Resource Supply, Hero Upgrades, Improve Draconic Stone): quests, points, loop chests; // 41 = Event Center 30 Nov: Resource Supply every week, Hero Upgrades and Improve Draconic Stone week-long, Scorching Front registration; // 40 = Arms Race Day 1 rank rewards; // 39 = Arms Race Day 1 points and phases (in-game); // 38 = Scorching Front item names from tooltips; // 37 = Strike Out rotation is Tania/Edith/Kujo Mamoru; // 36 = Strike Out: Edith week of 28–29 Nov; // 35 = Strike Out phase 10 shards rotate Tania/Edith/Rodriguez; // 34 = Strike Out item names from tooltips; // 33 = Strike Out points and phases (in-game); // 32 = Lich Attack rules and rank rewards (in-game); EXP Potion name; // 31 = Scorching Front sessions, rules and rewards (in-game); // 30 = Alliance Duel removed (not in the game); // 29 = Royal Arms Race phases, Elemental Seal III rules and phases (in-game); // 28 = Ace Lord D4, Army Expansion, Ancient Prologue Arms Race (in-game); // 27 = Conquest of Lords realm trophies for Bronze/Silver; // 26 = Conquest of Lords realm trophies for Gold and Platinum; // 25 = Conquest of Lords Diamond rewards and realm trophies; // 24 = Conquest of Lords Platinum rewards; // 23 = Conquest of Lords Gold rewards; // 22 = Conquest of Lords point tables and Realm Quests; // 21 = Conquest of Lords Silver rewards complete; // 20 = Conquest of Lords Bronze/Silver rewards; // 19 = Conquest of Lords in-game intro and grade rules (6-hour hold); // 18 = Conquest of Lords personal reward tiers and point quests (in-game); // 17 = Conquest of Lords Sat 12:00–Sun 10:00 (in-game); // 16 = in-game Event Schedule: Royal Arms Race Thu–Sat, Oblivion War Wed–Sat; // 15 = Oblivion War full in-game rules, slots, points and leagues; // 14 = Ace Lord Day 3 points and phase rewards; // 13 = Infernal Gate damage reward tiers; // 12 = Alliance Duel removed from the schedule; 11 = Oblivion War registration Wed, battle Fri; 10 = Shadow Expedition in-game rules; 9 = Wonder House in-game rules; 8 = Infernal Gate in-game rules and kill rewards; 5 = Elemental Seal reward names; 6 = Undead Scourge preview rewards; 7 = Curio point table and Ace Lord Day 2 (in-game)
+export const EVENT_DATA_REVISION = 48; // 48 = Alliance Trial rewards per Magnitude (collapsible), tips; // 47 = Alliance Trial tier 12 is the last; tiers are Magnitude 9 only; // 46 = Alliance Trial alliance tiers 1-12 (Magnitude 9); // 45 = Alliance Trial personal point tiers (Magnitude 9); // 44 = Alliance Trial Magnitude 1-2 bosses, costs, rewards (in-game); // 43 = Personal Activity phases (in-game), phase 7 needs spending; // 42 = weekly pass events (Resource Supply, Hero Upgrades, Improve Draconic Stone): quests, points, loop chests; // 41 = Event Center 30 Nov: Resource Supply every week, Hero Upgrades and Improve Draconic Stone week-long, Scorching Front registration; // 40 = Arms Race Day 1 rank rewards; // 39 = Arms Race Day 1 points and phases (in-game); // 38 = Scorching Front item names from tooltips; // 37 = Strike Out rotation is Tania/Edith/Kujo Mamoru; // 36 = Strike Out: Edith week of 28–29 Nov; // 35 = Strike Out phase 10 shards rotate Tania/Edith/Rodriguez; // 34 = Strike Out item names from tooltips; // 33 = Strike Out points and phases (in-game); // 32 = Lich Attack rules and rank rewards (in-game); EXP Potion name; // 31 = Scorching Front sessions, rules and rewards (in-game); // 30 = Alliance Duel removed (not in the game); // 29 = Royal Arms Race phases, Elemental Seal III rules and phases (in-game); // 28 = Ace Lord D4, Army Expansion, Ancient Prologue Arms Race (in-game); // 27 = Conquest of Lords realm trophies for Bronze/Silver; // 26 = Conquest of Lords realm trophies for Gold and Platinum; // 25 = Conquest of Lords Diamond rewards and realm trophies; // 24 = Conquest of Lords Platinum rewards; // 23 = Conquest of Lords Gold rewards; // 22 = Conquest of Lords point tables and Realm Quests; // 21 = Conquest of Lords Silver rewards complete; // 20 = Conquest of Lords Bronze/Silver rewards; // 19 = Conquest of Lords in-game intro and grade rules (6-hour hold); // 18 = Conquest of Lords personal reward tiers and point quests (in-game); // 17 = Conquest of Lords Sat 12:00–Sun 10:00 (in-game); // 16 = in-game Event Schedule: Royal Arms Race Thu–Sat, Oblivion War Wed–Sat; // 15 = Oblivion War full in-game rules, slots, points and leagues; // 14 = Ace Lord Day 3 points and phase rewards; // 13 = Infernal Gate damage reward tiers; // 12 = Alliance Duel removed from the schedule; 11 = Oblivion War registration Wed, battle Fri; 10 = Shadow Expedition in-game rules; 9 = Wonder House in-game rules; 8 = Infernal Gate in-game rules and kill rewards; 5 = Elemental Seal reward names; 6 = Undead Scourge preview rewards; 7 = Curio point table and Ace Lord Day 2 (in-game)
 
 export const events: GameEvent[] = baseEvents.map((e) => ({ ...e, revision: EVENT_DATA_REVISION }));
