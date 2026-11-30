@@ -76,7 +76,7 @@ export function InfoLines({ lines, panel = true }: { lines: string[]; panel?: bo
   return (
     <View style={{ gap: space.sm }}>
       {blocks.map((b, i) => (b.title || b.rows.length > 1) ? (
-        panel ? <GamePanel key={i} title={b.title ?? ''}><PointRows rows={b.rows} /></GamePanel>
+        panel && b.title ? <GamePanel key={i} title={b.title}><PointRows rows={b.rows} /></GamePanel>
           : <View key={i}>{b.title ? <Text style={[type.caption, { color: GOLD, marginBottom: 4, fontWeight: '700' }]}>{b.title}</Text> : null}<PointRows rows={b.rows} /></View>
       ) : null)}
       {loose.length ? <PointRows rows={loose.map((b) => b.rows[0]!)} /> : null}

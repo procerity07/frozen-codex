@@ -22,8 +22,8 @@ const tidy = (s: string) => cap(s.trim().replace(/\s+/g, ' ').replace(/[.;,]\s*$
 /** "log in 50" → label + value; "Tier 3 at 180,000" → label + value; "Lv. 1–7 4,500" → label + value. */
 function toRow(item: string): InfoRow {
   const t = tidy(item);
-  const lead = /^((?:no\.?|tier|phase|rank|day|lv\.?|magnitude)\s*[\d–\-+]+):\s+(.+)$/i.exec(t);
-  if (lead) return { lead: lead[1], label: tidy(lead[2]!) };
+  const lead = /^((?:no\.?|tier|phase|rank|day|lv\.?|magnitude)\s*[\d–\-+]+|no\.(?:top|last) \d+%):\s+(.+)$/i.exec(t);
+  if (lead) return { lead: lead[1]!.replace(/^no\.(?=top|last)/i, ''), label: tidy(lead[2]!) };
   const pts = /^([\d,]+ points)\s+(.+)$/i.exec(t);
   if (pts) return { lead: pts[1], label: tidy(pts[2]!) };
   let m = /^(.*?\S)\s+(?:at|=|:)\s+([\d][\d,.]*\s*(?:points|pts|min|K|M|%)?)$/i.exec(t);
