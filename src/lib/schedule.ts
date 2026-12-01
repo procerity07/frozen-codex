@@ -6,6 +6,7 @@ export interface Anchors { aceLordAnchorWeek: number; rotationAnchorWeek: number
 
 /** True when a scheduled event is live on the given UTC date. */
 export function isEventOn(e: GameEvent, d: Date, a: Anchors, weekday: Weekday = utcWeekday(d)): boolean {
+  if (e.window) { const k = d.toISOString().slice(0, 10); return k >= e.window.from && k < e.window.until; }
   if (!e.days.includes(weekday)) return false;
   const cycle = cycleForDate(d, a.aceLordAnchorWeek);
   if (e.cycleWeek !== 'Both' && e.cycleWeek !== 'Random' && e.cycleWeek !== cycle) return false;

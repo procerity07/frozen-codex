@@ -213,6 +213,8 @@ export interface GameEvent {
   durationHours: number;
   /** 4-week rotation slot (1-4) when the event only runs every 4th week. */
   rotationWeek?: 1 | 2 | 3 | 4;
+  /** Limited-time events: UTC dates (YYYY-MM-DD) it runs from and until (end exclusive). Outside them it is a past/future event. */
+  window?: { from: string; until: string };
   summary: string;
   rules: string[];
   rewards: string[];

@@ -16,6 +16,14 @@ export function todayEventRows(events: GameEvent[], now: Date, anchors: Anchors,
   const seen = new Set<string>();
   const add = (ev: GameEvent, start: Date, allianceTime: boolean) => {
     let end = new Date(start.getTime() + Math.max(0.25, ev.durationHours || 1) * 3_600_000);
+    // Limited-time events run from their first day to their end date (00:00 UTC).
+    if (ev.window) {
+      const s0 = Date.parse(ev.window.from + 'T00:00:00Z'); const e0 = Date.parse(ev.window.until + 'T00:00:00Z');
+      const status: TodayStatus = now.getTime() < s0 ? 'upcoming' : now.getTime() < e0 ? 'live' : 'ended';
+      rows.push({ ev, start: new Date(s0), end: new Date(e0), status, allianceTime });
+      seen.add(ev.id);
+      return;
+    }
     // Multi-day events: the run ends at the end of the last consecutive day it is on, not "today + full length".
     // A 24-hour event (e.g. one Elemental Seal a day) ends tonight even when it runs on the next day too.
     if (!allianceTime && (ev.durationHours || 0) > 24) {
