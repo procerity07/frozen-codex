@@ -1,6 +1,6 @@
 {
-  "version": 105,
-  "publishedAt": "2026-12-02T01:12:41.130Z",
+  "version": 106,
+  "publishedAt": "2026-12-02T01:13:15.243Z",
   "packs": {
     "heroes": [
       {
@@ -8817,7 +8817,7 @@
           "Day 7 Path of Eternity (build / research / training speedup)"
         ],
         "id": "ace-lord",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -8860,6 +8860,9 @@
           "Day 2 Development points: Build Speedup per minute 15 · Research Speedup per minute 15 · Training Speedup per minute 15",
           "Day 2 Rune points: 1★ Rune Essence 100 · Rune Energy Spinel 1,000 · Rune Energy Crystal 5,000 · Troop Rune Essence 100 · Troop Rune Energy Spinel 1,000 · Troop Rune Energy Crystal 3,000 · 3★ Rune 5,000 · 4★ Rune 50,000 · 5★ Rune 200,000 · Runic Arcane Core 50,000 · Troop Runic Arcane Core 50,000 · Rune Energy Stone 1,000 · Rune scrolls (Titan Curse, Star Scourge, Wind Breaker, Fortress Curse) 7,500,000",
           "Day 2, no points for: Ascending runes · Salvaging runes for enhance materials",
+          "Day 3 Enhance Gear points: 1★ Gear Essence 100 · Gear Energy Spinel 1,000 · Gear Energy Crystal 5,000 · 3★ Combat Gear 30,000 · 4★ Combat Gear 150,000 · 5★ Combat Gear 500,000 · Gear Arcane Core 50,000 · Gear Energy Stone 1,000 · Gear Guardian Stone 10,000 · Gear rune scrolls (Wild Song, Barrier, Sighing, Mistwhisper, Thorn, Tracing Gale) 7,500,000 · Lucky Coin 20,000",
+          "Day 3 Forbidden Treasures points: 3★ Treasure 2,000 · 4★ Treasure 5,000 · 5★ Treasure 10,000 · 6★ Treasure 200,000 · 7★ Treasure 300,000 · Lucky Coin 20,000",
+          "Day 3, no points for: Ascending gear · Salvaging gear for enhance materials",
           "Week plan: Day 1 Hero Upgrade · Day 2 Development and Rune & Holystone · Day 3 Enhance Gear (with Forbidden Treasures) · Day 4 Dragon Points & Totem · Day 5 Draconic Stone & Glory · Days 6–7 Consume Diamond",
           "Rank rewards scale with how many times the event has run on your realm."
         ],
@@ -8889,7 +8892,23 @@
             ]
           },
           {
-            "title": "Days 3–7",
+            "title": "Day 3 · Enhance Gear",
+            "summary": "All 10 phases at 1,000,000 · same rewards as Day 2 Rune",
+            "lines": [
+              "Phases: 9,600 points · 19,200 points · 35,200 points · 48,000 points · 120,000 points · 240,000 points · 360,000 points · 500,000 points · 800,000 points · 1,000,000 points",
+              "Rewards per phase are the same as Day 2 Rune (Blitz Passes and 60m speedups, then Diamonds, hero cards, Dragon items, and 2,000 Diamonds + 24h Speedup at the end)."
+            ]
+          },
+          {
+            "title": "Day 3 · Forbidden Treasures",
+            "summary": "All 10 phases at 500,000",
+            "lines": [
+              "Phases: 25,000 points · 37,500 points · 50,000 points · 75,000 points · 100,000 points · 125,000 points · 175,000 points · 250,000 points · 375,000 points · 500,000 points",
+              "Rewards per phase follow the same pattern as Day 2 (2,000 Diamonds, Training Speed +30% and 24h Speedup at 500,000)."
+            ]
+          },
+          {
+            "title": "Days 4–7",
             "summary": "Not recorded yet",
             "lines": [
               "Send each day’s How to Earn Points list, phases and rank rewards to add them here."
@@ -8897,7 +8916,7 @@
           }
         ],
         "id": "arms-race",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -8919,7 +8938,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "hero-upgrade-event",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -8941,7 +8960,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "development-event",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -8963,7 +8982,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "enhance-gear-event",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -8985,7 +9004,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "rune-and-holystone-event",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9007,7 +9026,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "dragon-points-and-totem-event",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9029,7 +9048,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "draconic-stone-and-glory-event",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9068,7 +9087,7 @@
           "Personal Rank rewards (Curio scroll cards): #1 30, #2 25, #3 20, Top 1% 15, Top 2% 12, Top 5% 10, Top 10% 8, Top 30% 6, Top 50% 4, Top 75% 3, Last 25% 2 (plus 10K Hero EXP potions and 60m speedups)."
         ],
         "id": "curio-event",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9093,7 +9112,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "consume-diamond-event",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9115,7 +9134,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "dragon-crystal",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9137,7 +9156,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "royal-treasure",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9173,7 +9192,7 @@
           "The wiki Royal Arms Race page says Thu–Sun; its Events grid shows Thursday only."
         ],
         "id": "royal-arms-race",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9203,7 +9222,7 @@
           "Personal rank needs 900,000+ points; rank 1 gets 30 Ace Hero I cards (choose an Ace Hero shard, e.g. Apan or Norris), 20 potions, 30x 60m, resources."
         ],
         "id": "ancient-prologue-arms-race",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9228,7 +9247,7 @@
           "Gear Essence spent scores; overlaps Arms Race Day 3."
         ],
         "id": "forbidden-treasures-arms-race",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9258,7 +9277,7 @@
           "Phases: 50,000 5x 60m healing speedups · 100,000 5x 60m building speedups · 150,000 100 red 1-star essence · 300,000 10 red 4-star essence · 450,000 20 + 20 Dragon Military/Civil 500-pt items · 600,000 20 green 4-star + 200 green 1-star essence · 750,000 20 + 20 Dragon pts · 900,000 500-Diamond chest, 100 red + 100 blue 1-star essence · 1,050,000 20 + 20 Dragon pts · 1,200,000 1,000-Diamond chest, 100 red + 200 blue essence."
         ],
         "id": "army-expansion",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9294,7 +9313,7 @@
           "Elemental Seal III phase rewards: 275 → 6 + 6 (2,000 Food / 2,000 Wood packs) · 825 → 12 + 12 · 1,650 → 24 + 24 · 3,300 → 36 + 36 · 6,600 → 60 + 60 · 13,200 → 5 blue 1★ essence, 100-Diamond chest, 72 + 72 packs and stone · 19,800 → 10 blue essence, 84 + 84 packs, 20 stone (1,000), 20 iron (500) · 27,500 → 20 essence, 96 + 96, 30 + 30 · 44,000 → 40 essence, 108 + 108, 50 stone, 40 iron · 55,000 → 50 essence, 400-Diamond chest, 120 + 120, 100 stone, 80 iron."
         ],
         "id": "elemental-seal-i-ii-iii",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9331,7 +9350,7 @@
           "Rank rewards: No.1 150x 1,000-EXP Potion, 50x 100K Lord EXP, 3 Deluxe Recruit Tickets · No.2 100, 40, 2 Deluxe · No.3 75, 30, 1 Deluxe · No.4–10 50, 25x 100K Lord EXP, 2 Regal Recruit Tickets · No.11–20 35, 200x 10K Lord EXP, 1 Regal · No.21–50 20, 150x 10K Lord EXP, 1 Basic Recruit Ticket."
         ],
         "id": "lich-attack",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9367,7 +9386,7 @@
           "Phase 7 (180) is out of reach on free daily quests alone: it needs daily quest points that come from spending (packs)."
         ],
         "id": "personal-activity",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9407,7 +9426,7 @@
           }
         ],
         "id": "gather-resources",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9437,7 +9456,7 @@
           "Limited stock per item."
         ],
         "id": "diamond-redeem-shop",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9469,7 +9488,7 @@
           "Quests are shared — claim the ones you can complete."
         ],
         "id": "alliance-showdown",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9507,7 +9526,7 @@
           "Alliance Fortress Boss defence at the end."
         ],
         "id": "undead-scourge",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9556,7 +9575,7 @@
           "Time Coins are spent in the Time Shop."
         ],
         "id": "oblivion-war",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9599,7 +9618,7 @@
           "Personal ranking: top 100 members. Alliance ranking: top 50 in the local Battle Division."
         ],
         "id": "strike-out",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9628,7 +9647,7 @@
           "Wiki Events page: every other Saturday (app previously: every Saturday). The week parity is not known, so the calendar still shows every Saturday."
         ],
         "id": "fort-contest",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9665,7 +9684,7 @@
           "Damage rewards when the gate closes, by your total damage to the Emissary and Infernal Monsters (in-game; crystals by star, Alliance Coins, and \"Nx\" = N each of the 150K Food, 150K Wood, 30K Stone and 7,500 Iron packs): 1–2,000: 25 1★, 1,000 coins, 1x each resource pack; 2,001–5,000: 50 1★, 2,100 coins, 2x; 5,001–10,000: 75 1★, 3,200 coins, 3x; 10,001–15,000: 5 4★, 100 1★, 4,300 coins, 4x; 15,001–30,000: 8 4★, 150 1★, 5,400 coins, 5x; 30,001–60,000: 10 4★, 200 1★, 7,000 coins, 6x; 60,001–130,000: 15 4★, 250 1★, 10,000 coins, 7x; 130,001–300,000: 20 4★, 300 1★, 12,000 coins, 8x; 300,001–500,000: 26 4★, 350 1★, 14,000 coins, 9x; 500,001–700,000: 2 red-star, 35 4★, 400 1★, 16,000 coins, 10x; 700,001–900,000: 2 red-star, 42 4★, 450 1★, 18,000 coins, 12x; 900,001–1.15M: 3 red-star, 50 4★, 500 1★, 20,000 coins, 14x; 1.15M–1.6M: 3 red-star, 60 4★, 550 1★, 22,000 coins, 16x; 1.6M–2.45M: 4 red-star, 70 4★, 600 1★, 25,000 coins, 18x; 2.45M–3.5M: 4 red-star, 80 4★, 650 1★, 28,000 coins, 20x; 3.5M–4.15M: 5 red-star, 95 4★, 700 1★, 31,000 coins, 22x; 4.15M–5.64M: 5 red-star, 110 4★, 750 1★, 34,000 coins, 24x; 5.64M–7.38M: 6 red-star, 122 4★, 800 1★, 37,000 coins, 26x; 7.38M–12M: 6 red-star, 140 4★, 850 1★, 40,000 coins, 28x; 12M+: 8 red-star, 165 4★, 900 1★, 45,000 coins, 35x."
         ],
         "id": "infernal-gate",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9709,7 +9728,7 @@
           "Loop chest: 25 Small Resources Chests + 25 Adv. Material Chests every 250 points after 4,000."
         ],
         "id": "resource-supply",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9738,7 +9757,7 @@
           "How often it returns, its rules and rewards are not recorded yet."
         ],
         "id": "holystone-upgrades",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9781,7 +9800,7 @@
           "Loop chest: 2 Hero Covenant Chests every 250 points after 4,000. A Hero Covenant Chest lets you pick a 5★ hero shard (Mythic Hero Covenant III, Legendary Hero Covenant IV or VI)."
         ],
         "id": "hero-upgrades",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9824,7 +9843,7 @@
           "Loop chest: 3 Wishing Candles every 250 points after 4,000."
         ],
         "id": "improve-draconic-stone",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9896,7 +9915,7 @@
           }
         ],
         "id": "alliance-trial",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9927,7 +9946,7 @@
           "Join the party for points and shared rewards."
         ],
         "id": "alliance-party",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -9952,7 +9971,7 @@
           "Reinforce weaker members."
         ],
         "id": "alliance-defense",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10006,7 +10025,7 @@
           "Points (current difficulty, in-game): outer-ring outposts (Forest of Life, Mushroom Jungle, Origin Outpost, Boneyard) give 2,880,000 Alliance and 2,880,000 Personal points each; inner-ring outposts (Gold Plains, Amethyst Pit, Lionheart Fort, Demon Sealing Altar, Ancient Ruins, Dawnlight Harbor, Demonlord Cave, Obsidian Fortress) have stronger enemies and give 3,456,000 Alliance and 3,456,000 Personal points each; the Evil Dragon King Castle has extremely strong enemies and gives 1,088,640 Alliance points and unlimited Personal points."
         ],
         "id": "shadow-expedition",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10031,7 +10050,7 @@
           "Deploy dragons to nodes; brackets resolve automatically."
         ],
         "id": "dragon-arena-clash",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "12:00",
@@ -10086,7 +10105,7 @@
           "Trophies when your Realm is successfully invaded (whatever else you capture): Bronze +250, Silver −150, Gold −250, Platinum −300, Diamond −400, Legend −500."
         ],
         "id": "conquest-of-lords",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "10:00",
@@ -10114,7 +10133,7 @@
           "Personal points also come from gathering in a foreign Realm."
         ],
         "id": "realm-expedition",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10162,7 +10181,7 @@
           "Rank rewards: No.1: avatar frame, 10 5★ Omni Hero Shards, 50 Small Resources Chests, 200 + 200 Dragon 500-pt items · No.2: avatar frame, 7 shards, 30 chests, 150 + 150 Dragon items · No.3: avatar frame, 5 shards, 20 chests, 100 + 100 Dragon items · No.4–10: avatar frame, 4 shards, 15 chests, 60 + 60 Dragon items · No.11–20: 3 red hero cards, 10 chests, 50 + 50 Dragon items · No.21–40: 2 red hero cards, 5 chests, 40 + 40 Dragon items · No.41–80: 1 red hero card, 3 chests, 20 + 20 Dragon items"
         ],
         "id": "scorching-front",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10195,7 +10214,7 @@
           "Rules and rewards are not recorded yet."
         ],
         "id": "icebound-court",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10228,7 +10247,7 @@
           "Rules and rewards are not recorded yet."
         ],
         "id": "snowbrew-journey",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10261,7 +10280,7 @@
           "Rules and rewards are not recorded yet."
         ],
         "id": "monthly-trial-sacred-awakening",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10296,7 +10315,7 @@
           "Gear enhancement on Arms Race Day 3 counts for both."
         ],
         "id": "festival-enhance-gear",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10329,7 +10348,7 @@
           "Alliance help button available."
         ],
         "id": "sophias-test",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10345,7 +10364,8 @@
         "tips": [
           "Claim the Obtain quests every day: unclaimed coins are lost at reset.",
           "The 30 and 100 point chests give back 10 and 20 Lucky Coins, so keep flipping until you reach them.",
-          "Use Flip 10x when you have the coins: same odds, much quicker."
+          "Use Flip 10x when you have the coins: same odds, much quicker.",
+          "Every Lucky Coin you obtain on Arms Race Day 3 is also worth 20,000 points in Enhance Gear and Forbidden Treasures."
         ],
         "rewards": [
           "Mythic Hero Choice Card V (Aurora, Edmund or Basilong)",
@@ -10372,11 +10392,11 @@
           "Each flip raises Lucky Pt; at 100% Lucky Pt you are guaranteed the grand prize (a 5★ hero shard pick: Aurora, Edmund or Basilong).",
           "Flip outcomes (chance): Sword ×3 0.8% · Same colour ×3 7% · Any Sword ×2 20% · Sword ×1 + two of one colour 26.9% · Two of one colour + another colour 23% · Three different colours 22.3%",
           "Flip rewards: Sword ×3: 30, 20 or 10 Mythic Hero Choice Card V (Aurora, Edmund or Basilong shard) · Same colour ×3: 5 Arcane Crystal Core Choice Chests, 50 Refinement Crests or 10 5★ Omni Hero Shards · Any Sword ×2: 10 Energy Crystal, Ascension or Enhancement Choice Chests · Sword ×1 + pair: 5 of those chests · Pair + other colour: 10 Gear, Rune, Totem or Holystone Energy Stones · Three different: 10 Adv. Material Chests or 10x 60m Research, Training or Build Speedups",
-          "Flip point chests: 10 points 5 Mythic Hero Choice Card V, 8x 10,000-EXP Potion · 30 points 10 Lucky Coins, 50 Adv. Material Chests, 60 Small Resources Chests, 45x 60m Speedup · 50 points Fine Weapon Selection Chest VII, 75 Adv. Material Chests · 100 points 20 Lucky Coins, 100 Adv. Material Chests, 10 Revitalizing Stone Choice Chests · 150 points not recorded yet",
+          "Flip point chests: 10 points 5 Mythic Hero Choice Card V, 8x 10,000-EXP Potion · 30 points 10 Lucky Coins, 50 Adv. Material Chests, 60 Small Resources Chests, 45x 60m Speedup · 50 points Fine Weapon Selection Chest VII, 75 Adv. Material Chests · 100 points 20 Lucky Coins, 100 Adv. Material Chests, 10 Revitalizing Stone Choice Chests · 150 points 10 Mythic Hero Choice Card V, 100 Adv. Material Chests, 40 Revitalizing Stone Choice Chests · 200 points Fine Weapon Selection Chest VII, 100 Adv. Material Chests, 40 Revitalizing Stone Choice Chests · 250 points 20 Lucky Coins, 150 Adv. Material Chests, 135 Small Resources Chests, 105x 60m Speedup · 300 points Queen’s Crown Scroll, 225 Adv. Material Chests, 250 Small Resources Chests, 200x 60m Speedup · 600 points Superb Weapon Selection Chest VII, 300 Adv. Material Chests, 100 Curio Material Choice Chests",
           "Choice chests: Energy Crystal Choice Chest = 2 Gear, Rune, Totem or Holystone Energy Crystals · Ascension Choice Chest = 10 Energy Spinels of one type · Enhancement Choice Chest = 100 1★ essence of one type · Arcane Crystal Core Choice Chest = 1 Gear, Runic, Totemic or Holystone Arcane Core · Adv. Material Chest = 10 Ancient Tomes, 10 Inscriptions, 10 Document Fragments or 1 Gold Statue"
         ],
         "id": "lucky-flip",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10406,7 +10426,7 @@
           "Available on newer realms."
         ],
         "id": "lucky-spin",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10441,7 +10461,7 @@
           "Free spins reset every day."
         ],
         "id": "glorys-gift-roulette",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10469,7 +10489,7 @@
           "Ice Picks do NOT expire."
         ],
         "id": "tundra-ruins",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10502,7 +10522,7 @@
           "Divination Crystals EXPIRE."
         ],
         "id": "feast-of-destiny",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10548,7 +10568,7 @@
           "Example pool seen in-game: 5★ Hero Shards (10), 5★ choice chests, 40x 60m Speedups, a 2,000-Diamond chest."
         ],
         "id": "wonder-house",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10576,7 +10596,7 @@
           "Ancient Amulet, Frost Candlestick and Lava Lantern do NOT expire."
         ],
         "id": "pyramid-event",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10603,7 +10623,7 @@
           "Refresh, Remove and Return tools do NOT expire."
         ],
         "id": "arcane-puzzle",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10625,7 +10645,7 @@
           "Event-limited tools."
         ],
         "id": "dwarfs-treasury",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10647,7 +10667,7 @@
           "Paired with Ashen Lands Limited Recruitment."
         ],
         "id": "potion-hut",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10670,7 +10690,7 @@
           "Climb floors for escalating rewards."
         ],
         "id": "tower-of-gemini",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10704,7 +10724,7 @@
           "Summon Scrolls do NOT expire; sub-items salvage into Summon Scrolls."
         ],
         "id": "astrology",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10749,7 +10769,7 @@
           "Timeless Scrolls do NOT expire."
         ],
         "id": "timeless-heroes-limited-recruitment",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10773,7 +10793,7 @@
           "Unused scrolls salvage into Timeless Heroes Recruitment Scrolls."
         ],
         "id": "ashen-lands-limited-recruitment",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10804,7 +10824,7 @@
           "Trial Recruit Tickets do NOT expire."
         ],
         "id": "recruit-trial-monthly-trial",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10835,7 +10855,7 @@
           "Visiting items EXPIRE."
         ],
         "id": "ap-event-visiting-bosses",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10867,7 +10887,7 @@
           "Visiting drops EXPIRE."
         ],
         "id": "stamina-event",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10891,7 +10911,7 @@
           "Summon Scroll / Shadow Hourglass do NOT expire."
         ],
         "id": "stamina-summon-event",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10914,7 +10934,7 @@
           "Combine seasonal tokens for rewards."
         ],
         "id": "seasonal-combination-events",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10944,7 +10964,7 @@
           "Complete daily and weekly pass quests."
         ],
         "id": "battle-pass",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10974,7 +10994,7 @@
           "Spending thresholds unlock chests."
         ],
         "id": "top-up-rewards",
-        "revision": 57
+        "revision": 58
       },
       {
         "startUtc": "00:00",
@@ -10996,7 +11016,7 @@
           "Highest bids win limited items."
         ],
         "id": "auction-frenzy",
-        "revision": 57
+        "revision": 58
       }
     ],
     "giftCodes": [
