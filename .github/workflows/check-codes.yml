@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: frozen-codex-codes
@@ -27,16 +28,22 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Check code sites
         run: npx tsx scripts/check-codes.ts
+      - name: Read new official Discord posts (if set up)
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx tsx scripts/check-discord.ts
       - name: Refresh data pack
         run: npm run -s pack
       - name: Commit if anything changed
         run: |
-          if git diff --quiet -- src/data/seed/autoCodes.json src/data/seed/autoCodesMeta.json data-pack; then
+          if git diff --quiet -- src/data/seed/autoCodes.json src/data/seed/autoCodesMeta.json data-pack && [ ! -f data-pack/discord-last.json -o -z "$(git status --porcelain data-pack/discord-last.json)" ]; then
             echo "No new or expired codes."
             exit 0
           fi
           git config user.name "frozen-codex-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/data/seed/autoCodes.json src/data/seed/autoCodesMeta.json data-pack
-          git commit -m "Gift codes: automatic check $(date -u +%Y-%m-%d)"
+          git commit -m "Automatic check $(date -u +%Y-%m-%d): gift codes and official posts"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 10; done

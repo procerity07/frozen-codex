@@ -1,0 +1,37 @@
+/*
+ * Reads new official posts that your private Discord server receives by following #official-post,
+ * and opens one GitHub issue per new post for review. Nothing goes into the app automatically.
+ * Needs repository secrets DISCORD_BOT_TOKEN and DISCORD_CHANNEL_ID; does nothing without them.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Msg { id: string; timestamp: string; content: string; embeds?: { title?: string; description?: string }[]; attachments?: { url: string }[] }
+
+async function main() {
+  const token = process.env.DISCORD_BOT_TOKEN; const channel = process.env.DISCORD_CHANNEL_ID;
+  const gh = process.env.GITHUB_TOKEN; const repo = process.env.GITHUB_REPOSITORY;
+  if (!token || !channel) { console.log('Discord secrets not set; skipping.'); return; }
+  const stateFile = join(__dirname, '..', 'data-pack', 'discord-last.json');
+  let last = '0';
+  try { last = JSON.parse(readFileSync(stateFile, 'utf8')).lastId ?? '0'; } catch { /* first run */ }
+  const res = await fetch(`https://discord.com/api/v10/channels/${channel}/messages?limit=50${last !== '0' ? `&after=${last}` : ''}`, { headers: { Authorization: `Bot ${token}` } });
+  if (!res.ok) { console.log(`Discord responded ${res.status}: ${await res.text()}`); process.exitCode = 1; return; }
+  const msgs = ((await res.json()) as Msg[]).sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
+  // First run: only remember where we are, don't flood issues with old posts.
+  const fresh = last === '0' ? msgs.slice(-3) : msgs;
+  console.log(`${msgs.length} new message(s), reporting ${fresh.length}.`);
+  for (const m of fresh) {
+    const text = [m.content, ...(m.embeds ?? []).map((e) => [e.title, e.description].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n').trim();
+    if (!text && !m.attachments?.length) continue;
+    const firstLine = (text.split('\n').find((l) => l.replace(/[^A-Za-z0-9]/g, '').length > 3) ?? 'Official post').replace(/[*_#<>@]/g, '').trim().slice(0, 90);
+    const body = `Official post from ${m.timestamp.slice(0, 16).replace('T', ' ')} UTC\n\n${text.replace(/@everyone|@here/g, '')}\n\n${(m.attachments ?? []).map((a) => a.url).join('\n')}\n\n_Collected by the Discord reader. Review before adding anything to the app._`;
+    if (gh && repo) {
+      const r = await fetch(`https://api.github.com/repos/${repo}/issues`, { method: 'POST', headers: { Authorization: `Bearer ${gh}`, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ title: `Official post: ${firstLine}`, body, labels: ['official-post'] }) });
+      console.log(`issue for ${m.id}: ${r.status}`);
+    } else console.log(body);
+  }
+  if (msgs.length) writeFileSync(stateFile, JSON.stringify({ lastId: msgs[msgs.length - 1]!.id }, null, 2) + '\n');
+}
+
+void main();
