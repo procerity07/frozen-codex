@@ -22,12 +22,10 @@ import { FadeView } from '@/components/ui';
 import { cleanSourceNotes } from '@/lib/text';
 
 /** Rules shown before "Show all". */
-const RULES_SHOWN = 4;
 
 export default function EventDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [ev, setEv] = useState<GameEvent | null | undefined>(undefined);
-  const [allRules, setAllRules] = useState(false);
   const [tabState, setTab] = useState<'earn' | 'rewards' | 'rules' | 'info'>('earn');
   const alarmOn = useAppStore((s) => !!s.alarms[String(id)]);
   const setAlarm = useAppStore((s) => s.setAlarm);
@@ -56,9 +54,14 @@ export default function EventDetail() {
   const isAce = ev.id === 'ace-lord';
   const planner = isAce ? 'AL' as const : ev.id === 'arms-race' ? 'AR' as const  : null;
   // Split the rules like the game's tabs: how to earn points, rewards, and the remaining rules.
-  const isReward = (r: string) => /\b(rewards?|phase|rank|grade|trophy|trophies|tiers?|realm quests)\b/i.test(r) && /\d/.test(r);
-  // A points table: its heading mentions points, or it gives "N points" for an action.
-  const isEarn = (r: string) => !isReward(r) && /\d/.test(r) && (/^[^:]{0,60}\b(points?|pts)\b[^:]*:/i.test(r) || /^day \d[^:]*points/i.test(r) || /\d[\d,]*\s*(points|pts)\b/i.test(r) || /=\s*\d/.test(r));
+  // Explicit rules first: game mechanics, grades and trophy tables belong in Rules, not Rewards.
+  const isRuleOnly = (r: string) => /^(phase \d+: [A-Z][a-z]+ (and|can)|groups by|realm grade|trophies (for|when)|endorsement|league grade|registration|sign-up|schedule|battle slots|hold |to take part)/i.test(r);
+  const REWARD_WORDS = /\b(rewards?|chests?|diamonds?|shards?|crystals?|essences?|speedups?|potions?|tickets?|cards?|puzzle pieces?|frames?|medallions?|books?|statues?)\b/i;
+  // Point tables by their heading ("Daily quests …:", "Day 2 Rune points:") are never rewards, even if they mention speedups.
+  const isPointsHead = (r: string) => /^[^:]{0,70}\b(quests?|points?|pts|score)\b[^:]*:/i.test(r) && !/\b(rewards?|realm quests)\b/i.test(r.split(':')[0]!);
+  const isReward = (r: string) => !isRuleOnly(r) && !isPointsHead(r) && /\d/.test(r) && (/^[^:]{0,70}\b(rewards?|realm quests|phases?|trophy|spoil)\b[^:]*:/i.test(r) || (REWARD_WORDS.test(r) && /\d[\d,]*\s*(x|×)?\s*[A-Za-z★-]/.test(r)));
+  // A points table: its heading mentions points or score, it gives "N points" for an action, or points per stronghold.
+  const isEarn = (r: string) => !isReward(r) && !/^(phase \d+: [A-Z]|registration|sign-up|schedule|battle slots|league grade|groups by|realm grade|trophies)/i.test(r) && /\d/.test(r) && (isPointsHead(r) || /^[^:]{0,60}\b(points?|pts|score)\b[^:]*:/i.test(r) || /^day \d[^:]*points/i.test(r) || /\d[\d,]*\s*(points|pts)\b/i.test(r) || /=\s*\d/.test(r) || /first control \d/i.test(r) || /^points \(/i.test(r));
   // Rank rewards (top %, rank 1–3, daily/total/personal rank) are left out: only normal rewards are shown.
   // Only the top-% rank tables (e.g. Top 1% / Top 5% …) are left out; personal and alliance rank rewards stay.
   // Top-% rank tables are hidden, except Arms Race: its rank rewards are the only source of the Ace Hero cards.
@@ -137,10 +140,7 @@ export default function EventDetail() {
           ) : null}
           {tab === 'rules' ? (<FadeView key="rules">
             <View style={{ marginTop: space.sm }}>
-              <InfoLines lines={allRules ? plain : plain.slice(0, RULES_SHOWN)} panel={false} />
-              {plain.length > RULES_SHOWN ? (
-                <Pressable onPress={() => setAllRules(!allRules)} accessibilityRole="button" style={{ paddingVertical: space.sm }}><Text style={[type.caption, { color: palette.cyan, textAlign: 'center' }]}>{allRules ? 'Show fewer' : `Show all ${plain.length} rules`}</Text></Pressable>
-              ) : null}
+              <InfoLines lines={plain} panel={false} />
             </View></FadeView>
           ) : null}
           {tab === 'info' ? (<FadeView key="info">

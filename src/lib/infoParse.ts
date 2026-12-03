@@ -47,7 +47,7 @@ export function parseInfo(line: string): InfoBlock {
     // Long single paragraphs: one row per sentence or per "; " part.
     const semi = splitTop(body, '; ');
     if (semi.length > 1) items = semi;
-    else if (body.length > 90) { const sent = body.split(/(?<=\.)\s+(?=[A-Z0-9])/); if (sent.length > 1) items = sent; }
+    else if (body.length > 90) { const sent = body.split(/(?<!\b(?:Lv|No|lv|no|vs|e\.g|i\.e|Ch|approx)\.)(?<=\.)\s+(?=[A-Z0-9])/); if (sent.length > 1) items = sent; }
   }
   return { title, rows: items.map(toRow) };
 }
