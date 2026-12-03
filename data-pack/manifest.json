@@ -1,6 +1,6 @@
 {
-  "version": 122,
-  "publishedAt": "2026-12-03T23:25:41.883Z",
+  "version": 123,
+  "publishedAt": "2026-12-03T23:26:01.894Z",
   "packs": {
     "heroes": [
       {
@@ -11124,13 +11124,17 @@
         "featuredHeroes": [
           "estelle",
           "sodoma",
-          "eric"
+          "eric",
+          "edith",
+          "edmund",
+          "carvell"
         ],
         "currencies": [
           "Trial Recruit Tickets"
         ],
         "tips": [
           "Trial Recruit Tickets do not expire: save them for a month whose featured hero you want.",
+          "Every 100 recruits you choose 10 shards of a featured hero, so pick one hero and stick with it.",
           "If you are close to a Daily Chest tier, finish it before the daily reset."
         ],
         "rewards": [
@@ -11150,7 +11154,7 @@
           "Recruit 1x costs 1 Trial Recruit Ticket; Recruit 10x costs 10. Trial Recruit Tickets come from the Monthly Trial stages and rank rewards (in-game, 3 Dec 2026).",
           "Rewards include heroes and items. A hero you already own comes as Hero Shards instead. Recruiting here gives no recruitment points.",
           "Recruit chances: Ex. Featured Hero 10.5% · Featured Hero 15% · Other 5★ heroes 15% · Other 59.5%",
-          "A counter shows progress to a guaranteed hero (0/100 recruits)."
+          "Cumulative reward: every 100 recruits, pick 10 shards of one hero: Estelle · Edith · Sodoma · Eric · Edmund · Carvell (Dec 2026)."
         ],
         "rewardGroups": [
           {
