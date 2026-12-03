@@ -70,7 +70,6 @@ export default function ProfileScreen() {
         <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }} gap={space.lg}>
           <Stat label="Lord" value={s.realm.lordName || '—'} />
           <Stat label="Realm" value={s.realm.number ? `#${s.realm.number}` : '—'} />
-          <Stat label="Realm age" value={s.realm.ageWeeks ? `${s.realm.ageWeeks} wk` : '—'} />
           <Stat label="Castles" value={String(s.castles.length)} />
         </Row>
         {s.castles.length > 1 ? <Text style={[type.caption, { marginTop: space.sm }]}>{s.castles.map((c) => c.name).join(' · ')}</Text> : null}

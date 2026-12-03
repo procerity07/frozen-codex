@@ -62,14 +62,12 @@ export default function Onboarding() {
             <TranslateCard />
             <Card>
               <Text style={type.heading}>Your realm</Text>
-              <Row style={{ marginTop: space.sm }}>
+              <View style={{ marginTop: space.sm }}>
                 <Field label="Realm #" value={s.realm.number} onChangeText={(v) => s.setRealm({ number: v })} keyboardType="numeric" placeholder="e.g. 412" />
-                <NumberField label="Realm age (weeks)" value={s.realm.ageWeeks} onChange={(n) => s.setRealm({ ageWeeks: Math.max(0, n) })} />
-              </Row>
+              </View>
               <View style={{ marginTop: space.sm }}>
                 <Field label="Lord name (optional)" value={s.realm.lordName} onChangeText={(v) => s.setRealm({ lordName: v })} autoCapitalize="none" />
               </View>
-              <Text style={[type.caption, { marginTop: space.sm }]}>Realm age decides which Hero Choice Cards and Ace Lord rewards apply to you. Find it in-game on your realm info.</Text>
             </Card>
           </>
         ) : null}
