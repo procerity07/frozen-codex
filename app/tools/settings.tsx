@@ -55,6 +55,7 @@ export default function SettingsScreen() {
             <Card>
         <Row>
           <Field label="Realm #" value={s.realm.number} onChangeText={(v) => s.setRealm({ number: v })} keyboardType="numeric" placeholder="412" />
+          <NumberField label="Realm age, weeks (optional)" value={s.realm.ageWeeks} onChange={(n) => s.setRealm({ ageWeeks: Math.max(0, n) })} />
         </Row>
         <Row style={{ marginTop: space.sm }}>
           <Field label="Server" value={s.realm.server} onChangeText={(v) => s.setRealm({ server: v })} />

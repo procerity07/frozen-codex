@@ -13,6 +13,7 @@ import { cancelEventAlarm, ensurePermission, scheduleAllianceEventAlarm, schedul
 import { isAllianceTimed } from '@/lib/allianceTimes';
 import { AllianceTimeCard } from '@/components/domain/AllianceTimeCard';
 import { isEarnLine, isRewardLine, isRuleOnlyLine } from '@/lib/eventSections';
+import { RealmCards } from '@/components/domain/RealmCards';
 import { ReportMistake } from '@/components/domain/FeedbackCard';
 import { AceLordView } from '@/components/domain/AceLordView';
 import { PointsPlanner } from '@/components/domain/PointsPlanner';
@@ -110,12 +111,13 @@ export default function EventDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: ev.name }} />
-      {isAce ? <AceLordView /> : (
+      {isAce ? <><AceLordView /><RealmCards kind="ace-lord" /></> : (
         <EventHeader ev={ev} alarmOn={alarmOn} onAlarm={() => { toggle().catch(() => undefined); }}
           alarmLabel={alarmOn ? 'Alarm on, tap to cancel' : `Alarm ${lead} min before`}
           canAlarm={ev.days.length > 0 && !(isAllianceTimed(ev.id) && !allianceTime)} />
       )}
       {isAllianceTimed(ev.id) ? <AllianceTimeCard ev={ev} /> : null}
+      {ev.id === 'arms-race' ? <RealmCards kind="arms-race" /> : null}
 
       {isAce ? null : (
         <>

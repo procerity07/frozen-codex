@@ -62,9 +62,11 @@ export default function Onboarding() {
             <TranslateCard />
             <Card>
               <Text style={type.heading}>Your realm</Text>
-              <View style={{ marginTop: space.sm }}>
+              <Row style={{ marginTop: space.sm }}>
                 <Field label="Realm #" value={s.realm.number} onChangeText={(v) => s.setRealm({ number: v })} keyboardType="numeric" placeholder="e.g. 412" />
-              </View>
+                <NumberField label="Realm age, weeks (optional)" value={s.realm.ageWeeks} onChange={(n) => s.setRealm({ ageWeeks: Math.max(0, n) })} />
+              </Row>
+              <Text style={[type.caption, { marginTop: 4 }]}>Not sure? Leave it at 0. It only changes which heroes the Ace Lord and Arms Race cards show.</Text>
               <View style={{ marginTop: space.sm }}>
                 <Field label="Lord name (optional)" value={s.realm.lordName} onChangeText={(v) => s.setRealm({ lordName: v })} autoCapitalize="none" />
               </View>
