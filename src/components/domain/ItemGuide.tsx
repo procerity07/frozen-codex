@@ -11,7 +11,7 @@ function parseItem(p: string): { name: string; hint?: string; what: string; from
   let what = m[3]!;
   let from: string | undefined;
   const f = /(?:\.\s*|\s·\s)From\s+(.+)$/i.exec(what) ?? /\s·\s(Mesdi Portal.+)$/i.exec(what);
-  if (f) { from = f[1]!.replace(/^from\s+/i, ''); what = what.slice(0, f.index); }
+  if (f) { const r = f[1]!.replace(/^from\s+/i, '').replace(/\.$/, ''); from = r[0]!.toUpperCase() + r.slice(1); what = what.slice(0, f.index); }
   return { name: m[1]!.trim(), hint: m[2]?.trim(), what: what.trim().replace(/\.$/, ''), from };
 }
 
