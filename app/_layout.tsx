@@ -1,6 +1,6 @@
 import '@/lib/webAlert';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Text, UIManager, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Text, UIManager, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Font from 'expo-font';
 import { Cinzel_700Bold } from '@expo-google-fonts/cinzel/700Bold';
@@ -21,6 +21,7 @@ if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.
 
 // On a PC browser the app sits in a centred column over a themed backdrop instead of stretching edge to edge.
 const WIDE_WEB = Platform.OS === 'web' && typeof window !== 'undefined' && window.innerWidth > 820;
+const XWIDE_WEB = WIDE_WEB && window.innerWidth >= 1280;
 const webBackdrop = {
   backgroundColor: '#050912',
   backgroundImage: 'radial-gradient(ellipse at 50% -10%, rgba(242,201,76,0.14), transparent 55%), radial-gradient(ellipse at 15% 110%, rgba(56,189,248,0.12), transparent 50%), radial-gradient(ellipse at 85% 110%, rgba(168,85,247,0.10), transparent 50%)',
@@ -30,6 +31,33 @@ const webColumn = {
   borderLeftWidth: 1, borderRightWidth: 1, borderColor: 'rgba(242,201,76,0.25)',
   boxShadow: '0 0 60px rgba(0,0,0,0.6), 0 0 120px rgba(56,189,248,0.08)',
 } as unknown as object;
+
+/** Branding either side of the column on very wide screens. */
+function WebSidePanels() {
+  const side = { position: 'absolute', top: 0, bottom: 0, width: 'calc((100% - 760px) / 2)', alignItems: 'center', justifyContent: 'center', padding: 32 } as unknown as object;
+  return (
+    <>
+      <View style={[side, { left: 0 }]} pointerEvents="box-none">
+        <Image source={require('../assets/icon.png')} style={{ width: 140, height: 140, borderRadius: 28, marginBottom: 20 }} accessibilityLabel="Frozen Codex crest" />
+        <Text style={[type.display, { color: palette.gold, textAlign: 'center' }]}>Frozen Codex</Text>
+        <Text style={[type.bodySecondary, { textAlign: 'center', marginTop: 8, maxWidth: 260 }]}>Free companion for Puzzles & Chaos: Frozen Castle</Text>
+      </View>
+      <View style={[side, { right: 0 }]} pointerEvents="box-none">
+        <View style={{ gap: 14, maxWidth: 260 }}>
+          {['Live event times and countdowns', 'Points and rewards from in-game screens', 'Best den march from your heroes', 'Gift codes checked twice a day'].map((t) => (
+            <Text key={t} style={[type.body, { color: palette.textSecondary }]}><Text style={{ color: palette.gold }}>◆ </Text>{t}</Text>
+          ))}
+          <Text
+            style={[type.body, { color: palette.cyan, marginTop: 10, textDecorationLine: 'underline' }]}
+            onPress={() => { window.open('https://github.com/procerity07/frozen-codex/releases/latest', '_blank'); }}
+            accessibilityRole="link"
+          >Get the Android app</Text>
+          <Text style={[type.caption, { color: palette.textMuted }]}>Fan-made · not affiliated with the developers</Text>
+        </View>
+      </View>
+    </>
+  );
+}
 
 export default function RootLayout() {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -60,6 +88,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={[{ flex: 1, backgroundColor: palette.bg }, WIDE_WEB ? webBackdrop : null]}>
+      {XWIDE_WEB ? <WebSidePanels /> : null}
       <View style={WIDE_WEB ? webColumn : { flex: 1 }}>
       <SafeAreaProvider>
         <StatusBar style="light" />
