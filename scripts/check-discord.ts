@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-interface Msg { id: string; timestamp: string; content: string; embeds?: { title?: string; description?: string }[]; attachments?: { url: string }[] }
+interface Msg { id: string; type?: number; timestamp: string; content: string; embeds?: { title?: string; description?: string }[]; attachments?: { url: string }[] }
 
 async function main() {
   const token = process.env.DISCORD_BOT_TOKEN; const channel = process.env.DISCORD_CHANNEL_ID;
@@ -22,6 +22,8 @@ async function main() {
   const fresh = last === '0' ? msgs.slice(-3) : msgs;
   console.log(`${msgs.length} new message(s), reporting ${fresh.length}.`);
   for (const m of fresh) {
+    // Only real posts (type 0 default, 19 reply); skip system notices such as "channel followed" (type 12).
+    if (m.type !== undefined && m.type !== 0 && m.type !== 19) continue;
     const text = [m.content, ...(m.embeds ?? []).map((e) => [e.title, e.description].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n').trim();
     if (!text && !m.attachments?.length) continue;
     const firstLine = (text.split('\n').find((l) => l.replace(/[^A-Za-z0-9]/g, '').length > 3) ?? 'Official post').replace(/[*_#<>@]/g, '').trim().slice(0, 90);
