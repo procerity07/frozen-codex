@@ -5,9 +5,10 @@ import { Castle, Pencil, Settings, Shield, Sparkles, User, LayoutGrid } from 'lu
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { MailGen } from '@/components/domain/BattleTools';
 import { UpgradeSuggestions } from '@/components/domain/UpgradeTools';
+import { GameTabs } from '@/components/domain/GameUI';
 import { MarchCard } from '@/components/domain/MarchCard';
 import { MyStatsCard } from '@/components/domain/MyStatsCard';
-import { Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic } from '@/components/ui';
+import { Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic, FadeView } from '@/components/ui';
 import { listHeroes } from '@/db/repo';
 import { civilBonuses, clampEntry, enhancementLabel, type CivilBonus } from '@/lib/roster';
 import { skillsCheckedInGame } from '@/lib/heroData';
@@ -42,6 +43,7 @@ export default function ProfileScreen() {
   const s = useAppStore();
   const [heroes, setHeroes] = useState<Hero[]>([]);
   const [open, setOpen] = useState<string | null>(null);
+  const [tab, setTab] = useState<'overview' | 'heroes' | 'battle'>('overview');
   useEffect(() => { listHeroes().then(setHeroes).catch(() => undefined); }, []);
 
   const owned = useMemo(() => heroes.filter((h) => s.roster[h.id]).map((h) => ({ h, e: clampEntry(h, s.roster[h.id]) }))
@@ -65,6 +67,8 @@ export default function ProfileScreen() {
         </Pressable>
       </View>
 
+      <GameTabs tabs={[{ key: 'overview' as const, label: 'Overview' }, { key: 'heroes' as const, label: 'Heroes' }, { key: 'battle' as const, label: 'Battle' }]} value={tab} onChange={setTab} />
+      {tab === 'overview' ? (<FadeView key="overview">
       <CollapsibleSection title="Account" icon={User} right={<Pressable onPress={() => router.push('/tools/settings')} hitSlop={8}><Pencil size={16} color={palette.cyan} /></Pressable>}>
       <Card>
         <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }} gap={space.lg}>
@@ -88,8 +92,6 @@ export default function ProfileScreen() {
       </Card>
       </CollapsibleSection>
 
-      <MarchCard heroes={heroes} roster={s.roster} />
-      <UpgradeSuggestions heroes={heroes} />
 
       <CollapsibleSection title="Alliance" icon={LayoutGrid} initiallyOpen={false}>
         <Card>
@@ -99,6 +101,8 @@ export default function ProfileScreen() {
         <CollapsibleSection title="Alliance mail" subtitle="Ready-made messages for Discord or in-game mail" initiallyOpen={false}><MailGen /></CollapsibleSection>
       </CollapsibleSection>
 
+      </FadeView>) : null}
+      {tab === 'heroes' ? (<FadeView key="heroes">
       <CollapsibleSection title="My Heroes" icon={Shield} subtitle={`${owned.length} heroes`} right={<Badge label={String(owned.length)} color={palette.gold} />} initiallyOpen={false}>
       {owned.length === 0 ? (
         <Card>
@@ -124,7 +128,13 @@ export default function ProfileScreen() {
       )}
       </CollapsibleSection>
 
+      </FadeView>) : null}
+      {tab === 'battle' ? (<FadeView key="battle">
+      <MarchCard heroes={heroes} roster={s.roster} />
+      <UpgradeSuggestions heroes={heroes} />
       <MyStatsCard />
+      </FadeView>) : null}
+      {tab === 'heroes' ? (<FadeView key="heroes2">
 
       <CollapsibleSection title="Total hero bonuses" icon={Sparkles} subtitle="Civil (city) skills of your heroes added together. Tap a line to see where it comes from." initiallyOpen={false}>
       {groups.length === 0 ? (
@@ -158,6 +168,7 @@ export default function ProfileScreen() {
       ))}
       </CollapsibleSection>
 
+      </FadeView>) : null}
     </Screen>
   );
 }

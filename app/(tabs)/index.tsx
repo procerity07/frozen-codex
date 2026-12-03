@@ -5,7 +5,7 @@ import { Check, Gift, Hourglass, Plus, Timer, Trash } from 'lucide-react-native'
 import type { LucideIcon } from 'lucide-react-native';
 import { checklistTemplate, events, royalArmsRace } from '@/data/seed';
 import { palette, radius, space, tint, type } from '@/theme';
-import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ProgressBar, Field, IconButton, Row, Screen, SectionHeader, haptic } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ProgressBar, Field, IconButton, Row, Screen, SectionHeader, haptic, FadeView } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
 import { formatDuration, royalSlot, utcWeekday } from '@/lib/time';
@@ -16,6 +16,7 @@ import { AutoWhatsNew, Dashboard } from '@/components/domain/Dashboard';
 import { CycleWeekPicker } from '@/components/domain/CycleWeekPicker';
 import { TodayEvents } from '@/components/domain/TodayEvents';
 import { TodayPlan } from '@/components/domain/TodayPlan';
+import { GameTabs } from '@/components/domain/GameUI';
 import { EventPrepCard } from '@/components/domain/EventPrepCard';
 
 const TOOLS: { label: string; sub: string; icon: LucideIcon; href: Href; color: string }[] = [
@@ -23,6 +24,7 @@ const TOOLS: { label: string; sub: string; icon: LucideIcon; href: Href; color: 
 ];
 
 export default function HomeScreen() {
+  const [tab, setTab] = useState<'today' | 'week'>('today');
   const now = useNow(1000);
   const s = useAppStore();
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
@@ -36,8 +38,13 @@ export default function HomeScreen() {
     <Screen scrollTop>
       <UpdateBanner />
       <AutoWhatsNew />
+      <GameTabs tabs={[{ key: 'today' as const, label: 'Today' }, { key: 'week' as const, label: 'Week & tools' }]} value={tab} onChange={setTab} />
+      {tab === 'today' ? (<FadeView key="today">
       <TodayPlan now={now} />
+      <TodayEvents now={now} />
       <EventPrepCard now={now} />
+      <DailyChecklist now={now} />
+      </FadeView>) : (<FadeView key="week">
       <CollapsibleSection title="Realm cycle" subtitle="Week picker, day themes, Royal Arms Race" initiallyOpen={false}>
       <Card>
         <Text style={type.caption}>Current realm cycle</Text>
@@ -61,8 +68,6 @@ export default function HomeScreen() {
       </Card>
       </CollapsibleSection>
 
-      <TodayEvents now={now} />
-
       <SectionHeader title="Quick tools" />
       <View style={st.grid}>
         {TOOLS.map((t) => (
@@ -78,8 +83,7 @@ export default function HomeScreen() {
       <CollapsibleSection title="At a glance" initiallyOpen={false}>
       <Dashboard now={now} />
       </CollapsibleSection>
-
-      <DailyChecklist now={now} />
+      </FadeView>)}
     </Screen>
   );
 }

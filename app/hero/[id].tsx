@@ -10,8 +10,9 @@ import { ReportMistake } from '@/components/domain/FeedbackCard';
 import { CurioCard } from '@/components/domain/CurioCard';
 import { HeroUpgradePlanner } from '@/components/domain/UpgradeTools';
 import { elementColors, palette, rarityColors, rarityLabels, space, tint, type } from '@/theme';
-import { Badge, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, RarityStars, Row, Screen, CollapsibleSection, MoreText, TroopEmblem } from '@/components/ui';
+import { Badge, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, RarityStars, Row, Screen, CollapsibleSection, MoreText, TroopEmblem, FadeView } from '@/components/ui';
 import { combatRoleLabel, isFieldVerified, skillsCheckedInGame } from '@/lib/heroData';
+import { GameTabs } from '@/components/domain/GameUI';
 import { MyHeroCard } from '@/components/domain/MyHeroCard';
 import { SkillValues } from '@/components/domain/SkillValues';
 import { cleanSourceNotes, withoutTierSentence } from '@/lib/text';
@@ -65,6 +66,7 @@ export default function HeroDetail() {
   const [hero, setHero] = useState<Hero | null | undefined>(undefined);
   useEffect(() => { getHero(String(id)).then(setHero).catch(() => setHero(null)); }, [id]);
   const rawEntry = useAppStore((st) => st.roster[String(id)]);
+  const [tab, setTab] = useState<'skills' | 'mine' | 'bonds' | 'info'>('skills');
 
   if (hero === undefined) return <Screen scrollTop><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!hero) return <Screen><Stack.Screen options={{ title: 'Not found' }} /><EmptyState title="Hero not found" /></Screen>;
@@ -95,8 +97,14 @@ export default function HeroDetail() {
         <ConfidenceNote confidence={hero.confidence} />
       </Card>
 
+      <GameTabs
+        tabs={[{ key: 'skills' as const, label: 'Skills' }, { key: 'mine' as const, label: 'My hero' }, ...(hero.rarity >= 5 ? [{ key: 'bonds' as const, label: 'Bonds' }] : []), { key: 'info' as const, label: 'Info' }]}
+        value={tab} onChange={setTab} />
+      {tab === 'mine' ? (<FadeView key="mine">
       <MyHeroCard hero={hero} />
       {entry ? <HeroUpgradePlanner hero={hero} entry={entry} /> : null}
+      </FadeView>) : null}
+      {tab === 'skills' ? (<FadeView key="skills">
 
 
       {!skillsCheckedInGame(hero) ? (
@@ -138,6 +146,8 @@ export default function HeroDetail() {
 
       {hero.match3Skill ? <Match3Section hero={hero} m3={hero.match3Skill} /> : null}
 
+      </FadeView>) : null}
+      {tab === 'info' ? (<FadeView key="info">
       <CollapsibleSection title="How to get" icon={Gem} right={<Unverified hero={hero} field="sources" />}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {hero.sources.map((s) => <Badge key={s} label={s} color={palette.text} />)}
@@ -147,7 +157,8 @@ export default function HeroDetail() {
       ) : null}
       </CollapsibleSection>
 
-      {hero.rarity >= 5 ? (
+      </FadeView>) : null}
+      {tab === 'bonds' && hero.rarity >= 5 ? (<FadeView key="bonds">
       <CollapsibleSection title="Bonds & curio" icon={Users}>
       {groups.map((g) => (
         <Card key={g.id}>
@@ -160,7 +171,8 @@ export default function HeroDetail() {
       ))}
       <CurioCard hero={hero} />
       </CollapsibleSection>
-      ) : null}
+      </FadeView>) : null}
+      {tab === 'info' ? (<FadeView key="info2">
 
 
       {hero.audit ? (
@@ -178,6 +190,7 @@ export default function HeroDetail() {
           </CollapsibleSection>
         </>
       ) : null}
+      </FadeView>) : null}
       <ReportMistake subject={`Hero: ${hero.name}`} />
     </Screen>
   );

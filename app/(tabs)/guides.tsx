@@ -6,17 +6,17 @@ import { palette, space, type, verdictColors } from '@/theme';
 import { Accordion, Badge, Card, Chip, ChipRow, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
 import type { Verdict } from '@/types/game';
 
-const VIEWS = ['Shops', 'Playbooks'] as const;
+const VIEWS = ['Guides', 'Shops', 'Items'] as const;
 const ORDER: Verdict[] = ['Must Buy', 'Situational', 'Trap / Skip'];
 
 export default function GuidesScreen() {
-  const [view, setView] = useState<(typeof VIEWS)[number]>('Shops');
+  const [view, setView] = useState<(typeof VIEWS)[number]>('Guides');
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md }}>
-        <Segmented options={VIEWS} value={view} onChange={setView} />
+        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Guides: 'Guides', Shops: 'Shops', Items: 'Items explained' }} />
       </View>
-      {view === 'Shops' ? <ShopAdvisor /> : <Playbooks />}
+      {view === 'Shops' ? <ShopAdvisor /> : view === 'Items' ? <Playbooks only="bag-items" /> : <Playbooks skip="bag-items" />}
     </View>
   );
 }
@@ -63,12 +63,13 @@ function ShopAdvisor() {
   );
 }
 
-function Playbooks() {
+function Playbooks({ only, skip }: { only?: string; skip?: string }) {
+  const list = guides.filter((g) => (only ? g.id === only : g.id !== skip));
   return (
-    <Screen>
-      <SectionHeader title="Strategy playbooks" subtitle={`${guides.length} guides`} />
-      {guides.map((g) => (
-        <Accordion key={g.id} title={g.title} subtitle={g.summary}>
+    <Screen scrollTop>
+      <SectionHeader title={only ? 'Bag items explained' : 'Strategy guides'} subtitle={only ? 'What items in your bag do (in-game tooltips)' : `${list.length} guides`} />
+      {list.map((g) => (
+        <Accordion key={g.id} title={g.title} subtitle={g.summary} initiallyOpen={!!only}>
           {g.sections.map((s) => (
             <View key={s.heading} style={{ marginBottom: space.md }}>
               <Text style={[type.heading, { color: palette.cyan, marginBottom: 4 }]}>{s.heading}</Text>
