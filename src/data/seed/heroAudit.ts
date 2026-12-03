@@ -45,9 +45,9 @@ export const heroAudit: Record<string, HeroAudit> = {
   },
   "dimina": {
     checkedOn: '2026-11-23',
-    verified: ["name", "element", "unitType", "rarity", "sources"],
+    verified: ["name", "element", "unitType", "rarity", "sources", "marchSkills", "match3Skill"],
     sourceUrls: ["https://puzzles-chaos.fandom.com/wiki/Heroes", "https://puzzles-chaos.fandom.com/wiki/Cavalry"],
-    notes: ["Wiki: 5-star Nature Cavalry, Glory's Gift Roulette (app previously: Light Archer)."],
+    notes: ["Wiki: 5-star Nature Cavalry, Glory's Gift Roulette (app previously: Light Archer).", "In-game (2026-12-03, Dimina at +0): Nature Cavalry confirmed; troop skill 100% of troop ATK; Cavalry ATK, Archer ATK (Lv. 31) and Troop DEF (Lv. 131) use the standard 5★/6★ table; hero skills Infinite Growth, Covenant of Nature, Power of Nature, Earth's Protection, Target Weakness (6★)."],
   },
   "kanye": {
     checkedOn: '2026-11-23',
