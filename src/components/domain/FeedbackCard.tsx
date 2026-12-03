@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import { Alert, Linking, Platform, Text, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Bug, Copy, Lightbulb, MessageSquare } from 'lucide-react-native';
+import { Bug, Copy, Flag, Lightbulb, MessageSquare } from 'lucide-react-native';
 import { palette, space, type } from '@/theme';
-import { Button, Card, Field, Row, SectionHeader, Segmented } from '@/components/ui';
+import { BottomSheet, Button, Card, Field, Row, SectionHeader, Segmented } from '@/components/ui';
 import { CURRENT_VERSION, RELEASE_REPO } from '@/services/appUpdate';
 
 type Kind = 'Suggestion' | 'Problem' | 'Wrong data';
 
 /** Lets players send ideas, bug reports or data corrections as a GitHub issue (or copy the text to share elsewhere). */
-export function FeedbackCard() {
-  const [kind, setKind] = useState<Kind>('Suggestion');
-  const [title, setTitle] = useState('');
+export function FeedbackCard({ initialKind = 'Suggestion', subject, bare }: { initialKind?: Kind; subject?: string; bare?: boolean } = {}) {
+  const [kind, setKind] = useState<Kind>(initialKind);
+  const [title, setTitle] = useState(subject ? `${subject}: ` : '');
   const [details, setDetails] = useState('');
 
   const body = () => [
@@ -19,6 +19,7 @@ export function FeedbackCard() {
     '',
     '---',
     `Type: ${kind}`,
+    ...(subject ? [`Page: ${subject}`] : []),
     `App version: v${CURRENT_VERSION}`,
     `Device: ${Platform.OS} ${String(Platform.Version)}`,
   ].join('\n');
@@ -36,7 +37,7 @@ export function FeedbackCard() {
 
   return (
     <>
-      <SectionHeader title="Suggestions & problems" icon={MessageSquare} subtitle="Help improve Frozen Codex" />
+      {bare ? null : <SectionHeader title="Suggestions & problems" icon={MessageSquare} subtitle="Help improve Frozen Codex" />}
       <Card>
         <Segmented options={['Suggestion', 'Problem', 'Wrong data'] as const} value={kind} onChange={setKind} />
         <Text style={[type.caption, { marginTop: space.sm }]}>
@@ -50,6 +51,22 @@ export function FeedbackCard() {
         </Row>
         <Text style={[type.caption, { marginTop: space.sm, color: palette.textMuted }]}>Send opens a GitHub page with your message filled in (free GitHub account needed, screenshots can be attached there). Your app version and Android version are added automatically; nothing else about you is sent.</Text>
       </Card>
+    </>
+  );
+}
+
+/** Small "Report a mistake" link that opens the feedback form for this page. */
+export function ReportMistake({ subject }: { subject: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: space.md }}>
+        <Flag size={14} color={palette.textMuted} />
+        <Text style={[type.caption, { color: palette.textMuted }]}>Something wrong on this page? Report a mistake</Text>
+      </Pressable>
+      <BottomSheet visible={open} onClose={() => setOpen(false)} title="Report a mistake" subtitle={subject}>
+        <FeedbackCard initialKind="Wrong data" subject={subject} bare />
+      </BottomSheet>
     </>
   );
 }

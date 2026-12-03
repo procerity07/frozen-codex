@@ -13,6 +13,7 @@ import { cancelEventAlarm, ensurePermission, scheduleAllianceEventAlarm, schedul
 import { isAllianceTimed } from '@/lib/allianceTimes';
 import { AllianceTimeCard } from '@/components/domain/AllianceTimeCard';
 import { isEarnLine, isRewardLine, isRuleOnlyLine } from '@/lib/eventSections';
+import { ReportMistake } from '@/components/domain/FeedbackCard';
 import { AceLordView } from '@/components/domain/AceLordView';
 import { PointsPlanner } from '@/components/domain/PointsPlanner';
 import { BattleFacts, ColCalc, hasBattleFacts, RePoints } from '@/components/domain/BattleTools';
@@ -184,6 +185,7 @@ export default function EventDetail() {
       {planner ? <CollapsibleSection title="Plan my points" icon={Calculator} subtitle="Points from the items you're saving" initiallyOpen={false}><PointsPlanner prefix={planner} /></CollapsibleSection> : null}
       {isAce && plain.length ? <CollapsibleSection title="Rules" icon={ScrollText} subtitle="How the event works" initiallyOpen={false}><InfoLines lines={plain} panel={false} /></CollapsibleSection> : null}
       {isAce ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" initiallyOpen={false}>{infoCard}</CollapsibleSection> : null}
+      <ReportMistake subject={`Event: ${ev.name}`} />
     </Screen>
   );
 }

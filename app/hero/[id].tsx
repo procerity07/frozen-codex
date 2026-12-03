@@ -6,6 +6,7 @@ import { ClipboardCheck, Crosshair, Gem, Shield, Sparkles, Swords, Users } from 
 import type { CombatRole, Hero, HeroAuditField, Match3Skill } from '@/types/game';
 import { getHero } from '@/db/repo';
 import { bondGroups, events } from '@/data/seed';
+import { ReportMistake } from '@/components/domain/FeedbackCard';
 import { CurioCard } from '@/components/domain/CurioCard';
 import { HeroUpgradePlanner } from '@/components/domain/UpgradeTools';
 import { elementColors, palette, rarityColors, rarityLabels, space, tint, type } from '@/theme';
@@ -177,6 +178,7 @@ export default function HeroDetail() {
           </CollapsibleSection>
         </>
       ) : null}
+      <ReportMistake subject={`Hero: ${hero.name}`} />
     </Screen>
   );
 }
