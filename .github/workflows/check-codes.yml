@@ -32,13 +32,14 @@ jobs:
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+          DISCORD_DROP_CHANNEL_ID: ${{ secrets.DISCORD_DROP_CHANNEL_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx tsx scripts/check-discord.ts
       - name: Refresh data pack
         run: npm run -s pack
       - name: Commit if anything changed
         run: |
-          if git diff --quiet -- src/data/seed/autoCodes.json src/data/seed/autoCodesMeta.json data-pack && [ ! -f data-pack/discord-last.json -o -z "$(git status --porcelain data-pack/discord-last.json)" ]; then
+          if git diff --quiet -- src/data/seed/autoCodes.json src/data/seed/autoCodesMeta.json data-pack && [ -z "$(git status --porcelain data-pack)" ]; then
             echo "No new or expired codes."
             exit 0
           fi

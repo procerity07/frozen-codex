@@ -5,6 +5,7 @@ import { Bug, Copy, Flag, Lightbulb, MessageSquare } from 'lucide-react-native';
 import { palette, space, type } from '@/theme';
 import { BottomSheet, Button, Card, Field, Row, SectionHeader, Segmented } from '@/components/ui';
 import { CURRENT_VERSION, RELEASE_REPO } from '@/services/appUpdate';
+import { SendInfo } from '@/components/domain/SendInfo';
 
 type Kind = 'Suggestion' | 'Problem' | 'Wrong data';
 
@@ -55,17 +56,23 @@ export function FeedbackCard({ initialKind = 'Suggestion', subject, bare }: { in
   );
 }
 
-/** Small "Report a mistake" link that opens the feedback form for this page. */
+/** Link at the bottom of event and hero pages: send screenshots or a note (no account), or report a mistake. */
 export function ReportMistake({ subject }: { subject: string }) {
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<'send' | 'github'>('send');
   return (
     <>
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: space.md }}>
         <Flag size={14} color={palette.textMuted} />
-        <Text style={[type.caption, { color: palette.textMuted }]}>Something wrong on this page? Report a mistake</Text>
+        <Text style={[type.caption, { color: palette.textMuted }]}>Missing or wrong info? Send screenshots</Text>
       </Pressable>
-      <BottomSheet visible={open} onClose={() => setOpen(false)} title="Report a mistake" subtitle={subject}>
-        <FeedbackCard initialKind="Wrong data" subject={subject} bare />
+      <BottomSheet visible={open} onClose={() => setOpen(false)} title="Send info" subtitle={subject}>
+        {mode === 'send' ? (
+          <>
+            <SendInfo page={subject} />
+            <Pressable onPress={() => setMode('github')} style={{ paddingVertical: space.md }}><Text style={[type.caption, { color: palette.cyan, textAlign: 'center' }]}>Have a GitHub account? Write a detailed report instead</Text></Pressable>
+          </>
+        ) : <FeedbackCard initialKind="Wrong data" subject={subject} bare />}
       </BottomSheet>
     </>
   );
