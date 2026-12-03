@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ItemGuide } from '@/components/domain/ItemGuide';
 import { Text, View } from 'react-native';
 import { guides } from '@/data/seed';
 import { useShops } from '@/services/content';
@@ -16,7 +17,7 @@ export default function GuidesScreen() {
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md }}>
         <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Guides: 'Guides', Shops: 'Shops', Items: 'Items explained' }} />
       </View>
-      {view === 'Shops' ? <ShopAdvisor /> : view === 'Items' ? <Playbooks only="bag-items" /> : <Playbooks skip="bag-items" />}
+      {view === 'Shops' ? <ShopAdvisor /> : view === 'Items' ? <ItemGuide /> : <Playbooks skip="bag-items" />}
     </View>
   );
 }
