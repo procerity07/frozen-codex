@@ -157,7 +157,7 @@ export const bagItems: BagItem[] = [
   b('runeEssence', 'Rune Essence', 'Essences', 'essence', { AL6: 20, AR2: 100 }, ['AR2']),
   b('runeSpinel', 'Rune Spinel', 'Essences', 'spinel', { AL6: 1000, AR2: 1000 }, ['AR2']),
   b('runeCrystal', 'Rune Crystal', 'Essences', 'crystal', { AL6: 5000, AR2: 5000 }, ['AR2']),
-  b('totemEssence', 'Totem Essence', 'Essences', 'essence', { AL6: 20, AR4: 20 }),
+  b('totemEssence', 'Totem Essence', 'Essences', 'essence', { AL6: 20, AR4: 100 }, ['AR4']),
   b('holyEssence', 'Holystone Essence', 'Essences', 'essence', { AL6: 25 }),
   b('arcaneCore', 'Arcane Core (Runic/Totemic)', 'Essences', 'core', { AL6: 20000, AR2: 50000 }, ['AR2']),
 ];
