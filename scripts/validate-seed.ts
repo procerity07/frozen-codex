@@ -3,6 +3,7 @@ import { formatDuration as fmtDur } from '../src/lib/time';
 import { skillsCheckedInGame } from '../src/lib/heroData';
 import { normalizeLegend, outpostAreas } from '../src/lib/hive';
 import { recommendMarch } from '../src/lib/march';
+import { isRuleLine } from '../src/lib/eventSections';
 import { todayEventRows } from '../src/lib/todayEvents';
 import { searchEverything } from '../src/lib/globalSearch';
 import { currentTier, parseTierText } from '../src/lib/tiers';
@@ -351,6 +352,12 @@ ok(!/\p{Extended_Pictographic}/u.test(allSeedText), 'seed data must not contain 
 
 // Global search
 ok(searchEverything('boyd')[0]?.title === 'Boyd' && searchEverything('oblivion')[0]?.kind === 'Event' && searchEverything('iron claw')[0]?.kind === 'Curio' && searchEverything('x').length === 0, 'global search finds heroes, events and curios');
+
+// Every event with rules has a Rules tab (at least one line that is not a points table or reward list).
+{
+  const missing = seed.events.filter((e) => e.rules.length && !e.rules.some(isRuleLine)).map((e) => e.name);
+  ok(!missing.length, `every event has a Rules tab${missing.length ? ': missing ' + missing.join(', ') : ''}`);
+}
 
 // Recommended march
 {

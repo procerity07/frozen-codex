@@ -12,6 +12,7 @@ import { utcToLocalLabel } from '@/lib/time';
 import { cancelEventAlarm, ensurePermission, scheduleAllianceEventAlarm, scheduleEventAlarm } from '@/services/notifications';
 import { isAllianceTimed } from '@/lib/allianceTimes';
 import { AllianceTimeCard } from '@/components/domain/AllianceTimeCard';
+import { isEarnLine, isRewardLine, isRuleOnlyLine } from '@/lib/eventSections';
 import { AceLordView } from '@/components/domain/AceLordView';
 import { PointsPlanner } from '@/components/domain/PointsPlanner';
 import { BattleFacts, ColCalc, hasBattleFacts, RePoints } from '@/components/domain/BattleTools';
@@ -54,14 +55,7 @@ export default function EventDetail() {
   const isAce = ev.id === 'ace-lord';
   const planner = isAce ? 'AL' as const : ev.id === 'arms-race' ? 'AR' as const  : null;
   // Split the rules like the game's tabs: how to earn points, rewards, and the remaining rules.
-  // Explicit rules first: game mechanics, grades and trophy tables belong in Rules, not Rewards.
-  const isRuleOnly = (r: string) => /^(phase \d+: [A-Z][a-z]+ (and|can)|groups by|realm grade|trophies (for|when)|endorsement|league grade|registration|sign-up|schedule|battle slots|hold |to take part)/i.test(r);
-  const REWARD_WORDS = /\b(rewards?|chests?|diamonds?|shards?|crystals?|essences?|speedups?|potions?|tickets?|cards?|puzzle pieces?|frames?|medallions?|books?|statues?)\b/i;
-  // Point tables by their heading ("Daily quests …:", "Day 2 Rune points:") are never rewards, even if they mention speedups.
-  const isPointsHead = (r: string) => /^[^:]{0,70}\b(quests?|points?|pts|score)\b[^:]*:/i.test(r) && !/\b(rewards?|realm quests)\b/i.test(r.split(':')[0]!);
-  const isReward = (r: string) => !isRuleOnly(r) && !isPointsHead(r) && /\d/.test(r) && (/^[^:]{0,70}\b(rewards?|realm quests|phases?|trophy|spoil)\b[^:]*:/i.test(r) || (REWARD_WORDS.test(r) && /\d[\d,]*\s*(x|×)?\s*[A-Za-z★-]/.test(r)));
-  // A points table: its heading mentions points or score, it gives "N points" for an action, or points per stronghold.
-  const isEarn = (r: string) => !isReward(r) && !/^(phase \d+: [A-Z]|registration|sign-up|schedule|battle slots|league grade|groups by|realm grade|trophies)/i.test(r) && /\d/.test(r) && (isPointsHead(r) || /^[^:]{0,60}\b(points?|pts|score)\b[^:]*:/i.test(r) || /^day \d[^:]*points/i.test(r) || /\d[\d,]*\s*(points|pts)\b/i.test(r) || /=\s*\d/.test(r) || /first control \d/i.test(r) || /^points \(/i.test(r));
+  const isRuleOnly = isRuleOnlyLine; const isReward = isRewardLine; const isEarn = isEarnLine;
   // Rank rewards (top %, rank 1–3, daily/total/personal rank) are left out: only normal rewards are shown.
   // Only the top-% rank tables (e.g. Top 1% / Top 5% …) are left out; personal and alliance rank rewards stay.
   // Top-% rank tables are hidden, except Arms Race: its rank rewards are the only source of the Ace Hero cards.
@@ -188,6 +182,7 @@ export default function EventDetail() {
       {ev.name === 'Conquest of Lords' ? <CollapsibleSection title="Point exchange calculator" icon={Calculator} subtitle="Troops needed for an agreed trade" initiallyOpen={false}><ColCalc /></CollapsibleSection> : null}
       {ev.name === 'Realm Expedition' ? <CollapsibleSection title="Kill points calculator" icon={Calculator} subtitle="Foreign troops only" initiallyOpen={false}><RePoints /></CollapsibleSection> : null}
       {planner ? <CollapsibleSection title="Plan my points" icon={Calculator} subtitle="Points from the items you're saving" initiallyOpen={false}><PointsPlanner prefix={planner} /></CollapsibleSection> : null}
+      {isAce && plain.length ? <CollapsibleSection title="Rules" icon={ScrollText} subtitle="How the event works" initiallyOpen={false}><InfoLines lines={plain} panel={false} /></CollapsibleSection> : null}
       {isAce ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" initiallyOpen={false}>{infoCard}</CollapsibleSection> : null}
     </Screen>
   );
