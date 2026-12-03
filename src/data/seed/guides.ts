@@ -18,6 +18,16 @@ export const guides: Guide[] = [
     ],
   },
   {
+    id: 'vip', title: 'VIP Privileges (VIP 1–9)', summary: 'What each VIP level unlocks, from in-game screens. Values shown are the total at that level.',
+    sections: [
+      { heading: 'Key unlocks by level', points: ['VIP 1: Quick Queue Speedup · AP Recovery item limit 5 a day', 'VIP 2: Free Building Speedup 1 min · Save Troop Lineup 1 group', 'VIP 3: Hunt March Speed +5% · free build speedup 2 min · AP limit 6', 'VIP 4: Food, Wood, Stone and Iron output +4% · free build speedup 4 min · Hunt March Speed +10%', 'VIP 5: Auto-Battle and Auto Next Stage in Mesdi Portal · Auto-Request Alliance Help · Rally event Hero EXP replaced with EXP Potions · custom avatar slot · chat rooms · free build speedup 6 min · AP limit 7 · 2 lineups · Hunt speed +15% · output +5%', 'VIP 6: free build speedup 9 min · AP limit 8 · Hunt speed +20% · output +6%', 'VIP 7: March Speed +10% · Quick Occupy for Sapphire Mine · free build speedup 12 min · Hunt speed +25% · output +7%', 'VIP 8: +1 March Slot · free build speedup 16 min · AP limit 9 · Hunt speed +30% · March Speed +11% · output +8% · 2 avatar slots and chat rooms', 'VIP 9: 2 Talent pages · Troop ATK +5% · free Talent reset and page switch · free build speedup 20 min · AP limit 10 · 3 lineups · Hunt speed +35% · March Speed +12% · output +9%'] },
+      { heading: 'Free building speedup', points: ['Free Building Speedup Duration: VIP 2 1 min · VIP 3 2 min · VIP 4 4 min · VIP 5 6 min · VIP 6 9 min · VIP 7 12 min · VIP 8 16 min · VIP 9 20 min'] },
+      { heading: 'Daily AP Recovery item limit', points: ['AP Recovery items per day: VIP 1–2 5 · VIP 3–4 6 · VIP 5 7 · VIP 6–7 8 · VIP 8 9 · VIP 9 10'] },
+      { heading: 'Speeds and output', points: ['Hunt March Speed: VIP 3 +5% · VIP 4 +10% · VIP 5 +15% · VIP 6 +20% · VIP 7 +25% · VIP 8 +30% · VIP 9 +35%', 'March Speed: VIP 7 +10% · VIP 8 +11% · VIP 9 +12%', 'Food, Wood, Stone and Iron output: VIP 4 +4% · VIP 5 +5% · VIP 6 +6% · VIP 7 +7% · VIP 8 +8% · VIP 9 +9%'] },
+      { heading: 'Biggest milestones', points: ['VIP 5: auto-battle and auto next stage in Mesdi Portal save a lot of tapping.', 'VIP 8: the extra March Slot is the biggest gameplay upgrade (one more march gathering or attacking).', 'VIP 9: Troop ATK +5% and a second Talent page with free switching.', 'Note: VIP 10 and above are not recorded yet.'] },
+    ],
+  },
+  {
     id: 'gold-rush', title: 'Gold Rush Guild (Carriages)', summary: 'Send carriages of goods each day, escort them, and pillage other lords (in-game rules).',
     sections: [
       { heading: 'Your carriages', points: ['Up to 4 transports a day, one carriage each; resets at 00:00 UTC.', 'A higher Gold Rush Guild level unlocks more carriage slots, shorter transport times and more, better goods.', 'Carriages travel a random route; each can be pillaged up to 2 times. You get the goods left when it arrives.', 'Each carriage needs an Escort Team of up to 5 heroes (each hero guards one carriage). Heroes stay usable elsewhere; soldiers are provided by the guild at your highest troop level.', 'The escort can only be changed before the transport starts.'] },
