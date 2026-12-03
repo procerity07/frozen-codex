@@ -29,7 +29,6 @@ export function ItemGuide() {
               return (
                 <View key={p} style={{ flexGrow: 1, flexBasis: 160, minWidth: 0, backgroundColor: palette.surface, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, padding: space.sm }}>
                   {it.name ? <Text style={[type.body, { color: palette.gold, fontWeight: '700' }]}>{it.name}</Text> : null}
-                  {it.hint ? <Text style={[type.caption, { color: palette.textMuted }]}>{it.hint}</Text> : null}
                   <Text style={[type.body, { marginTop: it.name ? 2 : 0 }]}>{it.what[0]?.toUpperCase()}{it.what.slice(1)}</Text>
                   {it.from ? <View style={{ alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(56,189,248,0.12)' }}><Text style={[type.caption, { color: palette.cyan }]}>From: {it.from}</Text></View> : null}
                 </View>
