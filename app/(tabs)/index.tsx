@@ -33,7 +33,7 @@ export default function HomeScreen() {
   const rar = ['Thu', 'Fri', 'Sat'].includes(weekday) ? royalArmsRace.find((r) => r.slot === slot) : undefined;
 
   return (
-    <Screen>
+    <Screen scrollTop>
       <UpdateBanner />
       <AutoWhatsNew />
       <TodayPlan now={now} />

@@ -66,7 +66,7 @@ export default function HeroDetail() {
   useEffect(() => { getHero(String(id)).then(setHero).catch(() => setHero(null)); }, [id]);
   const rawEntry = useAppStore((st) => st.roster[String(id)]);
 
-  if (hero === undefined) return <Screen><Stack.Screen options={{ title: '' }} /></Screen>;
+  if (hero === undefined) return <Screen scrollTop><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!hero) return <Screen><Stack.Screen options={{ title: 'Not found' }} /><EmptyState title="Hero not found" /></Screen>;
   const entry = rawEntry ? clampEntry(hero, rawEntry) : undefined;
 
@@ -76,7 +76,7 @@ export default function HeroDetail() {
   const roleLabel = combatRoleLabel(hero);
 
   return (
-    <Screen>
+    <Screen scrollTop>
       <Stack.Screen options={{ title: hero.name }} />
       <Card style={{ borderColor: tint(rc, 0.5) }}>
         <Row gap={space.md}>

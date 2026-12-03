@@ -22,7 +22,7 @@ export default function ProgressionScreen() {
   const [view, setView] = useState<View_>('Citadel & Buildings');
   const focus = useAppStore((s) => s.troopFocus);
   return (
-    <Screen sticky={<View style={{ backgroundColor: palette.bg }}><Row style={{ marginTop: space.sm }}><View style={{ flex: 1 }}><Button compact variant="secondary" icon={Calculator} label="Citadel Planner" onPress={() => router.push('/tools/citadel')} /></View></Row><ChipRow>{VIEWS.map((v) => <Chip key={v} label={v} active={v === view} onPress={() => setView(v)} />)}</ChipRow></View>}>
+    <Screen scrollTop sticky={<View style={{ backgroundColor: palette.bg }}><Row style={{ marginTop: space.sm }}><View style={{ flex: 1 }}><Button compact variant="secondary" icon={Calculator} label="Citadel Planner" onPress={() => router.push('/tools/citadel')} /></View></Row><ChipRow>{VIEWS.map((v) => <Chip key={v} label={v} active={v === view} onPress={() => setView(v)} />)}</ChipRow></View>}>
       {focus !== 'All' ? (
         <Row style={{ marginTop: space.xs }}><TroopEmblem type={focus} size={16} /><Text style={type.caption}>Highlighting upgrades for {focus} mains</Text></Row>
       ) : null}

@@ -56,7 +56,7 @@ export default function ProfileScreen() {
   const b = s.citadel.bonuses;
 
   return (
-    <Screen>
+    <Screen scrollTop>
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
         <Pressable onPress={() => { haptic(); router.push('/tools/settings'); }} accessibilityRole="button" accessibilityLabel="Settings" hitSlop={10}
           style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 20, borderWidth: 1, borderColor: palette.border }, pressed && { opacity: 0.7 }]}>

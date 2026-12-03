@@ -28,7 +28,7 @@ function ShopAdvisor() {
   const shop = shops.find((s) => s.id === shopId) ?? shops[0]!;
   const items = [...shop.items].sort((a, b) => ORDER.indexOf(a[profile]) - ORDER.indexOf(b[profile]));
   return (
-    <Screen sticky={<View style={{ backgroundColor: palette.bg, paddingTop: space.sm }}>
+    <Screen scrollTop sticky={<View style={{ backgroundColor: palette.bg, paddingTop: space.sm }}>
       <View style={{ paddingHorizontal: space.lg }}>
         <Segmented options={['f2p', 'spender'] as const} value={profile} onChange={setProfile} labels={{ f2p: 'F2P', spender: 'Low / Mid Spender' }} />
       </View>

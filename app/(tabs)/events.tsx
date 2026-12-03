@@ -13,6 +13,7 @@ import { useNow } from '@/store/useNow';
 import { localOffsetLabel, utcToLocalLabel, utcWeekStart, WEEKDAYS } from '@/lib/time';
 import { twoWeekCalendar } from '@/lib/schedule';
 import { doubleDipPlan } from '@/lib/planner';
+import { nextRun } from '@/lib/todayEvents';
 import { cancelEventAlarm, ensurePermission, scheduleEventAlarm } from '@/services/notifications';
 
 const VIEWS = ['This Week', 'Schedule', 'All Events', 'Item Expiry'] as const;
@@ -93,6 +94,10 @@ function CalendarView() {
 function Registry() {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<EventCategory | null>(null);
+  const [quick, setQuick] = useState<'live' | 'soon' | 'festival' | 'alarms' | null>(null);
+  const now = useNow(60_000);
+  const anchors = { aceLordAnchorWeek: useAppStore((s) => s.aceLordAnchorWeek), rotationAnchorWeek: useAppStore((s) => s.rotationAnchorWeek) };
+  const allianceTimes = useAppStore((s) => s.allianceTimes);
   const [rows, setRows] = useState<GameEvent[]>([]);
   const alarms = useAppStore((s) => s.alarms);
   const setAlarm = useAppStore((s) => s.setAlarm);
@@ -104,7 +109,15 @@ function Registry() {
     return () => { alive = false; clearTimeout(t); };
   }, [q]);
 
-  const data = cat ? rows.filter((e) => e.category === cat) : rows;
+  // Quick filters: what is live now, what ends within a day, festival events, events with an alarm.
+  const runs = useMemo(() => new Map(rows.map((e) => [e.id, nextRun(e, now, anchors, allianceTimes)])), [rows, now.getTime() >= 0 && Math.floor(now.getTime() / 600_000), anchors.aceLordAnchorWeek, anchors.rotationAnchorWeek, allianceTimes]);
+  const isLive = (e: GameEvent) => runs.get(e.id)?.status === 'live';
+  const passQuick = (e: GameEvent) => !quick
+    || (quick === 'live' && isLive(e))
+    || (quick === 'soon' && isLive(e) && (runs.get(e.id)!.end.getTime() - now.getTime()) < 86_400_000)
+    || (quick === 'festival' && !!e.window)
+    || (quick === 'alarms' && !!alarms[e.id]);
+  const data = rows.filter((e) => (!cat || e.category === cat) && passQuick(e));
 
   const toggleAlarm = async (e: GameEvent) => {
     const on = !alarms[e.id];
@@ -130,6 +143,12 @@ function Registry() {
             <Row><Search size={16} color={palette.textMuted} /><Field placeholder={`Search ${rows.length} events, rules, rewards`} value={q} onChangeText={setQ} autoCorrect={false} /></Row>
           </View>
           <ChipRow>
+            <Chip label={`Live now (${rows.filter(isLive).length})`} active={quick === 'live'} color={palette.success} onPress={() => setQuick(quick === 'live' ? null : 'live')} />
+            <Chip label="Ending soon" active={quick === 'soon'} color={palette.gold} onPress={() => setQuick(quick === 'soon' ? null : 'soon')} />
+            <Chip label="Festival" active={quick === 'festival'} color="#A855F7" onPress={() => setQuick(quick === 'festival' ? null : 'festival')} />
+            <Chip label="My alarms" active={quick === 'alarms'} onPress={() => setQuick(quick === 'alarms' ? null : 'alarms')} />
+          </ChipRow>
+          <ChipRow>
             <Chip label="All" active={!cat} onPress={() => setCat(null)} />
             {CATS.map((c) => <Chip key={c} label={c} active={cat === c} onPress={() => setCat(c)} />)}
           </ChipRow>
@@ -139,7 +158,7 @@ function Registry() {
         <View style={{ paddingHorizontal: space.lg }}>
           <Pressable onPress={() => router.push(`/event/${e.id}`)} style={({ pressed }) => [st.row, pressed && { opacity: 0.8 }]}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={type.heading} numberOfLines={1}>{e.name}</Text>
+              <Row gap={6}><Text style={[type.heading, { flexShrink: 1 }]} numberOfLines={1}>{e.name}</Text>{isLive(e) ? <Badge label="Live" color={palette.success} /> : null}</Row>
               <Text style={type.caption} numberOfLines={1}>{e.cadence}</Text>
               <Text style={type.bodySecondary} numberOfLines={2}>{e.summary}</Text>
             </View>

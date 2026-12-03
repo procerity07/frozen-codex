@@ -109,7 +109,8 @@ export default function EventDetail() {
   );
 
   return (
-    <Screen>
+    <Screen stickyHeaderIndices={isAce ? undefined : [1]} scrollTop>
+      <View>
       <Stack.Screen options={{ title: ev.name }} />
       {isAce ? <><AceLordView /><RealmCards kind="ace-lord" /></> : (
         <EventHeader ev={ev} alarmOn={alarmOn} onAlarm={() => { toggle().catch(() => undefined); }}
@@ -118,10 +119,11 @@ export default function EventDetail() {
       )}
       {isAllianceTimed(ev.id) ? <AllianceTimeCard ev={ev} /> : null}
       {ev.id === 'arms-race' ? <RealmCards kind="arms-race" /> : null}
-
+      </View>
+      {isAce ? null : <View style={{ backgroundColor: palette.bg, paddingTop: 4, paddingBottom: 2 }}><GameTabs tabs={tabs} value={tab} onChange={setTab} /></View>}
+      <View>
       {isAce ? null : (
         <>
-          <GameTabs tabs={tabs} value={tab} onChange={setTab} />
           {tab === 'earn' ? (<FadeView key="earn">
             <View style={{ marginTop: space.sm }}><InfoLines lines={earn} panel={false} />
             </View></FadeView>
@@ -188,6 +190,7 @@ export default function EventDetail() {
       {isAce && plain.length ? <CollapsibleSection title="Rules" icon={ScrollText} subtitle="How the event works" initiallyOpen={false}><InfoLines lines={plain} panel={false} /></CollapsibleSection> : null}
       {isAce ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" initiallyOpen={false}>{infoCard}</CollapsibleSection> : null}
       <ReportMistake subject={`Event: ${ev.name}`} />
+      </View>
     </Screen>
   );
 }
