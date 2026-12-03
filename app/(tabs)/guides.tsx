@@ -50,7 +50,7 @@ function ShopAdvisor() {
             <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <View style={{ flex: 1 }}>
                 <Text style={type.heading}>{i.name}</Text>
-                <Text style={type.numberSmall}>{i.price}{i.limit ? `  ·  limit ${i.limit}` : ''}</Text>
+                <Text style={type.numberSmall}>{i.price}{i.limit ? (/no limit/i.test(i.limit) ? ' · No limit' : ` · Limit: ${i.limit}`) : ''}</Text>
                 {i.requires ? <Text style={[type.caption, { color: palette.warning }]}>Requires {i.requires}</Text> : null}
               </View>
               <Badge label={v} color={verdictColors[v]} />

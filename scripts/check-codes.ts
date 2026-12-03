@@ -85,7 +85,8 @@ async function main() {
       expired.forEach((c) => expiredAll.add(c));
       for (const [code, rewards] of active) {
         if (known.has(code) || byCode.has(code)) continue;
-        const entry: AutoCode = { code, rewards: rewards || 'Found online, rewards not listed', addedOn: today, status: 'unknown', source: new URL(url).hostname };
+        const r0 = rewards || 'Found online, rewards not listed';
+        const entry: AutoCode = { code, rewards: r0[0]!.toUpperCase() + r0.slice(1), addedOn: today, status: 'unknown', source: new URL(url).hostname };
         byCode.set(code, entry);
         console.log(`  new: ${code}`);
       }

@@ -89,7 +89,7 @@ export function GamePanel({ title, highlight, right, children }: { title: string
   return (
     <View style={st.panel}>
       <View style={st.panelBar}>
-        <Text style={[type.body, { flex: 1, fontWeight: '600' }]}>{title}{highlight ? <Text style={{ color: GOLD }}>{`  ${highlight}`}</Text> : null}</Text>
+        <Text style={[type.body, { flex: 1, fontWeight: '600' }]}>{title}{highlight ? <Text style={{ color: GOLD }}>{` ${highlight}`}</Text> : null}</Text>
         {right ? <Text style={type.caption}>{right}</Text> : null}
       </View>
       <View style={{ padding: space.sm }}>{children}</View>

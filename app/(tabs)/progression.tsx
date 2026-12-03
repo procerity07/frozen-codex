@@ -108,7 +108,7 @@ function CitadelView() {
       {[1, 11, 21, 31].map((t) => (
         <CollapsibleSection key={t} title={`Levels ${t}–${t + 9}`} initiallyOpen={myLevel + 1 >= t && myLevel + 1 <= t + 9}>
       {citadelLevels.filter((l) => l.level >= t && l.level <= t + 9).map((l) => (
-        <Accordion key={l.level} title={`Citadel ${l.level}${l.level === myLevel + 1 ? '  · next' : l.level <= myLevel ? '  ✓' : ''}`} subtitle={l.unlocks.length ? `Unlocks: ${l.unlocks.join(', ')}` : l.requires.map((r) => `${r.building} ${r.level}`).join(' · ') || 'Starting level'} accent={l.unlocks.length ? palette.gold : undefined}>
+        <Accordion key={l.level} title={`Citadel ${l.level}${l.level === myLevel + 1 ? ' · next' : l.level <= myLevel ? ' ✓' : ''}`} subtitle={l.unlocks.length ? `Unlocks: ${l.unlocks.join(', ')}` : l.requires.map((r) => `${r.building} ${r.level}`).join(' · ') || 'Starting level'} accent={l.unlocks.length ? palette.gold : undefined}>
           {l.requires.length ? (
             <>
               <Text style={[type.caption, { marginBottom: 4 }]}>Requires</Text>

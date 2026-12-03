@@ -15,7 +15,7 @@ export function MoreText({ text, style }: { text: string; style?: StyleProp<Text
     <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
       <Text style={style}>
         {open ? text : short}
-        <Text style={[type.caption, { color: palette.cyan }]}>{open ? '  Less' : '  More'}</Text>
+        <Text style={[type.caption, { color: palette.cyan }]}>{open ? ' Less' : ' More'}</Text>
       </Text>
     </Pressable>
   );

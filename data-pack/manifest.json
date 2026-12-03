@@ -1,6 +1,6 @@
 {
-  "version": 116,
-  "publishedAt": "2026-12-03T13:51:01.954Z",
+  "version": 117,
+  "publishedAt": "2026-12-03T13:56:58.163Z",
   "packs": {
     "heroes": [
       {
@@ -11329,7 +11329,7 @@
       },
       {
         "code": "100REALM",
-        "rewards": "free rewards",
+        "rewards": "Free rewards",
         "addedOn": "2026-11-29",
         "status": "unknown"
       },
@@ -11353,7 +11353,7 @@
       },
       {
         "code": "PNC1YEAR",
-        "rewards": "free rewards",
+        "rewards": "Free rewards",
         "addedOn": "2026-11-29",
         "status": "unknown"
       },

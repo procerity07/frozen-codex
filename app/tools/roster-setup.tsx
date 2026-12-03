@@ -192,7 +192,7 @@ export default function RosterSetup() {
         keyboardShouldPersistTaps="handled"
         initialNumToRender={20}
       />
-      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Numbers in a gold box were hard to read: check those against the game. ? = not read (keeps what you had). Stars are not read: set them after.">
+      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Numbers in a gold box were hard to read: check those against the game. A ? means it was not read, so your current value is kept. Stars are not read: set them after.">
         {(scan ?? []).map((m, i) => {
           const set = (p: Partial<ScanMatch>) => setScan(scan!.map((x, j) => (j === i ? { ...x, ...p } : x)));
           return (
