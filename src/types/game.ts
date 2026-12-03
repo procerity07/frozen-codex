@@ -16,6 +16,7 @@ export type Confidence = 'verified' | 'community' | 'estimate';
 
 export type AcquisitionSource =
   | 'Hero Plaza'
+  | 'Alliance Conquest'
   | 'Astrology'
   | "Glory's Gift Roulette"
   | 'Lucky Flip'
