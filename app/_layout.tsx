@@ -19,6 +19,18 @@ import { configureTranslation, protectTerms } from '@/i18n/autoTranslate';
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
+// On a PC browser the app sits in a centred column over a themed backdrop instead of stretching edge to edge.
+const WIDE_WEB = Platform.OS === 'web' && typeof window !== 'undefined' && window.innerWidth > 820;
+const webBackdrop = {
+  backgroundColor: '#050912',
+  backgroundImage: 'radial-gradient(ellipse at 50% -10%, rgba(242,201,76,0.14), transparent 55%), radial-gradient(ellipse at 15% 110%, rgba(56,189,248,0.12), transparent 50%), radial-gradient(ellipse at 85% 110%, rgba(168,85,247,0.10), transparent 50%)',
+} as unknown as object;
+const webColumn = {
+  flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center', backgroundColor: palette.bg, overflow: 'hidden',
+  borderLeftWidth: 1, borderRightWidth: 1, borderColor: 'rgba(242,201,76,0.25)',
+  boxShadow: '0 0 60px rgba(0,0,0,0.6), 0 0 120px rgba(56,189,248,0.08)',
+} as unknown as object;
+
 export default function RootLayout() {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
@@ -47,7 +59,8 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.bg }}>
+    <GestureHandlerRootView style={[{ flex: 1, backgroundColor: palette.bg }, WIDE_WEB ? webBackdrop : null]}>
+      <View style={WIDE_WEB ? webColumn : { flex: 1 }}>
       <SafeAreaProvider>
         <StatusBar style="light" />
         {state === 'ready' ? (
@@ -81,6 +94,7 @@ export default function RootLayout() {
           </View>
         )}
       </SafeAreaProvider>
+      </View>
     </GestureHandlerRootView>
   );
 }
