@@ -1,6 +1,6 @@
 {
-  "version": 110,
-  "publishedAt": "2026-12-03T00:39:25.727Z",
+  "version": 112,
+  "publishedAt": "2026-12-03T00:42:52.692Z",
   "packs": {
     "heroes": [
       {
@@ -145,7 +145,7 @@
             "One third-party tier list associates Khaos with Nature; the wiki hero page and Heroes table both say Dark, so Dark is kept."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "anastasia",
@@ -215,7 +215,7 @@
             "Match-3 skill corrected from the wiki: 'Joyous' heals all members each round; 'Inspiring' restores Rage. Full text and values not verified."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "maxim",
@@ -358,7 +358,7 @@
             "Unconfirmed acquisition sources: Astrology."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "guan-yu",
@@ -505,7 +505,7 @@
             "Exclusive curio Azure Dragon Blade confirmed; its attributes were corrected (troop DEF/HP/ATK, not Cavalry ATK)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "saya",
@@ -665,7 +665,7 @@
             "Unconfirmed acquisition sources: Ace Lord Radiant Card."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "tania",
@@ -742,7 +742,7 @@
             "Unconfirmed acquisition sources: Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "dimina",
@@ -795,7 +795,7 @@
             "Wiki: 5-star Nature Cavalry, Glory's Gift Roulette (app previously: Light Archer)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "kanye",
@@ -860,7 +860,7 @@
             "Star rating not stated in the sources checked; existing value kept."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "norris",
@@ -930,7 +930,7 @@
             "Star rating not stated in the sources checked; existing value kept."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "edith",
@@ -1000,7 +1000,7 @@
             "Unconfirmed acquisition sources: Strike Out, Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "boyd",
@@ -1066,7 +1066,7 @@
             "In-game (2026-11-23, Boyd at +4): Nature and Cavalry confirmed; troop skill 300% of troop ATK; Cavalry HP/DEF/ATK use the standard 5★/6★ table; hero skills Claw of Void (530%, Rage Regen Medium), Strength Absorption, Self-healing Instinct, Cold Blood, Target Weakness (6★). The unsourced fire-themed skills (Burning Hooves, Flame Charge) were replaced. His title 'Ember Captain' is not verified."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "monica",
@@ -1211,7 +1211,7 @@
             "Unconfirmed acquisition sources: Ace Lord Radiant Card."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "kaios",
@@ -1361,7 +1361,7 @@
             "5★ confirmed from an in-game hero list (2026-11-23)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "aerposia",
@@ -1414,7 +1414,7 @@
             "Wiki: 5-star Dark Cavalry from Ace Lord (app previously: Light Archer)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "valerius",
@@ -1480,7 +1480,7 @@
             "Not listed in Sanguine Serenade on the Hero Bond page; removed from that group."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "tala",
@@ -1622,7 +1622,7 @@
             "Wiki: 5-star Nature Civil, Astrology (app previously: Archer)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "eris",
@@ -1692,7 +1692,7 @@
             "Unconfirmed acquisition sources: Recruit Trial, Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "kujo-mamoru",
@@ -1763,7 +1763,7 @@
             "Unconfirmed acquisition sources: Strike Out, Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "rodriguez",
@@ -1838,7 +1838,7 @@
             "Unconfirmed acquisition sources: Personal Activity, Recruit Trial, Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "freya",
@@ -1910,7 +1910,7 @@
             "Unconfirmed acquisition sources: Recruit Trial, Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "fiona",
@@ -2060,7 +2060,7 @@
             "Unconfirmed acquisition sources: Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "carvell",
@@ -2215,7 +2215,7 @@
             "Unconfirmed acquisition sources: Astrology, Feast of Destiny / Wonder House, Pyramid Event, AP Event, Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "wu-kong",
@@ -2361,7 +2361,7 @@
             "In-game (2026-11-23, Wu Kong at +3, S2 badge): Light confirmed; troop skill 200% of troop ATK; Troop HP/DEF/ATK (Passive) apply to all troops just by owning him: 5★ 12.8/19.2/25.6/32/40/51.2/94% (+2 to +8), 6★ 40/51.2/75/125% (+5 to +8); hero skills Cosmic Rod (450%, Rage Regen Fast), Might of a Thousand, Immobilization Spell, Immunity to Evil, Combat Mastery (6★). The unsourced Seventy-Two Forms / Ruyi Strike skills were replaced."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "oichi",
@@ -2414,7 +2414,7 @@
             "Wiki: 6-star Fire Civil, Battle Pass Event (app previously: 5-star Nature Cavalry from Hero Plaza)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "sirius",
@@ -2482,7 +2482,7 @@
             "Wiki: 6-star Fire Archer, Battle Pass Event (app previously: 5-star Light, Hero Plaza)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "vynora",
@@ -2536,7 +2536,7 @@
             "Wiki: 6-star Ice All-round, Battle Pass Event (app previously: 5-star Dark Archer, Hero Plaza)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "snowball-and-ivy",
@@ -2588,7 +2588,7 @@
             "Unconfirmed acquisition sources: Battle Pass."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "leora",
@@ -2657,7 +2657,7 @@
             "Unconfirmed acquisition sources: Hero Plaza."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "apan",
@@ -2727,7 +2727,7 @@
             "Unconfirmed acquisition sources: Arms Race Ace Card."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "patty",
@@ -2874,7 +2874,7 @@
             "Unconfirmed acquisition sources: Arms Race Ace Card."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "angelita",
@@ -2929,7 +2929,7 @@
             "Star rating not stated in the sources checked; existing value kept."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "lylia",
@@ -3078,7 +3078,7 @@
             "5★ confirmed from an in-game hero list (2026-11-23)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "oskir",
@@ -3132,7 +3132,7 @@
             "Star rating not stated in the sources checked; existing value kept."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "echo",
@@ -3253,6 +3253,7 @@
           ]
         },
         "sources": [
+          "Alliance Conquest",
           "Feast of Destiny / Wonder House",
           "Oblivion War Shop"
         ],
@@ -3277,7 +3278,7 @@
             "Unconfirmed acquisition sources: Feast of Destiny / Wonder House, Oblivion War Shop."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "ogremire",
@@ -3420,7 +3421,7 @@
             "Unconfirmed acquisition sources: Shadow Expedition."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "neptune",
@@ -3563,7 +3564,7 @@
             "Unconfirmed acquisition sources: Stamina Event, Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "kaira",
@@ -3709,7 +3710,7 @@
             "Unconfirmed acquisition sources: Stamina Event, Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "sea-goddess",
@@ -3853,7 +3854,7 @@
             "Unconfirmed acquisition sources: Stamina Event, Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "leona",
@@ -3998,7 +3999,7 @@
             "Unconfirmed acquisition sources: AP Event, Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "basilong",
@@ -4139,7 +4140,7 @@
             "Unconfirmed acquisition sources: Lucky Flip."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "edmund",
@@ -4291,7 +4292,7 @@
             "Unconfirmed acquisition sources: Lucky Flip."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "aurora",
@@ -4439,7 +4440,7 @@
             "5★ confirmed from an in-game hero list (2026-11-23)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "selantia",
@@ -4503,7 +4504,7 @@
             "Unconfirmed acquisition sources: Glory's Gift Roulette."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "eric",
@@ -4568,7 +4569,7 @@
             "Unconfirmed acquisition sources: Lucky Spin, Timeless Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "william",
@@ -4673,7 +4674,7 @@
             "Unconfirmed acquisition sources: Starter / Campaign."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "chloe",
@@ -4781,7 +4782,7 @@
             "Unconfirmed acquisition sources: Hero Recruitment."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "elsa",
@@ -4890,7 +4891,7 @@
             "Civil skills from the wiki: Construction Speed, Iron Output, Rally Size (+20,000 to +100,000, unlocks at level 131)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "gina",
@@ -4996,7 +4997,7 @@
             "In-game max level at 4★: 210."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "baron",
@@ -5077,7 +5078,7 @@
             "In-game (2026-11-25, Baron at +5): 2★ Fire Archer confirmed; Wood Output 4–10% (owned); Archer DEF (Lv. 11) and ATK (Lv. 31) 4–10%; two hero skills (2nd at Lv. 11)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "lucia",
@@ -5187,7 +5188,7 @@
             "In-game (2026-11-25, Lucia at +2): 3★ Fire Civil confirmed; Training Capacity +200 to +500, Research Stone Cost −40k to −100k (Lv. 31), Research Iron Cost −20k to −50k (Lv. 71); three hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "tulios",
@@ -5293,7 +5294,7 @@
             "In-game (2026-11-24, Tulios at +3): 3★ Fire Civil confirmed; Iron Gather Speed, Hunt March Speed (Lv. 31) and Hunt ATK Bonus (Lv. 71) all 12/18/24/30% (+2 to +5), active while owned; three hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "capos",
@@ -5363,7 +5364,7 @@
             "In-game (2026-11-25, Capos at +2): 4★ Fire Cavalry confirmed; Cavalry HP/DEF/ATK 20/30/40/50% (+2 to +5), DEF unlocks at Lv. 31 and ATK at Lv. 131; four hero skills (Override 196% at +2)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "tooka",
@@ -5432,7 +5433,7 @@
             "In-game (2026-11-23, Tooka at +2): 4★ Fire Infantry confirmed; troop skill 150% of troop ATK; Troop HP/DEF/ATK 6.4/9.6/12.8/16% (+2 to +5), Troop ATK unlocks at Lv. 131; four hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "sophia",
@@ -5514,7 +5515,7 @@
             "In-game (2026-11-25, Sophia at +5): 2★ Ice Cavalry confirmed; Stone Output 4–10% (owned); Cavalry DEF (Lv. 11) and ATK (Lv. 31) 4–10%; two hero skills (2nd at Lv. 11)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "ada",
@@ -5581,7 +5582,7 @@
             "In-game (2026-11-25, Ada at +4): 3★ Ice Infantry confirmed; Infantry HP/DEF/ATK 10/15/20/25% (+2 to +5), DEF Lv. 31, ATK Lv. 71; three hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "axel",
@@ -5664,7 +5665,7 @@
             "In-game (2026-11-25, Axel at +5): 3★ Ice Infantry confirmed; Food Gather Speed 12–30% (owned); Infantry DEF (Lv. 31) and ATK (Lv. 71) 10–25%; three hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "andre",
@@ -5749,7 +5750,7 @@
             "In-game (2026-11-25, Andre at +1): 4★ Ice Infantry confirmed; Food Output 30–100% (owned); Infantry DEF (Lv. 31) and ATK (Lv. 131) 15/20/30/40/50%; four hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "odell",
@@ -5860,7 +5861,7 @@
             "In-game (2026-11-23, Odell at +2): 4★ Ice Civil confirmed; troop skill 150% of troop ATK; civil skill tables (+2 to +5); four hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "viola",
@@ -5928,7 +5929,7 @@
             "In-game (2026-11-25, Viola at +1): 4★ Ice Infantry confirmed; Troop HP/DEF/ATK (all troops) 4.8–16%, DEF Lv. 31, ATK Lv. 131; four hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "luke",
@@ -6009,7 +6010,7 @@
             "In-game (2026-11-25, Luke at +5): 2★ Nature Infantry confirmed; Food Output 4–10% (owned); Infantry DEF (Lv. 11) and ATK (Lv. 31) 4–10%; two hero skills (2nd at Lv. 11)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "gerolin",
@@ -6095,7 +6096,7 @@
             "In-game (2026-11-25): 3★ Nature Infantry confirmed; Food Gather Speed 12–30% (owned); Infantry DEF (Lv. 31) and ATK (Lv. 71) 10–25%; three hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "roger",
@@ -6177,7 +6178,7 @@
             "In-game (2026-11-25): 3★ Nature Archer confirmed; Wood Gather Speed 12–30% (owned); Archer DEF (Lv. 31) and ATK (Lv. 71) 10–25%; three hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "cassandra",
@@ -6285,7 +6286,7 @@
             "In-game (2026-11-23, Cassandra at Hero0): 4★ Nature Civil confirmed; troop skill 100% of troop ATK; Gather/Hunt March Speed 4% (Hero0), 10/13/17/21% (+2 to +5); Troop Capacity 2,000 (Hero0), 4,000–10,000 (Lv. 131); four hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "dolly",
@@ -6355,7 +6356,7 @@
             "In-game (2026-11-23, Dolly at +1): 4★ Nature Archer confirmed; troop skill 120% of troop ATK; Archer HP/DEF/ATK 15/20/30/40/50% (+1 to +5), Archer ATK unlocks at Lv. 131; four hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "wallace",
@@ -6425,7 +6426,7 @@
             "In-game (2026-11-23, Wallace at +1): 4★ Nature Infantry confirmed; troop skill 120% of troop ATK; Infantry HP/DEF/ATK 15/20/30/40/50% (+1 to +5), Infantry ATK unlocks at Lv. 131; four hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "schubert",
@@ -6531,7 +6532,7 @@
             "In-game (2026-11-25, Schubert at +5): 4★ Nature Civil confirmed; Training Speed 6/9/12/15%, Stone Output 40/60/80/100%, Rally Size 40k/60k/80k/100k (+2 to +5), all \"own the hero\"; four hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "ysera",
@@ -6599,7 +6600,7 @@
             "In-game (2026-11-23, Ysera at +4): 4★ Nature Cavalry confirmed; troop skill 300% of troop ATK; Cavalry HP/DEF/ATK 20/30/40/50% (+2 to +5); four hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "penny",
@@ -6703,7 +6704,7 @@
             "In-game (2026-11-25, Penny at +5): 2★ Light Civil confirmed; Hunt March Speed 4–10%, Research Food and Wood Cost −40k to −100k (+2 to +5); two hero skills. 2★ rule: 2nd skill Lv. 11, 3rd Lv. 31."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "aemon",
@@ -6772,7 +6773,7 @@
             "In-game (2026-11-24, Aemon at +2): 3★ Light Archer confirmed; troop skill 150/200/300/500% of troop ATK (+2 to +5); Archer HP/DEF/ATK 10/15/20/25% (+2 to +5), Archer DEF unlocks at Lv. 31 and Archer ATK at Lv. 71; three hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "hannah",
@@ -6841,7 +6842,7 @@
             "In-game (2026-11-25, Hannah at +5): 3★ Light Cavalry confirmed; Cavalry HP/DEF/ATK 10/15/20/25% (+2 to +5); three hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "christina",
@@ -6925,7 +6926,7 @@
             "In-game (2026-11-23, Christina at +5): 4★ Light Cavalry confirmed. Her skills are a 500% troop skill, Stone Output (civil, active while owned) and Cavalry DEF / ATK (military). This resolves the wiki conflict: she has one civil skill and two (not three) Cavalry stat skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "hanzo",
@@ -7010,7 +7011,7 @@
             "In-game (2026-11-24, Hanzo at +3): 4★ Light Archer confirmed; troop skill 200% of troop ATK; Wood Output 40/60/80/100% (owned); Archer DEF (Lv. 31) and ATK (Lv. 131) 20/30/40/50% (+2 to +5); four hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "claudia",
@@ -7094,7 +7095,7 @@
             "In-game (2026-11-23, Claudia at +5): 3★ Dark Cavalry confirmed; troop skill 500% of troop ATK; Stone Gather Speed 12/18/24/30% and Cavalry DEF/ATK 10/15/20/25% (+2 to +5); three hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "tamamo-mae",
@@ -7157,7 +7158,7 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "zumera",
@@ -7297,7 +7298,7 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25); how to obtain not listed."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "herukab",
@@ -7439,7 +7440,7 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "velosa",
@@ -7502,7 +7503,7 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "carrion",
@@ -7572,7 +7573,7 @@
             "In-game (2026-11-25, 6★ +8, S3): 6★ Dark Infantry; Infantry ATK, Cavalry ATK, Troop DEF and Troop HP +500% at 7★ +8 (6★ table 57–350%). How to obtain him is not verified."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "moleg",
@@ -7715,7 +7716,7 @@
             "In-game (2026-11-25, +8): 5★ Civil; Troop HP/DEF/ATK (Passive) +125% at +8, unlocking at Lv. 1 / 31 / 131; four hero skills. Element Fire (player-confirmed). How to obtain him is not verified."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "estelle",
@@ -7862,7 +7863,7 @@
             "In-game (2026-11-25, 6★ +8, S1): 5★ Dark Civil; Safe Resources, Iron Output and Troop ATK (Passive) tables. How to obtain her is not verified."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "violette",
@@ -8009,7 +8010,7 @@
             "In-game (2026-11-25, 6★ +8, S2): 5★ Dark Civil; Troop HP/DEF/ATK (Passive) all troops."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "infernal-tooka",
@@ -8156,7 +8157,7 @@
             "In-game (2026-11-25, 6★ +8, S2): 5★ Fire Civil; Troop HP/DEF/ATK (Passive) all troops; four hero skills plus Combat Mastery."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "sodoma",
@@ -8231,7 +8232,7 @@
             "In-game (2026-11-23, Sodoma at +1): 5★ Nature Cavalry confirmed; troop skill 120% of troop ATK; Troop HP/DEF/ATK (all troops) table, Troop ATK unlocks at Lv. 131; five hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "setemos",
@@ -8384,7 +8385,7 @@
             "In-game (2026-11-23, Setemos at +1): 5★ Dark Civil confirmed; troop skill 120% of troop ATK; Safe Resources, Hunt ATK Bonus and Troop DEF (Passive, Lv. 131) tables for 5★ and 6★; five hero skills. Hunt ATK Bonus applies while owned (the wiki said it unlocks at level 31)."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "tutanhet",
@@ -8458,7 +8459,7 @@
             "In-game (2026-11-23, Tutanhet at Hero0): 5★ Fire Archer confirmed; troop skill 100% of troop ATK; Troop HP/DEF/ATK (all troops) table, Troop ATK unlocks at Lv. 131; five hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "sirona",
@@ -8617,7 +8618,7 @@
             "In-game (2026-11-23, Sirona at +2): 5★ Dark Civil confirmed; troop skill 150% of troop ATK; Resource Gather Speed, Medical Tent Healing Speed and Troop Capacity tables for 5★ and 6★; five hero skills."
           ]
         },
-        "revision": 72
+        "revision": 73
       },
       {
         "id": "isabella",
@@ -8765,7 +8766,7 @@
             "In-game (2026-11-23, Isabella at +1, S3 badge): 6★ Nature Civil confirmed; troop skill 120% of troop ATK at +1; Troop HP/DEF/ATK passives apply to all troops while owned (6★ and 7★ tables); five hero skills (Blessing of Vitality, Courage, Resolve, Faith, and Glory at 7★). She can be promoted to 7★; the 7★ rules are not in the app yet."
           ]
         },
-        "revision": 72
+        "revision": 73
       }
     ],
     "events": [
@@ -8817,7 +8818,7 @@
           "Day 7 Path of Eternity (build / research / training speedup)"
         ],
         "id": "ace-lord",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -8925,7 +8926,7 @@
           }
         ],
         "id": "arms-race",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -8947,7 +8948,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "hero-upgrade-event",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -8969,7 +8970,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "development-event",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -8991,7 +8992,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "enhance-gear-event",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9013,7 +9014,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "rune-and-holystone-event",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9035,7 +9036,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "dragon-points-and-totem-event",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9057,7 +9058,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "draconic-stone-and-glory-event",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9096,7 +9097,7 @@
           "Personal Rank rewards (Curio scroll cards): #1 30, #2 25, #3 20, Top 1% 15, Top 2% 12, Top 5% 10, Top 10% 8, Top 30% 6, Top 50% 4, Top 75% 3, Last 25% 2 (plus 10K Hero EXP potions and 60m speedups)."
         ],
         "id": "curio-event",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9121,7 +9122,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "consume-diamond-event",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9143,7 +9144,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "dragon-crystal",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9165,7 +9166,7 @@
           "Runs as a sub-tracker during the matching day of the parent cycle."
         ],
         "id": "royal-treasure",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9202,7 +9203,7 @@
           "The wiki Royal Arms Race page says Thu–Sun; its Events grid shows Thursday only."
         ],
         "id": "royal-arms-race",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9232,7 +9233,7 @@
           "Personal rank needs 900,000+ points; rank 1 gets 30 Ace Hero I cards (choose an Ace Hero shard, e.g. Apan or Norris), 20 potions, 30x 60m, resources."
         ],
         "id": "ancient-prologue-arms-race",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9257,7 +9258,7 @@
           "Gear Essence spent scores; overlaps Arms Race Day 3."
         ],
         "id": "forbidden-treasures-arms-race",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9297,7 +9298,7 @@
           }
         ],
         "id": "army-expansion",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9335,7 +9336,7 @@
           "Elemental Seal III phase rewards: 275 → 6 + 6 (2,000 Food / 2,000 Wood packs) · 825 → 12 + 12 · 1,650 → 24 + 24 · 3,300 → 36 + 36 · 6,600 → 60 + 60 · 13,200 → 5 blue 1★ essence, 100-Diamond chest, 72 + 72 packs and stone · 19,800 → 10 blue essence, 84 + 84 packs, 20 stone (1,000), 20 iron (500) · 27,500 → 20 essence, 96 + 96, 30 + 30 · 44,000 → 40 essence, 108 + 108, 50 stone, 40 iron · 55,000 → 50 essence, 400-Diamond chest, 120 + 120, 100 stone, 80 iron."
         ],
         "id": "elemental-seal-i-ii-iii",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9372,7 +9373,7 @@
           "Rank rewards: No.1 150x 1,000-EXP Potion, 50x 100K Lord EXP, 3 Deluxe Recruit Tickets · No.2 100, 40, 2 Deluxe · No.3 75, 30, 1 Deluxe · No.4–10 50, 25x 100K Lord EXP, 2 Regal Recruit Tickets · No.11–20 35, 200x 10K Lord EXP, 1 Regal · No.21–50 20, 150x 10K Lord EXP, 1 Basic Recruit Ticket."
         ],
         "id": "lich-attack",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9408,7 +9409,7 @@
           "Phase 7 (180) is out of reach on free daily quests alone: it needs daily quest points that come from spending (packs)."
         ],
         "id": "personal-activity",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9448,7 +9449,7 @@
           }
         ],
         "id": "gather-resources",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9478,7 +9479,7 @@
           "Limited stock per item."
         ],
         "id": "diamond-redeem-shop",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9510,7 +9511,7 @@
           "Quests are shared — claim the ones you can complete."
         ],
         "id": "alliance-showdown",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9548,7 +9549,7 @@
           "Alliance Fortress Boss defence at the end."
         ],
         "id": "undead-scourge",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9597,7 +9598,7 @@
           "Time Coins are spent in the Time Shop."
         ],
         "id": "oblivion-war",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9640,7 +9641,7 @@
           "Personal ranking: top 100 members. Alliance ranking: top 50 in the local Battle Division."
         ],
         "id": "strike-out",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9669,7 +9670,7 @@
           "Wiki Events page: every other Saturday (app previously: every Saturday). The week parity is not known, so the calendar still shows every Saturday."
         ],
         "id": "fort-contest",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9706,7 +9707,7 @@
           "Damage rewards when the gate closes, by your total damage to the Emissary and Infernal Monsters (in-game; crystals by star, Alliance Coins, and \"Nx\" = N each of the 150K Food, 150K Wood, 30K Stone and 7,500 Iron packs): 1–2,000: 25 1★, 1,000 coins, 1x each resource pack; 2,001–5,000: 50 1★, 2,100 coins, 2x; 5,001–10,000: 75 1★, 3,200 coins, 3x; 10,001–15,000: 5 4★, 100 1★, 4,300 coins, 4x; 15,001–30,000: 8 4★, 150 1★, 5,400 coins, 5x; 30,001–60,000: 10 4★, 200 1★, 7,000 coins, 6x; 60,001–130,000: 15 4★, 250 1★, 10,000 coins, 7x; 130,001–300,000: 20 4★, 300 1★, 12,000 coins, 8x; 300,001–500,000: 26 4★, 350 1★, 14,000 coins, 9x; 500,001–700,000: 2 red-star, 35 4★, 400 1★, 16,000 coins, 10x; 700,001–900,000: 2 red-star, 42 4★, 450 1★, 18,000 coins, 12x; 900,001–1.15M: 3 red-star, 50 4★, 500 1★, 20,000 coins, 14x; 1.15M–1.6M: 3 red-star, 60 4★, 550 1★, 22,000 coins, 16x; 1.6M–2.45M: 4 red-star, 70 4★, 600 1★, 25,000 coins, 18x; 2.45M–3.5M: 4 red-star, 80 4★, 650 1★, 28,000 coins, 20x; 3.5M–4.15M: 5 red-star, 95 4★, 700 1★, 31,000 coins, 22x; 4.15M–5.64M: 5 red-star, 110 4★, 750 1★, 34,000 coins, 24x; 5.64M–7.38M: 6 red-star, 122 4★, 800 1★, 37,000 coins, 26x; 7.38M–12M: 6 red-star, 140 4★, 850 1★, 40,000 coins, 28x; 12M+: 8 red-star, 165 4★, 900 1★, 45,000 coins, 35x."
         ],
         "id": "infernal-gate",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9750,7 +9751,7 @@
           "Loop chest: 25 Small Resources Chests + 25 Adv. Material Chests every 250 points after 4,000."
         ],
         "id": "resource-supply",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9779,7 +9780,7 @@
           "How often it returns, its rules and rewards are not recorded yet."
         ],
         "id": "holystone-upgrades",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9822,7 +9823,7 @@
           "Loop chest: 2 Hero Covenant Chests every 250 points after 4,000. A Hero Covenant Chest lets you pick a 5★ hero shard (Mythic Hero Covenant III, Legendary Hero Covenant IV or VI)."
         ],
         "id": "hero-upgrades",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9865,7 +9866,7 @@
           "Loop chest: 3 Wishing Candles every 250 points after 4,000."
         ],
         "id": "improve-draconic-stone",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9937,7 +9938,7 @@
           }
         ],
         "id": "alliance-trial",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9968,7 +9969,7 @@
           "Join the party for points and shared rewards."
         ],
         "id": "alliance-party",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -9994,7 +9995,7 @@
           "Reinforce weaker members."
         ],
         "id": "alliance-defense",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10048,7 +10049,7 @@
           "Points (current difficulty, in-game): outer-ring outposts (Forest of Life, Mushroom Jungle, Origin Outpost, Boneyard) give 2,880,000 Alliance and 2,880,000 Personal points each; inner-ring outposts (Gold Plains, Amethyst Pit, Lionheart Fort, Demon Sealing Altar, Ancient Ruins, Dawnlight Harbor, Demonlord Cave, Obsidian Fortress) have stronger enemies and give 3,456,000 Alliance and 3,456,000 Personal points each; the Evil Dragon King Castle has extremely strong enemies and gives 1,088,640 Alliance points and unlimited Personal points."
         ],
         "id": "shadow-expedition",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10073,7 +10074,7 @@
           "Deploy dragons to nodes; brackets resolve automatically."
         ],
         "id": "dragon-arena-clash",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "12:00",
@@ -10128,7 +10129,7 @@
           "Trophies when your Realm is successfully invaded (whatever else you capture): Bronze +250, Silver −150, Gold −250, Platinum −300, Diamond −400, Legend −500."
         ],
         "id": "conquest-of-lords",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "10:00",
@@ -10156,7 +10157,7 @@
           "Personal points also come from gathering in a foreign Realm."
         ],
         "id": "realm-expedition",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10204,7 +10205,7 @@
           "Rank rewards: No.1: avatar frame, 10 5★ Omni Hero Shards, 50 Small Resources Chests, 200 + 200 Dragon 500-pt items · No.2: avatar frame, 7 shards, 30 chests, 150 + 150 Dragon items · No.3: avatar frame, 5 shards, 20 chests, 100 + 100 Dragon items · No.4–10: avatar frame, 4 shards, 15 chests, 60 + 60 Dragon items · No.11–20: 3 red hero cards, 10 chests, 50 + 50 Dragon items · No.21–40: 2 red hero cards, 5 chests, 40 + 40 Dragon items · No.41–80: 1 red hero card, 3 chests, 20 + 20 Dragon items"
         ],
         "id": "scorching-front",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10237,7 +10238,7 @@
           "Rules and rewards are not recorded yet."
         ],
         "id": "icebound-court",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10270,7 +10271,7 @@
           "Rules and rewards are not recorded yet."
         ],
         "id": "snowbrew-journey",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10337,7 +10338,7 @@
           }
         ],
         "id": "monthly-trial-sacred-awakening",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10372,7 +10373,7 @@
           "Gear enhancement on Arms Race Day 3 counts for both."
         ],
         "id": "festival-enhance-gear",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10405,7 +10406,7 @@
           "Rules and rewards are not recorded yet."
         ],
         "id": "secret-treasure-cabin",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10438,7 +10439,7 @@
           "Rules and rewards are not recorded yet."
         ],
         "id": "gingerbread-secret-recipe",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10471,19 +10472,32 @@
           "Rules and rewards are not recorded yet."
         ],
         "id": "christmas-reindeer-shop",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
         "durationHours": 168,
-        "featuredHeroes": [],
+        "featuredHeroes": [
+          "echo"
+        ],
         "currencies": [],
-        "tips": [],
-        "rewards": [],
+        "tips": [
+          "Set up both defense lineups during Preparation, or the game fills them with your highest-Might heroes.",
+          "Use your restart if a battle goes badly: it is lost once the result is decided.",
+          "Finish off damaged enemy lineups first: they keep their lost HP between attempts.",
+          "Even a defeat pays out, and Silver Grade and above give Echo shards either way."
+        ],
+        "rewards": [
+          "Echo shards (5★ Ice Civil: Infantry, Cavalry and Archer ATK +200% at +8)",
+          "Diamond chests (500 to 10,000)",
+          "Gem chests",
+          "Gold Dragon Statues",
+          "60m Heal Speedups"
+        ],
         "confidence": "verified",
         "name": "Alliance Conquest",
         "category": "Alliance",
-        "cadence": "Sign-up phase seen 3–4 Dec 2026",
+        "cadence": "Alliance vs alliance match-3 war (seen 3–7 Dec 2026)",
         "cycleWeek": "Both",
         "days": [
           "Mon",
@@ -10496,15 +10510,73 @@
         ],
         "window": {
           "from": "2026-12-03",
-          "until": "2026-12-05"
+          "until": "2026-12-08"
         },
-        "summary": "Alliance event; the sign-up phase ends 4 Dec 2026 around 12:00 UTC.",
+        "summary": "Alliance vs alliance match-3 battles in 4 phases: Preparation (36h), Matchmaking (12h), Combat (24h 30m) and Reward. Win to get Echo shards and Diamond chests.",
         "rules": [
-          "Seen in the in-game Event Center on 3 Dec 2026: sign-up phase ends in 1d 11h (about 4 Dec 12:00 UTC).",
-          "Battle schedule, rules and rewards are not recorded yet."
+          "Preparation (36 hours): Leaders, Recruiters or Diplomats (R4 needs the Leader’s approval) of Lv.5+ alliances with 1,500,000,000 Might and 10+ members sign up 10–30 members. Each chosen member sets up two defense lineups; members and lineups can be changed during this phase.",
+          "If an alliance is short of combatants at the end, members with the highest Might are added; members without lineups get their highest-Might heroes. Alliances still below the minimum cannot join.",
+          "Matchmaking (12 hours): combatants and lineups are locked. Alliances are graded and matched by the total Might of their defense lineups. Members who leave after this still fight for their original alliance.",
+          "Grades (challenge attempts per member): Legend Grade top 10 alliances 4 · Master Grade top 10% 4 · Diamond Grade 10–30% 4 · Silver Grade 30–70% 2 · Bronze Grade 70–100% 2",
+          "Combat (24 hours 30 minutes): each attempt challenges one enemy defense lineup (only one member at a time per lineup). Alliance Points come from damage dealt and from defeating the last hero; stronger lineups give more points.",
+          "A failed challenge leaves the lineup at its remaining HP for the next attacker. Each challenge has 1 restart (before the result). Each of your heroes can be used once. When all of one alliance’s lineups are defeated they revive and can be attacked again.",
+          "The Leader and Warlord can set the Tactics Board and mark enemy Lords. Higher score wins; ties go to fewer attempts, then higher total lineup Power, then whoever reached the score first.",
+          "Reward phase: every member who joined before Matchmaking can claim victory or defeat rewards; Leader and officials get extra. Claim before the event ends."
+        ],
+        "rewardGroups": [
+          {
+            "title": "Bronze Grade",
+            "summary": "Win: 1,000-Diamond chest · Lose: 500",
+            "lines": [
+              "Win, Leader/officials: 1 Echo shard, 1,000-Diamond chest, 1 gem chest, 10 badges, 20 Gold Dragon Statues, 50x 60m Heal Speedup",
+              "Win, members: 1,000-Diamond chest, 10 badges, 20 statues, 50 speedups",
+              "Lose, Leader/officials: 800-Diamond chest, 10 badges, 20 statues, 50 speedups",
+              "Lose, members: 500-Diamond chest, 10 badges, 20 statues, 50 speedups"
+            ]
+          },
+          {
+            "title": "Silver Grade",
+            "summary": "Win: 1 Echo shard + 2,000 · Lose: 1,000",
+            "lines": [
+              "Win, Leader/officials: 2 Echo shards, 2,000-Diamond chest, 2 gem chests, 20 badges, 40 statues, 50 speedups",
+              "Win, members: 1 Echo shard, 2,000-Diamond chest, 20 badges, 40 statues, 50 speedups",
+              "Lose, Leader/officials: 1 Echo shard, 1,000-Diamond chest, 1 gem chest, 10 badges, 20 statues, 50 speedups",
+              "Lose, members: 1,000-Diamond chest, 10 badges, 20 statues, 50 speedups"
+            ]
+          },
+          {
+            "title": "Diamond Grade",
+            "summary": "Win: 2 Echo shards + 4,000 · Lose: 1 + 2,000",
+            "lines": [
+              "Win, Leader/officials: 4 Echo shards, 4,000-Diamond chest, 4 gem chests, 40 badges, 80 statues, 100 speedups",
+              "Win, members: 2 Echo shards, 4,000-Diamond chest, 1 gem chest, 40 badges, 80 statues, 100 speedups",
+              "Lose, Leader/officials: 2 Echo shards, 2,000-Diamond chest, 2 gem chests, 20 badges, 40 statues, 50 speedups",
+              "Lose, members: 1 Echo shard, 2,000-Diamond chest, 20 badges, 40 statues, 50 speedups"
+            ]
+          },
+          {
+            "title": "Master Grade",
+            "summary": "Win: 4 Echo shards + 6,000 · Lose: 2 + 4,000",
+            "lines": [
+              "Win, Leader/officials: 6 Echo shards, 6,000-Diamond chest, 6 gem chests, 60 badges, 120 statues, 100 speedups",
+              "Win, members: 4 Echo shards, 6,000-Diamond chest, 2 gem chests, 60 badges, 120 statues, 100 speedups",
+              "Lose, Leader/officials: 3 Echo shards, 4,000-Diamond chest, 4 gem chests, 40 badges, 80 statues, 100 speedups",
+              "Lose, members: 2 Echo shards, 4,000-Diamond chest, 1 gem chest, 40 badges, 80 statues, 100 speedups"
+            ]
+          },
+          {
+            "title": "Legend Grade",
+            "summary": "Win: 6 Echo shards + 10,000 · Lose: 3 + 6,000",
+            "lines": [
+              "Win, Leader/officials: 8 Echo shards, 10,000-Diamond chest, 8 gem chests, 100 badges, 200 statues, 100 speedups",
+              "Win, members: 6 Echo shards, 10,000-Diamond chest, 3 gem chests, 100 badges, 200 statues, 100 speedups",
+              "Lose, Leader/officials: 5 Echo shards, 6,000-Diamond chest, 6 gem chests, 60 badges, 120 statues, 100 speedups",
+              "Lose, members: 3 Echo shards, 6,000-Diamond chest, 2 gem chests, 60 badges, 120 statues, 100 speedups"
+            ]
+          }
         ],
         "id": "alliance-conquest",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10537,7 +10609,7 @@
           "Alliance help button available."
         ],
         "id": "sophias-test",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10585,7 +10657,7 @@
           "Choice chests: Energy Crystal Choice Chest = 2 Gear, Rune, Totem or Holystone Energy Crystals · Ascension Choice Chest = 10 Energy Spinels of one type · Enhancement Choice Chest = 100 1★ essence of one type · Arcane Crystal Core Choice Chest = 1 Gear, Runic, Totemic or Holystone Arcane Core · Adv. Material Chest = 10 Ancient Tomes, 10 Inscriptions, 10 Document Fragments or 1 Gold Statue"
         ],
         "id": "lucky-flip",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10615,7 +10687,7 @@
           "Available on newer realms."
         ],
         "id": "lucky-spin",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10650,7 +10722,7 @@
           "Free spins reset every day."
         ],
         "id": "glorys-gift-roulette",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10678,7 +10750,7 @@
           "Ice Picks do NOT expire."
         ],
         "id": "tundra-ruins",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10711,7 +10783,7 @@
           "Divination Crystals EXPIRE."
         ],
         "id": "feast-of-destiny",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10757,7 +10829,7 @@
           "Example pool seen in-game: 5★ Hero Shards (10), 5★ choice chests, 40x 60m Speedups, a 2,000-Diamond chest."
         ],
         "id": "wonder-house",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10785,7 +10857,7 @@
           "Ancient Amulet, Frost Candlestick and Lava Lantern do NOT expire."
         ],
         "id": "pyramid-event",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10812,7 +10884,7 @@
           "Refresh, Remove and Return tools do NOT expire."
         ],
         "id": "arcane-puzzle",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10834,7 +10906,7 @@
           "Event-limited tools."
         ],
         "id": "dwarfs-treasury",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10856,7 +10928,7 @@
           "Paired with Ashen Lands Limited Recruitment."
         ],
         "id": "potion-hut",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10879,7 +10951,7 @@
           "Climb floors for escalating rewards."
         ],
         "id": "tower-of-gemini",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10913,7 +10985,7 @@
           "Summon Scrolls do NOT expire; sub-items salvage into Summon Scrolls."
         ],
         "id": "astrology",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10958,7 +11030,7 @@
           "Timeless Scrolls do NOT expire."
         ],
         "id": "timeless-heroes-limited-recruitment",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -10982,7 +11054,7 @@
           "Unused scrolls salvage into Timeless Heroes Recruitment Scrolls."
         ],
         "id": "ashen-lands-limited-recruitment",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -11013,7 +11085,7 @@
           "Trial Recruit Tickets do NOT expire."
         ],
         "id": "recruit-trial-monthly-trial",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -11044,7 +11116,7 @@
           "Visiting items EXPIRE."
         ],
         "id": "ap-event-visiting-bosses",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -11076,7 +11148,7 @@
           "Visiting drops EXPIRE."
         ],
         "id": "stamina-event",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -11100,7 +11172,7 @@
           "Summon Scroll / Shadow Hourglass do NOT expire."
         ],
         "id": "stamina-summon-event",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -11123,7 +11195,7 @@
           "Combine seasonal tokens for rewards."
         ],
         "id": "seasonal-combination-events",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -11153,7 +11225,7 @@
           "Complete daily and weekly pass quests."
         ],
         "id": "battle-pass",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -11183,7 +11255,7 @@
           "Spending thresholds unlock chests."
         ],
         "id": "top-up-rewards",
-        "revision": 61
+        "revision": 62
       },
       {
         "startUtc": "00:00",
@@ -11205,7 +11277,7 @@
           "Highest bids win limited items."
         ],
         "id": "auction-frenzy",
-        "revision": 61
+        "revision": 62
       }
     ],
     "giftCodes": [
