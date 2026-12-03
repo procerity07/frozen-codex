@@ -10,7 +10,7 @@ function parseItem(p: string): { name: string; hint?: string; what: string; from
   if (!m || /^note$/i.test(m[1]!)) return { name: '', what: m ? m[3]! : t };
   let what = m[3]!;
   let from: string | undefined;
-  const f = /(?:\.\s*|\s·\s)From\s+(.+)$/i.exec(what);
+  const f = /(?:\.\s*|\s·\s)From\s+(.+)$/i.exec(what) ?? /\s·\s(Mesdi Portal.+)$/i.exec(what);
   if (f) { from = f[1]!.replace(/^from\s+/i, ''); what = what.slice(0, f.index); }
   return { name: m[1]!.trim(), hint: m[2]?.trim(), what: what.trim().replace(/\.$/, ''), from };
 }
