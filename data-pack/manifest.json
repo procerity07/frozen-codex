@@ -1,6 +1,6 @@
 {
-  "version": 120,
-  "publishedAt": "2026-12-03T23:13:46.388Z",
+  "version": 121,
+  "publishedAt": "2026-12-03T23:14:05.004Z",
   "packs": {
     "heroes": [
       {
@@ -10253,7 +10253,7 @@
           "from": "2026-12-01",
           "until": "2027-01-01"
         },
-        "summary": "December theme event: collect 13 frozen Treasures (Crown of Frost, Stoneheart Sword Stele and more) through themed activities to unlock cosmetic rewards.",
+        "summary": "December theme event: collect 12 frozen Treasures (Crown of Frost, Stoneheart Sword Stele and more) through themed activities to unlock cosmetic rewards.",
         "rules": [
           "December theme event (1–31 Dec 2026, official Discord and in-game): complete themed activities and collect Treasures; Collection Progress and Frost Secrets track them.",
           "Treasures: Crown of Frost · Stoneheart Sword Stele · Lakelight Prism · Oathbreaker’s Astrolabe · Lakeveil Cloak · Icebreaker Pickaxe · White Dragon’s Breath · Hound’s Fang · Covenant Amber · Frostweave Crest · Raven’s Ring · Ranger’s Snowboots",
