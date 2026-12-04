@@ -1,4 +1,15 @@
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Image, Linking, Pressable, Text, View } from 'react-native';
+
+/** Bundled guide images, keyed by the names used in guide data. */
+const IMAGES: Record<string, number> = {
+  'gathering/cover': require('../../../assets/guides/gathering/cover.png'),
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => [`gathering/fig${n}`, [
+    require('../../../assets/guides/gathering/fig1.png'), require('../../../assets/guides/gathering/fig2.png'), require('../../../assets/guides/gathering/fig3.png'),
+    require('../../../assets/guides/gathering/fig4.png'), require('../../../assets/guides/gathering/fig5.png'), require('../../../assets/guides/gathering/fig6.png'),
+    require('../../../assets/guides/gathering/fig7.png'), require('../../../assets/guides/gathering/fig8.png'), require('../../../assets/guides/gathering/fig9.png'),
+    require('../../../assets/guides/gathering/fig10.png'), require('../../../assets/guides/gathering/fig11.png'),
+  ][n - 1]])),
+};
 import { Heart, X } from 'lucide-react-native';
 import type { Guide, GuideBlock } from '@/types/game';
 import { palette, radius, space, type } from '@/theme';
@@ -13,6 +24,7 @@ export function DocGuide({ g, onBack }: { g: Guide; onBack: () => void }) {
         <X size={16} color={palette.cyan} /><Text style={[type.caption, { color: palette.cyan }]}>All guides</Text>
       </Pressable>
       <Card accent={palette.gold}>
+        {d.cover && IMAGES[d.cover] ? <Image source={IMAGES[d.cover]} accessibilityLabel="Cover illustration" style={{ width: '100%', aspectRatio: 1.6, borderRadius: radius.sm, marginBottom: space.md }} resizeMode="cover" /> : null}
         <Text style={[type.caption, { color: palette.cyan, letterSpacing: 1.5, textTransform: 'uppercase' }]}>{d.kicker}</Text>
         <Text style={[type.title, { color: palette.gold, fontSize: 28, marginTop: 6 }]}>{g.title}</Text>
         <Text style={[type.heading, { marginTop: 2 }]}>{d.subtitle}</Text>
@@ -48,6 +60,12 @@ function Block({ b }: { b: GuideBlock }) {
   if ('p' in b) return <Text style={body}>{b.p}</Text>;
   if ('h' in b) return <Text style={[type.heading, { color: palette.cyan, marginTop: space.sm, marginBottom: 6 }]}>{b.h}</Text>;
   if ('label' in b) return <Text style={[type.body, { fontWeight: '700', marginTop: 4, marginBottom: 4 }]}>{b.label}</Text>;
+  if ('img' in b) return IMAGES[b.img] ? (
+    <View style={{ marginBottom: space.md }}>
+      <Image source={IMAGES[b.img]} accessibilityLabel={b.caption} style={{ width: '100%', aspectRatio: b.aspect, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.border }} resizeMode="contain" />
+      <Text style={[type.caption, { fontStyle: 'italic', marginTop: 6 }]}>{b.caption}</Text>
+    </View>
+  ) : null;
   if ('formula' in b) return (
     <View style={{ borderLeftWidth: 3, borderLeftColor: palette.gold, backgroundColor: palette.surface, padding: space.sm, borderRadius: radius.sm, marginBottom: space.sm }}>
       <Text style={[type.body, { fontWeight: '700', color: palette.gold }]}>{b.formula}</Text>

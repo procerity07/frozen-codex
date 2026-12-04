@@ -439,7 +439,8 @@ export type GuideBlock =
   | { ul: string[] }
   | { formula: string }
   | { table: string[][] }
-  | { label: string };
+  | { label: string }
+  | { img: string; caption: string; aspect: number };
 
 export interface GuideSection {
   heading: string;
@@ -454,7 +455,7 @@ export interface Guide {
   summary: string;
   sections: GuideSection[];
   /** Document-style guide: cover details, author credit and support link. */
-  doc?: { kicker: string; subtitle: string; tagline: string; author: string; updated: string; footer: string; supportUrl?: string };
+  doc?: { cover?: string; coverAspect?: number; kicker: string; subtitle: string; tagline: string; author: string; updated: string; footer: string; supportUrl?: string };
 }
 
 export interface ChecklistTemplateItem {

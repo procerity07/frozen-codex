@@ -6,6 +6,7 @@ export const gatheringGuide: Guide = {
   title: 'Resource Gathering',
   summary: 'The Complete Efficiency Guide · By PixelKing',
   doc: {
+    cover: 'gathering/cover', coverAspect: 213 / 320,
     kicker: 'Resource Economy Player Guide',
     subtitle: 'The Complete Efficiency Guide',
     tagline: 'Troop Load, Gathering Speed, Travel Time & Smarter Resource Cycles',
@@ -33,6 +34,7 @@ export const gatheringGuide: Guide = {
       { p: 'One useful planning measure is:' },
       { formula: 'Effective resources per hour = resources expected to return ÷ total cycle time in hours' },
       { p: 'For this decision, total cycle time includes the outbound march, the gathering period and the return march. This is a player-planning calculation, not a hidden in-game formula.' },
+      { img: 'gathering/fig1', caption: 'Figure 1 — Original PixelKing explainer. Travel, gathering and return all consume time; only the gathered resources complete the cycle.', aspect: 2.500 },
       { h: 'Why the nearest useful tile can win' },
       { p: 'Consider a simple illustrative choice. A nearby site returns 30,000 resources after 5 minutes out, 30 minutes gathering and 5 minutes back. Its 40-minute cycle produces an effective 45,000 resources per hour. A distant site returns 40,000 after 15 minutes out, 30 minutes gathering and 15 minutes back. Its 60-minute cycle produces 40,000 per hour.' },
       { p: 'The distant site holds more, but the nearby site is better for that one-hour window. Use your own dispatch timer, gathering timer and expected return amount; do not assume the higher-level icon always wins.' },
@@ -40,6 +42,8 @@ export const gatheringGuide: Guide = {
     { heading: 'Which Troops Carry the Most?', points: [], blocks: [
       { p: 'The following values are transcribed from authentic troop-detail screens. They are displayed load values per troop, not the final capacity of a complete march.' },
       { table: [['Troop type', 'T7 displayed load', 'T11 displayed load'], ['Infantry', '20', '28'], ['Cavalry', '14', '20'], ['Archer', '20', '28'], ['Vehicle', '27', '35']] },
+      { img: 'gathering/fig2', caption: 'Figure 2 — Authentic troop screens. At T7, the displayed load values are Infantry 20, Cavalry 14, Archer 20 and Vehicle 27.', aspect: 1.429 },
+      { img: 'gathering/fig3', caption: 'Figure 3 — Authentic troop screens. At T11, the displayed load values are Infantry 28, Cavalry 20, Archer 28 and Vehicle 35.', aspect: 1.429 },
       { p: 'For a clean raw-load comparison, multiply the displayed value by the number of troops. Before any other applicable modifiers, 10,000 troops would provide:' },
       { table: [['Troop type', '10,000 T7 troops', '10,000 T11 troops'], ['Infantry', '200,000', '280,000'], ['Cavalry', '140,000', '200,000'], ['Archer', '200,000', '280,000'], ['Vehicle', '270,000', '350,000']] },
       { p: 'That table is a transparent multiplication exercise, not a promise about the capacity shown on your final dispatch screen. Your troop quantity and any applicable account bonuses still matter.' },
@@ -53,6 +57,7 @@ export const gatheringGuide: Guide = {
     { heading: 'Gathering Speed Is Not March Speed', points: [], blocks: [
       { p: 'Aurora provides the clearest warning against mixing these terms. Her Civil Hero +8 preview displays Gathering March Speed +100%. That is a movement bonus for a gathering march; it is not a direct +100% increase to the rate shown while troops extract resources. The value belongs to the displayed +8 preview and should not be copied to other enhancement levels.' },
       { p: 'Edmund’s +8 preview shows a different category again: Food Output +50%. That improves Food production, not Food gathering from a world-map Farm.' },
+      { img: 'gathering/fig4', caption: 'Figure 4 — Authentic +8 previews. Aurora shows Gathering March Speed +100%; Edmund shows Food Output +50%. The preview values do not establish the heroes’ current enhancement levels or an active account bonus.', aspect: 1.608 },
       { p: 'Current community hero references also separate these roles. Aurora and Cassandra are listed as gathering-march-speed heroes, while Axel, Claudia, Gerolin, Patty, Roger, Sirona and Tulios are listed under gathering-speed effects. The exact resource, condition and value can differ by hero and enhancement, so read the live skill panel before spending fragments.' },
       { p: 'When comparing heroes, ask one question first: Which clock does this skill shorten?' },
       { ul: ['Travel bonus: compare the outbound and return preview.', 'Gather-speed bonus: compare the rate or time after the march occupies the site.', 'Output bonus: compare the Castle building’s production, not a world-map march.', 'Load bonus: compare final dispatch capacity, not gathering rate.'] },
@@ -60,6 +65,7 @@ export const gatheringGuide: Guide = {
     { heading: 'Reading a Real Quarry Screen', points: [], blocks: [
       { p: 'PixelKing’s Quarry example shows how the game communicates a live gathering job:' },
       { ul: ['16,000 T1 Archers are gathering;', '32,869 Stone remains;', 'the base rate is 8,640 per hour;', 'the additional displayed rate is +33,110 per hour; and', 'the remaining time is 00:47:14.'] },
+      { img: 'gathering/fig5', caption: 'Figure 5 — Authentic Quarry state. The screen shows 16,000 T1 Archers, 32,869 remaining, 8,640/h base, +33,110/h additional and 00:47:14 remaining.', aspect: 1.553 },
       { p: 'The two visible rate lines total 41,750 per hour. Dividing 32,869 by 41,750 and converting hours to minutes gives about 47 minutes 14 seconds, matching the displayed timer after rounding. This verifies how to read that particular screen. It does not reveal every bonus inside the additional 33,110/h line.' },
       { p: 'Use the same three-part check on your own site:' },
       { ol: ['Remaining amount: Is there enough left to justify the march’s capacity and travel?', 'Displayed rate: What does the current setup gather per hour here?', 'Remaining timer: Does the finish time fit your next login or event window?'] },
@@ -67,14 +73,18 @@ export const gatheringGuide: Guide = {
     ] },
     { heading: 'Build a Gathering Stack Without Mixing Categories', points: [], blocks: [
       { p: 'Gathering efficiency can come from several layers, but each layer should be read from its own live panel.' },
+      { img: 'gathering/fig6', caption: 'Figure 6 — Original PixelKing explainer. Improving one lever does not automatically improve the other four.', aspect: 2.192 },
       { h: 'Economic Lord talents' },
       { p: 'The Economic talent tree includes resource-specific gathering talents. PixelKing’s overview visibly includes Gather Food III, Gather Wood III and Gather Stone III. A separate tooltip confirms Gather Iron II at Level 20: Iron Gather Speed +20%.' },
+      { img: 'gathering/fig7', caption: 'Figure 7 — Authentic Economic talent screens. Gather Iron II displays Iron Gather Speed +20% at Level 20; the overview confirms the named Food, Wood and Stone III nodes without assigning unseen percentages.', aspect: 1.608 },
       { p: 'Choose talents around the resource blocking your current build or research plan. Do not copy the Iron II value onto Food, Wood or Stone III: the overview confirms those nodes exist, not their exact percentages.' },
       { h: 'Alliance Civil Tech' },
       { p: 'Alliance Research includes Civil Tech entries for Gather Food I, Gather Wood I, Gather Stone I and Gather Iron I. The visible Gather Iron I upgrade preview shows Level 1: +1% and Level 2: +3%.' },
+      { img: 'gathering/fig8', caption: 'Figure 8 — Authentic Alliance Research screens. The Iron preview moves from +1% at Level 1 to +3% at Level 2; it is one visible step, not a formula for every level or resource.', aspect: 1.608 },
       { p: 'Alliance donations can make small individual gains useful across the whole group. Prioritize the resource your members repeatedly need, but use the live research screen for current requirements and later-level values.' },
       { h: 'Alliance Resource skill' },
       { p: 'The Alliance Resource skill tooltip displays Gathering Speed +20% for Alliance members within Alliance Territory. It lasts 1 day, has a 7-day cooldown, and requires Alliance Level 9.' },
+      { img: 'gathering/fig9', caption: 'Figure 9 — Authentic skill preview. It shows +20% gathering speed in Alliance Territory, 1-day duration, 7-day cooldown and an Alliance Level 9 requirement; the preview does not show that the skill is currently active.', aspect: 1.524 },
       { p: 'This is an active Alliance skill, not an Alliance Resource Building. Before planning around it, verify that the Alliance meets the requirement, the skill has actually been activated, the timer is still running and your gathering location is inside Alliance Territory.' },
       { h: 'Other potential layers' },
       { p: 'Civil Hero skills, Dragon Civil skills and other account effects may also support gathering. Their names, conditions and values should be checked live. Do not build a homemade stacking formula by simply adding every visible percentage: the final rate and timer on the occupied site are the practical confirmation.' },
@@ -90,6 +100,7 @@ export const gatheringGuide: Guide = {
         ['Works on Alliance Economic Buildings', 'No', 'Not a gathering action'],
         ['Cooldown', '24 hours', '12 hours'],
       ] },
+      { img: 'gathering/fig10', caption: 'Figure 10 — Authentic Lord-skill tooltips. Instant Gather is load-limited and excludes Alliance Economic Buildings; Instant Output grants five hours of Castle economic-building production.', aspect: 1.608 },
       { h: 'Using Instant Gather well' },
       { p: 'Instant Gather becomes more valuable when the selected march has enough load and the site has enough resources remaining. Before activating it:' },
       { ol: ['choose Food, Wood, Stone or Iron according to your current bottleneck;', 'inspect the site’s remaining amount;', 'send a suitable high-load march;', 'confirm that the troops are on a normal eligible resource site; and', 'avoid spending the 24-hour cooldown on a nearly empty site.'] },
@@ -128,6 +139,7 @@ export const gatheringGuide: Guide = {
     { heading: 'What Should I Gather Next?', points: [], blocks: [
       { h: 'Preparing a large construction or research upgrade' },
       { p: 'Write down the exact shortfall after counting usable resources. Gather the largest shortfall first, but recheck the build requirement before every new wave. Choice chests and protected bag resources can change the remaining need; opening everything early can expose more resources than necessary.' },
+      { img: 'gathering/fig11', caption: 'Figure 11 — Original PixelKing decision tree. Start with the next committed upgrade, then test scarcity, site availability, distance, march load and the time until your next login.', aspect: 1.553 },
     ] },
     { heading: 'The Eight-Step Decision Sequence', points: [], blocks: [
       { p: 'Use this order when the map offers too many choices:' },
