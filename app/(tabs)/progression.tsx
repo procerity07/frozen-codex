@@ -5,8 +5,9 @@ import { Calculator, Feather, Gem, Shield, Sparkles } from 'lucide-react-native'
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
 import {
   buildings, CITADEL_MAX, citadelEffects, citadelLevels, dragonExpItems, dragonLair, draconicStones, gearSlots, gearStages, gloryBuildings, holystoneNotes, holystoneSets, runeExtras, runeSets,
-  totemEnergyTiers, totemSets, upgradeTable,
+  totemEnergyTiers, totemSets, upgradeTable, buildingCosts,
 } from '@/data/seed';
+import type { CitadelLevel } from '@/types/game';
 import { palette, space, troopColors, type } from '@/theme';
 import { Accordion, Badge, ProgressBar, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -100,10 +101,43 @@ function MyProgressCard() {
   );
 }
 
+/** Cost and time of one level after the player's boosts (same maths as the Citadel Planner). */
+function useBoosted() {
+  const c = useAppStore((s) => s.citadel);
+  const [mode, setMode] = useState<'mine' | 'base'>('mine');
+  const boosted = (l: CitadelLevel) => {
+    if (mode === 'base') return { cost: l.cost as unknown as Record<string, number>, seconds: l.baseSeconds };
+    const p = planCitadel([l], l.level - 1, l.level, {}, c.bonuses);
+    return { cost: p.totals as Record<string, number>, seconds: l.baseSeconds === null ? null : p.netSeconds };
+  };
+  const p = planCitadel([], 0, 0, {}, c.bonuses);
+  const on = (k: 'costReductionPct') => !c.bonuses.off?.[k];
+  const speedPct = Math.round((p.speed - 1) * 1000) / 10;
+  const cut = on('costReductionPct') ? c.bonuses.costReductionPct || 0 : 0;
+  const flat = !c.bonuses.off?.flatCut && Object.values(c.bonuses.flatCut ?? {}).some(Boolean);
+  const toggle = (
+    <Card>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <View style={{ flex: 1 }}>
+          <Text style={type.heading}>Costs shown</Text>
+          <Text style={type.caption}>{mode === 'mine' ? `With your boosts: build speed +${speedPct}%${cut ? ` · cost −${cut}%` : ''}${flat ? ' · flat cuts' : ''}` : 'Base values, before any boosts'}</Text>
+        </View>
+        <Button compact variant="secondary" label="Edit boosts" onPress={() => router.push('/tools/citadel')} />
+      </Row>
+      <ChipRow><Chip label="With my boosts" active={mode === 'mine'} onPress={() => setMode('mine')} /><Chip label="Base" active={mode === 'base'} onPress={() => setMode('base')} /></ChipRow>
+    </Card>
+  );
+  return { boosted, toggle };
+}
+
+const resLabel = (k: string) => k.replace(/([A-Z])/g, ' $1').replace(/^./, (x) => x.toUpperCase());
+
 function CitadelView() {
   const myLevel = useAppStore((s) => s.citadel.from);
+  const { boosted, toggle } = useBoosted();
   return (
     <>
+      {toggle}
       <CollapsibleSection title="Citadel Lv. 1–45" subtitle="Requirements and costs by level" right={<Button compact icon={Calculator} label="Planner" onPress={() => router.push('/tools/citadel')} />}>
       {[1, 11, 21, 31, 41].map((t) => (
         <CollapsibleSection key={t} title={`Levels ${t}–${Math.min(t + 9, CITADEL_MAX)}`} initiallyOpen={myLevel + 1 >= t && myLevel + 1 <= t + 9}>
@@ -117,16 +151,18 @@ function CitadelView() {
           ) : null}
           {citadelEffects[l.level] ? <Text style={[type.body, { marginTop: space.sm }]}>{`Troop Cap ${fmt(citadelEffects[l.level]!.troopCap)} · Medical Tent Capacity ${fmt(citadelEffects[l.level]!.tentCap)} · Power ${fmt(citadelEffects[l.level]!.power)}`}</Text> : null}
           {!Object.values(l.cost).some(Boolean) ? <Text style={[type.caption, { marginTop: space.sm }]}>Requirements and costs not recorded yet.</Text> : null}
-          <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Cost · base time {l.baseSeconds === null ? 'unknown' : formatDurationShort(l.baseSeconds)}</Text>
+          {(() => { const x = boosted(l); return (<>
+          <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Cost · time {x.seconds === null ? 'unknown' : formatDurationShort(x.seconds)}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-            {Object.entries(l.cost).filter(([, v]) => v).map(([k, v]) => <Stat key={k} label={k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())} value={fmt(v as number)} />)}
-          </View>
+            {Object.entries(x.cost).filter(([, v]) => v).map(([k, v]) => <Stat key={k} label={resLabel(k)} value={fmt(v as number)} />)}
+          </View></>); })()}
         </Accordion>
       ))}
         </CollapsibleSection>
       ))}
       <ConfidenceNote confidence="community" />
       </CollapsibleSection>
+      <BuildingCosts boosted={boosted} />
       <CollapsibleSection title="Building directory" initiallyOpen={false}>
       {buildings.map((b) => (
         <Card key={b.id} style={{ padding: space.md }}>
@@ -140,6 +176,36 @@ function CitadelView() {
       ))}
       </CollapsibleSection>
     </>
+  );
+}
+
+/** Per-building upgrade costs from the wiki, shown with or without the player's boosts. */
+function BuildingCosts({ boosted }: { boosted: (l: CitadelLevel) => { cost: Record<string, number>; seconds: number | null } }) {
+  const list = buildings.filter((b) => buildingCosts[b.id]?.length);
+  const [id, setId] = useState(list[0]?.id ?? '');
+  const rows = buildingCosts[id] ?? [];
+  const asLevel = (r: (typeof rows)[number]): CitadelLevel => ({ level: r.level, requires: [], cost: { food: 0, wood: 0, stone: 0, iron: 0, ...r.cost }, baseSeconds: r.seconds, unlocks: [], confidence: 'community' });
+  return (
+    <CollapsibleSection title="Building costs" subtitle="Every building, level by level" initiallyOpen={false}>
+      <ChipRow>{list.map((b) => <Chip key={b.id} label={b.name} active={b.id === id} onPress={() => setId(b.id)} />)}</ChipRow>
+      {[1, 11, 21, 31].map((t) => {
+        const part = rows.filter((r) => r.level >= t && r.level <= t + 9);
+        if (!part.length) return null;
+        return (
+          <CollapsibleSection key={`${id}-${t}`} title={`Levels ${t}–${t + 9}`} initiallyOpen={false}>
+            {part.map((r) => { const x = boosted(asLevel(r)); return (
+              <Accordion key={r.level} title={`Lv. ${r.level}`} subtitle={[x.seconds === null ? null : formatDurationShort(x.seconds), r.requires].filter(Boolean).join(' · ')}>
+                {r.requires ? <Text style={type.body}>Requires {r.requires}</Text> : null}
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginTop: space.sm }}>
+                  {Object.entries(x.cost).filter(([, v]) => v).map(([k, v]) => <Stat key={k} label={resLabel(k)} value={fmt(v)} />)}
+                </View>
+              </Accordion>
+            ); })}
+          </CollapsibleSection>
+        );
+      })}
+      <Text style={[type.caption, { marginTop: space.sm }]}>Source: Puzzles & Chaos wiki building pages (checked Dec 2026). Infantry, Archer and Cavalry Camps share one cost table.</Text>
+    </CollapsibleSection>
   );
 }
 

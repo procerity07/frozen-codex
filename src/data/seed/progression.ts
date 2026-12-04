@@ -18,6 +18,9 @@ export const buildings: BuildingInfo[] = [
   { id: 'furnace', name: 'Furnace', purpose: 'Iron production.', maxLevel: 40, unlockCitadel: 4 },
   { id: 'quarry', name: 'Quarry', purpose: 'Stone production.', maxLevel: 40, unlockCitadel: 3 },
   { id: 'embassy', name: 'Embassy', purpose: 'Alliance reinforcement capacity.', maxLevel: 40, unlockCitadel: 4, gloryStat: 'Archer HP' },
+  { id: 'farm', name: 'Farm', purpose: 'Food production.', maxLevel: 40, unlockCitadel: 1 },
+  { id: 'residence', name: 'Residence', purpose: 'Training capacity and training speed.', maxLevel: 40, unlockCitadel: 1 },
+  { id: 'dragon-lair', name: "Dragon's Lair", purpose: 'Dragon upgrades and Draconic Stones.', maxLevel: 40, unlockCitadel: 1 },
   { id: 'lumberyard', name: 'Lumberyard', purpose: 'Wood production.', maxLevel: 40, unlockCitadel: 1 },
   { id: 'war-hall', name: 'War Hall', purpose: 'Rally capacity.', maxLevel: 40, unlockCitadel: 10 },
   { id: 'institute', name: 'Institute', purpose: 'Research; Formations at Lv. 28.', maxLevel: 40, unlockCitadel: 3, gloryStat: 'Infantry DEF' },
@@ -96,6 +99,11 @@ const citadelTable: Record<number, CitadelRow> = {
   39: { requires: [['Wall', 38], ['War Hall', 38], ['Institute', 38], ['Archery Camp', 38]], time: 42_068_250, food: 457_007_000, wood: 185_364_000, stone: 54_915_000, iron: 27_429_000, ancientTome: 50_000, astronomyTome: 1_200, gloryCodex: 1_250, goldStatue: 5_400 },
   40: { requires: [['Wall', 39], ['War Hall', 39], ['Institute', 39], ['Cavalry Camp', 39]], time: 105_170_630, food: 479_857_000, wood: 194_632_000, stone: 57_661_000, iron: 28_801_000, ancientTome: 75_000, astronomyTome: 1_200, gloryCodex: 1_500, goldStatue: 10_400 },
 };
+
+import buildingCostsJson from './buildingCosts.json';
+
+/** Per-building upgrade rows from the wiki (base cost and time, before boosts). */
+export const buildingCosts = buildingCostsJson as Record<string, { level: number; cost: Record<string, number>; seconds: number | null; requires?: string }[]>;
 
 /** Citadel max level (raised from 40 to 45, in-game Dec 2026). */
 export const CITADEL_MAX = 45;
