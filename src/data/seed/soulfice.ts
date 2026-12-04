@@ -9,8 +9,21 @@ export const SOULFICE_MAX: Record<SoulficeQuality, number> = { Common: 10, Uncom
 /** Heroic Soul Sand to enhance from +0 to max (community guide); Legendary +25 to +30 not recorded. */
 export const SOULFICE_SAND_TO_MAX: Partial<Record<SoulficeQuality, number>> = { Common: 550, Uncommon: 1200, Superb: 3150, Epic: 10000 };
 
-export type SoulficeKind = 'Troop Type I' | 'Troop Type II' | 'Infantry Type I' | 'Infantry Type II' | 'Cavalry Type I' | 'Cavalry Type II' | 'Archer Type I' | 'Archer Type II' | 'Upgrade' | 'Research';
-export const SOULFICE_KINDS: SoulficeKind[] = ['Troop Type I', 'Troop Type II', 'Infantry Type I', 'Infantry Type II', 'Cavalry Type I', 'Cavalry Type II', 'Archer Type I', 'Archer Type II', 'Upgrade', 'Research'];
+export type SoulficeKind = 'Troop Type I' | 'Troop Type II' | 'Infantry Type I' | 'Infantry Type II' | 'Cavalry Type I' | 'Cavalry Type II' | 'Archer Type I' | 'Archer Type II' | 'Building' | 'Research' | 'Training' | 'Gathering';
+export const SOULFICE_KINDS: SoulficeKind[] = ['Troop Type I', 'Troop Type II', 'Infantry Type I', 'Infantry Type II', 'Cavalry Type I', 'Cavalry Type II', 'Archer Type I', 'Archer Type II', 'Building', 'Research', 'Training', 'Gathering'];
+export const isUtilitySoulfice = (k: SoulficeKind) => k === 'Building' || k === 'Research' || k === 'Training' || k === 'Gathering';
+/** Equip needs: 5★+, enhanced +3 or more, Lv. 300+ (community guide part 3). */
+export const SOULFICE_EQUIP = { stars: 5, enhancement: 3, level: 300 } as const;
+/** Utility stones only come in Superb, Epic and Legendary. */
+export const SOULFICE_UTILITY_QUALITIES: SoulficeQuality[] = ['Superb', 'Epic', 'Legendary'];
+/** Each stat's % at max enhancement, per quality (community guide part 3; matches in-game screens). */
+export const SOULFICE_MAX_PCT: Record<'troop' | 'type' | 'speed' | 'gather', Partial<Record<SoulficeQuality, number>>> = {
+  troop: { Common: 1, Uncommon: 7.5, Superb: 15, Epic: 30, Legendary: 45 },
+  type: { Common: 2, Uncommon: 15, Superb: 30, Epic: 60, Legendary: 90 },
+  speed: { Superb: 3, Epic: 6, Legendary: 10 },
+  gather: { Superb: 1.5, Epic: 3, Legendary: 5 },
+};
+export const soulficeFamily = (k: SoulficeKind): keyof typeof SOULFICE_MAX_PCT => (k.startsWith('Troop') ? 'troop' : k === 'Gathering' ? 'gather' : isUtilitySoulfice(k) ? 'speed' : 'type');
 
 export interface SoulficeStats { legion: { stat: string; pct: number }[]; heroAtkDef: number; bonusLines: number; source: string }
 
@@ -25,13 +38,14 @@ const KNOWN: { quality: SoulficeQuality; enh: number; family: 'troop' | 'type'; 
 
 /** Stat names a stone gives: Type I = ATK + DEF, Type II = ATK + HP; troop stones apply to all troops. */
 export function soulficeStatNames(kind: SoulficeKind): string[] {
-  if (kind === 'Upgrade' || kind === 'Research') return [];
+  if (kind === 'Gathering') return ['Resource Gathering Speed'];
+  if (isUtilitySoulfice(kind)) return [`${kind} Speed`];
   const who = kind.startsWith('Troop') ? 'Troop' : kind.split(' ')[0]!;
   return kind.endsWith('II') ? [`${who} ATK`, `${who} HP`] : [`${who} ATK`, `${who} DEF`];
 }
 
 export function soulficeStats(quality: SoulficeQuality, enh: number, kind: SoulficeKind): SoulficeStats | null {
-  if (kind === 'Upgrade' || kind === 'Research') return null;
+  if (isUtilitySoulfice(kind)) return null;
   const family = kind.startsWith('Troop') ? 'troop' : 'type';
   const k = KNOWN.find((x) => x.quality === quality && x.enh === enh && x.family === family);
   if (!k) return null;
