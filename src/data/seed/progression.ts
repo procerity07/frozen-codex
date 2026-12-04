@@ -46,7 +46,7 @@ interface CitadelRow {
   requires: [string, number][];
   time: number | null;
   food: number; wood: number; stone: number; iron: number;
-  ancientTome?: number; astronomyTome?: number; gloryCodex?: number; goldStatue?: number; silverStatue?: number;
+  ancientTome?: number; astronomyTome?: number; gloryCodex?: number; goldStatue?: number; apocalypseCodex?: number;
 }
 
 /**
@@ -133,7 +133,7 @@ export const citadelLevels: CitadelLevel[] = [...Object.entries(citadelTable).ma
   requires: r.requires.map(([building, level]) => ({ building, level })),
   cost: {
     food: r.food, wood: r.wood, stone: r.stone, iron: r.iron,
-    ancientTome: r.ancientTome, astronomyTome: r.astronomyTome, gloryCodex: r.gloryCodex, goldStatue: r.goldStatue, silverStatue: r.silverStatue,
+    ancientTome: r.ancientTome, astronomyTome: r.astronomyTome, gloryCodex: r.gloryCodex, goldStatue: r.goldStatue, apocalypseCodex: r.apocalypseCodex,
   },
   baseSeconds: r.time,
   unlocks: unlockNotes[Number(lv)] ?? [],

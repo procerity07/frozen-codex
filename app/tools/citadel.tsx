@@ -9,7 +9,7 @@ import { civilBonuses } from '@/lib/roster';
 import { fmt, fmtFull, planCitadel, RESOURCE_KEYS, type ResourceKey } from '@/lib/calculators';
 import { formatDurationShort } from '@/lib/time';
 
-const LABEL: Record<ResourceKey, string> = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Iron', ancientTome: 'Ancient Tome', astronomyTome: 'Astronomy Tome', gloryCodex: 'Glory Codex', goldStatue: 'Gold Statue', silverStatue: 'Silver Statue' };
+const LABEL: Record<ResourceKey, string> = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Iron', ancientTome: 'Ancient Tome', astronomyTome: 'Astronomy Tome', gloryCodex: 'Glory Codex', goldStatue: 'Gold Statue', apocalypseCodex: 'Apocalypse Codex' };
 
 export default function CitadelPlanner() {
   const c = useAppStore((s) => s.citadel);

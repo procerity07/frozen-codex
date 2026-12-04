@@ -1,6 +1,6 @@
 {
-  "version": 133,
-  "publishedAt": "2026-12-04T12:19:05.181Z",
+  "version": 134,
+  "publishedAt": "2026-12-04T16:46:40.475Z",
   "packs": {
     "heroes": [
       {
@@ -12900,7 +12900,7 @@
             "reason": "Scores on Ace Lord Day 5 (Draconic Stone & Refinement Crest)."
           },
           {
-            "name": "Silver Statue",
+            "name": "Apocalypse Codex",
             "price": "5",
             "limit": "No limit shown",
             "f2p": "Situational",

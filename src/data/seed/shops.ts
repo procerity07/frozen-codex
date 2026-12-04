@@ -21,7 +21,7 @@ const verifiedShops: Shop[] = [
       L('Arcane Barrier (8-hr)', '600', 'No limit shown', S, S, '75 diamonds per hour; the Alliance Shop sells it for coins.'),
       L('Arcane Barrier (3-Day)', '5,000', 'No limit shown', S, S, 'About 69 diamonds per hour; 24-hr shields are cheaper.'),
       L('Refinement Crest', '100', 'No limit shown', S, M, 'Scores on Ace Lord Day 5 (Draconic Stone & Refinement Crest).'),
-      L('Silver Statue', '5', 'No limit shown', S, S, 'Very cheap; use not verified.'),
+      L('Apocalypse Codex', '5', 'No limit shown', S, S, 'Very cheap; use not verified.'),
       L('Carriage Pass', '100', 'No limit shown', S, S, 'Cheaper with alliance coins (Alliance Sale).'),
       L('Speedup 60-min', '150', 'No limit shown', S, S, '150 diamonds per hour, same rate as the 3-hr.'),
       L('Speedup 3-hr', '450', 'No limit shown', S, S, '150 diamonds per hour.'),
