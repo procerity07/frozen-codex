@@ -1,4 +1,5 @@
-import { Image, Linking, Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Linking, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 /** Bundled guide images, keyed by the names used in guide data. */
 const IMAGES: Record<string, number> = {
@@ -10,7 +11,7 @@ const IMAGES: Record<string, number> = {
     require('../../../assets/guides/gathering/fig10.jpg'), require('../../../assets/guides/gathering/fig11.jpg'),
   ][n - 1]])),
 };
-import { Heart, X } from 'lucide-react-native';
+import { Heart, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import type { Guide, GuideBlock } from '@/types/game';
 import { palette, radius, space, type } from '@/theme';
 import { Card, Screen } from '@/components/ui';
@@ -18,6 +19,7 @@ import { Card, Screen } from '@/components/ui';
 /** A guide laid out like its original document: cover, numbered headings, tables, author credit and support link. */
 export function DocGuide({ g, onBack }: { g: Guide; onBack: () => void }) {
   const d = g.doc!;
+  const [zoom, setZoom] = useState<{ img: string; aspect: number; caption: string } | null>(null);
   return (
     <Screen scrollTop>
       <Pressable onPress={onBack} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: space.xs }}>
@@ -38,7 +40,7 @@ export function DocGuide({ g, onBack }: { g: Guide; onBack: () => void }) {
       {g.sections.map((s) => (
         <View key={s.heading} style={{ marginBottom: space.lg }}>
           <Text style={[type.title, { color: palette.gold, fontSize: 20, marginBottom: space.sm }]}>{s.heading}</Text>
-          {(s.blocks ?? s.points.map((p) => ({ p }))).map((b, i) => <Block key={i} b={b} />)}
+          {(s.blocks ?? s.points.map((p) => ({ p }))).map((b, i) => <Block key={i} b={b} onZoom={setZoom} />)}
         </View>
       ))}
       <Card>
@@ -51,20 +53,50 @@ export function DocGuide({ g, onBack }: { g: Guide; onBack: () => void }) {
         ) : null}
         <Text style={[type.caption, { textAlign: 'center', marginTop: space.md, letterSpacing: 1 }]}>{d.author.toUpperCase()} | {g.title}</Text>
       </Card>
+      {zoom ? <ZoomView {...zoom} onClose={() => setZoom(null)} /> : null}
     </Screen>
   );
 }
 
-function Block({ b }: { b: GuideBlock }) {
+/** Full-screen image viewer: tap a figure to open it, zoom with the buttons and pan by scrolling. */
+function ZoomView({ img, aspect, caption, onClose }: { img: string; aspect: number; caption: string; onClose: () => void }) {
+  const { width, height } = useWindowDimensions();
+  const [scale, setScale] = useState(1);
+  const w = Math.min(width, 1400) * scale;
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.94)' }}>
+        <ScrollView horizontal contentContainerStyle={{ minWidth: width }} style={{ flex: 1 }}>
+          <ScrollView contentContainerStyle={{ minHeight: height - 120, justifyContent: 'center', alignItems: 'center' }}>
+            <Pressable onPress={() => setScale((x) => (x >= 3 ? 1 : x + 1))} accessibilityLabel="Zoom">
+              <View style={{ width: w, aspectRatio: aspect }}>
+                <Image source={IMAGES[img]} accessibilityLabel={caption} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="contain" />
+              </View>
+            </Pressable>
+          </ScrollView>
+        </ScrollView>
+        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.md, padding: space.md }}>
+          <Pressable onPress={() => setScale((x) => Math.max(1, x - 1))} accessibilityLabel="Zoom out" hitSlop={8}><ZoomOut size={26} color={scale > 1 ? palette.gold : palette.textMuted} /></Pressable>
+          <Text style={[type.heading, { color: palette.text, width: 40, textAlign: 'center' }]}>{scale}×</Text>
+          <Pressable onPress={() => setScale((x) => Math.min(3, x + 1))} accessibilityLabel="Zoom in" hitSlop={8}><ZoomIn size={26} color={scale < 3 ? palette.gold : palette.textMuted} /></Pressable>
+          <Pressable onPress={onClose} accessibilityLabel="Close" hitSlop={8} style={{ marginLeft: space.lg }}><X size={28} color={palette.text} /></Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+function Block({ b, onZoom }: { b: GuideBlock; onZoom: (z: { img: string; aspect: number; caption: string }) => void }) {
   const body = [type.body, { lineHeight: 22, marginBottom: space.sm }];
   if ('p' in b) return <Text style={body}>{b.p}</Text>;
   if ('h' in b) return <Text style={[type.heading, { color: palette.cyan, marginTop: space.sm, marginBottom: 6 }]}>{b.h}</Text>;
   if ('label' in b) return <Text style={[type.body, { fontWeight: '700', marginTop: 4, marginBottom: 4 }]}>{b.label}</Text>;
   if ('img' in b) return IMAGES[b.img] ? (
     <View style={{ marginBottom: space.md }}>
-      <View style={{ width: '100%', aspectRatio: b.aspect, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.border, overflow: 'hidden' }}>
+      <Pressable onPress={() => onZoom(b)} accessibilityRole="imagebutton" accessibilityHint="Opens the image full screen" style={{ width: '100%', aspectRatio: b.aspect, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.border, overflow: 'hidden' }}>
         <Image source={IMAGES[b.img]} accessibilityLabel={b.caption} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="contain" />
-      </View>
+        <View style={{ position: 'absolute', right: 6, bottom: 6, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 14, padding: 5 }}><ZoomIn size={14} color="#fff" /></View>
+      </Pressable>
       <Text style={[type.caption, { fontStyle: 'italic', marginTop: 6 }]}>{b.caption}</Text>
     </View>
   ) : null;
