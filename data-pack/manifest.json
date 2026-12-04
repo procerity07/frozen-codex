@@ -1,6 +1,6 @@
 {
-  "version": 127,
-  "publishedAt": "2026-12-04T00:08:53.908Z",
+  "version": 128,
+  "publishedAt": "2026-12-04T00:09:16.960Z",
   "packs": {
     "heroes": [
       {
@@ -10935,7 +10935,7 @@
       },
       {
         "startUtc": "00:00",
-        "durationHours": 24,
+        "durationHours": 72,
         "featuredHeroes": [],
         "currencies": [
           "Arcane Puzzle tools"
@@ -10948,13 +10948,16 @@
         "confidence": "community",
         "name": "Arcane Puzzle",
         "category": "Mini-Game",
-        "cadence": "Random / bi-weekly Mondays",
-        "cycleWeek": "Ace Lord",
+        "cadence": "Runs alongside Timeless Heroes Recruitment, ending Monday (seen in both week types)",
+        "cycleWeek": "Both",
         "days": [
-          "Mon"
+          "Fri",
+          "Sat",
+          "Sun"
         ],
-        "summary": "Puzzle board alongside Timeless Recruitment.",
+        "summary": "Puzzle board alongside Timeless Heroes Recruitment (Christmas tiles in December).",
         "rules": [
+          "Seen in the Festival Event tab on 4 Dec 2026 (Arms Race week), ending 7 Dec 00:00 UTC; also seen in Ace Lord week.",
           "Refresh, Remove and Return tools do NOT expire."
         ],
         "id": "arcane-puzzle",
@@ -11063,7 +11066,7 @@
       },
       {
         "startUtc": "00:00",
-        "durationHours": 24,
+        "durationHours": 72,
         "featuredHeroes": [
           "fiona",
           "tania",
@@ -11093,14 +11096,16 @@
         "confidence": "community",
         "name": "Timeless Heroes Limited Recruitment",
         "category": "Recruitment & Seasonal",
-        "cadence": "Bi-weekly, ends Monday (Ace Lord Week)",
-        "cycleWeek": "Ace Lord",
+        "cadence": "Recurring, ends Monday 00:00 UTC (seen in both week types)",
+        "cycleWeek": "Both",
         "days": [
-          "Mon"
+          "Fri",
+          "Sat",
+          "Sun"
         ],
         "summary": "Wide 5-Star pool.",
         "rules": [
-          "In-game (week of 23 Nov 2026): ends Monday 24:00 UTC; the start day was not shown.",
+          "In-game: seen ending Monday in Ace Lord week (23 Nov 2026) and Arms Race week (ends 7 Dec 2026 00:00 UTC, shown on Friday with 2d 23h left).",
           "Timeless Scrolls do NOT expire."
         ],
         "id": "timeless-heroes-limited-recruitment",
