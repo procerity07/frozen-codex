@@ -70,6 +70,9 @@ export const SOULFICE_PRAYER = {
   ],
   odds: 'Grand Commercial Sale, free Soulfice, max twice daily 6% · PvE battle, win for a Soulfice box 6% · Arcane Puzzle, Soulfice box if cleared, once daily 5% · Epic reward 9.5% · Advanced reward 23.75%',
   notes: [
+    'Soulforge unlocks at Citadel Level 31.',
+    'Upgrading the Soulforge raises Prayer Soul capacity (16 at Lv. 1, 40 at Lv. 40) and Prayer Soul recovery speed (about 70% at Lv. 40), so you wait less and waste less at the cap.',
+    'Prayer Souls are the blue orbs that refill over time; Heroic Sand is the purple sand each prayer gives, used to enhance Soulfice.',
     'Each prayer uses 1 Prayer Soul and gives +1 Prayer EXP plus Heroic Souls.',
     'Pity: every 20 prayers the next one is a Divine Reward with a guaranteed Soulfice (quality not guaranteed); the counter then resets.',
     'PvE battles restrict you to heroes of one random element. With Auto Prayer you get only about 3 seconds before the game picks your 5 highest-power heroes, so pray manually if you do not want to lose free Soulfice boxes.',
