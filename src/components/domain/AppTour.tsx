@@ -10,7 +10,7 @@ import { palette, radius, space, type } from '@/theme';
 /** One step per tab, in tab-bar order. */
 export const TOUR_STEPS: { tab: string; href: Href; title: string; text: string }[] = [
   { tab: 'Home', href: '/', title: 'Home', text: 'Today: your plan, what is live, what to use or save, and your daily checklist. Week & tools has the realm cycle and quick tools like Gift Codes. Search everything with the magnifier at the top.' },
-  { tab: 'Heroes', href: '/heroes', title: 'Heroes', text: 'All Heroes lists every hero; My Heroes is your own list (tick heroes, or scan screenshots of your hero grid). Each hero page has Skills, My hero, Gear (Soulfice and Curio), Bonds and Info tabs.' },
+  { tab: 'Heroes', href: '/heroes', title: 'Heroes', text: 'All Heroes lists every hero; My Heroes is your own list (tick heroes, or scan screenshots of your hero grid). Each hero page has Skills, My hero, Curio, Soulfice, Bonds and Info tabs.' },
   { tab: 'Events', href: '/events', title: 'Events', text: 'This Week shows the whole week at a glance. All Events has quick filters like Live now and Ending soon. Each event has Points, Rewards, Rules and Info tabs, plus alarms and My Alarms.' },
   { tab: 'Progress', href: '/progression', title: 'Progress', text: 'Citadel, gear, runes, totems and dragon data, with the Citadel Planner (including your speedups) at the top.' },
   { tab: 'Guides', href: '/guides', title: 'Guides', text: 'Guides grouped by topic, shop buying advice, and Items explained: what every bag item does and where to get it.' },

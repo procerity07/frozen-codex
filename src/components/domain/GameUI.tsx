@@ -40,11 +40,11 @@ export function GameBanner({ title, lines, accent = GOLD, children }: { title: s
 /** Tabs with a glowing underline, like "Phase Pts · Phase Rank · Total Rank". */
 export function GameTabs<T extends string>({ tabs, value, onChange }: { tabs: { key: T; label: string }[]; value: T; onChange: (t: T) => void }) {
   return (
-    <View style={st.tabs}>
+    <View style={[st.tabs, tabs.length > 5 && { flexWrap: 'wrap' }]}>
       {tabs.map((t) => {
         const on = t.key === value;
         return (
-          <Pressable key={t.key} onPress={() => { haptic(); onChange(t.key); }} style={st.tab} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+          <Pressable key={t.key} onPress={() => { haptic(); onChange(t.key); }} style={[st.tab, tabs.length > 5 && { flexBasis: '33.33%', flexGrow: 0 }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
             <Text style={[st.tabText, on && { color: palette.cyan }]} numberOfLines={1}>{t.label}</Text>
             <View style={[st.tabLine, on && { backgroundColor: palette.cyan }]} />
           </Pressable>

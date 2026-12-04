@@ -68,7 +68,7 @@ export default function HeroDetail() {
   const [hero, setHero] = useState<Hero | null | undefined>(undefined);
   useEffect(() => { getHero(String(id)).then(setHero).catch(() => setHero(null)); }, [id]);
   const rawEntry = useAppStore((st) => st.roster[String(id)]);
-  const [tab, setTab] = useState<'skills' | 'mine' | 'gear' | 'bonds' | 'info'>('skills');
+  const [tab, setTab] = useState<'skills' | 'mine' | 'curio' | 'soulfice' | 'bonds' | 'info'>('skills');
 
   if (hero === undefined) return <Screen scrollTop><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!hero) return <Screen><Stack.Screen options={{ title: 'Not found' }} /><EmptyState title="Hero not found" /></Screen>;
@@ -100,7 +100,7 @@ export default function HeroDetail() {
       </Card>
 
       <GameTabs
-        tabs={[{ key: 'skills' as const, label: 'Skills' }, { key: 'mine' as const, label: 'My hero' }, { key: 'gear' as const, label: 'Gear' }, ...(hero.rarity >= 5 ? [{ key: 'bonds' as const, label: 'Bonds' }] : []), { key: 'info' as const, label: 'Info' }]}
+        tabs={[{ key: 'skills' as const, label: 'Skills' }, { key: 'mine' as const, label: 'My hero' }, { key: 'curio' as const, label: 'Curio' }, { key: 'soulfice' as const, label: 'Soulfice' }, ...(hero.rarity >= 5 ? [{ key: 'bonds' as const, label: 'Bonds' }] : []), { key: 'info' as const, label: 'Info' }]}
         value={tab} onChange={setTab} />
       {tab === 'mine' ? (<FadeView key="mine">
       <MyHeroCard hero={hero} />
@@ -181,12 +181,14 @@ export default function HeroDetail() {
       ))}
       </CollapsibleSection>
       </FadeView>) : null}
-      {tab === 'gear' ? (<FadeView key="gear">
+      {tab === 'curio' ? (<FadeView key="curio">
+      <CollapsibleSection title="Curio" icon={Sparkles} subtitle={hero.rarity >= 5 ? 'Exclusive curio or Code of Light' : 'Only 5★ and 6★ heroes (Lv. 211+)'}>
+        <CurioCard hero={hero} />
+      </CollapsibleSection>
+      </FadeView>) : null}
+      {tab === 'soulfice' ? (<FadeView key="soulfice">
       <CollapsibleSection title="Soulfice" icon={Gem} subtitle="Soul stone: troop and hero boosts">
         <SoulficeCard hero={hero} />
-      </CollapsibleSection>
-      <CollapsibleSection title="Curio" icon={Sparkles} subtitle={hero.rarity >= 5 ? 'Exclusive curio or Code of Light' : 'Only 5★ and 6★ heroes (Lv. 211+)'} initiallyOpen={hero.rarity >= 5}>
-        <CurioCard hero={hero} />
       </CollapsibleSection>
       </FadeView>) : null}
       {tab === 'info' ? (<FadeView key="info2">
