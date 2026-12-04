@@ -56,7 +56,7 @@ export default function CitadelPlanner() {
         </Row>
         {atMax ? <Text style={[type.caption, { marginTop: space.sm, color: palette.success }]}>{`Citadel ${CITADEL_MAX} is the maximum level.`}</Text>
           : c.to <= from ? <Text style={[type.caption, { marginTop: space.sm }]}>Showing Citadel {from} → {to}. Set a higher target to plan further.</Text> : null}
-        {to > 40 ? <Text style={[type.caption, { marginTop: space.sm, color: palette.warning }]}>Citadel 41–45 costs come from a player calculator; the buildings each level needs are not known yet.</Text> : null}
+        {to > 40 ? <Text style={[type.caption, { marginTop: space.sm, color: palette.warning }]}>Citadel 41–45 costs come from a player calculator.</Text> : null}
         <Row style={{ marginTop: space.md, justifyContent: 'space-between' }}>
           <Stat label="Base build time" value={formatDurationShort(plan.baseSeconds)} />
           <Stat label="Net build time" value={formatDurationShort(plan.netSeconds)} color={palette.cyan} align="right" />

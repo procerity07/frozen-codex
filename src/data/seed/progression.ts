@@ -98,12 +98,12 @@ const citadelTable: Record<number, CitadelRow> = {
   38: { requires: [['Wall', 37], ['War Hall', 37], ['Institute', 37], ['Infantry Camp', 37]], time: 33_654_600, food: 435_245_000, wood: 176_537_000, stone: 52_300_000, iron: 26_123_000, ancientTome: 40_000, astronomyTome: 1_200, gloryCodex: 1_000, goldStatue: 3_800 },
   39: { requires: [['Wall', 38], ['War Hall', 38], ['Institute', 38], ['Archery Camp', 38]], time: 42_068_250, food: 457_007_000, wood: 185_364_000, stone: 54_915_000, iron: 27_429_000, ancientTome: 50_000, astronomyTome: 1_200, gloryCodex: 1_250, goldStatue: 5_400 },
   40: { requires: [['Wall', 39], ['War Hall', 39], ['Institute', 39], ['Cavalry Camp', 39]], time: 105_170_630, food: 479_857_000, wood: 194_632_000, stone: 57_661_000, iron: 28_801_000, ancientTome: 75_000, astronomyTome: 1_200, gloryCodex: 1_500, goldStatue: 10_400 },
-  // Lv. 41–45 from a player cost calculator (Dec 2026); requirements not known. 
-  41: { requires: [], time: 110_429_160, food: 503_850_830, wood: 204_363_871, stone: 60_544_156, iron: 30_241_477, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 500 },
-  42: { requires: [], time: 115_950_600, food: 529_043_372, wood: 214_582_065, stone: 63_571_364, iron: 31_753_551, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 1_000 },
-  43: { requires: [], time: 121_748_100, food: 555_495_541, wood: 225_311_168, stone: 66_749_932, iron: 33_341_229, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 1_500 },
-  44: { requires: [], time: 127835520, food: 583_270_318, wood: 236_576_726, stone: 70_087_429, iron: 35_008_290, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 2_000 },
-  45: { requires: [], time: 134227320, food: 612_433_834, wood: 248_405_562, stone: 73_591_800, iron: 36_758_705, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 3_000 },
+  // Lv. 41–45 from a player cost calculator (Dec 2026); requirements from the in-game Citadel screen. 
+  41: { requires: [['Wall', 40], ['War Hall', 40], ['Institute', 40]], time: 110_429_160, food: 503_850_830, wood: 204_363_871, stone: 60_544_156, iron: 30_241_477, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 500 },
+  42: { requires: [['Wall', 41], ['War Hall', 41], ['Institute', 41], ['Vehicle Workshop', 41]], time: 115_950_600, food: 529_043_372, wood: 214_582_065, stone: 63_571_364, iron: 31_753_551, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 1_000 },
+  43: { requires: [['Wall', 42], ['War Hall', 42], ['Institute', 42], ['Infantry Camp', 42]], time: 121_748_100, food: 555_495_541, wood: 225_311_168, stone: 66_749_932, iron: 33_341_229, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 1_500 },
+  44: { requires: [['Wall', 43], ['War Hall', 43], ['Institute', 43], ['Archer Camp', 43]], time: 127835520, food: 583_270_318, wood: 236_576_726, stone: 70_087_429, iron: 35_008_290, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 2_000 },
+  45: { requires: [['Wall', 44], ['War Hall', 44], ['Institute', 44], ['Cavalry Camp', 44]], time: 134227320, food: 612_433_834, wood: 248_405_562, stone: 73_591_800, iron: 36_758_705, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 3_000 },
 };
 
 import buildingCostsJson from './buildingCosts.json';
