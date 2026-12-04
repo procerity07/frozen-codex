@@ -204,7 +204,7 @@ function BuildingCosts({ boosted }: { boosted: (l: CitadelLevel) => { cost: Reco
           </CollapsibleSection>
         );
       })}
-      <Text style={[type.caption, { marginTop: space.sm }]}>Source: Puzzles & Chaos wiki building pages (checked Dec 2026); Lv. 36–41 checked against a player cost calculator. Infantry, Archer and Cavalry Camps share one cost table.</Text>
+      <Text style={[type.caption, { marginTop: space.sm }]}>Source: Puzzles & Chaos wiki building pages (checked Dec 2026); Lv. 36–45 from a player cost calculator. Infantry, Archer, Cavalry Camps and Vehicle Workshop share one cost table.</Text>
     </CollapsibleSection>
   );
 }
