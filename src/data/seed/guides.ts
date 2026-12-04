@@ -28,6 +28,16 @@ export const guides: Guide[] = [
     ],
   },
   {
+    id: 'soulfice', title: 'Soulfice & Soulforge', summary: 'Enhance, ascend and salvage Soulfice stones (works like cores in Puzzles & Survival). From a community guide, part 4.',
+    sections: [
+      { heading: 'Enhancement', points: ['Use Heroic Soul Sand (purple sand) to enhance a Soulfice stone of any colour.', 'Each enhancement raises the stone\u2019s combat or non-combat buffs and the hero\u2019s match-3 buffs.', 'Max enhancement: Green +10 · Blue +15 · Purple +20 · Yellow +25 · Red +30', 'Sand to reach max: Green +10 550 · Blue +15 1,200 · Purple +20 3,150 · Yellow +25 10,000 · Red +25 to +30 not recorded yet'] },
+      { heading: 'Ascension (Yellow to Red)', points: ['Unlocks at Soulforge Level 35.', 'Turns a Yellow +25 stone into a Red +25 stone, which can then go to +30.', 'Cost per stone: 10 Red Ascension Crystals · 100 Purple Crystals', 'Purple Crystals are easy: salvage Purple Soulfice.', 'Red Ascension Crystals are rare: Prayers at Level 5+ (very low drop rate), or the shop at 5 crystals for 4,999 vouchers (about 10,000 vouchers per ascension).', 'Only ascend a stone with the right troop type and a good stat pair (ATK/HP or ATK/DEF for your build); it is a permanent investment.'] },
+      { heading: 'Warehouse and salvage', points: ['The Soulfice Warehouse shows every stone: rarity, enhancement, type and which hero has it. Only unequipped stones can be salvaged.', 'Salvage from the recycle button on the prayer screen (straight after prayers) or in bulk from the Warehouse (filter by rarity).', 'Salvage gives a base amount plus 50% of the sand spent enhancing it.', 'Base salvage: Green 50 sand · Blue 150 sand · Purple 300 sand + 10 Purple Crystals · Yellow 800 sand + 30 Crystals · Red 7,000 sand + 100 Crystals', 'Equipping a better stone of the same category moves the old one to the Warehouse to keep or salvage.'] },
+      { heading: 'Soulforge level walls', points: ['Levels 1 to 3 are fast; 3 to 4 is slow; 4 to 5 very slow; 5+ extremely slow.', 'Level 3 to 4 needs 1,500 EXP (about 2 months at ~24 EXP a day); Level 4 to 5 needs 3,000 EXP (about 4 months).'] },
+      { heading: 'Tips', points: ['Do not pour sand into low-rarity stones early: salvage only returns half, so the rest is lost.', 'Invest during the long level walls, when you will keep the same stones for months anyway.', 'Save Red Ascension Crystals for your best stone of your main troop type.'] },
+    ],
+  },
+  {
     id: 'gold-rush', title: 'Gold Rush Guild (Carriages)', summary: 'Send carriages of goods each day, escort them, and pillage other lords (in-game rules).',
     sections: [
       { heading: 'Your carriages', points: ['Up to 4 transports a day, one carriage each; resets at 00:00 UTC.', 'A higher Gold Rush Guild level unlocks more carriage slots, shorter transport times and more, better goods.', 'Carriages travel a random route; each can be pillaged up to 2 times. You get the goods left when it arrives.', 'Each carriage needs an Escort Team of up to 5 heroes (each hero guards one carriage). Heroes stay usable elsewhere; soldiers are provided by the guild at your highest troop level.', 'The escort can only be changed before the transport starts.'] },
