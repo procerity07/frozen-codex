@@ -68,7 +68,7 @@ export default function HeroDetail() {
   const [hero, setHero] = useState<Hero | null | undefined>(undefined);
   useEffect(() => { getHero(String(id)).then(setHero).catch(() => setHero(null)); }, [id]);
   const rawEntry = useAppStore((st) => st.roster[String(id)]);
-  const [tab, setTab] = useState<'skills' | 'mine' | 'curio' | 'soulfice' | 'bonds' | 'info'>('skills');
+  const [tab, setTab] = useState<'mine' | 'curio' | 'soulfice' | 'bonds' | 'info'>('info');
 
   if (hero === undefined) return <Screen scrollTop><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!hero) return <Screen><Stack.Screen options={{ title: 'Not found' }} /><EmptyState title="Hero not found" /></Screen>;
@@ -100,13 +100,13 @@ export default function HeroDetail() {
       </Card>
 
       <GameTabs
-        tabs={[{ key: 'skills' as const, label: 'Skills' }, { key: 'mine' as const, label: 'My hero' }, { key: 'curio' as const, label: 'Curio' }, { key: 'soulfice' as const, label: 'Soulfice' }, ...(hero.rarity >= 5 ? [{ key: 'bonds' as const, label: 'Bonds' }] : []), { key: 'info' as const, label: 'Info' }]}
+        tabs={[{ key: 'info' as const, label: 'Info' }, { key: 'mine' as const, label: 'My hero' }, { key: 'curio' as const, label: 'Curio' }, { key: 'soulfice' as const, label: 'Soulfice' }, ...(hero.rarity >= 5 ? [{ key: 'bonds' as const, label: 'Bonds' }] : [])]}
         value={tab} onChange={setTab} />
       {tab === 'mine' ? (<FadeView key="mine">
       <MyHeroCard hero={hero} />
       {entry ? <HeroUpgradePlanner hero={hero} entry={entry} /> : null}
       </FadeView>) : null}
-      {tab === 'skills' ? (<FadeView key="skills">
+      {tab === 'info' ? (<FadeView key="skills">
 
 
       {!skillsCheckedInGame(hero) ? (
