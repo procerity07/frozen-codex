@@ -322,6 +322,7 @@ export interface ResourceCost {
   astronomyTome?: number;
   gloryCodex?: number;
   goldStatue?: number;
+  silverStatue?: number;
 }
 
 export interface CitadelLevel {

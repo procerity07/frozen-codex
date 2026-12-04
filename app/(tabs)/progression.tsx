@@ -188,11 +188,11 @@ function BuildingCosts({ boosted }: { boosted: (l: CitadelLevel) => { cost: Reco
   return (
     <CollapsibleSection title="Building costs" subtitle="Every building, level by level" initiallyOpen={false}>
       <ChipRow>{list.map((b) => <Chip key={b.id} label={b.name} active={b.id === id} onPress={() => setId(b.id)} />)}</ChipRow>
-      {[1, 11, 21, 31].map((t) => {
+      {[1, 11, 21, 31, 41].map((t) => {
         const part = rows.filter((r) => r.level >= t && r.level <= t + 9);
         if (!part.length) return null;
         return (
-          <CollapsibleSection key={`${id}-${t}`} title={`Levels ${t}–${t + 9}`} initiallyOpen={false}>
+          <CollapsibleSection key={`${id}-${t}`} title={`Levels ${t}–${Math.min(t + 9, 45)}`} initiallyOpen={false}>
             {part.map((r) => { const x = boosted(asLevel(r)); return (
               <Accordion key={r.level} title={`Lv. ${r.level}`} subtitle={[x.seconds === null ? null : formatDurationShort(x.seconds), r.requires].filter(Boolean).join(' · ')}>
                 {r.requires ? <Text style={type.body}>Requires {r.requires}</Text> : <Text style={type.caption}>Requirements not listed on the wiki for this level.</Text>}
@@ -204,7 +204,7 @@ function BuildingCosts({ boosted }: { boosted: (l: CitadelLevel) => { cost: Reco
           </CollapsibleSection>
         );
       })}
-      <Text style={[type.caption, { marginTop: space.sm }]}>Source: Puzzles & Chaos wiki building pages (checked Dec 2026). Infantry, Archer and Cavalry Camps share one cost table.</Text>
+      <Text style={[type.caption, { marginTop: space.sm }]}>Source: Puzzles & Chaos wiki building pages (checked Dec 2026); Lv. 36–41 checked against a player cost calculator. Infantry, Archer and Cavalry Camps share one cost table.</Text>
     </CollapsibleSection>
   );
 }

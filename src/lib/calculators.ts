@@ -51,7 +51,7 @@ export function reKillPoints(kills: number[]): number {
 
 
 export type ResourceKey = keyof ResourceCost;
-export const RESOURCE_KEYS: ResourceKey[] = ['food', 'wood', 'stone', 'iron', 'ancientTome', 'astronomyTome', 'gloryCodex', 'goldStatue'];
+export const RESOURCE_KEYS: ResourceKey[] = ['food', 'wood', 'stone', 'iron', 'ancientTome', 'astronomyTome', 'gloryCodex', 'goldStatue', 'silverStatue'];
 
 export interface BuildBonuses {
   civilSpeedPct: number; builderGearPct: number; vipPct: number; institutePct: number; costReductionPct: number;
