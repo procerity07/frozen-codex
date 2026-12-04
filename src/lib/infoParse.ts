@@ -1,5 +1,5 @@
 /** Turns dense data lines ("Title: a 50 · b 100 · c") into a heading and tidy rows for display. */
-export interface InfoRow { label: string; value?: string; /** Shown first, in gold (e.g. "No.1", "2,000 points"). */ lead?: string }
+export interface InfoRow { label: string; value?: string; /** Shown first, in gold (e.g. "No.1", "2,000 points"). */ lead?: string; /** Small text under the label (e.g. "Limit 200"). */ note?: string; /** Item tags, for long comma lists of rewards. */ chips?: string[] }
 export interface InfoBlock { title?: string; rows: InfoRow[] }
 
 /** Splits on a separator only outside brackets. */
@@ -22,6 +22,25 @@ const tidy = (s: string) => cap(s.trim().replace(/\s+/g, ' ').replace(/[.;,]\s*$
 /** "log in 50" → label + value; "Tier 3 at 180,000" → label + value; "Lv. 1–7 4,500" → label + value. */
 function toRow(item: string): InfoRow {
   const t = tidy(item);
+  // Shop lines: "20 recipes candelabra (200)", "5,000 recipes + 500 globes skin (1)", "2 recipes Gold Dragon Statue (unlimited)".
+  const shop = /^([\d,]+\s+[a-z]+(?:\s*\+\s*[\d,]+\s+[a-z]+)?)\s+(.+?)\s*\((\d[\d,]*|unlimited)\)$/i.exec(t);
+  if (shop) return { lead: shop[1]!, label: cap(shop[2]!), note: /unlimited/i.test(shop[3]!) ? 'No limit' : `Limit ${shop[3]}` };
+  // Ranks: "No.1 150x …", "#1 50 shards …", "Top 1% 15 cards …", "No.4–10 …".
+  const rank = /^((?:no\.?\s*|#)\d+(?:\s*[–-]\s*\d+)?|top\s+[\d.]+%|last\s+\d+%)\s+(.+)$/i.exec(t);
+  if (rank) return withChips({ lead: rank[1]!.replace(/^no\.?\s*/i, 'No.'), label: cap(rank[2]!) });
+  // Named recipients: "Dauntless Leader's 8 puzzle pieces, …" / "Loyal Warrior's Trophy …".
+  const who = /^([A-Z][A-Za-z ]{2,30}'s(?: Trophy)?)\s+(\d.+)$/.exec(t);
+  if (who) return withChips({ lead: who[1]!, label: cap(who[2]!) });
+  // Thresholds: "19,800 → …", "5 at 120 (…)", "6 6,500,000 (…)", "150 recruits …".
+  let m0 = /^([\d,]+)\s*→\s*(.+)$/.exec(t);
+  if (m0) return withChips({ lead: `${m0[1]} points`, label: cap(m0[2]!) });
+  m0 = /^(\d{1,2})\s+(?:at\s+)?([\d,]{3,})\s*\((.+)\)$/.exec(t);
+  if (m0) return withChips({ lead: `Phase ${m0[1]} · ${m0[2]}`, label: cap(m0[3]!) });
+  m0 = /^([\d,]+\s+(?:recruits?|draws?|points?))\s+(.+)$/i.exec(t);
+  if (m0) return withChips({ lead: m0[1]!, label: cap(m0[2]!) });
+  // "Sword ×3: …" / "Energy Crystal Choice Chest = …"
+  m0 = /^([^:=]{2,40}?)\s*(?::|=)\s+(.+)$/.exec(t);
+  if (m0 && !/\.\s/.test(m0[1]!)) return withChips({ lead: m0[1]!, label: cap(m0[2]!) });
   const lead = /^((?:no\.?|tier|phase|rank|day|lv\.?|magnitude)\s*[\d–\-+]+|no\.(?:top|last) \d+%):\s+(.+)$/i.exec(t);
   if (lead) return { lead: lead[1]!.replace(/^no\.(?=top|last)/i, ''), label: tidy(lead[2]!) };
   const pts = /^([\d,]+ points)\s+(.+)$/i.exec(t);
@@ -36,12 +55,19 @@ function toRow(item: string): InfoRow {
   return { label: t };
 }
 
+/** Long comma lists of items ("1 Echo shard, 1,000-Diamond chest, …") become tags. */
+function withChips(r: InfoRow): InfoRow {
+  const parts = r.label.split(/,\s+(?![^(]*\))/).map((x) => x.trim()).filter(Boolean);
+  if (parts.length >= 3 && parts.every((x) => x.length <= 40) && !/[.;]\s/.test(r.label)) return { ...r, label: '', chips: parts.map((x) => x.replace(/^and\s+/i, '')) };
+  return r;
+}
+
 export function parseInfo(line: string): InfoBlock {
   const s = line.trim();
   // Heading: text before the first colon outside brackets, if it is short.
   let title: string | undefined; let body = s;
   const parts = splitTop(s, ': ');
-  if (parts.length > 1 && parts[0]!.length <= 60) { title = tidy(parts[0]!); body = parts.slice(1).join(': '); }
+  if (parts.length > 1 && (parts[0]!.length <= 60 || (parts[0]!.length <= 110 && /\)$/.test(parts[0]!)))) { title = tidy(parts[0]!); body = parts.slice(1).join(': '); }
   let items = splitTop(body, ' · ');
   if (items.length === 1) {
     // Long single paragraphs: one row per sentence or per "; " part.
@@ -49,5 +75,7 @@ export function parseInfo(line: string): InfoBlock {
     if (semi.length > 1) items = semi;
     else if (body.length > 90) { const sent = body.split(/(?<!\b(?:Lv|No|lv|no|vs|e\.g|i\.e|Ch|approx)\.)(?<=\.)\s+(?=[A-Z0-9])/); if (sent.length > 1) items = sent; }
   }
-  return { title, rows: items.map(toRow) };
+  const rows = items.map(toRow);
+  if (title && rows.length === 1 && !rows[0]!.lead && !rows[0]!.value) rows[0] = withChips(rows[0]!);
+  return { title, rows };
 }
