@@ -57,3 +57,22 @@ export function soulficeKnownLevels(quality: SoulficeQuality, kind: SoulficeKind
   const family = kind.startsWith('Troop') ? 'troop' : 'type';
   return KNOWN.filter((x) => x.quality === quality && x.family === family).map((x) => x.enh);
 }
+
+/** How Soulfice drop: Soul Forge prayers (community guide part 2). */
+export const SOULFICE_PRAYER = {
+  levels: [
+    { level: 1, totalExp: 0, qualities: 'Common only' },
+    { level: 2, totalExp: 100, qualities: 'Common, Uncommon' },
+    { level: 3, totalExp: 700, qualities: 'Up to Superb' },
+    { level: 4, totalExp: 2200, qualities: 'Up to Epic' },
+    { level: 5, totalExp: 5200, qualities: 'All qualities, Red Ascension Crystals unlocked' },
+    { level: 6, totalExp: 10200, qualities: 'All qualities' },
+  ],
+  odds: 'Grand Commercial Sale, free Soulfice, max twice daily 6% · PvE battle, win for a Soulfice box 6% · Arcane Puzzle, Soulfice box if cleared, once daily 5% · Epic reward 9.5% · Advanced reward 23.75%',
+  notes: [
+    'Each prayer uses 1 Prayer Soul and gives +1 Prayer EXP plus Heroic Souls.',
+    'Pity: every 20 prayers the next one is a Divine Reward with a guaranteed Soulfice (quality not guaranteed); the counter then resets.',
+    'PvE battles restrict you to heroes of one random element. With Auto Prayer you get only about 3 seconds before the game picks your 5 highest-power heroes, so pray manually if you do not want to lose free Soulfice boxes.',
+    'Higher Prayer Level means better qualities: early levels drop mostly Common and Uncommon, so do not invest sand heavily before Level 3–5.',
+  ],
+};

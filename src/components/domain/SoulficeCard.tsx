@@ -1,6 +1,7 @@
 import { Switch, Text, View } from 'react-native';
-import { Card, Chip, Row, Stepper } from '@/components/ui';
-import { isUtilitySoulfice, SOULFICE_EQUIP, SOULFICE_MAX_PCT, SOULFICE_UTILITY_QUALITIES, soulficeFamily, SOULFICE_KINDS, SOULFICE_MAX, SOULFICE_QUALITIES, SOULFICE_SAND_TO_MAX, soulficeKnownLevels, soulficeStatNames, soulficeStats, type SoulficeKind, type SoulficeQuality } from '@/data/seed';
+import { Accordion, Card, Chip, Row, Stepper } from '@/components/ui';
+import { InfoLines } from '@/components/domain/GameUI';
+import { SOULFICE_PRAYER, isUtilitySoulfice, SOULFICE_EQUIP, SOULFICE_MAX_PCT, SOULFICE_UTILITY_QUALITIES, soulficeFamily, SOULFICE_KINDS, SOULFICE_MAX, SOULFICE_QUALITIES, SOULFICE_SAND_TO_MAX, soulficeKnownLevels, soulficeStatNames, soulficeStats, type SoulficeKind, type SoulficeQuality } from '@/data/seed';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, space, type } from '@/theme';
 import type { Hero } from '@/types/game';
@@ -76,6 +77,15 @@ export function SoulficeCard({ hero }: { hero: Hero }) {
         )}
         {!matches ? <Text style={[type.caption, { marginTop: 4, color: palette.warning }]}>{kind.split(' ')[0]} stones can only go on {kind.split(' ')[0]} heroes. {hero.name} is {hero.unitType}: use a {hero.unitType === 'Civil' ? 'Troop or utility' : `${hero.unitType}, Troop or utility`} stone.</Text> : null}
         <Text style={[type.caption, { marginTop: 4, color: palette.textMuted }]}>Infantry, Cavalry and Archer stones give double the % of Troop stones (90% vs 45% at Legendary max), but only for that troop type. Soulfice on every hero stacks into one account-wide bonus.</Text>
+      </View>
+      <View style={{ marginTop: space.md }}>
+        <Accordion title="How to get Soulfice" subtitle="Soul Forge prayers, levels and odds">
+          <InfoLines panel={false} lines={[
+            `Prayer Level (total EXP): ${SOULFICE_PRAYER.levels.map((l) => `Lv. ${l.level}: ${l.qualities} (${l.totalExp.toLocaleString('en-US')} EXP)`).join(' · ')}`,
+            `Chances per prayer: ${SOULFICE_PRAYER.odds}`,
+          ]} />
+          {SOULFICE_PRAYER.notes.map((n) => <Row key={n} gap={8} style={{ alignItems: 'flex-start', marginTop: 6 }}><Text style={[type.body, { color: palette.cyan, width: 12 }]}>•</Text><Text style={[type.body, { flex: 1 }]}>{n}</Text></Row>)}
+        </Accordion>
       </View>
     </Card>
   );
