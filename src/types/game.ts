@@ -16,6 +16,7 @@ export type Confidence = 'verified' | 'community' | 'estimate';
 
 export type AcquisitionSource =
   | 'Hero Plaza'
+  | 'Covenant of The Three Kings'
   | 'Alliance Conquest'
   | 'Astrology'
   | "Glory's Gift Roulette"
@@ -116,6 +117,10 @@ export interface Hero {
   sources: AcquisitionSource[];
   bondGroups: string[];
   exclusiveCurio?: string;
+  /** Base ATK/DEF/HP from the hero summary sheet (reference values, not your hero's level). */
+  baseStats?: { atk: number; def: number; hp: number };
+  /** Suggested match-3 teammates from the hero summary sheet. */
+  teamPicks?: { common: string[]; advanced: string[] };
   notes: string;
   confidence: Confidence;
   /** Optional — absent on records created before the combat-role audit. */

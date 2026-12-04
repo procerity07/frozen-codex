@@ -1,3 +1,4 @@
+import { InfoLines } from '@/components/domain/GameUI';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
@@ -157,6 +158,14 @@ export default function HeroDetail() {
         <ChipRow>{featuredIn.map((e) => <Chip key={e.id} label={e.name} onPress={() => router.push(`/event/${e.id}`)} />)}</ChipRow>
       ) : null}
       </CollapsibleSection>
+      {hero.baseStats || hero.teamPicks ? (
+        <CollapsibleSection title="Stats & teammates" icon={Users} subtitle="From a hero summary sheet" initiallyOpen={false}>
+          <Card>
+            {hero.baseStats ? <InfoLines lines={[`Base stats: ATK ${hero.baseStats.atk.toLocaleString('en-US')} · DEF ${hero.baseStats.def.toLocaleString('en-US')} · HP ${hero.baseStats.hp.toLocaleString('en-US')}`]} /> : null}
+            {hero.teamPicks ? <InfoLines lines={[`Match-3 teammates: Common: ${hero.teamPicks.common.join(', ')} · Advanced: ${hero.teamPicks.advanced.join(', ')}`]} /> : null}
+          </Card>
+        </CollapsibleSection>
+      ) : null}
 
       </FadeView>) : null}
       {tab === 'bonds' && hero.rarity >= 5 ? (<FadeView key="bonds">

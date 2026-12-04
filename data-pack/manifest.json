@@ -1,6 +1,6 @@
 {
-  "version": 131,
-  "publishedAt": "2026-12-04T11:57:13.731Z",
+  "version": 133,
+  "publishedAt": "2026-12-04T12:19:05.181Z",
   "packs": {
     "heroes": [
       {
@@ -110,20 +110,21 @@
           }
         ],
         "match3Skill": {
-          "name": "Void Burst",
-          "description": "Unleashes 4 random blasts of darkness, each dealing 190% damage (Rage skill). Spatial Distortion: Dodge +20%. Voidquake: each blast has a 50% chance to Stun for 3 rounds. Power of Genesis: one extra blast. Values as shown in-game at +8. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★.",
-          "pattern": "Random blasts",
+          "pattern": "Target",
           "effects": [
             "Multi-hit",
             "Stun",
             "Dodge"
-          ]
+          ],
+          "name": "Void Burst",
+          "charge": "Medium",
+          "description": "4 random blasts of darkness, each dealing 190% damage. Spatial Distortion: Dodge +20%. Voidquake: Each blast has a 50% chance to Stun for 3 rounds. Power of Genesis: One extra blast. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
           "Combination Event"
         ],
         "bondGroups": [],
-        "exclusiveCurio": "Riftbreaker Lance",
+        "exclusiveCurio": "Void Chaos",
         "notes": "Civil hero: skills apply by owning the hero. Listed as obtainable only through the Combination Event.",
         "confidence": "estimate",
         "audit": {
@@ -145,7 +146,26 @@
             "One third-party tier list associates Khaos with Nature; the wiki hero page and Heroes table both say Dark, so Dark is kept."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3107,
+          "def": 2694,
+          "hp": 5518
+        },
+        "teamPicks": {
+          "common": [
+            "Tania",
+            "Boyd",
+            "Rodriguez",
+            "Saya"
+          ],
+          "advanced": [
+            "Anastasia",
+            "Wu Kong",
+            "Guan Yu",
+            "Edith"
+          ]
+        }
       },
       {
         "id": "anastasia",
@@ -191,7 +211,7 @@
           "Astrology"
         ],
         "bondGroups": [],
-        "exclusiveCurio": "Rimecrown Sceptre",
+        "exclusiveCurio": "Elf Ring",
         "notes": "Astrology hero. Astrology Summon Scrolls do not expire, so they can be saved across events.",
         "confidence": "community",
         "audit": {
@@ -215,7 +235,26 @@
             "Match-3 skill corrected from the wiki: 'Joyous' heals all members each round; 'Inspiring' restores Rage. Full text and values not verified."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3609,
+          "def": 2843,
+          "hp": 4417
+        },
+        "teamPicks": {
+          "common": [
+            "Tania",
+            "Boyd",
+            "Eris",
+            "Rodriguez"
+          ],
+          "advanced": [
+            "Guan Yu",
+            "Edmund",
+            "Ogremire",
+            "Estelle"
+          ]
+        }
       },
       {
         "id": "maxim",
@@ -324,21 +363,23 @@
           }
         ],
         "match3Skill": {
-          "name": "Surprise Egg",
-          "description": "Deals 350% damage to the target and nearby units and transforms them for 3 rounds (Rage skill). Shrewd Mind: immune to Silence and action-restricting debuffs. Transforming Magic Box: restores 5% HP and raises DEF by 5% each round, up to 80% (cannot be dispelled). Lucky Card: gains 50% Rage at battle start. Values as shown in-game at +8 (four hero skills shown). Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★.",
-          "pattern": "Target + nearby",
+          "pattern": "Target and nearby",
           "effects": [
             "Transform",
             "Control immunity",
             "Heal over time",
             "DEF up",
             "Rage up"
-          ]
+          ],
+          "name": "Surprise Egg",
+          "charge": "Medium",
+          "description": "Deals 350% damage to the target and nearby units and Transforms them for 3 rounds. Shrewd Mind: Immune to Silence and action-restricting debuffs. Transforming Magic Box: Restores 5% HP and gains DEF +5% each round, up to 80% (cannot be dispelled). Lucky Card: Gains 50% Rage at the start of battle. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
           "Astrology"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Jester Card",
         "notes": "Civil hero: skills apply by owning the hero.",
         "confidence": "community",
         "audit": {
@@ -358,7 +399,26 @@
             "Unconfirmed acquisition sources: Astrology."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3583,
+          "def": 3352,
+          "hp": 6657
+        },
+        "teamPicks": {
+          "common": [
+            "Saya",
+            "Eris",
+            "Tania",
+            "Boyd"
+          ],
+          "advanced": [
+            "Estelle",
+            "Norris",
+            "Vynora",
+            "Kaira"
+          ]
+        }
       },
       {
         "id": "guan-yu",
@@ -467,16 +527,16 @@
           }
         ],
         "match3Skill": {
-          "name": "Rising Slash",
-          "description": "Deals 530% damage to the target (Rage Regen: Medium). Cheering Drums: Nature allies +10% Rage Regen at battle start (cannot be dispelled). Martial Saint: ATK +5% per round, up to 80% (cannot be dispelled). Dragon Soul Power: guaranteed Crit when the target is below 50% HP. Target Weakness (6★): Break +30%. Values as shown in-game at 6★ +8. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★.",
-          "charge": "Medium",
-          "pattern": "Single target",
+          "pattern": "Target",
           "effects": [
             "Rage up",
             "ATK up",
             "Crit",
             "Break"
-          ]
+          ],
+          "name": "Rising Slash",
+          "charge": "Medium",
+          "description": "Deals 530% damage to the target. Cheering Drums: Nature allies get Rage Regen +10% at the start of battle (cannot be dispelled). Martial Saint: ATK +5% each round, up to 80% (cannot be dispelled). Dragon Soul Power: Guaranteed Crit when the target is below 50% HP. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
           "Recruit Trial"
@@ -505,7 +565,26 @@
             "Exclusive curio Azure Dragon Blade confirmed; its attributes were corrected (troop DEF/HP/ATK, not Cavalry ATK)."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3782,
+          "def": 3098,
+          "hp": 6432
+        },
+        "teamPicks": {
+          "common": [
+            "Tania",
+            "Eris",
+            "Rodriguez",
+            "Saya"
+          ],
+          "advanced": [
+            "Anastasia",
+            "Edmund",
+            "Ogremire",
+            "Estelle"
+          ]
+        }
       },
       {
         "id": "saya",
@@ -665,7 +744,7 @@
             "Unconfirmed acquisition sources: Ace Lord Radiant Card."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "tania",
@@ -742,7 +821,7 @@
             "Unconfirmed acquisition sources: Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "dimina",
@@ -786,6 +865,7 @@
           "Glory's Gift Roulette"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Staff of Abundance",
         "notes": "Lucky Star Coins do not expire — bank them for her banner.",
         "confidence": "community",
         "audit": {
@@ -808,7 +888,26 @@
             "In-game (2026-12-03, Dimina at +0): Nature Cavalry confirmed; troop skill 100% of troop ATK; Cavalry ATK, Archer ATK (Lv. 31) and Troop DEF (Lv. 131) use the standard 5★/6★ table; hero skills Infinite Growth, Covenant of Nature, Power of Nature, Earth's Protection, Target Weakness (6★)."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3782,
+          "def": 3098,
+          "hp": 6432
+        },
+        "teamPicks": {
+          "common": [
+            "Saya",
+            "Eris",
+            "Tania",
+            "Rodriguez"
+          ],
+          "advanced": [
+            "Selantia",
+            "Kanye",
+            "Patty",
+            "Khaos"
+          ]
+        }
       },
       {
         "id": "kanye",
@@ -838,22 +937,23 @@
         ],
         "civilSkills": [],
         "match3Skill": {
-          "name": "Arrow of Scorch",
-          "description": "Eliminates 2 random columns of pieces, each piece dealing 300% damage (no Rage gained from this), and the defender deals 300% area damage (Rage Regen: Medium). Incineration: pieces eliminated by this skill do not raise enemy Rage. Primal Fire (passive): a chance each round to turn a random piece into a bomb. Flaming Shield: shield for 3 rounds; when it ends, 20% of the damage taken by allied heroes is dealt to all enemies. Combat Mastery (6★): Crit +30%. Values as shown in-game at 6★ +8. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★.",
-          "charge": "Medium",
-          "pattern": "2 columns",
+          "pattern": "Board",
           "effects": [
             "Board clear",
             "Bomb",
             "Shield",
             "Damage reflect",
             "Crit"
-          ]
+          ],
+          "name": "Arrow of Scorch",
+          "charge": "Medium",
+          "description": "Clears 2 random columns, each dealing 240% damage (no Rage from these pieces). As defender: 240% area damage. Incineration: Pieces cleared by this skill give the enemy no Rage. Primal Fire: Chance to turn 1 random piece into a bomb at the end of each round. Flaming Shield: Flaming Shield for 3 rounds; when it ends, 20% of the damage your heroes took is dealt to all enemies. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
           "Glory's Gift Roulette"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Solar Bow",
         "notes": "Strong burn damage in Elemental Seal when Fire is a required element.",
         "confidence": "community",
         "audit": {
@@ -873,7 +973,26 @@
             "Star rating not stated in the sources checked; existing value kept."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 4044,
+          "def": 2940,
+          "hp": 6086
+        },
+        "teamPicks": {
+          "common": [
+            "Eris",
+            "Tania",
+            "Boyd",
+            "Rodriguez"
+          ],
+          "advanced": [
+            "Dimina",
+            "Selantia",
+            "Patty",
+            "Khaos"
+          ]
+        }
       },
       {
         "id": "norris",
@@ -943,7 +1062,7 @@
             "Star rating not stated in the sources checked; existing value kept."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "edith",
@@ -1013,7 +1132,7 @@
             "Unconfirmed acquisition sources: Strike Out, Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "boyd",
@@ -1079,7 +1198,7 @@
             "In-game (2026-11-23, Boyd at +4): Nature and Cavalry confirmed; troop skill 300% of troop ATK; Cavalry HP/DEF/ATK use the standard 5★/6★ table; hero skills Claw of Void (530%, Rage Regen Medium), Strength Absorption, Self-healing Instinct, Cold Blood, Target Weakness (6★). The unsourced fire-themed skills (Burning Hooves, Flame Charge) were replaced. His title 'Ember Captain' is not verified."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "monica",
@@ -1224,7 +1343,7 @@
             "Unconfirmed acquisition sources: Ace Lord Radiant Card."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "kaios",
@@ -1374,7 +1493,7 @@
             "5★ confirmed from an in-game hero list (2026-11-23)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "aerposia",
@@ -1396,18 +1515,17 @@
         ],
         "civilSkills": [],
         "match3Skill": {
-          "name": "Celestial Rain",
-          "description": "Light damage to all enemies. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★.",
-          "charge": "Slow",
-          "pattern": "All enemies",
-          "effects": [
-            "AoE"
-          ]
+          "pattern": "Target",
+          "effects": [],
+          "name": "Shadow Garrote",
+          "charge": "Medium",
+          "description": "Puts a Death Mark on the target; after 2 rounds a Wraith deals 1088% damage. Enfeebling Strike: Target DEF −44% for 6 rounds when dealing damage. Soul Barrier: Immune to Rage reduction (cannot be dispelled). Soul Reap: Recovers 40% Rage on a kill. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
           "Ace Lord"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Soulreaver Scythe",
         "notes": "Radiant Card option after realm age > 22 weeks.",
         "confidence": "community",
         "audit": {
@@ -1427,7 +1545,26 @@
             "Wiki: 5-star Dark Cavalry from Ace Lord (app previously: Light Archer)."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 4000,
+          "def": 3147,
+          "hp": 5917
+        },
+        "teamPicks": {
+          "common": [
+            "Kujo Mamoru",
+            "Edmund",
+            "Fiona",
+            "Sirona"
+          ],
+          "advanced": [
+            "Kujo Mamoru",
+            "Wu Kong",
+            "Norris",
+            "Sirona"
+          ]
+        }
       },
       {
         "id": "valerius",
@@ -1493,7 +1630,7 @@
             "Not listed in Sanguine Serenade on the Hero Bond page; removed from that group."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "tala",
@@ -1635,7 +1772,7 @@
             "Wiki: 5-star Nature Civil, Astrology (app previously: Archer)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "eris",
@@ -1705,7 +1842,7 @@
             "Unconfirmed acquisition sources: Recruit Trial, Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "kujo-mamoru",
@@ -1776,7 +1913,7 @@
             "Unconfirmed acquisition sources: Strike Out, Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "rodriguez",
@@ -1851,7 +1988,7 @@
             "Unconfirmed acquisition sources: Personal Activity, Recruit Trial, Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "freya",
@@ -1923,7 +2060,7 @@
             "Unconfirmed acquisition sources: Recruit Trial, Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "fiona",
@@ -2073,7 +2210,7 @@
             "Unconfirmed acquisition sources: Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "carvell",
@@ -2228,7 +2365,7 @@
             "Unconfirmed acquisition sources: Astrology, Feast of Destiny / Wonder House, Pyramid Event, AP Event, Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "wu-kong",
@@ -2337,16 +2474,16 @@
           }
         ],
         "match3Skill": {
-          "name": "Cosmic Rod",
-          "description": "Deals 450% damage to the enemy target (Rage Regen: Fast). Might of a Thousand: also deals 20% of ATK as True Damage (ignores DEF). Immobilization Spell: immobilizes the target for 2 rounds (cannot attack, gain Rage or recover HP). Immunity to Evil: immune to Poison and Burn. Combat Mastery (unlocks at 6★): Crit +30%, a chance to deal double damage. Values as shown in-game at +3. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★.",
-          "charge": "Fast",
-          "pattern": "Single target",
+          "pattern": "Target",
           "effects": [
             "True damage",
             "Immobilize",
             "Poison/Burn immunity",
             "Crit"
-          ]
+          ],
+          "name": "Cosmic Rod",
+          "charge": "Fast",
+          "description": "Deals 450% damage to the target. Might of A Thousand: Adds 20% of ATK as True Damage (ignores DEF). Immobilization Spell: Immobilizes the target for 2 rounds (no attacks, Rage or healing). Immunity to Evil: Immune to Poison and Burn. (Rage Regen: Fast.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
           "Timeless Recruitment",
@@ -2354,6 +2491,7 @@
           "Stamina Event"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Ruyi Golden Cudgel",
         "notes": "Stamina Event drops expire — spend them before the event ends.",
         "confidence": "community",
         "audit": {
@@ -2374,7 +2512,26 @@
             "In-game (2026-11-23, Wu Kong at +3, S2 badge): Light confirmed; troop skill 200% of troop ATK; Troop HP/DEF/ATK (Passive) apply to all troops just by owning him: 5★ 12.8/19.2/25.6/32/40/51.2/94% (+2 to +8), 6★ 40/51.2/75/125% (+5 to +8); hero skills Cosmic Rod (450%, Rage Regen Fast), Might of a Thousand, Immobilization Spell, Immunity to Evil, Combat Mastery (6★). The unsourced Seventy-Two Forms / Ruyi Strike skills were replaced."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 4115,
+          "def": 2748,
+          "hp": 5612
+        },
+        "teamPicks": {
+          "common": [
+            "Rodriguez",
+            "Eris",
+            "Tania",
+            "Boyd"
+          ],
+          "advanced": [
+            "Kanye",
+            "Dimina",
+            "Khaos",
+            "Selantia"
+          ]
+        }
       },
       {
         "id": "oichi",
@@ -2427,7 +2584,7 @@
             "Wiki: 6-star Fire Civil, Battle Pass Event (app previously: 5-star Nature Cavalry from Hero Plaza)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "sirius",
@@ -2461,21 +2618,22 @@
         ],
         "civilSkills": [],
         "match3Skill": {
-          "name": "Aether Surge",
-          "description": "Deals 400% damage to all enemies (Rage Regen: Medium). Sovereign's Majesty: all allies +24% Rage recovery for 5 rounds. Royal Guard: adds a Royal Guard to himself and adjacent allies (10% of his ATK and HP, up to 3). Vigilance: guards raise the target's DEF by 10%. Unbending (7★): Parry +30%. Values as shown in-game at 6★ +8. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
-          "charge": "Medium",
           "pattern": "All enemies",
           "effects": [
             "Rage up",
             "Summon",
             "DEF up",
             "Parry"
-          ]
+          ],
+          "name": "Aether Surge",
+          "charge": "Medium",
+          "description": "Deals 400% damage to all enemies. Sovereign's Majesty: Boosts team Rage recovery. Royal Guard: Adds a Guard that raises resistance and damage. Vigilance: Guard also raises DEF. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★."
         },
         "sources": [
           "Battle Pass Event"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Supreme Scepter",
         "notes": "Single-target nuker for bosses.",
         "confidence": "estimate",
         "audit": {
@@ -2495,7 +2653,26 @@
             "Wiki: 6-star Fire Archer, Battle Pass Event (app previously: 5-star Light, Hero Plaza)."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3642,
+          "def": 3622,
+          "hp": 5042
+        },
+        "teamPicks": {
+          "common": [
+            "Edmund",
+            "Saya",
+            "Eric",
+            "Tania"
+          ],
+          "advanced": [
+            "Wu Kong",
+            "Norris",
+            "Aerposia",
+            "Tania"
+          ]
+        }
       },
       {
         "id": "vynora",
@@ -2517,18 +2694,17 @@
         ],
         "civilSkills": [],
         "match3Skill": {
-          "name": "Venom Bloom",
-          "description": "Dark damage to a 3x3 area and applies stacking poison. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
-          "charge": "Medium",
-          "pattern": "3x3",
-          "effects": [
-            "Poison"
-          ]
+          "pattern": "Target",
+          "effects": [],
+          "name": "Kiss of Affection",
+          "charge": "Fast",
+          "description": "Deals 400% damage to the target. Universal Love: 50% chance of a bonus attack on a random target, up to 3 times (50% damage each). Emergence of Beauty: Each bonus attack generates Rage. Goddess' Beloved: All Ice heroes ATK +15% for 6 rounds at the start of battle. (Rage Regen: Fast.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★."
         },
         "sources": [
           "Battle Pass Event"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Golden Apple",
         "notes": "Poison stacks ignore boss stun/silence immunity.",
         "confidence": "estimate",
         "audit": {
@@ -2549,7 +2725,26 @@
             "Wiki: 6-star Ice All-round, Battle Pass Event (app previously: 5-star Dark Archer, Hero Plaza)."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 4301,
+          "def": 3352,
+          "hp": 7324
+        },
+        "teamPicks": {
+          "common": [
+            "Edmund",
+            "Kujo Mamoru",
+            "Sirona",
+            "Fiona"
+          ],
+          "advanced": [
+            "Kujo Mamoru",
+            "Wu Kong",
+            "Norris",
+            "Sirona"
+          ]
+        }
       },
       {
         "id": "snowball-and-ivy",
@@ -2571,18 +2766,17 @@
         ],
         "civilSkills": [],
         "match3Skill": {
-          "name": "Snowball Fight",
-          "description": "Ice damage to random enemies and freezes one. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
-          "charge": "Fast",
-          "pattern": "Random x4",
-          "effects": [
-            "Freeze"
-          ]
+          "pattern": "Target",
+          "effects": [],
+          "name": "Roaring Fury",
+          "charge": "Medium",
+          "description": "Taunts enemies to shield allies from attacks for 4 rounds. Frost Shield: DEF +44% for 4 rounds, plus 10% more each time it takes damage (up to 3 stacks). Glacial Strength: All allies ATK +50% for 4 rounds. Frostbite: Immune to Silence and Rage reduction. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★."
         },
         "sources": [
           "Battle Pass"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Heart of Ice",
         "notes": "Seasonal duo; decent Ice filler.",
         "confidence": "estimate",
         "audit": {
@@ -2601,7 +2795,26 @@
             "Unconfirmed acquisition sources: Battle Pass."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3362,
+          "def": 4184,
+          "hp": 6714
+        },
+        "teamPicks": {
+          "common": [
+            "Edmund",
+            "Saya",
+            "Tania",
+            "Eric"
+          ],
+          "advanced": [
+            "Wu Kong",
+            "Norris",
+            "Aerposia",
+            "Tania"
+          ]
+        }
       },
       {
         "id": "leora",
@@ -2635,9 +2848,6 @@
         ],
         "civilSkills": [],
         "match3Skill": {
-          "name": "Revival Lux",
-          "description": "Restores 54% HP to all allies (Rage Regen: Medium). Baptism of Lux: dispels all enemy buffs. Elf Guardian: summons an Elf Guardian for all allies (10% of her ATK and HP, up to 3). Blessed Prayer: guardians give the target +10% Heal bonus. Iron Will (7★): Crit Res. +30%. Values as shown in-game at 6★ +8. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
-          "charge": "Medium",
           "pattern": "All allies",
           "effects": [
             "Heal",
@@ -2645,12 +2855,16 @@
             "Summon",
             "Heal Bonus",
             "Crit Res."
-          ]
+          ],
+          "name": "Revival Lux",
+          "charge": "Medium",
+          "description": "Restores 54% HP to all allies. Baptism of Lux: Dispels enemy buffs. Elf Guardian: Adds a Guardian that raises durability and damage. Blessed Prayer: Guardian boosts healing. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★."
         },
         "sources": [
           "Hero Plaza"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Staff of Wisdom",
         "notes": "Light Cavalry option for Elemental Seal requirements.",
         "confidence": "estimate",
         "audit": {
@@ -2670,7 +2884,25 @@
             "Unconfirmed acquisition sources: Hero Plaza."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3373,
+          "def": 3634,
+          "hp": 5675
+        },
+        "teamPicks": {
+          "common": [
+            "Tania",
+            "Boyd",
+            "Eris",
+            "Rodriguez"
+          ],
+          "advanced": [
+            "Guan Yu",
+            "Edmund",
+            "Ogremire"
+          ]
+        }
       },
       {
         "id": "apan",
@@ -2740,7 +2972,7 @@
             "Unconfirmed acquisition sources: Arms Race Ace Card."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "patty",
@@ -2887,7 +3119,7 @@
             "Unconfirmed acquisition sources: Arms Race Ace Card."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "angelita",
@@ -2909,19 +3141,17 @@
         ],
         "civilSkills": [],
         "match3Skill": {
-          "name": "Halo",
-          "description": "Heals all allies and revives one fallen hero at 30% HP. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★.",
-          "charge": "Slow",
-          "pattern": "All allies",
-          "effects": [
-            "Heal",
-            "Revive"
-          ]
+          "pattern": "All enemies",
+          "effects": [],
+          "name": "Sword of Glory",
+          "charge": "Medium",
+          "description": "Divine Punishment deals 600% damage to all enemies after 2 rounds. Ascension: Gains 40% Rage at the start of battle. Sacred Domain: Immune to Silence and Burn. Sever Fate: Chance to block HP Regen for 5 rounds on hit (cannot be dispelled). (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
           "Arms Race Ace Card"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Sword of Omens",
         "notes": "Arms Race Ace Card option after realm age > 22 weeks — best pick of the late pool.",
         "confidence": "community",
         "audit": {
@@ -2942,7 +3172,26 @@
             "Star rating not stated in the sources checked; existing value kept."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 4356,
+          "def": 3025,
+          "hp": 5834
+        },
+        "teamPicks": {
+          "common": [
+            "Saya",
+            "Eric",
+            "Tania",
+            "Boyd"
+          ],
+          "advanced": [
+            "Estelle",
+            "Norris",
+            "Vynora",
+            "Kaira"
+          ]
+        }
       },
       {
         "id": "lylia",
@@ -3091,7 +3340,7 @@
             "5★ confirmed from an in-game hero list (2026-11-23)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "oskir",
@@ -3113,19 +3362,17 @@
         ],
         "civilSkills": [],
         "match3Skill": {
-          "name": "Glyph Ward",
-          "description": "Shields the front row and reduces enemy ATK. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★.",
-          "charge": "Medium",
-          "pattern": "Front row allies",
-          "effects": [
-            "Shield",
-            "ATK down"
-          ]
+          "pattern": "All enemies",
+          "effects": [],
+          "name": "Thunderbolt Strike",
+          "charge": "Fast",
+          "description": "Deals 300% damage to all enemies. Residual Lightning: All enemies DEF −35% and Light allies ATK +35% for 4 rounds. Divine Descends: Light allies Crit Rate +10% for 4 rounds at the start of battle (cannot be dispelled). Divine Body: Immune to Poison and Burn. (Rage Regen: Fast.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
           "Alliance Duel"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Spirit Companion",
         "notes": "Alliance Duel reward shards.",
         "confidence": "community",
         "audit": {
@@ -3145,7 +3392,26 @@
             "Star rating not stated in the sources checked; existing value kept."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3355,
+          "def": 3309,
+          "hp": 6371
+        },
+        "teamPicks": {
+          "common": [
+            "Kanye",
+            "Eris",
+            "Tania",
+            "Boyd"
+          ],
+          "advanced": [
+            "Kanye",
+            "Dimina",
+            "Selantia",
+            "Patty"
+          ]
+        }
       },
       {
         "id": "echo",
@@ -3291,7 +3557,7 @@
             "Unconfirmed acquisition sources: Feast of Destiny / Wonder House, Oblivion War Shop."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "ogremire",
@@ -3434,7 +3700,7 @@
             "Unconfirmed acquisition sources: Shadow Expedition."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "neptune",
@@ -3577,7 +3843,7 @@
             "Unconfirmed acquisition sources: Stamina Event, Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "kaira",
@@ -3686,9 +3952,6 @@
           }
         ],
         "match3Skill": {
-          "name": "Destiny's Gift",
-          "description": "Allies recover 44% HP (Rage Regen: Medium). Fate's Barrier: extra healing of 20% of max HP for herself and nearby allies; overhealing becomes a shield. Power of Destiny: allies with the shield gain a little Rage each round and are immune to Rage reduction. Child of Destiny: at battle start, all members' ATK +10% for 6 rounds. Iron Will (unlocks at 6★): Crit Res. +30%. Values as shown in-game at 6★ +8. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★.",
-          "charge": "Medium",
           "pattern": "All allies",
           "effects": [
             "Heal",
@@ -3697,13 +3960,17 @@
             "Rage-reduction immunity",
             "ATK up",
             "Crit Res."
-          ]
+          ],
+          "name": "Destiny's Gift",
+          "charge": "Medium",
+          "description": "Restores 44% HP to all allies. Fate's Barrier: Self and nearby allies recover another 20% of max HP; overhealing becomes a shield. Power of Destiny: Shielded allies gain a little Rage each round and are immune to Rage reduction. Child of Destiny: All members ATK +10% for 6 rounds at the start of battle. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
           "Stamina Event",
           "Timeless Recruitment"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Child of Destiny",
         "notes": "Her Troop HP, DEF and ATK bonuses apply to all troops just by owning her (+125% each at 6★ +8).",
         "confidence": "community",
         "audit": {
@@ -3723,7 +3990,26 @@
             "Unconfirmed acquisition sources: Stamina Event, Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 2754,
+          "def": 2922,
+          "hp": 6700
+        },
+        "teamPicks": {
+          "common": [
+            "Tania",
+            "Boyd",
+            "Rodriguez",
+            "Eris"
+          ],
+          "advanced": [
+            "Edmund",
+            "Guan Yu",
+            "Estelle",
+            "Ogremire"
+          ]
+        }
       },
       {
         "id": "sea-goddess",
@@ -3867,7 +4153,7 @@
             "Unconfirmed acquisition sources: Stamina Event, Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "leona",
@@ -4012,7 +4298,7 @@
             "Unconfirmed acquisition sources: AP Event, Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "basilong",
@@ -4153,7 +4439,7 @@
             "Unconfirmed acquisition sources: Lucky Flip."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "edmund",
@@ -4305,7 +4591,7 @@
             "Unconfirmed acquisition sources: Lucky Flip."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "aurora",
@@ -4453,7 +4739,7 @@
             "5★ confirmed from an in-game hero list (2026-11-23)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "selantia",
@@ -4483,20 +4769,21 @@
         ],
         "civilSkills": [],
         "match3Skill": {
-          "name": "Dark Descends",
-          "description": "Eliminates 1 random row and 1 random column of pieces, each piece dealing 220% damage (no Rage gained from this), and the defender deals 255% area damage (Rage Regen: Medium). Lunar Brilliance: the cleared pieces do not raise enemy Rage. Crescent Blessing (passive): a chance to turn a piece into a bomb when using a skill. Power of Obliteration (Lv. 71): on death clears all pieces, each dealing 80% damage (once per battle). Unbending (6★): Parry +30%. Values as shown in-game at 5★ +1.",
-          "charge": "Medium",
-          "pattern": "Row + column",
+          "pattern": "Board",
           "effects": [
             "Board clear",
             "Bomb",
             "Parry"
-          ]
+          ],
+          "name": "Dark Descends",
+          "charge": "Medium",
+          "description": "Clears 1 random row and 1 column, each dealing 280% damage (no Rage from these pieces). As defender: 315% area damage. Lunar Brilliance: Pieces cleared by this skill give the enemy no Rage. Crescent Blessing: Chance to turn 1 piece into a bomb when using a skill. Power of Obliteration: On death, clears every piece on the board, each dealing 80% damage (no Rage; once per battle). (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
           "Glory's Gift Roulette"
         ],
         "bondGroups": [],
+        "exclusiveCurio": "Moonfall Scepter",
         "notes": "Glory's Gift Roulette pool.",
         "confidence": "community",
         "audit": {
@@ -4517,7 +4804,26 @@
             "Unconfirmed acquisition sources: Glory's Gift Roulette."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3583,
+          "def": 3352,
+          "hp": 6657
+        },
+        "teamPicks": {
+          "common": [
+            "Saya",
+            "Eris",
+            "Boyd",
+            "Patty"
+          ],
+          "advanced": [
+            "Kanye",
+            "Dimina",
+            "Patty",
+            "Khaos"
+          ]
+        }
       },
       {
         "id": "eric",
@@ -4582,7 +4888,7 @@
             "Unconfirmed acquisition sources: Lucky Spin, Timeless Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "william",
@@ -4687,7 +4993,7 @@
             "Unconfirmed acquisition sources: Starter / Campaign."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "chloe",
@@ -4795,7 +5101,7 @@
             "Unconfirmed acquisition sources: Hero Recruitment."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "elsa",
@@ -4904,7 +5210,7 @@
             "Civil skills from the wiki: Construction Speed, Iron Output, Rally Size (+20,000 to +100,000, unlocks at level 131)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "gina",
@@ -5010,7 +5316,7 @@
             "In-game max level at 4★: 210."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "baron",
@@ -5091,7 +5397,7 @@
             "In-game (2026-11-25, Baron at +5): 2★ Fire Archer confirmed; Wood Output 4–10% (owned); Archer DEF (Lv. 11) and ATK (Lv. 31) 4–10%; two hero skills (2nd at Lv. 11)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "lucia",
@@ -5201,7 +5507,7 @@
             "In-game (2026-11-25, Lucia at +2): 3★ Fire Civil confirmed; Training Capacity +200 to +500, Research Stone Cost −40k to −100k (Lv. 31), Research Iron Cost −20k to −50k (Lv. 71); three hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "tulios",
@@ -5307,7 +5613,7 @@
             "In-game (2026-11-24, Tulios at +3): 3★ Fire Civil confirmed; Iron Gather Speed, Hunt March Speed (Lv. 31) and Hunt ATK Bonus (Lv. 71) all 12/18/24/30% (+2 to +5), active while owned; three hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "capos",
@@ -5377,7 +5683,7 @@
             "In-game (2026-11-25, Capos at +2): 4★ Fire Cavalry confirmed; Cavalry HP/DEF/ATK 20/30/40/50% (+2 to +5), DEF unlocks at Lv. 31 and ATK at Lv. 131; four hero skills (Override 196% at +2)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "tooka",
@@ -5446,7 +5752,7 @@
             "In-game (2026-11-23, Tooka at +2): 4★ Fire Infantry confirmed; troop skill 150% of troop ATK; Troop HP/DEF/ATK 6.4/9.6/12.8/16% (+2 to +5), Troop ATK unlocks at Lv. 131; four hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "sophia",
@@ -5528,7 +5834,7 @@
             "In-game (2026-11-25, Sophia at +5): 2★ Ice Cavalry confirmed; Stone Output 4–10% (owned); Cavalry DEF (Lv. 11) and ATK (Lv. 31) 4–10%; two hero skills (2nd at Lv. 11)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "ada",
@@ -5595,7 +5901,7 @@
             "In-game (2026-11-25, Ada at +4): 3★ Ice Infantry confirmed; Infantry HP/DEF/ATK 10/15/20/25% (+2 to +5), DEF Lv. 31, ATK Lv. 71; three hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "axel",
@@ -5678,7 +5984,7 @@
             "In-game (2026-11-25, Axel at +5): 3★ Ice Infantry confirmed; Food Gather Speed 12–30% (owned); Infantry DEF (Lv. 31) and ATK (Lv. 71) 10–25%; three hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "andre",
@@ -5763,7 +6069,7 @@
             "In-game (2026-11-25, Andre at +1): 4★ Ice Infantry confirmed; Food Output 30–100% (owned); Infantry DEF (Lv. 31) and ATK (Lv. 131) 15/20/30/40/50%; four hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "odell",
@@ -5874,7 +6180,7 @@
             "In-game (2026-11-23, Odell at +2): 4★ Ice Civil confirmed; troop skill 150% of troop ATK; civil skill tables (+2 to +5); four hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "viola",
@@ -5942,7 +6248,7 @@
             "In-game (2026-11-25, Viola at +1): 4★ Ice Infantry confirmed; Troop HP/DEF/ATK (all troops) 4.8–16%, DEF Lv. 31, ATK Lv. 131; four hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "luke",
@@ -6023,7 +6329,7 @@
             "In-game (2026-11-25, Luke at +5): 2★ Nature Infantry confirmed; Food Output 4–10% (owned); Infantry DEF (Lv. 11) and ATK (Lv. 31) 4–10%; two hero skills (2nd at Lv. 11)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "gerolin",
@@ -6109,7 +6415,7 @@
             "In-game (2026-11-25): 3★ Nature Infantry confirmed; Food Gather Speed 12–30% (owned); Infantry DEF (Lv. 31) and ATK (Lv. 71) 10–25%; three hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "roger",
@@ -6191,7 +6497,7 @@
             "In-game (2026-11-25): 3★ Nature Archer confirmed; Wood Gather Speed 12–30% (owned); Archer DEF (Lv. 31) and ATK (Lv. 71) 10–25%; three hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "cassandra",
@@ -6299,7 +6605,7 @@
             "In-game (2026-11-23, Cassandra at Hero0): 4★ Nature Civil confirmed; troop skill 100% of troop ATK; Gather/Hunt March Speed 4% (Hero0), 10/13/17/21% (+2 to +5); Troop Capacity 2,000 (Hero0), 4,000–10,000 (Lv. 131); four hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "dolly",
@@ -6369,7 +6675,7 @@
             "In-game (2026-11-23, Dolly at +1): 4★ Nature Archer confirmed; troop skill 120% of troop ATK; Archer HP/DEF/ATK 15/20/30/40/50% (+1 to +5), Archer ATK unlocks at Lv. 131; four hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "wallace",
@@ -6439,7 +6745,7 @@
             "In-game (2026-11-23, Wallace at +1): 4★ Nature Infantry confirmed; troop skill 120% of troop ATK; Infantry HP/DEF/ATK 15/20/30/40/50% (+1 to +5), Infantry ATK unlocks at Lv. 131; four hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "schubert",
@@ -6545,7 +6851,7 @@
             "In-game (2026-11-25, Schubert at +5): 4★ Nature Civil confirmed; Training Speed 6/9/12/15%, Stone Output 40/60/80/100%, Rally Size 40k/60k/80k/100k (+2 to +5), all \"own the hero\"; four hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "ysera",
@@ -6613,7 +6919,7 @@
             "In-game (2026-11-23, Ysera at +4): 4★ Nature Cavalry confirmed; troop skill 300% of troop ATK; Cavalry HP/DEF/ATK 20/30/40/50% (+2 to +5); four hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "penny",
@@ -6717,7 +7023,7 @@
             "In-game (2026-11-25, Penny at +5): 2★ Light Civil confirmed; Hunt March Speed 4–10%, Research Food and Wood Cost −40k to −100k (+2 to +5); two hero skills. 2★ rule: 2nd skill Lv. 11, 3rd Lv. 31."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "aemon",
@@ -6786,7 +7092,7 @@
             "In-game (2026-11-24, Aemon at +2): 3★ Light Archer confirmed; troop skill 150/200/300/500% of troop ATK (+2 to +5); Archer HP/DEF/ATK 10/15/20/25% (+2 to +5), Archer DEF unlocks at Lv. 31 and Archer ATK at Lv. 71; three hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "hannah",
@@ -6855,7 +7161,7 @@
             "In-game (2026-11-25, Hannah at +5): 3★ Light Cavalry confirmed; Cavalry HP/DEF/ATK 10/15/20/25% (+2 to +5); three hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "christina",
@@ -6939,7 +7245,7 @@
             "In-game (2026-11-23, Christina at +5): 4★ Light Cavalry confirmed. Her skills are a 500% troop skill, Stone Output (civil, active while owned) and Cavalry DEF / ATK (military). This resolves the wiki conflict: she has one civil skill and two (not three) Cavalry stat skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "hanzo",
@@ -7024,7 +7330,7 @@
             "In-game (2026-11-24, Hanzo at +3): 4★ Light Archer confirmed; troop skill 200% of troop ATK; Wood Output 40/60/80/100% (owned); Archer DEF (Lv. 31) and ATK (Lv. 131) 20/30/40/50% (+2 to +5); four hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "claudia",
@@ -7108,7 +7414,7 @@
             "In-game (2026-11-23, Claudia at +5): 3★ Dark Cavalry confirmed; troop skill 500% of troop ATK; Stone Gather Speed 12/18/24/30% and Cavalry DEF/ATK 10/15/20/25% (+2 to +5); three hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "tamamo-mae",
@@ -7171,7 +7477,7 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "zumera",
@@ -7311,7 +7617,7 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25); how to obtain not listed."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "herukab",
@@ -7453,7 +7759,7 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25)."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "velosa",
@@ -7516,7 +7822,27 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25)."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 2654,
+          "def": 4091,
+          "hp": 6992
+        },
+        "teamPicks": {
+          "common": [
+            "Edmund",
+            "Saya",
+            "Eric",
+            "Tania"
+          ],
+          "advanced": [
+            "Wu Kong",
+            "Norris",
+            "Aerposia",
+            "Tania"
+          ]
+        },
+        "exclusiveCurio": "Spiritcaller Staff"
       },
       {
         "id": "carrion",
@@ -7561,7 +7887,9 @@
             "Crit"
           ]
         },
-        "sources": [],
+        "sources": [
+          "Covenant of The Three Kings"
+        ],
         "bondGroups": [],
         "notes": "",
         "confidence": "community",
@@ -7586,7 +7914,27 @@
             "In-game (2026-11-25, 6★ +8, S3): 6★ Dark Infantry; Infantry ATK, Cavalry ATK, Troop DEF and Troop HP +500% at 7★ +8 (6★ table 57–350%). How to obtain him is not verified."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3713,
+          "def": 2969,
+          "hp": 6285
+        },
+        "teamPicks": {
+          "common": [
+            "Kujo Mamoru",
+            "Wu Kong",
+            "Norris",
+            "Sirona"
+          ],
+          "advanced": [
+            "Kujo Mamoru",
+            "Edmund",
+            "Fiona",
+            "Sirona"
+          ]
+        },
+        "exclusiveCurio": "Sword of Judgment"
       },
       {
         "id": "moleg",
@@ -7729,7 +8077,7 @@
             "In-game (2026-11-25, +8): 5★ Civil; Troop HP/DEF/ATK (Passive) +125% at +8, unlocking at Lv. 1 / 31 / 131; four hero skills. Element Fire (player-confirmed). How to obtain him is not verified."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "estelle",
@@ -7876,7 +8224,7 @@
             "In-game (2026-11-25, 6★ +8, S1): 5★ Dark Civil; Safe Resources, Iron Output and Troop ATK (Passive) tables. How to obtain her is not verified."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "violette",
@@ -8023,7 +8371,27 @@
             "In-game (2026-11-25, 6★ +8, S2): 5★ Dark Civil; Troop HP/DEF/ATK (Passive) all troops."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3782,
+          "def": 3098,
+          "hp": 6432
+        },
+        "teamPicks": {
+          "common": [
+            "Tania",
+            "Boyd",
+            "Rodriguez",
+            "Saya"
+          ],
+          "advanced": [
+            "Anastasia",
+            "Wu Kong",
+            "Guan Yu",
+            "Edith"
+          ]
+        },
+        "exclusiveCurio": "Spatial Key"
       },
       {
         "id": "infernal-tooka",
@@ -8170,7 +8538,7 @@
             "In-game (2026-11-25, 6★ +8, S2): 5★ Fire Civil; Troop HP/DEF/ATK (Passive) all troops; four hero skills plus Combat Mastery."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "sodoma",
@@ -8245,7 +8613,7 @@
             "In-game (2026-11-23, Sodoma at +1): 5★ Nature Cavalry confirmed; troop skill 120% of troop ATK; Troop HP/DEF/ATK (all troops) table, Troop ATK unlocks at Lv. 131; five hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "setemos",
@@ -8398,7 +8766,27 @@
             "In-game (2026-11-23, Setemos at +1): 5★ Dark Civil confirmed; troop skill 120% of troop ATK; Safe Resources, Hunt ATK Bonus and Troop DEF (Passive, Lv. 131) tables for 5★ and 6★; five hero skills. Hunt ATK Bonus applies while owned (the wiki said it unlocks at level 31)."
           ]
         },
-        "revision": 74
+        "revision": 75,
+        "baseStats": {
+          "atk": 3271,
+          "def": 3179,
+          "hp": 5816
+        },
+        "teamPicks": {
+          "common": [
+            "Saya",
+            "Tania",
+            "Eric",
+            "Boyd"
+          ],
+          "advanced": [
+            "Norris",
+            "Estelle",
+            "Vynora",
+            "Kaira"
+          ]
+        },
+        "exclusiveCurio": "Underworld Staff"
       },
       {
         "id": "tutanhet",
@@ -8472,7 +8860,7 @@
             "In-game (2026-11-23, Tutanhet at Hero0): 5★ Fire Archer confirmed; troop skill 100% of troop ATK; Troop HP/DEF/ATK (all troops) table, Troop ATK unlocks at Lv. 131; five hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "sirona",
@@ -8631,7 +9019,7 @@
             "In-game (2026-11-23, Sirona at +2): 5★ Dark Civil confirmed; troop skill 150% of troop ATK; Resource Gather Speed, Medical Tent Healing Speed and Troop Capacity tables for 5★ and 6★; five hero skills."
           ]
         },
-        "revision": 74
+        "revision": 75
       },
       {
         "id": "isabella",
@@ -8779,7 +9167,7 @@
             "In-game (2026-11-23, Isabella at +1, S3 badge): 6★ Nature Civil confirmed; troop skill 120% of troop ATK at +1; Troop HP/DEF/ATK passives apply to all troops while owned (6★ and 7★ tables); five hero skills (Blessing of Vitality, Courage, Resolve, Faith, and Glory at 7★). She can be promoted to 7★; the 7★ rules are not in the app yet."
           ]
         },
-        "revision": 74
+        "revision": 75
       }
     ],
     "events": [
