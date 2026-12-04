@@ -96,6 +96,18 @@ export const guides: Guide[] = [
     ],
   },
   {
+    id: 'f2p-focus', title: 'Where to Focus (Free-to-Play)', summary: 'Spend on the stats that win fights, not on power, and spread cheap upgrades across every system.',
+    sections: [
+      { heading: 'Stats to chase', points: ['ATK for your main troop type first, then Troop DEF, Troop HP and Troop Capacity, then damage bonuses.', 'Watch these stats and your battle reports, not total power: troops and upgrades outside your type raise power without making your march stronger.', 'Stick with your troop type. Switching because a new hero came out for another type throws away months of gear, runes and research.'] },
+      { heading: 'Cheap permanent stats', points: ['Owned bonuses: heroes with Troop Capacity or all-troop passives help without marching. Older heroes are cheap to enhance because their shards are easy to get.', 'Hero Specialty: spare shards, even for fully enhanced heroes, can go into Specialty. Pick your troop type’s ATK first, then Troop DEF and HP. Do not salvage spare shards without checking this first.', 'Curios: enhance your whole collection, not just your marching heroes, and keep looking for better Curios for your main heroes (exclusive stats and Troop Capacity).'] },
+      { heading: 'Spread upgrades out', points: ['When one system is far ahead, a few cheap upgrades elsewhere usually beat one expensive upgrade there.', 'Check: hero enhancement, Hero Specialty, Curios, gear, dragon, combat research, Lord Talents and Troop Capacity.'] },
+      { heading: 'Events', points: ['Aim for the milestone rewards you can reach, especially permanent materials. A lower rank reached cheaply beats emptying your bag for a few places.', 'Spend saved items when two events score the same activity (for example Hall of Might and Alliance Duel). Read the scoring first.', 'Skip new heroes that do not fit your march; investing in every release spreads you thin.'] },
+      { heading: 'Alliance and pace', points: ['An active, organised alliance is worth more than a bigger, quieter one: check how it does in Alliance Duel, Showdown, Shadow Expedition, Divine War and Conquest of Lords.', 'Do not measure yourself against big spenders. Steady progress, rallies and reinforcements make you valuable; missing an event is fine.'] },
+      { heading: 'Common mistakes', points: ['Building all three troop types.', 'Salvaging hero shards that could go to Specialty.', 'Enhancing only the Curios of marching heroes.', 'Chasing power instead of combat stats.', 'Changing priorities often.'] },
+      { heading: 'Source', points: ['Community free-to-play progression guide (Dec 2026).'] },
+    ],
+  },
+  {
     id: 'owned-heroes', title: 'Heroes That Help Just by Being Owned', summary: 'Civil and "(Passive)" skills work without marching — and when they unlock.',
     sections: [
       { heading: 'How it works', points: ['Skills marked Civil or "(Passive)" say "Own the hero to activate this effect": they boost your account even if the hero never marches.', 'Skills that say "Takes effect when the hero joins troop battle" only work in that hero\'s march.', 'My Heroes adds up every owned bonus for you.'] },
