@@ -4,11 +4,17 @@
 Usage: release-notes.py <previous-tag-or-empty> <new-version> <commit-sha>
 Each commit becomes a section: its subject as a heading, its body as the details.
 Attribution trailers (Co-Authored-By, Claude-Session, Signed-off-by) are dropped.
+A "Release-Note:" trailer replaces the subject with player-facing text; "Release-Note: skip"
+leaves the commit out. scripts/release-note-overrides.json does the same for pushed commits,
+keyed by commit SHA (prefix is fine).
 """
+import json
+import os
 import subprocess
 import sys
 
-TRAILERS = ("co-authored-by:", "claude-session:", "signed-off-by:")
+TRAILERS = ("co-authored-by:", "claude-session:", "signed-off-by:", "release-note:")
+OVERRIDES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "release-note-overrides.json")
 
 
 def git(*args: str) -> str:
@@ -21,13 +27,24 @@ def main() -> None:
         ["git", "rev-parse", "-q", "--verify", f"refs/tags/{prev}"], capture_output=True
     ).returncode == 0
     rng = [f"{prev}..HEAD"] if has_prev else ["-1"]
-    raw = git("log", *rng, "--no-merges", "--reverse", "--format=%x1e%s%x1f%b")
+    raw = git("log", *rng, "--no-merges", "--reverse", "--format=%x1e%H%x1f%s%x1f%b")
+    overrides = json.load(open(OVERRIDES)) if os.path.exists(OVERRIDES) else {}
 
     sections = []
     for entry in raw.split("\x1e"):
         if not entry.strip():
             continue
-        subject, _, body = entry.partition("\x1f")
+        sha_, _, rest = entry.strip("\n").partition("\x1f")
+        subject, _, body = rest.partition("\x1f")
+        note = next((v for k, v in overrides.items() if sha_.startswith(k)), None)
+        for l in body.splitlines():
+            if l.strip().lower().startswith("release-note:"):
+                note = l.split(":", 1)[1].strip()
+        if note and note.lower() == "skip":
+            continue
+        if note:
+            sections.append(f"- {note}\n")
+            continue
         lines = [l.rstrip() for l in body.splitlines() if not l.strip().lower().startswith(TRAILERS)]
         while lines and not lines[-1]:
             lines.pop()
