@@ -1,6 +1,6 @@
 {
-  "version": 130,
-  "publishedAt": "2026-12-04T00:46:52.798Z",
+  "version": 131,
+  "publishedAt": "2026-12-04T11:57:13.731Z",
   "packs": {
     "heroes": [
       {
@@ -12950,7 +12950,7 @@
             "limit": "Varies",
             "f2p": "Trap / Skip",
             "spender": "Situational",
-            "reason": "Diamonds are better spent elsewhere for F2P."
+            "reason": "Diamonds are better spent elsewhere."
           }
         ]
       },
@@ -13199,7 +13199,7 @@
             "limit": "Alliance stock",
             "f2p": "Situational",
             "spender": "Situational",
-            "reason": "Good for F2P gathering days."
+            "reason": "Good for gathering days."
           },
           {
             "name": "Speedup 3-hr",

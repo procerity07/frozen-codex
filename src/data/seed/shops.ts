@@ -79,7 +79,7 @@ const verifiedShops: Shop[] = [
       L('Speedups for resources (e.g. 6× Speedup 8-hr for 5,760,000 Food)', 'Resources', 'Varies', M, M, 'Turns spare resources into speedups. Items change every 3 hours; tap the lock to keep a good offer until you can afford it.'),
       L('Research Speedups for resources (e.g. 4× 8-hr for 256,000 Stone)', 'Resources', 'Varies', M, M, 'Very good value; buy whenever you can afford it.'),
       L('Resources for other resources (e.g. 320,000 Food for 38,400 Stone)', 'Resources', 'Varies', S, S, 'Only to swap a resource you have too much of for one you lack.'),
-      L('Diamond-priced items', 'Diamonds', 'Varies', T, S, 'Diamonds are better spent elsewhere for F2P.'),
+      L('Diamond-priced items', 'Diamonds', 'Varies', T, S, 'Diamonds are better spent elsewhere.'),
     ],
   },
   {
@@ -114,7 +114,7 @@ const verifiedShops: Shop[] = [
       L('Arcane Barrier (8-hr)', '80,000', 'Alliance stock', M, M, 'Shield for SvS and sleep; keep a few spare.'),
       L('Troop ATK +10%', '16,000', 'Alliance stock', S, S, 'Use before a big fight or rally.'),
       L('Troop DEF +10%', '16,000', 'Alliance stock', S, S, 'Use when you expect to be hit.'),
-      L('Gather Speed +50%', '40,000', 'Alliance stock', S, S, 'Good for F2P gathering days.'),
+      L('Gather Speed +50%', '40,000', 'Alliance stock', S, S, 'Good for gathering days.'),
       L('Speedup 3-hr', '50,000', 'Alliance stock', S, S, 'Best value per hour here (about 16,700 per hour).'),
       L('Speedup 60-min', '20,000', 'Alliance stock', S, S, '20,000 per hour.'),
       L('Speedup 5-min', '2,400', 'Alliance stock', T, T, 'Worst value per hour (28,800 per hour).'),

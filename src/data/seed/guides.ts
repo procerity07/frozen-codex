@@ -96,7 +96,7 @@ export const guides: Guide[] = [
     ],
   },
   {
-    id: 'f2p-focus', title: 'Where to Focus (Free-to-Play)', summary: 'A quick check before you spend, plus where each spare material does the most.',
+    id: 'f2p-focus', title: 'Where to Focus', summary: 'A quick check before you spend, plus where each spare material does the most.',
     sections: [
       { heading: 'Your stat order', points: ['1. Troop Capacity (bigger marches).', '2. Your main troop type\u2019s ATK.', '3. Troop DEF and Troop HP.', '4. Damage bonuses.', 'Power is not on this list: it also rises from things that never help your march.'] },
       { heading: 'Before you spend, check', points: ['Does it raise a stat from the list above for your troop type?', 'Is there a cheaper upgrade in a system you have neglected? (Hero enhancement, Hero Specialty, Curios, gear, dragon, combat research, Lord Talents.)', 'Is an event scoring this soon? Upgrades count for more on the matching Ace Lord day, and even more when Hall of Might or Alliance Duel score the same thing.', 'Is it a new hero for another troop type? Then it is usually a skip.'] },
