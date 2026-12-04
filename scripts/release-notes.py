@@ -37,13 +37,13 @@ def main() -> None:
         sha_, _, rest = entry.strip("\n").partition("\x1f")
         subject, _, body = rest.partition("\x1f")
         note = next((v for k, v in overrides.items() if sha_.startswith(k)), None)
-        for l in body.splitlines():
-            if l.strip().lower().startswith("release-note:"):
-                note = l.split(":", 1)[1].strip()
-        if note and note.lower() == "skip":
+        notes = [l.split(":", 1)[1].strip() for l in body.splitlines() if l.strip().lower().startswith("release-note:")]
+        if notes:
+            note = notes[0] if len(notes) == 1 else notes
+        if isinstance(note, str) and note.lower() == "skip":
             continue
         if note:
-            sections.append(f"- {note}\n")
+            sections.extend(f"- {n}\n" for n in ([note] if isinstance(note, str) else note))
             continue
         lines = [l.rstrip() for l in body.splitlines() if not l.strip().lower().startswith(TRAILERS)]
         while lines and not lines[-1]:
