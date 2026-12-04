@@ -9,12 +9,12 @@ import { palette, radius, space, type } from '@/theme';
 
 /** One step per tab, in tab-bar order. */
 export const TOUR_STEPS: { tab: string; href: Href; title: string; text: string }[] = [
-  { tab: 'Home', href: '/', title: 'Home', text: 'Your day step by step: today\'s theme, next event, gift codes and daily tasks. Search everything with the magnifier at the top.' },
-  { tab: 'Heroes', href: '/heroes', title: 'Heroes', text: 'Look up any hero. Tap "I own this hero" to add them. This powers your march and bonuses.' },
-  { tab: 'Events', href: '/events', title: 'Events', text: "The weekly schedule, every event's rules and rewards, plus Sophia and My Alarms. Battle events have their guides and calculators on their own pages. Set your alliance's event times here." },
-  { tab: 'Progress', href: '/progression', title: 'Progress', text: 'Citadel, gear, runes, totems and dragon data, with the Citadel Planner and Troop Training at the top.' },
-  { tab: 'Guides', href: '/guides', title: 'Guides', text: 'Step-by-step playbooks for events and systems.' },
-  { tab: 'Profile', href: '/profile', title: 'Profile', text: 'Your recommended march, heroes, total bonuses, Lord Details stats, the Hive Planner and ⚙️ Settings.' },
+  { tab: 'Home', href: '/', title: 'Home', text: 'Today: your plan, what is live, what to use or save, and your daily checklist. Week & tools has the realm cycle and quick tools like Gift Codes. Search everything with the magnifier at the top.' },
+  { tab: 'Heroes', href: '/heroes', title: 'Heroes', text: 'All Heroes lists every hero; My Heroes is your own list (tick heroes, or scan screenshots of your hero grid). Each hero page has Skills, My hero, Bonds and Info tabs.' },
+  { tab: 'Events', href: '/events', title: 'Events', text: 'This Week shows the whole week at a glance. All Events has quick filters like Live now and Ending soon. Each event has Points, Rewards, Rules and Info tabs, plus alarms and My Alarms.' },
+  { tab: 'Progress', href: '/progression', title: 'Progress', text: 'Citadel, gear, runes, totems and dragon data, with the Citadel Planner (including your speedups) at the top.' },
+  { tab: 'Guides', href: '/guides', title: 'Guides', text: 'Guides grouped by topic, shop buying advice, and Items explained: what every bag item does and where to get it.' },
+  { tab: 'Profile', href: '/profile', title: 'Profile', text: 'Overview (account, citadel, alliance tools), Heroes (your heroes and total bonuses) and Battle (best den march and what to upgrade next). Settings is the ⚙️ at the top.' },
 ];
 
 const TAB_BAR_HEIGHT = 60;
