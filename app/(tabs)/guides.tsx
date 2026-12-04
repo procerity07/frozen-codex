@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { ItemGuide } from '@/components/domain/ItemGuide';
+import { GuideList } from '@/components/domain/GuideList';
 import { Text, View } from 'react-native';
 import { guides } from '@/data/seed';
 import { useShops } from '@/services/content';
 import { palette, space, type, verdictColors } from '@/theme';
-import { Accordion, Badge, Card, Chip, ChipRow, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
+import { Badge, Card, Chip, ChipRow, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
 import type { Verdict } from '@/types/game';
 
 const VIEWS = ['Guides', 'Shops', 'Items'] as const;
@@ -17,7 +18,7 @@ export default function GuidesScreen() {
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md }}>
         <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Guides: 'Guides', Shops: 'Shops', Items: 'Items explained' }} />
       </View>
-      {view === 'Shops' ? <ShopAdvisor /> : view === 'Items' ? <ItemGuide /> : <Playbooks skip="bag-items" />}
+      {view === 'Shops' ? <ShopAdvisor /> : view === 'Items' ? <ItemGuide /> : <GuideList />}
     </View>
   );
 }
@@ -64,21 +65,3 @@ function ShopAdvisor() {
   );
 }
 
-function Playbooks({ only, skip }: { only?: string; skip?: string }) {
-  const list = guides.filter((g) => (only ? g.id === only : g.id !== skip));
-  return (
-    <Screen scrollTop>
-      <SectionHeader title={only ? 'Bag items explained' : 'Strategy guides'} subtitle={only ? 'What items in your bag do (in-game tooltips)' : `${list.length} guides`} />
-      {list.map((g) => (
-        <Accordion key={g.id} title={g.title} subtitle={g.summary} initiallyOpen={!!only}>
-          {g.sections.map((s) => (
-            <View key={s.heading} style={{ marginBottom: space.md }}>
-              <Text style={[type.heading, { color: palette.cyan, marginBottom: 4 }]}>{s.heading}</Text>
-              {s.points.map((p, i) => <Text key={i} style={[type.body, { marginBottom: 4 }]}>{'•'} {p}</Text>)}
-            </View>
-          ))}
-        </Accordion>
-      ))}
-    </Screen>
-  );
-}
