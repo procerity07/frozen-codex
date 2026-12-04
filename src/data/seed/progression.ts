@@ -46,7 +46,7 @@ interface CitadelRow {
   requires: [string, number][];
   time: number | null;
   food: number; wood: number; stone: number; iron: number;
-  ancientTome?: number; astronomyTome?: number; gloryCodex?: number; goldStatue?: number; apocalypseCodex?: number;
+  ancientTome?: number; astronomyTome?: number; gloryCodex?: number; goldStatue?: number; silverStatue?: number; apocalypseCodex?: number;
 }
 
 /**
@@ -98,15 +98,15 @@ const citadelTable: Record<number, CitadelRow> = {
   38: { requires: [['Wall', 37], ['War Hall', 37], ['Institute', 37], ['Infantry Camp', 37]], time: 33_654_600, food: 435_245_000, wood: 176_537_000, stone: 52_300_000, iron: 26_123_000, ancientTome: 40_000, astronomyTome: 1_200, gloryCodex: 1_000, goldStatue: 3_800 },
   39: { requires: [['Wall', 38], ['War Hall', 38], ['Institute', 38], ['Archery Camp', 38]], time: 42_068_250, food: 457_007_000, wood: 185_364_000, stone: 54_915_000, iron: 27_429_000, ancientTome: 50_000, astronomyTome: 1_200, gloryCodex: 1_250, goldStatue: 5_400 },
   40: { requires: [['Wall', 39], ['War Hall', 39], ['Institute', 39], ['Cavalry Camp', 39]], time: 105_170_630, food: 479_857_000, wood: 194_632_000, stone: 57_661_000, iron: 28_801_000, ancientTome: 75_000, astronomyTome: 1_200, gloryCodex: 1_500, goldStatue: 10_400 },
-  // Lv. 41 from a player cost calculator (Dec 2026); requirements not known. Lv. 41/42 also need 500/1,000 of an item not tracked yet (red crystal icon).
-  41: { requires: [], time: 110_429_160, food: 503_850_830, wood: 204_363_871, stone: 60_544_156, iron: 30_241_477, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400 },
-  42: { requires: [], time: 115_950_600, food: 529_043_372, wood: 214_582_065, stone: 63_571_364, iron: 31_753_551, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400 },
+  // Lv. 41 from a player cost calculator (Dec 2026); requirements not known. 
+  41: { requires: [], time: 110_429_160, food: 503_850_830, wood: 204_363_871, stone: 60_544_156, iron: 30_241_477, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 500 },
+  42: { requires: [], time: 115_950_600, food: 529_043_372, wood: 214_582_065, stone: 63_571_364, iron: 31_753_551, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 1_000 },
 };
 
 import buildingCostsJson from './buildingCosts.json';
 
 /** Per-building upgrade rows from the wiki (base cost and time, before boosts). */
-export const buildingCosts = buildingCostsJson as Record<string, { level: number; cost: Record<string, number>; seconds: number | null; requires?: string }[]>;
+export const buildingCosts = buildingCostsJson as unknown as Record<string, { level: number; cost: Record<string, number>; seconds: number | null; requires?: string }[]>;
 
 /** Citadel max level (raised from 40 to 45, in-game Dec 2026). */
 export const CITADEL_MAX = 45;
@@ -134,7 +134,7 @@ export const citadelLevels: CitadelLevel[] = [...Object.entries(citadelTable).ma
   requires: r.requires.map(([building, level]) => ({ building, level })),
   cost: {
     food: r.food, wood: r.wood, stone: r.stone, iron: r.iron,
-    ancientTome: r.ancientTome, astronomyTome: r.astronomyTome, gloryCodex: r.gloryCodex, goldStatue: r.goldStatue, apocalypseCodex: r.apocalypseCodex,
+    ancientTome: r.ancientTome, astronomyTome: r.astronomyTome, gloryCodex: r.gloryCodex, goldStatue: r.goldStatue, silverStatue: r.silverStatue, apocalypseCodex: r.apocalypseCodex,
   },
   baseSeconds: r.time,
   unlocks: unlockNotes[Number(lv)] ?? [],
