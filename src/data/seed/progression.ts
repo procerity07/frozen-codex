@@ -27,6 +27,7 @@ export const buildings: BuildingInfo[] = [
   { id: 'sanctuary', name: 'Sanctuary', purpose: 'Holy Light free revival of dead troops.', maxLevel: 40, unlockCitadel: 12 },
   { id: 'wishing-pool', name: 'Wishing Pool', purpose: 'Daily free resource claims.', maxLevel: 45, unlockCitadel: 11 },
   { id: 'gold-rush-guild', name: 'Gold Rush Guild', purpose: 'Carriage transports; more carriages and shorter trips.', maxLevel: 45, unlockCitadel: 5 },
+  { id: 'soul-forge-temple', name: 'Soul Forge Temple', purpose: 'Soulfice for heroes; unlocks at Citadel 31.', maxLevel: 45, unlockCitadel: 31 },
   { id: 'well-of-life', name: 'Well of Life', purpose: 'EXP Potion output and storage.', maxLevel: 45, unlockCitadel: 1 },
 ];
 
