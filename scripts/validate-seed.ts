@@ -59,7 +59,7 @@ ok(seed.curioLegion.find((r) => r.enhancement === 1 && r.stars === 7)!.pct === 3
 for (const c of seed.eventCurrencies) ok(eventIds.has(c.eventId), `currency ${c.id} unknown event ${c.eventId}`);
 for (const c of seed.cycleDays) ok(eventIds.has(c.eventId), `cycle days unknown event ${c.eventId}`);
 for (const b of seed.bagItems) for (const k of Object.keys(b.points)) ok(k in seed.bagDayLabels, `bag item ${b.id} unknown day ${k}`);
-ok(seed.citadelLevels.length === 40, 'citadel must have 40 levels');
+ok(seed.citadelLevels.length === 45, 'citadel must have 45 levels');
 ok(seed.gloryBuildings.length === 14, 'glory buildings must be 14');
 ok(seed.shops.length === 13, 'shops must be 13');
 for (const s of seed.shops) ok(new Set(s.items.map((x) => x.name)).size === s.items.length, `${s.id}: item names must be unique`);
@@ -121,7 +121,7 @@ ok(!/\p{Extended_Pictographic}/u.test(allSeedText), 'seed data must not contain 
   const plan = planCitadel(seed.citadelLevels, 10, 12, { food: 1e12 }, { civilSpeedPct: 0, builderGearPct: 0, vipPct: 0, institutePct: 100, costReductionPct: 0 });
   ok(plan.levels.length === 2 && plan.deficit.food === 0 && plan.deficit.wood > 0 && Math.abs(plan.netSeconds - plan.baseSeconds / 2) < 1e-6, 'citadel plan');
   ok(plan.unknownTimeLevels.length === 0 && plan.baseSeconds === 57_447 + 89_459, 'every level 11-12 has a build time (wiki)');
-  ok(seed.citadelLevels.every((l) => l.baseSeconds !== null), 'all 40 Citadel levels have build times');
+  ok(seed.citadelLevels.filter((l) => l.level <= 40).every((l) => l.baseSeconds !== null), 'all Citadel levels 1-40 have build times');
   const c12 = seed.citadelLevels.find((l) => l.level === 12)!;
   ok(c12.cost.food === 1_136_000 && c12.cost.stone === 25_300 && c12.baseSeconds === 89_459, 'citadel 12 values (wiki)');
   // In-game check: Citadel 26 -> 27 with -5% and flat -3.1M food / -300k iron, +40% speed = 104M food, 5.60M iron, 15d 05:16:05.

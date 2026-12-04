@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Calculator, Feather, Gem, Shield, Sparkles } from 'lucide-react-native';
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
 import {
-  buildings, citadelLevels, dragonExpItems, dragonLair, draconicStones, gearSlots, gearStages, gloryBuildings, holystoneNotes, holystoneSets, runeExtras, runeSets,
+  buildings, CITADEL_MAX, citadelEffects, citadelLevels, dragonExpItems, dragonLair, draconicStones, gearSlots, gearStages, gloryBuildings, holystoneNotes, holystoneSets, runeExtras, runeSets,
   totemEnergyTiers, totemSets, upgradeTable,
 } from '@/data/seed';
 import { palette, space, troopColors, type } from '@/theme';
@@ -104,9 +104,9 @@ function CitadelView() {
   const myLevel = useAppStore((s) => s.citadel.from);
   return (
     <>
-      <CollapsibleSection title="Citadel Lv. 1–40" subtitle="Requirements and costs by level" right={<Button compact icon={Calculator} label="Planner" onPress={() => router.push('/tools/citadel')} />}>
-      {[1, 11, 21, 31].map((t) => (
-        <CollapsibleSection key={t} title={`Levels ${t}–${t + 9}`} initiallyOpen={myLevel + 1 >= t && myLevel + 1 <= t + 9}>
+      <CollapsibleSection title="Citadel Lv. 1–45" subtitle="Requirements and costs by level" right={<Button compact icon={Calculator} label="Planner" onPress={() => router.push('/tools/citadel')} />}>
+      {[1, 11, 21, 31, 41].map((t) => (
+        <CollapsibleSection key={t} title={`Levels ${t}–${Math.min(t + 9, CITADEL_MAX)}`} initiallyOpen={myLevel + 1 >= t && myLevel + 1 <= t + 9}>
       {citadelLevels.filter((l) => l.level >= t && l.level <= t + 9).map((l) => (
         <Accordion key={l.level} title={`Citadel ${l.level}${l.level === myLevel + 1 ? ' · next' : l.level <= myLevel ? ' ✓' : ''}`} subtitle={l.unlocks.length ? `Unlocks: ${l.unlocks.join(', ')}` : l.requires.map((r) => `${r.building} ${r.level}`).join(' · ') || 'Starting level'} accent={l.unlocks.length ? palette.gold : undefined}>
           {l.requires.length ? (
@@ -115,6 +115,8 @@ function CitadelView() {
               {l.requires.map((r) => <Text key={r.building} style={type.body}>{r.building} Lv. {r.level}</Text>)}
             </>
           ) : null}
+          {citadelEffects[l.level] ? <Text style={[type.body, { marginTop: space.sm }]}>{`Troop Cap ${fmt(citadelEffects[l.level]!.troopCap)} · Medical Tent Capacity ${fmt(citadelEffects[l.level]!.tentCap)} · Power ${fmt(citadelEffects[l.level]!.power)}`}</Text> : null}
+          {!Object.values(l.cost).some(Boolean) ? <Text style={[type.caption, { marginTop: space.sm }]}>Requirements and costs not recorded yet.</Text> : null}
           <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Cost · base time {l.baseSeconds === null ? 'unknown' : formatDurationShort(l.baseSeconds)}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
             {Object.entries(l.cost).filter(([, v]) => v).map(([k, v]) => <Stat key={k} label={k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())} value={fmt(v as number)} />)}

@@ -27,7 +27,7 @@ export const buildings: BuildingInfo[] = [
 const unlockNotes: Record<number, string[]> = {
   6: ['Lich Attack', 'Weapon Forge'], 10: ['Fort Contest', 'War Hall'], 12: ['Sanctuary'], 15: ['Glory Levels', 'Alliance Showdown'],
   16: ['Totem Set I'], 20: ['Curios', 'Rune Set V'], 25: ['Holystone Set I', 'Ancient Tomes'], 28: ['Institute Formations'], 30: ['Astronomy Tomes', 'T11 troops'],
-  31: ['Totem Set V', 'Holystone Set IV'], 33: ['Glory Codex'], 35: ['T12 troops'], 37: ['Gold Statues'], 40: ['Max Citadel'],
+  31: ['Totem Set V', 'Holystone Set IV'], 33: ['Glory Codex'], 35: ['T12 troops'], 37: ['Gold Statues'],
 };
 
 /**
@@ -97,7 +97,28 @@ const citadelTable: Record<number, CitadelRow> = {
   40: { requires: [['Wall', 39], ['War Hall', 39], ['Institute', 39], ['Cavalry Camp', 39]], time: 105_170_630, food: 479_857_000, wood: 194_632_000, stone: 57_661_000, iron: 28_801_000, ancientTome: 75_000, astronomyTome: 1_200, gloryCodex: 1_500, goldStatue: 10_400 },
 };
 
-export const citadelLevels: CitadelLevel[] = Object.entries(citadelTable).map(([lv, r]) => ({
+/** Citadel max level (raised from 40 to 45, in-game Dec 2026). */
+export const CITADEL_MAX = 45;
+
+/** Citadel Upgrade Effect screen (in-game, Dec 2026): Troop Cap, Medical Tent Capacity and Power at each level. */
+export const citadelEffects: Record<number, { troopCap: number; tentCap: number; power: number }> = {
+  32: { troopCap: 106_500, tentCap: 110_000, power: 4_412_168 },
+  33: { troopCap: 111_000, tentCap: 115_000, power: 4_819_028 },
+  34: { troopCap: 115_500, tentCap: 120_000, power: 5_249_093 },
+  35: { troopCap: 120_000, tentCap: 125_000, power: 5_702_363 },
+  36: { troopCap: 130_000, tentCap: 130_000, power: 6_417_076 },
+  37: { troopCap: 140_000, tentCap: 135_000, power: 7_416_436 },
+  38: { troopCap: 150_000, tentCap: 140_000, power: 8_723_649 },
+  39: { troopCap: 160_000, tentCap: 145_000, power: 10_361_919 },
+  40: { troopCap: 170_000, tentCap: 150_000, power: 12_923_747 },
+  41: { troopCap: 180_000, tentCap: 155_000, power: 15_508_496 },
+  42: { troopCap: 190_000, tentCap: 160_000, power: 18_610_195 },
+  43: { troopCap: 200_000, tentCap: 165_000, power: 22_332_234 },
+  44: { troopCap: 210_000, tentCap: 170_000, power: 26_798_681 },
+  45: { troopCap: 220_000, tentCap: 175_000, power: 32_158_417 },
+};
+
+export const citadelLevels: CitadelLevel[] = [...Object.entries(citadelTable).map(([lv, r]) => ({
   level: Number(lv),
   requires: r.requires.map(([building, level]) => ({ building, level })),
   cost: {
@@ -106,8 +127,11 @@ export const citadelLevels: CitadelLevel[] = Object.entries(citadelTable).map(([
   },
   baseSeconds: r.time,
   unlocks: unlockNotes[Number(lv)] ?? [],
-  confidence: 'community',
-}));
+  confidence: 'community' as const,
+})),
+  // Levels 41–45: requirements and costs not recorded yet (only the Upgrade Effect screen).
+  ...[41, 42, 43, 44, 45].map((level) => ({ level, requires: [], cost: { food: 0, wood: 0, stone: 0, iron: 0 }, baseSeconds: null, unlocks: [] as string[], confidence: 'community' as const })),
+];
 
 export const gearSlots: GearSlot[] = [
   { slot: 'Weapon', attack: 'Cavalry', defense: 'Infantry' },

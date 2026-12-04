@@ -1,7 +1,7 @@
 import { Switch, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { SpeedupCalc } from '@/components/domain/UpgradeTools';
-import { citadelLevels, heroes } from '@/data/seed';
+import { CITADEL_MAX, citadelLevels, heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
 import { Button, Card, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -14,9 +14,9 @@ const LABEL: Record<ResourceKey, string> = { food: 'Food', wood: 'Wood', stone: 
 export default function CitadelPlanner() {
   const c = useAppStore((s) => s.citadel);
   const set = useAppStore((s) => s.setCitadel);
-  const from = Math.min(Math.max(1, c.from || 1), 40);
-  const atMax = from >= 40;
-  const to = atMax ? 40 : Math.min(Math.max(from + 1, c.to || 0), 40);
+  const from = Math.min(Math.max(1, c.from || 1), CITADEL_MAX);
+  const atMax = from >= CITADEL_MAX;
+  const to = atMax ? CITADEL_MAX : Math.min(Math.max(from + 1, c.to || 0), CITADEL_MAX);
   const plan = planCitadel(citadelLevels, from, to, c.owned, c.bonuses);
   const b = c.bonuses;
   const roster = useAppStore((s) => s.roster);
@@ -51,11 +51,12 @@ export default function CitadelPlanner() {
       <Stack.Screen options={{ title: 'Citadel Planner' }} />
       <Card>
         <Row>
-          <NumberField label="Current Citadel (1–40)" value={c.from} onChange={(n) => set({ from: Math.min(40, n) })} />
-          <NumberField label="Target Citadel" value={c.to} onChange={(n) => set({ to: Math.min(40, n) })} />
+          <NumberField label={`Current Citadel (1–${CITADEL_MAX})`} value={c.from} onChange={(n) => set({ from: Math.min(CITADEL_MAX, n) })} />
+          <NumberField label="Target Citadel" value={c.to} onChange={(n) => set({ to: Math.min(CITADEL_MAX, n) })} />
         </Row>
-        {atMax ? <Text style={[type.caption, { marginTop: space.sm, color: palette.success }]}>Citadel 40 is the maximum level.</Text>
+        {atMax ? <Text style={[type.caption, { marginTop: space.sm, color: palette.success }]}>{`Citadel ${CITADEL_MAX} is the maximum level.`}</Text>
           : c.to <= from ? <Text style={[type.caption, { marginTop: space.sm }]}>Showing Citadel {from} → {to}. Set a higher target to plan further.</Text> : null}
+        {to > 40 ? <Text style={[type.caption, { marginTop: space.sm, color: palette.warning }]}>Costs for Citadel 41–45 are not recorded yet, so totals only include levels up to 40.</Text> : null}
         <Row style={{ marginTop: space.md, justifyContent: 'space-between' }}>
           <Stat label="Base build time" value={formatDurationShort(plan.baseSeconds)} />
           <Stat label="Net build time" value={formatDurationShort(plan.netSeconds)} color={palette.cyan} align="right" />
