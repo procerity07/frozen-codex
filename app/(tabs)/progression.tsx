@@ -195,7 +195,7 @@ function BuildingCosts({ boosted }: { boosted: (l: CitadelLevel) => { cost: Reco
           <CollapsibleSection key={`${id}-${t}`} title={`Levels ${t}–${t + 9}`} initiallyOpen={false}>
             {part.map((r) => { const x = boosted(asLevel(r)); return (
               <Accordion key={r.level} title={`Lv. ${r.level}`} subtitle={[x.seconds === null ? null : formatDurationShort(x.seconds), r.requires].filter(Boolean).join(' · ')}>
-                {r.requires ? <Text style={type.body}>Requires {r.requires}</Text> : null}
+                {r.requires ? <Text style={type.body}>Requires {r.requires}</Text> : <Text style={type.caption}>Requirements not listed on the wiki for this level.</Text>}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginTop: space.sm }}>
                   {Object.entries(x.cost).filter(([, v]) => v).map(([k, v]) => <Stat key={k} label={resLabel(k)} value={fmt(v)} />)}
                 </View>
