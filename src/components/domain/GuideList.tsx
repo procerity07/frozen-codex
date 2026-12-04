@@ -10,7 +10,7 @@ import { InfoLines } from '@/components/domain/GameUI';
 /** Guides grouped by topic; each opens as its own readable page of section cards. */
 const GROUPS: { title: string; icon: LucideIcon; ids: string[] }[] = [
   { title: 'Getting started', icon: Sparkles, ids: ['new-player', 'daily-tricks', 'vip', 'troop-focus'] },
-  { title: 'Heroes', icon: Crown, ids: ['owned-heroes', 'soulfice', 'arena'] },
+  { title: 'Heroes', icon: Crown, ids: ['owned-heroes', 'arena'] },
   { title: 'Events and combat', icon: Swords, ids: ['save-for-events', 'monster-den', 'bosses', 'sanctuary'] },
   { title: 'Economy and growth', icon: Coins, ids: ['resources', 'institute', 'glory', 'gear-refine', 'gold-rush'] },
   { title: 'Other systems', icon: Flame, ids: ['dragon', 'mesdi-turret', 'greenhouse'] },

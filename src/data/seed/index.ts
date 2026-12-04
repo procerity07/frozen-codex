@@ -18,3 +18,5 @@ export { checklistTemplate, guides } from './guides';
 // 8: hero revision 2 (civil-skill value tables for My Heroes).
 // 9: hero revision 3 (in-game Saya table, five added heroes).
 export const SEED_VERSION = 147;
+
+export * from './soulfice';

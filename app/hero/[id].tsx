@@ -7,6 +7,7 @@ import type { CombatRole, Hero, HeroAuditField, Match3Skill } from '@/types/game
 import { getHero } from '@/db/repo';
 import { bondGroups, events } from '@/data/seed';
 import { ReportMistake } from '@/components/domain/FeedbackCard';
+import { SoulficeCard } from '@/components/domain/SoulficeCard';
 import { CurioCard } from '@/components/domain/CurioCard';
 import { HeroUpgradePlanner } from '@/components/domain/UpgradeTools';
 import { elementColors, palette, rarityColors, rarityLabels, space, tint, type } from '@/theme';
@@ -66,7 +67,7 @@ export default function HeroDetail() {
   const [hero, setHero] = useState<Hero | null | undefined>(undefined);
   useEffect(() => { getHero(String(id)).then(setHero).catch(() => setHero(null)); }, [id]);
   const rawEntry = useAppStore((st) => st.roster[String(id)]);
-  const [tab, setTab] = useState<'skills' | 'mine' | 'bonds' | 'info'>('skills');
+  const [tab, setTab] = useState<'skills' | 'mine' | 'gear' | 'bonds' | 'info'>('skills');
 
   if (hero === undefined) return <Screen scrollTop><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!hero) return <Screen><Stack.Screen options={{ title: 'Not found' }} /><EmptyState title="Hero not found" /></Screen>;
@@ -98,7 +99,7 @@ export default function HeroDetail() {
       </Card>
 
       <GameTabs
-        tabs={[{ key: 'skills' as const, label: 'Skills' }, { key: 'mine' as const, label: 'My hero' }, ...(hero.rarity >= 5 ? [{ key: 'bonds' as const, label: 'Bonds' }] : []), { key: 'info' as const, label: 'Info' }]}
+        tabs={[{ key: 'skills' as const, label: 'Skills' }, { key: 'mine' as const, label: 'My hero' }, { key: 'gear' as const, label: 'Gear' }, ...(hero.rarity >= 5 ? [{ key: 'bonds' as const, label: 'Bonds' }] : []), { key: 'info' as const, label: 'Info' }]}
         value={tab} onChange={setTab} />
       {tab === 'mine' ? (<FadeView key="mine">
       <MyHeroCard hero={hero} />
@@ -159,7 +160,7 @@ export default function HeroDetail() {
 
       </FadeView>) : null}
       {tab === 'bonds' && hero.rarity >= 5 ? (<FadeView key="bonds">
-      <CollapsibleSection title="Bonds & curio" icon={Users}>
+      <CollapsibleSection title="Bonds" icon={Users}>
       {groups.map((g) => (
         <Card key={g.id}>
           <Row style={{ justifyContent: 'space-between' }}>
@@ -169,7 +170,14 @@ export default function HeroDetail() {
           {g.bonuses.map((b, i) => <Text key={i} style={type.bodySecondary}>{b.level > 0 ? `Lv. ${b.level}: ` : ''}{b.effect}</Text>)}
         </Card>
       ))}
-      <CurioCard hero={hero} />
+      </CollapsibleSection>
+      </FadeView>) : null}
+      {tab === 'gear' ? (<FadeView key="gear">
+      <CollapsibleSection title="Soulfice" icon={Gem} subtitle="Soul stone: troop and hero boosts">
+        <SoulficeCard hero={hero} />
+      </CollapsibleSection>
+      <CollapsibleSection title="Curio" icon={Sparkles} subtitle={hero.rarity >= 5 ? 'Exclusive curio or Code of Light' : 'Only 5★ and 6★ heroes (Lv. 211+)'} initiallyOpen={hero.rarity >= 5}>
+        <CurioCard hero={hero} />
       </CollapsibleSection>
       </FadeView>) : null}
       {tab === 'info' ? (<FadeView key="info2">

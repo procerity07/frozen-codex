@@ -53,6 +53,8 @@ export interface AppState {
   myStats: Record<string, number>;
   /** Curio set up per hero: exclusive or Code of Light, quality, ascension stars and enhancement. */
   curioChoice: Record<string, CurioChoice>;
+  /** Soulfice equipped per hero. */
+  soulficeChoice: Record<string, { quality: string; kind: string; enhancement: number; equipped?: boolean }>;
   /** Speedups the player owns, by size in minutes. */
   speedups: Record<string, number>;
 
@@ -93,6 +95,7 @@ export interface AppState {
   setMyStat: (key: string, value: number) => void;
   setCurioChoice: (heroId: string, c: CurioChoice) => void;
   setSpeedup: (minutes: string, qty: number) => void;
+  setSoulficeChoice: (heroId: string, c: AppState['soulficeChoice'][string]) => void;
 }
 
 export type PersistedState = Omit<AppState, { [K in keyof AppState]: AppState[K] extends (...a: never[]) => unknown ? K : never }[keyof AppState]>;
@@ -127,6 +130,7 @@ export const defaultState: PersistedState = {
   myStats: {},
   curioChoice: {},
   speedups: {},
+  soulficeChoice: {},
 };
 
 export const useAppStore = create<AppState>()(
@@ -136,6 +140,7 @@ export const useAppStore = create<AppState>()(
       setTroopFocus: (troopFocus) => set({ troopFocus }),
       setTranslateMode: (translateMode) => set({ translateMode }),
       setCurioChoice: (heroId, c) => set({ curioChoice: { ...get().curioChoice, [heroId]: c } }),
+      setSoulficeChoice: (heroId, c) => set({ soulficeChoice: { ...get().soulficeChoice, [heroId]: c } }),
       setSpeedup: (m, qty) => set({ speedups: { ...get().speedups, [m]: Math.max(0, Math.floor(qty) || 0) } }),
       setMyStat: (key, value) => set({ myStats: { ...get().myStats, [key]: value } }),
       setRealm: (r) => set({ realm: { ...get().realm, ...r } }),
