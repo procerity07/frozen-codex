@@ -65,7 +65,8 @@ export function UpgradeSuggestions({ heroes }: { heroes: Hero[] }) {
               <Text style={type.caption}>{s.detail}</Text>
             </View>
           </Pressable>
-        )) : <Text style={type.caption}>Add your heroes with their levels and enhancement to get suggestions.</Text>}
+        )) : null}
+        {list.length ? <Text style={[type.caption, { marginTop: 6 }]}>Ranked by combat stats (Troop Capacity, your type's ATK, DEF and HP), not power. Several cheap upgrades usually beat one expensive one; time shard and level spending for Ace Lord days.</Text> : <Text style={type.caption}>Add your heroes with their levels and enhancement to get suggestions.</Text>}
       </Card>
     </CollapsibleSection>
   );
