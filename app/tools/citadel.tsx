@@ -1,12 +1,12 @@
-import { Switch, Text, View } from 'react-native';
+import { Pressable, Switch, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { SpeedupCalc } from '@/components/domain/UpgradeTools';
-import { CITADEL_MAX, citadelLevels, heroes } from '@/data/seed';
+import { CITADEL_MAX, buildingCosts, citadelLevels, heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { Button, Card, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table } from '@/components/ui';
+import { Accordion, Badge, Button, Card, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Stepper } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { civilBonuses } from '@/lib/roster';
-import { fmt, fmtFull, planCitadel, RESOURCE_KEYS, type ResourceKey } from '@/lib/calculators';
+import { fmt, fmtFull, planBuildings, planCitadel, RESOURCE_KEYS, type ResourceKey } from '@/lib/calculators';
 import { formatDurationShort } from '@/lib/time';
 
 const LABEL: Record<ResourceKey, string> = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Iron', ancientTome: 'Ancient Tome', astronomyTome: 'Astronomy Tome', gloryCodex: 'Glory Codex', goldStatue: 'Gold Statue', silverStatue: 'Silver Statue', apocalypseCodex: 'Apocalypse Codex' };
@@ -19,6 +19,14 @@ export default function CitadelPlanner() {
   const to = atMax ? CITADEL_MAX : Math.min(Math.max(from + 1, c.to || 0), CITADEL_MAX);
   const plan = planCitadel(citadelLevels, from, to, c.owned, c.bonuses);
   const b = c.bonuses;
+  const withBuildings = !c.skipBuildings;
+  const steps = planBuildings(citadelLevels, from, to, c.buildingLevels, buildingCosts, b);
+  const grand = Object.fromEntries(RESOURCE_KEYS.map((k) => [k, plan.totals[k] + (withBuildings ? steps.reduce((t, x) => t + x.totals[k], 0) : 0)])) as Record<ResourceKey, number>;
+  const short = (k: ResourceKey) => Math.max(0, grand[k] - (c.owned[k] ?? 0));
+  const buildingSeconds = steps.reduce((t, x) => t + x.netSeconds, 0);
+  const longest = steps.reduce((m, x) => Math.max(m, x.netSeconds), 0);
+  const setBLevel = (id: string, n: number) => set({ buildingLevels: { ...c.buildingLevels, [id]: n } });
+  const costLine = (cost: Record<string, number>) => RESOURCE_KEYS.filter((k) => cost[k]).map((k) => `${LABEL[k]} ${fmt(cost[k]!)}`).join(' · ');
   const roster = useAppStore((s) => s.roster);
   const buildBonuses = civilBonuses(heroes, roster).filter((x) => x.stat === 'buildSpeed' || x.stat === 'buildCost');
   const knownSpeed = buildBonuses.filter((x) => x.stat === 'buildSpeed' && x.active && x.value !== null).reduce((t, x) => t + x.value!, 0);
@@ -50,26 +58,88 @@ export default function CitadelPlanner() {
     <Screen>
       <Stack.Screen options={{ title: 'Citadel Planner' }} />
       <Card>
-        <Row>
-          <NumberField label={`Current Citadel (1–${CITADEL_MAX})`} value={c.from} onChange={(n) => set({ from: Math.min(CITADEL_MAX, n) })} />
-          <NumberField label="Target Citadel" value={c.to} onChange={(n) => set({ to: Math.min(CITADEL_MAX, n) })} />
+        <Row style={{ gap: space.md }}>
+          <Stepper label="Current Citadel" value={from} min={1} max={CITADEL_MAX} onChange={(n) => set({ from: n, to: Math.max(n + 1, c.to) })} />
+          <Stepper label="Target Citadel" value={to} min={Math.min(from + 1, CITADEL_MAX)} max={CITADEL_MAX} onChange={(n) => set({ to: n })} />
         </Row>
-        {atMax ? <Text style={[type.caption, { marginTop: space.sm, color: palette.success }]}>{`Citadel ${CITADEL_MAX} is the maximum level.`}</Text>
-          : c.to <= from ? <Text style={[type.caption, { marginTop: space.sm }]}>Showing Citadel {from} → {to}. Set a higher target to plan further.</Text> : null}
-        {to > 40 ? <Text style={[type.caption, { marginTop: space.sm, color: palette.warning }]}>Citadel 41–45 costs come from a player calculator.</Text> : null}
-        <Row style={{ marginTop: space.md, justifyContent: 'space-between' }}>
-          <Stat label="Base build time" value={formatDurationShort(plan.baseSeconds)} />
-          <Stat label="Net build time" value={formatDurationShort(plan.netSeconds)} color={palette.cyan} align="right" />
+        {atMax ? <Text style={[type.caption, { marginTop: space.sm, color: palette.success }]}>{`Citadel ${CITADEL_MAX} is the maximum level.`}</Text> : null}
+        <Row style={{ marginTop: space.lg, justifyContent: 'space-between' }}>
+          <Stat label="Citadel time" value={formatDurationShort(plan.netSeconds)} color={palette.cyan} />
+          <Stat label="Buildings first" value={withBuildings && steps.length ? formatDurationShort(buildingSeconds) : '—'} align="right" />
         </Row>
+        <Text style={[type.caption, { marginTop: space.sm }]}>
+          {plan.speed > 1 ? `Times include +${Math.round((plan.speed - 1) * 100)}% build speed. ` : 'No build speed boosts set. '}
+          {withBuildings && steps.length ? `Building upgrades add up to ${formatDurationShort(buildingSeconds)} of builder time; the longest is ${formatDurationShort(longest)}.` : ''}
+        </Text>
         {plan.unknownTimeLevels.length ? (
-          <Text style={[type.caption, { marginTop: space.sm, color: palette.gold }]}>
-            Build time unknown for Citadel {plan.unknownTimeLevels.join(', ')} — not included in these totals.
-          </Text>
+          <Text style={[type.caption, { marginTop: space.sm, color: palette.gold }]}>Build time unknown for Citadel {plan.unknownTimeLevels.join(', ')}; not counted.</Text>
         ) : null}
+        <Row style={{ marginTop: space.md, justifyContent: 'space-between', alignItems: 'center' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={type.body}>Include required buildings</Text>
+            <Text style={type.caption}>Adds the Wall, War Hall and other upgrades each Citadel level needs.</Text>
+          </View>
+          <Switch value={withBuildings} onValueChange={() => set({ skipBuildings: withBuildings })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+        </Row>
       </Card>
+
+      <SectionHeader title="What you need" subtitle={`Citadel ${from} → ${to}${withBuildings && steps.length ? ' plus buildings' : ''} · type what you own`} />
+      <Card style={{ paddingVertical: space.sm }}>
+        <Row style={{ paddingVertical: 6 }}>
+          <Text style={[type.caption, { flex: 1.3 }]}>Item</Text>
+          <Text style={[type.caption, { flex: 1, textAlign: 'right' }]}>Needed</Text>
+          <Text style={[type.caption, { width: 110, textAlign: 'right' }]}>Owned</Text>
+          <Text style={[type.caption, { flex: 1, textAlign: 'right' }]}>Short</Text>
+        </Row>
+        {RESOURCE_KEYS.filter((k) => grand[k] > 0).map((k) => (
+          <Row key={k} style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: palette.border, alignItems: 'center' }}>
+            <Text style={[type.body, { flex: 1.3 }]} numberOfLines={1}>{LABEL[k]}</Text>
+            <Text style={[type.numberSmall, { flex: 1, textAlign: 'right' }]}>{fmt(grand[k])}</Text>
+            <View style={{ width: 110, paddingLeft: space.sm }}><NumberField value={c.owned[k] ?? 0} onChange={(n) => set({ owned: { ...c.owned, [k]: n } })} /></View>
+            <Text style={[type.numberSmall, { flex: 1, textAlign: 'right', color: short(k) ? palette.danger : palette.success }]}>{short(k) ? fmt(short(k)) : '✓'}</Text>
+          </Row>
+        ))}
+      </Card>
+
+      {withBuildings ? (<>
+        <SectionHeader title="Buildings to upgrade first" subtitle={steps.length ? 'Tap one to see each level. Set its current level if it differs.' : 'Nothing extra needed for this range'} />
+        {steps.map((x) => (
+          <Accordion key={x.id} title={`${x.name} ${x.from} → ${x.to}`} subtitle={`${formatDurationShort(x.netSeconds)} · ${costLine(x.totals)}`} accent={palette.cyan}>
+            <Row style={{ alignItems: 'flex-end', gap: space.md }}>
+              <NumberField label="Current level" value={x.from} onChange={(n) => setBLevel(x.id, Math.min(n, x.to))} width={120} />
+              <Text style={[type.caption, { flex: 1 }]}>Needed at Lv. {x.to} for Citadel {citadelLevels.find((l) => l.requires.some((r) => r.building === x.name && r.level === x.to))?.level ?? to}.</Text>
+            </Row>
+            {x.levels.map((l) => (
+              <View key={l.level} style={{ marginTop: space.sm, paddingTop: space.sm, borderTopWidth: 1, borderTopColor: palette.border }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <Text style={type.heading}>Lv. {l.level}</Text>
+                  <Text style={type.numberSmall}>{l.seconds === null ? 'Time unknown' : formatDurationShort(l.seconds)}</Text>
+                </Row>
+                <Text style={type.bodySecondary}>{costLine(l.cost)}</Text>
+              </View>
+            ))}
+            {x.missing.length ? <Text style={[type.caption, { marginTop: space.sm, color: palette.gold }]}>No cost recorded for Lv. {x.missing.join(', ')}; not counted.</Text> : null}
+          </Accordion>
+        ))}
+      </>) : null}
+
+      <SectionHeader title="Citadel levels" subtitle={`${plan.levels.length} upgrade${plan.levels.length === 1 ? '' : 's'}`} />
+      {plan.levels.map((l) => (
+        <Accordion key={l.level} title={`Citadel ${l.level}`} subtitle={formatDurationShort((l.baseSeconds ?? 0) / plan.speed)}>
+          {l.requires.length ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {l.requires.map((r) => <Badge key={r.building} label={`${r.building} ${r.level}`} color={palette.cyan} />)}
+            </View>
+          ) : <Text style={type.caption}>Requirements not recorded.</Text>}
+          <Text style={[type.bodySecondary, { marginTop: space.sm }]}>{costLine(l.cost as unknown as Record<string, number>)}</Text>
+        </Accordion>
+      ))}
+      {to > 40 ? <Text style={[type.caption, { marginTop: space.sm }]}>Citadel 41–45 costs come from a player calculator.</Text> : null}
+
       <SpeedupCalc needSeconds={plan.netSeconds} label={`Citadel ${from} → ${to}`} />
 
-      <SectionHeader title="Boosts" subtitle="Switch each on or off; values are kept" />
+      <CollapsibleSection title="Boosts" subtitle={`Build speed +${Math.round((plan.speed - 1) * 100)}%${isOn('costReductionPct') && b.costReductionPct ? ` · cost −${b.costReductionPct}%` : ''} · switch each on or off`} initiallyOpen={false}>
+
       <Card>
         <Text style={type.heading}>Build speed</Text>
         {boost('civilSpeedPct', 'Civil hero speed', "Saya, Elsa and other heroes with Construction Speed")}
@@ -121,28 +191,7 @@ export default function CitadelPlanner() {
         )}
       </Card>
 
-      <SectionHeader title="Resource deficit" subtitle={`Citadel ${from} → ${to}`} />
-      {RESOURCE_KEYS.filter((k) => plan.totals[k] > 0).map((k) => (
-        <Card key={k} style={{ padding: space.md }} accent={plan.deficit[k] > 0 ? palette.danger : palette.success}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={type.heading}>{LABEL[k]}</Text>
-            <Text style={[type.number, { color: plan.deficit[k] > 0 ? palette.danger : palette.success }]}>{plan.deficit[k] > 0 ? `-${fmt(plan.deficit[k])}` : 'Covered'}</Text>
-          </Row>
-          <Row style={{ marginTop: space.sm }}>
-            <Stat label="Needed" value={fmt(plan.totals[k])} />
-            <View style={{ flex: 1 }} />
-            <NumberField label="Owned" value={c.owned[k] ?? 0} onChange={(n) => set({ owned: { ...c.owned, [k]: n } })} width={140} />
-          </Row>
-        </Card>
-      ))}
-
-      <SectionHeader title="Prerequisite chain" />
-      <Table rows={plan.levels} columns={[
-        { key: 'l', title: 'Lv', flex: 0.4, render: (r) => String(r.level) },
-        { key: 'r', title: 'Requires', flex: 2.4, render: (r) => r.requires.map((q) => `${q.building} ${q.level}`).join(', ') },
-        { key: 't', title: 'Time', align: 'right', flex: 1.1, render: (r) => r.baseSeconds === null ? 'Unknown' : formatDurationShort(r.baseSeconds / plan.speed) },
-      ]} />
-      <Text style={[type.caption, { marginTop: space.sm }]}>Totals: {RESOURCE_KEYS.filter((k) => plan.totals[k]).map((k) => `${LABEL[k]} ${fmtFull(plan.totals[k])}`).join(' · ')}</Text>
+      </CollapsibleSection>
       <ConfidenceNote confidence="community" />
     </Screen>
   );

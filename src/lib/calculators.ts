@@ -92,6 +92,57 @@ export function planCitadel(all: CitadelLevel[], from: number, to: number, owned
   return { levels, totals, deficit, baseSeconds, netSeconds: baseSeconds / speed, unknownTimeLevels, speed };
 }
 
+/** Citadel requirement names (old and new spellings) → building id used in buildingCosts. */
+export const BUILDING_ID: Record<string, string> = {
+  'Wall': 'wall', 'War Hall': 'war-hall', 'Institute': 'institute', 'Research Center': 'institute', 'Embassy': 'embassy', 'Lookout': 'lookout',
+  'Warehouse': 'warehouse', 'Medical Tent': 'medical-tent', 'Posthouse': 'posthouse', 'Weapon Forge': 'weapon-forge', 'Residence': 'residence',
+  'Dragon Lair': 'dragon-lair', "Dragon's Lair": 'dragon-lair', 'Farm': 'farm', 'Lumberyard': 'lumberyard', 'Quarry': 'quarry', 'Furnace': 'furnace',
+  'Infantry Camp': 'infantry-camp', 'Archer Camp': 'archer-camp', 'Archery Camp': 'archer-camp', 'Shooter Camp': 'archer-camp',
+  'Cavalry Camp': 'cavalry-camp', 'Vehicle Workshop': 'vehicle-workshop', 'Vehicle Depot': 'vehicle-workshop', 'Wishing Pool': 'wishing-pool',
+};
+
+export interface BuildingStep { id: string; name: string; from: number; to: number; totals: Record<ResourceKey, number>; baseSeconds: number; netSeconds: number; levels: { level: number; cost: Record<string, number>; seconds: number | null }[]; missing: number[] }
+
+/** Buildings the Citadel levels in (from, to] require, each taken from its current level up to the highest level needed. */
+export function planBuildings(
+  all: CitadelLevel[], from: number, to: number, current: Record<string, number> | undefined,
+  costs: Record<string, { level: number; cost: Record<string, number>; seconds: number | null }[]>, b: BuildBonuses,
+): BuildingStep[] {
+  const need = new Map<string, { name: string; level: number }>();
+  const had = new Map<string, number>();
+  for (const l of all) for (const r of l.requires) {
+    const id = BUILDING_ID[r.building]; if (!id) continue;
+    if (l.level <= from) had.set(id, Math.max(had.get(id) ?? 0, r.level));
+    else if (l.level <= to && r.level > (need.get(id)?.level ?? 0)) need.set(id, { name: r.building, level: r.level });
+  }
+  const on = (k: keyof NonNullable<BuildBonuses['off']>) => !b.off?.[k];
+  const pct = (k: 'civilSpeedPct' | 'builderGearPct' | 'vipPct' | 'institutePct' | 'costReductionPct') => (on(k) ? Math.max(0, b[k] || 0) : 0);
+  const costMult = Math.max(0, 1 - Math.min(100, pct('costReductionPct')) / 100);
+  const speed = 1 + (pct('civilSpeedPct') + pct('builderGearPct') + pct('vipPct') + pct('institutePct')) / 100;
+  const out: BuildingStep[] = [];
+  for (const [id, n] of need) {
+    const start = current?.[id] ?? Math.max(had.get(id) ?? 0, from - 1);
+    if (start >= n.level) continue;
+    const rows = costs[id] ?? [];
+    const totals = Object.fromEntries(RESOURCE_KEYS.map((k) => [k, 0])) as Record<ResourceKey, number>;
+    const levels: BuildingStep['levels'] = []; const missing: number[] = []; let baseSeconds = 0;
+    for (let lv = start + 1; lv <= n.level; lv++) {
+      const r = rows.find((x) => x.level === lv);
+      if (!r || !Object.keys(r.cost).length) { missing.push(lv); continue; }
+      const cost: Record<string, number> = {};
+      for (const k of RESOURCE_KEYS) {
+        const base = r.cost[k] ?? 0; if (!base) continue;
+        const flat = on('flatCut') ? Math.max(0, (b.flatCut as Record<string, number> | undefined)?.[k] ?? 0) : 0;
+        cost[k] = Math.max(0, Math.round(base * costMult) - flat); totals[k] += cost[k];
+      }
+      baseSeconds += r.seconds ?? 0;
+      levels.push({ level: lv, cost, seconds: r.seconds === null ? null : r.seconds / speed });
+    }
+    out.push({ id, name: n.name, from: start, to: n.level, totals, baseSeconds, netSeconds: baseSeconds / speed, levels, missing });
+  }
+  return out.sort((x, y) => y.netSeconds - x.netSeconds);
+}
+
 /** Recursively expands the prerequisite tree for a Citadel level (one hop per building, using Citadel rows). */
 export function prerequisiteTree(all: CitadelLevel[], level: number): { building: string; level: number }[] {
   const row = all.find((l) => l.level === level);
