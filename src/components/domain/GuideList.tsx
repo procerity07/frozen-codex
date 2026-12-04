@@ -6,18 +6,20 @@ import { guides } from '@/data/seed';
 import { palette, radius, space, type } from '@/theme';
 import { Card, Row, Screen } from '@/components/ui';
 import { InfoLines } from '@/components/domain/GameUI';
+import { DocGuide } from '@/components/domain/DocGuide';
 
 /** Guides grouped by topic; each opens as its own readable page of section cards. */
 const GROUPS: { title: string; icon: LucideIcon; ids: string[] }[] = [
   { title: 'Getting started', icon: Sparkles, ids: ['new-player', 'daily-tricks', 'vip', 'troop-focus'] },
   { title: 'Heroes', icon: Crown, ids: ['owned-heroes', 'arena'] },
   { title: 'Events and combat', icon: Swords, ids: ['save-for-events', 'monster-den', 'bosses', 'sanctuary'] },
-  { title: 'Economy and growth', icon: Coins, ids: ['resources', 'institute', 'glory', 'gear-refine', 'gold-rush'] },
+  { title: 'Economy and growth', icon: Coins, ids: ['gathering-pixelking', 'resources', 'institute', 'glory', 'gear-refine', 'gold-rush'] },
   { title: 'Other systems', icon: Flame, ids: ['dragon', 'mesdi-turret', 'greenhouse'] },
 ];
 
 function GuidePage({ id, onBack }: { id: string; onBack: () => void }) {
   const g = guides.find((x) => x.id === id)!;
+  if (g.doc) return <DocGuide g={g} onBack={onBack} />;
   return (
     <Screen scrollTop>
       <Pressable onPress={onBack} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: space.xs }}>

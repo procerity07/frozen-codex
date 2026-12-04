@@ -1,3 +1,4 @@
+import { gatheringGuide } from './guideGathering';
 import type { ChecklistTemplateItem, Guide } from '@/types/game';
 
 export const guides: Guide[] = [
@@ -189,6 +190,7 @@ export const guides: Guide[] = [
       { heading: 'Draconic Stone Refinement', points: ['Refinement Lv. 0 → 1 gives Troop ATK, DEF and HP +2% each.', 'It needs 6 equipped 4★ stones of Uncommon quality or better, plus 50 Refinement Crests.'] },
     ],
   },
+  gatheringGuide,
 ];
 
 export const checklistTemplate: ChecklistTemplateItem[] = [

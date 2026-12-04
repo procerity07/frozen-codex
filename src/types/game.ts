@@ -431,9 +431,21 @@ export interface Shop {
   checkedOn?: string;
 }
 
+/** Rich content block for guides laid out like a document (paragraphs, lists, tables). */
+export type GuideBlock =
+  | { p: string }
+  | { h: string }
+  | { ol: string[] }
+  | { ul: string[] }
+  | { formula: string }
+  | { table: string[][] }
+  | { label: string };
+
 export interface GuideSection {
   heading: string;
   points: string[];
+  /** When set, the section renders these blocks instead of bullet points. */
+  blocks?: GuideBlock[];
 }
 
 export interface Guide {
@@ -441,6 +453,8 @@ export interface Guide {
   title: string;
   summary: string;
   sections: GuideSection[];
+  /** Document-style guide: cover details, author credit and support link. */
+  doc?: { kicker: string; subtitle: string; tagline: string; author: string; updated: string; footer: string; supportUrl?: string };
 }
 
 export interface ChecklistTemplateItem {
