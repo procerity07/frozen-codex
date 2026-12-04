@@ -387,6 +387,8 @@ ok(searchEverything('boyd')[0]?.title === 'Boyd' && searchEverything('oblivion')
   const four = seed.heroes.find((h) => h.rarity === 4 && h.unitType === 'Archer')!;
   const tie = recommendMarch(seed.heroes, { [four.id]: e(4, 100, 3), [five.id]: e(5, 100, 3) }, 'Archer', 'beginner').picks;
   ok(tie[0]?.hero.id === five.id, 'same enhancement: the higher-star hero ranks first');
+  const two = seed.heroes.find((h) => h.rarity === 2 && h.unitType === 'Cavalry');
+  if (two) { const b = recommendMarch(seed.heroes, { [two.id]: e(2, 100, 5), [H('Boyd').id]: e(5, 100, 4) }, 'Cavalry', 'beginner').picks; ok(b[0]?.hero.name === 'Boyd', 'a 5-star +4 ranks above a 2-star +5'); }
   const same = seed.heroes.filter((h) => h.rarity === 5 && h.unitType === 'Archer').slice(0, 2);
   const rank5 = recommendMarch(seed.heroes, { [same[0]!.id]: e(5, 100, 2), [same[1]!.id]: e(5, 100, 5) }, 'Archer', 'beginner').picks;
   ok(rank5[0]?.hero.id === same[1]!.id, 'same stars: +5 ranks first');

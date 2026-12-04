@@ -59,9 +59,11 @@ function score(p: { entry: RosterEntry; mainPct: number; helps: Buff[] }, type: 
   // Type-specific ATK is worth far more than general Troop ATK; locked skills count for half until unlocked.
   const w = (b: Buff) => (b.target === type ? (b.stat === 'ATK' ? 100 : 30) : b.stat === 'ATK' ? 40 : 15) * (b.unlocked ? 1 : 0.5);
   const buffs = p.helps.reduce((t, b) => t + w(b), 0);
-  // Enhancement first: every hero's main troop skill is 100/120/150/200/300/500% of troop ATK, so a 4★ +5 (500%)
-  // beats a 5★ +3 (200%). Star rarity only breaks ties at the same enhancement, then skills for the type, then level.
-  return p.mainPct * 1_000_000 + p.entry.stars * 10_000 + buffs + p.entry.level / 100;
+  // Enhancement drives the main troop skill (100/120/150/200/300/500%), but lower-star heroes have much lower
+  // base stats, so the skill is weighted by star rarity: a 4★ +5 (500 x 0.8 = 400) beats a 5★ +3 (200), and a
+  // 5★ +4 (300) beats a 2★ +5 (500 x 0.4 = 200). Stars break exact ties, then skills for the type, then level.
+  const starWeight = ({ 2: 0.4, 3: 0.6, 4: 0.8, 5: 1, 6: 1.2 } as Record<number, number>)[p.entry.stars] ?? 1;
+  return p.mainPct * starWeight * 1_000_000 + p.entry.stars * 10_000 + buffs + p.entry.level / 100;
 }
 
 export interface MarchPlan { type: MarchType; mode: MarchMode; picks: MarchPick[]; notes: string[] }
