@@ -101,6 +101,7 @@ const citadelTable: Record<number, CitadelRow> = {
   // Lv. 41 from a player cost calculator (Dec 2026); requirements not known. 
   41: { requires: [], time: 110_429_160, food: 503_850_830, wood: 204_363_871, stone: 60_544_156, iron: 30_241_477, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 500 },
   42: { requires: [], time: 115_950_600, food: 529_043_372, wood: 214_582_065, stone: 63_571_364, iron: 31_753_551, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 1_000 },
+  43: { requires: [], time: 121_748_100, food: 555_495_541, wood: 225_311_168, stone: 66_749_932, iron: 33_341_229, ancientTome: 75_000, gloryCodex: 1_500, goldStatue: 10_400, apocalypseCodex: 1_500 },
 };
 
 import buildingCostsJson from './buildingCosts.json';
@@ -140,8 +141,8 @@ export const citadelLevels: CitadelLevel[] = [...Object.entries(citadelTable).ma
   unlocks: unlockNotes[Number(lv)] ?? [],
   confidence: 'community' as const,
 })),
-  // Levels 43–45: requirements and costs not recorded yet (only the Upgrade Effect screen).
-  ...[43, 44, 45].map((level) => ({ level, requires: [], cost: { food: 0, wood: 0, stone: 0, iron: 0 }, baseSeconds: null, unlocks: [] as string[], confidence: 'community' as const })),
+  // Levels 44–45: requirements and costs not recorded yet (only the Upgrade Effect screen).
+  ...[44, 45].map((level) => ({ level, requires: [], cost: { food: 0, wood: 0, stone: 0, iron: 0 }, baseSeconds: null, unlocks: [] as string[], confidence: 'community' as const })),
 ];
 
 export const gearSlots: GearSlot[] = [
