@@ -138,11 +138,12 @@ function CitadelView() {
   return (
     <>
       {toggle}
-      <CollapsibleSection title="Citadel Lv. 1–45" subtitle="Requirements and costs by level" right={<Button compact icon={Calculator} label="Planner" onPress={() => router.push('/tools/citadel')} />}>
-      {[1, 11, 21, 31, 41].map((t) => (
-        <CollapsibleSection key={t} title={`Levels ${t}–${Math.min(t + 9, CITADEL_MAX)}`} initiallyOpen={myLevel + 1 >= t && myLevel + 1 <= t + 9}>
-      {citadelLevels.filter((l) => l.level >= t && l.level <= t + 9).map((l) => (
-        <Accordion key={l.level} title={`Citadel ${l.level}${l.level === myLevel + 1 ? ' · next' : l.level <= myLevel ? ' ✓' : ''}`} subtitle={l.unlocks.length ? `Unlocks: ${l.unlocks.join(', ')}` : l.requires.map((r) => `${r.building} ${r.level}`).join(' · ') || 'Starting level'} accent={l.unlocks.length ? palette.gold : undefined}>
+      <CollapsibleSection title={myLevel >= CITADEL_MAX ? 'Citadel maxed' : `Citadel Lv. ${myLevel + 1}–${CITADEL_MAX}`} subtitle="Your next level and the ones after it" right={<Button compact icon={Calculator} label="Planner" onPress={() => router.push('/tools/citadel')} />}>
+      <Text style={[type.caption, { marginBottom: space.sm }]}>{myLevel >= CITADEL_MAX ? 'You have reached the highest Citadel level.' : `Levels you have already passed are hidden. Your Citadel is set to Lv. ${myLevel} in the Planner.`}</Text>
+      {[1, 11, 21, 31, 41].filter((t) => t + 9 > myLevel && t <= CITADEL_MAX).map((t) => { const from = Math.max(t, myLevel + 1); return (
+        <CollapsibleSection key={t} title={`Levels ${from}–${Math.min(t + 9, CITADEL_MAX)}`} initiallyOpen={myLevel + 1 >= t && myLevel + 1 <= t + 9}>
+      {citadelLevels.filter((l) => l.level >= from && l.level <= t + 9).map((l) => (
+        <Accordion key={l.level} title={`Citadel ${l.level}${l.level === myLevel + 1 ? ' · next' : ''}`} subtitle={l.unlocks.length ? `Unlocks: ${l.unlocks.join(', ')}` : l.requires.map((r) => `${r.building} ${r.level}`).join(' · ') || 'Starting level'} accent={l.unlocks.length ? palette.gold : undefined}>
           {l.requires.length ? (
             <>
               <Text style={[type.caption, { marginBottom: 4 }]}>Requires</Text>
@@ -159,7 +160,7 @@ function CitadelView() {
         </Accordion>
       ))}
         </CollapsibleSection>
-      ))}
+      ); })}
       <ConfidenceNote confidence="community" />
       </CollapsibleSection>
       <BuildingCosts boosted={boosted} />
