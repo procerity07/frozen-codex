@@ -1,6 +1,6 @@
 {
-  "version": 141,
-  "publishedAt": "2026-12-05T01:33:27.675Z",
+  "version": 142,
+  "publishedAt": "2026-12-05T01:44:33.778Z",
   "packs": {
     "heroes": [
       {
@@ -9510,7 +9510,7 @@
           "Salvaging for Enhance materials gives no points.",
           "Runs for one day (in-game timer); Point Reward, Personal Rank and Realm Rank tabs.",
           "Personal Rank: you need at least 1,000,000 points to qualify; rank rewards scale with how many times the event has run on your realm. Rankings update every hour.",
-          "Personal Rank rewards (Curio scroll cards): #1 30, #2 25, #3 20, Top 1% 15, Top 2% 12, Top 5% 10, Top 10% 8, Top 30% 6, Top 50% 4, Top 75% 3, Last 25% 2 (plus 10K Hero EXP potions and 60m speedups)."
+          "Personal Rank rewards (Curio scroll cards, plus 10K Hero EXP potions and 60m speedups): #1 30 · #2 25 · #3 20 · Top 1% 15 · Top 2% 12 · Top 5% 10 · Top 10% 8 · Top 30% 6 · Top 50% 4 · Top 75% 3 · Last 25% 2"
         ],
         "id": "curio-event",
         "revision": 80
@@ -9612,7 +9612,7 @@
           "Each window has its own theme (material) and its own phase targets, so the points and rewards change every time. Check the in-game event for the current window.",
           "Example window (3 Dec 2026, speedups theme): Build, Research or Training Speedup 15 points per minute; phases up to 625,000 (2 hero shards, 1,200 Diamonds, 5x 60m Speedup, Haste). Another window the same day topped out at 800,000.",
           "Example window (4 Dec 2026, gear and totem theme): points match Arms Race Day 3 gear and Day 4 totem values (1★ essence 100 · Energy Spinel 1,000 · Energy Crystal 5,000 · 3★ Combat Gear 30,000 · 4★ 150,000 · 5★ 500,000 · 3★ Totem 15,000 · 4★ 60,000 · 5★ 300,000 · Arcane Core 50,000 · Guardian Stone 10,000 · Energy Stone 1,000 · rune and spell scrolls 7,500,000); phases 37,500 · 100,000 · 250,000 · 437,500 · 625,000 (same rewards as the speedups window).",
-          "Points: get Dragon Civil or Military Pts, or Mark of Glory and Holy Emblem (this window, in-game).",
+          "Points: get Dragon Civil or Military, or Mark of Glory and Holy Emblem (this window, in-game).",
           "Phase rewards: 37,500 → 100 Diamonds · 100,000 → 10 Lucky Star Coins, 3x 60m Speedup · 250,000 → 500 Diamonds, 2 scrolls, 10 chests · 437,500 → 100 each of red, green, blue and purple 1★ essence · 625,000 → 2 Lylia shards, 1,200 Diamonds, 5x 60m Speedup, 1x March Speed +25%.",
           "Each window draws a random theme from a fixed set for that time of day.",
           "00:00–07:55: Curio, Gear & Totem, Hero Upgrade, Rune & Holystone, Train/Build/Research Speedup.",
@@ -9632,7 +9632,7 @@
         "rewards": [
           "Ace Hero I cards",
           "Diamonds",
-          "Dragon Military and Civil points",
+          "Dragon Military Pts and Civil points",
           "Holystone and essences"
         ],
         "confidence": "community",
@@ -9647,7 +9647,7 @@
         "rules": [
           "Points from acquiring Holystone materials and obtaining Lucky Star Coins (in-game).",
           "Phases: 8,640 / 17,280 / 31,680 / 43,200 (scroll + 3x 60m speedups + 10x 10K Food + 10x 10K Wood each) / 108,000 / 216,000 / 324,000 / 450,000 / 720,000 / 900,000.",
-          "Phase 5: 200 Diamonds, 20 Dragon EXP, 3x 30m speedups, stone and iron. Phase 6: 2 red hero cards, 10x 20K Food, 40 Dragon Military 500-pt items. Phase 7: 3 red cards, 40 Dragon Civil 500-pt items. Phase 8: 500 Diamonds, 100 blue 1-star essence. Phase 9: 5 red cards, 2x 10K Hero EXP books. Phase 10: 2,000 Diamonds, 30% boost, 24h speedup.",
+          "Phase 5: 200 Diamonds, 20 Dragon EXP, 3x 30m speedups, stone and iron. Phase 6: 2 red hero cards, 10x 20K Food, 40 Dragon Military Pts 500-pt items. Phase 7: 3 red cards, 40 Dragon Civil 500-pt items. Phase 8: 500 Diamonds, 100 blue 1-star essence. Phase 9: 5 red cards, 2x 10K Hero EXP books. Phase 10: 2,000 Diamonds, 30% boost, 24h speedup.",
           "Personal rank needs 900,000+ points; rank 1 gets 30 Ace Hero I cards (choose an Ace Hero shard, e.g. Apan or Norris), 20 potions, 30x 60m, resources."
         ],
         "id": "ancient-prologue-arms-race",
@@ -9690,7 +9690,7 @@
         "rewards": [
           "4★ crystals",
           "1★ essences",
-          "Dragon Military and Civil Pts",
+          "Dragon Military Pts and Civil Pts",
           "Diamond chests",
           "EXP Potions"
         ],
@@ -9712,7 +9712,7 @@
             "title": "Phase rewards",
             "summary": "All 10 phases at 2,000,000",
             "lines": [
-              "Phases: 100,000 points 10 red 4★ crystals · 200,000 points 100 red 1★ essence · 300,000 points 20 + 20 Dragon Military and Civil 500-pt items · 400,000 points 30 green 4★ crystals, 10 green essence · 600,000 points 200-Diamond chest, 20 + 20 Dragon items · 800,000 points 10 red 4★ crystals, 200 red essence · 1,000,000 points 20 + 20 Dragon items · 1,200,000 points 50 blue 4★ crystals, 20 blue essence · 1,500,000 points 10x 5,000 Dragon EXP, 40 + 40 Dragon items · 2,000,000 points 800-Diamond chest, 5 scrolls, 10x 1,000-EXP Potion"
+              "Phases: 100,000 points 10 red 4★ crystals · 200,000 points 100 red 1★ essence · 300,000 points 20 + 20 Dragon Military Pts and Civil 500-pt items · 400,000 points 30 green 4★ crystals, 10 green essence · 600,000 points 200-Diamond chest, 20 + 20 Dragon items · 800,000 points 10 red 4★ crystals, 200 red essence · 1,000,000 points 20 + 20 Dragon items · 1,200,000 points 50 blue 4★ crystals, 20 blue essence · 1,500,000 points 10x 5,000 Dragon EXP, 40 + 40 Dragon items · 2,000,000 points 800-Diamond chest, 5 scrolls, 10x 1,000-EXP Potion"
             ]
           }
         ],
@@ -9748,17 +9748,16 @@
         "rules": [
           "Rules (in-game): deploy heroes of the listed elements and minimum stars; challenge as often as attempts allow, only your highest damage counts; rank rewards use your best damage; monsters use skills from round 11 and are immune to Stun and Silence; ties go to whoever reached the score first.",
           "Elemental Seal I (3 Dec 2026): Ice and Light heroes, 3★ or higher, 10 attempts.",
-          "Elemental Seal I phases: 125 points 6+6 2K Food/Wood · 375 points 12+12 · 750 points 24+24 · 1,500 points 36+36 · 3,000 points 60+60 · 6,000 points 5 red essence, 100-Diamond chest, 72+72, Stone, Iron · 9,000 points 10 red essence, 84+84 · 12,500 points 20 red essence, 96+96 · 20,000 points 40 red essence, 108+108 · 25,000 points 50 red essence, 400-Diamond chest, 120+120, Stone, Iron",
+          "Elemental Seal I phases (red 1★ essence): 125 points 6 Food 2K, 6 Wood 2K · 375 points 12 Food 2K, 12 Wood 2K · 750 points 24 Food 2K, 24 Wood 2K · 1,500 points 36 Food 2K, 36 Wood 2K · 3,000 points 60 Food 2K, 60 Wood 2K · 6,000 points 5 Essence, 100 Diamonds, 72 Food 2K, 72 Wood 2K, Stone, Iron · 9,000 points 10 Essence, 84 Food 2K, 84 Wood 2K · 12,500 points 20 Essence, 96 Food 2K, 96 Wood 2K · 20,000 points 40 Essence, 108 Food 2K, 108 Wood 2K · 25,000 points 50 Essence, 400 Diamonds, 120 Food 2K, 120 Wood 2K, Stone, Iron",
           "Deploy heroes of the required elements and star level (Seal III: all five elements, 3★ or higher).",
           "Challenge as often as you like; your highest damage counts.",
           "Rank rewards at the end are based on your highest damage; ties go to whoever reached the score first.",
           "Monsters start using skills from round 11 and are immune to Stun and Silence.",
-          "Elemental Seal III phase rewards: 275 → 6 + 6 (2,000 Food / 2,000 Wood packs) · 825 → 12 + 12 · 1,650 → 24 + 24 · 3,300 → 36 + 36 · 6,600 → 60 + 60 · 13,200 → 5 blue 1★ essence, 100-Diamond chest, 72 + 72 packs and stone · 19,800 → 10 blue essence, 84 + 84 packs, 20 stone (1,000), 20 iron (500) · 27,500 → 20 essence, 96 + 96, 30 + 30 · 44,000 → 40 essence, 108 + 108, 50 stone, 40 iron · 55,000 → 50 essence, 400-Diamond chest, 120 + 120, 100 stone, 80 iron.",
           "Elemental Seal II (4 Dec 2026): Nature, Dark and Fire heroes, 3★ or higher, 10 attempts.",
-          "Elemental Seal II phases: 150 points 6+6 2K Food/Wood · 450 points 12+12 · 900 points 24+24 · 1,800 points 36+36 · 3,600 points 60+60 · 7,200 points 5 green essence, 100-Diamond chest, 72+72, Stone, Iron · 10,800 points 10 green essence, 84+84 · 15,000 points 20 green essence, 96+96 · 24,000 points 40 green essence, 108+108 · 30,000 points 50 green essence, 400-Diamond chest, 120+120, Stone, Iron",
+          "Elemental Seal II phases (green 1★ essence): 150 points 6 Food 2K, 6 Wood 2K · 450 points 12 Food 2K, 12 Wood 2K · 900 points 24 Food 2K, 24 Wood 2K · 1,800 points 36 Food 2K, 36 Wood 2K · 3,600 points 60 Food 2K, 60 Wood 2K · 7,200 points 5 Essence, 100 Diamonds, 72 Food 2K, 72 Wood 2K, Stone, Iron · 10,800 points 10 Essence, 84 Food 2K, 84 Wood 2K · 15,000 points 20 Essence, 96 Food 2K, 96 Wood 2K · 24,000 points 40 Essence, 108 Food 2K, 108 Wood 2K · 30,000 points 50 Essence, 400 Diamonds, 120 Food 2K, 120 Wood 2K, Stone, Iron",
           "Elemental Seal III (5 Dec 2026): all five elements (Nature, Ice, Dark, Light, Fire), 3★ or higher, 10 attempts.",
-          "Elemental Seal III phases: 275 points 6+6 2K Food/Wood · 825 points 12+12 · 1,650 points 24+24 · 3,300 points 36+36 · 6,600 points 60+60 · 13,200 points 5 blue essence, 100-Diamond chest, 72+72, Stone 1,000 ×10, Iron 500 ×10 · 19,800 points 10 blue essence, 84+84, Stone ×20, Iron ×20 · 27,500 points 20 blue essence, 96+96, Stone ×30, Iron ×30 · 44,000 points 40 blue essence, 108+108, Stone ×50, Iron ×40 · 55,000 points 50 blue essence, 400-Diamond chest, 120+120, Stone ×100, Iron ×80",
-          "Elemental Seal III rank (top 50 of the realm): No.1 6 Diamond chests, 5,000 Dragon EXP ×40, 2,000 Dragon Military Pts ×50, 2,000 Dragon Civil Pts ×50 · No.2 5 chests, ×32, ×40, ×40 · No.3 4 chests, ×24, ×30, ×30 · No.4–10 3 chests, ×16, 500 Military ×80, 500 Civil ×80 · No.11–20 2 chests, ×12, 500 ×60 each · No.21–50 1 chest, ×8, 500 ×40 each"
+          "Elemental Seal III phases (blue 1★ essence): 275 points 6 Food 2K, 6 Wood 2K · 825 points 12 Food 2K, 12 Wood 2K · 1,650 points 24 Food 2K, 24 Wood 2K · 3,300 points 36 Food 2K, 36 Wood 2K · 6,600 points 60 Food 2K, 60 Wood 2K · 13,200 points 5 Essence, 100 Diamonds, 72 Food 2K, 72 Wood 2K, 10 Stone 1K, 10 Iron 500 · 19,800 points 10 Essence, 84 Food 2K, 84 Wood 2K, 20 Stone 1K, 20 Iron 500 · 27,500 points 20 Essence, 96 Food 2K, 96 Wood 2K, 30 Stone 1K, 30 Iron 500 · 44,000 points 40 Essence, 108 Food 2K, 108 Wood 2K, 50 Stone 1K, 40 Iron 500 · 55,000 points 50 Essence, 400 Diamonds, 120 Food 2K, 120 Wood 2K, 100 Stone 1K, 80 Iron 500",
+          "Elemental Seal III rank (top 50 of the realm; Diamond chests, 5,000 Dragon EXP, Dragon Military and Civil Pts): No.1 6 Chests, 40 EXP 5K, 50 Military 2K, 50 Civil 2K · No.2 5 Chests, 32 EXP 5K, 40 Military 2K, 40 Civil 2K · No.3 4 Chests, 24 EXP 5K, 30 Military 2K, 30 Civil 2K · No.4–10 3 Chests, 16 EXP 5K, 80 Military 500, 80 Civil 500 · No.11–20 2 Chests, 12 EXP 5K, 60 Military 500, 60 Civil 500 · No.21–50 1 Chests, 8 EXP 5K, 40 Military 500, 40 Civil 500"
         ],
         "id": "elemental-seal-i-ii-iii",
         "revision": 80
@@ -9849,7 +9848,7 @@
         "rewards": [
           "4★ crystals",
           "1★ essences",
-          "Dragon Military and Civil Pts",
+          "Dragon Military Pts and Civil Pts",
           "Diamond chests",
           "EXP Potions"
         ],
@@ -10601,7 +10600,7 @@
           "5★ Omni Hero Shards (a shard of any mythic hero you own)",
           "Small Resources Chests (pick 150K Food, 150K Wood, 30K Stone or 7.5K Iron)",
           "Diamond chests (up to 800)",
-          "Dragon Military and Civil 500-pt items",
+          "Dragon Military Pts and Civil 500-pt items",
           "Red hero cards",
           "1-star essences"
         ],
@@ -11360,7 +11359,7 @@
           "How it works (in-game): tap cards to put them in the slots below; 3 matching cards in the slots clear. Clear every card to beat the level; if the slots fill up, you fail.",
           "Three tools: Discard moves the first 3 cards in the slots to a discard area (up to 4 stacks); Withdraw returns the last card you placed; Refresh shuffles every card on the field. Tools do not expire.",
           "Attempts: up to 10; one comes back every 30 minutes.",
-          "Level rewards: L1 three 10m speedups · L2 three 30m speedups · L3 three 60m speedups (one each of three types) · L4 1 recruit scroll, 100 Diamonds, 1x 60m Speedup · L5 2 scrolls, 200 Diamonds, 2 speedups · L6 3 scrolls, 300 Diamonds, 3 speedups · L7 4 scrolls, 400 Diamonds, 3 speedups."
+          "Level rewards (L1–L3 give one each of Heal, Training and Research): L1 3 Speedups 10m · L2 3 Speedups 30m · L3 3 Speedups 60m · L4 1 Scroll, 100 Diamonds, 1 Speedup 60m · L5 2 Scrolls, 200 Diamonds, 2 Speedups 60m · L6 3 Scrolls, 300 Diamonds, 3 Speedups 60m · L7 4 Scrolls, 400 Diamonds, 3 Speedups 60m"
         ],
         "id": "arcane-puzzle",
         "revision": 80

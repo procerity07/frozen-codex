@@ -25,6 +25,9 @@ function toRow(item: string): InfoRow {
   // Shop lines: "20 recipes candelabra (200)", "5,000 recipes + 500 globes skin (1)", "2 recipes Gold Dragon Statue (unlimited)".
   const shop = /^([\d,]+\s+[a-z]+(?:\s*\+\s*[\d,]+\s+[a-z]+)?)\s+(.+?)\s*\((\d[\d,]*|unlimited)\)$/i.exec(t);
   if (shop) return { lead: shop[1]!, label: cap(shop[2]!), note: /unlimited/i.test(shop[3]!) ? 'No limit' : `Limit ${shop[3]}` };
+  // Levels: "L1 3 Speedups 10m".
+  const lvl = /^(L\d+(?:\s*[–-]\s*\d+)?)\s+(.+)$/.exec(t);
+  if (lvl) return withChips({ lead: lvl[1]!, label: cap(lvl[2]!) });
   // Ranks: "No.1 150x …", "#1 50 shards …", "Top 1% 15 cards …", "No.4–10 …".
   const rank = /^((?:no\.?\s*|#)\d+(?:\s*[–-]\s*\d+)?|top\s+[\d.]+%|last\s+\d+%)\s+(.+)$/i.exec(t);
   if (rank) return withChips({ lead: rank[1]!.replace(/^no\.?\s*/i, 'No.'), label: cap(rank[2]!) });
@@ -78,4 +81,33 @@ export function parseInfo(line: string): InfoBlock {
   const rows = items.map(toRow);
   if (title && rows.length === 1 && !rows[0]!.lead && !rows[0]!.value) rows[0] = withChips(rows[0]!);
   return { title, rows };
+}
+
+/** One reward cell: "3 Speedups 10m" → qty 3, item "Speedups 10m". */
+function cell(x: string): { key: string; name: string; qty: string } | null {
+  const m = /^([\d,]+)\s*[x×]?\s+(\D.*)$/.exec(x.trim());
+  if (!m) return /^[A-Z][A-Za-z ]{1,20}$/.test(x.trim()) ? { key: x.trim().toLowerCase(), name: x.trim(), qty: '✓' } : null;
+  const name = m[2]!.trim();
+  return { key: name.toLowerCase().replace(/s\b/g, ''), name, qty: m[1]! };
+}
+
+export interface RewardTable { cols: string[]; rows: { lead: string; cells: string[] }[] }
+
+/** Rows like "No.1 6 Diamond chests, 40 Dragon EXP 5K" become a table with one column per item. */
+export function toRewardTable(rows: InfoRow[]): RewardTable | null {
+  if (rows.length < 3 || rows.some((r) => !r.lead)) return null;
+  const keys: string[] = []; const names: string[] = [];
+  const parsed: Map<string, string>[] = [];
+  for (const r of rows) {
+    const parts = r.chips ?? r.label.split(/,\s+(?![^(]*\))/);
+    const map = new Map<string, string>();
+    for (const p of parts) {
+      const c = cell(p); if (!c) return null;
+      if (!keys.includes(c.key)) { keys.push(c.key); names.push(c.name.replace(/^(.)/, (z) => z.toUpperCase())); }
+      map.set(c.key, c.qty);
+    }
+    parsed.push(map);
+  }
+  if (keys.length < 1 || keys.length > 7) return null;
+  return { cols: names, rows: rows.map((r, i) => ({ lead: r.lead!.replace(/^No\.(?=top|last)/i, ''), cells: keys.map((k) => parsed[i]!.get(k) ?? '–') })) };
 }

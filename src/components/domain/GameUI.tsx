@@ -1,6 +1,6 @@
 /** Game-styled building blocks for event pages (banner, tabs, point rows, framed panels). */
 import type { ReactNode } from 'react';
-import { parseInfo } from '@/lib/infoParse';
+import { parseInfo, toRewardTable, type RewardTable } from '@/lib/infoParse';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { FadeView, Pulse, ResourceIcon, haptic } from '@/components/ui';
@@ -84,10 +84,34 @@ export function InfoLines({ lines, panel = true }: { lines: string[]; panel?: bo
   return (
     <View style={{ gap: space.sm }}>
       {blocks.map((b, i) => (b.title || b.rows.length > 1) ? (
-        panel && b.title ? <GamePanel key={i} title={b.title}><PointRows rows={b.rows} /></GamePanel>
+        toRewardTable(b.rows) ? <View key={i}>{b.title ? <Text style={[type.caption, { color: GOLD, marginBottom: 4, fontWeight: '700' }]}>{b.title}</Text> : null}<RewardGrid t={toRewardTable(b.rows)!} /></View>
+        : panel && b.title ? <GamePanel key={i} title={b.title}><PointRows rows={b.rows} /></GamePanel>
           : <View key={i}>{b.title ? <Text style={[type.caption, { color: GOLD, marginBottom: 4, fontWeight: '700' }]}>{b.title}</Text> : null}<PointRows rows={b.rows} /></View>
       ) : null)}
       {loose.length ? <PointRows rows={loose.map((b) => b.rows[0]!)} /> : null}
+    </View>
+  );
+}
+
+/** Reward table: one row per phase/rank/level, one column per item. */
+export function RewardGrid({ t }: { t: RewardTable }) {
+  const pts = t.rows.every((r) => / points$/i.test(r.lead));
+  const fx = t.cols.map((c, k) => Math.max(4, ...c.split(' ').map((w) => w.length), ...t.rows.map((r) => r.cells[k]!.length)));
+  const L = pts ? 50 : Math.min(72, 10 + 8 * Math.max(...t.rows.map((r) => r.lead.length)));
+  return (
+    <View style={st.rowsBox}>
+      <View>
+        <View style={[st.row, { backgroundColor: 'rgba(242,201,76,0.08)', paddingHorizontal: 8, gap: 2 }]}>
+          <Text style={[type.caption, { width: L, fontWeight: '700' }]}>{pts ? 'Points' : ' '}</Text>
+          {t.cols.map((c, k) => <Text key={c} style={[type.caption, { flex: fx[k], minWidth: 0, fontSize: 10, lineHeight: 13, fontWeight: '700', textAlign: 'right', paddingLeft: 3, letterSpacing: -0.2 }]} numberOfLines={3}>{c}</Text>)}
+        </View>
+        {t.rows.map((r, i) => (
+          <View key={r.lead} style={[st.row, i % 2 ? st.rowAlt : null, { paddingHorizontal: 8, gap: 2 }]}>
+            <Text style={[st.rowValue, { fontSize: 14, width: L, textAlign: 'left' }]} noTranslate>{pts ? r.lead.replace(/ points$/i, '') : r.lead}</Text>
+            {r.cells.map((v, k) => <Text key={k} style={[type.body, { flex: fx[k], minWidth: 0, textAlign: 'right', color: v === '–' ? palette.textMuted : palette.text }]} noTranslate>{v}</Text>)}
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
