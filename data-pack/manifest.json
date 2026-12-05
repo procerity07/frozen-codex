@@ -1,6 +1,6 @@
 {
-  "version": 135,
-  "publishedAt": "2026-12-05T01:25:40.873Z",
+  "version": 136,
+  "publishedAt": "2026-12-05T01:27:32.701Z",
   "packs": {
     "heroes": [
       {
@@ -9333,9 +9333,10 @@
             "summary": "One race across Sat and Sun · all 10 phases at 56,250",
             "lines": [
               "How to earn: +1 point per Diamond spent. Diamonds spent at the Auction House give +0.",
-              "Phases: 750 points 1 Blitz Pass, 50 green 1★ essence, 10K Food ×10, 10K Wood ×10 · 1,500 points same · 2,625 points same · 3,750 points 200 green 1★ essence, 10K Wood ×10 · 7,500 points 200 Diamonds, 100 red 1★ essence, Stone, Iron · 15,000 points 2 purple hero cards, 100 blue 1★ essence, Stone, Iron · 22,500 points 3 purple hero cards, Dragon EXP 20K ×10, gold Dragon item 500 ×40, Stone, Iron · 30,000 points 500 Diamonds, Dragon EXP 20K ×10, blue Dragon item 500 ×40, Stone, Iron · 46,875 points 5 purple hero cards, 30 green 4★ essence, 100 green 1★ essence, Stone, Iron · 56,250 points 2,000 Diamonds, Training Speed +30%, 24h Speedup, Stone, Iron",
+              "Phases: 750 points 1 Blitz Pass, 50 green 1★ essence, 10K Food ×10, 10K Wood ×10 · 1,500 points same · 2,625 points same · 3,750 points 200 green 1★ essence, 10K Wood ×10 · 7,500 points 200 Diamonds, 100 red 1★ essence, Stone, Iron · 15,000 points 2 purple hero cards, 100 blue 1★ essence, Stone, Iron · 22,500 points 3 purple hero cards, Dragon EXP 20K ×10, 500 Dragon Civil Pts ×40, Stone, Iron · 30,000 points 500 Diamonds, Dragon EXP 20K ×10, 500 Dragon Military Pts ×40, Stone, Iron · 46,875 points 5 purple hero cards, 30 green 4★ essence, 100 green 1★ essence, Stone, Iron · 56,250 points 2,000 Diamonds, Training Speed +30%, 24h Speedup, Stone, Iron",
               "Stone is 5,000 ×10 and Iron 2,500 ×4 from phase 5 on. Full track costs 56,250 Diamonds spent and pays back 2,700 Diamonds.",
-              "The event also has Personal Rank and Realm Rank tabs (rewards not recorded)."
+              "The event also has Personal Rank and Realm Rank tabs (rewards not recorded).",
+              "The Diamond Bundle button opens the Diamond Redeem Shop (see Shops): hero covenants and ascension materials at 50–75% off."
             ]
           }
         ],
@@ -14739,29 +14740,228 @@
       {
         "id": "diamond-redeem",
         "name": "Diamond Redeem Shop",
-        "currency": "Diamonds / Redeem Vouchers",
-        "refresh": "Every 4th weekend",
+        "currency": "Diamonds",
+        "refresh": "Opens with Diamond Consumption (Arms Race Days 6–7); limits are per event",
+        "checkedOn": "2026-12-05",
         "items": [
           {
-            "name": "Curio Scroll Chest",
-            "price": "1,500",
+            "name": "Mythic Hero Covenant (−65%)",
+            "price": "1,000",
+            "limit": "10",
             "f2p": "Must Buy",
             "spender": "Must Buy",
-            "reason": "Rare curio source; buy during Arms Race Day 6–7 for double value."
+            "reason": "Gold hero card; one of the best uses of Diamonds here."
           },
           {
-            "name": "Rune Crystal",
-            "price": "2,000",
+            "name": "Epic Hero Covenant (−70%)",
+            "price": "350",
+            "limit": "20",
             "f2p": "Situational",
             "spender": "Must Buy",
-            "reason": "Strong if runes are your bottleneck."
+            "reason": "Purple hero card."
           },
           {
-            "name": "Skin shard",
-            "price": "1,000",
+            "name": "Superb Hero Covenant (−75%)",
+            "price": "150",
+            "limit": "50",
             "f2p": "Trap / Skip",
             "spender": "Situational",
-            "reason": "Cosmetic plus minor stat."
+            "reason": "Blue hero card; low value late game."
+          },
+          {
+            "name": "Gear Energy Spinel (−50%)",
+            "price": "50",
+            "limit": "2,550",
+            "f2p": "Situational",
+            "spender": "Must Buy",
+            "reason": "Gear ascension; also 1,000 points each on Ace Lord Day 6."
+          },
+          {
+            "name": "Rune Energy Spinel (−50%)",
+            "price": "50",
+            "limit": "5,000",
+            "f2p": "Situational",
+            "spender": "Must Buy",
+            "reason": "Rune ascension."
+          },
+          {
+            "name": "Totem Energy Spinel (−50%)",
+            "price": "50",
+            "limit": "5,000",
+            "f2p": "Situational",
+            "spender": "Must Buy",
+            "reason": "Totem ascension.",
+            "requires": "VIP 9"
+          },
+          {
+            "name": "Holystone Energy Spinel (−50%)",
+            "price": "50",
+            "limit": "5,000",
+            "f2p": "Situational",
+            "spender": "Must Buy",
+            "reason": "Holystone ascension.",
+            "requires": "VIP 10"
+          },
+          {
+            "name": "Curio Spinel (−50%)",
+            "price": "60",
+            "limit": "5,000",
+            "f2p": "Situational",
+            "spender": "Must Buy",
+            "reason": "Curio ascension.",
+            "requires": "VIP 10"
+          },
+          {
+            "name": "1★ Gear Essence (−65%)",
+            "price": "5",
+            "limit": "50,000",
+            "f2p": "Situational",
+            "spender": "Situational",
+            "reason": "Cheap enhancement; 100 points each on Ace Lord Day 6."
+          },
+          {
+            "name": "1★ Rune Essence (−65%)",
+            "price": "5",
+            "limit": "50,000",
+            "f2p": "Situational",
+            "spender": "Situational",
+            "reason": "Cheap enhancement."
+          },
+          {
+            "name": "1★ Totem Essence (−65%)",
+            "price": "5",
+            "limit": "50,000",
+            "f2p": "Situational",
+            "spender": "Situational",
+            "reason": "Cheap enhancement."
+          },
+          {
+            "name": "1★ Holystone Essence (−65%)",
+            "price": "5",
+            "limit": "50,000",
+            "f2p": "Situational",
+            "spender": "Situational",
+            "reason": "Cheap enhancement."
+          },
+          {
+            "name": "1★ Curio Essence (−65%)",
+            "price": "6",
+            "limit": "50,000",
+            "f2p": "Situational",
+            "spender": "Situational",
+            "reason": "Cheap enhancement."
+          },
+          {
+            "name": "Gear Energy Crystal (−50%)",
+            "price": "500",
+            "limit": "100",
+            "f2p": "Situational",
+            "spender": "Must Buy",
+            "reason": "5,000 points each on Ace Lord Day 6.",
+            "requires": "VIP 10"
+          },
+          {
+            "name": "Rune Energy Crystal (−50%)",
+            "price": "500",
+            "limit": "100",
+            "f2p": "Situational",
+            "spender": "Must Buy",
+            "reason": "Rune ascension.",
+            "requires": "VIP 10"
+          },
+          {
+            "name": "Totem Energy Crystal (−50%)",
+            "price": "500",
+            "limit": "100",
+            "f2p": "Situational",
+            "spender": "Must Buy",
+            "reason": "Totem ascension.",
+            "requires": "VIP 10"
+          },
+          {
+            "name": "Holystone Energy Crystal (−50%)",
+            "price": "500",
+            "limit": "100",
+            "f2p": "Situational",
+            "spender": "Must Buy",
+            "reason": "Holystone ascension.",
+            "requires": "VIP 10"
+          },
+          {
+            "name": "Curio Crystal (−50%)",
+            "price": "600",
+            "limit": "100",
+            "f2p": "Situational",
+            "spender": "Must Buy",
+            "reason": "Curio ascension.",
+            "requires": "VIP 10"
+          },
+          {
+            "name": "Mark of Glory (−50%)",
+            "price": "25",
+            "limit": "Unlimited",
+            "f2p": "Situational",
+            "spender": "Situational",
+            "reason": "Building Glory levels."
+          },
+          {
+            "name": "100,000 Dragon EXP (−50%)",
+            "price": "500",
+            "limit": "Unlimited",
+            "f2p": "Trap / Skip",
+            "spender": "Situational",
+            "reason": "Dragon levels."
+          },
+          {
+            "name": "10,000 Dragon Civil Pts (−50%)",
+            "price": "250",
+            "limit": "Unlimited",
+            "f2p": "Trap / Skip",
+            "spender": "Situational",
+            "reason": "Civil dragon skills."
+          },
+          {
+            "name": "10,000 Dragon Military Pts (−50%)",
+            "price": "250",
+            "limit": "Unlimited",
+            "f2p": "Trap / Skip",
+            "spender": "Situational",
+            "reason": "Military dragon skills."
+          },
+          {
+            "name": "Blitz Pass (−50%)",
+            "price": "50",
+            "limit": "20",
+            "f2p": "Situational",
+            "spender": "Situational",
+            "reason": "Extra Blitz attempts."
+          },
+          {
+            "name": "Resources Choice Chest (−50%)",
+            "price": "500",
+            "limit": "300",
+            "f2p": "Trap / Skip",
+            "spender": "Situational",
+            "reason": "Pick a resource.",
+            "requires": "VIP 13"
+          },
+          {
+            "name": "Curio Scroll Chest II (−50%)",
+            "price": "25,000",
+            "limit": "1",
+            "f2p": "Trap / Skip",
+            "spender": "Situational",
+            "reason": "Very expensive curio source.",
+            "requires": "VIP 12"
+          },
+          {
+            "name": "Dragon Scale Shield Scroll (−50%)",
+            "price": "50,000",
+            "limit": "3",
+            "f2p": "Trap / Skip",
+            "spender": "Situational",
+            "reason": "Very expensive.",
+            "requires": "VIP 13"
           }
         ]
       }

@@ -293,18 +293,41 @@ const verifiedShops: Shop[] = [
       L('Tania Sticker IV', '30', '1', T, T, 'Cosmetic.'),
     ],
   },
+  {
+    id: 'diamond-redeem', name: 'Diamond Redeem Shop', currency: 'Diamonds', refresh: 'Opens with Diamond Consumption (Arms Race Days 6–7); limits are per event', checkedOn: '2026-12-05',
+    items: [
+      L('Mythic Hero Covenant (−65%)', '1,000', '10', M, M, 'Gold hero card; one of the best uses of Diamonds here.'),
+      L('Epic Hero Covenant (−70%)', '350', '20', S, M, 'Purple hero card.'),
+      L('Superb Hero Covenant (−75%)', '150', '50', T, S, 'Blue hero card; low value late game.'),
+      L('Gear Energy Spinel (−50%)', '50', '2,550', S, M, 'Gear ascension; also 1,000 points each on Ace Lord Day 6.'),
+      L('Rune Energy Spinel (−50%)', '50', '5,000', S, M, 'Rune ascension.'),
+      L('Totem Energy Spinel (−50%)', '50', '5,000', S, M, 'Totem ascension.', 'VIP 9'),
+      L('Holystone Energy Spinel (−50%)', '50', '5,000', S, M, 'Holystone ascension.', 'VIP 10'),
+      L('Curio Spinel (−50%)', '60', '5,000', S, M, 'Curio ascension.', 'VIP 10'),
+      L('1★ Gear Essence (−65%)', '5', '50,000', S, S, 'Cheap enhancement; 100 points each on Ace Lord Day 6.'),
+      L('1★ Rune Essence (−65%)', '5', '50,000', S, S, 'Cheap enhancement.'),
+      L('1★ Totem Essence (−65%)', '5', '50,000', S, S, 'Cheap enhancement.'),
+      L('1★ Holystone Essence (−65%)', '5', '50,000', S, S, 'Cheap enhancement.'),
+      L('1★ Curio Essence (−65%)', '6', '50,000', S, S, 'Cheap enhancement.'),
+      L('Gear Energy Crystal (−50%)', '500', '100', S, M, '5,000 points each on Ace Lord Day 6.', 'VIP 10'),
+      L('Rune Energy Crystal (−50%)', '500', '100', S, M, 'Rune ascension.', 'VIP 10'),
+      L('Totem Energy Crystal (−50%)', '500', '100', S, M, 'Totem ascension.', 'VIP 10'),
+      L('Holystone Energy Crystal (−50%)', '500', '100', S, M, 'Holystone ascension.', 'VIP 10'),
+      L('Curio Crystal (−50%)', '600', '100', S, M, 'Curio ascension.', 'VIP 10'),
+      L('Mark of Glory (−50%)', '25', 'Unlimited', S, S, 'Building Glory levels.'),
+      L('100,000 Dragon EXP (−50%)', '500', 'Unlimited', T, S, 'Dragon levels.'),
+      L('10,000 Dragon Civil Pts (−50%)', '250', 'Unlimited', T, S, 'Civil dragon skills.'),
+      L('10,000 Dragon Military Pts (−50%)', '250', 'Unlimited', T, S, 'Military dragon skills.'),
+      L('Blitz Pass (−50%)', '50', '20', S, S, 'Extra Blitz attempts.'),
+      L('Resources Choice Chest (−50%)', '500', '300', T, S, 'Pick a resource.', 'VIP 13'),
+      L('Curio Scroll Chest II (−50%)', '25,000', '1', T, S, 'Very expensive curio source.', 'VIP 12'),
+      L('Dragon Scale Shield Scroll (−50%)', '50,000', '3', T, S, 'Very expensive.', 'VIP 13'),
+    ],
+  },
 ];
 
 /** Shops not yet checked in-game. */
 const unverifiedShops: Shop[] = [
-  {
-    id: 'diamond-redeem', name: 'Diamond Redeem Shop', currency: 'Diamonds / Redeem Vouchers', refresh: 'Every 4th weekend',
-    items: [
-      i('Curio Scroll Chest', '1,500', M, M, 'Rare curio source; buy during Arms Race Day 6–7 for double value.'),
-      i('Rune Crystal', '2,000', S, M, 'Strong if runes are your bottleneck.'),
-      i('Skin shard', '1,000', T, S, 'Cosmetic plus minor stat.'),
-    ],
-  },
 ];
 
 export const shops: Shop[] = [...verifiedShops, ...unverifiedShops];

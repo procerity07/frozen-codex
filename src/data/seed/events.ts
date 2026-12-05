@@ -87,9 +87,10 @@ const baseEvents: GameEvent[] = [
         title: 'Days 6–7 · Diamond Consumption', summary: 'One race across Sat and Sun · all 10 phases at 56,250',
         lines: [
           'How to earn: +1 point per Diamond spent. Diamonds spent at the Auction House give +0.',
-          'Phases: 750 points 1 Blitz Pass, 50 green 1★ essence, 10K Food ×10, 10K Wood ×10 · 1,500 points same · 2,625 points same · 3,750 points 200 green 1★ essence, 10K Wood ×10 · 7,500 points 200 Diamonds, 100 red 1★ essence, Stone, Iron · 15,000 points 2 purple hero cards, 100 blue 1★ essence, Stone, Iron · 22,500 points 3 purple hero cards, Dragon EXP 20K ×10, gold Dragon item 500 ×40, Stone, Iron · 30,000 points 500 Diamonds, Dragon EXP 20K ×10, blue Dragon item 500 ×40, Stone, Iron · 46,875 points 5 purple hero cards, 30 green 4★ essence, 100 green 1★ essence, Stone, Iron · 56,250 points 2,000 Diamonds, Training Speed +30%, 24h Speedup, Stone, Iron',
+          'Phases: 750 points 1 Blitz Pass, 50 green 1★ essence, 10K Food ×10, 10K Wood ×10 · 1,500 points same · 2,625 points same · 3,750 points 200 green 1★ essence, 10K Wood ×10 · 7,500 points 200 Diamonds, 100 red 1★ essence, Stone, Iron · 15,000 points 2 purple hero cards, 100 blue 1★ essence, Stone, Iron · 22,500 points 3 purple hero cards, Dragon EXP 20K ×10, 500 Dragon Civil Pts ×40, Stone, Iron · 30,000 points 500 Diamonds, Dragon EXP 20K ×10, 500 Dragon Military Pts ×40, Stone, Iron · 46,875 points 5 purple hero cards, 30 green 4★ essence, 100 green 1★ essence, Stone, Iron · 56,250 points 2,000 Diamonds, Training Speed +30%, 24h Speedup, Stone, Iron',
           'Stone is 5,000 ×10 and Iron 2,500 ×4 from phase 5 on. Full track costs 56,250 Diamonds spent and pays back 2,700 Diamonds.',
           'The event also has Personal Rank and Realm Rank tabs (rewards not recorded).',
+          'The Diamond Bundle button opens the Diamond Redeem Shop (see Shops): hero covenants and ascension materials at 50–75% off.',
         ],
       },
     ],
