@@ -1,6 +1,6 @@
 {
-  "version": 137,
-  "publishedAt": "2026-12-05T01:28:21.920Z",
+  "version": 138,
+  "publishedAt": "2026-12-05T01:28:44.124Z",
   "packs": {
     "heroes": [
       {
@@ -9337,7 +9337,7 @@
               "Stone is 5,000 ×10 and Iron 2,500 ×4 from phase 5 on. Full track costs 56,250 Diamonds spent and pays back 2,700 Diamonds.",
               "Personal Rank (need 56,250 points; rewards grow with how many times your realm has run the event): #1: 30 cards, 20 Hero EXP 10K potions, 30x 60m Speedups, 150K Food ×10, 150K Wood ×10, 50K Stone ×5 and more · #2: 25 cards, 15 potions, 20 speedups, Food ×10, Wood ×10, Stone ×5 · #3: 20 cards, 10 potions, 10 speedups, Food ×10, Wood ×10 · Top 1%: 15 cards, 5 potions, 8 speedups, Food ×5, Wood ×5 · Top 2%: 12 cards, 3 potions, 6 speedups, Food ×2, Wood ×2 · Top 5%: 10 cards, 3 potions, 4 speedups · Top 10%: 8 cards, 3 potions, 2 speedups · Top 30%: 6 cards, 1 potion, 2 speedups · Top 50%: 4 cards, 1 potion, 1 speedup · Top 75%: 3 cards, 1 potion, 1 speedup · Last 25%: 2 cards, 1 potion, 1 speedup. Ranking updates every hour.",
               "Realm Rank (top 300 players of each realm count; you need 7,500 points to get it): No.1 realm: 1,000 Diamonds, 150 each of red, blue and green 1★ essence, 150 Marks of Glory · No.2: 500 Diamonds, 50 each, 50 Marks of Glory · No.3–100: 200 Diamonds, 20 each, 20 Marks of Glory.",
-              "The Diamond Bundle button opens the Diamond Redeem Shop (see Shops): hero covenants and ascension materials at 50–75% off."
+              "The Diamond Bundle button opens the Diamond Redeem Shop (see Shops): hero covenants and ascension materials at 50–75% off, and Diamonds spent there count towards your points."
             ]
           }
         ],
@@ -14742,7 +14742,7 @@
         "id": "diamond-redeem",
         "name": "Diamond Redeem Shop",
         "currency": "Diamonds",
-        "refresh": "Opens with Diamond Consumption (Arms Race Days 6–7); limits are per event",
+        "refresh": "Opens with Diamond Consumption (Arms Race Days 6–7); limits are per event; Diamonds spent here count as event points",
         "checkedOn": "2026-12-05",
         "items": [
           {

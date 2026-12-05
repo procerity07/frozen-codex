@@ -294,7 +294,7 @@ const verifiedShops: Shop[] = [
     ],
   },
   {
-    id: 'diamond-redeem', name: 'Diamond Redeem Shop', currency: 'Diamonds', refresh: 'Opens with Diamond Consumption (Arms Race Days 6–7); limits are per event', checkedOn: '2026-12-05',
+    id: 'diamond-redeem', name: 'Diamond Redeem Shop', currency: 'Diamonds', refresh: 'Opens with Diamond Consumption (Arms Race Days 6–7); limits are per event; Diamonds spent here count as event points', checkedOn: '2026-12-05',
     items: [
       L('Mythic Hero Covenant (−65%)', '1,000', '10', M, M, 'Gold hero card; one of the best uses of Diamonds here.'),
       L('Epic Hero Covenant (−70%)', '350', '20', S, M, 'Purple hero card.'),
