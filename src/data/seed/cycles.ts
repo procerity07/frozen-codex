@@ -21,8 +21,8 @@ export const cycleDays: CycleEventDays[] = [
       { day: 3, weekday: 'Wed', theme: 'Enhance Gear', scoring: ['Gear Essence spent', 'Forbidden Treasures overlap'] },
       { day: 4, weekday: 'Thu', theme: 'Dragon Points & Totem', scoring: ['Dragon EXP', 'Totem materials'] },
       { day: 5, weekday: 'Fri', theme: 'Draconic Stone & Glory', scoring: ['Draconic Stone EXP', 'Marks of Glory'] },
-      { day: 6, weekday: 'Sat', theme: 'Consume Diamond', scoring: ['Diamonds spent'] },
-      { day: 7, weekday: 'Sun', theme: 'Consume Diamond', scoring: ['Diamonds spent'] },
+      { day: 6, weekday: 'Sat', theme: 'Consume Diamond', scoring: ['+1 per Diamond spent (in-game)', 'Auction House spending +0', 'One race across Sat and Sun: 10 phases, 750 to 56,250 points'] },
+      { day: 7, weekday: 'Sun', theme: 'Consume Diamond', scoring: ['+1 per Diamond spent (in-game)', 'Auction House spending +0', 'One race across Sat and Sun: 10 phases, 750 to 56,250 points'] },
     ],
   },
 ];

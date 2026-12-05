@@ -83,7 +83,15 @@ const baseEvents: GameEvent[] = [
         title: 'Day 5 · Draconic Stone & Glory', summary: 'All 10 phases at 1,000,000',
         lines: ['Phases: 9,600 points Blitz Pass, 3x 60m Heal Speedup, 10K Food ×10, 10K Wood ×10 · 19,200 points Blitz Pass, 3x 60m Training Speedup, Food, Wood · 35,200 points Blitz Pass, 3x 60m Build Speedup, Food, Wood · 48,000 points 2 Blitz Passes, 3x 60m Research Speedup, Food, Wood · 120,000 points 200 Diamonds, 100 red 1★ essence, 3x 30m Speedup, Stone, Iron · 240,000 points 2 purple hero cards, 20K Dragon EXP ×10, 500 Dragon Civil Pts ×40, Stone, Iron · 360,000 points 3 purple hero cards, 20K Dragon EXP ×10, 500 Dragon Military Pts ×40, Stone, Iron · 500,000 points 500 Diamonds, 100 blue 1★ essence, Stone, Iron · 800,000 points 5 purple hero cards, 2x 10K Hero EXP book, 20K Dragon EXP ×10, Stone, Iron · 1,000,000 points 2,000 Diamonds, Training Speed +30%, 24h Speedup, Stone, Iron'],
       },
-      { title: 'Days 6–7', summary: 'Not recorded yet', lines: ['Send each day’s How to Earn Points list, phases and rank rewards to add them here.'] },
+      {
+        title: 'Days 6–7 · Diamond Consumption', summary: 'One race across Sat and Sun · all 10 phases at 56,250',
+        lines: [
+          'How to earn: +1 point per Diamond spent. Diamonds spent at the Auction House give +0.',
+          'Phases: 750 points 1 Blitz Pass, 50 green 1★ essence, 10K Food ×10, 10K Wood ×10 · 1,500 points same · 2,625 points same · 3,750 points 200 green 1★ essence, 10K Wood ×10 · 7,500 points 200 Diamonds, 100 red 1★ essence, Stone, Iron · 15,000 points 2 purple hero cards, 100 blue 1★ essence, Stone, Iron · 22,500 points 3 purple hero cards, Dragon EXP 20K ×10, gold Dragon item 500 ×40, Stone, Iron · 30,000 points 500 Diamonds, Dragon EXP 20K ×10, blue Dragon item 500 ×40, Stone, Iron · 46,875 points 5 purple hero cards, 30 green 4★ essence, 100 green 1★ essence, Stone, Iron · 56,250 points 2,000 Diamonds, Training Speed +30%, 24h Speedup, Stone, Iron',
+          'Stone is 5,000 ×10 and Iron 2,500 ×4 from phase 5 on. Full track costs 56,250 Diamonds spent and pays back 2,700 Diamonds.',
+          'The event also has Personal Rank and Realm Rank tabs (rewards not recorded).',
+        ],
+      },
     ],
     featuredHeroes: ['apan', 'norris', 'patty', 'angelita'],
     tips: ['Save hero shards and Bond Gifts for Day 1: a single 5★ Omni Hero Shard is worth 20,000 points.', 'Day 2 runs two races at once: Development (every minute of build, research or training speedup = 15 points) and Rune (rune materials; a rune scroll alone finishes it). Gathering and Alliance Defense also run today.', 'Days 6–7 are diamond spending only: buy what you need in the Diamond Shop then, not earlier.', 'Aim for the top % ranks each day: they are the only way to get Ace Hero cards.'],
