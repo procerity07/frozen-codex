@@ -89,6 +89,7 @@ export default function ProfileScreen() {
           <Stat label="Cost cut" value={`${fmt(b.costReductionPct)}%`} />
         </Row>
         <Text style={[type.caption, { marginTop: space.sm }]}>From the Citadel Planner. Change them there.</Text>
+        <View style={{ marginTop: space.sm }}><Button icon={Castle} label={`My Buildings (${Object.keys(s.citadel.buildingLevels ?? {}).length} set)`} onPress={() => router.push('/tools/buildings')} /></View>
       </Card>
       </CollapsibleSection>
 
