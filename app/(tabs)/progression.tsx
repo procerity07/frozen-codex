@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Castle, Calculator, Feather, Gem, Shield, Sparkles } from 'lucide-react-native';
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
@@ -67,9 +67,16 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
     for (const k of keys) { const v = f(k, n[k]); if (v === undefined) delete n[k]; else n[k] = Math.max(0, Math.min(max, v)); }
     haptic(); setCitadel({ pieceLevels: n });
   };
-  const box = (k: string, label: string, item: string) => { const v = c.pieceLevels?.[k]; const on = forTroop(kind, item, focus); return (
+  const base = kind === 'gear' ? 2 : 3;
+  const cycleStar = (k: string) => { const n = { ...c.pieceStars }; const cur = n[k]; if (cur === undefined) n[k] = base; else if (cur >= 8) delete n[k]; else n[k] = cur + 1; haptic(); setCitadel({ pieceStars: n }); };
+  const box = (k: string, label: string, item: string) => { const v = c.pieceLevels?.[k]; const on = forTroop(kind, item, focus); const st = c.pieceStars?.[k]; return (
+    <View style={{ flex: 1, minWidth: 0, opacity: on ? 1 : 0.4 }}>
     <TextInput value={v === undefined ? '' : String(v)} onChangeText={(t) => setPiece(k, t)} keyboardType="number-pad" placeholder="–" placeholderTextColor={palette.textMuted} accessibilityLabel={`${label} level`} selectTextOnFocus
-      style={{ flex: 1, minWidth: 0, borderWidth: 1, borderColor: v !== undefined && v >= top ? palette.success : focus !== 'All' && on ? troopColors[focus] : palette.border, opacity: on ? 1 : 0.4, borderRadius: 8, paddingVertical: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'center', fontWeight: '600' }} />
+      style={{ flex: 1, minWidth: 0, borderWidth: 1, borderColor: v !== undefined && v >= top ? palette.success : focus !== 'All' && on ? troopColors[focus] : palette.border, borderRadius: 8, paddingVertical: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'center', fontWeight: '600' }} />
+    <Pressable onPress={() => cycleStar(k)} accessibilityRole="button" accessibilityLabel={`${label} stars: ${st ?? 'not set'}. Tap to change`} hitSlop={4} style={{ paddingVertical: 3 }}>
+      <Text style={[type.caption, { textAlign: 'center', color: st ? palette.warning : palette.textMuted, fontWeight: st ? '700' : '400' }]}>{st ? `${st}★` : '★ –'}</Text>
+    </Pressable>
+    </View>
   ); };
   const groups = PIECES[kind]!;
   const grid = groups.length === 1;
@@ -77,7 +84,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
     <>
       <Card style={{ padding: space.md }}>
         <Text style={type.heading}>1 · Your levels</Text>
-        <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info. Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
+        <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and tap ★ to set its stars (${kind === 'gear' ? '2' : '3'}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
         {grid ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {groups[0]!.items.map((i) => (
@@ -107,7 +114,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
           <Chip label="Set all" onPress={() => { const x = parseInt(fill, 10); if (!Number.isNaN(x)) bulk(() => x); }} />
           <Chip label="+1 all" onPress={() => bulk((_, v) => (v === undefined ? undefined : v + 1))} />
           <Chip label="−1 all" onPress={() => bulk((_, v) => (v === undefined ? undefined : v - 1))} />
-          <Chip label="Clear" onPress={() => bulk(() => undefined)} />
+          <Chip label="Clear" onPress={() => { bulk(() => undefined); const n = { ...c.pieceStars }; for (const k of keys) delete n[k]; setCitadel({ pieceStars: n }); }} />
         </View>
       </Card>
       <Card style={{ padding: space.md }} accent={have.length && mine < top ? palette.gold : palette.success}>
