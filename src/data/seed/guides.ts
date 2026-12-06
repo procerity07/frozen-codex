@@ -15,7 +15,8 @@ export const guides: Guide[] = [
     sections: [
       { heading: 'Phase 1 — Economy', points: ['Construction speed', 'Research speed', 'Extra march queues', 'Gathering speed'] },
       { heading: 'Phase 2 — Combat', points: ['Your main troop type ATK/DEF/HP', 'Troop Lethality', 'Healing speed and Medical Tent capacity'] },
-      { heading: 'Phase 3 — Formations', points: ['Institute Lv. 28 unlocks Infantry, Cavalry and Archer Formations — research the one matching your Main Troop Focus first.'] },
+      { heading: 'Phase 3 — Formations', points: ['Infantry, Cavalry and Archer Formations unlock at Institute Lv. 28 (wiki) or Lv. 30 (a player guide); not checked in-game yet. Research the one matching your Main Troop Focus first. They take a lot of time, resources and speedups.'] },
+      { heading: 'Other facts', points: ['All March Slot research can be finished once the Institute reaches Lv. 20 (player guide).', 'Research branches include Economic (gathering speed), Development (construction, research, training and healing speed, troop load, Medical Tent capacity) and Defense (Wall HP and DEF, Warehouse capacity) (player guide).', 'Scramble Attributes unlock at Institute Lv. 31: ATK, DEF and HP buffs and rally capacity that only apply in Hall of Might Scramble and Kingdom Emperor fights (player guide).'] },
     ],
   },
   {
