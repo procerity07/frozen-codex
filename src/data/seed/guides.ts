@@ -15,7 +15,7 @@ export const guides: Guide[] = [
     sections: [
       { heading: 'Phase 1 — Economy', points: ['Construction speed', 'Research speed', 'Extra march queues', 'Gathering speed'] },
       { heading: 'Phase 2 — Combat', points: ['Your main troop type ATK/DEF/HP', 'Troop Lethality', 'Healing speed and Medical Tent capacity'] },
-      { heading: 'Phase 3 — Formations', points: ['Infantry, Cavalry and Archer Formations open at about Lv. 28 (wiki and one player guide; another says Lv. 30, not checked in-game yet). Combat II opens at Lv. 30, then Contest, Combat III and Development II (player guides). Research the one matching your Main Troop Focus first. They take a lot of time, resources and speedups.'] },
+      { heading: 'Phase 3 — Formations', points: ['Infantry, Cavalry and Archer Formations open at Institute Lv. 28 (in-game). Combat II opens at Lv. 30, then Contest, Combat III and Development II (player guides). Research the one matching your Main Troop Focus first. They take a lot of time, resources and speedups.'] },
       { heading: 'Other facts', points: ['All March Slot research can be finished once the Institute reaches Lv. 20 (player guide).', 'Four starting trees: Combat, Development, Economy and Defense. Early research only costs Food, Wood, Stone and Iron, and Wood is needed most (player guides).',
         'Combat: unlocks 3 March Slots (with the VIP 8 slot, up to 5 marches), about +45% troop ATK, DEF and HP when finished, and Troop Cap +40K (player guide).',
         'Development: stamina regeneration +25%, construction, research, training and healing speed, troop load, Medical Tent capacity, and Rescue Units (fewer troop losses) (player guides).',
