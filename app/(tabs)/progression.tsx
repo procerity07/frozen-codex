@@ -393,7 +393,7 @@ function TotemsView({ focus }: { focus: TroopFocus }) {
           { key: 'w', title: 'Wolf', render: (r) => r.wolf, color: () => (col === 'wolf' ? troopColors.Cavalry : undefined) },
         ]}
       />
-      <Text style={[type.caption, { marginTop: space.sm }]}>Each totem in a set unlocks on its own. In-game, Set III's locked totems show "Unlocks at Weapon Forge Lv. 30" and "Lv. 31". The Forge column is the earliest level for the set.</Text>
+      <Text style={[type.caption, { marginTop: space.sm }]}>Weapon Forge unlocks (in-game): totem sets at Lv. 16, 20, 22, 30 and 31; holystone sets at Lv. 25, 27, 29 and 31; runes at Lv. 8 and troop runes at Lv. 15.</Text>
       </CollapsibleSection>
       <CollapsibleSection title="Totem bonuses" initiallyOpen={false}>
       <Card>{totemEnergyTiers.map((t) => <Text key={t} style={[type.body, { marginBottom: 4 }]}>{t}</Text>)}</Card>
