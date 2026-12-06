@@ -293,81 +293,62 @@ function useBoosted() {
 const resLabel = (k: string) => k.replace(/([A-Z])/g, ' $1').replace(/^./, (x) => x.toUpperCase());
 
 function CitadelView() {
-  const myLevel = useAppStore((s) => s.citadel.from);
+  const c = useAppStore((s) => s.citadel);
+  const myLevel = c.from;
   const { boosted, toggle } = useBoosted();
+  const [all, setAll] = useState(false);
+  const goal = Math.max(myLevel + 1, c.to);
+  const list = citadelLevels.filter((l) => l.level > myLevel && (all || l.level <= goal));
   return (
     <>
-      <SectionHeader title="Citadel levels" subtitle={myLevel >= CITADEL_MAX ? 'You have reached the highest Citadel level.' : `From your next level. Levels up to ${myLevel} are hidden.`} />
-      {toggle}
-      {[1, 11, 21, 31, 41].filter((t) => t + 9 > myLevel && t <= CITADEL_MAX).map((t) => { const from = Math.max(t, myLevel + 1); return (
-        <CollapsibleSection key={t} title={`Citadel ${from}–${Math.min(t + 9, CITADEL_MAX)}`} initiallyOpen={myLevel + 1 >= t && myLevel + 1 <= t + 9}>
-      {citadelLevels.filter((l) => l.level >= from && l.level <= t + 9).map((l) => (
-        <Accordion key={l.level} title={`Citadel ${l.level}${l.level === myLevel + 1 ? ' · next' : ''}`} subtitle={[l.unlocks.length ? `Unlocks ${l.unlocks.join(', ')}` : l.requires.map((r) => `${r.building} ${r.level}`).join(' · ') || 'Starting level', (() => { const x = boosted(l).seconds; return x ? formatDurationShort(x) : null; })()].filter(Boolean).join(' · ')} accent={l.unlocks.length ? palette.gold : undefined}>
-          {l.requires.length ? (
-            <>
-              <Text style={[type.caption, { marginBottom: 4 }]}>Requires</Text>
-              {l.requires.map((r) => <Text key={r.building} style={type.body}>{r.building} Lv. {r.level}</Text>)}
-            </>
-          ) : null}
-          {citadelEffects[l.level] ? <Text style={[type.body, { marginTop: space.sm }]}>{`Troop Cap ${fmt(citadelEffects[l.level]!.troopCap)} · Medical Tent Capacity ${fmt(citadelEffects[l.level]!.tentCap)} · Power ${fmt(citadelEffects[l.level]!.power)}`}</Text> : null}
-          {!Object.values(l.cost).some(Boolean) ? <Text style={[type.caption, { marginTop: space.sm }]}>Requirements and costs not recorded yet.</Text> : null}
-          {(() => { const x = boosted(l); return (<>
-          <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Cost · time {x.seconds === null ? 'unknown' : formatDurationShort(x.seconds)}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-            {Object.entries(x.cost).filter(([, v]) => v).map(([k, v]) => <Stat key={k} label={resLabel(k)} value={fmt(v as number)} />)}
-          </View></>); })()}
-        </Accordion>
-      ))}
-        </CollapsibleSection>
-      ); })}
-      <ConfidenceNote confidence="community" />
-      <SectionHeader title="Buildings" />
-      <BuildingCosts boosted={boosted} />
-      <CollapsibleSection title="Building directory" initiallyOpen={false}>
-      {buildings.map((b) => (
-        <Card key={b.id} style={{ padding: space.md }}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={type.heading}>{b.name}</Text>
-            <Text style={type.numberSmall}>Citadel {b.unlockCitadel}+</Text>
-          </Row>
-          <Text style={type.bodySecondary}>{b.purpose}</Text>
-          {b.gloryStat ? <Text style={[type.caption, { color: palette.gold, marginTop: 2 }]}>Glory: {b.gloryStat}</Text> : null}
-        </Card>
-      ))}
+      <Text style={[type.caption, { marginTop: space.sm }]}>Set your Citadel in the Planner and your buildings in My Buildings. Everything below then starts from where you are.</Text>
+      <CollapsibleSection title="Citadel levels" icon={Castle} subtitle={myLevel >= CITADEL_MAX ? 'Maxed' : `Lv. ${myLevel + 1}–${all ? CITADEL_MAX : goal}: what each level needs, costs and unlocks`} initiallyOpen={false}>
+        {toggle}
+        {list.map((l) => (
+          <Accordion key={l.level} title={`Citadel ${l.level}${l.level === myLevel + 1 ? ' · next' : ''}`} subtitle={[l.unlocks.length ? `Unlocks ${l.unlocks.join(', ')}` : null, (() => { const x = boosted(l).seconds; return x ? formatDurationShort(x) : null; })()].filter(Boolean).join(' · ') || undefined} accent={l.unlocks.length ? palette.gold : undefined}>
+            {l.requires.length ? <Text style={type.body}>{`Needs ${l.requires.map((r) => `${r.building} Lv. ${r.level}`).join(', ')}`}</Text> : null}
+            {(() => { const x = boosted(l); return x.cost && Object.values(x.cost).some(Boolean) ? <Text style={[type.body, { marginTop: 4 }]}>{`Costs ${costLine(x.cost)}`}</Text> : <Text style={[type.caption, { marginTop: 4 }]}>Cost not recorded yet.</Text>; })()}
+            {citadelEffects[l.level] ? <Text style={[type.caption, { marginTop: 4 }]}>{`Gives Troop Cap ${fmt(citadelEffects[l.level]!.troopCap)} · Medical Tent ${fmt(citadelEffects[l.level]!.tentCap)} · Power ${fmt(citadelEffects[l.level]!.power)}`}</Text> : null}
+          </Accordion>
+        ))}
+        {goal < CITADEL_MAX ? <Chip label={all ? `Only up to my goal (Lv. ${goal})` : `Show all to Lv. ${CITADEL_MAX}`} onPress={() => setAll(!all)} /> : null}
       </CollapsibleSection>
+      <BuildingCosts boosted={boosted} toggle={toggle} />
+      <CollapsibleSection title="What each building does" initiallyOpen={false}>
+        {buildings.map((b) => (
+          <View key={b.id} style={{ marginBottom: space.sm }}>
+            <Text style={type.body}><Text style={{ fontWeight: '700' }}>{b.name}</Text>{`  ·  from Citadel ${b.unlockCitadel}`}</Text>
+            <Text style={type.caption}>{b.purpose}{b.gloryStat ? ` Glory: ${b.gloryStat}.` : ''}</Text>
+          </View>
+        ))}
+      </CollapsibleSection>
+      <ConfidenceNote confidence="community" />
     </>
   );
 }
 
 /** Per-building upgrade costs from the wiki, shown with or without the player's boosts. */
-function BuildingCosts({ boosted }: { boosted: (l: CitadelLevel) => { cost: Record<string, number>; seconds: number | null } }) {
+function BuildingCosts({ boosted, toggle }: { boosted: (l: CitadelLevel) => { cost: Record<string, number>; seconds: number | null }; toggle: ReactNode }) {
   const list = buildings.filter((b) => buildingCosts[b.id]?.length);
   const [id, setId] = useState(list[0]?.id ?? '');
   const mine = useAppStore((s) => s.citadel.buildingLevels?.[id]);
-  const [all, setAll] = useState(false);
-  const rows = (buildingCosts[id] ?? []).filter((r) => all || mine === undefined || r.level > mine);
+  const [more, setMore] = useState(false);
+  const left = (buildingCosts[id] ?? []).filter((r) => mine === undefined || r.level > mine);
+  const rows = more ? left : left.slice(0, 10);
   const asLevel = (r: (typeof rows)[number]): CitadelLevel => ({ level: r.level, requires: [], cost: { food: 0, wood: 0, stone: 0, iron: 0, ...r.cost }, baseSeconds: r.seconds, unlocks: [], confidence: 'community' });
   return (
-    <CollapsibleSection title="Building costs" subtitle="Every building, level by level" initiallyOpen={false}>
-      <ChipRow>{list.map((b) => <Chip key={b.id} label={b.name} active={b.id === id} onPress={() => setId(b.id)} />)}</ChipRow>
-      {mine !== undefined ? <Row style={{ alignItems: 'center' }}><Text style={[type.caption, { flex: 1 }]}>{all ? 'Showing every level.' : `Your level ${mine}. Showing the levels after it.`}</Text><Chip label={all ? 'Hide built' : 'Show all'} active={all} onPress={() => setAll(!all)} /></Row> : null}
-      {[1, 11, 21, 31, 41].map((t) => {
-        const part = rows.filter((r) => r.level >= t && r.level <= t + 9);
-        if (!part.length) return null;
-        return (
-          <CollapsibleSection key={`${id}-${t}`} title={`Lv. ${part[0]!.level}–${Math.min(t + 9, 45)}`} initiallyOpen={!all && mine !== undefined && part[0] === rows[0]}>
-            {part.map((r) => { const x = boosted(asLevel(r)); return (
-              <Accordion key={r.level} title={`Lv. ${r.level}`} subtitle={[x.seconds === null ? null : formatDurationShort(x.seconds), r.requires].filter(Boolean).join(' · ')}>
-                {r.requires ? <Text style={type.body}>Requires {r.requires}</Text> : <Text style={type.caption}>Requirements not listed on the wiki for this level.</Text>}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginTop: space.sm }}>
-                  {Object.entries(x.cost).filter(([, v]) => v).map(([k, v]) => <Stat key={k} label={resLabel(k)} value={fmt(v)} />)}
-                </View>
-              </Accordion>
-            ); })}
-          </CollapsibleSection>
-        );
-      })}
-      <Text style={[type.caption, { marginTop: space.sm }]}>Source: Puzzles & Chaos wiki building pages (checked Dec 2026); Lv. 36–45 from a player cost calculator. Infantry, Archer, Cavalry Camps and Vehicle Workshop share one cost table.</Text>
+    <CollapsibleSection title="Building levels" subtitle="Pick a building to see what its next levels need and cost" initiallyOpen={false}>
+      <ChipRow>{list.map((b) => <Chip key={b.id} label={b.name} active={b.id === id} onPress={() => { setId(b.id); setMore(false); }} />)}</ChipRow>
+      {toggle}
+      <Text style={[type.caption, { marginVertical: space.sm }]}>{mine !== undefined ? `Your level: ${mine} (from My Buildings).` : 'Set this building in My Buildings to skip the levels you have.'}</Text>
+      {rows.map((r) => { const x = boosted(asLevel(r)); return (
+        <Accordion key={`${id}-${r.level}`} title={`Lv. ${r.level}`} subtitle={x.seconds === null ? undefined : formatDurationShort(x.seconds)}>
+          {r.requires ? <Text style={type.body}>{`Needs ${r.requires.replace(/,\s*/g, ', ')}`}</Text> : null}
+          <Text style={[type.body, { marginTop: 4 }]}>{`Costs ${costLine(x.cost)}`}</Text>
+        </Accordion>
+      ); })}
+      {left.length > 10 ? <Chip label={more ? 'Show fewer' : `Show all ${left.length} levels`} onPress={() => setMore(!more)} /> : null}
+      {!left.length ? <Text style={[type.body, { color: palette.success }]}>Maxed.</Text> : null}
     </CollapsibleSection>
   );
 }
@@ -431,38 +412,34 @@ function DragonView({ focus }: { focus: TroopFocus }) {
   const lair = useAppStore((s) => s.citadel.buildingLevels?.['dragon-lair']);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const total = dragonExpItems.reduce((s, i) => s + (counts[i.name] ?? 0) * i.exp, 0);
+  const lairRows = dragonLair.filter((r) => r.level >= (lair ?? 1));
   return (
     <>
-      <CollapsibleSection title="Draconic Stones" subtitle="Dragon Lv. 30 / 40 / 50 unlocks">
-      {draconicStones.map((d) => (
-        <Card key={d.name} style={{ padding: space.md, opacity: relevant(focus, d.focus) ? 1 : 0.5 }}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={type.heading}>{d.name}</Text>
-            <Badge label={`Dragon Lv. ${d.dragonLevel}`} color={d.dragonLevel === 50 ? palette.gold : palette.cyan} />
-          </Row>
-          <Text style={type.bodySecondary}>{d.effect}</Text>
-        </Card>
-      ))}
-      </CollapsibleSection>
-      <CollapsibleSection title="Holy Water & shard EXP worth" initiallyOpen={false}>
-      <Card>
+      <Text style={[type.caption, { marginTop: space.sm }]}>What your dragon items are worth, what Draconic Stones do, and how your Dragon Lair and building Glory help your troops.</Text>
+      <CollapsibleSection title="Dragon EXP calculator" subtitle={total ? `${fmtFull(total)} EXP from your items` : 'Enter your Holy Water and shards'} initiallyOpen={false}>
         {dragonExpItems.map((i) => (
           <Row key={i.name} style={{ marginBottom: space.sm }}>
-            <View style={{ flex: 1 }}><Text style={type.body}>{i.name}</Text><Text style={type.caption}>{fmtFull(i.exp)} EXP</Text></View>
+            <View style={{ flex: 1 }}><Text style={type.body}>{i.name}</Text><Text style={type.caption}>{`${fmtFull(i.exp)} EXP each`}</Text></View>
             <NumberField value={counts[i.name] ?? 0} onChange={(n) => setCounts({ ...counts, [i.name]: n })} width={100} />
           </Row>
         ))}
         <Stat label="Total Dragon EXP" value={fmtFull(total)} color={palette.cyan} />
-      </Card>
       </CollapsibleSection>
-      <CollapsibleSection title="Dragon's Lair cost reduction" subtitle="Unlocks at Chapter 4 · per-level values not verified" initiallyOpen={false}>
-      <Accordion title={lair ? `Lair Lv. ${lair + 1}–40` : 'Lair Lv. 1–40'} subtitle={lair ? `Your Lair is Lv. ${lair} (from My Buildings)` : '-0.5% to -20%'}>
-        <Table rows={dragonLair.filter((r) => r.level > (lair ?? 0))} columns={[
-          { key: 'l', title: 'Lair Lv', render: (r) => String(r.level) },
-          { key: 'm', title: 'Military', align: 'right', render: (r) => `-${r.militaryReduction.toFixed(1)}%` },
-          { key: 'c', title: 'Civil', align: 'right', render: (r) => `-${r.civilReduction.toFixed(1)}%` },
+      <CollapsibleSection title="Draconic Stones" subtitle="Unlock at Dragon Lv. 30, 40 and 50" initiallyOpen={false}>
+        {draconicStones.map((d) => (
+          <View key={d.name} style={{ marginBottom: space.sm, opacity: relevant(focus, d.focus) ? 1 : 0.45 }}>
+            <Text style={[type.body, { fontWeight: '700', color: focus !== 'All' && d.focus === focus ? troopColors[focus] : palette.text }]}>{`${d.name}  ·  Dragon Lv. ${d.dragonLevel}`}</Text>
+            <Text style={type.caption}>{d.effect}</Text>
+          </View>
+        ))}
+      </CollapsibleSection>
+      <CollapsibleSection title="Dragon Lair cost cuts" subtitle={lair ? `Your Lair Lv. ${lair}: −${dragonLair.find((r) => r.level === lair)?.militaryReduction.toFixed(1) ?? '?'}% military · −${dragonLair.find((r) => r.level === lair)?.civilReduction.toFixed(1) ?? '?'}% civil` : 'Set your Lair in My Buildings'} initiallyOpen={false}>
+        <Text style={[type.caption, { marginBottom: 4 }]}>Each Lair level cuts build costs a little more. Values per level are not checked in-game yet.</Text>
+        <Table rows={lairRows} columns={[
+          { key: 'l', title: 'Lair Lv', render: (r) => (r.level === lair ? `${r.level} (you)` : String(r.level)) },
+          { key: 'm', title: 'Military', align: 'right', render: (r) => `−${r.militaryReduction.toFixed(1)}%` },
+          { key: 'c', title: 'Civil', align: 'right', render: (r) => `−${r.civilReduction.toFixed(1)}%` },
         ]} />
-      </Accordion>
       </CollapsibleSection>
     </>
   );
@@ -471,21 +448,12 @@ function DragonView({ focus }: { focus: TroopFocus }) {
 function GloryView({ focus }: { focus: TroopFocus }) {
   const rows = [...gloryBuildings].sort((a, b) => Number(relevant(focus, b.focus) && b.focus !== 'All') - Number(relevant(focus, a.focus) && a.focus !== 'All'));
   return (
-    <>
-      <CollapsibleSection title="Building Glory levels" subtitle="Unlock at building Lv. 15 · Marks of Glory" initiallyOpen={false}>
-      {rows.map((g) => (
-        <Card key={g.building} style={{ padding: space.md, opacity: relevant(focus, g.focus) ? 1 : 0.5 }}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={type.heading}>{g.building}</Text>
-            {g.verified === false ? (
-              <Badge label={g.stat} color={palette.textMuted} />
-            ) : (
-              <Row gap={4}><TroopEmblem type={g.focus} size={16} /><Text style={[type.body, { color: troopColors[g.focus] }]}>{g.stat}</Text></Row>
-            )}
-          </Row>
-        </Card>
-      ))}
-      </CollapsibleSection>
-    </>
+    <CollapsibleSection title="Building Glory" subtitle="Each building gives one troop stat from Lv. 15" initiallyOpen={false}>
+      <Text style={[type.caption, { marginBottom: 4 }]}>Glory levels use Marks of Glory.{focus !== 'All' ? ` ${focus} buildings are listed first.` : ''}</Text>
+      <Table rows={rows} columns={[
+        { key: 'b', title: 'Building', render: (g) => g.building },
+        { key: 's', title: 'Glory stat', render: (g) => (g.verified === false ? 'Not checked yet' : g.stat), color: (g) => (g.verified === false ? palette.textMuted : focus !== 'All' && g.focus === focus ? troopColors[focus] : undefined) },
+      ]} />
+    </CollapsibleSection>
   );
 }
