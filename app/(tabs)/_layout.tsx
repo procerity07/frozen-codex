@@ -42,7 +42,7 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><House color={color} size={size - 2} /></TabIcon> }} />
       <Tabs.Screen name="heroes" options={{ title: 'Heroes', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Crown color={color} size={size - 2} /></TabIcon> }} />
       <Tabs.Screen name="events" options={{ title: 'Events', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><CalendarDays color={color} size={size - 2} /></TabIcon> }} />
-      <Tabs.Screen name="progression" options={{ title: 'Progress', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><TrendingUp color={color} size={size - 2} /></TabIcon> }} />
+      <Tabs.Screen name="progression" options={{ title: 'Upgrades', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><TrendingUp color={color} size={size - 2} /></TabIcon> }} />
       <Tabs.Screen name="guides" options={{ title: 'Guides', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><BookOpen color={color} size={size - 2} /></TabIcon> }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><User color={color} size={size - 2} /></TabIcon> }} />
     </Tabs>
