@@ -15,8 +15,14 @@ export const guides: Guide[] = [
     sections: [
       { heading: 'Phase 1 — Economy', points: ['Construction speed', 'Research speed', 'Extra march queues', 'Gathering speed'] },
       { heading: 'Phase 2 — Combat', points: ['Your main troop type ATK/DEF/HP', 'Troop Lethality', 'Healing speed and Medical Tent capacity'] },
-      { heading: 'Phase 3 — Formations', points: ['Infantry, Cavalry and Archer Formations unlock at Institute Lv. 28 (wiki) or Lv. 30 (a player guide); not checked in-game yet. Research the one matching your Main Troop Focus first. They take a lot of time, resources and speedups.'] },
-      { heading: 'Other facts', points: ['All March Slot research can be finished once the Institute reaches Lv. 20 (player guide).', 'Research branches include Economic (gathering speed), Development (construction, research, training and healing speed, troop load, Medical Tent capacity) and Defense (Wall HP and DEF, Warehouse capacity) (player guide).', 'Scramble Attributes unlock at Institute Lv. 31: ATK, DEF and HP buffs and rally capacity that only apply in Hall of Might Scramble and Kingdom Emperor fights (player guide).'] },
+      { heading: 'Phase 3 — Formations', points: ['Infantry, Cavalry and Archer Formations unlock at Lv. 28 (wiki and one player guide; another says Lv. 30, not checked in-game yet). Combat II follows at Lv. 30 (player guide). Research the one matching your Main Troop Focus first. They take a lot of time, resources and speedups.'] },
+      { heading: 'Other facts', points: ['All March Slot research can be finished once the Institute reaches Lv. 20 (player guide).', 'Four starting trees: Combat, Development, Economy and Defense. Early research only costs Food, Wood, Stone and Iron, and Wood is needed most (player guides).',
+        'Combat: unlocks 3 March Slots (with the VIP 8 slot, up to 5 marches), about +45% troop ATK, DEF and HP when finished, and Troop Cap +40K (player guide).',
+        'Development: stamina regeneration +25%, construction, research, training and healing speed, troop load, Medical Tent capacity, and Rescue Units (fewer troop losses) (player guides).',
+        'Economy: gathering speed and resource output. Defense: Wall HP and DEF, troop stats when defending your castle, and Warehouse capacity (player guides).',
+        'Research cannot be reset and resources are not refunded (player guide).',
+        'After about Citadel 30, research also needs Inscriptions. Tech gear cuts research costs by a flat amount and a percentage, and at 6★ also cuts Inscription costs (player guide).',
+        'Hero talents, dragon passives and some hero skills reduce research cost and time (player guide).', 'Scramble Attributes unlock at Institute Lv. 31: ATK, DEF and HP buffs and rally capacity that only apply in Hall of Might Scramble and Kingdom Emperor fights (player guide).'] },
     ],
   },
   {
