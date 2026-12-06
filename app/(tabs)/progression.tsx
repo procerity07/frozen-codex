@@ -83,6 +83,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
   const grid = groups.length === 1;
   return (
     <>
+      <FocusNext kind={kind} />
       <Card style={{ padding: space.md }}>
         <Text style={type.heading}>1 · Your levels</Text>
         <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and tap ★ to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
@@ -186,6 +187,40 @@ function forTroop(kind: string, item: string, focus: TroopFocus) {
   if (kind === 'totem') return TOTEM_TROOP[item] === focus;
   if (kind === 'gear') { const g = gearSlots[SLOTS.indexOf(item)]; return !g || g.attack === focus || g.defense === focus; }
   return true;
+}
+/** Suggests which piece to raise next for the chosen troop type. */
+function FocusNext({ kind }: { kind: string }) {
+  const focus = useAppStore((s) => s.troopFocus);
+  const c = useAppStore((s) => s.citadel);
+  const pieces = PIECES[kind]!.flatMap((g) => g.items.map((i) => ({ key: pieceKey(kind, g.group, i), group: g.group, item: i, lv: c.pieceLevels?.[pieceKey(kind, g.group, i)], st: c.pieceStars?.[pieceKey(kind, g.group, i)] ?? 0 })));
+  const name = (p: { group: string; item: string }) => kind === 'gear' ? p.item : kind === 'rune' ? `${p.group} ${RUNE_NAMES[Number(p.item) - 1]} rune` : kind === 'totem' ? `${p.group} ${p.item} totem` : `${p.group} ${p.item} holystone`;
+  const lowest = (list: typeof pieces) => [...list].filter((p) => p.lv !== undefined).sort((a, b) => a.lv! - b.lv! || a.st - b.st)[0];
+  let pick: (typeof pieces)[number] | undefined; let why = ''; let rule = '';
+  if (focus === 'All') rule = 'Pick your main troop type at the top to get a suggestion.';
+  else if (kind === 'gear') {
+    const atk = pieces.filter((p) => gearSlots[SLOTS.indexOf(p.item)]?.attack === focus);
+    const rest = pieces.filter((p) => !atk.includes(p) && forTroop('gear', p.item, focus));
+    const a = lowest(atk); const otherTop = Math.max(-1, ...rest.map((p) => p.lv ?? -1));
+    if (a && a.lv! <= otherTop || !lowest(rest)) { pick = a; why = `gives ${focus} ATK`; } else { pick = lowest(rest); why = `gives ${focus} DEF and HP`; }
+    rule = `Raise the gear that gives ${focus} ATK before anything else, then the pieces that give ${focus} DEF and HP.`;
+  } else if (kind === 'rune') {
+    pick = lowest(pieces.filter((p) => RUNE_NAMES[Number(p.item) - 1] === focus)); why = 'your lowest one';
+    rule = `Keep your ${focus} runes level with each other. Troop runes can wait, as their essence is harder to get.`;
+  } else if (kind === 'totem') {
+    pick = lowest(pieces.filter((p) => TOTEM_TROOP[p.item] === focus)); why = 'your lowest one';
+    rule = `Keep your ${focus} totems level with each other.`;
+  } else {
+    pick = lowest(pieces); why = 'your lowest one';
+    rule = 'Keep holystones fairly even too, but they come after runes and totems, as their materials are harder to get.';
+  }
+  return (
+    <Card style={{ padding: space.md }}>
+      <Text style={type.heading}>Focus next</Text>
+      {pick ? <Text style={[type.body, { marginTop: 4, color: focus !== 'All' ? troopColors[focus] : palette.text, fontWeight: '700' }]}>{`${name(pick)} (Lv. ${pick.lv}${pick.st ? `, ${pick.st}★` : ''}) · ${why}`}</Text>
+        : focus !== 'All' ? <Text style={[type.body, { marginTop: 4 }]}>Enter your levels below to get a suggestion.</Text> : null}
+      <Text style={[type.caption, { marginTop: 4 }]}>{rule}</Text>
+    </Card>
+  );
 }
 /** Levels of the pieces that boost the chosen troop type. */
 function trackedFor(kind: string, levels: Record<string, number> | undefined, focus: TroopFocus) {
