@@ -391,6 +391,8 @@ export const holystoneNotes = [
   'Types: Strength, Eternal and Life, each boosting different troop and unit stats.',
   'Troop bonus: +1.5% at modification level 1 up to +150% at level 10.',
   'Unit bonus starts at level 3 and reaches +50% at levels 9–10.',
+  'Free supply: the Daily Quest gives a Holystone Random Chest at 120 points and another at 150 points, so 2 a day once Weapon Forge is Lv. 25 (player guide).',
+  'Holystone levelling materials are also sold in the Oblivion War Shop (player guide).',
 ];
 
 // Wiki Draconic Stone page (Stats table): six types at Dragon Lv. 30, Nature at 40, Wild at 50. In-game: 8 slots, Wild still locked at Dragon Lv. 41.
