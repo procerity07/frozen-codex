@@ -70,14 +70,16 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
     haptic(); setCitadel({ pieceLevels: n });
   };
   const base = ascendCosts[kind]?.start ?? 3;
-  const cycleStar = (k: string) => { const n = { ...c.pieceStars }; const cur = n[k]; if (cur === undefined) n[k] = base; else if (cur >= 8) delete n[k]; else n[k] = cur + 1; haptic(); setCitadel({ pieceStars: n }); };
+  const stepStar = (k: string, d: 1 | -1) => { const n = { ...c.pieceStars }; const cur = n[k]; const v = cur === undefined ? (d > 0 ? base : undefined) : cur + d; if (v === undefined || v < base) delete n[k]; else n[k] = Math.min(8, v); haptic(); setCitadel({ pieceStars: n }); };
   const box = (k: string, label: string, item: string) => { const v = c.pieceLevels?.[k]; const on = forTroop(kind, item, focus); const st = c.pieceStars?.[k]; return (
     <View style={{ flex: 1, minWidth: 0, opacity: on ? 1 : 0.4 }}>
     <TextInput value={v === undefined ? '' : String(v)} onChangeText={(t) => setPiece(k, t)} keyboardType="number-pad" placeholder="–" placeholderTextColor={palette.textMuted} accessibilityLabel={`${label} level`} selectTextOnFocus
       style={{ flex: 1, minWidth: 0, borderWidth: 1, borderColor: v !== undefined && v >= top ? palette.success : focus !== 'All' && on ? troopColors[focus] : palette.border, borderRadius: 8, paddingVertical: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'center', fontWeight: '600' }} />
-    <Pressable onPress={() => cycleStar(k)} accessibilityRole="button" accessibilityLabel={`${label} stars: ${st ?? 'not set'}. Tap to change`} hitSlop={4} style={{ paddingVertical: 3 }}>
-      <Text style={[type.caption, { textAlign: 'center', color: st ? palette.warning : palette.textMuted, fontWeight: st ? '700' : '400' }]}>{st ? `${st}★` : '★ –'}</Text>
-    </Pressable>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 }}>
+      <Pressable onPress={() => stepStar(k, -1)} accessibilityRole="button" accessibilityLabel={`${label}: one star less`} hitSlop={6} style={{ paddingHorizontal: 6, paddingVertical: 2 }}><Text style={[type.body, { color: palette.textMuted }]}>−</Text></Pressable>
+      <Text style={[type.caption, { color: st ? palette.warning : palette.textMuted, fontWeight: st ? '700' : '400' }]} accessibilityLabel={`${label} stars: ${st ?? 'not set'}`}>{st ? `${st}★` : '★'}</Text>
+      <Pressable onPress={() => stepStar(k, 1)} accessibilityRole="button" accessibilityLabel={`${label}: one star more`} hitSlop={6} style={{ paddingHorizontal: 6, paddingVertical: 2 }}><Text style={[type.body, { color: palette.textMuted }]}>+</Text></Pressable>
+    </View>
     </View>
   ); };
   const groups = PIECES[kind]!;
@@ -90,7 +92,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
           <Text style={type.heading}>1 · Your levels</Text>
           {have.length ? null : <Badge label="Not set" color={palette.warning} />}
         </View>
-        <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and tap ★ to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
+        <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and use − / + under each one to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
         {grid ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {groups[0]!.items.map((i) => (
