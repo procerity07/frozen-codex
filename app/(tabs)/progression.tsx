@@ -86,7 +86,7 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
           <>
             <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
               <View style={{ width: 52 }} />
-              {groups[0]!.items.map((i) => <Text key={i} style={[type.caption, { flex: 1, textAlign: 'center' }]} numberOfLines={1}>{kind === 'rune' ? `Rune ${i}` : i}</Text>)}
+              {groups[0]!.items.map((i) => <Text key={i} style={[type.caption, { flex: 1, textAlign: 'center' }]} numberOfLines={1}>{kind === 'rune' ? RUNE_NAMES[Number(i) - 1] : kind === 'totem' ? `${i} (${({ Bear: 'Inf', Eagle: 'Arch', Wolf: 'Cav' } as Record<string, string>)[i]})` : i}</Text>)}
             </View>
             {groups.map((g) => (
               <View key={g.group} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginBottom: 6 }}>
@@ -148,6 +148,8 @@ const PIECES: Record<string, { group: string; items: string[] }[]> = {
   totem: ['I', 'II', 'III', 'IV', 'V'].map((g) => ({ group: `Set ${g}`, items: ['Bear', 'Eagle', 'Wolf'] })),
   holystone: ['I', 'II', 'III', 'IV'].map((g) => ({ group: `Set ${g}`, items: ['Strength', 'Eternal', 'Life'] })),
 };
+/** Column names for the 4 runes in each set, left to right as in-game. */
+const RUNE_NAMES = ['Infantry', 'Archer', 'Cavalry', 'Troop'];
 const pieceKey = (kind: string, group: string, item: string) => `${kind}.${group}.${item}`;
 /** Levels of the pieces you have entered (blank = not tracked, e.g. still locked). */
 function trackedLevels(kind: string, levels: Record<string, number> | undefined) {
