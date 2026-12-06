@@ -27,7 +27,9 @@ export const guides: Guide[] = [
         'Document Fragments: small amounts from Monster Den chests, 10 Diamonds each in the Diamond shop, and Advanced Material Chests (player guide).',
         'Combat II: needs Ancient Tomes as well as resources. A row can only go as high as the row above it. Later rows add damage dealt and damage taken bonuses (player guide).',
         'Ancient Tomes: from Monster Dens Lv. 30+ (a Lv. 45 den chest gives 100) and daily quests (player guide).',
-        'Combat II gives a lot of power for its cost, so it is useful on research days of Ace Lord (player guide).', 'Scramble Attributes unlock at Institute Lv. 31: ATK, DEF and HP buffs and rally capacity that only apply in Hall of Might Scramble and Kingdom Emperor fights (player guide).'] },
+        'Combat II gives a lot of power for its cost, so it is useful on research days of Ace Lord (player guide).', 'Contest (also called Scramble Attributes) opens at Lv. 31: ATK, DEF and HP buffs and rally capacity that only apply when fighting over the Hall of Might (Scramble) (player guides).',
+        'Combat III and Development II open at Lv. 36. Combat III raises base troop stats over four rows, and a row can only go as high as the row above it. It cannot be finished before Citadel 40 and needs about 20K Inscriptions. Development II has upgrades like the first Development tree (player guide).',
+        'Inscriptions: Contest, Combat III and Development II all use them. They come from daily quests and Advanced Material Chests, or cost 10 Diamonds each (player guide).'] },
     ],
   },
   {
