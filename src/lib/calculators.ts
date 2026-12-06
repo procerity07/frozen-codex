@@ -241,7 +241,7 @@ export function recommendUpgrades(
       const row = (costs[id] ?? []).find((r) => r.level === next);
       for (const q of parseRequires(row?.requires)) {
         const qid = q.name === 'Citadel' ? 'citadel' : BUILDING_ID[q.name];
-        if (qid && qid !== 'citadel' && lv(qid) < q.level) raise(qid, q.level, `Needed for ${names[id] ?? id} Lv. ${next}`, depth + 1);
+        if (qid && qid !== 'citadel' && lv(qid) < q.level) raise(qid, q.level, `Needed for ${names[id] ?? id} Lv. ${next}${/not checked/.test(row?.requires ?? '') ? ' (likely; not checked in-game)' : ''}`, depth + 1);
       }
       const cost: Record<string, number> = {};
       for (const [k, v] of Object.entries(row?.cost ?? {})) cost[k] = Math.round(v * mult);
