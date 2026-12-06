@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ascendCosts } from '../../src/data/seed/progression';
+import { ascendCosts } from '@/data/seed/progression';
 import { Castle, Calculator, Feather, Gem, Shield, Sparkles } from 'lucide-react-native';
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
 import {
@@ -146,6 +146,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         {[2, 3, 4, 5, 6, 7].filter((f) => f >= base).map((f) => { const st = ascendCosts[kind]?.steps[f]; const mineN = keys.filter((k) => c.pieceStars?.[k] === f).length; return (
           <Text key={f} style={[type.body, { color: st ? palette.text : palette.textMuted }]}>{`${f}★ → ${f + 1}★: ${st ? `${st.spinel.toLocaleString()} Spinel${st.crystal ? ` + ${st.crystal} Crystal` : ''}` : 'not known yet'}${mineN ? `  · ${mineN} of yours` : ''}`}</Text>
         ); })}
+        <Chip label="Help fill the gaps" onPress={() => router.push('/tools/data-gaps')} />
       </CollapsibleSection>
       {about ? <CollapsibleSection title="How it works" initiallyOpen={false}>{about}</CollapsibleSection> : null}
       {bands.length ? <CollapsibleSection title="Cost per level" subtitle={`Lv. ${mine + 1}–${top}`} initiallyOpen={false}>
