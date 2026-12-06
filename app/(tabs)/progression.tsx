@@ -31,6 +31,7 @@ export default function ProgressionScreen() {
       {view === 'Citadel & Buildings' && <><MyProgressCard /><CitadelView /></>}
       {view === 'Equipment' && (
         <>
+          <EquipSummary />
           <CollapsibleSection title="Gear" icon={Shield} initiallyOpen={false}><GearView focus={focus} /></CollapsibleSection>
           <CollapsibleSection title="Runes" icon={Gem} initiallyOpen={false}><RunesView focus={focus} /></CollapsibleSection>
           <CollapsibleSection title="Totems" icon={Feather} initiallyOpen={false}><TotemsView focus={focus} /></CollapsibleSection>
@@ -47,13 +48,15 @@ function CostTable({ rows, kind, unit }: { rows: UpgradeCostRow[]; kind: string;
   const c = useAppStore((s) => s.citadel);
   const setCitadel = useAppStore((s) => s.setCitadel);
   const mine = c.equipLevels?.[kind] ?? 0;
-  const top = rows.length ? rows[rows.length - 1]!.level : 0;
-  const left = rows.filter((r) => r.level > mine);
+  const max = rows.length ? rows[rows.length - 1]!.level : 0;
+  const top = Math.max(mine, Math.min(max, c.equipGoals?.[kind] ?? max));
+  const left = rows.filter((r) => r.level > mine && r.level <= top);
   const bands = [1, 11, 21, 31].map((s) => left.filter((r) => r.level >= s && r.level <= s + 9)).filter((b) => b.length);
   return (
     <>
-      <Stepper label={`Your ${unit} level`} value={mine} min={0} max={top} onChange={(n) => setCitadel({ equipLevels: { ...c.equipLevels, [kind]: n } })} />
-      <Text style={[type.caption, { marginBottom: space.sm }]}>{mine >= top ? 'Maxed. Nothing left to upgrade.' : mine ? `Showing Lv. ${mine + 1}–${top}. Remaining Essence: ${fmtFull(left.reduce((s, r) => s + r.essence, 0))}` : 'Set your level to hide the levels you have done.'}</Text>
+      <Stepper label={`Your ${unit} level`} value={mine} min={0} max={max} onChange={(n) => setCitadel({ equipLevels: { ...c.equipLevels, [kind]: n } })} />
+      <Stepper label="Goal level" value={top} min={mine} max={max} onChange={(n) => setCitadel({ equipGoals: { ...c.equipGoals, [kind]: n } })} />
+      <Text style={[type.caption, { marginBottom: space.sm }]}>{mine >= max ? 'Maxed. Nothing left to upgrade.' : mine >= top ? 'Goal reached. Raise the goal to plan the next levels.' : `Showing Lv. ${mine + 1}–${top}. Essence needed: ${fmtFull(left.reduce((s, r) => s + r.essence, 0))}`}</Text>
       {bands.map((band, i) => (
         <Accordion key={band[0]!.level} title={`Levels ${band[0]!.level}–${band[band.length - 1]!.level}`} subtitle={`Essence total ${fmtFull(band.reduce((s, r) => s + r.essence, 0))}`} initiallyOpen={i === 0 && mine > 0}>
           <Table
@@ -70,6 +73,38 @@ function CostTable({ rows, kind, unit }: { rows: UpgradeCostRow[]; kind: string;
       ))}
       <ConfidenceNote confidence="estimate" />
     </>
+  );
+}
+
+const EQUIP: { kind: 'gear' | 'rune' | 'totem' | 'holystone'; name: string }[] = [{ kind: 'gear', name: 'Gear' }, { kind: 'rune', name: 'Runes' }, { kind: 'totem', name: 'Totems' }, { kind: 'holystone', name: 'Holystones' }];
+
+/** One line per equipment type: your level, your goal and what the gap costs. Goals are set in each cost table below. */
+function EquipSummary() {
+  const c = useAppStore((s) => s.citadel);
+  const lines = useMemo(() => EQUIP.map(({ kind, name }) => {
+    const rows = upgradeTable(kind);
+    const max = rows.length ? rows[rows.length - 1]!.level : 0;
+    const mine = c.equipLevels?.[kind] ?? 0;
+    const goal = Math.max(mine, Math.min(max, c.equipGoals?.[kind] ?? max));
+    const gap = rows.filter((r) => r.level > mine && r.level <= goal);
+    const sum = (k: 'essence' | 'spinel' | 'crystal' | 'arcaneCore') => gap.reduce((s, r) => s + (r[k] ?? 0), 0);
+    const parts = [['Essence', sum('essence')], ['Spinel', sum('spinel')], ['Crystal', sum('crystal')], ['Core', sum('arcaneCore')]].filter(([, v]) => v).map(([k, v]) => `${fmt(v as number)} ${k}`);
+    return { name, set: c.equipLevels?.[kind] !== undefined, mine, goal, text: mine >= goal ? 'Goal reached' : parts.join(' · ') };
+  }), [c.equipLevels, c.equipGoals]);
+  return (
+    <Card>
+      <Text style={type.heading}>Your equipment goals</Text>
+      {lines.map((l) => (
+        <Row key={l.name} style={{ justifyContent: 'space-between', marginTop: space.sm, alignItems: 'flex-start' }}>
+          <Text style={[type.body, { width: 92 }]}>{l.name}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={type.body}>{l.set ? `Lv. ${l.mine} → ${l.goal}` : `Not set · goal Lv. ${l.goal}`}</Text>
+            <Text style={type.caption}>{l.text}</Text>
+          </View>
+        </Row>
+      ))}
+      <Text style={[type.caption, { marginTop: space.sm }]}>Set your level and goal in each cost table below. Gear, runes, totems and holystones use your lowest piece.</Text>
+    </Card>
   );
 }
 

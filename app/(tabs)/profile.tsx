@@ -89,6 +89,10 @@ export default function ProfileScreen() {
           <Stat label="Cost cut" value={`${fmt(b.costReductionPct)}%`} />
         </Row>
         <Text style={[type.caption, { marginTop: space.sm }]}>From the Citadel Planner. Change them there.</Text>
+        {Object.keys(s.citadel.equipLevels ?? {}).length ? (
+          <Text style={[type.body, { marginTop: space.sm }]}>{(['gear', 'rune', 'totem', 'holystone'] as const).filter((k) => s.citadel.equipLevels?.[k] !== undefined).map((k) => `${{ gear: 'Gear', rune: 'Runes', totem: 'Totems', holystone: 'Holystones' }[k]} Lv. ${s.citadel.equipLevels![k]}${s.citadel.equipGoals?.[k] ? ` → ${s.citadel.equipGoals[k]}` : ''}`).join(' · ')}</Text>
+        ) : null}
+        <View style={{ marginTop: space.sm }}><Button variant="secondary" label="Open Upgrades" onPress={() => router.push('/progression')} /></View>
         <View style={{ marginTop: space.sm }}><Button icon={Castle} label={`My Buildings (${Object.keys(s.citadel.buildingLevels ?? {}).length} set)`} onPress={() => router.push('/tools/buildings')} /></View>
       </Card>
       </CollapsibleSection>
