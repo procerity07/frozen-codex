@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { ascendCosts } from '../../src/data/seed/progression';
 import { Castle, Calculator, Feather, Gem, Shield, Sparkles } from 'lucide-react-native';
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
 import {
@@ -67,7 +68,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
     for (const k of keys) { const v = f(k, n[k]); if (v === undefined) delete n[k]; else n[k] = Math.max(0, Math.min(max, v)); }
     haptic(); setCitadel({ pieceLevels: n });
   };
-  const base = kind === 'gear' ? 2 : 3;
+  const base = ascendCosts[kind]?.start ?? 3;
   const cycleStar = (k: string) => { const n = { ...c.pieceStars }; const cur = n[k]; if (cur === undefined) n[k] = base; else if (cur >= 8) delete n[k]; else n[k] = cur + 1; haptic(); setCitadel({ pieceStars: n }); };
   const box = (k: string, label: string, item: string) => { const v = c.pieceLevels?.[k]; const on = forTroop(kind, item, focus); const st = c.pieceStars?.[k]; return (
     <View style={{ flex: 1, minWidth: 0, opacity: on ? 1 : 0.4 }}>
@@ -84,7 +85,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
     <>
       <Card style={{ padding: space.md }}>
         <Text style={type.heading}>1 · Your levels</Text>
-        <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and tap ★ to set its stars (${kind === 'gear' ? '2' : '3'}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
+        <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and tap ★ to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
         {grid ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {groups[0]!.items.map((i) => (
@@ -133,6 +134,12 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
           </>
         )}
       </Card>
+      <CollapsibleSection title="Star promotion" subtitle="Spinel (+ Crystal) per star" initiallyOpen={false}>
+        <Text style={[type.caption, { marginBottom: 4 }]}>Ascend raises a piece by one star and boosts its stats. Reaching 7★ also unlocks Modification. Costs are from in-game Ascend screens.</Text>
+        {[2, 3, 4, 5, 6, 7].filter((f) => f >= base).map((f) => { const st = ascendCosts[kind]?.steps[f]; const mineN = keys.filter((k) => c.pieceStars?.[k] === f).length; return (
+          <Text key={f} style={[type.body, { color: st ? palette.text : palette.textMuted }]}>{`${f}★ → ${f + 1}★: ${st ? `${st.spinel.toLocaleString()} Spinel${st.crystal ? ` + ${st.crystal} Crystal` : ''}` : 'not known yet'}${mineN ? `  · ${mineN} of yours` : ''}`}</Text>
+        ); })}
+      </CollapsibleSection>
       {about ? <CollapsibleSection title="How it works" initiallyOpen={false}>{about}</CollapsibleSection> : null}
       {bands.length ? <CollapsibleSection title="Cost per level" subtitle={`Lv. ${mine + 1}–${top}`} initiallyOpen={false}>
       {bands.map((band, i) => (
