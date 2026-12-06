@@ -8,6 +8,7 @@ import { UpgradeSuggestions } from '@/components/domain/UpgradeTools';
 import { GameTabs } from '@/components/domain/GameUI';
 import { MarchCard } from '@/components/domain/MarchCard';
 import { MyStatsCard } from '@/components/domain/MyStatsCard';
+import { MyAccount } from '@/components/domain/MyAccount';
 import { Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic, FadeView } from '@/components/ui';
 import { listHeroes } from '@/db/repo';
 import { civilBonuses, clampEntry, enhancementLabel, type CivilBonus } from '@/lib/roster';
@@ -69,33 +70,7 @@ export default function ProfileScreen() {
 
       <GameTabs tabs={[{ key: 'overview' as const, label: 'Overview' }, { key: 'heroes' as const, label: 'Heroes' }, { key: 'battle' as const, label: 'Battle' }]} value={tab} onChange={setTab} />
       {tab === 'overview' ? (<FadeView key="overview">
-      <CollapsibleSection title="Account" icon={User} right={<Pressable onPress={() => router.push('/tools/settings')} hitSlop={8}><Pencil size={16} color={palette.cyan} /></Pressable>}>
-      <Card>
-        <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }} gap={space.lg}>
-          <Stat label="Lord" value={s.realm.lordName || '—'} />
-          <Stat label="Realm" value={s.realm.number ? `#${s.realm.number}` : '—'} />
-          <Stat label="Castles" value={String(s.castles.length)} />
-        </Row>
-        {s.castles.length > 1 ? <Text style={[type.caption, { marginTop: space.sm }]}>{s.castles.map((c) => c.name).join(' · ')}</Text> : null}
-        {!s.realm.lordName && !s.realm.number ? <Pressable onPress={() => router.push('/tools/settings')}><Text style={[type.caption, { marginTop: space.sm, color: palette.cyan }]}>Add your lord name and realm in Settings</Text></Pressable> : null}
-      </Card>
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Citadel" icon={Castle} right={<Pressable onPress={() => router.push('/tools/citadel')} hitSlop={8}><Pencil size={16} color={palette.cyan} /></Pressable>}>
-      <Card>
-        <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }} gap={space.lg}>
-          <Stat label="Citadel level" value={String(s.citadel.from)} color={palette.success} />
-          <Stat label="Goal" value={String(s.citadel.to)} />
-          <Stat label="Build speed boosts" value={`${fmt(b.civilSpeedPct + b.builderGearPct + b.vipPct + b.institutePct)}%`} />
-          <Stat label="Cost cut" value={`${fmt(b.costReductionPct)}%`} />
-        </Row>
-        <Text style={[type.caption, { marginTop: space.sm }]}>From the Citadel Planner. Change them there.</Text>
-        {(() => { const lv = s.citadel.pieceLevels ?? {}; const parts = (['gear', 'rune', 'totem', 'holystone'] as const).map((k) => { const v = Object.entries(lv).filter(([key]) => key.startsWith(`${k}.`)).map(([, n]) => n); if (!v.length) return null; const g = s.citadel.equipGoals?.[k]; return `${{ gear: 'Gear', rune: 'Runes', totem: 'Totems', holystone: 'Holystones' }[k]} lowest Lv. ${Math.min(...v)}${g ? ` → ${g}` : ''}`; }).filter(Boolean); return parts.length ? <Text style={[type.body, { marginTop: space.sm }]}>{parts.join(' · ')}</Text> : null; })()}
-        <View style={{ marginTop: space.sm }}><Button variant="secondary" label="Open Upgrades" onPress={() => router.push('/progression')} /></View>
-        <View style={{ marginTop: space.sm }}><Button icon={Castle} label={`My Buildings (${Object.keys(s.citadel.buildingLevels ?? {}).length} set)`} onPress={() => router.push('/tools/buildings')} /></View>
-      </Card>
-      </CollapsibleSection>
-
+      <MyAccount onOpenBattle={() => setTab('battle')} />
 
       <CollapsibleSection title="Alliance" icon={LayoutGrid} initiallyOpen={false}>
         <Card>

@@ -1,6 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Castle, Calculator, Feather, Gem, Shield, Sparkles } from 'lucide-react-native';
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
 import {
@@ -21,7 +21,9 @@ type View_ = (typeof VIEWS)[number];
 const relevant = (focus: TroopFocus, f: TroopFocus | string) => focus === 'All' || f === focus || f === 'All';
 
 export default function ProgressionScreen() {
+  const params = useLocalSearchParams<{ view?: string }>();
   const [view, setView] = useState<View_>('Citadel & Buildings');
+  useEffect(() => { if (params.view && (VIEWS as readonly string[]).includes(params.view)) setView(params.view as View_); }, [params.view]);
   const focus = useAppStore((s) => s.troopFocus);
   return (
     <Screen scrollTop sticky={<View style={{ backgroundColor: palette.bg }}><ChipRow>{VIEWS.map((v) => <Chip key={v} label={v} active={v === view} onPress={() => setView(v)} />)}</ChipRow></View>}>

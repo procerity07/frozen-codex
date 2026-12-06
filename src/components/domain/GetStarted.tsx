@@ -3,19 +3,20 @@ import { router } from 'expo-router';
 import { CheckCircle2, Circle, ChevronRight } from 'lucide-react-native';
 import { Card, Row, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
+import { citadelIsSet } from './MyAccount';
 import { palette, space, type } from '@/theme';
 
 /** First steps that make the rest of the app personal. Each ticks itself off and links to where it is done. */
 export function GetStarted() {
   const s = useAppStore();
   const c = s.citadel;
-  const citadelSet = c.from !== 15 || c.to !== 25 || Object.values(c.owned).some(Boolean) || Object.entries(c.bonuses).some(([k, v]) => k !== 'off' && typeof v === 'number' && v > 0);
+  const citadelSet = citadelIsSet(c);
   const steps = [
     { done: s.troopFocus !== 'All', label: 'Pick your main troop type', hint: 'Tap Infantry, Cavalry or Archer at the top. The app then highlights what helps it.', go: null },
     { done: citadelSet, label: 'Set your Citadel level and boosts', hint: 'Shows what your next Citadel level needs and costs.', go: '/tools/citadel' },
     { done: Object.keys(c.buildingLevels ?? {}).length > 0, label: 'Enter your building levels', hint: 'Ticks off Citadel requirements and suggests what to build next.', go: '/tools/buildings' },
-    { done: Object.keys(c.pieceLevels ?? {}).length > 0, label: 'Enter your gear, runes and totems', hint: 'Upgrades › Equipment shows what reaching your goal costs.', go: '/progression' },
-    { done: Object.keys(s.roster ?? {}).length > 0, label: 'Mark the heroes you own', hint: 'Heroes › My Heroes. Used for upgrade tips and march advice.', go: '/heroes' },
+    { done: Object.keys(c.pieceLevels ?? {}).length > 0, label: 'Enter your gear, runes and totems', hint: 'Upgrades › Equipment shows what reaching your goal costs.', go: '/progression?view=Equipment' },
+    { done: Object.keys(s.roster ?? {}).length > 0, label: 'Mark the heroes you own', hint: 'Heroes › My Heroes. Used for upgrade tips and march advice.', go: '/tools/roster-setup' },
   ] as const;
   const left = steps.filter((x) => !x.done).length;
   if (s.setupHidden || !left) return null;
