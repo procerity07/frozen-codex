@@ -11,7 +11,8 @@ import type { CitadelLevel } from '@/types/game';
 import { palette, space, troopColors, type } from '@/theme';
 import { Accordion, Badge, ProgressBar, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
-import { fmt, fmtFull, planCitadel } from '@/lib/calculators';
+import { BUILDING_ID, fmt, fmtFull, planCitadel } from '@/lib/calculators';
+import { RES_LABEL, costLine } from '@/components/domain/NextUpgrades';
 import { formatDurationShort } from '@/lib/time';
 
 const VIEWS = ['Citadel & Buildings', 'Equipment', 'Dragon & Glory'] as const;
@@ -23,7 +24,7 @@ export default function ProgressionScreen() {
   const [view, setView] = useState<View_>('Citadel & Buildings');
   const focus = useAppStore((s) => s.troopFocus);
   return (
-    <Screen scrollTop sticky={<View style={{ backgroundColor: palette.bg }}><Row style={{ marginTop: space.sm }}><View style={{ flex: 1 }}><Button compact variant="secondary" icon={Calculator} label="Citadel Planner" onPress={() => router.push('/tools/citadel')} /></View><View style={{ flex: 1 }}><Button compact variant="secondary" icon={Castle} label="My Buildings" onPress={() => router.push('/tools/buildings')} /></View></Row><ChipRow>{VIEWS.map((v) => <Chip key={v} label={v} active={v === view} onPress={() => setView(v)} />)}</ChipRow></View>}>
+    <Screen scrollTop sticky={<View style={{ backgroundColor: palette.bg }}><ChipRow>{VIEWS.map((v) => <Chip key={v} label={v} active={v === view} onPress={() => setView(v)} />)}</ChipRow></View>}>
       {focus !== 'All' ? (
         <Row style={{ marginTop: space.xs }}><TroopEmblem type={focus} size={16} /><Text style={type.caption}>Highlighting upgrades for {focus} mains</Text></Row>
       ) : null}
@@ -67,36 +68,47 @@ function CostTable({ rows }: { rows: UpgradeCostRow[] }) {
 /** Your Citadel level, the next upgrade's requirements and what you're short of (uses the Citadel Planner inputs). */
 function MyProgressCard() {
   const c = useAppStore((s) => s.citadel);
+  const levels = c.buildingLevels ?? {};
   const next = citadelLevels.find((l) => l.level === c.from + 1);
   const plan = useMemo(() => (next ? planCitadel(citadelLevels, c.from, c.from + 1, c.owned, c.bonuses) : null), [c, next]);
   const short = plan ? (Object.entries(plan.deficit) as [string, number][]).filter(([, v]) => v > 0) : [];
-  const label = (k: string) => k.replace(/([A-Z])/g, ' $1').replace(/^./, (x) => x.toUpperCase());
   const haveOwned = Object.values(c.owned).some((v) => (v ?? 0) > 0);
+  const goalPct = c.to > 1 ? Math.min(1, (c.from - 1) / Math.max(1, c.to - 1)) : 1;
   return (
     <Card accent={palette.success}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Stat label="Citadel" value={String(c.from)} color={palette.success} />
-        <Stat label="Goal" value={String(c.to)} />
-        <Button compact variant="secondary" label="Edit" onPress={() => router.push('/tools/citadel')} />
+      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <View>
+          <Text style={type.caption}>Your Citadel</Text>
+          <Text style={[type.title, { color: palette.success }]}>{next ? `Lv. ${c.from} → ${next.level}` : `Lv. ${c.from}`}</Text>
+        </View>
+        <Text style={type.caption}>{`Goal Lv. ${c.to}`}</Text>
       </Row>
+      <View style={{ marginTop: space.xs }}><ProgressBar ratio={goalPct} color={palette.success} /></View>
       {next && plan ? (
         <>
-          <Text style={[type.heading, { marginTop: space.md }]}>{`Next: Citadel ${c.from} → ${next.level}`}</Text>
-          <Text style={type.body}>{next.requires.length ? `Needs ${next.requires.map((r) => `${r.building} ${r.level}`).join(', ')}` : 'No building requirements'}</Text>
-          <Text style={[type.caption, { marginTop: 4 }]}>{`Cost with your boosts: ${(Object.entries(plan.totals) as [string, number][]).filter(([, v]) => v > 0).map(([k, v]) => `${fmt(v)} ${label(k)}`).join(' · ')}`}</Text>
+          <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Needs</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {next.requires.length ? next.requires.map((r) => {
+              const have = levels[BUILDING_ID[r.building] ?? ''];
+              const ok = have !== undefined && have >= r.level;
+              const color = have === undefined ? palette.textMuted : ok ? palette.success : palette.warning;
+              return <Badge key={r.building} color={color} label={`${ok ? '✓ ' : ''}${r.building} ${have !== undefined && !ok ? `${have}/` : 'Lv. '}${r.level}`} />;
+            }) : <Text style={type.body}>No building requirements</Text>}
+          </View>
+          <Text style={[type.caption, { marginTop: space.sm }]}>{`Cost with your boosts: ${costLine(plan.totals as Record<string, number>)}`}</Text>
           {plan.netSeconds ? <Text style={type.caption}>{`Build time: ${formatDurationShort(plan.netSeconds)}`}</Text> : null}
-          {haveOwned && plan ? (() => {
-            const need = (Object.values(plan.totals) as number[]).reduce((a, b) => a + b, 0);
-            const miss = (Object.values(plan.deficit) as number[]).reduce((a, b) => a + b, 0);
-            return <View style={{ marginTop: space.sm }}><ProgressBar ratio={need ? 1 - miss / need : 1} color={miss ? palette.gold : palette.success} /></View>;
-          })() : null}
           {haveOwned ? (
             <Text style={[type.body, { marginTop: 4, color: short.length ? palette.warning : palette.success }]}>
-              {short.length ? `Short: ${short.map(([k, v]) => `${fmt(v)} ${label(k)}`).join(' · ')}` : 'You have everything for the next level.'}
+              {short.length ? `Short: ${short.map(([k, v]) => `${fmt(v)} ${RES_LABEL[k] ?? k}`).join(' · ')}` : 'You have everything for the next level.'}
             </Text>
-          ) : <Text style={[type.caption, { marginTop: 4 }]}>Enter what you own in the Citadel Planner to see what you're short of.</Text>}
+          ) : null}
+          {!Object.keys(levels).length || !haveOwned ? <Text style={[type.caption, { marginTop: 4 }]}>{!Object.keys(levels).length ? 'Set your building levels in My Buildings to tick off requirements.' : 'Enter what you own in the Citadel Planner to see what you are short of.'}</Text> : null}
         </>
       ) : <Text style={[type.body, { marginTop: space.sm }]}>Citadel is at the top level.</Text>}
+      <Row style={{ marginTop: space.md }}>
+        <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Calculator} label="Planner" onPress={() => router.push('/tools/citadel')} /></View>
+        <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Castle} label="My Buildings" onPress={() => router.push('/tools/buildings')} /></View>
+      </Row>
     </Card>
   );
 }
@@ -116,16 +128,11 @@ function useBoosted() {
   const cut = on('costReductionPct') ? c.bonuses.costReductionPct || 0 : 0;
   const flat = !c.bonuses.off?.flatCut && Object.values(c.bonuses.flatCut ?? {}).some(Boolean);
   const toggle = (
-    <Card>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <View style={{ flex: 1 }}>
-          <Text style={type.heading}>Costs shown</Text>
-          <Text style={type.caption}>{mode === 'mine' ? `With your boosts: build speed +${speedPct}%${cut ? ` · cost −${cut}%` : ''}${flat ? ' · flat cuts' : ''}` : 'Base values, before any boosts'}</Text>
-        </View>
-        <Button compact variant="secondary" label="Edit boosts" onPress={() => router.push('/tools/citadel')} />
-      </Row>
-      <ChipRow><Chip label="With my boosts" active={mode === 'mine'} onPress={() => setMode('mine')} /><Chip label="Base" active={mode === 'base'} onPress={() => setMode('base')} /></ChipRow>
-    </Card>
+    <Row style={{ alignItems: 'center', marginTop: space.md, flexWrap: 'wrap' }}>
+      <Chip label="With my boosts" active={mode === 'mine'} onPress={() => setMode('mine')} />
+      <Chip label="Base" active={mode === 'base'} onPress={() => setMode('base')} />
+      <Text style={[type.caption, { flex: 1, minWidth: 140 }]} onPress={() => router.push('/tools/citadel')}>{mode === 'mine' ? `Speed +${speedPct}%${cut ? ` · cost −${cut}%` : ''}${flat ? ' · flat cuts' : ''} · edit` : 'Before any boosts'}</Text>
+    </Row>
   );
   return { boosted, toggle };
 }
@@ -137,13 +144,12 @@ function CitadelView() {
   const { boosted, toggle } = useBoosted();
   return (
     <>
+      <SectionHeader title="Citadel levels" subtitle={myLevel >= CITADEL_MAX ? 'You have reached the highest Citadel level.' : `From your next level. Levels up to ${myLevel} are hidden.`} />
       {toggle}
-      <CollapsibleSection title={myLevel >= CITADEL_MAX ? 'Citadel maxed' : `Citadel Lv. ${myLevel + 1}–${CITADEL_MAX}`} subtitle="Your next level and the ones after it" right={<Button compact icon={Calculator} label="Planner" onPress={() => router.push('/tools/citadel')} />}>
-      <Text style={[type.caption, { marginBottom: space.sm }]}>{myLevel >= CITADEL_MAX ? 'You have reached the highest Citadel level.' : `Levels you have already passed are hidden. Your Citadel is set to Lv. ${myLevel} in the Planner.`}</Text>
       {[1, 11, 21, 31, 41].filter((t) => t + 9 > myLevel && t <= CITADEL_MAX).map((t) => { const from = Math.max(t, myLevel + 1); return (
-        <CollapsibleSection key={t} title={`Levels ${from}–${Math.min(t + 9, CITADEL_MAX)}`} initiallyOpen={myLevel + 1 >= t && myLevel + 1 <= t + 9}>
+        <CollapsibleSection key={t} title={`Citadel ${from}–${Math.min(t + 9, CITADEL_MAX)}`} initiallyOpen={myLevel + 1 >= t && myLevel + 1 <= t + 9}>
       {citadelLevels.filter((l) => l.level >= from && l.level <= t + 9).map((l) => (
-        <Accordion key={l.level} title={`Citadel ${l.level}${l.level === myLevel + 1 ? ' · next' : ''}`} subtitle={l.unlocks.length ? `Unlocks: ${l.unlocks.join(', ')}` : l.requires.map((r) => `${r.building} ${r.level}`).join(' · ') || 'Starting level'} accent={l.unlocks.length ? palette.gold : undefined}>
+        <Accordion key={l.level} title={`Citadel ${l.level}${l.level === myLevel + 1 ? ' · next' : ''}`} subtitle={[l.unlocks.length ? `Unlocks ${l.unlocks.join(', ')}` : l.requires.map((r) => `${r.building} ${r.level}`).join(' · ') || 'Starting level', (() => { const x = boosted(l).seconds; return x ? formatDurationShort(x) : null; })()].filter(Boolean).join(' · ')} accent={l.unlocks.length ? palette.gold : undefined}>
           {l.requires.length ? (
             <>
               <Text style={[type.caption, { marginBottom: 4 }]}>Requires</Text>
@@ -162,7 +168,7 @@ function CitadelView() {
         </CollapsibleSection>
       ); })}
       <ConfidenceNote confidence="community" />
-      </CollapsibleSection>
+      <SectionHeader title="Buildings" />
       <BuildingCosts boosted={boosted} />
       <CollapsibleSection title="Building directory" initiallyOpen={false}>
       {buildings.map((b) => (
@@ -184,16 +190,19 @@ function CitadelView() {
 function BuildingCosts({ boosted }: { boosted: (l: CitadelLevel) => { cost: Record<string, number>; seconds: number | null } }) {
   const list = buildings.filter((b) => buildingCosts[b.id]?.length);
   const [id, setId] = useState(list[0]?.id ?? '');
-  const rows = buildingCosts[id] ?? [];
+  const mine = useAppStore((s) => s.citadel.buildingLevels?.[id]);
+  const [all, setAll] = useState(false);
+  const rows = (buildingCosts[id] ?? []).filter((r) => all || mine === undefined || r.level > mine);
   const asLevel = (r: (typeof rows)[number]): CitadelLevel => ({ level: r.level, requires: [], cost: { food: 0, wood: 0, stone: 0, iron: 0, ...r.cost }, baseSeconds: r.seconds, unlocks: [], confidence: 'community' });
   return (
     <CollapsibleSection title="Building costs" subtitle="Every building, level by level" initiallyOpen={false}>
       <ChipRow>{list.map((b) => <Chip key={b.id} label={b.name} active={b.id === id} onPress={() => setId(b.id)} />)}</ChipRow>
+      {mine !== undefined ? <Row style={{ alignItems: 'center' }}><Text style={[type.caption, { flex: 1 }]}>{all ? 'Showing every level.' : `Your level ${mine}. Showing the levels after it.`}</Text><Chip label={all ? 'Hide built' : 'Show all'} active={all} onPress={() => setAll(!all)} /></Row> : null}
       {[1, 11, 21, 31, 41].map((t) => {
         const part = rows.filter((r) => r.level >= t && r.level <= t + 9);
         if (!part.length) return null;
         return (
-          <CollapsibleSection key={`${id}-${t}`} title={`Levels ${t}–${Math.min(t + 9, 45)}`} initiallyOpen={false}>
+          <CollapsibleSection key={`${id}-${t}`} title={`Lv. ${part[0]!.level}–${Math.min(t + 9, 45)}`} initiallyOpen={!all && mine !== undefined && part[0] === rows[0]}>
             {part.map((r) => { const x = boosted(asLevel(r)); return (
               <Accordion key={r.level} title={`Lv. ${r.level}`} subtitle={[x.seconds === null ? null : formatDurationShort(x.seconds), r.requires].filter(Boolean).join(' · ')}>
                 {r.requires ? <Text style={type.body}>Requires {r.requires}</Text> : <Text style={type.caption}>Requirements not listed on the wiki for this level.</Text>}
