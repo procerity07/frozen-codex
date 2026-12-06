@@ -99,6 +99,7 @@ export const BUILDING_ID: Record<string, string> = {
   'Dragon Lair': 'dragon-lair', "Dragon's Lair": 'dragon-lair', 'Farm': 'farm', 'Lumberyard': 'lumberyard', 'Quarry': 'quarry', 'Furnace': 'furnace',
   'Infantry Camp': 'infantry-camp', 'Archer Camp': 'archer-camp', 'Archery Camp': 'archer-camp', 'Shooter Camp': 'archer-camp',
   'Cavalry Camp': 'cavalry-camp', 'Vehicle Workshop': 'vehicle-workshop', 'Vehicle Depot': 'vehicle-workshop', 'Wishing Pool': 'wishing-pool',
+  'Gold Rush Guild': 'gold-rush-guild', 'Soul Forge Temple': 'soul-forge-temple', 'Well of Life': 'well-of-life',
 };
 
 export interface BuildingStep { id: string; name: string; from: number; to: number; totals: Record<ResourceKey, number>; baseSeconds: number; netSeconds: number; levels: { level: number; cost: Record<string, number>; seconds: number | null }[]; missing: number[] }
@@ -195,3 +196,74 @@ export function fmt(n: number): string {
 }
 
 export const fmtFull = (n: number) => Math.round(n).toLocaleString('en-US');
+
+export interface UpgradeTip {
+  id: string; name: string; /** level before this step */ from: number; level: number; reason: string;
+  cost: Record<string, number>; seconds: number | null;
+  /** true when the building's current level was not set and had to be estimated */
+  assumed: boolean; affordable: boolean;
+}
+
+/** "Citadel Lv.31, Embassy Lv. 40" → [{ name, level }] */
+export function parseRequires(s: string | undefined | null): { name: string; level: number }[] {
+  if (!s) return [];
+  return [...s.matchAll(/([A-Z][A-Za-z' ]*?)\s*Lv\.?\s*(\d+)/g)].map((m) => ({ name: m[1]!.trim(), level: +m[2]! }));
+}
+
+/**
+ * Next building upgrades, in order: everything the next Citadel level needs (prerequisites of
+ * prerequisites first), then the Citadel itself. Uses the in-game requirement lists only.
+ */
+export function recommendUpgrades(
+  all: CitadelLevel[], citadel: number, current: Record<string, number> | undefined,
+  costs: Record<string, { level: number; cost: Record<string, number>; seconds: number | null; requires?: string | null }[]>,
+  owned: Partial<Record<ResourceKey, number>>, b: BuildBonuses, names: Record<string, string>, max = 8,
+): UpgradeTip[] {
+  const target = all.find((l) => l.level === citadel + 1);
+  if (!target) return [];
+  const had = new Map<string, number>();
+  // Only recent Citadel requirements say much about a building's level; older ones are just a floor.
+  for (const l of all) if (l.level <= citadel && l.level >= citadel - 3) for (const r of l.requires) { const id = BUILDING_ID[r.building]; if (id) had.set(id, Math.max(had.get(id) ?? 0, r.level)); }
+  const level = new Map<string, number>(); const assumed = new Set<string>();
+  const lv = (id: string) => {
+    if (id === 'citadel') return citadel;
+    if (!level.has(id)) { const c = current?.[id]; if (c === undefined) assumed.add(id); level.set(id, c ?? had.get(id) ?? citadel); }
+    return level.get(id)!;
+  };
+  const speed = 1 + ((b.civilSpeedPct || 0) + (b.builderGearPct || 0) + (b.vipPct || 0) + (b.institutePct || 0)) / 100;
+  const mult = Math.max(0, 1 - Math.min(90, b.costReductionPct || 0) / 100);
+  const left: Record<string, number> = { ...owned } as Record<string, number>;
+  const out: UpgradeTip[] = []; const seen = new Set<string>();
+  const raise = (id: string, to: number, reason: string, depth = 0) => {
+    if (depth > 12) return;
+    while (lv(id) < to) {
+      const next = lv(id) + 1; const key = `${id}:${next}`; if (seen.has(key)) return; seen.add(key);
+      const row = (costs[id] ?? []).find((r) => r.level === next);
+      for (const q of parseRequires(row?.requires)) {
+        const qid = q.name === 'Citadel' ? 'citadel' : BUILDING_ID[q.name];
+        if (qid && qid !== 'citadel' && lv(qid) < q.level) raise(qid, q.level, `Needed for ${names[id] ?? id} Lv. ${next}`, depth + 1);
+      }
+      const cost: Record<string, number> = {};
+      for (const [k, v] of Object.entries(row?.cost ?? {})) cost[k] = Math.round(v * mult);
+      const affordable = Object.entries(cost).every(([k, v]) => (left[k] ?? 0) >= v);
+      if (affordable) for (const [k, v] of Object.entries(cost)) left[k] = (left[k] ?? 0) - v;
+      out.push({ id, name: names[id] ?? id, from: next - 1, level: next, reason, cost, seconds: row?.seconds == null ? null : row.seconds / speed, assumed: assumed.has(id), affordable });
+      level.set(id, next);
+    }
+  };
+  for (const r of target.requires) { const id = BUILDING_ID[r.building]; if (id) raise(id, r.level, `Needed for Citadel Lv. ${target.level}`); }
+  const cc: Record<string, number> = {};
+  for (const [k, v] of Object.entries(target.cost as unknown as Record<string, number>)) if (v) cc[k] = Math.round(v * mult);
+  out.push({ id: 'citadel', name: 'Citadel', from: citadel, level: target.level, reason: 'Your next Citadel level', cost: cc, seconds: target.baseSeconds == null ? null : target.baseSeconds / speed, assumed: false, affordable: Object.entries(cc).every(([k, v]) => (left[k] ?? 0) >= v) });
+  // Consecutive levels of one building become one step.
+  const merged: UpgradeTip[] = [];
+  for (const t of out) {
+    const p = merged[merged.length - 1];
+    if (p && p.id === t.id && p.level + 1 === t.level && p.reason === t.reason) {
+      for (const [k, v] of Object.entries(t.cost)) p.cost[k] = (p.cost[k] ?? 0) + v;
+      p.seconds = p.seconds == null || t.seconds == null ? null : p.seconds + t.seconds;
+      p.level = t.level; p.affordable = p.affordable && t.affordable;
+    } else merged.push({ ...t, cost: { ...t.cost } });
+  }
+  return merged.slice(0, max);
+}

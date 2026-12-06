@@ -6,7 +6,7 @@ import { palette, space, type } from '@/theme';
 import { Accordion, Badge, Button, Card, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Stepper } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { civilBonuses } from '@/lib/roster';
-import { fmt, fmtFull, planBuildings, planCitadel, RESOURCE_KEYS, type ResourceKey } from '@/lib/calculators';
+import { BUILDING_ID, fmt, fmtFull, planBuildings, planCitadel, recommendUpgrades, RESOURCE_KEYS, type ResourceKey } from '@/lib/calculators';
 import { formatDurationShort } from '@/lib/time';
 
 const LABEL: Record<ResourceKey, string> = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Iron', ancientTome: 'Ancient Tome', astronomyTome: 'Astronomy Tome', gloryCodex: 'Glory Codex', goldStatue: 'Gold Statue', silverStatue: 'Silver Statue', apocalypseCodex: 'Apocalypse Codex' };
@@ -27,6 +27,9 @@ export default function CitadelPlanner() {
   const longest = steps.reduce((m, x) => Math.max(m, x.netSeconds), 0);
   const setBLevel = (id: string, n: number) => set({ buildingLevels: { ...c.buildingLevels, [id]: n } });
   const costLine = (cost: Record<string, number>) => RESOURCE_KEYS.filter((k) => cost[k]).map((k) => `${LABEL[k]} ${fmt(cost[k]!)}`).join(' · ');
+  const NAMES: Record<string, string> = {};
+  for (const [n, id] of Object.entries(BUILDING_ID)) if (!NAMES[id]) NAMES[id] = n;
+  const tips = atMax ? [] : recommendUpgrades(citadelLevels, from, c.buildingLevels, buildingCosts, c.owned, b, NAMES);
   const roster = useAppStore((s) => s.roster);
   const buildBonuses = civilBonuses(heroes, roster).filter((x) => x.stat === 'buildSpeed' || x.stat === 'buildCost');
   const knownSpeed = buildBonuses.filter((x) => x.stat === 'buildSpeed' && x.active && x.value !== null).reduce((t, x) => t + x.value!, 0);
@@ -82,6 +85,27 @@ export default function CitadelPlanner() {
           <Switch value={withBuildings} onValueChange={() => set({ skipBuildings: withBuildings })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
         </Row>
       </Card>
+
+      {tips.length ? (<>
+        <SectionHeader title="Recommended next upgrades" subtitle={`In order, to reach Citadel ${from + 1}. Prerequisites come first.`} />
+        <Card style={{ paddingVertical: space.sm }}>
+          {tips.map((t, i) => (
+            <View key={`${t.id}-${t.level}`} style={{ paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: palette.border }}>
+              <Row style={{ alignItems: 'center', gap: space.sm }}>
+                <Text style={[type.numberSmall, { width: 22, color: palette.gold }]}>{i + 1}</Text>
+                <Text style={[type.body, { flex: 1, fontWeight: '600' }]}>{t.level - t.from > 1 ? `${t.name} ${t.from} → ${t.level}` : `${t.name} → Lv. ${t.level}`}</Text>
+                {t.affordable && Object.keys(t.cost).length ? <Badge label="Can afford" color={palette.success} /> : null}
+              </Row>
+              <View style={{ marginLeft: 30 }}>
+                <Text style={type.caption}>{t.reason}{t.seconds != null ? ` · ${formatDurationShort(t.seconds)}` : ''}</Text>
+                {Object.keys(t.cost).length ? <Text style={[type.caption, { color: palette.textMuted }]}>{costLine(t.cost)}</Text> : null}
+                {t.assumed ? <Text style={[type.caption, { color: palette.gold }]}>Current level not set, so estimated. Set it under "Buildings to upgrade first".</Text> : null}
+              </View>
+            </View>
+          ))}
+          <Text style={[type.caption, { marginTop: space.sm }]}>Based on the game's requirement lists. "Can afford" uses the amounts you type in below, in this order.</Text>
+        </Card>
+      </>) : null}
 
       <SectionHeader title="What you need" subtitle={`Citadel ${from} → ${to}${withBuildings && steps.length ? ' plus buildings' : ''} · type what you own`} />
       <Card style={{ paddingVertical: space.sm }}>
