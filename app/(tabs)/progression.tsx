@@ -9,7 +9,7 @@ import {
 } from '@/data/seed';
 import type { CitadelLevel } from '@/types/game';
 import { palette, space, troopColors, type } from '@/theme';
-import { Accordion, Badge, ProgressBar, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem } from '@/components/ui';
+import { Accordion, Badge, ProgressBar, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { BUILDING_ID, fmt, fmtFull, planCitadel } from '@/lib/calculators';
 import { RES_LABEL, costLine } from '@/components/domain/NextUpgrades';
@@ -55,24 +55,72 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
   const bands = [1, 11, 21, 31].map((s) => left.filter((r) => r.level >= s && r.level <= s + 9)).filter((b) => b.length);
   const gap = gapCost(rows, have, top);
   const setPiece = (k: string, v: string) => { const n = { ...c.pieceLevels }; const x = parseInt(v, 10); if (Number.isNaN(x)) delete n[k]; else n[k] = Math.max(0, Math.min(max, x)); setCitadel({ pieceLevels: n }); };
+  const keys = PIECES[kind]!.flatMap((g) => g.items.map((i) => pieceKey(kind, g.group, i)));
+  const [fill, setFill] = useState('');
+  const bulk = (f: (k: string, v: number | undefined) => number | undefined) => {
+    const n = { ...c.pieceLevels };
+    for (const k of keys) { const v = f(k, n[k]); if (v === undefined) delete n[k]; else n[k] = Math.max(0, Math.min(max, v)); }
+    haptic(); setCitadel({ pieceLevels: n });
+  };
+  const box = (k: string, label: string) => { const v = c.pieceLevels?.[k]; return (
+    <TextInput value={v === undefined ? '' : String(v)} onChangeText={(t) => setPiece(k, t)} keyboardType="number-pad" placeholder="–" placeholderTextColor={palette.textMuted} accessibilityLabel={`${label} level`} selectTextOnFocus
+      style={{ flex: 1, minWidth: 0, borderWidth: 1, borderColor: v !== undefined && v >= top ? palette.success : palette.border, borderRadius: 8, paddingVertical: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'center', fontWeight: '600' }} />
+  ); };
+  const groups = PIECES[kind]!;
+  const grid = groups.length === 1;
   return (
     <>
-      <Text style={[type.caption, { marginBottom: 4 }]}>Your levels. Each piece levels on its own; leave locked ones blank.</Text>
-      {PIECES[kind]!.map((g) => (
-        <Row key={g.group} style={{ alignItems: 'center', marginBottom: 6 }}>
-          {PIECES[kind]!.length > 1 || g.items.length > 1 ? <Text style={[type.caption, { width: 64 }]}>{g.group}</Text> : null}
-          <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            {g.items.map((i) => { const k = pieceKey(kind, g.group, i); const v = c.pieceLevels?.[k]; return (
-              <View key={i} style={{ width: kind === 'gear' ? 92 : 64 }}>
-                {kind !== 'rune' && g.items.length > 1 ? <Text style={type.caption} numberOfLines={1}>{i}</Text> : null}
-                <TextInput value={v === undefined ? '' : String(v)} onChangeText={(t) => setPiece(k, t)} keyboardType="number-pad" placeholder="–" placeholderTextColor={palette.textMuted} accessibilityLabel={`${g.group} ${i} level`} style={{ borderWidth: 1, borderColor: palette.border, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'center' }} />
+      <Card style={{ padding: space.md }}>
+        <Text style={type.heading}>Your levels</Text>
+        <Text style={[type.caption, { marginBottom: space.sm }]}>Each piece levels on its own. Leave locked ones blank. Green = at your goal.</Text>
+        {grid ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {groups[0]!.items.map((i) => (
+              <View key={i} style={{ width: '31%' }}>
+                <Text style={[type.caption, { textAlign: 'center' }]} numberOfLines={1}>{i}</Text>
+                <View style={{ flexDirection: 'row' }}>{box(pieceKey(kind, groups[0]!.group, i), i)}</View>
               </View>
-            ); })}
+            ))}
           </View>
-        </Row>
-      ))}
-      <Stepper label="Goal level" value={top} min={mine} max={max} onChange={(n) => setCitadel({ equipGoals: { ...c.equipGoals, [kind]: n } })} />
-      <Text style={[type.caption, { marginBottom: space.sm }]}>{!have.length ? 'Enter your levels to see what reaching the goal costs.' : mine >= top ? 'Every tracked piece is at the goal.' : `${have.length} pieces to Lv. ${top}: ${fmtFull(gap.essence)} Essence${gap.spinel ? ` · ${fmtFull(gap.spinel)} Spinel` : ''}${gap.crystal ? ` · ${fmtFull(gap.crystal)} Crystal` : ''}${gap.arcaneCore ? ` · ${gap.arcaneCore} Core` : ''}. Per-level costs below start at your lowest piece.`}</Text>
+        ) : (
+          <>
+            <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
+              <View style={{ width: 52 }} />
+              {groups[0]!.items.map((i) => <Text key={i} style={[type.caption, { flex: 1, textAlign: 'center' }]} numberOfLines={1}>{kind === 'rune' ? `Rune ${i}` : i}</Text>)}
+            </View>
+            {groups.map((g) => (
+              <View key={g.group} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginBottom: 6 }}>
+                <Text style={[type.caption, { width: 52 }]}>{g.group}</Text>
+                {g.items.map((i) => <View key={i} style={{ flex: 1, flexDirection: 'row' }}>{box(pieceKey(kind, g.group, i), `${g.group} ${i}`)}</View>)}
+              </View>
+            ))}
+          </>
+        )}
+        <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Quick edit</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+          <TextInput value={fill} onChangeText={setFill} keyboardType="number-pad" placeholder="Lv" placeholderTextColor={palette.textMuted} accessibilityLabel="Set all to level" style={{ width: 56, borderWidth: 1, borderColor: palette.border, borderRadius: 8, paddingVertical: 6, color: palette.text, backgroundColor: palette.surface, textAlign: 'center' }} />
+          <Chip label="Set all" onPress={() => { const x = parseInt(fill, 10); if (!Number.isNaN(x)) bulk(() => x); }} />
+          <Chip label="Fill blanks" onPress={() => { const x = parseInt(fill, 10); if (!Number.isNaN(x)) bulk((_, v) => v ?? x); }} />
+          <Chip label="+1 all" onPress={() => bulk((_, v) => (v === undefined ? undefined : v + 1))} />
+          <Chip label="−1 all" onPress={() => bulk((_, v) => (v === undefined ? undefined : v - 1))} />
+          <Chip label="Clear" onPress={() => bulk(() => undefined)} />
+        </View>
+      </Card>
+      <Card style={{ padding: space.md }} accent={have.length && mine < top ? palette.gold : palette.success}>
+        <Stepper label="Goal level" value={top} min={mine} max={max} onChange={(n) => setCitadel({ equipGoals: { ...c.equipGoals, [kind]: n } })} />
+        {!have.length ? <Text style={type.caption}>Enter your levels to see what reaching the goal costs.</Text> : mine >= top ? <Text style={[type.body, { color: palette.success }]}>Every piece you entered is at the goal.</Text> : (
+          <>
+            <Text style={[type.caption, { marginTop: 4 }]}>{`${have.filter((v) => v < top).length} of ${have.length} pieces below Lv. ${top} need`}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginTop: 4 }}>
+              <Stat label="Essence" value={fmt(gap.essence)} color={palette.gold} />
+              {gap.spinel ? <Stat label="Spinel" value={fmt(gap.spinel)} /> : null}
+              {gap.crystal ? <Stat label="Crystal" value={fmt(gap.crystal)} /> : null}
+              {gap.arcaneCore ? <Stat label="Arcane Core" value={String(gap.arcaneCore)} /> : null}
+            </View>
+          </>
+        )}
+      </Card>
+      {bands.length ? <Text style={[type.caption, { marginTop: space.sm }]}>{`Cost per level, from your lowest piece (Lv. ${mine}) to Lv. ${top}`}</Text> : null}
       {bands.map((band, i) => (
         <Accordion key={band[0]!.level} title={`Levels ${band[0]!.level}–${band[band.length - 1]!.level}`} subtitle={`Essence total ${fmtFull(band.reduce((s, r) => s + r.essence, 0))}`} initiallyOpen={i === 0 && mine > 0}>
           <Table
@@ -345,7 +393,7 @@ function GearView({ focus }: { focus: TroopFocus }) {
         </Card>
       ))}
       </CollapsibleSection>
-      <CollapsibleSection title="Enhancement cost (per piece)" initiallyOpen={false}>
+      <CollapsibleSection title="Your gear and costs" initiallyOpen={false}>
       <CostTable rows={rows} kind="gear" unit="lowest gear piece" />
       </CollapsibleSection>
     </>
@@ -370,7 +418,7 @@ function RunesView({ focus }: { focus: TroopFocus }) {
         <Card key={x.name} style={{ padding: space.md }}><Text style={type.heading}>{x.name}</Text><Text style={type.bodySecondary}>{x.detail}</Text></Card>
       ))}
       </CollapsibleSection>
-      <CollapsibleSection title="Rune upgrade cost" initiallyOpen={false}>
+      <CollapsibleSection title="Your runes and costs" initiallyOpen={false}>
       <CostTable rows={rows} kind="rune" unit="lowest rune" />
       </CollapsibleSection>
     </>
@@ -398,7 +446,7 @@ function TotemsView({ focus }: { focus: TroopFocus }) {
       <CollapsibleSection title="Totem bonuses" initiallyOpen={false}>
       <Card>{totemEnergyTiers.map((t) => <Text key={t} style={[type.body, { marginBottom: 4 }]}>{t}</Text>)}</Card>
       </CollapsibleSection>
-      <CollapsibleSection title="Totem upgrade cost" initiallyOpen={false}>
+      <CollapsibleSection title="Your totems and costs" initiallyOpen={false}>
       <CostTable rows={rows} kind="totem" unit="lowest totem" />
       </CollapsibleSection>
     </>
@@ -421,7 +469,7 @@ function HolystonesView() {
       />
       <Card>{holystoneNotes.map((n) => <Text key={n} style={[type.bodySecondary, { marginBottom: 4 }]}>{n}</Text>)}</Card>
       </CollapsibleSection>
-      <CollapsibleSection title="Holystone upgrade cost" initiallyOpen={false}>
+      <CollapsibleSection title="Your holystones and costs" initiallyOpen={false}>
       <CostTable rows={rows} kind="holystone" unit="lowest holystone" />
       </CollapsibleSection>
     </>
