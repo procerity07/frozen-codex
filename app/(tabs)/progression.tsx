@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Castle, Calculator, Feather, Gem, Shield, Sparkles } from 'lucide-react-native';
@@ -31,11 +31,11 @@ export default function ProgressionScreen() {
       {view === 'Citadel & Buildings' && <><MyProgressCard /><CitadelView /></>}
       {view === 'Equipment' && (
         <>
-          <EquipSummary />
-          <CollapsibleSection title="Gear" icon={Shield} initiallyOpen={false}><GearView focus={focus} /></CollapsibleSection>
-          <CollapsibleSection title="Runes" icon={Gem} initiallyOpen={false}><RunesView focus={focus} /></CollapsibleSection>
-          <CollapsibleSection title="Totems" icon={Feather} initiallyOpen={false}><TotemsView focus={focus} /></CollapsibleSection>
-          <CollapsibleSection title="Holystones" icon={Sparkles} initiallyOpen={false}><HolystonesView /></CollapsibleSection>
+          <Text style={[type.caption, { marginTop: space.sm }]}>Open a section, enter your levels, then pick a goal. The cost to reach it shows straight away.</Text>
+          <EquipSection title="Gear" icon={Shield} kind="gear"><GearView focus={focus} /></EquipSection>
+          <EquipSection title="Runes" icon={Gem} kind="rune"><RunesView focus={focus} /></EquipSection>
+          <EquipSection title="Totems" icon={Feather} kind="totem"><TotemsView focus={focus} /></EquipSection>
+          <EquipSection title="Holystones" icon={Sparkles} kind="holystone"><HolystonesView /></EquipSection>
         </>
       )}
       {view === 'Dragon & Glory' && <><DragonView focus={focus} /><GloryView focus={focus} /></>}
@@ -44,7 +44,7 @@ export default function ProgressionScreen() {
 }
 
 /** Upgrade costs from the level after yours (set with the stepper) to the top. */
-function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?: string }) {
+function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string; unit?: string; about?: ReactNode }) {
   const c = useAppStore((s) => s.citadel);
   const setCitadel = useAppStore((s) => s.setCitadel);
   const max = rows.length ? rows[rows.length - 1]!.level : 0;
@@ -74,8 +74,8 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
   return (
     <>
       <Card style={{ padding: space.md }}>
-        <Text style={type.heading}>Your levels</Text>
-        <Text style={[type.caption, { marginBottom: space.sm }]}>{`Each piece levels on its own. Leave locked ones blank. Green = at your goal.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
+        <Text style={type.heading}>1 · Your levels</Text>
+        <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info. Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
         {grid ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {groups[0]!.items.map((i) => (
@@ -99,21 +99,21 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
             ))}
           </>
         )}
-        <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Quick edit</Text>
+        <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Change all at once</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
           <TextInput value={fill} onChangeText={setFill} keyboardType="number-pad" placeholder="Lv" placeholderTextColor={palette.textMuted} accessibilityLabel="Set all to level" style={{ width: 56, borderWidth: 1, borderColor: palette.border, borderRadius: 8, paddingVertical: 6, color: palette.text, backgroundColor: palette.surface, textAlign: 'center' }} />
           <Chip label="Set all" onPress={() => { const x = parseInt(fill, 10); if (!Number.isNaN(x)) bulk(() => x); }} />
-          <Chip label="Fill blanks" onPress={() => { const x = parseInt(fill, 10); if (!Number.isNaN(x)) bulk((_, v) => v ?? x); }} />
           <Chip label="+1 all" onPress={() => bulk((_, v) => (v === undefined ? undefined : v + 1))} />
           <Chip label="−1 all" onPress={() => bulk((_, v) => (v === undefined ? undefined : v - 1))} />
           <Chip label="Clear" onPress={() => bulk(() => undefined)} />
         </View>
       </Card>
       <Card style={{ padding: space.md }} accent={have.length && mine < top ? palette.gold : palette.success}>
-        <Stepper label="Goal level" value={top} min={mine} max={max} onChange={(n) => setCitadel({ equipGoals: { ...c.equipGoals, [kind]: n } })} />
-        {!have.length ? <Text style={type.caption}>Enter your levels to see what reaching the goal costs.</Text> : mine >= top ? <Text style={[type.body, { color: palette.success }]}>Every piece you entered is at the goal.</Text> : (
+        <Text style={type.heading}>2 · Your goal</Text>
+        <Stepper label="Goal" value={top} min={mine} max={max} onChange={(n) => setCitadel({ equipGoals: { ...c.equipGoals, [kind]: n } })} />
+        {!have.length ? <Text style={type.caption}>Enter your levels above to see the cost.</Text> : mine >= top ? <Text style={[type.body, { color: palette.success }]}>Every piece you entered is at the goal.</Text> : (
           <>
-            <Text style={[type.caption, { marginTop: 4 }]}>{`${have.filter((v) => v < top).length} of ${have.length} pieces below Lv. ${top} need`}</Text>
+            <Text style={[type.caption, { marginTop: 4 }]}>{`Cost to bring ${have.filter((v) => v < top).length} pieces up to Lv. ${top}`}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginTop: 4 }}>
               <Stat label="Essence" value={fmt(gap.essence)} color={palette.gold} />
               {gap.spinel ? <Stat label="Spinel" value={fmt(gap.spinel)} /> : null}
@@ -124,9 +124,10 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
           </>
         )}
       </Card>
-      {bands.length ? <Text style={[type.caption, { marginTop: space.sm }]}>{`Cost per level, from your lowest piece (Lv. ${mine}) to Lv. ${top}`}</Text> : null}
+      {about ? <CollapsibleSection title="How it works" initiallyOpen={false}>{about}</CollapsibleSection> : null}
+      {bands.length ? <CollapsibleSection title="Cost per level" subtitle={`Lv. ${mine + 1}–${top}`} initiallyOpen={false}>
       {bands.map((band, i) => (
-        <Accordion key={band[0]!.level} title={`Levels ${band[0]!.level}–${band[band.length - 1]!.level}`} subtitle={`Essence total ${fmtFull(band.reduce((s, r) => s + r.essence, 0))}`} initiallyOpen={i === 0 && mine > 0}>
+        <Accordion key={band[0]!.level} title={`Levels ${band[0]!.level}–${band[band.length - 1]!.level}`} subtitle={`Essence total ${fmtFull(band.reduce((s, r) => s + r.essence, 0))}`} initiallyOpen={i === 0}>
           <Table
             rows={band}
             columns={[
@@ -139,6 +140,7 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
           />
         </Accordion>
       ))}
+      </CollapsibleSection> : null}
       <ConfidenceNote confidence="estimate" />
     </>
   );
@@ -179,39 +181,24 @@ function gapCost(rows: UpgradeCostRow[], have: number[], goal: number) {
   return t;
 }
 
-const EQUIP: { kind: 'gear' | 'rune' | 'totem' | 'holystone'; name: string }[] = [{ kind: 'gear', name: 'Gear' }, { kind: 'rune', name: 'Runes' }, { kind: 'totem', name: 'Totems' }, { kind: 'holystone', name: 'Holystones' }];
 
-/** One line per equipment type: your level, your goal and what the gap costs. Goals are set in each cost table below. */
-function EquipSummary() {
+function EquipSection({ title, icon, kind, children }: { title: string; icon: typeof Shield; kind: string; children: ReactNode }) {
+  return <CollapsibleSection title={title} icon={icon} subtitle={useEquipLine(kind)} initiallyOpen={false}>{children}</CollapsibleSection>;
+}
+
+/** Collapsed-section subtitle: lowest level → goal and what the gap costs (for your troop type when one is picked). */
+function useEquipLine(kind: string) {
   const c = useAppStore((s) => s.citadel);
   const focus = useAppStore((s) => s.troopFocus);
-  const lines = useMemo(() => EQUIP.map(({ kind, name }) => {
-    const rows = upgradeTable(kind);
-    const max = rows.length ? rows[rows.length - 1]!.level : 0;
-    const have = trackedLevels(kind, c.pieceLevels);
-    const low = have.length ? Math.min(...have) : 0;
-    const goal = Math.max(low, Math.min(max, c.equipGoals?.[kind] ?? max));
-    const g = gapCost(rows, have, goal);
-    const parts = [['Essence', g.essence], ['Spinel', g.spinel], ['Crystal', g.crystal], ['Core', g.arcaneCore]].filter(([, v]) => v).map(([k, v]) => `${fmt(v as number)} ${k}`);
-    const f = focus !== 'All' && kind !== 'holystone' ? gapCost(rows, trackedFor(kind, c.pieceLevels, focus), goal).essence : null;
-    return { name, f, set: have.length > 0, mine: low, n: have.length, goal, text: !have.length ? 'Enter levels in the cost table below' : low >= goal ? 'Goal reached' : parts.join(' · ') };
-  }), [c.pieceLevels, c.equipGoals, focus]);
-  return (
-    <Card>
-      <Text style={type.heading}>Your equipment goals</Text>
-      {lines.map((l) => (
-        <Row key={l.name} style={{ justifyContent: 'space-between', marginTop: space.sm, alignItems: 'flex-start' }}>
-          <Text style={[type.body, { width: 92 }]}>{l.name}</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={type.body}>{l.set ? `${l.n} pieces · lowest Lv. ${l.mine} → goal ${l.goal}` : `Not set · goal Lv. ${l.goal}`}</Text>
-            <Text style={type.caption}>{l.text}</Text>
-            {l.set && l.f !== null && l.f !== undefined ? <Text style={[type.caption, { color: troopColors[focus as Exclude<TroopFocus, 'All'>] }]}>{`${focus}: ${fmt(l.f)} Essence`}</Text> : null}
-          </View>
-        </Row>
-      ))}
-      <Text style={[type.caption, { marginTop: space.sm }]}>Costs add up every piece you have entered, each from its own level to the goal.</Text>
-    </Card>
-  );
+  const rows = upgradeTable(kind as 'gear');
+  const max = rows.length ? rows[rows.length - 1]!.level : 0;
+  const have = trackedLevels(kind, c.pieceLevels);
+  if (!have.length) return 'Tap to enter your levels';
+  const low = Math.min(...have);
+  const goal = Math.max(low, Math.min(max, c.equipGoals?.[kind] ?? max));
+  if (low >= goal) return `Lowest Lv. ${low} · goal Lv. ${goal} reached`;
+  const mine = focus !== 'All' && kind !== 'holystone' ? trackedFor(kind, c.pieceLevels, focus) : have;
+  return `Lowest Lv. ${low} → ${goal} · ${fmt(gapCost(rows, mine, goal).essence)} Essence${mine !== have ? ` (${focus})` : ''}`;
 }
 
 /** Your Citadel level, the next upgrade's requirements and what you're short of (uses the Citadel Planner inputs). */
@@ -388,113 +375,55 @@ function BuildingCosts({ boosted }: { boosted: (l: CitadelLevel) => { cost: Reco
 function GearView({ focus }: { focus: TroopFocus }) {
   const rows = useMemo(() => upgradeTable('gear'), []);
   return (
-    <>
-      <CollapsibleSection title="Gear stat mapping" subtitle="6 slots with asymmetric ATK / DEF-HP lines">
-      {gearSlots.map((g) => {
-        const hl = focus !== 'All' && (g.attack === focus || g.defense === focus);
-        return (
-          <Card key={g.slot} style={{ padding: space.md, opacity: focus === 'All' || hl ? 1 : 0.5 }} accent={hl ? troopColors[focus] : undefined}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Text style={type.heading}>{g.slot}</Text>
-              {g.attack === focus ? <Badge label="Your ATK slot" color={troopColors[focus]} /> : null}
-            </Row>
-            <Row style={{ marginTop: 6 }}>
-              <TroopEmblem type={g.attack} size={16} /><Text style={type.body}>{g.attack} ATK</Text>
-              <Text style={type.caption}>·</Text>
-              <TroopEmblem type={g.defense} size={16} /><Text style={type.body}>{g.defense} DEF / HP</Text>
-            </Row>
-          </Card>
-        );
-      })}
-      </CollapsibleSection>
-      <CollapsibleSection title="Upgrade stages" initiallyOpen={false}>
-      {gearStages.map((s) => (
-        <Card key={s.name} style={{ padding: space.md }}>
-          <Row style={{ justifyContent: 'space-between' }}><Text style={type.heading}>{s.name}</Text><Badge label={s.material} color={palette.cyan} /></Row>
-          <Text style={[type.bodySecondary, { marginTop: 4 }]}>{s.description}</Text>
-        </Card>
-      ))}
-      </CollapsibleSection>
-      <CollapsibleSection title="Your gear and costs" initiallyOpen={false}>
-      <CostTable rows={rows} kind="gear" unit="lowest gear piece" />
-      </CollapsibleSection>
-    </>
+    <CostTable rows={rows} kind="gear" about={(
+      <>
+        <Text style={[type.caption, { marginBottom: 4 }]}>Each slot gives ATK to one troop type and DEF / HP to another.</Text>
+        <Table rows={gearSlots} columns={[
+          { key: 's', title: 'Slot', render: (r) => r.slot },
+          { key: 'a', title: 'ATK', render: (r) => r.attack, color: (r) => (r.attack === focus ? troopColors[focus as Exclude<TroopFocus, 'All'>] : undefined) },
+          { key: 'd', title: 'DEF / HP', render: (r) => r.defense, color: (r) => (r.defense === focus ? troopColors[focus as Exclude<TroopFocus, 'All'>] : undefined) },
+        ]} />
+        <Text style={[type.caption, { marginTop: space.sm }]}>{gearStages.map((g) => `${g.name}: ${g.material}`).join(' · ')}</Text>
+      </>
+    )} />
   );
 }
 
 function RunesView({ focus }: { focus: TroopFocus }) {
   const rows = useMemo(() => upgradeTable('rune'), []);
   return (
-    <>
-      <CollapsibleSection title="Rune types" subtitle="4 types · up to 6 sets of 4 runes · Weapon Forge Lv. 8" initiallyOpen={false}>
-      {runeSets.map((r) => (
-        <Card key={r.name} style={{ padding: space.md, opacity: relevant(focus, r.focus) ? 1 : 0.5 }} accent={relevant(focus, r.focus) && focus !== 'All' ? troopColors[r.focus] : undefined}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Text style={type.heading}>{r.name}</Text>
-            <Row gap={4}><TroopEmblem type={r.focus} size={16} /><Text style={type.caption}>{r.focus}</Text></Row>
-          </Row>
-          <Text style={[type.bodySecondary, { marginTop: 4 }]}>{r.stats.join(' · ')}</Text>
-        </Card>
-      ))}
-      {runeExtras.map((x) => (
-        <Card key={x.name} style={{ padding: space.md }}><Text style={type.heading}>{x.name}</Text><Text style={type.bodySecondary}>{x.detail}</Text></Card>
-      ))}
-      </CollapsibleSection>
-      <CollapsibleSection title="Your runes and costs" initiallyOpen={false}>
-      <CostTable rows={rows} kind="rune" unit="lowest rune" />
-      </CollapsibleSection>
-    </>
+    <CostTable rows={rows} kind="rune" about={(
+      <>
+        {runeSets.map((r) => <Text key={r.name} style={[type.body, { marginBottom: 2, opacity: relevant(focus, r.focus) ? 1 : 0.5 }]}>{`${r.name} rune → ${r.focus === 'All' ? 'every troop type' : r.focus}`}</Text>)}
+        <Text style={[type.caption, { marginTop: space.sm }]}>6 sets of 4 runes. Unlocks at Weapon Forge Lv. 8; Troop runes at Lv. 15.</Text>
+      </>
+    )} />
   );
 }
 
-function TotemsView({ focus }: { focus: TroopFocus }) {
+function TotemsView(_: { focus: TroopFocus }) {
   const rows = useMemo(() => upgradeTable('totem'), []);
-  const col = focus === 'Infantry' ? 'bear' : focus === 'Archer' ? 'eagle' : focus === 'Cavalry' ? 'wolf' : null;
   return (
-    <>
-      <CollapsibleSection title="Totem sets I–V" subtitle="Weapon Forge Lv. 16–31 · Bear (Inf) · Eagle (Arch) · Wolf (Cav)" initiallyOpen={false}>
-      <Table
-        rows={totemSets}
-        columns={[
-          { key: 's', title: 'Set', flex: 0.5, render: (r) => r.set },
-          { key: 'f', title: 'Forge', flex: 0.6, render: (r) => `Lv. ${r.forgeLevel}` },
-          { key: 'b', title: 'Bear', render: (r) => r.bear, color: () => (col === 'bear' ? troopColors.Infantry : undefined) },
-          { key: 'e', title: 'Eagle', render: (r) => r.eagle, color: () => (col === 'eagle' ? troopColors.Archer : undefined) },
-          { key: 'w', title: 'Wolf', render: (r) => r.wolf, color: () => (col === 'wolf' ? troopColors.Cavalry : undefined) },
-        ]}
-      />
-      <Text style={[type.caption, { marginTop: space.sm }]}>Weapon Forge unlocks (in-game): totem sets at Lv. 16, 20, 22, 30 and 31; holystone sets at Lv. 25, 27, 29 and 31; runes at Lv. 8 and troop runes at Lv. 15.</Text>
-      </CollapsibleSection>
-      <CollapsibleSection title="Totem bonuses" initiallyOpen={false}>
-      <Card>{totemEnergyTiers.map((t) => <Text key={t} style={[type.body, { marginBottom: 4 }]}>{t}</Text>)}</Card>
-      </CollapsibleSection>
-      <CollapsibleSection title="Your totems and costs" initiallyOpen={false}>
-      <CostTable rows={rows} kind="totem" unit="lowest totem" />
-      </CollapsibleSection>
-    </>
+    <CostTable rows={rows} kind="totem" about={(
+      <>
+        <Text style={type.body}>Bear → Infantry · Eagle → Archer · Wolf → Cavalry</Text>
+        <Text style={[type.caption, { marginTop: 4 }]}>{`Sets unlock at Weapon Forge Lv. ${totemSets.map((t) => t.forgeLevel).join(', ')} (Sets ${totemSets.map((t) => t.set).join(', ')}).`}</Text>
+        {totemEnergyTiers.map((t) => <Text key={t} style={[type.caption, { marginTop: 4 }]}>{t}</Text>)}
+      </>
+    )} />
   );
 }
 
 function HolystonesView() {
   const rows = useMemo(() => upgradeTable('holystone'), []);
   return (
-    <>
-      <CollapsibleSection title="Holystone sets I–IV" subtitle="Weapon Forge Lv. 25–31 · unit + troop dual scaling" initiallyOpen={false}>
-      <Table
-        rows={holystoneSets}
-        columns={[
-          { key: 's', title: 'Set', flex: 0.5, render: (r) => r.set },
-          { key: 'f', title: 'Forge', flex: 0.6, render: (r) => `Lv. ${r.forgeLevel}` },
-          { key: 'u', title: 'Unit stat', render: (r) => r.unitStat },
-          { key: 't', title: 'Troop stat', render: (r) => r.troopStat },
-        ]}
-      />
-      <Card>{holystoneNotes.map((n) => <Text key={n} style={[type.bodySecondary, { marginBottom: 4 }]}>{n}</Text>)}</Card>
-      </CollapsibleSection>
-      <CollapsibleSection title="Your holystones and costs" initiallyOpen={false}>
-      <CostTable rows={rows} kind="holystone" unit="lowest holystone" />
-      </CollapsibleSection>
-    </>
+    <CostTable rows={rows} kind="holystone" about={(
+      <>
+        <Text style={type.body}>Each set has Strength, Eternal and Life holystones.</Text>
+        <Text style={[type.caption, { marginTop: 4 }]}>{`Sets unlock at Weapon Forge Lv. ${holystoneSets.map((h) => h.forgeLevel).join(', ')} (Sets ${holystoneSets.map((h) => h.set).join(', ')}).`}</Text>
+        {holystoneNotes.map((n) => <Text key={n} style={[type.caption, { marginTop: 4 }]}>{n}</Text>)}
+      </>
+    )} />
   );
 }
 
