@@ -60,7 +60,7 @@ for (const c of seed.eventCurrencies) ok(eventIds.has(c.eventId), `currency ${c.
 for (const c of seed.cycleDays) ok(eventIds.has(c.eventId), `cycle days unknown event ${c.eventId}`);
 for (const b of seed.bagItems) for (const k of Object.keys(b.points)) ok(k in seed.bagDayLabels, `bag item ${b.id} unknown day ${k}`);
 ok(seed.citadelLevels.length === 45, 'citadel must have 45 levels');
-ok(seed.gloryBuildings.length === 14, 'glory buildings must be 14');
+ok(seed.gloryBuildings.length === 15, 'glory buildings must be 15');
 ok(seed.shops.length === 13, 'shops must be 13');
 for (const s of seed.shops) ok(new Set(s.items.map((x) => x.name)).size === s.items.length, `${s.id}: item names must be unique`);
 ok(seed.bondLevels.length === 95 && seed.bondLevels[0]!.expToNext === 1000 && seed.bondLevels[94]!.expToNext === 330000 && seed.bondLevels[0]!.title === 'Stranger' && seed.bondLevels[79]!.title === 'Confidant', 'bond levels match wiki endpoints');
