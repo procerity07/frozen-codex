@@ -29,7 +29,7 @@ export interface FocusPick { key: string; name: string; group: string; item: str
 /** Which piece to raise next for a troop type: gear ATK pieces first, then DEF/HP; runes and totems for that troop kept even (Troop runes later); holystones even but after runes and totems. */
 export function pickFocus(kind: string, levels: Record<string, number> | undefined, stars: Record<string, number> | undefined, focus: TroopFocus): { pick?: FocusPick; why: string; rule: string } {
   const all = PIECES[kind]!.flatMap((g) => g.items.map((i) => { const key = pieceKey(kind, g.group, i); return { key, group: g.group, item: i, lv: levels?.[key], st: stars?.[key] ?? 0 }; }));
-  const label = (p: { group: string; item: string }) => kind === 'gear' ? p.item : kind === 'rune' ? `${p.group} ${RUNE_NAMES[Number(p.item) - 1]} rune` : kind === 'totem' ? `${p.group} ${p.item} totem` : `${p.group} ${p.item} holystone`;
+  const label = (p: { group: string; item: string }) => kind === 'gear' ? p.item : kind === 'rune' ? `${RUNE_NAMES[Number(p.item) - 1]} rune (${p.group})` : kind === 'totem' ? `${p.item} totem (${p.group})` : `${p.item} holystone (${p.group})`;
   const lowest = (list: typeof all): FocusPick | undefined => { const p = [...list].filter((x) => x.lv !== undefined).sort((x, y) => x.lv! - y.lv! || x.st - y.st)[0]; return p ? { ...p, lv: p.lv!, name: label(p) } : undefined; };
   if (focus === 'All') return { why: '', rule: 'Pick your main troop type at the top to get a suggestion.' };
   if (kind === 'gear') {
@@ -37,10 +37,10 @@ export function pickFocus(kind: string, levels: Record<string, number> | undefin
     const rest = all.filter((p) => !atk.includes(p) && forTroop('gear', p.item, focus));
     const a = lowest(atk); const r = lowest(rest); const otherTop = Math.max(-1, ...rest.map((p) => p.lv ?? -1));
     const rule = `Raise the gear that gives ${focus} ATK before anything else, then the pieces that give ${focus} DEF and HP.`;
-    if (a && (a.lv <= otherTop || !r)) return { pick: a, why: `gives ${focus} ATK`, rule };
-    return { pick: r ?? a, why: r ? `gives ${focus} DEF and HP` : `gives ${focus} ATK`, rule };
+    if (a && (a.lv <= otherTop || !r)) return { pick: a, why: `Boosts ${focus} ATK`, rule };
+    return { pick: r ?? a, why: r ? `Boosts ${focus} DEF and HP` : `Boosts ${focus} ATK`, rule };
   }
-  if (kind === 'rune') return { pick: lowest(all.filter((p) => RUNE_NAMES[Number(p.item) - 1] === focus)), why: 'your lowest one', rule: `Keep your ${focus} runes level with each other. Troop runes can wait, as their essence is harder to get.` };
-  if (kind === 'totem') return { pick: lowest(all.filter((p) => TOTEM_TROOP[p.item] === focus)), why: 'your lowest one', rule: `Keep your ${focus} totems level with each other.` };
-  return { pick: lowest(all), why: 'your lowest one', rule: 'Keep holystones fairly even too, but they come after runes and totems, as their materials are harder to get.' };
+  if (kind === 'rune') return { pick: lowest(all.filter((p) => RUNE_NAMES[Number(p.item) - 1] === focus)), why: `Your lowest ${focus} rune`, rule: `Keep your ${focus} runes level with each other. Troop runes can wait, as their essence is harder to get.` };
+  if (kind === 'totem') return { pick: lowest(all.filter((p) => TOTEM_TROOP[p.item] === focus)), why: `Your lowest ${focus} totem`, rule: `Keep your ${focus} totems level with each other.` };
+  return { pick: lowest(all), why: 'Your lowest holystone', rule: 'Keep holystones fairly even too, but they come after runes and totems, as their materials are harder to get.' };
 }

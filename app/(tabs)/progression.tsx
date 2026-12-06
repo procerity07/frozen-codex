@@ -182,7 +182,7 @@ function FocusNext({ kind }: { kind: string }) {
   return (
     <Card style={{ padding: space.md }}>
       <Text style={type.heading}>Focus next</Text>
-      {pick ? <Text style={[type.body, { marginTop: 4, color: focus !== 'All' ? troopColors[focus] : palette.text, fontWeight: '700' }]}>{`${pick.name} (Lv. ${pick.lv}${pick.st ? `, ${pick.st}★` : ''}) · ${why}`}</Text>
+      {pick ? <Text style={[type.body, { marginTop: 4, color: focus !== 'All' ? troopColors[focus] : palette.text, fontWeight: '700' }]}>{`${pick.name} (+${pick.lv}${pick.st ? `, ${pick.st}★` : ''}) · ${why}`}</Text>
         : focus !== 'All' ? <Text style={[type.body, { marginTop: 4 }]}>Enter your levels below to get a suggestion.</Text> : null}
       <Text style={[type.caption, { marginTop: 4 }]}>{rule}</Text>
     </Card>

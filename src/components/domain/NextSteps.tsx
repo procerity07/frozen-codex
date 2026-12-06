@@ -5,12 +5,14 @@ import { Card, haptic } from '@/components/ui';
 import { citadelLevels, upgradeTable } from '@/data/seed/progression';
 import { buildings } from '@/data/seed';
 import { BUILDING_ID } from '@/lib/calculators';
-import { EQUIP_NAME, pickFocus } from '@/lib/equipFocus';
+import { pickFocus } from '@/lib/equipFocus';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, space, troopColors, type } from '@/theme';
 import { citadelIsSet } from './MyAccount';
 
 interface Step { key: string; title: string; detail: string; go: () => void }
+
+const ESSENCE: Record<string, string> = { gear: 'Gear Essence', rune: 'Rune Essence', totem: 'Totem Essence', holystone: 'Holystone Essence' };
 
 const buildingName = (id: string) => buildings.find((b) => b.id === id)?.name ?? id;
 
@@ -20,14 +22,14 @@ export function NextSteps() {
   const c = useAppStore((s) => s.citadel);
   const steps: Step[] = [];
 
-  if (focus === 'All') steps.push({ key: 'troop', title: 'Pick your main troop type', detail: 'Suggestions for gear, runes and totems depend on it.', go: () => router.push('/profile' as never) });
+  if (focus === 'All') steps.push({ key: 'troop', title: 'Pick your main troop type', detail: 'Gear, rune and totem suggestions are based on it.', go: () => router.push('/profile' as never) });
 
   const next = citadelLevels.find((l) => l.level === c.from + 1);
   const levels = c.buildingLevels ?? {};
   if (next && citadelIsSet(c) && Object.keys(levels).length) {
     const short = next.requires.map((r) => ({ id: BUILDING_ID[r.building], need: r.level, name: r.building })).filter((r) => r.id && (levels[r.id] ?? 0) < r.need);
-    if (short.length) for (const r of short.slice(0, 2)) steps.push({ key: `b.${r.id}`, title: `Raise ${r.name || buildingName(r.id!)} to Lv. ${r.need}`, detail: `Needed for Citadel Lv. ${next.level} · you have Lv. ${levels[r.id!] ?? 0}`, go: () => router.push('/tools/buildings') });
-    else steps.push({ key: 'citadel', title: `Upgrade your Citadel to Lv. ${next.level}`, detail: 'Building requirements met. Check you have the resources.', go: () => router.push('/progression' as never) });
+    if (short.length) for (const r of short.slice(0, 2)) steps.push({ key: `b.${r.id}`, title: `Upgrade the ${r.name || buildingName(r.id!)} to Lv. ${r.need}`, detail: `Citadel Lv. ${next.level} needs it · yours is Lv. ${levels[r.id!] ?? 0}`, go: () => router.push('/tools/buildings') });
+    else steps.push({ key: 'citadel', title: `Upgrade your Citadel to Lv. ${next.level}`, detail: 'All the buildings it needs are ready. Check you have the resources.', go: () => router.push('/progression' as never) });
   }
 
   if (focus !== 'All') {
@@ -35,8 +37,8 @@ export function NextSteps() {
       const { pick, why } = pickFocus(kind, c.pieceLevels, c.pieceStars, focus);
       if (!pick) continue;
       const row = upgradeTable(kind as 'gear').find((r) => r.level === pick.lv + 1);
-      const cost = row?.essence ? ` · about ${row.essence.toLocaleString()} Essence` : '';
-      steps.push({ key: `e.${kind}`, title: `${EQUIP_NAME[kind]}: raise ${pick.name} to +${pick.lv + 1}`, detail: `${why[0]!.toUpperCase()}${why.slice(1)}${cost}`, go: () => router.push('/progression?view=Equipment' as never) });
+      const cost = row?.essence ? ` · about ${row.essence.toLocaleString()} ${ESSENCE[kind]}` : '';
+      steps.push({ key: `e.${kind}`, title: `Enhance your ${pick.name} to +${pick.lv + 1}`, detail: `${why}${cost}`, go: () => router.push('/progression?view=Equipment' as never) });
     }
   }
 
