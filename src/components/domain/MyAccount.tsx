@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { CheckCircle2, ChevronRight, Circle } from 'lucide-react-native';
-import { Card, ProgressBar, Row, haptic } from '@/components/ui';
+import { Badge, Card, ProgressBar, Row, haptic } from '@/components/ui';
 import { buildings } from '@/data/seed';
 import { useAppStore, type AppState } from '@/store/useAppStore';
 import { palette, space, troopColors, type } from '@/theme';
@@ -66,7 +66,10 @@ export function MyAccount({ onOpenBattle }: { onOpenBattle?: () => void }) {
           style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: palette.border }}>
           {i.done ? <CheckCircle2 size={18} color={palette.success} /> : <Circle size={18} color={palette.textMuted} />}
           <View style={{ flex: 1 }}>
-            <Text style={type.body}>{i.title}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={type.body}>{i.title}</Text>
+              {i.done ? null : <Badge label="Not set" color={palette.warning} />}
+            </View>
             <Text style={[type.caption, !i.done && { color: palette.textMuted }]}>{i.status}</Text>
             {i.ratio !== undefined && i.done && i.ratio < 1 ? <View style={{ marginTop: 4, width: '60%' }}><ProgressBar ratio={i.ratio} color={palette.cyan} /></View> : null}
             {i.extra}

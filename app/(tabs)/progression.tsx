@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ascendCosts } from '@/data/seed/progression';
+import { PIECES, RUNE_NAMES, SLOTS, TOTEM_TROOP, forTroop, pickFocus, pieceKey } from '@/lib/equipFocus';
 import { Castle, Calculator, Feather, Gem, Shield, Sparkles } from 'lucide-react-native';
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
 import {
@@ -85,7 +86,10 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
     <>
       <FocusNext kind={kind} />
       <Card style={{ padding: space.md }}>
-        <Text style={type.heading}>1 · Your levels</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={type.heading}>1 · Your levels</Text>
+          {have.length ? null : <Badge label="Not set" color={palette.warning} />}
+        </View>
         <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and tap ★ to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
         {grid ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -170,54 +174,15 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
   );
 }
 
-const SLOTS = ['Weapon', 'Shield', 'Armour', 'Helm', 'Ring', 'Boots'];
-/** Every piece levelled on its own, as in Lord Info: 6 gear pieces, 6 rune sets (tabs) of 4 runes, 3 totems (Bear, Eagle, Wolf) per set I–V, 3 holystones per set I–IV. */
-const PIECES: Record<string, { group: string; items: string[] }[]> = {
-  gear: [{ group: 'Gear', items: SLOTS }],
-  rune: SLOTS.map((g, i) => ({ group: `Set ${i + 1}`, items: ['1', '2', '3', '4'] })),
-  totem: ['I', 'II', 'III', 'IV', 'V'].map((g) => ({ group: `Set ${g}`, items: ['Bear', 'Eagle', 'Wolf'] })),
-  holystone: ['I', 'II', 'III', 'IV'].map((g) => ({ group: `Set ${g}`, items: ['Strength', 'Eternal', 'Life'] })),
-};
-/** Column names for the 4 runes in each set, left to right as in-game. */
-const RUNE_NAMES = ['Infantry', 'Archer', 'Cavalry', 'Troop'];
-const TOTEM_TROOP: Record<string, TroopFocus> = { Bear: 'Infantry', Eagle: 'Archer', Wolf: 'Cavalry' };
-/** Whether a piece boosts the chosen troop type (Troop runes, holystones and unknowns count for every type). */
-function forTroop(kind: string, item: string, focus: TroopFocus) {
-  if (focus === 'All') return true;
-  if (kind === 'rune') { const n = RUNE_NAMES[Number(item) - 1]; return n === focus || n === 'Troop'; }
-  if (kind === 'totem') return TOTEM_TROOP[item] === focus;
-  if (kind === 'gear') { const g = gearSlots[SLOTS.indexOf(item)]; return !g || g.attack === focus || g.defense === focus; }
-  return true;
-}
 /** Suggests which piece to raise next for the chosen troop type. */
 function FocusNext({ kind }: { kind: string }) {
   const focus = useAppStore((s) => s.troopFocus);
   const c = useAppStore((s) => s.citadel);
-  const pieces = PIECES[kind]!.flatMap((g) => g.items.map((i) => ({ key: pieceKey(kind, g.group, i), group: g.group, item: i, lv: c.pieceLevels?.[pieceKey(kind, g.group, i)], st: c.pieceStars?.[pieceKey(kind, g.group, i)] ?? 0 })));
-  const name = (p: { group: string; item: string }) => kind === 'gear' ? p.item : kind === 'rune' ? `${p.group} ${RUNE_NAMES[Number(p.item) - 1]} rune` : kind === 'totem' ? `${p.group} ${p.item} totem` : `${p.group} ${p.item} holystone`;
-  const lowest = (list: typeof pieces) => [...list].filter((p) => p.lv !== undefined).sort((a, b) => a.lv! - b.lv! || a.st - b.st)[0];
-  let pick: (typeof pieces)[number] | undefined; let why = ''; let rule = '';
-  if (focus === 'All') rule = 'Pick your main troop type at the top to get a suggestion.';
-  else if (kind === 'gear') {
-    const atk = pieces.filter((p) => gearSlots[SLOTS.indexOf(p.item)]?.attack === focus);
-    const rest = pieces.filter((p) => !atk.includes(p) && forTroop('gear', p.item, focus));
-    const a = lowest(atk); const otherTop = Math.max(-1, ...rest.map((p) => p.lv ?? -1));
-    if (a && a.lv! <= otherTop || !lowest(rest)) { pick = a; why = `gives ${focus} ATK`; } else { pick = lowest(rest); why = `gives ${focus} DEF and HP`; }
-    rule = `Raise the gear that gives ${focus} ATK before anything else, then the pieces that give ${focus} DEF and HP.`;
-  } else if (kind === 'rune') {
-    pick = lowest(pieces.filter((p) => RUNE_NAMES[Number(p.item) - 1] === focus)); why = 'your lowest one';
-    rule = `Keep your ${focus} runes level with each other. Troop runes can wait, as their essence is harder to get.`;
-  } else if (kind === 'totem') {
-    pick = lowest(pieces.filter((p) => TOTEM_TROOP[p.item] === focus)); why = 'your lowest one';
-    rule = `Keep your ${focus} totems level with each other.`;
-  } else {
-    pick = lowest(pieces); why = 'your lowest one';
-    rule = 'Keep holystones fairly even too, but they come after runes and totems, as their materials are harder to get.';
-  }
+  const { pick, why, rule } = pickFocus(kind, c.pieceLevels, c.pieceStars, focus);
   return (
     <Card style={{ padding: space.md }}>
       <Text style={type.heading}>Focus next</Text>
-      {pick ? <Text style={[type.body, { marginTop: 4, color: focus !== 'All' ? troopColors[focus] : palette.text, fontWeight: '700' }]}>{`${name(pick)} (Lv. ${pick.lv}${pick.st ? `, ${pick.st}★` : ''}) · ${why}`}</Text>
+      {pick ? <Text style={[type.body, { marginTop: 4, color: focus !== 'All' ? troopColors[focus] : palette.text, fontWeight: '700' }]}>{`${pick.name} (Lv. ${pick.lv}${pick.st ? `, ${pick.st}★` : ''}) · ${why}`}</Text>
         : focus !== 'All' ? <Text style={[type.body, { marginTop: 4 }]}>Enter your levels below to get a suggestion.</Text> : null}
       <Text style={[type.caption, { marginTop: 4 }]}>{rule}</Text>
     </Card>
@@ -227,7 +192,6 @@ function FocusNext({ kind }: { kind: string }) {
 function trackedFor(kind: string, levels: Record<string, number> | undefined, focus: TroopFocus) {
   return PIECES[kind]!.flatMap((g) => g.items.filter((i) => forTroop(kind, i, focus)).map((i) => levels?.[pieceKey(kind, g.group, i)])).filter((v): v is number => v !== undefined);
 }
-const pieceKey = (kind: string, group: string, item: string) => `${kind}.${group}.${item}`;
 /** Levels of the pieces you have entered (blank = not tracked, e.g. still locked). */
 function trackedLevels(kind: string, levels: Record<string, number> | undefined) {
   return PIECES[kind]!.flatMap((g) => g.items.map((i) => levels?.[pieceKey(kind, g.group, i)])).filter((v): v is number => v !== undefined);

@@ -17,6 +17,7 @@ import { CycleWeekPicker } from '@/components/domain/CycleWeekPicker';
 import { TodayEvents } from '@/components/domain/TodayEvents';
 import { TodayPlan } from '@/components/domain/TodayPlan';
 import { GetStarted } from '@/components/domain/GetStarted';
+import { NextSteps } from '@/components/domain/NextSteps';
 import { GameTabs } from '@/components/domain/GameUI';
 import { EventPrepCard } from '@/components/domain/EventPrepCard';
 
@@ -42,6 +43,7 @@ export default function HomeScreen() {
       <GameTabs tabs={[{ key: 'today' as const, label: 'Today' }, { key: 'week' as const, label: 'Week & tools' }]} value={tab} onChange={setTab} />
       {tab === 'today' ? (<FadeView key="today">
       <GetStarted />
+      <NextSteps />
       <TodayPlan now={now} />
       <TodayEvents now={now} />
       <EventPrepCard now={now} />
