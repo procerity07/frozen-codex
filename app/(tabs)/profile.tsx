@@ -77,6 +77,7 @@ export default function ProfileScreen() {
           <Stat label="Castles" value={String(s.castles.length)} />
         </Row>
         {s.castles.length > 1 ? <Text style={[type.caption, { marginTop: space.sm }]}>{s.castles.map((c) => c.name).join(' · ')}</Text> : null}
+        {!s.realm.lordName && !s.realm.number ? <Pressable onPress={() => router.push('/tools/settings')}><Text style={[type.caption, { marginTop: space.sm, color: palette.cyan }]}>Add your lord name and realm in Settings</Text></Pressable> : null}
       </Card>
       </CollapsibleSection>
 

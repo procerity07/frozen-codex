@@ -26,11 +26,12 @@ function CommanderBarImpl() {
         <View style={st.clockBlock}>
           <Clock size={14} color={palette.cyan} />
           <Text style={st.clock} accessibilityLabel="Server time UTC">{utcClock(now)}</Text>
-          <Text style={st.utc}>UTC+0</Text>
+          <Text style={st.utc}>server</Text>
         </View>
         <View style={st.resetBlock}>
           <RotateCcw size={13} color={palette.gold} />
-          <Text style={st.reset}>{formatDuration(msUntilUtcMidnight(now))}</Text>
+          <Text style={st.reset} accessibilityLabel="Time until daily reset">{formatDuration(msUntilUtcMidnight(now))}</Text>
+          <Text style={st.utc}>reset</Text>
         </View>
         <Pressable onPress={() => { haptic(); router.push('/tools/search'); }} accessibilityRole="button" accessibilityLabel="Search everything" hitSlop={8} style={st.searchBtn}>
           <Search size={16} color={palette.cyan} />

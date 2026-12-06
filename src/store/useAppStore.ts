@@ -39,6 +39,8 @@ export interface AppState {
   onboarded: boolean;
   /** Version whose "What's new" notes were last shown. */
   seenWhatsNew: string;
+  /** The Home "Get started" card was hidden. */
+  setupHidden: boolean;
   /** The 6-step tab tour was finished or skipped. */
   tourDone: boolean;
   /** Reminders the user created. */
@@ -123,6 +125,7 @@ export const defaultState: PersistedState = {
   onboarded: false,
   seenWhatsNew: '',
   tourDone: false,
+  setupHidden: false,
   reminders: [],
   hives: [],
   allianceTimes: {},

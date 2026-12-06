@@ -16,6 +16,7 @@ import { AutoWhatsNew, Dashboard } from '@/components/domain/Dashboard';
 import { CycleWeekPicker } from '@/components/domain/CycleWeekPicker';
 import { TodayEvents } from '@/components/domain/TodayEvents';
 import { TodayPlan } from '@/components/domain/TodayPlan';
+import { GetStarted } from '@/components/domain/GetStarted';
 import { GameTabs } from '@/components/domain/GameUI';
 import { EventPrepCard } from '@/components/domain/EventPrepCard';
 
@@ -40,6 +41,7 @@ export default function HomeScreen() {
       <AutoWhatsNew />
       <GameTabs tabs={[{ key: 'today' as const, label: 'Today' }, { key: 'week' as const, label: 'Week & tools' }]} value={tab} onChange={setTab} />
       {tab === 'today' ? (<FadeView key="today">
+      <GetStarted />
       <TodayPlan now={now} />
       <TodayEvents now={now} />
       <EventPrepCard now={now} />
