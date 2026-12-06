@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Castle, Calculator, Feather, Gem, Shield, Sparkles } from 'lucide-react-native';
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
@@ -44,19 +44,35 @@ export default function ProgressionScreen() {
 }
 
 /** Upgrade costs from the level after yours (set with the stepper) to the top. */
-function CostTable({ rows, kind, unit }: { rows: UpgradeCostRow[]; kind: string; unit: string }) {
+function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?: string }) {
   const c = useAppStore((s) => s.citadel);
   const setCitadel = useAppStore((s) => s.setCitadel);
-  const mine = c.equipLevels?.[kind] ?? 0;
   const max = rows.length ? rows[rows.length - 1]!.level : 0;
+  const have = trackedLevels(kind, c.pieceLevels);
+  const mine = have.length ? Math.min(...have) : 0;
   const top = Math.max(mine, Math.min(max, c.equipGoals?.[kind] ?? max));
   const left = rows.filter((r) => r.level > mine && r.level <= top);
   const bands = [1, 11, 21, 31].map((s) => left.filter((r) => r.level >= s && r.level <= s + 9)).filter((b) => b.length);
+  const gap = gapCost(rows, have, top);
+  const setPiece = (k: string, v: string) => { const n = { ...c.pieceLevels }; const x = parseInt(v, 10); if (Number.isNaN(x)) delete n[k]; else n[k] = Math.max(0, Math.min(max, x)); setCitadel({ pieceLevels: n }); };
   return (
     <>
-      <Stepper label={`Your ${unit} level`} value={mine} min={0} max={max} onChange={(n) => setCitadel({ equipLevels: { ...c.equipLevels, [kind]: n } })} />
+      <Text style={[type.caption, { marginBottom: 4 }]}>Your levels. Each piece levels on its own; leave locked ones blank.</Text>
+      {PIECES[kind]!.map((g) => (
+        <Row key={g.group} style={{ alignItems: 'center', marginBottom: 6 }}>
+          {PIECES[kind]!.length > 1 || g.items.length > 1 ? <Text style={[type.caption, { width: 64 }]}>{g.group}</Text> : null}
+          <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {g.items.map((i) => { const k = pieceKey(kind, g.group, i); const v = c.pieceLevels?.[k]; return (
+              <View key={i} style={{ width: kind === 'gear' ? 92 : 64 }}>
+                {kind !== 'rune' && g.items.length > 1 ? <Text style={type.caption} numberOfLines={1}>{i}</Text> : null}
+                <TextInput value={v === undefined ? '' : String(v)} onChangeText={(t) => setPiece(k, t)} keyboardType="number-pad" placeholder="–" placeholderTextColor={palette.textMuted} accessibilityLabel={`${g.group} ${i} level`} style={{ borderWidth: 1, borderColor: palette.border, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'center' }} />
+              </View>
+            ); })}
+          </View>
+        </Row>
+      ))}
       <Stepper label="Goal level" value={top} min={mine} max={max} onChange={(n) => setCitadel({ equipGoals: { ...c.equipGoals, [kind]: n } })} />
-      <Text style={[type.caption, { marginBottom: space.sm }]}>{mine >= max ? 'Maxed. Nothing left to upgrade.' : mine >= top ? 'Goal reached. Raise the goal to plan the next levels.' : `Showing Lv. ${mine + 1}–${top}. Essence needed: ${fmtFull(left.reduce((s, r) => s + r.essence, 0))}`}</Text>
+      <Text style={[type.caption, { marginBottom: space.sm }]}>{!have.length ? 'Enter your levels to see what reaching the goal costs.' : mine >= top ? 'Every tracked piece is at the goal.' : `${have.length} pieces to Lv. ${top}: ${fmtFull(gap.essence)} Essence${gap.spinel ? ` · ${fmtFull(gap.spinel)} Spinel` : ''}${gap.crystal ? ` · ${fmtFull(gap.crystal)} Crystal` : ''}${gap.arcaneCore ? ` · ${gap.arcaneCore} Core` : ''}. Per-level costs below start at your lowest piece.`}</Text>
       {bands.map((band, i) => (
         <Accordion key={band[0]!.level} title={`Levels ${band[0]!.level}–${band[band.length - 1]!.level}`} subtitle={`Essence total ${fmtFull(band.reduce((s, r) => s + r.essence, 0))}`} initiallyOpen={i === 0 && mine > 0}>
           <Table
@@ -76,6 +92,26 @@ function CostTable({ rows, kind, unit }: { rows: UpgradeCostRow[]; kind: string;
   );
 }
 
+const SLOTS = ['Weapon', 'Shield', 'Armour', 'Helm', 'Ring', 'Boots'];
+/** Every piece levelled on its own, as in Lord Info: 6 gear pieces, 4 runes per gear slot, 3 totems (Bear, Eagle, Wolf) per set I–V. */
+const PIECES: Record<string, { group: string; items: string[] }[]> = {
+  gear: [{ group: 'Gear', items: SLOTS }],
+  rune: SLOTS.map((g) => ({ group: g, items: ['1', '2', '3', '4'] })),
+  totem: ['I', 'II', 'III', 'IV', 'V'].map((g) => ({ group: `Set ${g}`, items: ['Bear', 'Eagle', 'Wolf'] })),
+  holystone: [{ group: 'Holystones', items: ['Level'] }],
+};
+const pieceKey = (kind: string, group: string, item: string) => `${kind}.${group}.${item}`;
+/** Levels of the pieces you have entered (blank = not tracked, e.g. still locked). */
+function trackedLevels(kind: string, levels: Record<string, number> | undefined) {
+  return PIECES[kind]!.flatMap((g) => g.items.map((i) => levels?.[pieceKey(kind, g.group, i)])).filter((v): v is number => v !== undefined);
+}
+/** Total cost of taking every tracked piece from its own level up to the goal. */
+function gapCost(rows: UpgradeCostRow[], have: number[], goal: number) {
+  const t = { essence: 0, spinel: 0, crystal: 0, arcaneCore: 0 };
+  for (const lv of have) for (const r of rows) if (r.level > lv && r.level <= goal) { t.essence += r.essence; t.spinel += r.spinel ?? 0; t.crystal += r.crystal ?? 0; t.arcaneCore += r.arcaneCore ?? 0; }
+  return t;
+}
+
 const EQUIP: { kind: 'gear' | 'rune' | 'totem' | 'holystone'; name: string }[] = [{ kind: 'gear', name: 'Gear' }, { kind: 'rune', name: 'Runes' }, { kind: 'totem', name: 'Totems' }, { kind: 'holystone', name: 'Holystones' }];
 
 /** One line per equipment type: your level, your goal and what the gap costs. Goals are set in each cost table below. */
@@ -84,13 +120,13 @@ function EquipSummary() {
   const lines = useMemo(() => EQUIP.map(({ kind, name }) => {
     const rows = upgradeTable(kind);
     const max = rows.length ? rows[rows.length - 1]!.level : 0;
-    const mine = c.equipLevels?.[kind] ?? 0;
-    const goal = Math.max(mine, Math.min(max, c.equipGoals?.[kind] ?? max));
-    const gap = rows.filter((r) => r.level > mine && r.level <= goal);
-    const sum = (k: 'essence' | 'spinel' | 'crystal' | 'arcaneCore') => gap.reduce((s, r) => s + (r[k] ?? 0), 0);
-    const parts = [['Essence', sum('essence')], ['Spinel', sum('spinel')], ['Crystal', sum('crystal')], ['Core', sum('arcaneCore')]].filter(([, v]) => v).map(([k, v]) => `${fmt(v as number)} ${k}`);
-    return { name, set: c.equipLevels?.[kind] !== undefined, mine, goal, text: mine >= goal ? 'Goal reached' : parts.join(' · ') };
-  }), [c.equipLevels, c.equipGoals]);
+    const have = trackedLevels(kind, c.pieceLevels);
+    const low = have.length ? Math.min(...have) : 0;
+    const goal = Math.max(low, Math.min(max, c.equipGoals?.[kind] ?? max));
+    const g = gapCost(rows, have, goal);
+    const parts = [['Essence', g.essence], ['Spinel', g.spinel], ['Crystal', g.crystal], ['Core', g.arcaneCore]].filter(([, v]) => v).map(([k, v]) => `${fmt(v as number)} ${k}`);
+    return { name, set: have.length > 0, mine: low, n: have.length, goal, text: !have.length ? 'Enter levels in the cost table below' : low >= goal ? 'Goal reached' : parts.join(' · ') };
+  }), [c.pieceLevels, c.equipGoals]);
   return (
     <Card>
       <Text style={type.heading}>Your equipment goals</Text>
@@ -98,12 +134,12 @@ function EquipSummary() {
         <Row key={l.name} style={{ justifyContent: 'space-between', marginTop: space.sm, alignItems: 'flex-start' }}>
           <Text style={[type.body, { width: 92 }]}>{l.name}</Text>
           <View style={{ flex: 1 }}>
-            <Text style={type.body}>{l.set ? `Lv. ${l.mine} → ${l.goal}` : `Not set · goal Lv. ${l.goal}`}</Text>
+            <Text style={type.body}>{l.set ? `${l.n} pieces · lowest Lv. ${l.mine} → goal ${l.goal}` : `Not set · goal Lv. ${l.goal}`}</Text>
             <Text style={type.caption}>{l.text}</Text>
           </View>
         </Row>
       ))}
-      <Text style={[type.caption, { marginTop: space.sm }]}>Set your level and goal in each cost table below. Gear, runes, totems and holystones use your lowest piece.</Text>
+      <Text style={[type.caption, { marginTop: space.sm }]}>Costs add up every piece you have entered, each from its own level to the goal.</Text>
     </Card>
   );
 }
@@ -357,6 +393,7 @@ function TotemsView({ focus }: { focus: TroopFocus }) {
           { key: 'w', title: 'Wolf', render: (r) => r.wolf, color: () => (col === 'wolf' ? troopColors.Cavalry : undefined) },
         ]}
       />
+      <Text style={[type.caption, { marginTop: space.sm }]}>Each totem in a set unlocks on its own. In-game, Set III's locked totems show "Unlocks at Weapon Forge Lv. 30" and "Lv. 31". The Forge column is the earliest level for the set.</Text>
       </CollapsibleSection>
       <CollapsibleSection title="Totem bonuses" initiallyOpen={false}>
       <Card>{totemEnergyTiers.map((t) => <Text key={t} style={[type.body, { marginBottom: 4 }]}>{t}</Text>)}</Card>

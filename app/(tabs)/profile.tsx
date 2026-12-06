@@ -89,9 +89,7 @@ export default function ProfileScreen() {
           <Stat label="Cost cut" value={`${fmt(b.costReductionPct)}%`} />
         </Row>
         <Text style={[type.caption, { marginTop: space.sm }]}>From the Citadel Planner. Change them there.</Text>
-        {Object.keys(s.citadel.equipLevels ?? {}).length ? (
-          <Text style={[type.body, { marginTop: space.sm }]}>{(['gear', 'rune', 'totem', 'holystone'] as const).filter((k) => s.citadel.equipLevels?.[k] !== undefined).map((k) => `${{ gear: 'Gear', rune: 'Runes', totem: 'Totems', holystone: 'Holystones' }[k]} Lv. ${s.citadel.equipLevels![k]}${s.citadel.equipGoals?.[k] ? ` → ${s.citadel.equipGoals[k]}` : ''}`).join(' · ')}</Text>
-        ) : null}
+        {(() => { const lv = s.citadel.pieceLevels ?? {}; const parts = (['gear', 'rune', 'totem', 'holystone'] as const).map((k) => { const v = Object.entries(lv).filter(([key]) => key.startsWith(`${k}.`)).map(([, n]) => n); if (!v.length) return null; const g = s.citadel.equipGoals?.[k]; return `${{ gear: 'Gear', rune: 'Runes', totem: 'Totems', holystone: 'Holystones' }[k]} lowest Lv. ${Math.min(...v)}${g ? ` → ${g}` : ''}`; }).filter(Boolean); return parts.length ? <Text style={[type.body, { marginTop: space.sm }]}>{parts.join(' · ')}</Text> : null; })()}
         <View style={{ marginTop: space.sm }}><Button variant="secondary" label="Open Upgrades" onPress={() => router.push('/progression')} /></View>
         <View style={{ marginTop: space.sm }}><Button icon={Castle} label={`My Buildings (${Object.keys(s.citadel.buildingLevels ?? {}).length} set)`} onPress={() => router.push('/tools/buildings')} /></View>
       </Card>
