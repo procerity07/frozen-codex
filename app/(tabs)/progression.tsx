@@ -73,7 +73,19 @@ function MyProgressCard() {
   const plan = useMemo(() => (next ? planCitadel(citadelLevels, c.from, c.from + 1, c.owned, c.bonuses) : null), [c, next]);
   const short = plan ? (Object.entries(plan.deficit) as [string, number][]).filter(([, v]) => v > 0) : [];
   const haveOwned = Object.values(c.owned).some((v) => (v ?? 0) > 0);
-  const goalPct = c.to > 1 ? Math.min(1, (c.from - 1) / Math.max(1, c.to - 1)) : 1;
+  // Readiness for Citadel from → goal: resources you own against the total cost, and buildings at the levels needed.
+  const ready = useMemo(() => {
+    if (c.to <= c.from) return null;
+    const p = planCitadel(citadelLevels, c.from, c.to, c.owned, c.bonuses);
+    const need = (Object.values(p.totals) as number[]).reduce((x, y) => x + y, 0);
+    const miss = (Object.values(p.deficit) as number[]).reduce((x, y) => x + y, 0);
+    const res = need ? 1 - miss / need : 1;
+    const req = new Map<string, number>();
+    for (const l of citadelLevels) if (l.level > c.from && l.level <= c.to) for (const r of l.requires) { const id = BUILDING_ID[r.building]; if (id) req.set(id, Math.max(req.get(id) ?? 0, r.level)); }
+    const met = [...req].filter(([id, lv]) => (levels[id] ?? 0) >= lv).length;
+    const bld = req.size ? met / req.size : 1;
+    return { ratio: req.size ? (res + bld) / 2 : res, res, met, total: req.size };
+  }, [c, levels]);
   return (
     <Card accent={palette.success}>
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
@@ -83,7 +95,12 @@ function MyProgressCard() {
         </View>
         <Text style={type.caption}>{`Goal Lv. ${c.to}`}</Text>
       </Row>
-      <View style={{ marginTop: space.xs }}><ProgressBar ratio={goalPct} color={palette.success} /></View>
+      {ready ? (
+        <View style={{ marginTop: space.xs }}>
+          <ProgressBar ratio={ready.ratio} color={ready.ratio >= 1 ? palette.success : palette.gold} />
+          <Text style={[type.caption, { marginTop: 4 }]}>{`Ready for Lv. ${c.to}: ${Math.floor(ready.ratio * 100)}% · resources ${Math.floor(ready.res * 100)}%${ready.total ? ` · buildings ${ready.met}/${ready.total}` : ''}`}</Text>
+        </View>
+      ) : null}
       {next && plan ? (
         <>
           <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Needs</Text>
