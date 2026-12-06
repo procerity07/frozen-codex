@@ -93,12 +93,12 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
 }
 
 const SLOTS = ['Weapon', 'Shield', 'Armour', 'Helm', 'Ring', 'Boots'];
-/** Every piece levelled on its own, as in Lord Info: 6 gear pieces, 6 rune sets (tabs) of 4 runes, 3 totems (Bear, Eagle, Wolf) per set I–V. */
+/** Every piece levelled on its own, as in Lord Info: 6 gear pieces, 6 rune sets (tabs) of 4 runes, 3 totems (Bear, Eagle, Wolf) per set I–V, 3 holystones per set I–IV. */
 const PIECES: Record<string, { group: string; items: string[] }[]> = {
   gear: [{ group: 'Gear', items: SLOTS }],
   rune: SLOTS.map((g, i) => ({ group: `Set ${i + 1}`, items: ['1', '2', '3', '4'] })),
   totem: ['I', 'II', 'III', 'IV', 'V'].map((g) => ({ group: `Set ${g}`, items: ['Bear', 'Eagle', 'Wolf'] })),
-  holystone: [{ group: 'Holystones', items: ['Level'] }],
+  holystone: ['I', 'II', 'III', 'IV'].map((g) => ({ group: `Set ${g}`, items: ['Strength', 'Eternal', 'Life'] })),
 };
 const pieceKey = (kind: string, group: string, item: string) => `${kind}.${group}.${item}`;
 /** Levels of the pieces you have entered (blank = not tracked, e.g. still locked). */
