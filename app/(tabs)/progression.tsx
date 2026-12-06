@@ -117,6 +117,12 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
           <Chip label="−1 all" onPress={() => bulk((_, v) => (v === undefined ? undefined : v - 1))} />
           <Chip label="Clear" onPress={() => { bulk(() => undefined); const n = { ...c.pieceStars }; for (const k of keys) delete n[k]; setCitadel({ pieceStars: n }); }} />
         </View>
+        <Text style={[type.caption, { marginTop: space.sm, marginBottom: 4 }]}>Set all stars</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {[2, 3, 4, 5, 6, 7, 8].filter((x) => x >= base).map((x) => (
+            <Chip key={x} label={`${x}★`} onPress={() => { const n = { ...c.pieceStars }; for (const k of keys) n[k] = x; haptic(); setCitadel({ pieceStars: n }); }} />
+          ))}
+        </View>
       </Card>
       <Card style={{ padding: space.md }} accent={have.length && mine < top ? palette.gold : palette.success}>
         <Text style={type.heading}>2 · Your goal</Text>
