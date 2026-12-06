@@ -366,7 +366,8 @@ function GearView({ focus }: { focus: TroopFocus }) {
           { key: 'a', title: 'ATK', render: (r) => r.attack, color: (r) => (r.attack === focus ? troopColors[focus as Exclude<TroopFocus, 'All'>] : undefined) },
           { key: 'd', title: 'DEF / HP', render: (r) => r.defense, color: (r) => (r.defense === focus ? troopColors[focus as Exclude<TroopFocus, 'All'>] : undefined) },
         ]} />
-        <Text style={[type.caption, { marginTop: space.sm }]}>{gearStages.map((g) => `${g.name}: ${g.material}`).join(' · ')}</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Each slot helps two troop types, so each type has 4 slots that help it. Gear comes from the Alliance shop, VIP levels and packs.</Text>
+        {gearStages.map((g) => <Text key={g.name} style={[type.caption, { marginTop: 4 }]}><Text style={{ fontWeight: '700', color: palette.text }}>{g.name}</Text>{` (${g.material}): ${g.description}`}</Text>)}
       </>
     )} />
   );

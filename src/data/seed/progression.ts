@@ -163,8 +163,9 @@ export const gearStages: GearStage[] = [
   { name: 'Ascension', material: 'Gear Energy Spinel & Crystal', description: 'Raises the level cap and quality tier.' },
   { name: 'Modification', material: 'Modification Stones', description: 'Rerolls secondary stats — lock the troop type you main.' },
   { name: 'Refinement', material: 'Refinement Crests', description: 'Flat Lethality/HP bonuses. Crests score on Ace Lord Day 5.' },
-  { name: 'Builders Set', material: 'Set pieces', description: 'Construction speed set — swap in before long builds.' },
-  { name: 'Tech Set', material: 'Set pieces', description: 'Research speed set — swap in before long research.' },
+  { name: 'Builders Set', material: 'Set pieces', description: 'Cuts the resource cost of building upgrades (player guides).' },
+  { name: 'Tech Set', material: 'Set pieces', description: 'Cuts the resource cost of research by a flat amount and a percentage; at 6★ it also cuts Inscription costs (player guides).' },
+  { name: 'Enhancement Master', material: 'Gear Essence', description: 'An extra bonus that unlocks once enough gear pieces reach a set enhancement level (player guide).' },
 ];
 
 /**
