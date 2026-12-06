@@ -9,7 +9,7 @@ import {
 } from '@/data/seed';
 import type { CitadelLevel } from '@/types/game';
 import { palette, space, troopColors, type } from '@/theme';
-import { Accordion, Badge, ProgressBar, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem } from '@/components/ui';
+import { Accordion, Badge, ProgressBar, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { BUILDING_ID, fmt, fmtFull, planCitadel } from '@/lib/calculators';
 import { RES_LABEL, costLine } from '@/components/domain/NextUpgrades';
@@ -42,12 +42,20 @@ export default function ProgressionScreen() {
   );
 }
 
-function CostTable({ rows }: { rows: UpgradeCostRow[] }) {
-  const bands = [0, 10, 20, 30].map((s) => rows.slice(s, s + 10));
+/** Upgrade costs from the level after yours (set with the stepper) to the top. */
+function CostTable({ rows, kind, unit }: { rows: UpgradeCostRow[]; kind: string; unit: string }) {
+  const c = useAppStore((s) => s.citadel);
+  const setCitadel = useAppStore((s) => s.setCitadel);
+  const mine = c.equipLevels?.[kind] ?? 0;
+  const top = rows.length ? rows[rows.length - 1]!.level : 0;
+  const left = rows.filter((r) => r.level > mine);
+  const bands = [1, 11, 21, 31].map((s) => left.filter((r) => r.level >= s && r.level <= s + 9)).filter((b) => b.length);
   return (
     <>
-      {bands.map((band) => (
-        <Accordion key={band[0]!.level} title={`Levels ${band[0]!.level}–${band[band.length - 1]!.level}`} subtitle={`Essence total ${fmtFull(band.reduce((s, r) => s + r.essence, 0))}`}>
+      <Stepper label={`Your ${unit} level`} value={mine} min={0} max={top} onChange={(n) => setCitadel({ equipLevels: { ...c.equipLevels, [kind]: n } })} />
+      <Text style={[type.caption, { marginBottom: space.sm }]}>{mine >= top ? 'Maxed. Nothing left to upgrade.' : mine ? `Showing Lv. ${mine + 1}–${top}. Remaining Essence: ${fmtFull(left.reduce((s, r) => s + r.essence, 0))}` : 'Set your level to hide the levels you have done.'}</Text>
+      {bands.map((band, i) => (
+        <Accordion key={band[0]!.level} title={`Levels ${band[0]!.level}–${band[band.length - 1]!.level}`} subtitle={`Essence total ${fmtFull(band.reduce((s, r) => s + r.essence, 0))}`} initiallyOpen={i === 0 && mine > 0}>
           <Table
             rows={band}
             columns={[
@@ -267,7 +275,7 @@ function GearView({ focus }: { focus: TroopFocus }) {
       ))}
       </CollapsibleSection>
       <CollapsibleSection title="Enhancement cost (per piece)" initiallyOpen={false}>
-      <CostTable rows={rows} />
+      <CostTable rows={rows} kind="gear" unit="lowest gear piece" />
       </CollapsibleSection>
     </>
   );
@@ -292,7 +300,7 @@ function RunesView({ focus }: { focus: TroopFocus }) {
       ))}
       </CollapsibleSection>
       <CollapsibleSection title="Rune upgrade cost" initiallyOpen={false}>
-      <CostTable rows={rows} />
+      <CostTable rows={rows} kind="rune" unit="lowest rune" />
       </CollapsibleSection>
     </>
   );
@@ -319,7 +327,7 @@ function TotemsView({ focus }: { focus: TroopFocus }) {
       <Card>{totemEnergyTiers.map((t) => <Text key={t} style={[type.body, { marginBottom: 4 }]}>{t}</Text>)}</Card>
       </CollapsibleSection>
       <CollapsibleSection title="Totem upgrade cost" initiallyOpen={false}>
-      <CostTable rows={rows} />
+      <CostTable rows={rows} kind="totem" unit="lowest totem" />
       </CollapsibleSection>
     </>
   );
@@ -342,13 +350,14 @@ function HolystonesView() {
       <Card>{holystoneNotes.map((n) => <Text key={n} style={[type.bodySecondary, { marginBottom: 4 }]}>{n}</Text>)}</Card>
       </CollapsibleSection>
       <CollapsibleSection title="Holystone upgrade cost" initiallyOpen={false}>
-      <CostTable rows={rows} />
+      <CostTable rows={rows} kind="holystone" unit="lowest holystone" />
       </CollapsibleSection>
     </>
   );
 }
 
 function DragonView({ focus }: { focus: TroopFocus }) {
+  const lair = useAppStore((s) => s.citadel.buildingLevels?.['dragon-lair']);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const total = dragonExpItems.reduce((s, i) => s + (counts[i.name] ?? 0) * i.exp, 0);
   return (
@@ -376,8 +385,8 @@ function DragonView({ focus }: { focus: TroopFocus }) {
       </Card>
       </CollapsibleSection>
       <CollapsibleSection title="Dragon's Lair cost reduction" subtitle="Unlocks at Chapter 4 · per-level values not verified" initiallyOpen={false}>
-      <Accordion title="Lair Lv. 1–40" subtitle="-0.5% to -20%">
-        <Table rows={dragonLair} columns={[
+      <Accordion title={lair ? `Lair Lv. ${lair + 1}–40` : 'Lair Lv. 1–40'} subtitle={lair ? `Your Lair is Lv. ${lair} (from My Buildings)` : '-0.5% to -20%'}>
+        <Table rows={dragonLair.filter((r) => r.level > (lair ?? 0))} columns={[
           { key: 'l', title: 'Lair Lv', render: (r) => String(r.level) },
           { key: 'm', title: 'Military', align: 'right', render: (r) => `-${r.militaryReduction.toFixed(1)}%` },
           { key: 'c', title: 'Civil', align: 'right', render: (r) => `-${r.civilReduction.toFixed(1)}%` },

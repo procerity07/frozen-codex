@@ -27,7 +27,7 @@ export interface AppState {
   alarmLeadMinutes: number;
   manifestUrl: string;
   bagInventory: Record<string, number>;
-  citadel: { from: number; to: number; owned: Partial<Record<ResourceKey, number>>; bonuses: BuildBonuses; buildingLevels?: Record<string, number>; skipBuildings?: boolean };
+  citadel: { from: number; to: number; owned: Partial<Record<ResourceKey, number>>; bonuses: BuildBonuses; buildingLevels?: Record<string, number>; equipLevels?: Record<string, number>; skipBuildings?: boolean };
   savedCalcs: Record<string, Record<string, number>>;
   /** App version whose update banner the user dismissed with "Later". */
   dismissedUpdate: string;
