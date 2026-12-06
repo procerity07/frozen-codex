@@ -55,6 +55,9 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
   const bands = [1, 11, 21, 31].map((s) => left.filter((r) => r.level >= s && r.level <= s + 9)).filter((b) => b.length);
   const gap = gapCost(rows, have, top);
   const setPiece = (k: string, v: string) => { const n = { ...c.pieceLevels }; const x = parseInt(v, 10); if (Number.isNaN(x)) delete n[k]; else n[k] = Math.max(0, Math.min(max, x)); setCitadel({ pieceLevels: n }); };
+  const focus = useAppStore((s) => s.troopFocus);
+  const mineFor = trackedFor(kind, c.pieceLevels, focus);
+  const gapFor = gapCost(rows, mineFor, top);
   const keys = PIECES[kind]!.flatMap((g) => g.items.map((i) => pieceKey(kind, g.group, i)));
   const [fill, setFill] = useState('');
   const bulk = (f: (k: string, v: number | undefined) => number | undefined) => {
@@ -62,9 +65,9 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
     for (const k of keys) { const v = f(k, n[k]); if (v === undefined) delete n[k]; else n[k] = Math.max(0, Math.min(max, v)); }
     haptic(); setCitadel({ pieceLevels: n });
   };
-  const box = (k: string, label: string) => { const v = c.pieceLevels?.[k]; return (
+  const box = (k: string, label: string, item: string) => { const v = c.pieceLevels?.[k]; const on = forTroop(kind, item, focus); return (
     <TextInput value={v === undefined ? '' : String(v)} onChangeText={(t) => setPiece(k, t)} keyboardType="number-pad" placeholder="–" placeholderTextColor={palette.textMuted} accessibilityLabel={`${label} level`} selectTextOnFocus
-      style={{ flex: 1, minWidth: 0, borderWidth: 1, borderColor: v !== undefined && v >= top ? palette.success : palette.border, borderRadius: 8, paddingVertical: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'center', fontWeight: '600' }} />
+      style={{ flex: 1, minWidth: 0, borderWidth: 1, borderColor: v !== undefined && v >= top ? palette.success : focus !== 'All' && on ? troopColors[focus] : palette.border, opacity: on ? 1 : 0.4, borderRadius: 8, paddingVertical: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'center', fontWeight: '600' }} />
   ); };
   const groups = PIECES[kind]!;
   const grid = groups.length === 1;
@@ -72,13 +75,13 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
     <>
       <Card style={{ padding: space.md }}>
         <Text style={type.heading}>Your levels</Text>
-        <Text style={[type.caption, { marginBottom: space.sm }]}>Each piece levels on its own. Leave locked ones blank. Green = at your goal.</Text>
+        <Text style={[type.caption, { marginBottom: space.sm }]}>{`Each piece levels on its own. Leave locked ones blank. Green = at your goal.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
         {grid ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {groups[0]!.items.map((i) => (
               <View key={i} style={{ width: '31%' }}>
-                <Text style={[type.caption, { textAlign: 'center' }]} numberOfLines={1}>{i}</Text>
-                <View style={{ flexDirection: 'row' }}>{box(pieceKey(kind, groups[0]!.group, i), i)}</View>
+                <Text style={[type.caption, { textAlign: 'center' }, focus !== 'All' && forTroop(kind, i, focus) ? { color: troopColors[focus], fontWeight: '700' } : null]} numberOfLines={1}>{i}</Text>
+                <View style={{ flexDirection: 'row' }}>{box(pieceKey(kind, groups[0]!.group, i), i, i)}</View>
               </View>
             ))}
           </View>
@@ -86,12 +89,12 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
           <>
             <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
               <View style={{ width: 52 }} />
-              {groups[0]!.items.map((i) => <Text key={i} style={[type.caption, { flex: 1, textAlign: 'center' }]} numberOfLines={1}>{kind === 'rune' ? RUNE_NAMES[Number(i) - 1] : kind === 'totem' ? `${i} (${({ Bear: 'Inf', Eagle: 'Arch', Wolf: 'Cav' } as Record<string, string>)[i]})` : i}</Text>)}
+              {groups[0]!.items.map((i) => <Text key={i} style={[type.caption, { flex: 1, textAlign: 'center' }, focus !== 'All' && forTroop(kind, i, focus) ? { color: troopColors[focus], fontWeight: '700' } : null]} numberOfLines={1}>{kind === 'rune' ? RUNE_NAMES[Number(i) - 1] : kind === 'totem' ? `${i} (${({ Bear: 'Inf', Eagle: 'Arch', Wolf: 'Cav' } as Record<string, string>)[i]})` : i}</Text>)}
             </View>
             {groups.map((g) => (
               <View key={g.group} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginBottom: 6 }}>
                 <Text style={[type.caption, { width: 52 }]}>{g.group}</Text>
-                {g.items.map((i) => <View key={i} style={{ flex: 1, flexDirection: 'row' }}>{box(pieceKey(kind, g.group, i), `${g.group} ${i}`)}</View>)}
+                {g.items.map((i) => <View key={i} style={{ flex: 1, flexDirection: 'row' }}>{box(pieceKey(kind, g.group, i), `${g.group} ${i}`, i)}</View>)}
               </View>
             ))}
           </>
@@ -117,6 +120,7 @@ function CostTable({ rows, kind }: { rows: UpgradeCostRow[]; kind: string; unit?
               {gap.crystal ? <Stat label="Crystal" value={fmt(gap.crystal)} /> : null}
               {gap.arcaneCore ? <Stat label="Arcane Core" value={String(gap.arcaneCore)} /> : null}
             </View>
+            {focus !== 'All' && kind !== 'holystone' && mineFor.length !== have.length ? <Text style={[type.body, { marginTop: space.sm, color: troopColors[focus] }]}>{`${focus} pieces only: ${fmt(gapFor.essence)} Essence${gapFor.spinel ? ` · ${fmt(gapFor.spinel)} Spinel` : ''}${gapFor.crystal ? ` · ${fmt(gapFor.crystal)} Crystal` : ''}${gapFor.arcaneCore ? ` · ${gapFor.arcaneCore} Core` : ''}`}</Text> : null}
           </>
         )}
       </Card>
@@ -150,6 +154,19 @@ const PIECES: Record<string, { group: string; items: string[] }[]> = {
 };
 /** Column names for the 4 runes in each set, left to right as in-game. */
 const RUNE_NAMES = ['Infantry', 'Archer', 'Cavalry', 'Troop'];
+const TOTEM_TROOP: Record<string, TroopFocus> = { Bear: 'Infantry', Eagle: 'Archer', Wolf: 'Cavalry' };
+/** Whether a piece boosts the chosen troop type (Troop runes, holystones and unknowns count for every type). */
+function forTroop(kind: string, item: string, focus: TroopFocus) {
+  if (focus === 'All') return true;
+  if (kind === 'rune') { const n = RUNE_NAMES[Number(item) - 1]; return n === focus || n === 'Troop'; }
+  if (kind === 'totem') return TOTEM_TROOP[item] === focus;
+  if (kind === 'gear') { const g = gearSlots[SLOTS.indexOf(item)]; return !g || g.attack === focus || g.defense === focus; }
+  return true;
+}
+/** Levels of the pieces that boost the chosen troop type. */
+function trackedFor(kind: string, levels: Record<string, number> | undefined, focus: TroopFocus) {
+  return PIECES[kind]!.flatMap((g) => g.items.filter((i) => forTroop(kind, i, focus)).map((i) => levels?.[pieceKey(kind, g.group, i)])).filter((v): v is number => v !== undefined);
+}
 const pieceKey = (kind: string, group: string, item: string) => `${kind}.${group}.${item}`;
 /** Levels of the pieces you have entered (blank = not tracked, e.g. still locked). */
 function trackedLevels(kind: string, levels: Record<string, number> | undefined) {
@@ -167,6 +184,7 @@ const EQUIP: { kind: 'gear' | 'rune' | 'totem' | 'holystone'; name: string }[] =
 /** One line per equipment type: your level, your goal and what the gap costs. Goals are set in each cost table below. */
 function EquipSummary() {
   const c = useAppStore((s) => s.citadel);
+  const focus = useAppStore((s) => s.troopFocus);
   const lines = useMemo(() => EQUIP.map(({ kind, name }) => {
     const rows = upgradeTable(kind);
     const max = rows.length ? rows[rows.length - 1]!.level : 0;
@@ -175,8 +193,9 @@ function EquipSummary() {
     const goal = Math.max(low, Math.min(max, c.equipGoals?.[kind] ?? max));
     const g = gapCost(rows, have, goal);
     const parts = [['Essence', g.essence], ['Spinel', g.spinel], ['Crystal', g.crystal], ['Core', g.arcaneCore]].filter(([, v]) => v).map(([k, v]) => `${fmt(v as number)} ${k}`);
-    return { name, set: have.length > 0, mine: low, n: have.length, goal, text: !have.length ? 'Enter levels in the cost table below' : low >= goal ? 'Goal reached' : parts.join(' · ') };
-  }), [c.pieceLevels, c.equipGoals]);
+    const f = focus !== 'All' && kind !== 'holystone' ? gapCost(rows, trackedFor(kind, c.pieceLevels, focus), goal).essence : null;
+    return { name, f, set: have.length > 0, mine: low, n: have.length, goal, text: !have.length ? 'Enter levels in the cost table below' : low >= goal ? 'Goal reached' : parts.join(' · ') };
+  }), [c.pieceLevels, c.equipGoals, focus]);
   return (
     <Card>
       <Text style={type.heading}>Your equipment goals</Text>
@@ -186,6 +205,7 @@ function EquipSummary() {
           <View style={{ flex: 1 }}>
             <Text style={type.body}>{l.set ? `${l.n} pieces · lowest Lv. ${l.mine} → goal ${l.goal}` : `Not set · goal Lv. ${l.goal}`}</Text>
             <Text style={type.caption}>{l.text}</Text>
+            {l.set && l.f !== null && l.f !== undefined ? <Text style={[type.caption, { color: troopColors[focus as Exclude<TroopFocus, 'All'>] }]}>{`${focus}: ${fmt(l.f)} Essence`}</Text> : null}
           </View>
         </Row>
       ))}
