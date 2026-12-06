@@ -451,11 +451,11 @@ function DragonView({ focus }: { focus: TroopFocus }) {
 function GloryView({ focus }: { focus: TroopFocus }) {
   const rows = [...gloryBuildings].sort((a, b) => Number(relevant(focus, b.focus) && b.focus !== 'All') - Number(relevant(focus, a.focus) && a.focus !== 'All'));
   return (
-    <CollapsibleSection title="Building Glory" subtitle="Each building gives one troop stat from Lv. 15" initiallyOpen={false}>
+    <CollapsibleSection title="Building Glory" subtitle="Troop stats from buildings once Citadel and the building are Lv. 15" initiallyOpen={false}>
       <Text style={[type.caption, { marginBottom: 4 }]}>Glory levels use Marks of Glory.{focus !== 'All' ? ` ${focus} buildings are listed first.` : ''}</Text>
       <Table rows={rows} columns={[
         { key: 'b', title: 'Building', render: (g) => g.building },
-        { key: 's', title: 'Glory stat', render: (g) => (g.verified === false ? 'Not checked yet' : g.stat), color: (g) => (g.verified === false ? palette.textMuted : focus !== 'All' && g.focus === focus ? troopColors[focus] : undefined) },
+        { key: 's', title: 'Glory stat', render: (g) => (g.verified === false ? (g.stat === 'Not known' ? 'Not known yet' : `${g.stat} (not checked in-game)`) : g.stat), color: (g) => (g.verified === false ? palette.textMuted : focus !== 'All' && g.focus === focus ? troopColors[focus] : undefined) },
       ]} />
     </CollapsibleSection>
   );

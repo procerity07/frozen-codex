@@ -160,9 +160,11 @@ export const guides: Guide[] = [
   {
     id: 'glory', title: 'Glory Levels', summary: 'Building upgrades past Lv. 15 that add battle stats.',
     sections: [
-      { heading: 'Basics', points: ['Glory Levels unlock on a building once it reaches Lv. 15 and are raised with Marks of Glory.', 'They give large battle bonuses, and Glory Refinement adds more on top.'] },
+      { heading: 'Basics', points: ['Glory Levels unlock once your Citadel and the building are both Lv. 15. Early levels use Marks of Glory; later levels also need Holy Emblems. Max Glory Level is 60 (player guide).',
+        'Glory levels cannot be reset (player guide).',
+        'Higher Glory Levels unlock Glory Refinement, which gives Troop Damage Up and Troop Damage Down. Refinement needs buildings levelled evenly, not one building far ahead (player guide).', 'They give large battle bonuses, and Glory Refinement adds more on top.'] },
       { heading: 'Which buildings give troop stats', points: ['Citadel and Vehicle Workshop: Troop ATK, DEF and HP.', 'War Hall: Troop ATK. Wishing Pool: Troop HP. Lookout: Troop DEF.', 'Also available on Wall, Warehouse, Institute, Weapon Forge, Posthouse, Embassy, the three troop camps and more.'] },
-      { heading: 'Where Marks of Glory come from', points: ['Sapphire Shop and Oblivion War Shop sell Marks of Glory with no limit — a good sink for leftover currency.'] },
+      { heading: 'Where Marks of Glory come from', points: ['Sapphire Shop and Oblivion War Shop sell Marks of Glory with no limit — a good sink for leftover currency.', 'Also from daily quests, Alliance Defense, 3-day Stamina and AP events, Alliance Conquest and Fort occupation chests, Trial Turret stage rewards, the Diamond Shop (depends on VIP level) and packs (player guide).'] },
       { heading: 'Sources', points: ['Puzzles & Chaos wiki: Glory Level, Troop Attributes. Shop listings checked in-game (Nov 2026).'] },
     ],
   },
