@@ -1,6 +1,6 @@
 {
-  "version": 153,
-  "publishedAt": "2026-12-07T01:26:03.232Z",
+  "version": 154,
+  "publishedAt": "2026-12-07T01:30:48.675Z",
   "packs": {
     "heroes": [
       {
@@ -9277,14 +9277,15 @@
         ],
         "match3Skill": {
           "name": "Ice Storm",
-          "description": "Deals 264% damage to all enemies (Rage Regen: Medium). Frost Shock: icicle attacks stun enemies for 2 rounds. Frozen: frozen enemies become vulnerable and take guaranteed Crit damage for 2 rounds. Frozen Heart: Rage Regen +100% when her HP drops below 50%. Iron Will is also listed (value not seen yet). Values as shown in-game at 7★ +8. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
+          "description": "Deals 264% damage to all enemies (Rage Regen: Medium). Frost Shock: icicle attacks stun enemies for 2 rounds. Frozen: frozen enemies become vulnerable and take guaranteed Crit damage for 2 rounds. Frozen Heart: Rage Regen +100% when her HP drops below 50%. Iron Will: Crit Res. +30%. Values as shown in-game at 7★ +8. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
           "charge": "Medium",
           "pattern": "All enemies",
           "effects": [
             "Damage",
             "Stun",
             "Crit",
-            "Rage up"
+            "Rage up",
+            "Crit Res."
           ]
         },
         "sources": [],

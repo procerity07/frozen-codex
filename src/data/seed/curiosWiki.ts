@@ -6,13 +6,13 @@ import type { CurioQuality, HeroCurio } from '@/types/game';
 
 export const CURIO_QUALITIES: CurioQuality[] = ['Common', 'Uncommon', 'Superb', 'Epic', 'Legendary'];
 
-/** Hero Attribute by quality (same for every curio, incl. Code of Light). */
+/** Hero Attribute by quality (same for every curio, incl. Code of Light). In-game Max Preview (2026-12-07, Frostheart) shows HP at double ATK and DEF (e.g. Epic ATK 300, DEF 300, HP 600); the wiki had ATK and HP the other way round. */
 export const curioHeroAttribute: Record<CurioQuality, { hp: number; def: number; atk: number }> = {
-  Common: { hp: 60, def: 60, atk: 120 },
-  Uncommon: { hp: 120, def: 120, atk: 240 },
-  Superb: { hp: 200, def: 200, atk: 400 },
-  Epic: { hp: 300, def: 300, atk: 600 },
-  Legendary: { hp: 600, def: 600, atk: 1200 },
+  Common: { hp: 120, def: 60, atk: 60 },
+  Uncommon: { hp: 240, def: 120, atk: 120 },
+  Superb: { hp: 400, def: 200, atk: 200 },
+  Epic: { hp: 600, def: 300, atk: 300 },
+  Legendary: { hp: 1200, def: 600, atk: 600 },
 };
 
 /** Legion Attribute (passive): Troop DEF, HP and ATK % by curio enhancement level and ascension stars. */
@@ -334,13 +334,13 @@ export const heroCurios: HeroCurio[] = [
     ],
   },
   {
-    // Added by hand from the in-game Max Preview (2026-12-07); only Legendary values seen.
+    // Added by hand from the in-game Max Preview (2026-12-07): Uncommon, Superb, Epic and Legendary seen; Common not seen.
     id: "frostheart", name: "Frostheart", heroName: "Lexis", heroId: "lexis",
     image: null,
     exclusive: [
-      { name: "Troop DEF", heroEnhancement: 0, unit: '%', values: [null, null, null, null, 100] },
-      { name: "Troop HP", heroEnhancement: 2, unit: '%', values: [null, null, null, null, 100] },
-      { name: "Troop ATK", heroEnhancement: 4, unit: '%', values: [null, null, null, null, 100] },
+      { name: "Troop DEF", heroEnhancement: 0, unit: '%', values: [null, 10, 40, 100, 100] },
+      { name: "Troop HP", heroEnhancement: 2, unit: '%', values: [null, 10, 40, 100, 100] },
+      { name: "Troop ATK", heroEnhancement: 4, unit: '%', values: [null, 10, 40, 100, 100] },
       { name: "Troop ATK", heroEnhancement: 6, unit: '%', values: [null, null, null, null, 150] },
     ],
   },
