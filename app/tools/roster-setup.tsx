@@ -6,7 +6,8 @@ import * as Clipboard from 'expo-clipboard';
 import { heroes as allHeroes } from '@/data/seed';
 import { BottomSheet, Button, Chip, ChipRow, Field, haptic } from '@/components/ui';
 import { parseHeroScan, type ScanMatch } from '@/lib/heroScan';
-import { makeShareCode, readShareCode } from '@/lib/shareCode';
+import { readShareCode } from '@/lib/shareCode';
+import { makeAccountCode } from '@/lib/shareAll';
 import { canScan, scanScreenshots } from '@/services/ocr';
 import type { CurioChoice } from '@/store/useAppStore';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
@@ -147,8 +148,7 @@ export default function RosterSetup() {
     merge(out); setMsg(`Ticked ${Object.keys(out).length} heroes.`);
   };
   const copyCode = async () => {
-    const st = useAppStore.getState();
-    const code = makeShareCode({ roster: st.roster, curioChoice: st.curioChoice, citadel: st.citadel, myStats: st.myStats, realm: st.realm });
+    const code = makeAccountCode();
     await Clipboard.setStringAsync(code);
     setMsg('Code copied. Paste it in Frozen Codex on your other phone or the website.');
   };
