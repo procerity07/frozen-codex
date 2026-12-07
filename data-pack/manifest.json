@@ -1,6 +1,6 @@
 {
-  "version": 161,
-  "publishedAt": "2026-12-07T03:18:43.774Z",
+  "version": 162,
+  "publishedAt": "2026-12-07T06:26:18.898Z",
   "packs": {
     "heroes": [
       {
@@ -12127,6 +12127,12 @@
       }
     ],
     "giftCodes": [
+      {
+        "code": "PNC12DEC",
+        "rewards": "Rewards",
+        "addedOn": "2026-12-07",
+        "status": "unknown"
+      },
       {
         "code": "PNC26THX",
         "rewards": "Expires December 03rd",
