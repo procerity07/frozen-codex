@@ -10,9 +10,9 @@ export const type = {
   heading: { fontSize: 16, lineHeight: 22, fontFamily: 'Cinzel_700Bold', color: palette.text },
   body: { fontSize: 14, lineHeight: 20, fontWeight: '400', color: palette.text },
   bodySecondary: { fontSize: 14, lineHeight: 20, fontWeight: '400', color: palette.textSecondary },
-  caption: { fontSize: 12, lineHeight: 16, fontWeight: '500', color: palette.textSecondary },
-  label: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: palette.textMuted, letterSpacing: 0.2 },
+  caption: { fontSize: 13, lineHeight: 18, fontWeight: '500', color: palette.textSecondary },
+  label: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: palette.textMuted, letterSpacing: 0.2 },
   number: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: palette.text, fontVariant: tabular },
   numberLarge: { fontSize: 28, lineHeight: 34, fontWeight: '700', color: palette.text, fontVariant: tabular, letterSpacing: -0.5 },
-  numberSmall: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: palette.textSecondary, fontVariant: tabular },
+  numberSmall: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: palette.textSecondary, fontVariant: tabular },
 } satisfies Record<string, TextStyle>;

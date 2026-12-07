@@ -76,9 +76,9 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
     <TextInput value={v === undefined ? '' : String(v)} onChangeText={(t) => setPiece(k, t)} keyboardType="number-pad" placeholder="–" placeholderTextColor={palette.textMuted} accessibilityLabel={`${label} level`} selectTextOnFocus
       style={{ flex: 1, minWidth: 0, borderWidth: 1, borderColor: v !== undefined && v >= top ? palette.success : focus !== 'All' && on ? troopColors[focus] : palette.border, borderRadius: 8, paddingVertical: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'center', fontWeight: '600' }} />
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 }}>
-      <Pressable onPress={() => stepStar(k, -1)} accessibilityRole="button" accessibilityLabel={`${label}: one star less`} hitSlop={6} style={{ paddingHorizontal: 6, paddingVertical: 2 }}><Text style={[type.body, { color: palette.textMuted }]}>−</Text></Pressable>
+      <Pressable onPress={() => stepStar(k, -1)} accessibilityRole="button" accessibilityLabel={`${label}: one star less`} hitSlop={4} style={({ pressed }) => ({ minWidth: 34, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: pressed ? palette.modal : 'transparent' })}><Text style={[type.heading, { color: palette.textSecondary }]}>−</Text></Pressable>
       <Text style={[type.caption, { color: st ? palette.warning : palette.textMuted, fontWeight: st ? '700' : '400' }]} accessibilityLabel={`${label} stars: ${st ?? 'not set'}`}>{st ? `${st}★` : '★'}</Text>
-      <Pressable onPress={() => stepStar(k, 1)} accessibilityRole="button" accessibilityLabel={`${label}: one star more`} hitSlop={6} style={{ paddingHorizontal: 6, paddingVertical: 2 }}><Text style={[type.body, { color: palette.textMuted }]}>+</Text></Pressable>
+      <Pressable onPress={() => stepStar(k, 1)} accessibilityRole="button" accessibilityLabel={`${label}: one star more`} hitSlop={4} style={({ pressed }) => ({ minWidth: 34, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: pressed ? palette.modal : 'transparent' })}><Text style={[type.heading, { color: palette.textSecondary }]}>+</Text></Pressable>
     </View>
     </View>
   ); };

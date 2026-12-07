@@ -4,7 +4,9 @@ import type { GameEvent } from '@/types/game';
 import { nextUtcOccurrence } from '@/lib/time';
 import { weeklyTriggers, type Reminder } from '@/lib/reminders';
 import { upcomingStarts, type AllianceTime } from '@/lib/allianceTimes';
-import type { Anchors } from '@/lib/schedule';
+import { todayThemes, type Anchors } from '@/lib/schedule';
+import { utcDayOfWeek } from '@/lib/time';
+import { cycleDays } from '@/data/seed';
 
 const CHANNEL = 'events';
 
@@ -117,4 +119,60 @@ export async function scheduleAllianceEventAlarm(event: GameEvent, at: AllianceT
     });
   }
   return starts.length;
+}
+
+/** Cancels every scheduled notification whose id starts with the prefix. */
+async function cancelPrefix(prefix: string): Promise<void> {
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(all.filter((r) => r.identifier.startsWith(prefix)).map((r) => Notifications.cancelScheduledNotificationAsync(r.identifier)));
+}
+
+/**
+ * "Tomorrow's theme" heads-up, 2 hours before each daily reset, for the next 10 days.
+ * One-off alarms, topped up each time the app opens.
+ */
+export async function scheduleThemeTips(on: boolean, anchors: Anchors): Promise<number> {
+  await cancelPrefix('tip:');
+  if (!on) return 0;
+  const now = Date.now();
+  let n = 0;
+  for (let i = 1; i <= 10; i++) {
+    const t = new Date(now); const day = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + i));
+    const at = new Date(day.getTime() - 2 * 3_600_000);
+    if (at.getTime() < now + 60_000) continue;
+    const themes = todayThemes(day, anchors);
+    const main = themes.find((x) => x.eventId === 'ace-lord' || x.eventId === 'arms-race');
+    if (!main) continue;
+    const dn = utcDayOfWeek(day);
+    const scoring = cycleDays.find((c) => c.eventId === main.eventId)?.days.find((x) => x.day === dn)?.scoring[0];
+    const extra = themes.filter((x) => x !== main).map((x) => x.theme);
+    await Notifications.scheduleNotificationAsync({
+      identifier: `tip:${day.toISOString().slice(0, 10)}`,
+      content: { title: `After reset: ${main.label}, ${main.theme}`, body: [scoring ? `Scores: ${scoring}` : '', extra.length ? `Also on: ${extra.join(', ')}.` : ''].filter(Boolean).join(' ') || 'Plan what to save for it.', data: { eventId: main.eventId } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
+    });
+    n++;
+  }
+  return n;
+}
+
+/** "Ends in 6 hours" for limited-time events (those with dates). One-off alarms, topped up on app open. */
+export async function scheduleEndingSoon(on: boolean, events: GameEvent[]): Promise<number> {
+  await cancelPrefix('end:');
+  if (!on) return 0;
+  const now = Date.now();
+  let n = 0;
+  for (const e of events) {
+    if (!e.window) continue;
+    const end = Date.parse(`${e.window.until}T00:00:00Z`);
+    const at = end - 6 * 3_600_000;
+    if (at < now + 60_000 || at > now + 30 * 86_400_000) continue;
+    await Notifications.scheduleNotificationAsync({
+      identifier: `end:${e.id}`,
+      content: { title: `${e.name} ends in 6 hours`, body: 'Claim any rewards and use up its event items before it closes.', data: { eventId: e.id } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(at), channelId: CHANNEL },
+    });
+    n++;
+  }
+  return n;
 }

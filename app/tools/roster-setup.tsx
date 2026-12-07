@@ -22,11 +22,11 @@ const RARITIES = [6, 5, 4, 3, 2] as const;
 function Mini({ value, label, onMinus, onPlus }: { value: string; label: string; onMinus: () => void; onPlus: () => void }) {
   return (
     <View style={{ alignItems: 'center' }}>
-      <Text style={[type.caption, { fontSize: 10 }]}>{label}</Text>
+      <Text style={[type.caption, { fontSize: 11 }]}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: palette.border, borderRadius: radius.sm }}>
-        <Pressable onPress={onMinus} hitSlop={6} style={{ paddingHorizontal: 8, paddingVertical: 4 }} accessibilityLabel={`Decrease ${label}`}><Text style={type.body}>−</Text></Pressable>
+        <Pressable onPress={onMinus} hitSlop={4} style={{ minWidth: 36, minHeight: 38, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`Decrease ${label}`}><Text style={type.body}>−</Text></Pressable>
         <Text style={[type.body, { minWidth: 34, textAlign: 'center' }]} noTranslate>{value}</Text>
-        <Pressable onPress={onPlus} hitSlop={6} style={{ paddingHorizontal: 8, paddingVertical: 4 }} accessibilityLabel={`Increase ${label}`}><Text style={type.body}>+</Text></Pressable>
+        <Pressable onPress={onPlus} hitSlop={4} style={{ minWidth: 36, minHeight: 38, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`Increase ${label}`}><Text style={type.body}>+</Text></Pressable>
       </View>
     </View>
   );
@@ -51,7 +51,7 @@ const Row = memo(function Row({ hero, entry, onSet, onRemove }: { hero: Hero; en
           <Mini label="Stars" value={`${e.stars}★`} onMinus={() => upd({ stars: e.stars - 1 })} onPlus={() => upd({ stars: Math.min(maxStars(hero), e.stars + 1) })} />
           <Mini label="Enh." value={enhancementLabel(e.enhancement)} onMinus={() => upd({ enhancement: e.enhancement - 1 })} onPlus={() => upd({ enhancement: Math.min(maxEnhancement(e.stars), e.enhancement + 1) })} />
           <View style={{ alignItems: 'center' }}>
-            <Text style={[type.caption, { fontSize: 10 }]}>Level</Text>
+            <Text style={[type.caption, { fontSize: 11 }]}>Level</Text>
             <TextInput
               defaultValue={e.level ? String(e.level) : ''}
               onEndEditing={(ev) => upd({ level: Number(ev.nativeEvent.text.replace(/\D/g, '')) || 0 })}
@@ -62,7 +62,7 @@ const Row = memo(function Row({ hero, entry, onSet, onRemove }: { hero: Hero; en
           </View>
           {hasBonds(hero) ? (
             <View style={{ alignItems: 'center' }}>
-              <Text style={[type.caption, { fontSize: 10 }]}>Bond</Text>
+              <Text style={[type.caption, { fontSize: 11 }]}>Bond</Text>
               <TextInput
                 defaultValue={e.bond ? String(e.bond) : ''}
                 onEndEditing={(ev) => upd({ bond: Number(ev.nativeEvent.text.replace(/\D/g, '')) || 0 })}
@@ -201,7 +201,7 @@ export default function RosterSetup() {
               <Text style={[type.body, { flex: 1 }]} noTranslate numberOfLines={1}>{m.name}</Text>
               <View style={m.enhSure === false ? { borderWidth: 2, borderColor: palette.gold, borderRadius: radius.sm } : undefined}><Mini label="Enh." value={m.enhancement === null ? '?' : `+${m.enhancement}`} onMinus={() => set({ enhancement: Math.max(0, (m.enhancement ?? 1) - 1), enhSure: true })} onPlus={() => set({ enhancement: Math.min(8, (m.enhancement ?? -1) + 1), enhSure: true })} /></View>
               <View style={{ alignItems: 'center' }}>
-                <Text style={[type.caption, { fontSize: 10 }]}>Level</Text>
+                <Text style={[type.caption, { fontSize: 11 }]}>Level</Text>
                 <TextInput
                   defaultValue={m.level === null ? '' : String(m.level)}
                   onEndEditing={(ev) => set({ level: Number(ev.nativeEvent.text.replace(/\D/g, '')) || null, levelSure: true })}

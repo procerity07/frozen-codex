@@ -12,6 +12,7 @@ import { checkForUpdates, DEFAULT_MANIFEST_URL, type SyncResult } from '@/db/ota
 import { clearContentCache } from '@/services/content';
 import { exportProfile, exportRoster, importProfile, importRoster } from '@/services/backup';
 import { ensurePermission, scheduleDailyReset } from '@/services/notifications';
+import { SmartReminders } from '@/components/domain/SmartReminders';
 import { SEED_VERSION } from '@/data/seed';
 import { checkForAppUpdate, CURRENT_VERSION, type UpdateCheck } from '@/services/appUpdate';
 import { openDownload } from '@/components/domain/UpdateBanner';
@@ -91,6 +92,7 @@ export default function SettingsScreen() {
         </Row>
         <Text style={[type.caption, { marginTop: space.sm }]}>Event alarms already set keep their old lead time until toggled again.</Text>
       </Card>
+      <SmartReminders />
       </CollapsibleSection>
 
       <CollapsibleSection title="Language & display" icon={Languages} subtitle="Translation, hero portraits, app tour" initiallyOpen={false}>

@@ -6,6 +6,7 @@ import { BellPlus, Pencil, Trash } from 'lucide-react-native';
 import { palette, radius, space, type } from '@/theme';
 import { Button, Card, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
+import { SmartReminders } from '@/components/domain/SmartReminders';
 import { useNow } from '@/store/useNow';
 import { DAY_LABELS, describeDays, nextOccurrence, normalizeTime, type Reminder } from '@/lib/reminders';
 import { formatDuration } from '@/lib/time';
@@ -66,6 +67,9 @@ export default function RemindersScreen() {
           </Row>
         </Card>
       )) : <Text style={type.caption}>None yet. Open any event and tap its alarm button.</Text>}
+
+      <SectionHeader title="Event heads-ups" subtitle="Worked out from the event schedule" />
+      <SmartReminders />
 
       <SectionHeader title="My reminders" subtitle="Your own alarms for anything" />
       <Text style={type.bodySecondary}>Shop resets, alliance help, a farm castle, anything. Game time is UTC; local time follows your phone.</Text>

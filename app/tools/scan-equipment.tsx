@@ -132,7 +132,7 @@ export default function ScanEquipment() {
                           <Text style={[type.caption, { textAlign: 'center' }]} numberOfLines={1}>{pieceName(step.kind, item)}</Text>
                           <TextInput value={v === null ? '' : String(v)} onChangeText={(t) => edit(step.id, i, t)} keyboardType="number-pad" placeholder="–" placeholderTextColor={palette.textMuted} accessibilityLabel={`${step.label} ${pieceName(step.kind, item)} level`}
                             style={{ borderWidth: 1, borderColor: v !== null && !sure ? palette.warning : palette.border, borderRadius: 8, paddingVertical: 6, color: palette.text, backgroundColor: palette.surface, textAlign: 'center', fontWeight: '600' }} />
-                          {v !== null && !sure ? <Text style={{ fontSize: 10, color: palette.warning, textAlign: 'center' }}>check</Text> : null}
+                          {v !== null && !sure ? <Text style={{ fontSize: 12, color: palette.warning, textAlign: 'center' }}>check</Text> : null}
                         </View>
                       );
                     })}

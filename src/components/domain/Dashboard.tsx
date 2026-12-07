@@ -11,7 +11,7 @@ import { cycleForDate, formatDuration, msUntilUtcMidnight, nextUtcOccurrence, ut
 import { eventsOn } from '@/lib/schedule';
 import { nextOccurrence } from '@/lib/reminders';
 import { CURRENT_VERSION } from '@/services/appUpdate';
-import { scheduleAllianceEventAlarm, scheduleReminder } from '@/services/notifications';
+import { scheduleAllianceEventAlarm, scheduleEndingSoon, scheduleReminder, scheduleThemeTips } from '@/services/notifications';
 import { upcomingStarts } from '@/lib/allianceTimes';
 import { ReleaseNotes } from './UpdateBanner';
 
@@ -59,6 +59,8 @@ export function Dashboard({ now }: { now: Date }) {
       const e = events.find((x) => x.id === id);
       if (e && st.alarms[id]) scheduleAllianceEventAlarm(e, at, st.alarmLeadMinutes, a).catch(() => undefined);
     }
+    if (st.alarms['theme-tips']) scheduleThemeTips(true, a).catch(() => undefined);
+    if (st.alarms['ending-soon']) scheduleEndingSoon(true, events).catch(() => undefined);
   }, []);
 
   return (
