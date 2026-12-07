@@ -334,6 +334,17 @@ export const heroCurios: HeroCurio[] = [
     ],
   },
   {
+    // Added by hand from the in-game Max Preview (2026-12-07); only Legendary values seen.
+    id: "frostheart", name: "Frostheart", heroName: "Lexis", heroId: "lexis",
+    image: null,
+    exclusive: [
+      { name: "Troop DEF", heroEnhancement: 0, unit: '%', values: [null, null, null, null, 100] },
+      { name: "Troop HP", heroEnhancement: 2, unit: '%', values: [null, null, null, null, 100] },
+      { name: "Troop ATK", heroEnhancement: 4, unit: '%', values: [null, null, null, null, 100] },
+      { name: "Troop ATK", heroEnhancement: 6, unit: '%', values: [null, null, null, null, 150] },
+    ],
+  },
+  {
     id: "temporal-wheel", name: "Temporal Wheel", heroName: "Kaios", heroId: "kaios",
     image: "https://static.wikia.nocookie.net/puzzles-chaos/images/3/35/Temporal-Wheel.png/revision/latest?cb=20251119160426",
     exclusive: [

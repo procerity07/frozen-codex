@@ -492,5 +492,21 @@ export const addedHighStarHeroes: Hero[] = [
       notes: ['The wiki lists no acquisition method.', 'In-game (2026-11-23, Isabella at +1, S3 badge): 6★ Nature Civil confirmed; troop skill 120% of troop ATK at +1; Troop HP/DEF/ATK passives apply to all troops while owned (6★ and 7★ tables); five hero skills (Blessing of Vitality, Courage, Resolve, Faith, and Glory at 7★). She can be promoted to 7★; the 7★ rules are not in the app yet.'] }),
     marchSkills: [{ name: 'Troop skill', description: 'Deals damage equal to 120% of troop ATK to the enemy (at +1, in-game).' }],
   },
+  {
+    ...lowStar({ name: 'Lexis', element: 'Ice', rarity: 6, unit: 'Civil', sources: [],
+      march: ['Troop skill'],
+      civil: [
+      { name: 'Troop HP (Passive)', description: 'In-game, applies to all troops while you own her. 6★: +21% at +2 up to +200% at +8; 7★: +80% at +5 up to +250% at +8.', requirement: 'Active while owned (in-game)', unit: '%',
+        tiers: { '6': [null, null, 21, 31, 41, 64, 82, 120, 200], '7': [null, null, null, null, null, 80, 102.5, 150, 250] } },
+      { name: 'Troop DEF (Passive)', description: 'In-game, applies to all troops while you own her. 6★: +21% at +2 up to +200% at +8; 7★: +80% at +5 up to +250% at +8.', requirement: 'Active while owned (in-game)', unit: '%',
+        tiers: { '6': [null, null, 21, 31, 41, 64, 82, 120, 200], '7': [null, null, null, null, null, 80, 102.5, 150, 250] } },
+      { name: 'Troop ATK (Passive)', description: 'In-game, applies to all troops while you own her. 6★: +21% at +2 up to +200% at +8; 7★: +80% at +5 up to +250% at +8.', requirement: 'Active while owned (in-game)', unit: '%',
+        tiers: { '6': [null, null, 21, 31, 41, 64, 82, 120, 200], '7': [null, null, null, null, null, 80, 102.5, 150, 250] } },
+      ],
+      m3: { name: 'Ice Storm', description: 'Deals 264% damage to all enemies (Rage Regen: Medium). Frost Shock: icicle attacks stun enemies for 2 rounds. Frozen: frozen enemies become vulnerable and take guaranteed Crit damage for 2 rounds. Frozen Heart: Rage Regen +100% when her HP drops below 50%. Iron Will is also listed (value not seen yet). Values as shown in-game at 7★ +8.', charge: 'Medium', pattern: 'All enemies', effects: ['Damage', 'Stun', 'Crit', 'Rage up'] },
+      notes: ['Released 2026-12-07 (S3).', 'In-game (2026-12-07, Lexis at 7★ +8): 6★ Ice Civil, can be promoted to 7★; troop skill 500% of troop ATK at +8; Troop HP/DEF/ATK passives apply to all troops while owned (6★ and 7★ tables match Isabella). Exclusive curio: Frostheart. How to obtain her is not verified.'] }),
+    marchSkills: [{ name: 'Troop skill', description: 'Deals damage equal to 500% of troop ATK to the enemy (at 7★ +8, in-game).' }],
+  },
+
 ];
 
