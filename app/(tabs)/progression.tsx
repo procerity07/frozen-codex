@@ -92,6 +92,9 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
           <Text style={type.heading}>1 · Your levels</Text>
           {have.length ? null : <Badge label="Not set" color={palette.warning} />}
         </View>
+        <Pressable onPress={() => router.push('/tools/scan-equipment')} accessibilityRole="button" style={{ marginBottom: 4 }}>
+          <Text style={[type.caption, { color: palette.cyan }]}>Scan from Lord Info screenshots instead of typing →</Text>
+        </Pressable>
         <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and use − / + under each one to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
         {grid ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

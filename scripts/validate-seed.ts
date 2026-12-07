@@ -4,6 +4,7 @@ import { skillsCheckedInGame } from '../src/lib/heroData';
 import { normalizeLegend, outpostAreas } from '../src/lib/hive';
 import { recommendMarch } from '../src/lib/march';
 import { isRuleLine } from '../src/lib/eventSections';
+import { combineReads, findAnchors, parsePlus, slotRects, SCAN_STEPS } from '../src/lib/equipScan';
 import { todayEventRows } from '../src/lib/todayEvents';
 import { searchEverything } from '../src/lib/globalSearch';
 import { currentTier, parseTierText } from '../src/lib/tiers';
@@ -527,3 +528,17 @@ ok(fmtDur(5 * 3600_000 + 12 * 60_000 + 9_000) === '05:12:09' && fmtDur(2 * 86_40
   ok(planCitadel(seed.citadelLevels, 1, 2, {}, { ...nb, builderGearPct: 100 }).speed === 2, 'speed boosts add up');
 }
 
+
+// Equipment screenshot reader: anchors, piece boxes and reading rules (synthetic words, no real screenshots).
+{
+  const W = 900; const H = 2000;
+  const w = (text: string, x: number, y: number) => ({ text, bbox: { x0: x, y0: y - 15, x1: x + 50, y1: y + 15 } });
+  const base = [w('LORD', 150, 115), w('INFO', 260, 115), w('GEAR', 80, 1371), w('RUNE', 270, 1371), w('TOTEM', 450, 1371)];
+  const a = findAnchors(base, H)!;
+  ok(!!a && Math.abs(a.titleY - 115) < 1 && Math.abs(a.tabsY - 1371) < 1 && findAnchors([w('HERO', 150, 115)], H) === null, 'Lord Info anchors found; other screens rejected');
+  const rects = slotRects('gear', a, W);
+  const words = [...base, w('+16', rects[0]!.x + 20, rects[0]!.y + rects[0]!.h / 2), w('+8', rects[3]!.x + 20, rects[3]!.y + rects[3]!.h / 2)];
+  const reads = combineReads(rects, words, ['+16', null, null, '+9', null, null]);
+  ok(reads[0]!.value === 16 && reads[0]!.sure && reads[3]!.value === 9 && !reads[3]!.sure && reads[1]!.value === null && rects.length === 6, 'gear levels read; disagreeing reads marked for checking');
+  ok(parsePlus('+1O') === 10 && parsePlus('Lv.43') === null && SCAN_STEPS.length === 16, 'scan parsing and 16 guided steps');
+}
