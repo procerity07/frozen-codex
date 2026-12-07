@@ -493,7 +493,7 @@ export const addedHighStarHeroes: Hero[] = [
     marchSkills: [{ name: 'Troop skill', description: 'Deals damage equal to 120% of troop ATK to the enemy (at +1, in-game).' }],
   },
   {
-    ...lowStar({ name: 'Lexis', element: 'Ice', rarity: 6, unit: 'Civil', sources: [],
+    ...lowStar({ name: 'Lexis', element: 'Ice', rarity: 6, unit: 'Civil', sources: ['Evernight Frost Crown'],
       march: ['Troop skill'],
       civil: [
       { name: 'Troop HP (Passive)', description: 'In-game, applies to all troops while you own her. 6★: +21% at +2 up to +200% at +8; 7★: +80% at +5 up to +250% at +8.', requirement: 'Active while owned (in-game)', unit: '%',
@@ -504,7 +504,7 @@ export const addedHighStarHeroes: Hero[] = [
         tiers: { '6': [null, null, 21, 31, 41, 64, 82, 120, 200], '7': [null, null, null, null, null, 80, 102.5, 150, 250] } },
       ],
       m3: { name: 'Ice Storm', description: 'Deals 264% damage to all enemies (Rage Regen: Medium). Frost Shock: icicle attacks stun enemies for 2 rounds. Frozen: frozen enemies become vulnerable and take guaranteed Crit damage for 2 rounds. Frozen Heart: Rage Regen +100% when her HP drops below 50%. Iron Will: Crit Res. +30%. Values as shown in-game at 7★ +8.', charge: 'Medium', pattern: 'All enemies', effects: ['Damage', 'Stun', 'Crit', 'Rage up', 'Crit Res.'] },
-      notes: ['Released 2026-12-07 (S3).', 'In-game (2026-12-07, Lexis at 7★ +8): 6★ Ice Civil, can be promoted to 7★; troop skill 500% of troop ATK at +8; Troop HP/DEF/ATK passives apply to all troops while owned (6★ and 7★ tables match Isabella). Exclusive curio: Frostheart. How to obtain her is not verified.'] }),
+      notes: ['Released 2026-12-07 (S3).', 'In-game (2026-12-07, Lexis at 7★ +8): 6★ Ice Civil, can be promoted to 7★; troop skill 500% of troop ATK at +8; Troop HP/DEF/ATK passives apply to all troops while owned (6★ and 7★ tables match Isabella). Exclusive curio: Frostheart.', 'Obtained from the Evernight Frost Crown pass (7–20 Dec 2026): Lexis shards on the free track and more on the Laureate and Legendary Medal tracks. Frost Crown Shards for the pass come from daily quests (25 for finishing all dailies) and events such as the Frostcrown Trial.'] }),
     marchSkills: [{ name: 'Troop skill', description: 'Deals damage equal to 500% of troop ATK to the enemy (at 7★ +8, in-game).' }],
   },
 

@@ -43,6 +43,7 @@ export type AcquisitionSource =
   | 'Combination Event'
   | 'Battle Pass Event'
   | 'Superb Hero Covenant'
+  | 'Evernight Frost Crown'
   | 'Epic Hero Covenant'
   | 'Mythic Hero Covenant'
   | 'Mythic Hero Choice Card III'
