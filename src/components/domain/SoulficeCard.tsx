@@ -6,7 +6,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { palette, space, type } from '@/theme';
 import type { Hero } from '@/types/game';
 
-const QUALITY_COLOR: Record<SoulficeQuality, string> = { Common: '#22C55E', Uncommon: '#3B82F6', Superb: '#A855F7', Epic: '#F59E0B', Legendary: '#EF4444' };
+const QUALITY_COLOR: Record<SoulficeQuality, string> = { Common: '#22C55E', Uncommon: '#3B82F6', Superb: '#A855F7', Epic: '#F59E0B', Legendary: '#EF4444', Mythic: '#22D3EE' };
 
 /** Default stone for a hero: its own troop type, Type II, Superb +20. */
 function defaultKind(hero: Hero): SoulficeKind {
@@ -58,7 +58,7 @@ export function SoulficeCard({ hero }: { hero: Hero }) {
       <Row style={{ marginTop: space.sm, alignItems: 'center', justifyContent: 'space-between' }}>
         <Stepper label="Enhancement" value={enh} min={0} max={max} onChange={(n) => set({ enhancement: n })} format={(n) => `+${n}`} />
       </Row>
-      <Text style={type.caption}>{quality} max is +{max}{SOULFICE_SAND_TO_MAX[quality] ? ` (about ${SOULFICE_SAND_TO_MAX[quality]!.toLocaleString('en-US')} Heroic Soul Sand from +0)` : ''}.{quality === 'Legendary' ? ' Legendary comes from ascending an Epic +25 (Soulforge Lv. 35).' : ''}</Text>
+      <Text style={type.caption}>{quality} max is +{max}{SOULFICE_SAND_TO_MAX[quality] ? ` (about ${SOULFICE_SAND_TO_MAX[quality]!.toLocaleString('en-US')} Heroic Soul Sand from +0)` : ''}.{quality === 'Legendary' ? ' Legendary comes from ascending an Epic +25 (Soulforge Lv. 35).' : quality === 'Mythic' ? ' How to get Mythic is not recorded yet.' : ''}</Text>
 
       <View style={{ marginTop: space.md }}>
         <Text style={type.heading}>Boosts</Text>
@@ -66,7 +66,7 @@ export function SoulficeCard({ hero }: { hero: Hero }) {
           <>
             {stats.legion.map((l) => <Row key={l.stat} style={{ justifyContent: 'space-between', paddingVertical: 3 }}><Text style={type.body}>{l.stat}</Text><Text style={[type.body, { color: palette.success, fontWeight: '700' }]}>+{l.pct}%</Text></Row>)}
             <Row style={{ justifyContent: 'space-between', paddingVertical: 3 }}><Text style={type.body}>Hero ATK and DEF (match-3)</Text><Text style={[type.body, { color: palette.success, fontWeight: '700' }]}>+{stats.heroAtkDef.toLocaleString('en-US')}</Text></Row>
-            <Text style={type.caption}>Plus {stats.bonusLines} random bonus lines (reroll with Refine, 200 sand).</Text>
+            <Text style={type.caption}>{stats.bonusLines !== null ? `Plus ${stats.bonusLines} random bonus lines` : 'Plus random bonus lines, one more every 5 enhancement levels'} (reroll with Refine, 200 sand).</Text>
           </>
         ) : (
           <>
