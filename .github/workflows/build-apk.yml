@@ -164,3 +164,18 @@ jobs:
             --title "Frozen Codex v${APP_VERSION}" \
             --notes-file release-notes.txt \
             --latest
+
+      - name: Keep only the 5 newest releases
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Deletes older releases (and their APKs). Git tags are kept so release notes can still list changes.
+          # List every release (all pages), newest first, and skip the first 5.
+          gh api "repos/${{ github.repository }}/releases?per_page=100" --paginate \
+            -q '.[] | "\(.created_at) \(.id) \(.tag_name)"' | sort -r | tail -n +6 > old-releases.txt || true
+          while read -r created id tag; do
+            [ -n "$id" ] || continue
+            echo "Deleting release $tag"
+            gh api -X DELETE "repos/${{ github.repository }}/releases/$id" || echo "::warning::Could not delete $tag"
+          done < old-releases.txt
