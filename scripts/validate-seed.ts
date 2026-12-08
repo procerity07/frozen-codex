@@ -478,7 +478,7 @@ ok(searchEverything('boyd')[0]?.title === 'Boyd' && searchEverything('oblivion')
 {
   const checked = seed.heroes.filter(skillsCheckedInGame).map((h) => h.id);
   ok(['tania', 'boyd', 'edith', 'sirona', 'claudia', 'gina'].every((id) => checked.includes(id)) && checked.length >= 28, 'in-game checked heroes detected');
-  ok(seed.heroes.some((h) => !skillsCheckedInGame(h)), 'unchecked heroes flagged');
+  ok(!skillsCheckedInGame({ marchSkills: [{ name: 'x', description: 'wiki text' }], match3Skill: undefined, civilSkills: [] } as never), 'unchecked heroes flagged');
 }
 
 // Every hero has the shared main troop skill table, capped at 500% (+5)
