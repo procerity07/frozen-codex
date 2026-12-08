@@ -1,6 +1,6 @@
 {
-  "version": 168,
-  "publishedAt": "2026-12-08T15:54:48.311Z",
+  "version": 169,
+  "publishedAt": "2026-12-08T15:56:34.881Z",
   "packs": {
     "heroes": [
       {
@@ -7999,6 +7999,72 @@
           "notes": [
             "Added from the wiki: 6-star Light Archer.",
             "In-game (2026-12-08, Celeya at 6★ +3, S3): 6★ Light Archer; troop skill 200% of troop ATK at +3; Archer HP, DEF and ATK +93% at +3 (6★ and 7★ tables); five hero skills (Unbending unlocks at 7★). Exclusive curio: Golden Holy Blade. How to obtain her is not verified."
+          ]
+        },
+        "revision": 75
+      },
+      {
+        "id": "grimhand",
+        "name": "Grimhand",
+        "title": "",
+        "element": "Ice",
+        "rarity": 6,
+        "unitType": "Infantry",
+        "role": "",
+        "marchSkills": [
+          {
+            "name": "Troop skill",
+            "description": "Deals damage equal to a share of troop ATK to the enemy: 100% at Hero0, 120% at +1, 150% at +2, 200% at +3, 300% at +4, 500% at +5. Maximum 500%: it does not increase at +6 to +8."
+          },
+          {
+            "name": "Infantry HP",
+            "description": "6★ +2 to +8: 63/93/123/192/240/360/600%; 7★ +5 to +8: 240/300/450/750%. Applies when the hero joins troop battle (in-game)."
+          },
+          {
+            "name": "Infantry DEF",
+            "description": "6★ +2 to +8: 63/93/123/192/240/360/600%; 7★ +5 to +8: 240/300/450/750%. Applies when the hero joins troop battle (in-game). Unlocks at Lv. 31."
+          },
+          {
+            "name": "Infantry ATK",
+            "description": "6★ +2 to +8: 63/93/123/192/240/360/600%; 7★ +5 to +8: 240/300/450/750%. Applies when the hero joins troop battle (in-game). Unlocks at Lv. 131."
+          }
+        ],
+        "civilSkills": [],
+        "match3Skill": {
+          "name": "King's Sword",
+          "description": "Deals 390% damage to the target and adjacent enemies (Rage Regen: Medium). DEF Barrier: shields himself and adjacent allies, blocking incoming damage and skill effects for 2 rounds (cannot be dispelled). Ability Drain: restores a small amount of Rage to the shield's owner when the shield blocks damage or a skill effect. Glacial Domain: all Ice heroes gain 10% Rage Regen. Unbending: Parry +30% (chance to reduce damage taken when attacked). Values as shown in-game at 7★ +5. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
+          "charge": "Medium",
+          "pattern": "Target + adjacent",
+          "effects": [
+            "Damage",
+            "Shield",
+            "Rage up",
+            "Parry"
+          ]
+        },
+        "sources": [],
+        "bondGroups": [],
+        "notes": "",
+        "confidence": "community",
+        "audit": {
+          "checkedOn": "2026-11-23",
+          "verified": [
+            "name",
+            "rarity",
+            "unitType",
+            "sources",
+            "element",
+            "marchSkills",
+            "match3Skill"
+          ],
+          "sourceUrls": [
+            "https://puzzles-chaos.fandom.com/wiki/Heroes",
+            "https://puzzles-chaos.fandom.com/wiki/Infantry",
+            "https://puzzles-chaos.fandom.com/wiki/Grimhand"
+          ],
+          "notes": [
+            "Added from the wiki: 6-star Ice Infantry.",
+            "In-game (2026-12-08, Grimhand at 7★ +5, S3): 6★ Ice Infantry, can be promoted to 7★; troop skill 500% of troop ATK at 7★ +5; Infantry HP, DEF and ATK +240% at 7★ +5 (same 6★ and 7★ tables as Celeya); five hero skills. Exclusive curio: King's Sword. How to obtain him is not verified."
           ]
         },
         "revision": 75
