@@ -1,6 +1,6 @@
 {
-  "version": 166,
-  "publishedAt": "2026-12-07T21:50:24.829Z",
+  "version": 167,
+  "publishedAt": "2026-12-08T15:10:47.269Z",
   "packs": {
     "heroes": [
       {
@@ -7935,6 +7935,71 @@
           ]
         },
         "exclusiveCurio": "Sword of Judgment"
+      },
+      {
+        "id": "celeya",
+        "name": "Celeya",
+        "title": "",
+        "element": "Light",
+        "rarity": 6,
+        "unitType": "Archer",
+        "role": "",
+        "marchSkills": [
+          {
+            "name": "Troop skill",
+            "description": "Deals damage equal to a share of troop ATK to the enemy: 100% at Hero0, 120% at +1, 150% at +2, 200% at +3, 300% at +4, 500% at +5. Maximum 500%: it does not increase at +6 to +8."
+          },
+          {
+            "name": "Archer HP",
+            "description": "6★ +2 to +8: 63/93/123/192/240/360/600%; 7★ +5 to +8: 240/300/450/750%. Applies when the hero joins troop battle (in-game)."
+          },
+          {
+            "name": "Archer DEF",
+            "description": "6★ +2 to +8: 63/93/123/192/240/360/600%; 7★ +5 to +8: 240/300/450/750%. Applies when the hero joins troop battle (in-game). Unlocks at Lv. 31."
+          },
+          {
+            "name": "Archer ATK",
+            "description": "6★ +2 to +8: 63/93/123/192/240/360/600%; 7★ +5 to +8: 240/300/450/750%. Applies when the hero joins troop battle (in-game). Unlocks at Lv. 131."
+          }
+        ],
+        "civilSkills": [],
+        "match3Skill": {
+          "name": "Divine Retribution",
+          "description": "Deals 650% damage to the target enemy (Rage Regen: Medium). Judgment: if the target has buff effects, also attacks other enemies with buff effects for 325% damage. Intimidation: the target receives 100% less healing for 5 rounds (cannot be dispelled). Divine Might: attacks pierce DEF effects, including Defensive Stance, Dmg Down, Dmg Return, Skill Reflection and Dmg Share. Unbending: locked in the screenshot, effect not recorded yet. Values as shown in-game at 6★ +3. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
+          "charge": "Medium",
+          "pattern": "Single target",
+          "effects": [
+            "Damage",
+            "Healing down",
+            "Pierce"
+          ]
+        },
+        "sources": [],
+        "bondGroups": [],
+        "notes": "",
+        "confidence": "community",
+        "audit": {
+          "checkedOn": "2026-11-23",
+          "verified": [
+            "name",
+            "rarity",
+            "unitType",
+            "sources",
+            "element",
+            "marchSkills",
+            "match3Skill"
+          ],
+          "sourceUrls": [
+            "https://puzzles-chaos.fandom.com/wiki/Heroes",
+            "https://puzzles-chaos.fandom.com/wiki/Archer",
+            "https://puzzles-chaos.fandom.com/wiki/Celeya"
+          ],
+          "notes": [
+            "Added from the wiki: 6-star Light Archer.",
+            "In-game (2026-12-08, Celeya at 6★ +3, S3): 6★ Light Archer; troop skill 200% of troop ATK at +3; Archer HP, DEF and ATK +93% at +3 (6★ and 7★ tables); five hero skills, the fifth (Unbending) not read yet. Exclusive curio: Golden Holy Blade. How to obtain her is not verified."
+          ]
+        },
+        "revision": 75
       },
       {
         "id": "moleg",
