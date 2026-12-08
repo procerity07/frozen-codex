@@ -27,7 +27,7 @@ const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0
 /** 5★ military-skill tables seen in-game; each hero uses the same values for HP, DEF and ATK. */
 const STANDARD_5STAR_MILITARY = '5★ Hero0 to +8: 16/24/32/48/64/80/100/115/188%; 6★ +5 to +8: 100/128/150/250%. Applies when the hero joins troop battle (in-game).';
 /** All-troop version (e.g. Eris): lower values because it covers every troop type. */
-const ALL_TROOP_5STAR_MILITARY = '5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game).';
+const ALL_TROOP_5STAR_MILITARY = '5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game).';
 const militaryTrio = (troop: string, table = STANDARD_5STAR_MILITARY): [string, string][] =>
   ['HP', 'DEF', 'ATK'].map((stat) => [`${troop} ${stat}`, table] as [string, string]);
 

@@ -1,6 +1,6 @@
 {
-  "version": 178,
-  "publishedAt": "2026-12-08T18:53:47.176Z",
+  "version": 179,
+  "publishedAt": "2026-12-08T18:55:00.258Z",
   "packs": {
     "heroes": [
       {
@@ -1811,15 +1811,15 @@
           },
           {
             "name": "Troop HP",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game)."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game)."
           },
           {
             "name": "Troop DEF",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 31."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 31."
           },
           {
             "name": "Troop ATK",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 131."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 131."
           }
         ],
         "civilSkills": [],
@@ -1953,15 +1953,15 @@
           },
           {
             "name": "Troop HP",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game)."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game)."
           },
           {
             "name": "Troop DEF",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 31."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 31."
           },
           {
             "name": "Troop ATK",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 131."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 131."
           }
         ],
         "civilSkills": [],
@@ -2028,15 +2028,15 @@
           },
           {
             "name": "Troop HP",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game)."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game)."
           },
           {
             "name": "Troop DEF",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 31."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 31."
           },
           {
             "name": "Troop ATK",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 131."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 131."
           }
         ],
         "civilSkills": [],
@@ -5201,15 +5201,15 @@
           },
           {
             "name": "Troop HP",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game)."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game)."
           },
           {
             "name": "Troop DEF",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 31."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 31."
           },
           {
             "name": "Troop ATK",
-            "description": "5★ +2 to +8: 12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 131."
+            "description": "5★ Hero0 to +8: 6.4/9.6/12.8/19.2/25.6/32/40/51.2/94%; 6★ +5 to +8: 40/51.2/75/125%. Applies to all troops when the hero joins troop battle (in-game). Unlocks at Lv. 131."
           }
         ],
         "civilSkills": [],
@@ -9124,15 +9124,15 @@
           },
           {
             "name": "Troop HP",
-            "description": "5★: +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game)."
+            "description": "5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game)."
           },
           {
             "name": "Troop DEF",
-            "description": "5★: +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game). Unlocks at Lv. 31."
+            "description": "5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game). Unlocks at Lv. 31."
           },
           {
             "name": "Troop ATK",
-            "description": "5★: +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game). Unlocks at Lv. 131."
+            "description": "5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game). Unlocks at Lv. 131."
           }
         ],
         "civilSkills": [],
@@ -9372,15 +9372,15 @@
           },
           {
             "name": "Troop HP",
-            "description": "5★: +6.4% at Hero0, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game)."
+            "description": "5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game)."
           },
           {
             "name": "Troop DEF",
-            "description": "5★: +6.4% at Hero0, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game). Unlocks at Lv. 31."
+            "description": "5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game). Unlocks at Lv. 31."
           },
           {
             "name": "Troop ATK",
-            "description": "5★: +6.4% at Hero0, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game). Unlocks at Lv. 131."
+            "description": "5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game). Unlocks at Lv. 131."
           }
         ],
         "civilSkills": [],

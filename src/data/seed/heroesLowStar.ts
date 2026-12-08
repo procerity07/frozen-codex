@@ -449,9 +449,9 @@ export const addedHighStarHeroes: Hero[] = [
       notes: ['In-game (2026-11-23, Sodoma at +1): 5★ Nature Cavalry confirmed; troop skill 120% of troop ATK; Troop HP/DEF/ATK (all troops) table, Troop ATK unlocks at Lv. 131; five hero skills.'] }),
     marchSkills: [
       { name: 'Troop skill', description: 'Deals damage equal to 120% of troop ATK to the enemy (at +1, in-game).' },
-      { name: 'Troop HP', description: '5★: +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game).' },
-      { name: 'Troop DEF', description: '5★: +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game).' },
-      { name: 'Troop ATK', description: '5★: +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game). Unlocks at Lv. 131.' },
+      { name: 'Troop HP', description: '5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game).' },
+      { name: 'Troop DEF', description: '5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game).' },
+      { name: 'Troop ATK', description: '5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when she joins troop battle (in-game). Unlocks at Lv. 131.' },
     ],
   },
   {
@@ -477,9 +477,9 @@ export const addedHighStarHeroes: Hero[] = [
       notes: ['Also sold for 1,000 points in the Hero Plaza point shop; shards drop from Monster den supply chests.', 'In-game (2026-11-23, Tutanhet at Hero0): 5★ Fire Archer confirmed; troop skill 100% of troop ATK; Troop HP/DEF/ATK (all troops) table, Troop ATK unlocks at Lv. 131; five hero skills.'] }),
     marchSkills: [
       { name: 'Troop skill', description: 'Deals damage equal to 100% of troop ATK to the enemy (at Hero0, in-game).' },
-      { name: 'Troop HP', description: '5★: +6.4% at Hero0, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game).' },
-      { name: 'Troop DEF', description: '5★: +6.4% at Hero0, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game).' },
-      { name: 'Troop ATK', description: '5★: +6.4% at Hero0, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game). Unlocks at Lv. 131.' },
+      { name: 'Troop HP', description: '5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game).' },
+      { name: 'Troop DEF', description: '5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game).' },
+      { name: 'Troop ATK', description: '5★: +6.4% at Hero0, +9.6% at +1, then 12.8/19.2/25.6/32/40/51.2/94% from +2 to +8; 6★: 40/51.2/75/125% from +5 to +8. Applies to all troops when he joins troop battle (in-game). Unlocks at Lv. 131.' },
     ],
   },
   {
