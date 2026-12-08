@@ -1,6 +1,6 @@
 {
-  "version": 167,
-  "publishedAt": "2026-12-08T15:10:47.269Z",
+  "version": 168,
+  "publishedAt": "2026-12-08T15:54:48.311Z",
   "packs": {
     "heroes": [
       {
@@ -7965,13 +7965,15 @@
         "civilSkills": [],
         "match3Skill": {
           "name": "Divine Retribution",
-          "description": "Deals 650% damage to the target enemy (Rage Regen: Medium). Judgment: if the target has buff effects, also attacks other enemies with buff effects for 325% damage. Intimidation: the target receives 100% less healing for 5 rounds (cannot be dispelled). Divine Might: attacks pierce DEF effects, including Defensive Stance, Dmg Down, Dmg Return, Skill Reflection and Dmg Share. Unbending: locked in the screenshot, effect not recorded yet. Values as shown in-game at 6★ +3. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
+          "description": "Deals 650% damage to the target enemy (Rage Regen: Medium). Judgment: if the target has buff effects, also attacks other enemies with buff effects for 325% damage. Intimidation: the target receives 100% less healing for 5 rounds (cannot be dispelled). Divine Might: attacks pierce DEF effects, including Defensive Stance, Dmg Down, Dmg Return, Skill Reflection and Dmg Share. Unbending (unlocks at 7★): immune to Silence and Rage reduction effects. Values as shown in-game at 6★ +3. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
           "charge": "Medium",
           "pattern": "Single target",
           "effects": [
             "Damage",
             "Healing down",
-            "Pierce"
+            "Pierce",
+            "Silence immunity",
+            "Rage-reduction immunity"
           ]
         },
         "sources": [],
@@ -7996,7 +7998,7 @@
           ],
           "notes": [
             "Added from the wiki: 6-star Light Archer.",
-            "In-game (2026-12-08, Celeya at 6★ +3, S3): 6★ Light Archer; troop skill 200% of troop ATK at +3; Archer HP, DEF and ATK +93% at +3 (6★ and 7★ tables); five hero skills, the fifth (Unbending) not read yet. Exclusive curio: Golden Holy Blade. How to obtain her is not verified."
+            "In-game (2026-12-08, Celeya at 6★ +3, S3): 6★ Light Archer; troop skill 200% of troop ATK at +3; Archer HP, DEF and ATK +93% at +3 (6★ and 7★ tables); five hero skills (Unbending unlocks at 7★). Exclusive curio: Golden Holy Blade. How to obtain her is not verified."
           ]
         },
         "revision": 75
