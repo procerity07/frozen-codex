@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
-import { Plus, Trash2, Users } from 'lucide-react-native';
-import { Button, Card, Chip, ChipRow, Field, haptic } from '@/components/ui';
+import { Alert, Pressable, Text, View } from 'react-native';
+import { ChevronDown, Plus, Trash2, Users } from 'lucide-react-native';
+import { BottomSheet, Button, Chip, ChipRow, Field, haptic } from '@/components/ui';
 import { MAX_PROFILES, useAppStore } from '@/store/useAppStore';
 import { palette, space, type } from '@/theme';
 
@@ -14,16 +14,20 @@ export function ProfileSwitcher() {
   const [newName, setNewName] = useState('');
   const [rename, setRename] = useState<string | null>(null);
 
+  const [open, setOpen] = useState(false);
   return (
-    <Card>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Users size={18} color={palette.cyan} />
-        <Text style={type.heading}>Profiles</Text>
-      </View>
-      <Text style={[type.caption, { marginTop: 4, marginBottom: space.sm }]}>One profile per game account. Each keeps its own heroes, curios, Soulfice, Citadel, stats, speedups, bag, checklist and calculators. Settings, alerts and reminders are shared by all profiles.</Text>
+    <>
+    <Pressable onPress={() => { haptic(); setOpen(true); }} accessibilityRole="button" accessibilityLabel={`Profile: ${current.name}. Change profile`} hitSlop={10}
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 20, borderWidth: 1, borderColor: palette.border, maxWidth: 220 }, pressed && { opacity: 0.7 }]}>
+      <Users size={16} color={palette.cyan} />
+      <Text style={[type.caption, { color: palette.cyan, flexShrink: 1 }]} numberOfLines={1}>{current.name}</Text>
+      <ChevronDown size={14} color={palette.cyan} />
+    </Pressable>
+    <BottomSheet visible={open} onClose={() => setOpen(false)} title="Profiles" heightRatio={0.7}>
+      <Text style={[type.caption, { marginBottom: space.sm }]}>One profile per game account. Each keeps its own heroes, curios, Soulfice, Citadel, stats, speedups, bag, checklist and calculators. Settings, alerts and reminders are shared by all profiles.</Text>
       <ChipRow>
         {profiles.map((p) => (
-          <Chip key={p.id} label={p.name} active={p.id === active} onPress={() => { switchProfile(p.id); setRename(null); }} />
+          <Chip key={p.id} label={p.name} active={p.id === active} onPress={() => { switchProfile(p.id); setRename(null); setOpen(false); }} />
         ))}
       </ChipRow>
 
@@ -45,6 +49,7 @@ export function ProfileSwitcher() {
           }} />
         </View>
       ) : null}
-    </Card>
+    </BottomSheet>
+    </>
   );
 }

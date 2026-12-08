@@ -62,7 +62,8 @@ export default function ProfileScreen() {
 
   return (
     <Screen scrollTop>
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <ProfileSwitcher />
         <Pressable onPress={() => { haptic(); router.push('/tools/settings'); }} accessibilityRole="button" accessibilityLabel="Settings" hitSlop={10}
           style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 20, borderWidth: 1, borderColor: palette.border }, pressed && { opacity: 0.7 }]}>
           <Settings size={16} color={palette.cyan} />
@@ -72,7 +73,6 @@ export default function ProfileScreen() {
 
       <GameTabs tabs={[{ key: 'overview' as const, label: 'Overview' }, { key: 'heroes' as const, label: 'Heroes' }, { key: 'battle' as const, label: 'Battle' }]} value={tab} onChange={setTab} />
       {tab === 'overview' ? (<FadeView key="overview">
-      <ProfileSwitcher />
       <MyAccount onOpenBattle={() => setTab('battle')} />
       <ShareAccount />
 
