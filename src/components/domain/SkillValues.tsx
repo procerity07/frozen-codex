@@ -5,13 +5,14 @@ import { enhancementLabel } from '@/lib/roster';
 import { currentTier, type TierGrid } from '@/lib/tiers';
 import { palette, radius, space, type } from '@/theme';
 
-const LABELS = ['Hero0', '+1', '+2', '+3', '+4', '+5', '+6', '+7', '+8'];
+const LABELS = ['+0', '+1', '+2', '+3', '+4', '+5', '+6', '+7', '+8'];
 const fmt = (n: number) => `${n > 0 ? '+' : ''}${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 
 /** Current value for the player's hero, with the full per-level grid folded underneath. */
 export function SkillValues({ grid, entry, unit = '%', lockedAt }: { grid: TierGrid; entry?: RosterEntry; unit?: string; lockedAt?: number }) {
   const [open, setOpen] = useState(false);
-  const cols = LABELS.map((_, i) => i).filter((i) => Object.values(grid).some((r) => r[i] != null));
+  // Always +0 to +8, so every hero's table has the same columns; '-' marks a level with no value.
+  const cols = LABELS.map((_, i) => i);
   const rows = Object.keys(grid).sort();
   const now = entry ? currentTier(grid, entry.stars, entry.enhancement) : null;
   const u = unit === '%' ? '%' : '';
@@ -20,7 +21,7 @@ export function SkillValues({ grid, entry, unit = '%', lockedAt }: { grid: TierG
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         {entry ? (
           <Text style={[type.body, { color: lockedAt ? palette.warning : now == null ? palette.textMuted : palette.success, fontWeight: '600' }]} noTranslate>
-            {lockedAt ? `Unlocks at Lv. ${lockedAt} (now Lv. ${entry.level})` : now == null ? `Not active at ${entry.stars}★ ${enhancementLabel(entry.enhancement)}` : `${fmt(now)}${u} now (${entry.stars}★ ${enhancementLabel(entry.enhancement)})`}
+            {lockedAt ? `Unlocks at Lv. ${lockedAt} (now Lv. ${entry.level})` : now == null ? `No value recorded yet for ${entry.stars}★ ${enhancementLabel(entry.enhancement)}` : `${fmt(now)}${u} now (${entry.stars}★ ${enhancementLabel(entry.enhancement)})`}
           </Text>
         ) : <View />}
         <Pressable onPress={() => setOpen(!open)} hitSlop={8} accessibilityRole="button" accessibilityState={{ expanded: open }}>
@@ -51,6 +52,7 @@ export function SkillValues({ grid, entry, unit = '%', lockedAt }: { grid: TierG
           </View>
         </ScrollView>
       ) : null}
+      {open ? <Text style={[type.caption, { marginTop: 4 }]}>- = no value recorded yet for that level.</Text> : null}
     </View>
   );
 }
