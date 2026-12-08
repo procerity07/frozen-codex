@@ -24,7 +24,8 @@ const clampInt = (n: unknown, lo: number, hi: number, fallback: number) => {
   return Math.min(hi, Math.max(lo, v));
 };
 
-export const maxStars = (hero: Pick<Hero, 'rarity'>) => (hero.rarity === PROMOTION.fromStars ? PROMOTION.toStars : hero.rarity);
+/** 5★ and 6★ heroes can be raised to 7★; 4★ and lower stay at their base stars. */
+export const maxStars = (hero: Pick<Hero, 'rarity'>) => (hero.rarity >= 5 ? 7 : hero.rarity);
 export const levelCap = (stars: number) => LEVEL_CAP_BY_STARS[stars] ?? null;
 export const maxEnhancement = (stars: number) => (stars < 5 ? MAX_ENHANCEMENT_BELOW_5_STARS : MAX_ENHANCEMENT);
 
