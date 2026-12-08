@@ -16,6 +16,13 @@ export type Confidence = 'verified' | 'community' | 'estimate';
 
 export type AcquisitionSource =
   | 'Hero Plaza'
+  | 'Mythic Hero Choice Card V'
+  | 'Dawn Hero Choice Card'
+  | 'Covenant Hero Choice Card'
+  | 'Extreme Challenge'
+  | 'Mythic Hero Covenant'
+  | 'Legendary Hero Covenant S3'
+  | 'Abyss Dungeon'
   | 'Covenant of The Three Kings'
   | 'Alliance Conquest'
   | 'Astrology'

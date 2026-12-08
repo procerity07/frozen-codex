@@ -126,21 +126,21 @@ const baseHeroes: Hero[] = [
       ...militaryTrio('Cavalry'),
     ],
     m3: { name: 'Allegro of Life', desc: 'Restores 44% HP to all allies (Rage Regen: Medium). Watershield: all allies DEF +63% for 5 rounds (unlocks Lv. 11). Moisture: dispels all debuffs on allies (unlocks Lv. 31). Elegy: chance to Stun the enemy for 2 rounds when she dies. Iron Will (unlocks at 6★): Crit Res. +30%, a chance to take normal damage from a critical hit. Values as shown in-game at +5.', charge: 'Medium', pattern: 'All allies', effects: ['Heal', 'DEF up', 'Dispel', 'Stun', 'Crit Res.'] },
-    sources: ['Strike Out', 'Timeless Recruitment'], bonds: ['Octet Wanderers'],
+    sources: ['Strike Out', 'Timeless Recruitment', 'Mythic Hero Covenant'], bonds: ['Octet Wanderers'],
     notes: 'Unit type corrected to Cavalry from in-game data.',
   }),
   hero({
     name: 'Dimina', title: 'Starlit Oracle', element: 'Nature', rarity: 5, unit: 'Cavalry', role: 'Board clear and team sustain',
     march: [['Cavalry ATK', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game).'], ['Archer ATK', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game). Unlocks at Lv. 31.'], ['Troop DEF', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game). Unlocks at Lv. 131. Applies to all troops.']],
     m3: { name: 'Infinite Growth', desc: 'Eliminates 2 random rows of pieces, each piece dealing 180% damage (no Rage gained from this), and the defender deals 240% area damage (Rage Regen: Medium). Covenant of Nature (Lv. 11): pieces eliminated by this skill do not raise enemy Rage. Power of Nature (Lv. 31, passive): at the start of battle, turn 2 random pieces into bombs. Earth\u2019s Protection (Lv. 71): all allies gain a temporary potion for 3 rounds that then restores 20% of the damage taken in those rounds (cannot be dispelled). Target Weakness (6★): Break +30% (chance to ignore parry).', charge: 'Medium', pattern: 'Row', effects: ['2-row clear', 'Bombs at battle start', 'Delayed heal'] },
-    sources: ["Glory's Gift Roulette"],
+    sources: ["Glory's Gift Roulette", 'Dawn Hero Choice Card'],
     notes: 'Lucky Star Coins do not expire — bank them for her banner.',
   }),
   hero({
     name: 'Kanye', title: 'Beat of War', element: 'Fire', rarity: 5, unit: 'Archer', role: 'Archer and Infantry damage',
     march: [['Archer ATK', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when he joins troop battle (in-game).'], ['Infantry ATK', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when he joins troop battle (in-game).'], ['Troop DEF', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when he joins troop battle (in-game). Applies to all troops.']],
     m3: { name: 'Arrow of Scorch', desc: 'Eliminates 2 random columns of pieces, each piece dealing 300% damage (no Rage gained from this), and the defender deals 300% area damage (Rage Regen: Medium). Incineration: pieces eliminated by this skill do not raise enemy Rage. Primal Fire (passive): a chance each round to turn a random piece into a bomb. Flaming Shield: shield for 3 rounds; when it ends, 20% of the damage taken by allied heroes is dealt to all enemies. Combat Mastery (6★): Crit +30%. Values as shown in-game at 6★ +8.', charge: 'Medium', pattern: '2 columns', effects: ['Board clear', 'Bomb', 'Shield', 'Damage reflect', 'Crit'] },
-    sources: ["Glory's Gift Roulette"],
+    sources: ["Glory's Gift Roulette", 'Dawn Hero Choice Card'],
     notes: 'Strong burn damage in Elemental Seal when Fire is a required element.',
   }),
   hero({
@@ -150,7 +150,7 @@ const baseHeroes: Hero[] = [
       ...militaryTrio('Archer').map(([n, d]) => [n, n === 'Archer DEF' ? `${d} Unlocks at Lv. 31.` : n === 'Archer ATK' ? `${d} Unlocks at Lv. 131.` : d] as [string, string]),
     ],
     m3: { name: 'Bloody Praise', desc: 'Deals 170% damage to all enemies and Burns all enemies for 5 rounds (Rage Regen: Medium). Fatal Gaze (unlocks Lv. 11): inflicts Blast on the target, dealing high damage when it wears off. Crimson Realm (unlocks Lv. 31): Fire allies +10% Rage Regen at battle start (cannot be dispelled). Blood Rush (unlocks Lv. 71): ATK +5% per round from the start of battle, up to 80% (cannot be dispelled). Combat Mastery (unlocks at 6★): Crit +30%. Values as shown in-game at +3.', charge: 'Medium', pattern: 'All enemies', effects: ['Burn', 'Blast', 'Rage up', 'ATK up', 'Crit'] },
-    sources: ['Arms Race Ace Card'], bonds: ['Sanguine Serenade'],
+    sources: ['Arms Race Ace Card', 'Extreme Challenge'], bonds: ['Sanguine Serenade'],
     notes: 'Arms Race Ace Hero Choice Card pick for early realms (> 4 weeks).',
   }),
   hero({
@@ -160,7 +160,7 @@ const baseHeroes: Hero[] = [
       ...militaryTrio('Archer').map(([n, d]) => [n, n === 'Archer ATK' ? `${d} Unlocks at Lv. 131.` : d] as [string, string]),
     ],
     m3: { name: 'Desperate Spike', desc: 'Deals 183% damage to all enemies (Rage Regen: Medium). Wraith Within: enemies DEF −44% for 4 rounds. Bleak Whispers: enemies ATK −34% for 4 rounds. Spiritual Shriek (unlocks Lv. 71): a chance to Stun enemies for 2 rounds. Combat Mastery (unlocks at 6★): Crit +30%. Values as shown in-game at +2.', charge: 'Medium', pattern: 'All enemies', effects: ['DEF down', 'ATK down', 'Stun', 'Crit'] },
-    sources: ['Strike Out', 'Timeless Recruitment'], bonds: ['Sanguine Serenade'],
+    sources: ['Strike Out', 'Timeless Recruitment', 'Mythic Hero Covenant'], bonds: ['Sanguine Serenade'],
     notes: 'Hits all enemies and lowers their DEF and ATK.',
   }),
   hero({
@@ -246,7 +246,7 @@ const baseHeroes: Hero[] = [
       ...militaryTrio('Infantry').map(([n, d]) => [n, n === 'Infantry ATK' ? `${d} Unlocks at Lv. 131.` : d] as [string, string]),
     ],
     m3: { name: 'Zoetic Enchantment', desc: 'Evens out the damage taken among allies, and among enemies, for 4 rounds (Rage Regen: Slow). Disarm: enemies DEF −44%. Traceless Shadow: Dodge +20%. Elf\'s Shelter (unlocks Lv. 71): all allies DEF +63%. Unbending (unlocks at 6★): Parry +30%. Values as shown in-game at +2.', charge: 'Slow', pattern: 'All allies and enemies', effects: ['Damage sharing', 'DEF down', 'Dodge', 'DEF up', 'Parry'] },
-    sources: ['Strike Out', 'Timeless Recruitment'], bonds: ['Rhapsody of Genesis'],
+    sources: ['Strike Out', 'Timeless Recruitment', 'Mythic Hero Covenant'], bonds: ['Rhapsody of Genesis'],
     notes: 'Shards also sold in the Commander Shop (5,000 each, unlimited).',
   }),
   hero({
@@ -281,7 +281,7 @@ const baseHeroes: Hero[] = [
         tiers: { '5': [null, -4.5, -6, -9, -12, -15, -18.75, -22.5, -24], '6': [null, null, null, null, null, -18.75, -24, -26, -28] } },
     ],
     m3: { name: 'Inferno Breath', desc: 'Deals 161% damage to all enemies (Rage Regen: Slow). Draconic Flames: Poison damage to enemies for 6 rounds. Drake Companion: all allies ATK +34% for 6 rounds. Sunset Explosion (unlocks Lv. 71): self-detonates on death for 140% damage to all enemies. Combat Mastery (unlocks at 6★): Crit +30%. Values as shown in-game at +1.', charge: 'Slow', pattern: 'All enemies', effects: ['Poison', 'ATK up', 'Death explosion', 'Crit'] },
-    sources: ['Timeless Recruitment'], bonds: ['Octet Wanderers'],
+    sources: ['Timeless Recruitment', 'Mythic Hero Covenant'], bonds: ['Octet Wanderers'],
     notes: 'Training speed and cost cuts work just by owning her. Shards also sold in the Sapphire Shop (350,000 each).',
   }),
   hero({
@@ -294,7 +294,7 @@ const baseHeroes: Hero[] = [
         tiers: { '5': [4000, null, 8000, 12000, 16000, 20000, 25000, 30000, 41250], '6': [null, null, null, null, null, 25000, 32000, 37500, 55000] } },
     ],
     m3: { name: 'Holy Verdict', desc: 'Deals 300% damage to the target and adjacent enemies (Rage Regen: Fast). Holy Verdict (enhancement): target DEF −44% for 4 rounds. Wallop: target Heal Rate −50% for 4 rounds. Sacred Asylum (unlocks Lv. 71): DEF +48% to him and adjacent allies for 5 rounds. Target Weakness (unlocks at 6★): Break +30%. Values as shown in-game at Hero0.', charge: 'Fast', pattern: 'Target + adjacent', effects: ['DEF down', 'Heal down', 'DEF up', 'Break'] },
-    sources: ['Astrology', 'Feast of Destiny / Wonder House', 'Pyramid Event', 'AP Event', 'Timeless Recruitment'], bonds: ['Sanguine Serenade'],
+    sources: ['Astrology', 'Feast of Destiny / Wonder House', 'Pyramid Event', 'AP Event', 'Timeless Recruitment', 'Extreme Challenge'], bonds: ['Sanguine Serenade'],
     notes: 'Research and training speed work just by owning him; appears in many event pools.',
   }),
   hero({
@@ -331,7 +331,7 @@ const baseHeroes: Hero[] = [
     name: 'Sirius', title: 'Dog Star', element: 'Fire', rarity: 6, unit: 'Archer', role: 'AoE damage and guards',
     march: [['Archer ATK', '6★ +2 to +8: 57/85/128/170/220/280/350%; 7★ +5 to +8: 220/320/400/500%. Applies when the hero joins troop battle (in-game).'], ['Infantry ATK', '6★ +2 to +8: 57/85/128/170/220/280/350%; 7★ +5 to +8: 220/320/400/500%. Applies when the hero joins troop battle (in-game).'], ['Troop DEF', '6★ +2 to +8: 57/85/128/170/220/280/350%; 7★ +5 to +8: 220/320/400/500%. Applies when the hero joins troop battle (in-game). Applies to all troops.'], ['Troop HP', '6★ +2 to +8: 57/85/128/170/220/280/350%; 7★ +5 to +8: 220/320/400/500%. Applies when the hero joins troop battle (in-game). Applies to all troops.']],
     m3: { name: 'Aether Surge', desc: 'Deals 400% damage to all enemies (Rage Regen: Medium). Sovereign\'s Majesty: all allies +24% Rage recovery for 5 rounds. Royal Guard: adds a Royal Guard to himself and adjacent allies (10% of his ATK and HP, up to 3). Vigilance: guards raise the target\'s DEF by 10%. Unbending (7★): Parry +30%. Values as shown in-game at 6★ +8.', charge: 'Medium', pattern: 'All enemies', effects: ['Rage up', 'Summon', 'DEF up', 'Parry'] },
-    sources: ['Battle Pass Event'],
+    sources: ['Battle Pass Event', 'Covenant Hero Choice Card'],
     notes: 'Single-target nuker for bosses.', confidence: 'estimate',
   }),
   hero({
@@ -360,7 +360,7 @@ const baseHeroes: Hero[] = [
     name: 'Leora', title: 'Lionheart', element: 'Light', rarity: 6, unit: 'Cavalry', role: 'Healer and guards',
     march: [['Cavalry ATK', '6★ +2 to +8: 57/85/128/170/220/280/350%; 7★ +5 to +8: 220/320/400/500%. Applies when the hero joins troop battle (in-game).'], ['Archer ATK', '6★ +2 to +8: 57/85/128/170/220/280/350%; 7★ +5 to +8: 220/320/400/500%. Applies when the hero joins troop battle (in-game).'], ['Troop DEF', '6★ +2 to +8: 57/85/128/170/220/280/350%; 7★ +5 to +8: 220/320/400/500%. Applies when the hero joins troop battle (in-game). Applies to all troops.'], ['Troop HP', '6★ +2 to +8: 57/85/128/170/220/280/350%; 7★ +5 to +8: 220/320/400/500%. Applies when the hero joins troop battle (in-game). Applies to all troops.']],
     m3: { name: 'Revival Lux', desc: 'Restores 54% HP to all allies (Rage Regen: Medium). Baptism of Lux: dispels all enemy buffs. Elf Guardian: summons an Elf Guardian for all allies (10% of her ATK and HP, up to 3). Blessed Prayer: guardians give the target +10% Heal bonus. Iron Will (7★): Crit Res. +30%. Values as shown in-game at 6★ +8.', charge: 'Medium', pattern: 'All allies', effects: ['Heal', 'Dispel', 'Summon', 'Heal Bonus', 'Crit Res.'] },
-    sources: ['Hero Plaza'],
+    sources: ['Hero Plaza', 'Covenant Hero Choice Card'],
     notes: 'Light Cavalry option for Elemental Seal requirements.', confidence: 'estimate',
   }),
   hero({
@@ -464,7 +464,7 @@ const baseHeroes: Hero[] = [
         tiers: { '5': [null, null, 12.8, 19.2, 25.6, 32, 40, 51.2, 94], '6': [null, null, null, null, null, 40, 51.2, 75, 125] } },
     ],
     m3: { name: "Neptune's Wrath", desc: 'Deals 450% damage to the target (Rage Regen: Fast). Dark Tide: target and adjacent enemies Rage Regen −24% for 6 rounds. Hidden Reef: Ice members ATK and DEF +5% for 6 rounds from battle start. Warm Current: all members ATK +10% for 6 rounds from battle start. Combat Mastery (6★): Crit +30%. Values as shown in-game at 6★ +8.', charge: 'Fast', pattern: 'Single target', effects: ['Rage down', 'ATK up', 'DEF up', 'Crit'] },
-    sources: ['Stamina Event', 'Timeless Recruitment'],
+    sources: ['Stamina Event', 'Timeless Recruitment', 'Mythic Hero Choice Card III'],
     notes: 'Stamina Event drops expire.',
   }),
   hero({
@@ -479,7 +479,7 @@ const baseHeroes: Hero[] = [
         tiers: { '5': [null, null, 12.8, 19.2, 25.6, 32, 40, 51.2, 94], '6': [null, null, null, null, null, 40, 51.2, 75, 125] } },
     ],
     m3: { name: "Destiny's Gift", desc: "Allies recover 44% HP (Rage Regen: Medium). Fate's Barrier: extra healing of 20% of max HP for herself and nearby allies; overhealing becomes a shield. Power of Destiny: allies with the shield gain a little Rage each round and are immune to Rage reduction. Child of Destiny: at battle start, all members' ATK +10% for 6 rounds. Iron Will (unlocks at 6★): Crit Res. +30%. Values as shown in-game at 6★ +8.", charge: 'Medium', pattern: 'All allies', effects: ['Heal', 'Shield', 'Rage up', 'Rage-reduction immunity', 'ATK up', 'Crit Res.'] },
-    sources: ['Stamina Event', 'Timeless Recruitment'],
+    sources: ['Stamina Event', 'Timeless Recruitment', 'Mythic Hero Choice Card III'],
     notes: 'Her Troop HP, DEF and ATK bonuses apply to all troops just by owning her (+125% each at 6★ +8).',
   }),
   hero({
@@ -494,7 +494,7 @@ const baseHeroes: Hero[] = [
         tiers: { '5': [null, null, 30, 45, 60, 75, 95, 110, 169], '6': [null, null, null, null, null, 95, 120, 135, 225] } },
     ],
     m3: { name: 'Springing', desc: 'Deals 260% damage to the target and adjacent enemies with a chance to Stun them for 2 rounds (Rage Regen: Medium). Water Erosion: target and adjacent enemies ATK −30% for 4 rounds. Divinity: she and adjacent allies gain debuff immunity for 3 rounds. Purification: gains 30% Rage at battle start. Target Weakness (6★): Break +30%. Values as shown in-game at 6★ +8.', charge: 'Medium', pattern: 'Target + adjacent', effects: ['Stun', 'ATK down', 'Debuff immunity', 'Rage up', 'Break'] },
-    sources: ['Stamina Event', 'Timeless Recruitment'],
+    sources: ['Stamina Event', 'Timeless Recruitment', 'Mythic Hero Choice Card III'],
     notes: 'Freeze is ignored by Elemental Seal bosses from Round 11+.',
   }),
   hero({
@@ -524,7 +524,7 @@ const baseHeroes: Hero[] = [
         tiers: { '5': [null, null, 16, 24, 32, 40, 50, 65, 80], '6': [null, null, null, null, null, 50, 70, 85, 150] } },
     ],
     m3: { name: 'Soul Blast', desc: 'Deals 290% damage to the target and adjacent enemies (Rage Regen: Medium). Soul Drainer: gains 30% Rage when an enemy dies. Void Realm: all allies immune to Burn and Poison for 3 rounds. Chilling Breath: Ice allies gain 20% Rage at battle start. Unbending (6★): Parry +30%. Values as shown in-game at 6★ +8.', charge: 'Medium', pattern: 'Target + adjacent', effects: ['Rage up', 'Burn/Poison immunity', 'Parry'] },
-    sources: ['Lucky Flip'],
+    sources: ['Lucky Flip', 'Mythic Hero Choice Card V'],
     notes: 'Lucky Coins do not expire — save them across Lucky Flip runs.',
   }),
   hero({
@@ -539,7 +539,7 @@ const baseHeroes: Hero[] = [
         tiers: { '5': [null, null, 6, 9, 12, 15, 18.75, 22.5, 26], '6': [null, null, null, null, null, 18.75, 24, 28, 35] } },
     ],
     m3: { name: 'Hammer of Retribution', desc: 'Deals 300% damage to the target and adjacent enemies and drains 25% of their Rage (Rage Regen: Fast). Sacred Purification: dispels all debuffs on allies and all buffs on enemies. Steadfast Faith: immune to Stun and Paralysis until revived. Resurgence of Light: at battle start Light allies get Wedjat Eye, a 50% chance to revive on death at the cost of 10% HP. Target Weakness (6★): Break +30%. Values as shown in-game at 6★ +8.', charge: 'Fast', pattern: 'Target + adjacent', effects: ['Rage down', 'Dispel', 'Stun immunity', 'Revive', 'Break'] },
-    sources: ['Lucky Flip'], bonds: ['Rhapsody of Genesis'],
+    sources: ['Lucky Flip', 'Mythic Hero Choice Card V'], bonds: ['Rhapsody of Genesis'],
     notes: 'Lucky Flip pool.',
   }),
   hero({
@@ -554,14 +554,14 @@ const baseHeroes: Hero[] = [
         tiers: { '5': [null, null, 80000, 120000, 160000, 200000, 250000, 300000, 375000], '6': [null, null, null, null, null, 250000, 320000, 330000, 500000] } },
     ],
     m3: { name: 'Call of Death', desc: 'Marks the target for 4 rounds; when the mark expires it deals true damage (ignores DEF) equal to 99% of the target\'s remaining HP. She cannot gain Rage for 4 rounds (cannot be dispelled). Rage Regen: Slow. Petrifying Gaze: target Rage Regen −50%. Darkness Domain: Dark allies +10% Rage Regen at battle start (cannot be dispelled). Serpent Lineage (unlocks Lv. 71): immune to Poison and Burn. Unbending (unlocks at 6★): Parry +30%. Values as shown in-game at +2.', charge: 'Slow', pattern: 'Single target', effects: ['True damage', 'Rage down', 'Rage up', 'Poison/Burn immunity', 'Parry'] },
-    sources: ['Lucky Flip'],
+    sources: ['Lucky Flip', 'Mythic Hero Choice Card V'],
     notes: 'Lucky Flip pool.',
   }),
   hero({
     name: 'Selantia', title: 'Moon Priestess', element: 'Ice', rarity: 5, unit: 'Infantry', role: 'Board-clear damage',
     march: [['Infantry ATK', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350% (+30% at +1). Applies when she joins troop battle (in-game).'], ['Cavalry ATK', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350% (+30% at +1). Applies when she joins troop battle (in-game).'], ['Troop DEF', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350% (+30% at +1). Applies when she joins troop battle (in-game). Applies to all troops.']],
     m3: { name: 'Dark Descends', desc: 'Eliminates 1 random row and 1 random column of pieces, each piece dealing 220% damage (no Rage gained from this), and the defender deals 255% area damage (Rage Regen: Medium). Lunar Brilliance: the cleared pieces do not raise enemy Rage. Crescent Blessing (passive): a chance to turn a piece into a bomb when using a skill. Power of Obliteration (Lv. 71): on death clears all pieces, each dealing 80% damage (once per battle). Unbending (6★): Parry +30%. Values as shown in-game at 5★ +1.', charge: 'Medium', pattern: 'Row + column', effects: ['Board clear', 'Bomb', 'Parry'] },
-    sources: ["Glory's Gift Roulette"],
+    sources: ["Glory's Gift Roulette", 'Dawn Hero Choice Card'],
     notes: "Glory's Gift Roulette pool.",
   }),
   hero({

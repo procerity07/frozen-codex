@@ -1,6 +1,6 @@
 {
-  "version": 176,
-  "publishedAt": "2026-12-08T16:02:33.353Z",
+  "version": 177,
+  "publishedAt": "2026-12-08T18:51:39.962Z",
   "packs": {
     "heroes": [
       {
@@ -788,7 +788,8 @@
         },
         "sources": [
           "Strike Out",
-          "Timeless Recruitment"
+          "Timeless Recruitment",
+          "Mythic Hero Covenant"
         ],
         "bondGroups": [
           "Octet Wanderers"
@@ -862,7 +863,8 @@
           ]
         },
         "sources": [
-          "Glory's Gift Roulette"
+          "Glory's Gift Roulette",
+          "Dawn Hero Choice Card"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Staff of Abundance",
@@ -950,7 +952,8 @@
           "description": "Clears 2 random columns, each dealing 240% damage (no Rage from these pieces). As defender: 240% area damage. Incineration: Pieces cleared by this skill give the enemy no Rage. Primal Fire: Chance to turn 1 random piece into a bomb at the end of each round. Flaming Shield: Flaming Shield for 3 rounds; when it ends, 20% of the damage your heroes took is dealt to all enemies. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
-          "Glory's Gift Roulette"
+          "Glory's Gift Roulette",
+          "Dawn Hero Choice Card"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Solar Bow",
@@ -1035,7 +1038,8 @@
           ]
         },
         "sources": [
-          "Arms Race Ace Card"
+          "Arms Race Ace Card",
+          "Extreme Challenge"
         ],
         "bondGroups": [
           "Sanguine Serenade"
@@ -1105,7 +1109,8 @@
         },
         "sources": [
           "Strike Out",
-          "Timeless Recruitment"
+          "Timeless Recruitment",
+          "Mythic Hero Covenant"
         ],
         "bondGroups": [
           "Sanguine Serenade"
@@ -1903,7 +1908,8 @@
         },
         "sources": [
           "Strike Out",
-          "Timeless Recruitment"
+          "Timeless Recruitment",
+          "Mythic Hero Covenant"
         ],
         "bondGroups": [
           "Rhapsody of Genesis"
@@ -2199,7 +2205,8 @@
           ]
         },
         "sources": [
-          "Timeless Recruitment"
+          "Timeless Recruitment",
+          "Mythic Hero Covenant"
         ],
         "bondGroups": [
           "Octet Wanderers"
@@ -2355,7 +2362,8 @@
           "Feast of Destiny / Wonder House",
           "Pyramid Event",
           "AP Event",
-          "Timeless Recruitment"
+          "Timeless Recruitment",
+          "Extreme Challenge"
         ],
         "bondGroups": [
           "Sanguine Serenade"
@@ -2741,7 +2749,8 @@
           "description": "Deals 400% damage to all enemies. Sovereign's Majesty: Boosts team Rage recovery. Royal Guard: Adds a Guard that raises resistance and damage. Vigilance: Guard also raises DEF. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★."
         },
         "sources": [
-          "Battle Pass Event"
+          "Battle Pass Event",
+          "Covenant Hero Choice Card"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Supreme Scepter",
@@ -3088,7 +3097,8 @@
           "description": "Restores 54% HP to all allies. Baptism of Lux: Dispels enemy buffs. Elf Guardian: Adds a Guardian that raises durability and damage. Blessed Prayer: Guardian boosts healing. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★."
         },
         "sources": [
-          "Hero Plaza"
+          "Hero Plaza",
+          "Covenant Hero Choice Card"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Staff of Wisdom",
@@ -4166,7 +4176,8 @@
         },
         "sources": [
           "Stamina Event",
-          "Timeless Recruitment"
+          "Timeless Recruitment",
+          "Mythic Hero Choice Card III"
         ],
         "bondGroups": [],
         "notes": "Stamina Event drops expire.",
@@ -4311,7 +4322,8 @@
         },
         "sources": [
           "Stamina Event",
-          "Timeless Recruitment"
+          "Timeless Recruitment",
+          "Mythic Hero Choice Card III"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Child of Destiny",
@@ -4476,7 +4488,8 @@
         },
         "sources": [
           "Stamina Event",
-          "Timeless Recruitment"
+          "Timeless Recruitment",
+          "Mythic Hero Choice Card III"
         ],
         "bondGroups": [],
         "notes": "Freeze is ignored by Elemental Seal bosses from Round 11+.",
@@ -4762,7 +4775,8 @@
           ]
         },
         "sources": [
-          "Lucky Flip"
+          "Lucky Flip",
+          "Mythic Hero Choice Card V"
         ],
         "bondGroups": [],
         "notes": "Lucky Coins do not expire — save them across Lucky Flip runs.",
@@ -4907,7 +4921,8 @@
           ]
         },
         "sources": [
-          "Lucky Flip"
+          "Lucky Flip",
+          "Mythic Hero Choice Card V"
         ],
         "bondGroups": [
           "Rhapsody of Genesis"
@@ -5057,7 +5072,8 @@
           ]
         },
         "sources": [
-          "Lucky Flip"
+          "Lucky Flip",
+          "Mythic Hero Choice Card V"
         ],
         "bondGroups": [],
         "notes": "Lucky Flip pool.",
@@ -5124,7 +5140,8 @@
           "description": "Clears 1 random row and 1 column, each dealing 280% damage (no Rage from these pieces). As defender: 315% area damage. Lunar Brilliance: Pieces cleared by this skill give the enemy no Rage. Crescent Blessing: Chance to turn 1 piece into a bomb when using a skill. Power of Obliteration: On death, clears every piece on the board, each dealing 80% damage (no Rage; once per battle). (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
-          "Glory's Gift Roulette"
+          "Glory's Gift Roulette",
+          "Dawn Hero Choice Card"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Moonfall Scepter",
@@ -8232,7 +8249,7 @@
           ]
         },
         "sources": [
-          "Covenant of The Three Kings"
+          "Covenant Hero Choice Card"
         ],
         "bondGroups": [],
         "notes": "",
@@ -8320,7 +8337,9 @@
             "Rage-reduction immunity"
           ]
         },
-        "sources": [],
+        "sources": [
+          "Legendary Hero Covenant S3"
+        ],
         "bondGroups": [],
         "notes": "",
         "confidence": "community",
@@ -8342,7 +8361,7 @@
           ],
           "notes": [
             "Added from the wiki: 6-star Light Archer.",
-            "In-game (2026-12-08, Celeya at 6★ +3, S3): 6★ Light Archer; troop skill 200% of troop ATK at +3; Archer HP, DEF and ATK +93% at +3 (6★ and 7★ tables); five hero skills (Unbending unlocks at 7★). Exclusive curio: Golden Holy Blade. How to obtain her is not verified."
+            "In-game (2026-12-08, Celeya at 6★ +3, S3): 6★ Light Archer; troop skill 200% of troop ATK at +3; Archer HP, DEF and ATK +93% at +3 (6★ and 7★ tables); five hero skills (Unbending unlocks at 7★). Exclusive curio: Golden Holy Blade. A community guide (Nov 2026) lists the Legendary Hero Covenant S3 as the source; not checked in-game."
           ]
         },
         "revision": 75
@@ -8386,7 +8405,9 @@
             "Parry"
           ]
         },
-        "sources": [],
+        "sources": [
+          "Legendary Hero Covenant S3"
+        ],
         "bondGroups": [],
         "notes": "",
         "confidence": "community",
@@ -8408,7 +8429,7 @@
           ],
           "notes": [
             "Added from the wiki: 6-star Ice Infantry.",
-            "In-game (2026-12-08, Grimhand at 7★ +5, S3): 6★ Ice Infantry, can be promoted to 7★; troop skill 500% of troop ATK at 7★ +5; Infantry HP, DEF and ATK +240% at 7★ +5 (same 6★ and 7★ tables as Celeya); five hero skills. Exclusive curio: King's Sword. How to obtain him is not verified."
+            "In-game (2026-12-08, Grimhand at 7★ +5, S3): 6★ Ice Infantry, can be promoted to 7★; troop skill 500% of troop ATK at 7★ +5; Infantry HP, DEF and ATK +240% at 7★ +5 (same 6★ and 7★ tables as Celeya); five hero skills. Exclusive curio: King's Sword. A community guide (Nov 2026) lists the Legendary Hero Covenant S3 as the source; not checked in-game."
           ]
         },
         "revision": 75
@@ -8452,7 +8473,9 @@
             "Crit"
           ]
         },
-        "sources": [],
+        "sources": [
+          "Legendary Hero Covenant S3"
+        ],
         "bondGroups": [],
         "notes": "",
         "confidence": "community",
@@ -8474,7 +8497,7 @@
           ],
           "notes": [
             "Added from the wiki: 6-star Fire Cavalry.",
-            "In-game (2026-12-08, Ocularion at 7★ +7, S3): 6★ Fire Cavalry, can be promoted to 7★; troop skill 500% of troop ATK at 7★ +7; Cavalry HP, DEF and ATK +450% at 7★ +7 (same 6★ and 7★ tables as Celeya and Grimhand); five hero skills. Exclusive curio: Godslayer Oculus. How to obtain him is not verified."
+            "In-game (2026-12-08, Ocularion at 7★ +7, S3): 6★ Fire Cavalry, can be promoted to 7★; troop skill 500% of troop ATK at 7★ +7; Cavalry HP, DEF and ATK +450% at 7★ +7 (same 6★ and 7★ tables as Celeya and Grimhand); five hero skills. Exclusive curio: Godslayer Oculus. A community guide (Nov 2026) lists the Legendary Hero Covenant S3 as the source; not checked in-game."
           ]
         },
         "revision": 75
@@ -9054,7 +9077,9 @@
             "Crit"
           ]
         },
-        "sources": [],
+        "sources": [
+          "Abyss Dungeon"
+        ],
         "bondGroups": [],
         "notes": "",
         "confidence": "community",
@@ -9076,6 +9101,7 @@
           ],
           "notes": [
             "Added from the wiki: 5-star Fire Civil.",
+            "A community guide (Nov 2026) lists Abyss Dungeon as a source (Contract Quest and season ranking); it identified the hero from the reward portrait. Not checked in-game.",
             "A separate hero from the 4★ Tooka.",
             "Obtained from Abyssal Expeditions and Contract Quests (player-confirmed).",
             "In-game (2026-11-25, 6★ +8, S2): 5★ Fire Civil; Troop HP/DEF/ATK (Passive) all troops; four hero skills plus Combat Mastery."
