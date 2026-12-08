@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
 import * as WebBrowser from 'expo-web-browser';
 import { WebView } from 'react-native-webview';
 import { Check, Copy, ExternalLink, Plus, RefreshCw, Trash } from 'lucide-react-native';
@@ -11,7 +10,7 @@ import type { GiftCode } from '@/types/game';
 import { addGiftCode, listGiftCodes, removeGiftCode } from '@/db/repo';
 import { CODES_CHECKED_ON, GIFT_CODE_URL } from '@/data/seed';
 import { palette, radius, space, type } from '@/theme';
-import { Badge, BottomSheet, Button, Card, Field, IconButton, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
+import { Badge, BottomSheet, Button, Card, Field, IconButton, Row, Screen, SectionHeader, Segmented, hapticSuccess } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function GiftCodeVault() {
@@ -46,7 +45,7 @@ export default function GiftCodeVault() {
 
   const copy = async (code: string) => {
     await Clipboard.setStringAsync(code.trim());
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+    hapticSuccess();
     setCopied(code);
     setTimeout(() => setCopied((c) => (c === code ? null : c)), 1500);
   };

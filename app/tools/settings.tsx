@@ -107,6 +107,15 @@ export default function SettingsScreen() {
         </Row>
       </Card>
       <Card>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={type.body}>Vibration on tap</Text>
+            <Text style={type.caption}>A small buzz when you tap buttons and switches. Turn off if you don't like it.</Text>
+          </View>
+          <Switch value={s.hapticsOn !== false} onValueChange={s.setHapticsOn} accessibilityLabel="Vibration on tap" trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+        </Row>
+      </Card>
+      <Card>
         <Text style={type.body}>App tour</Text>
         <Text style={type.caption}>A quick look at what each tab does.</Text>
         <View style={{ marginTop: space.sm }}><Button compact variant="secondary" label="Show the tour again" onPress={() => { s.setTourDone(false); router.navigate('/'); }} /></View>

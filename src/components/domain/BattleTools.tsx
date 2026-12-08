@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
 import { Copy } from 'lucide-react-native';
 import { palette, radius, space, type } from '@/theme';
-import { Badge, Button, Card, Chip, ChipRow, Field, NumberField, Row, SectionHeader, Segmented, Stat, Table } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, Field, NumberField, Row, SectionHeader, Segmented, Stat, Table, hapticSuccess } from '@/components/ui';
 import { colExchange, COL_PERSONAL_TARGET, fmtFull, reKillPoints, reKillPointsByTier, troopPowerByTier } from '@/lib/calculators';
 import { mailTemplates, type MailFormat } from '@/lib/mailTemplates';
 
@@ -125,7 +124,7 @@ export function MailGen() {
       <View style={{ marginTop: space.md }}>
         <Button icon={Copy} label={copied ? 'Copied' : 'Copy message'} onPress={() => {
           Clipboard.setStringAsync(text).then(() => {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+            hapticSuccess();
             setCopied(true); setTimeout(() => setCopied(false), 1500);
           }).catch(() => undefined);
         }} />

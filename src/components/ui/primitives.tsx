@@ -1,3 +1,4 @@
+import { useAppStore } from '@/store/useAppStore';
 import { type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
@@ -6,7 +7,10 @@ import type { LucideIcon } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import type { Confidence } from '@/types/game';
 
-export const haptic = () => { Haptics.selectionAsync().catch(() => undefined); };
+/** Light tap feedback; off when the user turns vibration off in Settings. */
+export const haptic = () => { if (useAppStore.getState().hapticsOn !== false) Haptics.selectionAsync().catch(() => undefined); };
+/** Stronger "done" feedback, same setting. */
+export const hapticSuccess = () => { if (useAppStore.getState().hapticsOn !== false) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined); };
 
 export function Card({ children, style, accent }: { children: ReactNode; style?: StyleProp<ViewStyle>; accent?: string }) {
   return <FadeInView style={[s.card, accent ? { borderLeftWidth: 3, borderLeftColor: accent } : null, style]}>{children}</FadeInView>;

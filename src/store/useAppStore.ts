@@ -35,6 +35,7 @@ export interface AppState {
   roster: Record<string, RosterEntry>;
   /** Load hero portraits from the community wiki (off = letter badges, no image downloads). */
   showPortraits: boolean;
+  hapticsOn: boolean;
   /** First-run setup finished or skipped. */
   onboarded: boolean;
   /** Version whose "What's new" notes were last shown. */
@@ -85,6 +86,7 @@ export interface AppState {
   removeFromRoster: (heroId: string) => void;
   mergeRoster: (entries: Record<string, RosterEntry>) => void;
   setShowPortraits: (on: boolean) => void;
+  setHapticsOn: (on: boolean) => void;
   setOnboarded: (on: boolean) => void;
   setSeenWhatsNew: (version: string) => void;
   setTourDone: (done: boolean) => void;
@@ -122,6 +124,7 @@ export const defaultState: PersistedState = {
   dismissedUpdate: '',
   roster: {},
   showPortraits: true,
+  hapticsOn: true,
   onboarded: false,
   seenWhatsNew: '',
   tourDone: false,
@@ -183,6 +186,7 @@ export const useAppStore = create<AppState>()(
       setRosterEntry: (heroId, entry) => set({ roster: { ...get().roster, [heroId]: entry } }),
       mergeRoster: (entries) => set({ roster: { ...get().roster, ...entries } }),
       setShowPortraits: (showPortraits) => set({ showPortraits }),
+      setHapticsOn: (hapticsOn) => set({ hapticsOn }),
       setOnboarded: (onboarded) => set({ onboarded }),
       setSeenWhatsNew: (seenWhatsNew) => set({ seenWhatsNew }),
       setTourDone: (tourDone) => set({ tourDone }),
