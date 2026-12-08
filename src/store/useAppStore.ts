@@ -14,7 +14,14 @@ export interface CurioChoice { kind: 'exclusive' | 'light'; quality: CurioQualit
 
 export interface Castle { id: string; name: string; kind: 'main' | 'farm' }
 
+export interface ProfileInfo { id: string; name: string }
+
 export interface AppState {
+  /** Profiles on this device (one per game account). */
+  profiles: ProfileInfo[];
+  activeProfile: string;
+  /** Saved data of the profiles not in use. The active profile's data lives in the normal fields. */
+  profileData: Record<string, Record<string, unknown>>;
   troopFocus: TroopFocus;
   realm: { number: string; ageWeeks: number; server: string; lordName: string };
   castles: Castle[];
@@ -100,6 +107,11 @@ export interface AppState {
   setCurioChoice: (heroId: string, c: CurioChoice) => void;
   setSpeedup: (minutes: string, qty: number) => void;
   setSoulficeChoice: (heroId: string, c: AppState['soulficeChoice'][string]) => void;
+  /** Adds a profile and returns its id. */
+  addProfile: (name: string) => string;
+  renameProfile: (id: string, name: string) => void;
+  removeProfile: (id: string) => void;
+  switchProfile: (id: string) => void;
 }
 
 export type PersistedState = Omit<AppState, { [K in keyof AppState]: AppState[K] extends (...a: never[]) => unknown ? K : never }[keyof AppState]>;
@@ -107,6 +119,9 @@ export type PersistedState = Omit<AppState, { [K in keyof AppState]: AppState[K]
 const now = new Date();
 
 export const defaultState: PersistedState = {
+  profiles: [{ id: 'p1', name: 'Profile 1' }],
+  activeProfile: 'p1',
+  profileData: {},
   troopFocus: 'All',
   realm: { number: '', ageWeeks: 0, server: '', lordName: '' },
   castles: [{ id: 'main', name: 'Main Castle', kind: 'main' }],
@@ -138,6 +153,27 @@ export const defaultState: PersistedState = {
   speedups: {},
   soulficeChoice: {},
 };
+
+/** Profile bookkeeping: never part of a backup or share code. */
+/** Keeps the saved data well inside phone and browser storage limits. */
+export const MAX_PROFILES = 10;
+
+export const PROFILE_META = ['profiles', 'activeProfile', 'profileData'] as const;
+/** Shared by every profile on this device: app settings, alerts and reminders (phone alarms can't belong to one profile). */
+export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek'] as const;
+/** Everything that belongs to one game account. */
+export const PROFILE_KEYS = (Object.keys(defaultState) as (keyof PersistedState)[])
+  .filter((k) => !(PROFILE_META as readonly string[]).includes(k) && !(DEVICE_KEYS as readonly string[]).includes(k));
+
+function pickProfile(s: Partial<PersistedState>): Partial<PersistedState> {
+  const out: Record<string, unknown> = {};
+  for (const k of PROFILE_KEYS) if (k in s) out[k] = s[k];
+  return out as Partial<PersistedState>;
+}
+
+function freshProfile(): Partial<PersistedState> {
+  return pickProfile(defaultState);
+}
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -181,7 +217,34 @@ export const useAppStore = create<AppState>()(
       resetBag: () => set({ bagInventory: {} }),
       setCitadel: (c) => set({ citadel: { ...get().citadel, ...c } }),
       saveCalc: (key, values) => set({ savedCalcs: { ...get().savedCalcs, [key]: values } }),
-      importState: (data) => set({ ...defaultState, ...data, onboarded: true }),
+      importState: (data) => {
+        const keep: Record<string, unknown> = {};
+        for (const k of PROFILE_META) keep[k] = get()[k];
+        set({ ...defaultState, ...data, ...keep, onboarded: true });
+      },
+      addProfile: (name) => {
+        if (get().profiles.length >= MAX_PROFILES) return get().activeProfile;
+        const id = `p${Date.now().toString(36)}`;
+        set({ profiles: [...get().profiles, { id, name: name.trim() || `Profile ${get().profiles.length + 1}` }], profileData: { ...get().profileData, [id]: freshProfile() } });
+        return id;
+      },
+      renameProfile: (id, name) => set({ profiles: get().profiles.map((p) => (p.id === id ? { ...p, name: name.trim() || p.name } : p)) }),
+      switchProfile: (id) => {
+        const st = get();
+        if (id === st.activeProfile || !st.profiles.some((p) => p.id === id)) return;
+        const data: Record<string, Record<string, unknown>> = { ...st.profileData, [st.activeProfile]: pickProfile(st as unknown as PersistedState) };
+        const next = { ...freshProfile(), ...data[id] };
+        delete data[id];
+        set({ ...next, activeProfile: id, profileData: data });
+      },
+      removeProfile: (id) => {
+        const st = get();
+        if (st.profiles.length < 2) return;
+        if (id === st.activeProfile) get().switchProfile(st.profiles.find((p) => p.id !== id)!.id);
+        const data = { ...get().profileData };
+        delete data[id];
+        set({ profiles: get().profiles.filter((p) => p.id !== id), profileData: data });
+      },
       dismissUpdate: (dismissedUpdate) => set({ dismissedUpdate }),
       setRosterEntry: (heroId, entry) => set({ roster: { ...get().roster, [heroId]: entry } }),
       mergeRoster: (entries) => set({ roster: { ...get().roster, ...entries } }),
@@ -218,8 +281,9 @@ export const useAppStore = create<AppState>()(
   ),
 );
 
+/** What a backup holds: this profile's data plus the device settings, without the other profiles. */
 export function selectPersisted(s: AppState): PersistedState {
   const out: Record<string, unknown> = {};
-  for (const k of Object.keys(defaultState) as (keyof PersistedState)[]) out[k] = s[k];
+  for (const k of Object.keys(defaultState) as (keyof PersistedState)[]) if (!(PROFILE_META as readonly string[]).includes(k)) out[k] = s[k];
   return out as PersistedState;
 }

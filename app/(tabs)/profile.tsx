@@ -9,6 +9,7 @@ import { GameTabs } from '@/components/domain/GameUI';
 import { MarchCard } from '@/components/domain/MarchCard';
 import { MyStatsCard } from '@/components/domain/MyStatsCard';
 import { MyAccount } from '@/components/domain/MyAccount';
+import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
 import { ShareAccount } from '@/components/domain/ShareAccount';
 import { Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic, FadeView } from '@/components/ui';
 import { listHeroes } from '@/db/repo';
@@ -71,6 +72,7 @@ export default function ProfileScreen() {
 
       <GameTabs tabs={[{ key: 'overview' as const, label: 'Overview' }, { key: 'heroes' as const, label: 'Heroes' }, { key: 'battle' as const, label: 'Battle' }]} value={tab} onChange={setTab} />
       {tab === 'overview' ? (<FadeView key="overview">
+      <ProfileSwitcher />
       <MyAccount onOpenBattle={() => setTab('battle')} />
       <ShareAccount />
 

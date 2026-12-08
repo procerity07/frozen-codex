@@ -8,7 +8,14 @@ if (Platform.OS === 'web' && typeof window !== 'undefined') {
     const cancel = btns.find((b) => b.style === 'cancel');
     const others = btns.filter((b) => b !== cancel);
     if (others.length === 0) { window.alert(text); cancel?.onPress?.(); return; }
-    const ok = window.confirm(text);
-    if (ok) others[others.length - 1]!.onPress?.(); else cancel?.onPress?.();
+    if (others.length === 1) {
+      if (window.confirm(text)) others[0]!.onPress?.(); else cancel?.onPress?.();
+      return;
+    }
+    // Browsers only offer OK/Cancel, so ask about each choice in turn.
+    for (const b of others) {
+      if (window.confirm(`${text}\n\nOK = ${b.text ?? 'OK'}\nCancel = ${b === others[others.length - 1] ? cancel?.text ?? 'Cancel' : 'other choices'}`)) { b.onPress?.(); return; }
+    }
+    cancel?.onPress?.();
   };
 }

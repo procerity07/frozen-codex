@@ -1,7 +1,7 @@
 import { heroes as allHeroes } from '@/data/seed';
 import { makeShareCode, readShareCode } from '@/lib/shareCode';
 import { citadelIsSet } from '@/components/domain/MyAccount';
-import { useAppStore, type CurioChoice } from '@/store/useAppStore';
+import { MAX_PROFILES, useAppStore, type CurioChoice } from '@/store/useAppStore';
 
 /** One code holding everything the app knows about the account. */
 export function makeAccountCode() {
@@ -10,8 +10,14 @@ export function makeAccountCode() {
 }
 
 /** Loads a code. Adds or updates; anything the code doesn't hold is kept. Returns a short result line. */
-export function loadAccountCode(code: string) {
+export function loadAccountCode(code: string, asNewProfile = false) {
   const d = readShareCode(code, allHeroes);
+  if (asNewProfile) {
+    const lord = d.realm && typeof d.realm === 'object' ? String((d.realm as { lordName?: unknown }).lordName ?? '') : '';
+    const app = useAppStore.getState();
+    if (app.profiles.length >= MAX_PROFILES) throw new Error(`You already have ${MAX_PROFILES} profiles. Delete one first, or load into this profile.`);
+    app.switchProfile(app.addProfile(lord));
+  }
   const st = useAppStore.getState();
   st.mergeRoster(d.roster);
   if (d.curioChoice) useAppStore.setState({ curioChoice: { ...st.curioChoice, ...(d.curioChoice as Record<string, CurioChoice>) } });
@@ -21,7 +27,7 @@ export function loadAccountCode(code: string) {
   if (d.citadel && typeof d.citadel === 'object') st.setCitadel(d.citadel as Partial<typeof st.citadel>);
   if (d.realm && typeof d.realm === 'object') st.setRealm(d.realm as Partial<typeof st.realm>);
   if (d.troopFocus) st.setTroopFocus(d.troopFocus as typeof st.troopFocus);
-  return `Loaded ${Object.keys(d.roster).length} heroes and your account details${d.skipped ? ` (${d.skipped} unknown heroes skipped)` : ''}.`;
+  return `${asNewProfile ? `New profile "${useAppStore.getState().profiles.find((p) => p.id === useAppStore.getState().activeProfile)?.name}" made. ` : ''}Loaded ${Object.keys(d.roster).length} heroes and your account details${d.skipped ? ` (${d.skipped} unknown heroes skipped)` : ''}.`;
 }
 
 /** Plain-text summary of the build, for sending to an alliance leader. */

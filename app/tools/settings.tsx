@@ -6,7 +6,7 @@ import { Bell, Database, Download, Languages, RefreshCw, Smartphone, Sparkles, U
 import { palette, space, type } from '@/theme';
 import { TranslateCard } from '@/components/domain/TranslateCard';
 import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, Field, NumberField, Row, Screen, SectionHeader, Stat } from '@/components/ui';
-import { selectPersisted, useAppStore } from '@/store/useAppStore';
+import { MAX_PROFILES, selectPersisted, useAppStore } from '@/store/useAppStore';
 import { dbStats, getMeta } from '@/db/repo';
 import { checkForUpdates, DEFAULT_MANIFEST_URL, type SyncResult } from '@/db/ota';
 import { clearContentCache } from '@/services/content';
@@ -175,16 +175,17 @@ export default function SettingsScreen() {
       </Card>
 
 
-      <SectionHeader title="Backup" subtitle="Profile, castles, checklists, calculators" />
+      <SectionHeader title="Backup" subtitle="The profile in use, plus app settings" />
       <Card>
         <Row>
           <View style={{ flex: 1 }}><Button icon={Upload} variant="secondary" label="Export JSON" onPress={() => { exportProfile(selectPersisted(useAppStore.getState())).catch((e: unknown) => Alert.alert('Export failed', String(e))); }} /></View>
           <View style={{ flex: 1 }}><Button icon={Download} variant="secondary" label="Import JSON" onPress={() => {
             importProfile().then((data) => {
               if (!data) return;
-              Alert.alert('Replace local data?', 'Your current profile will be overwritten.', [
+              Alert.alert('Where should this backup go?', 'Into a new profile keeps your current one. Replacing overwrites the profile you are using now.', [
                 { text: 'Cancel', style: 'cancel' },
-                { text: 'Import', style: 'destructive', onPress: () => s.importState(data) },
+                { text: 'New profile', onPress: () => { if (s.profiles.length >= MAX_PROFILES) { Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the Profile tab first.`); return; } s.switchProfile(s.addProfile(String(data.realm?.lordName ?? ''))); useAppStore.getState().importState(data); } },
+                { text: 'Replace this one', style: 'destructive', onPress: () => s.importState(data) },
               ]);
             }).catch((e: unknown) => Alert.alert('Import failed', e instanceof Error ? e.message : String(e)));
           }} /></View>

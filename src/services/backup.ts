@@ -2,7 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
-import { defaultState, type PersistedState } from '@/store/useAppStore';
+import { defaultState, PROFILE_META, type PersistedState } from '@/store/useAppStore';
 import { heroes } from '@/data/seed';
 import { makeRosterFile, parseRosterFile, type RosterEntry } from '@/lib/roster';
 
@@ -49,6 +49,7 @@ export function sanitizeProfile(raw: unknown): Partial<PersistedState> {
   const src = (obj.app === 'frozen-codex' && typeof obj.profile === 'object' && obj.profile ? obj.profile : obj) as Record<string, unknown>;
   const out: Record<string, unknown> = {};
   for (const k of Object.keys(defaultState) as (keyof PersistedState)[]) {
+    if ((PROFILE_META as readonly string[]).includes(k)) continue;
     if (k in src && typeof src[k] === typeof defaultState[k]) out[k] = src[k];
   }
   return out as Partial<PersistedState>;
