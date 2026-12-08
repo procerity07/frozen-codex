@@ -134,7 +134,16 @@ export async function mergePackEvents(db: SQLiteDatabase, rows: GameEvent[]): Pr
 export async function seedDatabase(db: SQLiteDatabase) {
   const row = await db.getFirstAsync<{ value: string }>("SELECT value FROM meta WHERE key = 'seed_version'");
   const stored = row ? Number(row.value) : 0;
-  if (stored >= SEED_VERSION) return;
+  if (stored >= SEED_VERSION) {
+    // Safety net: if a hero or event was added without raising SEED_VERSION, add just the missing rows.
+    const haveH = new Set((await db.getAllAsync<{ id: string }>('SELECT id FROM heroes')).map((r) => r.id));
+    const haveE = new Set((await db.getAllAsync<{ id: string }>('SELECT id FROM events')).map((r) => r.id));
+    const missingH = heroes.filter((h) => !haveH.has(h.id));
+    const missingE = events.filter((e) => !haveE.has(e.id) && !REMOVED_EVENT_IDS.includes(e.id));
+    if (missingH.length) await upsertHeroes(db, missingH, 'seed');
+    if (missingE.length) await upsertEvents(db, missingE, 'seed');
+    return;
+  }
   await db.withTransactionAsync(async () => {
     await upsertHeroes(db, await bundledHeroesToSeed(db), 'seed');
     await upsertEvents(db, await bundledEventsToSeed(db), 'seed');
