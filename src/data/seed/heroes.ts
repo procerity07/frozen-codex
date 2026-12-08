@@ -202,8 +202,8 @@ const baseHeroes: Hero[] = [
   }),
   hero({
     name: 'Aerposia', title: 'Sky Sovereign', element: 'Dark', rarity: 5, unit: 'Cavalry', role: 'Cavalry DPS',
-    march: [['Skyfall', 'Archer ATK up; damage up when attacking structures.']],
-    m3: { name: 'Celestial Rain', desc: 'Light damage to all enemies.', charge: 'Slow', pattern: 'All enemies', effects: ['AoE'] },
+    march: [['Troop skill', 'Deals damage equal to 500% of troop ATK to the enemy (at 6★ +6, in-game).'], ['Cavalry ATK', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game).'], ['Infantry ATK', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game).'], ['Troop DEF', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game). Applies to all troops.']],
+    m3: { name: 'Shadow Garrote', desc: 'Puts a Death Mark on the target; after 2 rounds a Wraith appears and deals 1,088% damage (Rage Regen: Medium). Incapacitate: target DEF −44% for 5 rounds when she deals damage. Soul Barrier: immune to all Rage reduction (cannot be dispelled). Soul Reaping: recovers 40% Rage when she kills a target. Target Weakness: Break +30%. Values as shown in-game at 6★ +6.', charge: 'Medium', pattern: 'Single target', effects: ['Damage', 'DEF down', 'Rage-reduction immunity', 'Rage up', 'Break'] },
     sources: ['Ace Lord'],
     notes: 'Radiant Card option after realm age > 22 weeks.',
   }),

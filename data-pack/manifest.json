@@ -1,6 +1,6 @@
 {
-  "version": 171,
-  "publishedAt": "2026-12-08T15:58:20.193Z",
+  "version": 172,
+  "publishedAt": "2026-12-08T16:00:07.749Z",
   "packs": {
     "heroes": [
       {
@@ -1509,17 +1509,31 @@
             "description": "Deals damage equal to a share of troop ATK to the enemy: 100% at Hero0, 120% at +1, 150% at +2, 200% at +3, 300% at +4, 500% at +5. Maximum 500%: it does not increase at +6 to +8."
           },
           {
-            "name": "Skyfall",
-            "description": "Archer ATK up; damage up when attacking structures."
+            "name": "Cavalry ATK",
+            "description": "5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game)."
+          },
+          {
+            "name": "Infantry ATK",
+            "description": "5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game). Unlocks at Lv. 31."
+          },
+          {
+            "name": "Troop DEF",
+            "description": "5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game). Applies to all troops. Unlocks at Lv. 131."
           }
         ],
         "civilSkills": [],
         "match3Skill": {
-          "pattern": "Target",
-          "effects": [],
           "name": "Shadow Garrote",
+          "description": "Puts a Death Mark on the target; after 2 rounds a Wraith appears and deals 1,088% damage (Rage Regen: Medium). Incapacitate: target DEF −44% for 5 rounds when she deals damage. Soul Barrier: immune to all Rage reduction (cannot be dispelled). Soul Reaping: recovers 40% Rage when she kills a target. Target Weakness: Break +30%. Values as shown in-game at 6★ +6. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★.",
           "charge": "Medium",
-          "description": "Puts a Death Mark on the target; after 2 rounds a Wraith deals 1088% damage. Enfeebling Strike: Target DEF −44% for 6 rounds when dealing damage. Soul Barrier: Immune to Rage reduction (cannot be dispelled). Soul Reap: Recovers 40% Rage on a kill. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
+          "pattern": "Single target",
+          "effects": [
+            "Damage",
+            "DEF down",
+            "Rage-reduction immunity",
+            "Rage up",
+            "Break"
+          ]
         },
         "sources": [
           "Ace Lord"
@@ -1535,14 +1549,17 @@
             "element",
             "unitType",
             "rarity",
-            "sources"
+            "sources",
+            "marchSkills",
+            "match3Skill"
           ],
           "sourceUrls": [
             "https://puzzles-chaos.fandom.com/wiki/Heroes",
             "https://puzzles-chaos.fandom.com/wiki/Cavalry"
           ],
           "notes": [
-            "Wiki: 5-star Dark Cavalry from Ace Lord (app previously: Light Archer)."
+            "Wiki: 5-star Dark Cavalry from Ace Lord (app previously: Light Archer).",
+            "In-game (2026-12-08, Aerposia at 6★ +6, S2): troop skill 500% of troop ATK; Cavalry ATK, Infantry ATK and Troop DEF +220% (5★ and 6★ tables); hero skills Shadow Garrote, Incapacitate, Soul Barrier, Soul Reaping, Target Weakness. Replaces the old wiki skills (Skyfall, Celestial Rain)."
           ]
         },
         "revision": 75,

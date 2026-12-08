@@ -87,9 +87,9 @@ export const heroAudit: Record<string, HeroAudit> = {
   },
   "aerposia": {
     checkedOn: '2026-11-23',
-    verified: ["name", "element", "unitType", "rarity", "sources"],
+    verified: ["name", "element", "unitType", "rarity", "sources", "marchSkills", "match3Skill"],
     sourceUrls: ["https://puzzles-chaos.fandom.com/wiki/Heroes", "https://puzzles-chaos.fandom.com/wiki/Cavalry"],
-    notes: ["Wiki: 5-star Dark Cavalry from Ace Lord (app previously: Light Archer)."],
+    notes: ["Wiki: 5-star Dark Cavalry from Ace Lord (app previously: Light Archer).", "In-game (2026-12-08, Aerposia at 6★ +6, S2): troop skill 500% of troop ATK; Cavalry ATK, Infantry ATK and Troop DEF +220% (5★ and 6★ tables); hero skills Shadow Garrote, Incapacitate, Soul Barrier, Soul Reaping, Target Weakness. Replaces the old wiki skills (Skyfall, Celestial Rain)."],
   },
   "valerius": {
     checkedOn: '2026-11-23',
