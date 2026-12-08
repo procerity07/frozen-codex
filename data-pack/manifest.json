@@ -1,6 +1,6 @@
 {
-  "version": 175,
-  "publishedAt": "2026-12-08T16:01:44.457Z",
+  "version": 176,
+  "publishedAt": "2026-12-08T16:02:33.353Z",
   "packs": {
     "heroes": [
       {
@@ -2788,36 +2788,50 @@
       {
         "id": "vynora",
         "name": "Vynora",
-        "title": "Venom Queen",
+        "title": "",
         "element": "Ice",
         "rarity": 6,
         "unitType": "All-round",
-        "role": "DoT",
+        "role": "Single-target damage",
         "marchSkills": [
           {
             "name": "Troop skill",
             "description": "Deals damage equal to a share of troop ATK to the enemy: 100% at Hero0, 120% at +1, 150% at +2, 200% at +3, 300% at +4, 500% at +5. Maximum 500%: it does not increase at +6 to +8."
           },
           {
-            "name": "Toxic Volley",
-            "description": "Archer ATK up; poisons on hit."
+            "name": "Troop HP",
+            "description": "6★ +2 to +8: 57/85/128/170/220/280/350%; 7★ +5 to +8: 220/320/400/500%. Applies to all troops when she joins troop battle (in-game)."
+          },
+          {
+            "name": "Troop DEF",
+            "description": "6★ +2 to +8: 57/85/128/170/220/280/350%; 7★ +5 to +8: 220/320/400/500%. Applies to all troops when she joins troop battle (in-game). Unlocks at Lv. 31."
+          },
+          {
+            "name": "Troop ATK",
+            "description": "6★ +2 to +8: 57/85/128/170/220/280/350%; 7★ +5 to +8: 220/320/400/500%. Applies to all troops when she joins troop battle (in-game). Unlocks at Lv. 131."
           }
         ],
         "civilSkills": [],
         "match3Skill": {
-          "pattern": "Target",
-          "effects": [],
           "name": "Kiss of Affection",
+          "description": "Deals 400% damage to the target (Rage Regen: Fast). Universal Love: 50% chance of a bonus attack on a random target, up to 3 times, each for 50% damage. Emergence of Beauty: gains Rage with each bonus attack. Goddess' Beloved: all Ice heroes ATK +15% for 6 rounds from the start of battle. Combat Mastery: Crit +30%. Values as shown in-game at 7★ +6. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
           "charge": "Fast",
-          "description": "Deals 400% damage to the target. Universal Love: 50% chance of a bonus attack on a random target, up to 3 times (50% damage each). Emergence of Beauty: Each bonus attack generates Rage. Goddess' Beloved: All Ice heroes ATK +15% for 6 rounds at the start of battle. (Rage Regen: Fast.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★."
+          "pattern": "Single target",
+          "effects": [
+            "Damage",
+            "Bonus attacks",
+            "Rage up",
+            "ATK up",
+            "Crit"
+          ]
         },
         "sources": [
           "Battle Pass Event"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Golden Apple",
-        "notes": "Poison stacks ignore boss stun/silence immunity.",
-        "confidence": "estimate",
+        "notes": "",
+        "confidence": "community",
         "audit": {
           "checkedOn": "2026-11-23",
           "verified": [
@@ -2825,7 +2839,10 @@
             "element",
             "unitType",
             "rarity",
-            "sources"
+            "sources",
+            "marchSkills",
+            "civilSkills",
+            "match3Skill"
           ],
           "sourceUrls": [
             "https://puzzles-chaos.fandom.com/wiki/Heroes",
@@ -2833,7 +2850,8 @@
             "https://puzzles-chaos.fandom.com/wiki/Vynora"
           ],
           "notes": [
-            "Wiki: 6-star Ice All-round, Battle Pass Event (app previously: 5-star Dark Archer, Hero Plaza)."
+            "Wiki: 6-star Ice All-round, Battle Pass Event (app previously: 5-star Dark Archer, Hero Plaza).",
+            "In-game (2026-12-08, Vynora at 7★ +6, S3): troop skill 500% of troop ATK; Troop HP, DEF and ATK +320% when she joins troop battle (tables match Sirius); hero skills Kiss of Affection, Universal Love, Emergence of Beauty, Goddess’ Beloved, Combat Mastery. Replaces the old wiki skills (Toxic Volley, Venom Bloom)."
           ]
         },
         "revision": 75,
@@ -2869,41 +2887,139 @@
           {
             "name": "Troop skill",
             "description": "Deals damage equal to a share of troop ATK to the enemy: 100% at Hero0, 120% at +1, 150% at +2, 200% at +3, 300% at +4, 500% at +5. Maximum 500%: it does not increase at +6 to +8."
-          },
-          {
-            "name": "Twin Bond",
-            "description": "All troop DEF up slightly."
           }
         ],
-        "civilSkills": [],
+        "civilSkills": [
+          {
+            "name": "Troop HP (Passive)",
+            "description": "In-game, applies to all troops while you own them. 6★: +21% at +2 up to +200% at +8; 7★: +80/102.5/150/250% from +5 to +8.",
+            "requirement": "Active from obtaining the hero (in-game rule)",
+            "unit": "%",
+            "tiers": {
+              "6": [
+                null,
+                null,
+                21,
+                31,
+                41,
+                64,
+                82,
+                120,
+                200
+              ],
+              "7": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                80,
+                102.5,
+                150,
+                250
+              ]
+            }
+          },
+          {
+            "name": "Troop DEF (Passive)",
+            "description": "In-game, applies to all troops while you own them. 6★: +21% at +2 up to +200% at +8; 7★: +80/102.5/150/250% from +5 to +8.",
+            "requirement": "Unlocks at level 31",
+            "unit": "%",
+            "tiers": {
+              "6": [
+                null,
+                null,
+                21,
+                31,
+                41,
+                64,
+                82,
+                120,
+                200
+              ],
+              "7": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                80,
+                102.5,
+                150,
+                250
+              ]
+            }
+          },
+          {
+            "name": "Troop ATK (Passive)",
+            "description": "In-game, applies to all troops while you own them. 6★: +21% at +2 up to +200% at +8; 7★: +80/102.5/150/250% from +5 to +8.",
+            "requirement": "Unlocks at level 131",
+            "unit": "%",
+            "tiers": {
+              "6": [
+                null,
+                null,
+                21,
+                31,
+                41,
+                64,
+                82,
+                120,
+                200
+              ],
+              "7": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                80,
+                102.5,
+                150,
+                250
+              ]
+            }
+          }
+        ],
         "match3Skill": {
-          "pattern": "Target",
-          "effects": [],
           "name": "Roaring Fury",
+          "description": "Taunts enemies, drawing attacks away from allies for 4 rounds (Rage Regen: Medium). Frost Shield: DEF +44% for 4 rounds, plus 10% more each time damage is taken, up to 3 times. Glacial Strength: all allies ATK +50% for 4 rounds. Frostbite: immune to Silence and Rage reduction. Unbending: Parry +30%. Values as shown in-game at 7★ +7. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
           "charge": "Medium",
-          "description": "Taunts enemies to shield allies from attacks for 4 rounds. Frost Shield: DEF +44% for 4 rounds, plus 10% more each time it takes damage (up to 3 stacks). Glacial Strength: All allies ATK +50% for 4 rounds. Frostbite: Immune to Silence and Rage reduction. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★."
+          "pattern": "Self",
+          "effects": [
+            "Taunt",
+            "DEF up",
+            "ATK up",
+            "Silence immunity",
+            "Rage-reduction immunity",
+            "Parry"
+          ]
         },
         "sources": [
           "Battle Pass"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Heart of Ice",
-        "notes": "Seasonal duo; decent Ice filler.",
-        "confidence": "estimate",
+        "notes": "",
+        "confidence": "community",
         "audit": {
           "checkedOn": "2026-11-23",
           "verified": [
             "name",
             "element",
             "unitType",
-            "rarity"
+            "rarity",
+            "marchSkills",
+            "civilSkills",
+            "match3Skill"
           ],
           "sourceUrls": [
             "https://puzzles-chaos.fandom.com/wiki/Heroes"
           ],
           "notes": [
             "Wiki: 6-star Ice Civil (app previously: 5-star All-round).",
-            "Unconfirmed acquisition sources: Battle Pass."
+            "Unconfirmed acquisition sources: Battle Pass.",
+            "In-game (2026-12-08, Snowball & Ivy at 7★ +7, S3): troop skill 500% of troop ATK; Troop HP, DEF and ATK (Passive) +150%, active while owned (tables match Isabella); hero skills Roaring Fury, Frost Shield, Glacial Strength, Frostbite, Unbending. Replaces the old wiki skills (Twin Bond, Snowball Fight)."
           ]
         },
         "revision": 75,

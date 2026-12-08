@@ -159,15 +159,15 @@ export const heroAudit: Record<string, HeroAudit> = {
   },
   "vynora": {
     checkedOn: '2026-11-23',
-    verified: ["name", "element", "unitType", "rarity", "sources"],
+    verified: ["name", "element", "unitType", "rarity", "sources", "marchSkills", "civilSkills", "match3Skill"],
     sourceUrls: ["https://puzzles-chaos.fandom.com/wiki/Heroes", "https://puzzles-chaos.fandom.com/wiki/All-round", "https://puzzles-chaos.fandom.com/wiki/Vynora"],
-    notes: ["Wiki: 6-star Ice All-round, Battle Pass Event (app previously: 5-star Dark Archer, Hero Plaza)."],
+    notes: ["Wiki: 6-star Ice All-round, Battle Pass Event (app previously: 5-star Dark Archer, Hero Plaza).", "In-game (2026-12-08, Vynora at 7★ +6, S3): troop skill 500% of troop ATK; Troop HP, DEF and ATK +320% when she joins troop battle (tables match Sirius); hero skills Kiss of Affection, Universal Love, Emergence of Beauty, Goddess’ Beloved, Combat Mastery. Replaces the old wiki skills (Toxic Volley, Venom Bloom)."],
   },
   "snowball-and-ivy": {
     checkedOn: '2026-11-23',
-    verified: ["name", "element", "unitType", "rarity"],
+    verified: ["name", "element", "unitType", "rarity", "marchSkills", "civilSkills", "match3Skill"],
     sourceUrls: ["https://puzzles-chaos.fandom.com/wiki/Heroes"],
-    notes: ["Wiki: 6-star Ice Civil (app previously: 5-star All-round).", "Unconfirmed acquisition sources: Battle Pass."],
+    notes: ["Wiki: 6-star Ice Civil (app previously: 5-star All-round).", "Unconfirmed acquisition sources: Battle Pass.", "In-game (2026-12-08, Snowball & Ivy at 7★ +7, S3): troop skill 500% of troop ATK; Troop HP, DEF and ATK (Passive) +150%, active while owned (tables match Isabella); hero skills Roaring Fury, Frost Shield, Glacial Strength, Frostbite, Unbending. Replaces the old wiki skills (Twin Bond, Snowball Fight)."],
   },
   "leora": {
     checkedOn: '2026-11-23',
