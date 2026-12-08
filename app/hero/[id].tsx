@@ -169,7 +169,8 @@ export default function HeroDetail() {
 
       </FadeView>) : null}
       {tab === 'bonds' && hero.rarity >= 5 ? (<FadeView key="bonds">
-      <CollapsibleSection title="Bonds" icon={Users}>
+      <CollapsibleSection title="Bonds" icon={Users} initiallyOpen>
+      {!groups.length ? <Card><Text style={type.bodySecondary}>No bond groups recorded for this hero yet. A screenshot of the hero's Bond screen in the game would add them.</Text></Card> : null}
       {groups.map((g) => (
         <Card key={g.id}>
           <Row style={{ justifyContent: 'space-between' }}>
