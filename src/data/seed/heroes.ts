@@ -393,8 +393,16 @@ const baseHeroes: Hero[] = [
   }),
   hero({
     name: 'Oskir', title: 'Runesmith', element: 'Light', rarity: 5, unit: 'Civil', role: 'Civil — passive skills',
-    march: [['Runic Armor', 'Infantry DEF up; damage reduction vs skills.']],
-    m3: { name: 'Glyph Ward', desc: 'Shields the front row and reduces enemy ATK.', charge: 'Medium', pattern: 'Front row allies', effects: ['Shield', 'ATK down'] },
+    march: [['Troop skill', 'Deals damage equal to 500% of troop ATK to the enemy (at 6★ +7, in-game).']],
+    civil: [
+      { name: 'Infantry DEF (Passive)', description: 'In-game, active while you own him. 5★: +24% at +2 up to +150% at +8; 6★: +75/90/120/200% from +5 to +8.', requirement: 'Active while owned (in-game)', unit: '%',
+        tiers: { '5': [null, null, 24, 36, 48, 60, 75, 90, 150], '6': [null, null, null, null, null, 75, 90, 120, 200] } },
+      { name: 'Cavalry DEF (Passive)', description: 'In-game, active while you own him. 5★: +24% at +2 up to +150% at +8; 6★: +75/90/120/200% from +5 to +8.', requirement: 'Active while owned (in-game)', unit: '%',
+        tiers: { '5': [null, null, 24, 36, 48, 60, 75, 90, 150], '6': [null, null, null, null, null, 75, 90, 120, 200] } },
+      { name: 'Archer DEF (Passive)', description: 'In-game, active while you own him. 5★: +24% at +2 up to +150% at +8; 6★: +75/90/120/200% from +5 to +8.', requirement: 'Active while owned (in-game)', unit: '%',
+        tiers: { '5': [null, null, 24, 36, 48, 60, 75, 90, 150], '6': [null, null, null, null, null, 75, 90, 120, 200] } },
+    ],
+    m3: { name: 'Thunderbolt Strike', desc: 'Deals 300% damage to all enemies (Rage Regen: Fast). Residual Lightning: all enemies DEF −35% and all Light allies ATK +35% for 4 rounds. Divine Descent: all Light allies +10% Crit Rate for 4 rounds from the start of battle (cannot be dispelled). Divine Body: immune to Poison and Burn. Unbending: Parry +30%. Values as shown in-game at 6★ +7.', charge: 'Fast', pattern: 'All enemies', effects: ['AoE', 'DEF down', 'ATK up', 'Crit', 'Poison immunity', 'Burn immunity', 'Parry'] },
     sources: ['Alliance Duel'],
     notes: 'Alliance Duel reward shards.',
   }),

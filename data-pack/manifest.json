@@ -1,6 +1,6 @@
 {
-  "version": 173,
-  "publishedAt": "2026-12-08T16:00:40.440Z",
+  "version": 174,
+  "publishedAt": "2026-12-08T16:01:13.185Z",
   "packs": {
     "heroes": [
       {
@@ -3389,19 +3389,114 @@
           {
             "name": "Troop skill",
             "description": "Deals damage equal to a share of troop ATK to the enemy: 100% at Hero0, 120% at +1, 150% at +2, 200% at +3, 300% at +4, 500% at +5. Maximum 500%: it does not increase at +6 to +8."
-          },
-          {
-            "name": "Runic Armor",
-            "description": "Infantry DEF up; damage reduction vs skills."
           }
         ],
-        "civilSkills": [],
+        "civilSkills": [
+          {
+            "name": "Infantry DEF (Passive)",
+            "description": "In-game, active once unlocked. 5★: +24% at +2 up to +150% at +8; 6★: +75/90/120/200% from +5 to +8.",
+            "requirement": "Active from obtaining the hero (in-game rule)",
+            "unit": "%",
+            "tiers": {
+              "5": [
+                null,
+                null,
+                24,
+                36,
+                48,
+                60,
+                75,
+                90,
+                150
+              ],
+              "6": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                75,
+                90,
+                120,
+                200
+              ]
+            }
+          },
+          {
+            "name": "Cavalry DEF (Passive)",
+            "description": "In-game, active once unlocked. 5★: +24% at +2 up to +150% at +8; 6★: +75/90/120/200% from +5 to +8.",
+            "requirement": "Unlocks at level 31",
+            "unit": "%",
+            "tiers": {
+              "5": [
+                null,
+                null,
+                24,
+                36,
+                48,
+                60,
+                75,
+                90,
+                150
+              ],
+              "6": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                75,
+                90,
+                120,
+                200
+              ]
+            }
+          },
+          {
+            "name": "Archer DEF (Passive)",
+            "description": "In-game, active once unlocked. 5★: +24% at +2 up to +150% at +8; 6★: +75/90/120/200% from +5 to +8.",
+            "requirement": "Unlocks at level 131",
+            "unit": "%",
+            "tiers": {
+              "5": [
+                null,
+                null,
+                24,
+                36,
+                48,
+                60,
+                75,
+                90,
+                150
+              ],
+              "6": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                75,
+                90,
+                120,
+                200
+              ]
+            }
+          }
+        ],
         "match3Skill": {
-          "pattern": "All enemies",
-          "effects": [],
           "name": "Thunderbolt Strike",
+          "description": "Deals 300% damage to all enemies (Rage Regen: Fast). Residual Lightning: all enemies DEF −35% and all Light allies ATK +35% for 4 rounds. Divine Descent: all Light allies +10% Crit Rate for 4 rounds from the start of battle (cannot be dispelled). Divine Body: immune to Poison and Burn. Unbending: Parry +30%. Values as shown in-game at 6★ +7. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★.",
           "charge": "Fast",
-          "description": "Deals 300% damage to all enemies. Residual Lightning: All enemies DEF −35% and Light allies ATK +35% for 4 rounds. Divine Descends: Light allies Crit Rate +10% for 4 rounds at the start of battle (cannot be dispelled). Divine Body: Immune to Poison and Burn. (Rage Regen: Fast.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
+          "pattern": "All enemies",
+          "effects": [
+            "AoE",
+            "DEF down",
+            "ATK up",
+            "Crit",
+            "Poison immunity",
+            "Burn immunity",
+            "Parry"
+          ]
         },
         "sources": [
           "Alliance Duel"
@@ -3416,7 +3511,11 @@
             "name",
             "element",
             "unitType",
-            "sources"
+            "sources",
+            "rarity",
+            "marchSkills",
+            "civilSkills",
+            "match3Skill"
           ],
           "sourceUrls": [
             "https://puzzles-chaos.fandom.com/wiki/Heroes",
@@ -3424,7 +3523,7 @@
           ],
           "notes": [
             "Wiki: Light Civil, Alliance Duel (app previously: Ice Infantry). Listed as having Cavalry and Archer skills.",
-            "Star rating not stated in the sources checked; existing value kept."
+            "In-game (2026-12-08, Oskir at 6★ +7, S2): 5★ Light Civil (5★ and 6★ tables); troop skill 500% of troop ATK; Infantry, Cavalry and Archer DEF (Passive) +120%, active while owned; hero skills Thunderbolt Strike, Residual Lightning, Divine Descent, Divine Body, Unbending. Replaces the old wiki skills (Runic Armor, Glyph Ward)."
           ]
         },
         "revision": 75,

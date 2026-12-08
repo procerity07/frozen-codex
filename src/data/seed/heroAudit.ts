@@ -201,9 +201,9 @@ export const heroAudit: Record<string, HeroAudit> = {
   },
   "oskir": {
     checkedOn: '2026-11-23',
-    verified: ["name", "element", "unitType", "sources"],
+    verified: ["name", "element", "unitType", "sources", "rarity", "marchSkills", "civilSkills", "match3Skill"],
     sourceUrls: ["https://puzzles-chaos.fandom.com/wiki/Heroes", "https://puzzles-chaos.fandom.com/wiki/Oskir"],
-    notes: ["Wiki: Light Civil, Alliance Duel (app previously: Ice Infantry). Listed as having Cavalry and Archer skills.", "Star rating not stated in the sources checked; existing value kept."],
+    notes: ["Wiki: Light Civil, Alliance Duel (app previously: Ice Infantry). Listed as having Cavalry and Archer skills.", "In-game (2026-12-08, Oskir at 6★ +7, S2): 5★ Light Civil (5★ and 6★ tables); troop skill 500% of troop ATK; Infantry, Cavalry and Archer DEF (Passive) +120%, active while owned; hero skills Thunderbolt Strike, Residual Lightning, Divine Descent, Divine Body, Unbending. Replaces the old wiki skills (Runic Armor, Glyph Ward)."],
   },
   "echo": {
     checkedOn: '2026-11-23',
