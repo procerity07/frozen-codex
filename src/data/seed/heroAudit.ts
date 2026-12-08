@@ -147,9 +147,9 @@ export const heroAudit: Record<string, HeroAudit> = {
   },
   "oichi": {
     checkedOn: '2026-11-23',
-    verified: ["name", "element", "unitType", "rarity", "sources"],
+    verified: ["name", "element", "unitType", "rarity", "sources", "marchSkills", "civilSkills", "match3Skill"],
     sourceUrls: ["https://puzzles-chaos.fandom.com/wiki/Heroes", "https://puzzles-chaos.fandom.com/wiki/Civil"],
-    notes: ["Wiki: 6-star Fire Civil, Battle Pass Event (app previously: 5-star Nature Cavalry from Hero Plaza)."],
+    notes: ["Wiki: 6-star Fire Civil, Battle Pass Event (app previously: 5-star Nature Cavalry from Hero Plaza).", "In-game (2026-12-08, Oichi at 7★ +6, S3): troop skill 500% of troop ATK; Troop HP, DEF and ATK (Passive) +102.5%, active while owned (6★ and 7★ tables match Isabella); hero skills Sky Splitter Slash, Spectral Incineration, Unlock Potential, Critical Strike, Combat Mastery. Replaces the old wiki skills (Sakura Charge, Petal Storm)."],
   },
   "sirius": {
     checkedOn: '2026-11-23',

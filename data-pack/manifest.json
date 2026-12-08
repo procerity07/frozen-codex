@@ -1,6 +1,6 @@
 {
-  "version": 174,
-  "publishedAt": "2026-12-08T16:01:13.185Z",
+  "version": 175,
+  "publishedAt": "2026-12-08T16:01:44.457Z",
   "packs": {
     "heroes": [
       {
@@ -2562,28 +2562,118 @@
           {
             "name": "Troop skill",
             "description": "Deals damage equal to a share of troop ATK to the enemy: 100% at Hero0, 120% at +1, 150% at +2, 200% at +3, 300% at +4, 500% at +5. Maximum 500%: it does not increase at +6 to +8."
-          },
-          {
-            "name": "Sakura Charge",
-            "description": "Cavalry ATK up; bonus vs Infantry."
           }
         ],
-        "civilSkills": [],
+        "civilSkills": [
+          {
+            "name": "Troop HP (Passive)",
+            "description": "In-game, applies to all troops once unlocked. 6★: +21% at +2 up to +200% at +8; 7★: +80/102.5/150/250% from +5 to +8.",
+            "requirement": "Active from obtaining the hero (in-game rule)",
+            "unit": "%",
+            "tiers": {
+              "6": [
+                null,
+                null,
+                21,
+                31,
+                41,
+                64,
+                82,
+                120,
+                200
+              ],
+              "7": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                80,
+                102.5,
+                150,
+                250
+              ]
+            }
+          },
+          {
+            "name": "Troop DEF (Passive)",
+            "description": "In-game, applies to all troops once unlocked. 6★: +21% at +2 up to +200% at +8; 7★: +80/102.5/150/250% from +5 to +8.",
+            "requirement": "Unlocks at level 31",
+            "unit": "%",
+            "tiers": {
+              "6": [
+                null,
+                null,
+                21,
+                31,
+                41,
+                64,
+                82,
+                120,
+                200
+              ],
+              "7": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                80,
+                102.5,
+                150,
+                250
+              ]
+            }
+          },
+          {
+            "name": "Troop ATK (Passive)",
+            "description": "In-game, applies to all troops once unlocked. 6★: +21% at +2 up to +200% at +8; 7★: +80/102.5/150/250% from +5 to +8.",
+            "requirement": "Unlocks at level 131",
+            "unit": "%",
+            "tiers": {
+              "6": [
+                null,
+                null,
+                21,
+                31,
+                41,
+                64,
+                82,
+                120,
+                200
+              ],
+              "7": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                80,
+                102.5,
+                150,
+                250
+              ]
+            }
+          }
+        ],
         "match3Skill": {
-          "name": "Petal Storm",
-          "description": "Nature damage to all enemies and reduces healing. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
-          "charge": "Slow",
-          "pattern": "All enemies",
+          "name": "Sky Splitter Slash",
+          "description": "Deals 390% damage to the target and adjacent enemies (Rage Regen: Medium). Spectral Incineration: Lv. 2 Burn on the target and adjacent enemies for 5 rounds. Unlock Potential: herself and nearby allies +30% Dodge for 3 rounds. Critical Strike: stuns the target and adjacent enemies for 3 rounds. Combat Mastery: Crit +30%. Values as shown in-game at 7★ +6. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
+          "charge": "Medium",
+          "pattern": "Target + adjacent",
           "effects": [
-            "Anti-heal"
+            "Burn",
+            "Dodge up",
+            "Stun",
+            "Crit"
           ]
         },
         "sources": [
           "Battle Pass Event"
         ],
         "bondGroups": [],
-        "notes": "Anti-heal is valuable in Arena against Fiona/Edith teams.",
-        "confidence": "estimate",
+        "notes": "",
+        "confidence": "community",
         "audit": {
           "checkedOn": "2026-11-23",
           "verified": [
@@ -2591,14 +2681,18 @@
             "element",
             "unitType",
             "rarity",
-            "sources"
+            "sources",
+            "marchSkills",
+            "civilSkills",
+            "match3Skill"
           ],
           "sourceUrls": [
             "https://puzzles-chaos.fandom.com/wiki/Heroes",
             "https://puzzles-chaos.fandom.com/wiki/Civil"
           ],
           "notes": [
-            "Wiki: 6-star Fire Civil, Battle Pass Event (app previously: 5-star Nature Cavalry from Hero Plaza)."
+            "Wiki: 6-star Fire Civil, Battle Pass Event (app previously: 5-star Nature Cavalry from Hero Plaza).",
+            "In-game (2026-12-08, Oichi at 7★ +6, S3): troop skill 500% of troop ATK; Troop HP, DEF and ATK (Passive) +102.5%, active while owned (6★ and 7★ tables match Isabella); hero skills Sky Splitter Slash, Spectral Incineration, Unlock Potential, Critical Strike, Combat Mastery. Replaces the old wiki skills (Sakura Charge, Petal Storm)."
           ]
         },
         "revision": 75

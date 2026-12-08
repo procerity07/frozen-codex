@@ -314,10 +314,18 @@ const baseHeroes: Hero[] = [
   }),
   hero({
     name: 'Oichi', title: 'Blossom Blade', element: 'Fire', rarity: 6, unit: 'Civil', role: 'Civil — passive skills',
-    march: [['Sakura Charge', 'Cavalry ATK up; bonus vs Infantry.']],
-    m3: { name: 'Petal Storm', desc: 'Nature damage to all enemies and reduces healing.', charge: 'Slow', pattern: 'All enemies', effects: ['Anti-heal'] },
+    march: [['Troop skill', 'Deals damage equal to 500% of troop ATK to the enemy (at 7★ +6, in-game).']],
+    civil: [
+      { name: 'Troop HP (Passive)', description: 'In-game, applies to all troops while you own her. 6★: +21% at +2 up to +200% at +8; 7★: +80/102.5/150/250% from +5 to +8.', requirement: 'Active while owned (in-game)', unit: '%',
+        tiers: { '6': [null, null, 21, 31, 41, 64, 82, 120, 200], '7': [null, null, null, null, null, 80, 102.5, 150, 250] } },
+      { name: 'Troop DEF (Passive)', description: 'In-game, applies to all troops while you own her. 6★: +21% at +2 up to +200% at +8; 7★: +80/102.5/150/250% from +5 to +8.', requirement: 'Active while owned (in-game)', unit: '%',
+        tiers: { '6': [null, null, 21, 31, 41, 64, 82, 120, 200], '7': [null, null, null, null, null, 80, 102.5, 150, 250] } },
+      { name: 'Troop ATK (Passive)', description: 'In-game, applies to all troops while you own her. 6★: +21% at +2 up to +200% at +8; 7★: +80/102.5/150/250% from +5 to +8.', requirement: 'Active while owned (in-game)', unit: '%',
+        tiers: { '6': [null, null, 21, 31, 41, 64, 82, 120, 200], '7': [null, null, null, null, null, 80, 102.5, 150, 250] } },
+    ],
+    m3: { name: 'Sky Splitter Slash', desc: 'Deals 390% damage to the target and adjacent enemies (Rage Regen: Medium). Spectral Incineration: Lv. 2 Burn on the target and adjacent enemies for 5 rounds. Unlock Potential: herself and nearby allies +30% Dodge for 3 rounds. Critical Strike: stuns the target and adjacent enemies for 3 rounds. Combat Mastery: Crit +30%. Values as shown in-game at 7★ +6.', charge: 'Medium', pattern: 'Target + adjacent', effects: ['Burn', 'Dodge up', 'Stun', 'Crit'] },
     sources: ['Battle Pass Event'],
-    notes: 'Anti-heal is valuable in Arena against Fiona/Edith teams.', confidence: 'estimate',
+    notes: '',
   }),
   hero({
     name: 'Sirius', title: 'Dog Star', element: 'Fire', rarity: 6, unit: 'Archer', role: 'AoE damage and guards',
