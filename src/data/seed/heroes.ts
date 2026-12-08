@@ -370,11 +370,11 @@ const baseHeroes: Hero[] = [
     notes: 'Arms Race Ace Card option once realm age exceeds 12 weeks.',
   }),
   hero({
-    name: 'Angelita', title: 'Seraph of Mercy', element: 'Light', rarity: 5, unit: 'Archer', role: 'Healer',
-    march: [['Mercy', 'Reduces troop losses and raises all troop HP.']],
-    m3: { name: 'Halo', desc: 'Heals all allies and revives one fallen hero at 30% HP.', charge: 'Slow', pattern: 'All allies', effects: ['Heal', 'Revive'] },
+    name: 'Angelita', title: 'Seraph of Mercy', element: 'Light', rarity: 5, unit: 'Archer', role: 'All-enemy damage',
+    march: [['Troop skill', 'Deals damage equal to 500% of troop ATK to the enemy (at 6★ +8, in-game).'], ['Archer ATK', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game).'], ['Cavalry ATK', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game).'], ['Troop DEF', '5★ +2 to +8: 40/60/90/120/150/200/250%; 6★ +5 to +8: 150/220/280/350%. Applies when she joins troop battle (in-game). Applies to all troops.']],
+    m3: { name: 'Sword of Glory', desc: 'Casts Divine Punishment, dealing 600% damage to all enemies after 2 rounds (Rage Regen: Medium). Sever Fate: chance on hit to disable HP Regen for 5 rounds (cannot be dispelled). Ascension: gains 40% Rage at the start of battle. Sacred Domain: immune to Silence and Burn. Target Weakness: Break +30%. Values as shown in-game at 6★ +8.', charge: 'Medium', pattern: 'All enemies', effects: ['AoE', 'Heal block', 'Rage up', 'Silence immunity', 'Burn immunity', 'Break'] },
     sources: ['Arms Race Ace Card'],
-    notes: 'Arms Race Ace Card option after realm age > 22 weeks — best pick of the late pool.',
+    notes: 'Arms Race Ace Card option after realm age > 22 weeks.',
   }),
   hero({
     name: 'Lylia', title: 'Moonblade', element: 'Fire', rarity: 5, unit: 'Civil', role: 'Civil — passive skills',

@@ -53,7 +53,7 @@ export const heroAudit: Record<string, HeroAudit> = {
     checkedOn: '2026-11-23',
     verified: ["name", "element", "unitType"],
     sourceUrls: ["https://puzzles-chaos.fandom.com/wiki/Heroes", "https://puzzles-chaos.fandom.com/wiki/Archer"],
-    notes: ["Wiki: Fire Archer (app previously: Cavalry). Star rating not stated in the extracts.", "Unconfirmed acquisition sources: Glory's Gift Roulette.", "Star rating not stated in the sources checked; existing value kept."],
+    notes: ["Wiki: Fire Archer (app previously: Cavalry). Star rating not stated in the extracts.", "Unconfirmed acquisition sources: Glory's Gift Roulette.", "In-game (2026-12-08, Angelita at 6★ +8, S2): 5★ Light Archer (5★ and 6★ tables); troop skill 500% of troop ATK; Archer ATK, Cavalry ATK and Troop DEF +350%; hero skills Sword of Glory, Sever Fate, Ascension, Sacred Domain, Target Weakness. Replaces the old wiki skills (Mercy, Halo)."],
   },
   "norris": {
     checkedOn: '2026-11-23',
@@ -189,7 +189,7 @@ export const heroAudit: Record<string, HeroAudit> = {
   },
   "angelita": {
     checkedOn: '2026-11-23',
-    verified: ["name", "element", "unitType"],
+    verified: ["name", "element", "unitType", "rarity", "marchSkills", "match3Skill"],
     sourceUrls: ["https://puzzles-chaos.fandom.com/wiki/Heroes", "https://puzzles-chaos.fandom.com/wiki/Archer", "https://puzzles-chaos.fandom.com/wiki/Angelita"],
     notes: ["Wiki: Light Archer (app previously: All-round). Star rating not stated; she is also listed as having Cavalry skills.", "Unconfirmed acquisition sources: Arms Race Ace Card.", "Star rating not stated in the sources checked; existing value kept."],
   },
