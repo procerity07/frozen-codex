@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Switch, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import Constants from 'expo-constants';
 import { Bell, Database, Download, Languages, RefreshCw, Smartphone, Sparkles, Upload, User } from 'lucide-react-native';
@@ -123,6 +123,7 @@ export default function SettingsScreen() {
       </CollapsibleSection>
 
       <CollapsibleSection title="Data & backup" icon={Database} subtitle="App and database updates, backup, feedback" initiallyOpen={false}>
+      {Platform.OS !== 'web' ? (<>
       <SectionHeader title="App updates" icon={Smartphone} />
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
@@ -143,6 +144,7 @@ export default function SettingsScreen() {
         {appCheck?.status === 'error' ? <Text style={[type.caption, { marginTop: space.sm, color: palette.danger }]}>{appCheck.message}</Text> : null}
         {hasWhatsNew() ? <View style={{ marginTop: space.sm }}><Button icon={Sparkles} variant="ghost" label={`What's new in v${CURRENT_VERSION}`} onPress={() => setNotesOpen(true)} /></View> : null}
       </Card>
+      </>) : null}
       <WhatsNewSheet open={notesOpen} onClose={() => setNotesOpen(false)} />
 
       <SectionHeader title="Database updates" icon={Database} subtitle="Tap to get the latest heroes, events, Sophia answers, codes and shops without a new APK" />

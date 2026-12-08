@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import type { DataManifest } from '@/types/game';
 import { parseManifest } from './ota-parse';
 
@@ -45,7 +46,10 @@ export async function checkForUpdates(url: string = DEFAULT_MANIFEST_URL, force 
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
-    const res = await fetch(url, { signal: controller.signal, headers: { 'Cache-Control': 'no-cache' } });
+    // Browsers block custom headers to raw.githubusercontent.com (CORS), so the web uses cache: 'no-store' instead.
+    const res = await fetch(url, Platform.OS === 'web'
+      ? { signal: controller.signal, cache: 'no-store' }
+      : { signal: controller.signal, headers: { 'Cache-Control': 'no-cache' } });
     clearTimeout(timer);
     if (!res.ok) throw new Error(`Server responded ${res.status}`);
     const manifest = parseManifest(await res.json());
