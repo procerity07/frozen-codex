@@ -1,6 +1,6 @@
 {
-  "version": 179,
-  "publishedAt": "2026-12-08T18:55:00.258Z",
+  "version": 180,
+  "publishedAt": "2026-12-08T19:01:20.357Z",
   "packs": {
     "heroes": [
       {
@@ -376,7 +376,8 @@
           "description": "Deals 350% damage to the target and nearby units and Transforms them for 3 rounds. Shrewd Mind: Immune to Silence and action-restricting debuffs. Transforming Magic Box: Restores 5% HP and gains DEF +5% each round, up to 80% (cannot be dispelled). Lucky Card: Gains 50% Rage at the start of battle. (Rage Regen: Average.) Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 6★."
         },
         "sources": [
-          "Astrology"
+          "Astrology",
+          "2nd Anniversary Celebration"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Jester Card",
@@ -864,7 +865,8 @@
         },
         "sources": [
           "Glory's Gift Roulette",
-          "Dawn Hero Choice Card"
+          "Dawn Hero Choice Card",
+          "Battle Pass"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Staff of Abundance",
@@ -953,7 +955,8 @@
         },
         "sources": [
           "Glory's Gift Roulette",
-          "Dawn Hero Choice Card"
+          "Dawn Hero Choice Card",
+          "Battle Pass"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Solar Bow",
@@ -2513,7 +2516,8 @@
         "sources": [
           "Timeless Recruitment",
           "Mythic Hero Choice Card III",
-          "Stamina Event"
+          "Stamina Event",
+          "Battle Pass"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Ruyi Golden Cudgel",
@@ -2750,7 +2754,8 @@
         },
         "sources": [
           "Battle Pass Event",
-          "Covenant Hero Choice Card"
+          "Covenant Hero Choice Card",
+          "Covenant of The Three Kings"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Supreme Scepter",
@@ -2835,7 +2840,8 @@
           ]
         },
         "sources": [
-          "Battle Pass Event"
+          "Battle Pass Event",
+          "Vynora and the Sea of Doom"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Golden Apple",
@@ -3098,7 +3104,8 @@
         },
         "sources": [
           "Hero Plaza",
-          "Covenant Hero Choice Card"
+          "Covenant Hero Choice Card",
+          "Covenant of The Three Kings"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Staff of Wisdom",
@@ -3719,7 +3726,8 @@
           ]
         },
         "sources": [
-          "Alliance Duel"
+          "Alliance Duel",
+          "Spirit Companion"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Spirit Companion",
@@ -4323,7 +4331,8 @@
         "sources": [
           "Stamina Event",
           "Timeless Recruitment",
-          "Mythic Hero Choice Card III"
+          "Mythic Hero Choice Card III",
+          "Battle Pass"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Child of Destiny",
@@ -5141,7 +5150,8 @@
         },
         "sources": [
           "Glory's Gift Roulette",
-          "Dawn Hero Choice Card"
+          "Dawn Hero Choice Card",
+          "Battle Pass"
         ],
         "bondGroups": [],
         "exclusiveCurio": "Moonfall Scepter",
@@ -8249,7 +8259,8 @@
           ]
         },
         "sources": [
-          "Covenant Hero Choice Card"
+          "Covenant Hero Choice Card",
+          "Covenant of The Three Kings"
         ],
         "bondGroups": [],
         "notes": "",
@@ -8910,7 +8921,8 @@
           ]
         },
         "sources": [
-          "Timeless Recruitment"
+          "Timeless Recruitment",
+          "2nd Anniversary Celebration"
         ],
         "bondGroups": [],
         "notes": "",

@@ -382,7 +382,7 @@ export const addedHighStarHeroes: Hero[] = [
     ],
   },
   {
-    ...lowStar({ name: 'Carrion', element: 'Dark', rarity: 6, unit: 'Infantry', sources: ['Covenant Hero Choice Card'],
+    ...lowStar({ name: 'Carrion', element: 'Dark', rarity: 6, unit: 'Infantry', sources: ['Covenant Hero Choice Card', 'Covenant of The Three Kings'],
       march: ['Infantry ATK', 'Cavalry ATK', 'Troop DEF', 'Troop HP'],
       m3: { name: 'Ruthless Strike', description: 'Deals 420% damage to the target and adjacent enemies (Rage Regen: Medium). Souls to the Sword: summons a Soul Guardian (10% of his ATK and HP, up to 3). Ominous Touch: Soul Guardian attacks may dispel one buff from the target. Savagery: ATK +5% per round, up to 80%. Combat Mastery (7★): Crit +30%. Values as shown in-game at 6★ +8.', charge: 'Medium', pattern: 'Target + adjacent', effects: ['Summon', 'Dispel', 'ATK up', 'Crit'] },
       notes: ['In-game (2026-11-25, 6★ +8, S3): 6★ Dark Infantry; Infantry ATK, Cavalry ATK, Troop DEF and Troop HP +500% at 7★ +8 (6★ table 57–350%). How to obtain him is not verified.'] }),
@@ -425,7 +425,7 @@ export const addedHighStarHeroes: Hero[] = [
     ],
     m3: { name: 'Soul Reaping', description: 'Deals 220% damage to all enemies (Rage Regen: Fast). Demon Suppression: all enemies ATK −34% for 4 rounds. Power of Fear: Lv. 2 Poison on all enemies for 4 rounds. Ruthless: ATK +15% and Crit +15%. Target Weakness (6★): Break +30%. Values as shown in-game at 6★ +8.', charge: 'Fast', pattern: 'All enemies', effects: ['ATK down', 'Poison', 'ATK up', 'Crit', 'Break'] },
     notes: ['In-game (2026-11-25, 6★ +8, S1): 5★ Dark Civil; Safe Resources, Iron Output and Troop ATK (Passive) tables. How to obtain her is not verified.'] }),
-  lowStar({ name: 'Violette', element: 'Dark', rarity: 5, unit: 'Civil', sources: ['Timeless Recruitment'],
+  lowStar({ name: 'Violette', element: 'Dark', rarity: 5, unit: 'Civil', sources: ['Timeless Recruitment', '2nd Anniversary Celebration'],
     civil: [
       { name: 'Troop HP (Passive)', description: 'In-game, applies to all troops while you own her. 5★: +12.8% at +2 up to +94% at +8; 6★: +40/51.2/75/125% from +5 to +8.', requirement: 'Active while owned (in-game)', unit: '%', tiers: { '5': [null, null, 12.8, 19.2, 25.6, 32, 40, 51.2, 94], '6': [null, null, null, null, null, 40, 51.2, 75, 125] } },
       { name: 'Troop DEF (Passive)', description: 'In-game, applies to all troops while you own her. 5★: +12.8% at +2 up to +94% at +8; 6★: +40/51.2/75/125% from +5 to +8.', requirement: 'Active while owned (in-game)', unit: '%', tiers: { '5': [null, null, 12.8, 19.2, 25.6, 32, 40, 51.2, 94], '6': [null, null, null, null, null, 40, 51.2, 75, 125] } },

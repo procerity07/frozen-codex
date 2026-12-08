@@ -16,6 +16,9 @@ export type Confidence = 'verified' | 'community' | 'estimate';
 
 export type AcquisitionSource =
   | 'Hero Plaza'
+  | '2nd Anniversary Celebration'
+  | 'Vynora and the Sea of Doom'
+  | 'Spirit Companion'
   | 'Mythic Hero Choice Card V'
   | 'Dawn Hero Choice Card'
   | 'Covenant Hero Choice Card'
