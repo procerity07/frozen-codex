@@ -1,6 +1,6 @@
 {
-  "version": 170,
-  "publishedAt": "2026-12-08T15:57:52.460Z",
+  "version": 171,
+  "publishedAt": "2026-12-08T15:58:20.193Z",
   "packs": {
     "heroes": [
       {
@@ -8032,7 +8032,7 @@
         "civilSkills": [],
         "match3Skill": {
           "name": "King's Sword",
-          "description": "Deals 390% damage to the target and adjacent enemies (Rage Regen: Medium). DEF Barrier: shields himself and adjacent allies, blocking incoming damage and skill effects for 2 rounds (cannot be dispelled). Ability Drain: restores a small amount of Rage to the shield's owner when the shield blocks damage or a skill effect. Glacial Domain: all Ice heroes gain 10% Rage Regen. Unbending: Parry +30% (chance to reduce damage taken when attacked). Values as shown in-game at 7★ +5. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
+          "description": "Deals 390% damage to the target and adjacent enemies (Rage Regen: Medium). DEF Barrier: shields himself and adjacent allies, blocking incoming damage and skill effects for 2 rounds (cannot be dispelled). Ability Drain: restores a small amount of Rage to the shield's owner when the shield blocks damage or a skill effect. Glacial Domain: all Ice heroes gain 10% Rage Regen. Unbending (likely unlocks at 7★, as Celeya's does; not confirmed for him): Parry +30% (chance to reduce damage taken when attacked). Values as shown in-game at 7★ +5. Unlocks: 1st skill on obtaining the hero, 2nd at Lv. 11, 3rd at Lv. 31, 4th at Lv. 71, 5th at 7★.",
           "charge": "Medium",
           "pattern": "Target + adjacent",
           "effects": [
