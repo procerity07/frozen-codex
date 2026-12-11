@@ -3,53 +3,101 @@ import type { ChecklistTemplateItem, Guide } from '@/types/game';
 
 export const guides: Guide[] = [
   {
-    id: 'new-player', title: 'New Player Guide', summary: 'How the days and weeks are laid out, what to do every day, and what to keep for later.',
+    id: 'new-player', title: 'New Player Guide', summary: 'Resets, the 4-week cycle, daily habits and what to keep · Frozen Codex',
+    doc: {
+      kicker: 'Getting Started Player Guide',
+      subtitle: 'Your First Weeks in the Realm',
+      tagline: 'Resets, Weekly Cycles, Daily Habits, Saving Items & Using This App',
+      author: 'Frozen Codex',
+      updated: '11 December 2026',
+      footer: 'Written for Frozen Codex from in-game screens and player-confirmed values. Events, prices and limits can change; check the live game before spending something you cannot get back.',
+    },
     sections: [
-      { heading: 'How time works', points: [
-        'Everything resets at 00:00 UTC: daily quests, carriages, pillages and most daily limits. The top of the app shows how long is left.',
-        'Weeks run Monday to Sunday and come in a 4-week cycle. Weeks 1 and 3 are Ace Lord weeks; weeks 2 and 4 are Arms Race weeks. Each day of those events scores a different activity.',
-        'Many events only open once your realm is old enough. Some heroes and events (for example Aerposia in Ace Lord, Velosa in Royal Arms Race, Angelita in Arms Race) are listed for realms over 22 weeks old.',
-        'Set your realm age in Profile so the app shows the right events and heroes for you.'] },
-      { heading: 'Every day', points: [
-        'Keep the build queue busy: the Citadel sets the highest level of every other building.',
-        'Finish your daily quests. For essence quests, using 1 essence is enough; keep the rest for the day that scores it.',
-        'Send all 4 Gold Rush carriages and use your 4 pillage attempts (both reset at 00:00 UTC; a failed pillage does not use one).',
-        'Use Instant Output twice (12-hour cooldown) and refresh Greenhouse seeds when you log in.',
-        'Revive Sanctuary troops with the free Holy Light, and heal the Medical Tent before fights so the Sanctuary stays empty.',
-        'Claim Arena rank rewards by hand: they expire the next day.',
-        'Redeem new gift codes in the Vault as soon as they appear.'] },
-      { heading: 'Spend on the day that scores it', points: [
-        'Hero shards, recruits and covenants: Monday (Ace Lord Day 1, Heroes Assemble).',
-        'Building and research: Tuesday in Ace Lord weeks (Path to Development).',
-        'Troop training: Thursday (Army Expansion and Ace Lord Day 4).',
-        'Each day\u2019s points and phases are on the Events tab, and Reminders can warn you before a day starts.'] },
-      { heading: 'Items to keep', points: [
-        'Lucky Flip Coins: 50 coins guarantee the Grand Prize.',
-        'Green stamina bottles: for the Stamina Event.',
-        'Astrology Summon Scrolls: 405 saved scrolls get a March Skin.',
-        'Arcane Puzzle tools (Refresh, Remove, Return) do not expire.',
-        '5\u2605 Omni Hero Shards only work on a hero you have already unlocked.'] },
-      { heading: 'Items that expire', points: [
-        'Event currencies usually vanish or turn into resources when the event or its shop ends. For example, leftover Winter Beast Fangs become 100 Iron each and Frost Crown Shards expire on 22 Dec.',
-        'Divination Crystals are deleted when Wonder House / Feast of Destiny ends, and Shadow Expedition Supply Packs are salvaged.',
-        'Each event page in the app lists what its items do and when they go.'] },
-      { heading: 'Heroes', points: [
-        'Skills marked Civil or \u201c(Passive)\u201d work just by owning the hero; troop-battle skills only work in that hero\u2019s march.',
-        'Owned bonuses unlock at hero Lv. 31 and 131 (4\u2605 and up), so levelling a civil hero can open a new bonus.',
-        'The main troop skill rises from 100% of troop ATK at +0 to 500% at +5.',
-        'Infantry, Cavalry and Archer each have their own versions of Gear, Runes, Totems, Holystones and Formations. Set your main troop type in Profile and the app highlights matching heroes.',
-        'Each hero page shows where to get them, with the source marked if it is not confirmed in-game.'] },
-      { heading: 'VIP levels worth knowing', points: [
-        'VIP 1: Quick Queue Speedup.',
-        'VIP 5: auto-battle and auto next stage in Mesdi Portal.',
-        'VIP 8: an extra March Slot.',
-        'VIP 9: a free Talent switch between Economic and Military.',
-        'The full list is in the VIP Privileges guide.'] },
-      { heading: 'Using this app', points: [
-        'Home: today\u2019s reset timer, the next war event and your reminders.',
-        'Heroes: every hero with skills, level tables and sources; tick the ones you own under My Heroes.',
-        'Events: what each event asks for, its points, phases and rewards.',
-        'Profile: your account details, Citadel plan and share code. Use profiles if you play more than one account.'] },
+      { heading: 'How Time Works', points: [], blocks: [
+        { p: 'Almost everything in the game runs on one clock. Once you know when it ticks over, planning becomes easy.' },
+        { table: [
+          ['What', 'When', 'What it means for you'],
+          ['Daily reset', '00:00 UTC', 'Daily quests, carriages, pillages and most daily limits refresh. The top of the app counts down to it.'],
+          ['Week', 'Monday to Sunday', 'Weekly events and each event day follow this.'],
+          ['4-week cycle', 'Weeks 1 and 3', 'Ace Lord weeks.'],
+          ['4-week cycle', 'Weeks 2 and 4', 'Arms Race weeks.'],
+        ] },
+        { p: 'Each day of Ace Lord and Arms Race scores a different activity, so the same speedup or shard can be worth far more on one day than another.' },
+        { p: 'Some events and heroes only appear once a realm is old enough. Aerposia (Ace Lord), Velosa (Royal Arms Race) and Angelita (Arms Race) are listed for realms over 22 weeks old. Set your realm age in Profile so the app shows what applies to you.' },
+      ] },
+      { heading: 'Every Day', points: [], blocks: [
+        { p: 'These take a few minutes and add up quickly:' },
+        { ol: [
+          'Keep the build queue busy. The Citadel sets the highest level of every other building.',
+          'Finish your daily quests. For essence quests, 1 essence is enough; keep the rest for the day that scores it.',
+          'Send all 4 Gold Rush carriages and use your 4 pillage attempts. A failed pillage does not use an attempt.',
+          'Use Instant Output twice (it has a 12-hour cooldown) and refresh Greenhouse seeds.',
+          'Revive Sanctuary troops with the free Holy Light, and heal the Medical Tent before fights so the Sanctuary stays empty.',
+          'Claim Arena rank rewards by hand: they expire the next day.',
+          'Redeem new gift codes in the Vault.',
+        ] },
+      ] },
+      { heading: 'Spend on the Day That Scores It', points: [], blocks: [
+        { p: 'Upgrades count for event points only on the day that scores them. Saving items for that day gives you the upgrade and the event rewards together.' },
+        { table: [
+          ['Spend', 'Best day'],
+          ['Hero shards, recruits, covenants', 'Monday (Ace Lord Day 1, Heroes Assemble)'],
+          ['Building and research', 'Tuesday in Ace Lord weeks (Path to Development)'],
+          ['Troop training', 'Thursday (Army Expansion and Ace Lord Day 4)'],
+        ] },
+        { p: 'The Events tab has every day\u2019s points and phases, and Reminders can warn you before a day starts.' },
+      ] },
+      { heading: 'Keep or Use?', points: [], blocks: [
+        { label: 'Items worth keeping' },
+        { ul: [
+          'Lucky Flip Coins: 50 coins guarantee the Grand Prize.',
+          'Green stamina bottles: for the Stamina Event.',
+          'Astrology Summon Scrolls: 405 saved scrolls get a March Skin.',
+          'Arcane Puzzle tools (Refresh, Remove, Return): they do not expire.',
+          '5\u2605 Omni Hero Shards: they only work on a hero you have already unlocked.',
+        ] },
+        { label: 'Items that run out' },
+        { ul: [
+          'Event currencies usually vanish or turn into a few resources when the event or its shop ends. Spend them before then.',
+          'Divination Crystals are deleted when Wonder House / Feast of Destiny ends.',
+          'Shadow Expedition Supply Packs are salvaged at the end.',
+        ] },
+        { p: 'Each event page in the app says what its items do and when they go.' },
+      ] },
+      { heading: 'Heroes', points: [], blocks: [
+        { p: 'Heroes help in two different ways, and it is worth knowing which is which:' },
+        { table: [
+          ['Skill type', 'When it works'],
+          ['Civil or \u201c(Passive)\u201d', 'All the time, just by owning the hero'],
+          ['Troop battle skills', 'Only in that hero\u2019s march'],
+        ] },
+        { ul: [
+          'Owned bonuses on 4\u2605 and higher heroes unlock on obtaining, then at hero Lv. 31 and Lv. 131. Levelling a civil hero can open a new bonus.',
+          'The main troop skill rises from 100% of troop ATK at +0 to 500% at +5.',
+          'Infantry, Cavalry and Archer each have their own Gear, Runes, Totems, Holystones and Formations. Set your main troop type in Profile and the app highlights matching heroes.',
+          'Every hero page shows where to get them, and says when a source is not confirmed in-game.',
+        ] },
+      ] },
+      { heading: 'VIP Levels Worth Knowing', points: [], blocks: [
+        { table: [
+          ['VIP', 'Unlocks'],
+          ['1', 'Quick Queue Speedup'],
+          ['5', 'Auto-battle and auto next stage in Mesdi Portal'],
+          ['8', 'An extra March Slot'],
+          ['9', 'Free Talent switch between Economic and Military'],
+        ] },
+        { p: 'The full list is in the VIP Privileges guide.' },
+      ] },
+      { heading: 'Using This App', points: [], blocks: [
+        { table: [
+          ['Tab', 'What it is for'],
+          ['Home', 'Reset timer, the next war event and your reminders'],
+          ['Heroes', 'Every hero with skills, level tables and sources; tick the ones you own in My Heroes'],
+          ['Events', 'What each event asks for, its points, phases and rewards'],
+          ['Guides', 'Guides like this one, shops and bag items explained'],
+          ['Profile', 'Your account, Citadel plan and share code; profiles if you play more than one account'],
+        ] },
+      ] },
     ],
   },
   {
