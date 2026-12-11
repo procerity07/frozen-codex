@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { BookOpen, ChevronRight, Coins, Crown, Flame, Lightbulb, Shield, Sparkles, Swords, X } from 'lucide-react-native';
+import { BookOpen, ChevronRight, Coins, Flame, Lightbulb, Shield, Sparkles, Swords, X } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { guides } from '@/data/seed';
 import { palette, radius, space, type } from '@/theme';
@@ -10,11 +10,10 @@ import { DocGuide } from '@/components/domain/DocGuide';
 
 /** Guides grouped by topic; each opens as its own readable page of section cards. */
 const GROUPS: { title: string; icon: LucideIcon; ids: string[] }[] = [
-  { title: 'Getting started', icon: Sparkles, ids: ['new-player', 'daily-tricks', 'vip', 'troop-focus'] },
-  { title: 'Heroes', icon: Crown, ids: ['owned-heroes', 'arena'] },
-  { title: 'Events and combat', icon: Swords, ids: ['save-for-events', 'monster-den', 'bosses', 'sanctuary'] },
-  { title: 'Economy and growth', icon: Coins, ids: ['gathering-pixelking', 'resources', 'institute', 'glory', 'gear-refine', 'gold-rush'] },
-  { title: 'Other systems', icon: Flame, ids: ['dragon', 'mesdi-turret', 'greenhouse'] },
+  { title: 'Getting started', icon: Sparkles, ids: ['new-player', 'focus', 'save-for-events', 'vip'] },
+  { title: 'Heroes and combat', icon: Swords, ids: ['owned-heroes', 'bosses', 'arena'] },
+  { title: 'Economy and growth', icon: Coins, ids: ['gathering-pixelking', 'institute', 'glory', 'gold-rush'] },
+  { title: 'Other systems', icon: Flame, ids: ['dragon', 'greenhouse'] },
 ];
 
 function GuidePage({ id, onBack }: { id: string; onBack: () => void }) {
