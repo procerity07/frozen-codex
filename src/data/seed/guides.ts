@@ -3,11 +3,53 @@ import type { ChecklistTemplateItem, Guide } from '@/types/game';
 
 export const guides: Guide[] = [
   {
-    id: 'new-player', title: 'New Player Progression & VIP Breakpoints', summary: 'The first 8 weeks of a realm, in priority order.',
+    id: 'new-player', title: 'New Player Guide', summary: 'How the days and weeks are laid out, what to do every day, and what to keep for later.',
     sections: [
-      { heading: 'First week', points: ['Push Citadel every day; never let the build queue idle.', 'Clear Campaign for hero EXP and the first Mesdi Portal chapters.', 'Redeem every gift code in the Vault on day 1.'] },
-      { heading: 'VIP breakpoints', points: ['VIP 1: Quick Queue — worth reaching immediately.', 'VIP 9: Free Talent switch — lets you swap Economic and Military trees without reset items.'] },
-      { heading: 'Lord Talents', points: ['Skip the Balanced tree.', 'Run pure Economic while building, switch to pure Military for war weeks.'] },
+      { heading: 'How time works', points: [
+        'Everything resets at 00:00 UTC: daily quests, carriages, pillages and most daily limits. The top of the app shows how long is left.',
+        'Weeks run Monday to Sunday and come in a 4-week cycle. Weeks 1 and 3 are Ace Lord weeks; weeks 2 and 4 are Arms Race weeks. Each day of those events scores a different activity.',
+        'Many events only open once your realm is old enough. Some heroes and events (for example Aerposia in Ace Lord, Velosa in Royal Arms Race, Angelita in Arms Race) are listed for realms over 22 weeks old.',
+        'Set your realm age in Profile so the app shows the right events and heroes for you.'] },
+      { heading: 'Every day', points: [
+        'Keep the build queue busy: the Citadel sets the highest level of every other building.',
+        'Finish your daily quests. For essence quests, using 1 essence is enough; keep the rest for the day that scores it.',
+        'Send all 4 Gold Rush carriages and use your 4 pillage attempts (both reset at 00:00 UTC; a failed pillage does not use one).',
+        'Use Instant Output twice (12-hour cooldown) and refresh Greenhouse seeds when you log in.',
+        'Revive Sanctuary troops with the free Holy Light, and heal the Medical Tent before fights so the Sanctuary stays empty.',
+        'Claim Arena rank rewards by hand: they expire the next day.',
+        'Redeem new gift codes in the Vault as soon as they appear.'] },
+      { heading: 'Spend on the day that scores it', points: [
+        'Hero shards, recruits and covenants: Monday (Ace Lord Day 1, Heroes Assemble).',
+        'Building and research: Tuesday in Ace Lord weeks (Path to Development).',
+        'Troop training: Thursday (Army Expansion and Ace Lord Day 4).',
+        'Each day\u2019s points and phases are on the Events tab, and Reminders can warn you before a day starts.'] },
+      { heading: 'Items to keep', points: [
+        'Lucky Flip Coins: 50 coins guarantee the Grand Prize.',
+        'Green stamina bottles: for the Stamina Event.',
+        'Astrology Summon Scrolls: 405 saved scrolls get a March Skin.',
+        'Arcane Puzzle tools (Refresh, Remove, Return) do not expire.',
+        '5\u2605 Omni Hero Shards only work on a hero you have already unlocked.'] },
+      { heading: 'Items that expire', points: [
+        'Event currencies usually vanish or turn into resources when the event or its shop ends. For example, leftover Winter Beast Fangs become 100 Iron each and Frost Crown Shards expire on 22 Dec.',
+        'Divination Crystals are deleted when Wonder House / Feast of Destiny ends, and Shadow Expedition Supply Packs are salvaged.',
+        'Each event page in the app lists what its items do and when they go.'] },
+      { heading: 'Heroes', points: [
+        'Skills marked Civil or \u201c(Passive)\u201d work just by owning the hero; troop-battle skills only work in that hero\u2019s march.',
+        'Owned bonuses unlock at hero Lv. 31 and 131 (4\u2605 and up), so levelling a civil hero can open a new bonus.',
+        'The main troop skill rises from 100% of troop ATK at +0 to 500% at +5.',
+        'Infantry, Cavalry and Archer each have their own versions of Gear, Runes, Totems, Holystones and Formations. Set your main troop type in Profile and the app highlights matching heroes.',
+        'Each hero page shows where to get them, with the source marked if it is not confirmed in-game.'] },
+      { heading: 'VIP levels worth knowing', points: [
+        'VIP 1: Quick Queue Speedup.',
+        'VIP 5: auto-battle and auto next stage in Mesdi Portal.',
+        'VIP 8: an extra March Slot.',
+        'VIP 9: a free Talent switch between Economic and Military.',
+        'The full list is in the VIP Privileges guide.'] },
+      { heading: 'Using this app', points: [
+        'Home: today\u2019s reset timer, the next war event and your reminders.',
+        'Heroes: every hero with skills, level tables and sources; tick the ones you own under My Heroes.',
+        'Events: what each event asks for, its points, phases and rewards.',
+        'Profile: your account details, Citadel plan and share code. Use profiles if you play more than one account.'] },
     ],
   },
   {
