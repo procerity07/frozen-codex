@@ -56,14 +56,14 @@ function later(n: string, key: string, name: string, stars: string, stat: string
 export const iceboundGuide: Guide = {
   id: 'icebound-court-xa',
   title: 'Icebound Court',
-  summary: 'December Theme Event: all 12 artifacts, every event, every date · By K302 [EGM] XA',
+  summary: 'December Theme Event: all 12 artifacts, every event, every date · By K302 [EGM] XA (Discord: simpleark)',
   doc: {
     kicker: 'December Theme Event',
     subtitle: 'The Complete Guide  |  Part 1',
-    tagline: 'All 12 Artifacts, every event, every date. Everwinter Sanctuary  |  Everwinter Frostcrown',
+    tagline: 'All 12 Artifacts, every event, every date. Everwinter Sanctuary  |  Everwinter Frostcrown. Prepared by K302 [EGM] XA · Discord: simpleark',
     author: 'K302 [EGM] XA',
     updated: '10 December 2026',
-    footer: 'Community guide prepared by K302 [EGM] XA, reproduced with credit. Screenshots were taken on Dec 9-10; timers and statuses change, so always check the game.',
+    footer: 'Community guide prepared by K302 [EGM] XA (Discord: simpleark), reproduced with credit. Screenshots were taken on Dec 9-10; timers and statuses change, so always check the game.',
   },
   sections: [
     { heading: 'Most important note', points: [], blocks: [
