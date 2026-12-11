@@ -1,4 +1,5 @@
 import { gatheringGuide } from './guideGathering';
+import { iceboundGuide } from './guideIcebound';
 import type { ChecklistTemplateItem, Guide } from '@/types/game';
 
 export const guides: Guide[] = [
@@ -414,6 +415,7 @@ export const guides: Guide[] = [
     ],
   },
   gatheringGuide,
+  iceboundGuide,
 ];
 
 export const checklistTemplate: ChecklistTemplateItem[] = [

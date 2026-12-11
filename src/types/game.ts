@@ -453,7 +453,11 @@ export type GuideBlock =
   | { formula: string }
   | { table: string[][] }
   | { label: string }
-  | { img: string; caption: string; aspect: number };
+  | { img: string; caption: string; aspect: number }
+  /** Decorative full-width strip image (not zoomable). */
+  | { banner: string }
+  /** Highlighted callout box, e.g. an author's note. */
+  | { note: string; title?: string };
 
 export interface GuideSection {
   heading: string;

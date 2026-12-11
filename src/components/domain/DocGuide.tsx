@@ -10,6 +10,41 @@ const IMAGES: Record<string, number> = {
     require('../../../assets/guides/gathering/fig7.jpg'), require('../../../assets/guides/gathering/fig8.jpg'), require('../../../assets/guides/gathering/fig9.jpg'),
     require('../../../assets/guides/gathering/fig10.jpg'), require('../../../assets/guides/gathering/fig11.jpg'),
   ][n - 1]])),
+  'icebound/court': require('../../../assets/guides/icebound/court.jpg'),
+  'icebound/chatbg': require('../../../assets/guides/icebound/chatbg.jpg'),
+  'icebound/bubble': require('../../../assets/guides/icebound/bubble.jpg'),
+  'icebound/skin': require('../../../assets/guides/icebound/skin.jpg'),
+  'icebound/eventcenter': require('../../../assets/guides/icebound/eventcenter.jpg'),
+  'icebound/calendar': require('../../../assets/guides/icebound/calendar.jpg'),
+  'icebound/gather': require('../../../assets/guides/icebound/gather.jpg'),
+  'icebound/preview1': require('../../../assets/guides/icebound/preview1.jpg'),
+  'icebound/preview2': require('../../../assets/guides/icebound/preview2.jpg'),
+  'icebound/preview3': require('../../../assets/guides/icebound/preview3.jpg'),
+  'icebound/ring': require('../../../assets/guides/icebound/ring.jpg'),
+  'icebound/ring-t': require('../../../assets/guides/icebound/ring-t.jpg'),
+  'icebound/ring-e': require('../../../assets/guides/icebound/ring-e.jpg'),
+  'icebound/ring-m': require('../../../assets/guides/icebound/ring-m.jpg'),
+  'icebound/prism': require('../../../assets/guides/icebound/prism.jpg'),
+  'icebound/prism-t': require('../../../assets/guides/icebound/prism-t.jpg'),
+  'icebound/prism-e': require('../../../assets/guides/icebound/prism-e.jpg'),
+  'icebound/prism-m': require('../../../assets/guides/icebound/prism-m.jpg'),
+  'icebound/boots': require('../../../assets/guides/icebound/boots.jpg'),
+  'icebound/boots-t': require('../../../assets/guides/icebound/boots-t.jpg'),
+  'icebound/boots-e': require('../../../assets/guides/icebound/boots-e.jpg'),
+  'icebound/boots-m': require('../../../assets/guides/icebound/boots-m.jpg'),
+  'icebound/stele': require('../../../assets/guides/icebound/stele.jpg'),
+  'icebound/crest': require('../../../assets/guides/icebound/crest.jpg'),
+  'icebound/fang': require('../../../assets/guides/icebound/fang.jpg'),
+  'icebound/amber': require('../../../assets/guides/icebound/amber.jpg'),
+  'icebound/breath': require('../../../assets/guides/icebound/breath.jpg'),
+  'icebound/carnival': require('../../../assets/guides/icebound/carnival.jpg'),
+  'icebound/pickaxe': require('../../../assets/guides/icebound/pickaxe.jpg'),
+  'icebound/astrolabe': require('../../../assets/guides/icebound/astrolabe.jpg'),
+  'icebound/crown': require('../../../assets/guides/icebound/crown.jpg'),
+  'icebound/banner1': require('../../../assets/guides/icebound/banner1.jpg'),
+  'icebound/banner2': require('../../../assets/guides/icebound/banner2.jpg'),
+  'icebound/banner3': require('../../../assets/guides/icebound/banner3.jpg'),
+  'icebound/banner4': require('../../../assets/guides/icebound/banner4.jpg'),
 };
 import { Heart, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import type { Guide, GuideBlock } from '@/types/game';
@@ -91,6 +126,17 @@ function Block({ b, onZoom }: { b: GuideBlock; onZoom: (z: { img: string; aspect
   if ('p' in b) return <Text style={body}>{b.p}</Text>;
   if ('h' in b) return <Text style={[type.heading, { color: palette.cyan, marginTop: space.sm, marginBottom: 6 }]}>{b.h}</Text>;
   if ('label' in b) return <Text style={[type.body, { fontWeight: '700', marginTop: 4, marginBottom: 4 }]}>{b.label}</Text>;
+  if ('banner' in b) return IMAGES[b.banner] ? (
+    <View style={{ width: '100%', aspectRatio: 900 / 41, borderRadius: radius.sm, overflow: 'hidden', marginBottom: space.md }}>
+      <Image source={IMAGES[b.banner]} accessible={false} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" />
+    </View>
+  ) : null;
+  if ('note' in b) return (
+    <View style={{ borderLeftWidth: 3, borderLeftColor: palette.cyan, backgroundColor: palette.surface, padding: space.sm, borderRadius: radius.sm, marginBottom: space.md }}>
+      {b.title ? <Text style={[type.heading, { color: palette.cyan, marginBottom: 4 }]}>{b.title}</Text> : null}
+      <Text style={[type.body, { lineHeight: 22 }]}>{b.note}</Text>
+    </View>
+  );
   if ('img' in b) return IMAGES[b.img] ? (
     <View style={{ marginBottom: space.md }}>
       <Pressable onPress={() => onZoom(b)} accessibilityRole="imagebutton" accessibilityHint="Opens the image full screen" style={{ width: '100%', aspectRatio: b.aspect, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.border, overflow: 'hidden' }}>
