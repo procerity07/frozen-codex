@@ -11,7 +11,7 @@ import { DocGuide } from '@/components/domain/DocGuide';
 /** Guides grouped by topic; each opens as its own readable page of section cards. */
 const GROUPS: { title: string; icon: LucideIcon; ids: string[] }[] = [
   { title: 'Getting started', icon: Sparkles, ids: ['new-player', 'focus', 'save-for-events', 'vip'] },
-  { title: 'Events, heroes and combat', icon: Swords, ids: ['event-pages-xa', 'icebound-court-xa', 'owned-heroes', 'bosses', 'arena'] },
+  { title: 'Events, heroes and combat', icon: Swords, ids: ['event-pages-xa', 'icebound-court-xa', 'alliance-showdown-xa', 'owned-heroes', 'bosses', 'arena'] },
   { title: 'Economy and growth', icon: Coins, ids: ['gathering-pixelking', 'institute', 'glory', 'gold-rush'] },
   { title: 'Other systems', icon: Flame, ids: ['dragon', 'greenhouse'] },
 ];

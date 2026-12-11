@@ -10,6 +10,20 @@ const IMAGES: Record<string, number> = {
     require('../../../assets/guides/gathering/fig7.jpg'), require('../../../assets/guides/gathering/fig8.jpg'), require('../../../assets/guides/gathering/fig9.jpg'),
     require('../../../assets/guides/gathering/fig10.jpg'), require('../../../assets/guides/gathering/fig11.jpg'),
   ][n - 1]])),
+  'showdown/pic1': require('../../../assets/guides/showdown/pic1.jpg'),
+  'showdown/pic2': require('../../../assets/guides/showdown/pic2.jpg'),
+  'showdown/pic3': require('../../../assets/guides/showdown/pic3.jpg'),
+  'showdown/pic4': require('../../../assets/guides/showdown/pic4.jpg'),
+  'showdown/pic5': require('../../../assets/guides/showdown/pic5.jpg'),
+  'showdown/pic6': require('../../../assets/guides/showdown/pic6.jpg'),
+  'showdown/pic7': require('../../../assets/guides/showdown/pic7.jpg'),
+  'showdown/pic8': require('../../../assets/guides/showdown/pic8.jpg'),
+  'showdown/pic9': require('../../../assets/guides/showdown/pic9.jpg'),
+  'showdown/pic10': require('../../../assets/guides/showdown/pic10.jpg'),
+  'showdown/pic11': require('../../../assets/guides/showdown/pic11.jpg'),
+  'showdown/pic12': require('../../../assets/guides/showdown/pic12.jpg'),
+  'showdown/pic13': require('../../../assets/guides/showdown/pic13.jpg'),
+  'showdown/pic14': require('../../../assets/guides/showdown/pic14.jpg'),
   'eventpages/pic1': require('../../../assets/guides/eventpages/pic1.jpg'),
   'eventpages/pic2': require('../../../assets/guides/eventpages/pic2.jpg'),
   'eventpages/pic3': require('../../../assets/guides/eventpages/pic3.jpg'),
@@ -141,7 +155,7 @@ function Block({ b, onZoom }: { b: GuideBlock; onZoom: (z: { img: string; aspect
   if ('note' in b) return (
     <View style={{ borderLeftWidth: 3, borderLeftColor: palette.cyan, backgroundColor: palette.surface, padding: space.sm, borderRadius: radius.sm, marginBottom: space.md }}>
       {b.title ? <Text style={[type.heading, { color: palette.cyan, marginBottom: 4 }]}>{b.title}</Text> : null}
-      <Text style={[type.body, { lineHeight: 22 }]}>{b.note}</Text>
+      <Text selectable style={[type.body, { lineHeight: 22 }]}>{b.note}</Text>
     </View>
   );
   if ('img' in b) return IMAGES[b.img] ? (
