@@ -104,6 +104,37 @@ export const guides: Guide[] = [
     ],
   },
   {
+    id: 'move-data', title: 'Move Your Data: Website to App', summary: 'Export a JSON backup on the website and import it in the app, step by step.',
+    sections: [
+      { heading: 'On the website', points: [
+        '1. Open the Profile tab and tap Settings.',
+        '2. Open Data & backup.',
+        '3. Under Backup, tap Export JSON.',
+        '4. A file called frozen-codex-backup-YYYY-MM-DD.json downloads to your Downloads folder.',
+      ] },
+      { heading: 'Get the file onto your phone', points: [
+        'Skip this if you used the website on the same phone.',
+        'Email the file to yourself, or upload it to Google Drive, then download it on the phone.',
+        'Make sure it is saved on the phone (Downloads is easiest), not only open in your email.',
+      ] },
+      { heading: 'In the app', points: [
+        '1. Open the Profile tab and tap Settings.',
+        '2. Open Data & backup.',
+        '3. Under Backup, tap Import JSON.',
+        '4. Pick the frozen-codex-backup file.',
+        '5. Choose New profile (keeps what is already in the app; safest if unsure) or Replace this one (overwrites the profile in use).',
+        '6. Check that your heroes and settings are there.',
+      ] },
+      { heading: 'If something goes wrong', points: [
+        '"Import failed": you picked the wrong file. Use the one starting with frozen-codex-backup, not frozen-codex-roster.',
+        '"Too many profiles": you already have 10. Delete one on the Profile tab, then import again.',
+        'File not in the picker: it is still in your email or Drive app. Download it to the phone first.',
+        'Only want heroes? Use Export My Heroes and Import My Heroes instead; they add or update heroes and leave everything else alone.',
+        'The same steps work the other way (app to website) and between two phones.',
+      ] },
+    ],
+  },
+  {
     id: 'vip', title: 'VIP Privileges (VIP 1–15)', summary: 'What each VIP level unlocks, from in-game screens. Values are the total at that level.',
     sections: [
       { heading: 'Milestones', points: [

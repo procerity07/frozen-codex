@@ -177,6 +177,7 @@ export default function SettingsScreen() {
 
       <SectionHeader title="Backup" subtitle="The profile in use, plus app settings" />
       <Card>
+        <Text style={[type.caption, { marginBottom: space.sm }]}>Moving from the website to the app (or between phones): tap Export JSON there, get the frozen-codex-backup file onto this device (email or Drive, then download it), then tap Import JSON here and pick New profile if unsure. Full steps: Guides → Move Your Data.</Text>
         <Row>
           <View style={{ flex: 1 }}><Button icon={Upload} variant="secondary" label="Export JSON" onPress={() => { exportProfile(selectPersisted(useAppStore.getState())).catch((e: unknown) => Alert.alert('Export failed', String(e))); }} /></View>
           <View style={{ flex: 1 }}><Button icon={Download} variant="secondary" label="Import JSON" onPress={() => {
