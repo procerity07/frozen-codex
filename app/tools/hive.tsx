@@ -376,8 +376,8 @@ export default function HivePlanner() {
           <IconPill icon={BoxSelect} a11y="Choose an area for the hive" active={!!area} onPress={() => setArea(area ? null : 'start')} />
           <IconPill icon={hive.dark ? Sun : Moon} a11y={hive.dark ? 'Light map' : 'Dark map'} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
           <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
-          <Text style={[type.caption, { marginLeft: 4 }]}>{Math.round(zoom * 100)}% · {placed} castle{placed === 1 ? '' : 's'}</Text>
         </Row>
+        <Text style={[type.caption, { marginTop: 4 }]}>{Math.round(zoom * 100)}% zoom · {placed} castle{placed === 1 ? '' : 's'}</Text>
         {used.length ? (
           <Row style={{ marginTop: 6, flexWrap: 'wrap' }} gap={8}>
             {used.map((c) => <Row key={c} gap={4}><View style={[st.dot, { backgroundColor: HIVE_COLOR_HEX[c] }]} /><Text style={type.caption}>{hive.legend[c]}</Text></Row>)}
@@ -390,7 +390,20 @@ export default function HivePlanner() {
             <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Lake around the Hall of Might</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: SPIRE }]} /><Text style={type.caption}>Hall and spires</Text></Row>
           </Row>
-        ) : <Text style={[type.caption, { marginTop: 4 }]}>Set coordinates in Plan settings to show the forest and Hall of Might on the plan.</Text>}
+        ) : (
+          <View style={[st.banner, { marginTop: 6, flexDirection: 'column', alignItems: 'stretch', gap: 6 }]}>
+            <Text style={type.body}>The forest and Hall of Might show once the plan knows where it is on the realm map.</Text>
+            <Row style={{ flexWrap: 'wrap' }} gap={8}>
+              <Button compact label="Place beside the forest" onPress={() => {
+                // Plan's top row on the grass just past the forest's south edge, centred on the Hall's column.
+                const u = -Math.floor(hive.cols / 2), v = ZONE.forest.to + 1;
+                commit({ ...hive, ref: { col: 0, row: 0, x: CENTER.x + (u - v), y: CENTER.y + (u + v) } });
+              }} />
+              <Button compact variant="secondary" label="Enter my coordinates" onPress={() => setPanel('settings')} />
+            </Row>
+            <Text style={type.caption}>Beside the forest is only a starting point: enter your real X:Y in Plan settings when you know it.</Text>
+          </View>
+        )}
         {offMap(hive) ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>{offMap(hive)} Check the coordinates in Plan settings.</Text> : null}
         {area ? (
           <ChipRow>
@@ -476,7 +489,7 @@ export default function HivePlanner() {
                   });
                   return <Fragment key={`t${i}`}>{trees}</Fragment>;
                 }) : null}
-                {zoom >= 0.25 ? [...hive.pieces].sort((a, b) => (a.col + a.row + a.size) - (b.col + b.row + b.size)).map((p) => {
+                {zoom >= 0.2 ? [...hive.pieces].sort((a, b) => (a.col + a.row + a.size) - (b.col + b.row + b.size)).map((p) => {
                   const [cx, cy] = P(p.col + p.size / 2, p.row + p.size / 2).split(',').map(Number) as [number, number];
                   const tag = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? '#94A3B8' : '#2563EB';
                   const seed = [...p.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
