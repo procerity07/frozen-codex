@@ -23,13 +23,13 @@ const KIND_FILL: Record<PieceKind, string> = {
 const newId = () => `h${Date.now().toString(36)}`;
 /** Map colours for the white (default) and dark backgrounds. */
 const MAP = {
-  light: { bg: '#FFFFFF', line: '#E2E8F0', major: '#94A3B8', text: '#0F172A', ruler: '#475569', member: '#94A3B8', alpha: 0.55 },
+  light: { bg: '#DDEFD3', line: '#C3DDB6', major: '#8FB487', text: '#0F172A', ruler: '#475569', member: '#94A3B8', alpha: 0.55 },
   dark: { bg: palette.bg, line: palette.border, major: palette.borderStrong, text: palette.text, ruler: palette.textMuted, member: palette.textSecondary, alpha: 0.35 },
 };
 /** Space for the coordinate ruler along the top and left edges. */
 const RULER = 22;
 /** Zone colours picked to look like the in-game realm map: dark pine forest, deep blue lake. */
-const FOREST = '#2F6B3F';
+const FOREST = '#2E6B3C';
 const HALL = '#1E4FA0';
 const SPIRE = '#E2B04A';
 /** Diamond (all tiles within r steps of a centre tile) as SVG points, in pixels. */
@@ -150,7 +150,8 @@ export default function HivePlanner() {
         ) : null}
         {hasRef ? (
           <Row style={{ marginTop: 4, flexWrap: 'wrap' }} gap={8}>
-            <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Forest ({ZONE_R.hall + 1}–{ZONE_R.forest} from the Hall)</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: MAP.light.bg }]} /><Text style={type.caption}>Light green: outer realm</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Dark green: forest ({ZONE_R.hall + 1}–{ZONE_R.forest} from the Hall)</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Lake around the Hall of Might</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: SPIRE }]} /><Text style={type.caption}>Hall and spires</Text></Row>
           </Row>
@@ -188,8 +189,8 @@ export default function HivePlanner() {
                   const c = tileOf(hive, CENTER.x, CENTER.y);
                   const l = tileOf(hive, LAKE_CENTER.x, LAKE_CENTER.y);
                   return <>
-                    <Polygon points={diamond(c.col, c.row, ZONE_R.forest, tile)} fill={FOREST} fillOpacity={hive.dark ? 0.45 : 0.32} stroke={FOREST} strokeWidth={2} />
-                    <Polygon points={diamond(l.col, l.row, ZONE_R.hall, tile)} fill={HALL} fillOpacity={hive.dark ? 0.7 : 0.5} stroke="#0F2D5E" strokeWidth={2} />
+                    <Polygon points={diamond(c.col, c.row, ZONE_R.forest, tile)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
+                    <Polygon points={diamond(l.col, l.row, ZONE_R.hall, tile)} fill={HALL} fillOpacity={hive.dark ? 0.85 : 0.85} stroke="#0F2D5E" strokeWidth={2} />
                   </>;
                 })() : null}
                 {lines.map((l, i) => <Line key={i} {...l} stroke={l.major ? m.major : m.line} strokeWidth={l.major ? 1 : 0.5} />)}
@@ -413,15 +414,15 @@ function RealmOverview({ hive }: { hive: Hive }) {
   const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y);
   return (
     <View style={{ marginTop: space.sm, alignItems: 'center' }}>
-      <Svg width={W} height={H} style={{ backgroundColor: '#FFFFFF', borderRadius: 4 }}>
+      <Svg width={W} height={H} style={{ backgroundColor: MAP.light.bg, borderRadius: 4 }}>
         <Rect x={0.5} y={0.5} width={W - 1} height={H - 1} fill="none" stroke="#94A3B8" />
-        <Polygon points={dia(ZONE_R.forest)} fill={FOREST} fillOpacity={0.6} stroke={FOREST} />
+        <Polygon points={dia(ZONE_R.forest)} fill={FOREST} fillOpacity={0.85} stroke={FOREST} />
         <Polygon points={dia(ZONE_R.hall, LAKE_CENTER)} fill={HALL} fillOpacity={0.85} stroke={HALL} />
         <Circle cx={CENTER.x * k} cy={CENTER.y * k} r={2} fill="#0F172A" />
         {set ? <Rect x={x0 * k} y={y0 * k} width={Math.max(3, (x1 - x0 + 1) * k)} height={Math.max(3, (y1 - y0 + 1) * k)} fill="#F59E0B" stroke="#B45309" /> : null}
       </Svg>
       <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>
-        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1). Green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
+        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1). Light green: outer realm. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
       </Text>
     </View>
   );
