@@ -13,7 +13,7 @@ const GROUPS: { title: string; icon: LucideIcon; ids: string[] }[] = [
   { title: 'Getting started', icon: Sparkles, ids: ['new-player', 'focus', 'save-for-events', 'vip', 'move-data'] },
   { title: 'Events, heroes and combat', icon: Swords, ids: ['event-pages-xa', 'icebound-court-xa', 'alliance-showdown-xa', 'owned-heroes', 'bosses', 'arena'] },
   { title: 'Economy and growth', icon: Coins, ids: ['gathering-pixelking', 'institute', 'glory', 'gold-rush'] },
-  { title: 'Other systems', icon: Flame, ids: ['dragon', 'greenhouse'] },
+  { title: 'Other systems', icon: Flame, ids: ['dragon', 'greenhouse-pixelking'] },
 ];
 
 function GuidePage({ id, onBack }: { id: string; onBack: () => void }) {

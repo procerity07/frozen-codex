@@ -1,4 +1,5 @@
 import { gatheringGuide } from './guideGathering';
+import { greenhouseGuide } from './guideGreenhouse';
 import { iceboundGuide } from './guideIcebound';
 import { eventPagesGuide } from './guideEventPages';
 import { showdownGuide } from './guideShowdown';
@@ -425,14 +426,6 @@ export const guides: Guide[] = [
     ],
   },
   {
-    id: 'greenhouse', title: 'Nursery Greenhouse', summary: 'Seeds, helping other lords and crop upgrades.',
-    sections: [
-      { heading: 'Getting seeds', points: ['Seed tasks refresh at 00:00 UTC (or when you next log in).', 'Refreshing a task can raise its quality — better tasks give better seeds.', 'A higher-level greenhouse gives more tasks and more crop boxes.'] },
-      { heading: 'Growing', points: ['One seed per box. Better seeds grow longer and give more, but are more likely to become unstable.', 'Unstable crops need help from other lords; each help raises the final yield.', 'Helping other lords gives you crops too — visit alliance greenhouses daily.'] },
-      { heading: 'Sources', points: ['Puzzles & Chaos wiki: Nursery Greenhouse (checked Nov 2026).'] },
-    ],
-  },
-  {
     id: 'dragon', title: 'Dragon Lair & Draconic Stones', summary: 'What the dragon gives you and how to grow it (checked in-game).',
     sections: [
       { heading: 'What the dragon does', points: ["The dragon's level raises the limits of its Civil and Military passive skills.", 'Dragon EXP comes from items, killing monsters on the world map, and Feed.', 'Train gives Civil Points; Gift gives resources.', 'The Lair shows limited attempts (5) with a refill timer under Feed / Train / Gift.'] },
@@ -448,6 +441,7 @@ export const guides: Guide[] = [
     ],
   },
   gatheringGuide,
+  greenhouseGuide,
   iceboundGuide,
   eventPagesGuide,
   showdownGuide,
