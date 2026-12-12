@@ -155,7 +155,7 @@ function building(kind: PieceKind, cx: number, cy: number, s: number, tag: strin
     {roofOn('tr', cx, cy - s * 1.29, s * 0.18, s * 0.2, s * 0.22, '#8B3A2E')}
   </>);
   if (kind === 'gate') {
-    // The gate is a huge hooded stone statue on stepped stone, arm held out with a gold staff and lantern.
+    // The gate is a huge hooded stone statue that always faces south-east (screen right) on stepped stone, arm held out with a gold staff and lantern.
     const robe = '#8E959E', shade = '#6B727C', gold = '#D4A93A';
     const top = cy - s * 0.3; // top of the steps
     const hw = s * 0.34, sh = s * 0.17, h = s * 0.8; // robe half-width at the hem, at the shoulders, and height
@@ -172,13 +172,13 @@ function building(kind: PieceKind, cx: number, cy: number, s: number, tag: strin
       <Polyline points={`${cx},${top + s * 0.08} ${cx},${neck + s * 0.2}`} stroke={gold} strokeWidth={1} />
       {/* hood with a dark face */}
       <Polygon points={`${cx - s * 0.2},${neck + s * 0.16} ${cx - s * 0.15},${neck - s * 0.14} ${cx},${neck - s * 0.28} ${cx + s * 0.15},${neck - s * 0.14} ${cx + s * 0.2},${neck + s * 0.16}`} fill={robe} stroke={DARK} strokeWidth={0.6} />
-      <Polygon points={`${cx - s * 0.09},${neck + s * 0.12} ${cx - s * 0.08},${neck - s * 0.06} ${cx},${neck - s * 0.13} ${cx + s * 0.08},${neck - s * 0.06} ${cx + s * 0.09},${neck + s * 0.12}`} fill="#1F2430" />
-      {/* arm out to the left, with a gold staff and a lantern hanging from it */}
-      <Polygon points={`${cx - sh},${neck + s * 0.14} ${cx - s * 0.42},${neck + s * 0.3} ${cx - s * 0.4},${neck + s * 0.4} ${cx - sh},${neck + s * 0.3}`} fill={robe} stroke={DARK} strokeWidth={0.6} />
-      <Polyline points={`${cx - s * 0.44},${neck - s * 0.25} ${cx - s * 0.36},${top - s * 0.05}`} stroke={gold} strokeWidth={1.6} />
-      <Polyline points={`${cx - s * 0.47},${neck - s * 0.25} ${cx - s * 0.42},${neck - s * 0.33} ${cx - s * 0.37},${neck - s * 0.25}`} stroke={gold} strokeWidth={1.2} fill="none" />
-      <Polyline points={`${cx - s * 0.43},${neck + s * 0.36} ${cx - s * 0.43},${neck + s * 0.46}`} stroke={DARK} strokeWidth={0.6} />
-      <Rect x={cx - s * 0.47} y={neck + s * 0.46} width={s * 0.08} height={s * 0.11} fill="#F6C453" stroke={DARK} strokeWidth={0.5} />
+      <Polygon points={`${cx - s * 0.09},${neck + s * 0.12} ${cx - s * 0.08},${neck - s * 0.06} ${cx},${neck - s * 0.13} ${cx + s * 0.08},${neck - s * 0.06} ${cx + s * 0.09},${neck + s * 0.12}`} fill="#1F2430" transform={`translate(${s * 0.06} 0)`} />
+      {/* arm out to the south-east (the way the statue faces), with a gold staff and a lantern hanging from it */}
+      <Polygon points={`${cx + sh},${neck + s * 0.14} ${cx + s * 0.42},${neck + s * 0.3} ${cx + s * 0.4},${neck + s * 0.4} ${cx + sh},${neck + s * 0.3}`} fill={robe} stroke={DARK} strokeWidth={0.6} />
+      <Polyline points={`${cx + s * 0.44},${neck - s * 0.25} ${cx + s * 0.36},${top - s * 0.05}`} stroke={gold} strokeWidth={1.6} />
+      <Polyline points={`${cx + s * 0.47},${neck - s * 0.25} ${cx + s * 0.42},${neck - s * 0.33} ${cx + s * 0.37},${neck - s * 0.25}`} stroke={gold} strokeWidth={1.2} fill="none" />
+      <Polyline points={`${cx + s * 0.43},${neck + s * 0.36} ${cx + s * 0.43},${neck + s * 0.46}`} stroke={DARK} strokeWidth={0.6} />
+      <Rect x={cx + s * 0.39} y={neck + s * 0.46} width={s * 0.08} height={s * 0.11} fill="#F6C453" stroke={DARK} strokeWidth={0.5} />
       {/* gold trim on the shoulders */}
       <Polyline points={`${cx - sh},${neck + s * 0.12} ${cx},${neck + s * 0.06} ${cx + sh},${neck + s * 0.12}`} stroke={gold} strokeWidth={1.2} fill="none" />
     </>);
