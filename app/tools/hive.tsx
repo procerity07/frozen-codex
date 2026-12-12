@@ -365,16 +365,16 @@ export default function HivePlanner() {
             <Search size={15} color={palette.textMuted} />
             <TextInput value={query} onChangeText={setQuery} placeholder="Find a member" placeholderTextColor={palette.textMuted} style={[type.body, { flex: 1, paddingVertical: 8 }]} autoCapitalize="none" />
           </View>
-          <IconPill icon={Users} label={`${waiting.length}`} onPress={() => setPanel('members')} />
-          <IconPill icon={Settings2} onPress={() => setPanel('settings')} />
-          <IconPill icon={Share2} onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
+          <IconPill icon={Users} label={`${waiting.length}`} a11y={`Members, ${waiting.length} not placed`} onPress={() => setPanel('members')} />
+          <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} />
+          <IconPill icon={Share2} a11y="Share plan" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
         </Row>
         <Row style={{ marginTop: space.xs, alignItems: 'center' }}>
-          <IconPill icon={ZoomOut} onPress={() => step(1 / 1.25)} />
-          <IconPill icon={ZoomIn} onPress={() => step(1.25)} />
+          <IconPill icon={ZoomOut} a11y="Zoom out" onPress={() => step(1 / 1.25)} />
+          <IconPill icon={ZoomIn} a11y="Zoom in" onPress={() => step(1.25)} />
           <IconPill icon={Maximize} label="Fit" onPress={fit} />
-          <IconPill icon={BoxSelect} active={!!area} onPress={() => setArea(area ? null : 'start')} />
-          <IconPill icon={hive.dark ? Sun : Moon} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
+          <IconPill icon={BoxSelect} a11y="Choose an area for the hive" active={!!area} onPress={() => setArea(area ? null : 'start')} />
+          <IconPill icon={hive.dark ? Sun : Moon} a11y={hive.dark ? 'Light map' : 'Dark map'} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
           <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
           <Text style={[type.caption, { marginLeft: 4 }]}>{Math.round(zoom * 100)}% · {placed} castle{placed === 1 ? '' : 's'}</Text>
         </Row>
@@ -534,10 +534,10 @@ export default function HivePlanner() {
   );
 }
 
-function IconPill({ icon: Icon, label, onPress, disabled, active }: { icon: typeof Users; label?: string; onPress: () => void; disabled?: boolean; active?: boolean }) {
+function IconPill({ icon: Icon, label, onPress, disabled, active, a11y }: { icon: typeof Users; label?: string; onPress: () => void; disabled?: boolean; active?: boolean; a11y?: string }) {
   const c = disabled ? palette.textMuted : palette.cyan;
   return (
-    <Pressable onPress={onPress} disabled={disabled} style={[st.pill, disabled && { opacity: 0.5 }, active && { borderColor: palette.cyan, backgroundColor: 'rgba(56,189,248,0.15)' }]} accessibilityRole="button" accessibilityState={{ disabled }}>
+    <Pressable onPress={onPress} disabled={disabled} style={[st.pill, disabled && { opacity: 0.5 }, active && { borderColor: palette.cyan, backgroundColor: 'rgba(56,189,248,0.15)' }]} accessibilityRole="button" accessibilityState={{ disabled, selected: active }} accessibilityLabel={a11y ?? label}>
       <Icon size={16} color={c} />
       {label ? <Text style={[type.numberSmall, { color: c }]}>{label}</Text> : null}
     </Pressable>

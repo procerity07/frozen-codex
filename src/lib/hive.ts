@@ -352,12 +352,15 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   const pc = ((hc % 2) + 2) % 2, pr = ((hr % 2) + 2) % 2; // castle spots line up with the bold grid
   const touches = (p: HivePiece) => p.col < a.col1 && p.col + p.size > a.col0 && p.row < a.row1 && p.row + p.size > a.row0;
   // What gets cleared: everything in the area, or only castles ('castles' keeps the buildings already there).
-  const kept = h.pieces.filter((p) => !touches(p) || (what === 'castles' && p.kind !== 'member'));
+  // An alliance has one fort, gate, gather, warehouse and hospital: a new layout with buildings moves them here.
+  const single = new Set<PieceKind>(['fort', 'gate', 'gather', 'warehouse', 'hospital']);
+  const kept = h.pieces.filter((p) => (what === 'castles' ? !touches(p) || p.kind !== 'member' : !touches(p) && !single.has(p.kind)));
   const keptMembers = kept.filter((p) => p.kind === 'member');
   const keptNames = new Set(keptMembers.filter((p) => p.name).map((p) => p.name!.toLowerCase()));
   const room = Math.max(0, MAX_MEMBERS - keptMembers.length);
   const names = h.members.filter((m) => !keptNames.has(m.toLowerCase()));
-  const want = Math.min(room, count ?? (names.length || room));
+  // Default: every name not yet placed; with no list at all, a full set of numbered spots to rename later.
+  const want = Math.min(room, count ?? (h.members.length ? names.length : room));
 
   const taken = new Set<number>();
   const key = (c: number, r: number) => c * 1000 + r;
