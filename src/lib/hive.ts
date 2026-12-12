@@ -475,12 +475,17 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   // Castle spots: free 2×2 squares on the bold grid, nearest the gate first.
   const spots: { col: number; row: number; d: number }[] = [];
   for (let r = a.row0; r + 2 <= a.row1; r++) for (let c = a.col0; c + 2 <= a.col1; c++) {
-    // Spots touching the fort go first (on or off the grid) so it is closed in on every side.
-    const touchesFort = fort && c <= fort.col + 3 && c + 2 >= fort.col && r <= fort.row + 3 && r + 2 >= fort.row && (c + 2 === fort.col || c === fort.col + 3 || r + 2 === fort.row || r === fort.row + 3) && !(c + 2 <= fort.col && r + 2 <= fort.row) && !(c >= fort.col + 3 && r >= fort.row + 3) && !(c + 2 <= fort.col && r >= fort.row + 3) && !(c >= fort.col + 3 && r + 2 <= fort.row);
-    if (!gridOk(c, r) && !touchesFort) continue;
-    // More contact with the fort first; on-grid spots win ties.
-    const contact = touchesFort ? Math.min(c + 2, fort!.col + 3) - Math.max(c, fort!.col) + Math.min(r + 2, fort!.row + 3) - Math.max(r, fort!.row) : 0;
-    spots.push({ col: c, row: r, d: touchesFort ? -contact - (gridOk(c, r) ? 0.5 : 0) : Math.hypot(c + 1 - mx, r + 1 - my) });
+    // Spots touching the fort or gate go first (on or off the grid) so both are closed in with no empty tiles.
+    const contactWith = (q: HivePiece | null) => {
+      if (!q) return 0;
+      const rows = Math.min(r + 2, q.row + q.size) - Math.max(r, q.row), cols = Math.min(c + 2, q.col + q.size) - Math.max(c, q.col);
+      if ((c + 2 === q.col || c === q.col + q.size) && rows > 0) return rows;
+      if ((r + 2 === q.row || r === q.row + q.size) && cols > 0) return cols;
+      return 0;
+    };
+    const contact = contactWith(fort) + contactWith(gate);
+    if (!gridOk(c, r) && !contact) continue;
+    spots.push({ col: c, row: r, d: contact ? -contact - (gridOk(c, r) ? 0.5 : 0) : Math.hypot(c + 1 - mx, r + 1 - my) });
   }
   spots.sort((p, q) => p.d - q.d);
   const firstFree = (n: number, ok: (s: { col: number; row: number }) => boolean = () => true) => {
