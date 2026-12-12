@@ -8,7 +8,7 @@ import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, Se
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
-  CENTER, GRASS, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
+  CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
 } from '@/lib/hive';
 
@@ -338,7 +338,7 @@ export default function HivePlanner() {
         ) : null}
         {hasRef ? (
           <Row style={{ marginTop: 4, flexWrap: 'wrap' }} gap={8}>
-            <Row gap={4}><View style={[st.dot, { backgroundColor: MAP.light.bg }]} /><Text style={type.caption}>Grass: beyond the forest (to 400 from the Hall)</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: MAP.light.bg }]} /><Text style={type.caption}>Grass: 400 out from the forest</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Dark green: forest ({ZONE_R.hall + 2}–{ZONE_R.forest} from the Hall)</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Lake around the Hall of Might</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: SPIRE }]} /><Text style={type.caption}>Hall and spires</Text></Row>
@@ -368,10 +368,9 @@ export default function HivePlanner() {
               onPress={() => { const t = tileAtPoint(touch.current.x, touch.current.y); if (Number.isFinite(t.col) && Number.isFinite(t.row)) tapTile(t.col, t.row); }}>
               <Svg width={W} height={H} pointerEvents="none">
                 {hall && !hive.dark ? (() => {
-                  // Grass reaches GRASS_R steps from the Hall in each direction; beyond it is left blank.
-                  const pt = (x: number, y: number) => { const t = tileOf(hive, x, y); return P(t.col, t.row).split(',').map(Number) as [number, number]; };
-                  const [ax, ay] = pt(GRASS.x0, GRASS.y0), [bx, by] = pt(GRASS.x1, GRASS.y1);
-                  return <Rect x={Math.min(ax, bx)} y={Math.min(ay, by)} width={Math.abs(bx - ax)} height={Math.abs(by - ay)} fill={MAP.light.bg} />;
+                  // Grass: from the forest's edge out GRASS_R steps on every side (GRASS_R / 2 tiles), same shape as the forest.
+                  const g = GRASS_R / 2;
+                  return <Polygon points={quad(hc + ZONE.forest.from - g, hr + ZONE.forest.from - g, hc + ZONE.forest.to + 1 + g, hr + ZONE.forest.to + 1 + g)} fill={MAP.light.bg} />;
                 })() : <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : MAP.light.bg} />}
                 {hall ? <>
                   <Polygon points={quad(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
@@ -640,7 +639,7 @@ function RealmOverview({ hive }: { hive: Hive }) {
   return (
     <View style={{ marginTop: space.sm, alignItems: 'center' }}>
       <Svg width={W} height={H} style={{ backgroundColor: BLANK, borderRadius: 4 }}>
-        <Rect x={GRASS.x0 * k} y={(GRASS.y0 * k) / 2} width={(GRASS.x1 - GRASS.x0) * k} height={((GRASS.y1 - GRASS.y0) * k) / 2} fill={MAP.light.bg} />
+        <Polygon points={dia(ZONE_R.forest + GRASS_R)} fill={MAP.light.bg} />
         <Rect x={0.5} y={0.5} width={W - 1} height={H - 1} fill="none" stroke="#94A3B8" />
         <Polygon points={dia(ZONE_R.forest)} fill={FOREST} fillOpacity={0.85} stroke={FOREST} />
         <Polygon points={dia(ZONE_R.hall)} fill={HALL} fillOpacity={0.85} stroke={HALL} />
@@ -648,7 +647,7 @@ function RealmOverview({ hive }: { hive: Hive }) {
         {set ? <Polygon points={cs.map((c) => P(c.x, c.y)).join(' ')} fill="#F59E0B" stroke="#B45309" strokeWidth={1.5} /> : null}
       </Svg>
       <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>
-        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Grass: beyond the forest, out to 400 from the Hall. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
+        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Grass: from the forest's edge out 400 on every side. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
       </Text>
     </View>
   );
