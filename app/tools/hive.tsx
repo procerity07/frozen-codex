@@ -410,8 +410,8 @@ export default function HivePlanner() {
   })();
   const every = zoom < 0.08 ? 20 : zoom < 0.15 ? 10 : zoom < 0.3 ? 2 : 1;
   const lines: { pts: string; major: boolean }[] = [];
-  for (let c = vis.c0; c <= vis.c1; c++) if ((c - pc) % every === 0) lines.push({ pts: `${P(c, vis.r0)} ${P(c, vis.r1)}`, major: every > 1 || onBold(c, hc) });
-  for (let r = vis.r0; r <= vis.r1; r++) if ((r - pr) % every === 0) lines.push({ pts: `${P(vis.c0, r)} ${P(vis.c1, r)}`, major: every > 1 || onBold(r, hr) });
+  for (let c = vis.c0; c <= vis.c1; c++) if (half(c, hc) % every === 0) lines.push({ pts: `${P(c, vis.r0)} ${P(c, vis.r1)}`, major: every > 1 || onBold(c, hc) });
+  for (let r = vis.r0; r <= vis.r1; r++) if (half(r, hr) % every === 0) lines.push({ pts: `${P(vis.c0, r)} ${P(vis.c1, r)}`, major: every > 1 || onBold(r, hr) });
 
   // Tiles on screen right now (plus a margin), so trees fill the whole visible forest without drawing the off-screen part.
   // Inverts P(): c - r = x / A - rows, c + r = 2y / A.
