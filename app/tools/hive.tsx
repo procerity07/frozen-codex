@@ -155,14 +155,32 @@ function building(kind: PieceKind, cx: number, cy: number, s: number, tag: strin
     {roofOn('tr', cx, cy - s * 1.29, s * 0.18, s * 0.2, s * 0.22, '#8B3A2E')}
   </>);
   if (kind === 'gate') {
-    const [lx, ly] = at(-0.32, 0.32), [rx, ry] = at(0.32, -0.32);
+    // The gate is a huge hooded stone statue on stepped stone, arm held out with a gold staff and lantern.
+    const robe = '#8E959E', shade = '#6B727C', gold = '#D4A93A';
+    const top = cy - s * 0.3; // top of the steps
+    const hw = s * 0.34, sh = s * 0.17, h = s * 0.8; // robe half-width at the hem, at the shoulders, and height
+    const neck = top - h;
     return g(<>
       {glow('gl', 0.95)}
-      {tower('l', lx, ly, s * 0.2, s * 0.7, STONE, roof)}
-      {box('a', cx, cy, s * 0.24, s * 0.52, '#9AA4B1')}
-      {crenels('ac', cx, cy, s * 0.24, s * 0.52, '#9AA4B1')}
-      {box('d', cx + s * 0.12, cy + s * 0.1, s * 0.07, s * 0.3, '#3B2F25')}
-      {tower('r', rx, ry, s * 0.2, s * 0.7, STONE, roof)}
+      {box('s1', cx, cy + s * 0.02, s * 0.62, s * 0.14, '#7C848E')}
+      {box('s2', cx, cy - s * 0.12, s * 0.46, s * 0.1, '#8D959F')}
+      {box('s3', cx, cy - s * 0.22, s * 0.32, s * 0.08, '#9DA5AE')}
+      {/* robe: lit left half, shaded right half, gold hem and centre seam */}
+      <Polygon points={`${cx - hw},${top} ${cx - sh},${neck + s * 0.12} ${cx},${neck + s * 0.06} ${cx},${top + s * 0.08}`} fill={robe} stroke={DARK} strokeWidth={0.6} />
+      <Polygon points={`${cx},${top + s * 0.08} ${cx},${neck + s * 0.06} ${cx + sh},${neck + s * 0.12} ${cx + hw},${top}`} fill={shade} stroke={DARK} strokeWidth={0.6} />
+      <Polyline points={`${cx - hw},${top} ${cx},${top + s * 0.08} ${cx + hw},${top}`} stroke={gold} strokeWidth={1.4} fill="none" />
+      <Polyline points={`${cx},${top + s * 0.08} ${cx},${neck + s * 0.2}`} stroke={gold} strokeWidth={1} />
+      {/* hood with a dark face */}
+      <Polygon points={`${cx - s * 0.2},${neck + s * 0.16} ${cx - s * 0.15},${neck - s * 0.14} ${cx},${neck - s * 0.28} ${cx + s * 0.15},${neck - s * 0.14} ${cx + s * 0.2},${neck + s * 0.16}`} fill={robe} stroke={DARK} strokeWidth={0.6} />
+      <Polygon points={`${cx - s * 0.09},${neck + s * 0.12} ${cx - s * 0.08},${neck - s * 0.06} ${cx},${neck - s * 0.13} ${cx + s * 0.08},${neck - s * 0.06} ${cx + s * 0.09},${neck + s * 0.12}`} fill="#1F2430" />
+      {/* arm out to the left, with a gold staff and a lantern hanging from it */}
+      <Polygon points={`${cx - sh},${neck + s * 0.14} ${cx - s * 0.42},${neck + s * 0.3} ${cx - s * 0.4},${neck + s * 0.4} ${cx - sh},${neck + s * 0.3}`} fill={robe} stroke={DARK} strokeWidth={0.6} />
+      <Polyline points={`${cx - s * 0.44},${neck - s * 0.25} ${cx - s * 0.36},${top - s * 0.05}`} stroke={gold} strokeWidth={1.6} />
+      <Polyline points={`${cx - s * 0.47},${neck - s * 0.25} ${cx - s * 0.42},${neck - s * 0.33} ${cx - s * 0.37},${neck - s * 0.25}`} stroke={gold} strokeWidth={1.2} fill="none" />
+      <Polyline points={`${cx - s * 0.43},${neck + s * 0.36} ${cx - s * 0.43},${neck + s * 0.46}`} stroke={DARK} strokeWidth={0.6} />
+      <Rect x={cx - s * 0.47} y={neck + s * 0.46} width={s * 0.08} height={s * 0.11} fill="#F6C453" stroke={DARK} strokeWidth={0.5} />
+      {/* gold trim on the shoulders */}
+      <Polyline points={`${cx - sh},${neck + s * 0.12} ${cx},${neck + s * 0.06} ${cx + sh},${neck + s * 0.12}`} stroke={gold} strokeWidth={1.2} fill="none" />
     </>);
   }
   if (kind === 'warehouse') {
