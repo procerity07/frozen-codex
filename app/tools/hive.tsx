@@ -23,7 +23,7 @@ const KIND_FILL: Record<PieceKind, string> = {
 const newId = () => `h${Date.now().toString(36)}`;
 /** Map colours for the white (default) and dark backgrounds. */
 const MAP = {
-  light: { bg: '#B5D395', line: '#C3DDB6', major: '#8FB487', text: '#0F172A', ruler: '#475569', member: '#94A3B8', alpha: 0.55 },
+  light: { bg: '#9DC07A', line: '#C3DDB6', major: '#8FB487', text: '#0F172A', ruler: '#475569', member: '#94A3B8', alpha: 0.55 },
   dark: { bg: palette.bg, line: palette.border, major: palette.borderStrong, text: palette.text, ruler: palette.textMuted, member: palette.textSecondary, alpha: 0.35 },
 };
 /** Shorter map labels so building names fit on a 2×2 piece; the edit sheet keeps the full name. */
@@ -336,7 +336,7 @@ export default function HivePlanner() {
         ) : null}
         {hasRef ? (
           <Row style={{ marginTop: 4, flexWrap: 'wrap' }} gap={8}>
-            <Row gap={4}><View style={[st.dot, { backgroundColor: MAP.light.bg }]} /><Text style={type.caption}>Light green: outer realm</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: MAP.light.bg }]} /><Text style={type.caption}>Grass: beyond the forest</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Dark green: forest ({ZONE_R.hall + 2}–{ZONE_R.forest} from the Hall)</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Lake around the Hall of Might</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: SPIRE }]} /><Text style={type.caption}>Hall and spires</Text></Row>
@@ -640,7 +640,7 @@ function RealmOverview({ hive }: { hive: Hive }) {
         {set ? <Polygon points={cs.map((c) => P(c.x, c.y)).join(' ')} fill="#F59E0B" stroke="#B45309" strokeWidth={1.5} /> : null}
       </Svg>
       <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>
-        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Light green: outer realm. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
+        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Grass: beyond the forest. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
       </Text>
     </View>
   );
