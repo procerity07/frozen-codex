@@ -484,7 +484,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       return 0;
     };
     const contact = contactWith(fort) + contactWith(gate);
-    if (!gridOk(c, r) && !contact) continue;
+    const onEdge = forestGap(c, r, 2) === 1;
+    if (!gridOk(c, r) && !contact && !onEdge) continue;
     spots.push({ col: c, row: r, d: contact ? -contact - (gridOk(c, r) ? 0.5 : 0) : Math.hypot(c + 1 - mx, r + 1 - my) });
   }
   spots.sort((p, q) => p.d - q.d);
@@ -584,6 +585,24 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const anyOutpost = covered.size > 0;
     const pick = firstFree(want, anyOutpost ? inside : undefined);
     // If outposts do not reach far enough, fill the rest outside territory and say so.
+    // No gaps along the forest: any empty spot on the forest edge, within the hive and inside territory, takes the
+    // place of the furthest castle that is not itself on the edge or against the fort or gate.
+    if (hasRef && pick.length) {
+      const c0 = Math.min(...pick.map((q) => q.col)), c1 = Math.max(...pick.map((q) => q.col)) + 2;
+      const r0 = Math.min(...pick.map((q) => q.row)), r1 = Math.max(...pick.map((q) => q.row)) + 2;
+      const used = new Set<number>();
+      const take = (q: { col: number; row: number }) => { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) used.add(key(q.col + i, q.row + j)); };
+      pick.forEach(take);
+      const clear = (q: { col: number; row: number }) => [0, 1].every((i) => [0, 1].every((j) => !used.has(key(q.col + i, q.row + j))));
+      const swappable = () => { let k = -1; pick.forEach((q, i) => { if (q.d >= 0 && forestGap(q.col, q.row, 2) > 1 && (k < 0 || q.d > pick[k]!.d)) k = i; }); return k; };
+      for (const e of spots) {
+        if (forestGap(e.col, e.row, 2) !== 1 || e.col < c0 - 1 || e.col + 2 > c1 + 1 || e.row < r0 - 1 || e.row + 2 > r1 + 1) continue;
+        if (!free(e.col, e.row, 2) || !clear(e) || (anyOutpost && !inside(e))) continue;
+        const k = swappable(); if (k < 0) break;
+        const old = pick[k]!; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) used.delete(key(old.col + i, old.row + j));
+        pick[k] = e; take(e);
+      }
+    }
     pick.forEach((s) => mark(s.col, s.row, 2));
     const extra = pick.length < want ? firstFree(want - pick.length) : [];
     uncovered = anyOutpost ? extra.length : 0;
