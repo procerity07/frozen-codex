@@ -8,7 +8,7 @@ import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, Se
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
-  MAP_X, MAP_Y, MEMBER_COLOR, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
+  LANDMARKS, MAP_X, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
 } from '@/lib/hive';
 
@@ -247,7 +247,7 @@ function PieceSheet({ hive, editing, waiting, onClose, onSave, onMove }: {
   };
 
   return (
-    <BottomSheet visible onClose={onClose} title={existing ? (existing.kind === 'member' ? existing.name ?? 'Castle' : KIND_LABELS[existing.kind]) : 'Place on the map'} subtitle={`X:${c.x} Y:${c.y}`}>
+    <BottomSheet visible onClose={onClose} title={existing ? (existing.kind === 'member' ? existing.name ?? 'Castle' : KIND_LABELS[existing.kind]) : 'Place on the map'} subtitle={`X:${c.x} Y:${c.y}${hive.ref.x || hive.ref.y ? ` · ${zoneOf(c.x, c.y)}` : ''}`}>
       <ChipRow>{KINDS.map((k) => <Chip key={k} label={`${KIND_LABELS[k]} (${KIND_SIZE[k]}×${KIND_SIZE[k]})`} active={kind === k} onPress={() => setKind(k)} />)}</ChipRow>
       {kind === 'member' ? (
         <>
@@ -312,6 +312,7 @@ function SettingsSheet({ open, hive, onClose, onSave, onDelete, onImport }: { op
         <NumberField label={`Its X (${MAP_X.min}–${MAP_X.max})`} value={hive.ref.x} onChange={(x) => set({ ref: { ...hive.ref, x: Math.max(0, Math.min(MAP_X.max, x || 0)) } })} />
         <NumberField label={`Its Y (${MAP_Y.min}–${MAP_Y.max})`} value={hive.ref.y} onChange={(y) => set({ ref: { ...hive.ref, y: Math.max(0, Math.min(MAP_Y.max, y || 0)) } })} />
       </Row>
+      <Text style={[type.caption, { marginTop: 4 }]}>Map: X {MAP_X.min}–{MAP_X.max}, Y {MAP_Y.min}–{MAP_Y.max}. Forest ring within about 40 of the Hall of Might. Landmarks: {LANDMARKS.map((l) => `${l.name} ${l.x}:${l.y}`).join(' · ')}.</Text>
       <Row style={{ marginTop: space.sm, justifyContent: 'space-between' }}>
         <View style={{ flex: 1 }}>
           <Text style={type.body}>Y goes up as you move down the plan</Text>

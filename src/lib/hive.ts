@@ -58,6 +58,27 @@ export const MAX_SIDE = 60;
 export const MAP_X = { min: 1, max: 533 };
 export const MAP_Y = { min: 1, max: 1065 };
 
+/** Landmarks read from in-game screens (Realm 453). */
+export const LANDMARKS: { name: string; x: number; y: number }[] = [
+  { name: 'Hall of Might', x: 267, y: 533 },
+  { name: 'North Spire', x: 267, y: 521 },
+  { name: 'East Spire', x: 278, y: 532 },
+  { name: 'South Spire', x: 267, y: 543 },
+  { name: 'West Spire', x: 256, y: 532 },
+];
+const CENTER = { x: 267, y: 533 };
+/**
+ * Map zone of a coordinate. The forest ring is a diamond with corners about 40 from the Hall of Might
+ * (X 227 / 307 at Y 533, Y 493 / 573 at X 267; the X 307 corner is inferred). The Hall of Might and its
+ * four spires sit on an island inside, surrounded by water; its exact edge is not measured.
+ */
+export function zoneOf(x: number, y: number): 'Hall of Might area' | 'Forest ring' | 'Outer realm' {
+  const d = Math.abs(x - CENTER.x) + Math.abs(y - CENTER.y);
+  if (d <= 12) return 'Hall of Might area';
+  if (d <= 40) return 'Forest ring';
+  return 'Outer realm';
+}
+
 /** Describes any part of the plan that falls off the realm map, or null when it all fits. */
 export function offMap(h: Hive): string | null {
   if (h.ref.x === 0 && h.ref.y === 0) return null; // coordinates not set yet
