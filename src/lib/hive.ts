@@ -417,11 +417,17 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     for (let c = col; c < col + size; c++) for (let r = row; r < row + size; r++) if (taken.has(key(c, r)) || !ground(c, r)) return false;
     return true;
   };
-  const near = (size: number, x: number, y: number, parity: boolean) => {
+  // Tiles between a size×size piece and the forest (0 = inside it, 1 = right on its edge).
+  const forestGap = (c: number, r: number, size: number) => {
+    if (!hasRef) return 99;
+    const u = c - hc, v = r - hr, F = ZONE.forest;
+    return Math.max(F.from - (u + size - 1), u - F.to, F.from - (v + size - 1), v - F.to, 0);
+  };
+  const near = (size: number, x: number, y: number, parity: boolean, cost?: (c: number, r: number) => number) => {
     let pick: { col: number; row: number; d: number } | null = null;
     for (let r = a.row0; r + size <= a.row1; r++) for (let c = a.col0; c + size <= a.col1; c++) {
       if (parity && !gridOk(c, r)) continue;
-      const d = Math.hypot(c + size / 2 - x, r + size / 2 - y);
+      const d = Math.hypot(c + size / 2 - x, r + size / 2 - y) + (cost ? cost(c, r) : 0);
       if ((!pick || d < pick.d) && free(c, r, size)) pick = { col: c, row: r, d };
     }
     return pick;
@@ -433,13 +439,24 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   };
   const fail = (): LayoutResult => ({ hive: h, castles: 0, outposts: 0, uncovered: 0, short: want, ok: false });
 
-  const cx = (a.col0 + a.col1) / 2, cy = (a.row0 + a.row1) / 2;
+  let cx = (a.col0 + a.col1) / 2, cy = (a.row0 + a.row1) / 2;
   let fort = kept.find((p) => p.kind === 'fort') ?? null;
   let gate = kept.find((p) => p.kind === 'gate') ?? null;
   let step = gateStep(h, fort ? fort.col + 1.5 : cx, fort ? fort.row + 1.5 : cy);
+  if (what !== 'castles' && hasRef) {
+    // If the area reaches the forest, build the hive against it: move the fort toward the forest so the outer
+    // castles (about 11 tiles out for a full hive) sit right on the edge, with the gather side away from it.
+    const reachOut = Math.ceil(Math.sqrt(Math.min(MAX_MEMBERS, Math.max(want, 1)) * 4) / 2) + 1;
+    const g = forestGap(Math.round(cx - 1.5), Math.round(cy - 1.5), 3);
+    const room = Math.max(0, g - reachOut);
+    const nx = cx + step[0] * room, ny = cy + step[1] * room;
+    if (nx >= a.col0 && nx <= a.col1 && ny >= a.row0 && ny <= a.row1) { cx = nx; cy = ny; }
+    else { cx = Math.min(a.col1 - 2, Math.max(a.col0 + 2, nx)); cy = Math.min(a.row1 - 2, Math.max(a.row0 + 2, ny)); }
+  }
   if (what !== 'castles') {
     // Fort with castles right up against it (like the reference template, without the gap).
-    const spot = near(3, cx, cy, false);
+    // On the castle grid, so the castles beyond the fort line up with the forest edge and sit right against it.
+    const spot = near(3, cx, cy, true);
     if (!spot) return fail();
     fort = add('fort', spot.col, spot.row);
     ring0 = { col: fort.col, row: fort.row };
@@ -523,10 +540,12 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     // Gather just behind where the back row of castles will be, warehouse and hospital beside it.
     const plan = firstFree(want, outposts ? inside : undefined);
     const reach = plan.reduce((m, s) => Math.max(m, s.d), 4);
-    const back = near(2, ax - step[0] * (reach + 2), ay - step[1] * (reach + 2), true);
+    // Kept well away from the forest edge where possible (castles go on the edge instead).
+    const awayFromForest = (c: number, r: number) => Math.max(0, 10 - forestGap(c, r, 2)) * 3;
+    const back = near(2, ax - step[0] * (reach + 2), ay - step[1] * (reach + 2), true, awayFromForest);
     if (back) {
       add('gather', back.col, back.row);
-      for (const kind of ['warehouse', 'hospital'] as const) { const s = near(2, back.col + 1, back.row + 1, true); if (s) add(kind, s.col, s.row); }
+      for (const kind of ['warehouse', 'hospital'] as const) { const s = near(2, back.col + 1, back.row + 1, true, (c, r) => Math.max(0, 10 - forestGap(c, r, 2))); if (s) add(kind, s.col, s.row); }
     }
   }
 
