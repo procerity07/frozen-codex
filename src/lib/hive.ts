@@ -67,6 +67,8 @@ export const LANDMARKS: { name: string; x: number; y: number }[] = [
   { name: 'West Spire', x: 256, y: 532 },
 ];
 export const CENTER = { x: 267, y: 533 };
+/** Lake centre: midway between the spires (Y 521/543, X 256/278), so each spire sits in a corner of the lake. */
+export const LAKE_CENTER = { x: 267, y: 532 };
 /**
  * Zone radii (steps from the Hall of Might, X and Y added), all seen in-game. Water surrounds the Hall of Might
  * out to 13 (shore tiles 261:525, 274:526, 261:541, 273:541 are 14 away); forest runs from there to 40.
@@ -78,8 +80,8 @@ export const ZONE_R = { hall: 13, forest: 40 };
  * four spires sit inside a lake that reaches 13 from it.
  */
 export function zoneOf(x: number, y: number): 'Hall of Might area' | 'Forest ring' | 'Outer realm' {
+  if (Math.abs(x - LAKE_CENTER.x) + Math.abs(y - LAKE_CENTER.y) <= ZONE_R.hall) return 'Hall of Might area';
   const d = Math.abs(x - CENTER.x) + Math.abs(y - CENTER.y);
-  if (d <= ZONE_R.hall) return 'Hall of Might area';
   if (d <= ZONE_R.forest) return 'Forest ring';
   return 'Outer realm';
 }

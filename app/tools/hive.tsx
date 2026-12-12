@@ -8,7 +8,7 @@ import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, Se
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
-  CENTER, LANDMARKS, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
+  CENTER, LAKE_CENTER, LANDMARKS, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
 } from '@/lib/hive';
 
@@ -186,9 +186,10 @@ export default function HivePlanner() {
               <Svg width={W} height={H} pointerEvents="none">
                 {hasRef ? (() => {
                   const c = tileOf(hive, CENTER.x, CENTER.y);
+                  const l = tileOf(hive, LAKE_CENTER.x, LAKE_CENTER.y);
                   return <>
                     <Polygon points={diamond(c.col, c.row, ZONE_R.forest, tile)} fill={FOREST} fillOpacity={hive.dark ? 0.45 : 0.32} stroke={FOREST} strokeWidth={2} />
-                    <Polygon points={diamond(c.col, c.row, ZONE_R.hall, tile)} fill={HALL} fillOpacity={hive.dark ? 0.7 : 0.5} stroke="#0F2D5E" strokeWidth={2} />
+                    <Polygon points={diamond(l.col, l.row, ZONE_R.hall, tile)} fill={HALL} fillOpacity={hive.dark ? 0.7 : 0.5} stroke="#0F2D5E" strokeWidth={2} />
                   </>;
                 })() : null}
                 {lines.map((l, i) => <Line key={i} {...l} stroke={l.major ? m.major : m.line} strokeWidth={l.major ? 1 : 0.5} />)}
@@ -406,7 +407,7 @@ function RealmOverview({ hive }: { hive: Hive }) {
   const k = 0.3; // px per coordinate
   const W = MAP_X.max * k, H = MAP_Y.max * k;
   const P = (x: number, y: number) => `${x * k},${y * k}`;
-  const dia = (r: number) => [P(CENTER.x, CENTER.y - r), P(CENTER.x + r, CENTER.y), P(CENTER.x, CENTER.y + r), P(CENTER.x - r, CENTER.y)].join(' ');
+  const dia = (r: number, o = CENTER) => [P(o.x, o.y - r), P(o.x + r, o.y), P(o.x, o.y + r), P(o.x - r, o.y)].join(' ');
   const set = !!(hive.ref.x || hive.ref.y);
   const a = coordsOf(hive, 0, 0), b = coordsOf(hive, hive.cols - 1, hive.rows - 1);
   const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y);
@@ -415,7 +416,7 @@ function RealmOverview({ hive }: { hive: Hive }) {
       <Svg width={W} height={H} style={{ backgroundColor: '#FFFFFF', borderRadius: 4 }}>
         <Rect x={0.5} y={0.5} width={W - 1} height={H - 1} fill="none" stroke="#94A3B8" />
         <Polygon points={dia(ZONE_R.forest)} fill={FOREST} fillOpacity={0.6} stroke={FOREST} />
-        <Polygon points={dia(ZONE_R.hall)} fill={HALL} fillOpacity={0.85} stroke={HALL} />
+        <Polygon points={dia(ZONE_R.hall, LAKE_CENTER)} fill={HALL} fillOpacity={0.85} stroke={HALL} />
         <Circle cx={CENTER.x * k} cy={CENTER.y * k} r={2} fill="#0F172A" />
         {set ? <Rect x={x0 * k} y={y0 * k} width={Math.max(3, (x1 - x0 + 1) * k)} height={Math.max(3, (y1 - y0 + 1) * k)} fill="#F59E0B" stroke="#B45309" /> : null}
       </Svg>
