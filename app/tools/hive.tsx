@@ -28,6 +28,10 @@ const MAP = {
 };
 /** Space for the coordinate ruler along the top and left edges. */
 const RULER = 22;
+/** Shorter map labels so building names fit on a 2×2 piece; the edit sheet keeps the full name. */
+const SHORT_LABEL: Partial<Record<PieceKind, string>> = { warehouse: 'Ware-\nhouse', hospital: 'Hos-\npital', gather: 'Gather' };
+/** Grid ink: translucent so it reads on the realm, forest and lake colours alike. */
+const GRID = { minor: 'rgba(10,30,15,0.10)', major: 'rgba(10,30,15,0.38)', cell: 'rgba(10,30,15,0.06)' };
 /** Zone colours picked to look like the in-game realm map: dark pine forest, deep blue lake. */
 const FOREST = '#2E6B3C';
 const HALL = '#1E4FA0';
@@ -193,7 +197,12 @@ export default function HivePlanner() {
                     <Polygon points={diamond(l.col, l.row, ZONE_R.hall, tile)} fill={HALL} fillOpacity={hive.dark ? 0.85 : 0.85} stroke="#0F2D5E" strokeWidth={2} />
                   </>;
                 })() : null}
-                {lines.map((l, i) => <Line key={i} {...l} stroke={l.major ? m.major : m.line} strokeWidth={l.major ? 1 : 0.5} />)}
+                {/* Every 2×2 castle square is outlined and every other one shaded, so castle spots read at a glance. */}
+                {Array.from({ length: Math.ceil(hive.rows / 2) * Math.ceil(hive.cols / 2) }, (_, i) => {
+                  const bc = i % Math.ceil(hive.cols / 2), br = Math.floor(i / Math.ceil(hive.cols / 2));
+                  return (bc + br) % 2 ? <Rect key={`c${i}`} x={bc * 2 * tile} y={br * 2 * tile} width={2 * tile} height={2 * tile} fill={hive.dark ? 'rgba(255,255,255,0.05)' : GRID.cell} /> : null;
+                })}
+                {lines.map((l, i) => <Line key={i} {...l} stroke={hive.dark ? (l.major ? m.major : m.line) : (l.major ? GRID.major : GRID.minor)} strokeWidth={l.major ? 1.2 : 0.5} />)}
                 {hasRef ? LANDMARKS.map((l) => {
                   const t = tileOf(hive, l.x, l.y);
                   if (t.col < 0 || t.row < 0 || t.col >= hive.cols || t.row >= hive.rows) return null;
@@ -218,8 +227,8 @@ export default function HivePlanner() {
                     hitIds.has(p.id) && { borderColor: m.text, borderWidth: 3 }, isRef && { borderColor: palette.cyan, borderWidth: 2 }, moving?.id === p.id && { opacity: 0.4 }]}
                   accessibilityLabel={p.kind === 'member' ? `${p.name}` : KIND_LABELS[p.kind]}>
                   {zoom >= 0.4 && p.size > 1 ? (
-                    <Text style={[st.pieceText, { color: m.text, fontSize: Math.max(7, Math.round(10 * zoom)) }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={2}>
-                      {p.kind === 'member' ? p.name : KIND_LABELS[p.kind].toUpperCase()}
+                    <Text style={[st.pieceText, { color: m.text, fontSize: Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom)) }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={2}>
+                      {p.kind === 'member' ? p.name : (SHORT_LABEL[p.kind] ?? KIND_LABELS[p.kind]).toUpperCase()}
                     </Text>
                   ) : null}
                   {zoom >= 0.9 && p.size > 1 ? <Text style={[st.pieceXY, { color: m.ruler }]}>{xy.x}:{xy.y}</Text> : null}
