@@ -33,7 +33,7 @@ export interface Hive {
 export const KIND_LABELS: Record<PieceKind, string> = {
   member: 'Member castle', fort: 'Fort', gate: 'Gate', gather: 'Alliance Gather', warehouse: 'Alliance Warehouse', hospital: 'Alliance Hospital', outpost: 'Outpost', blocked: 'Blocked',
 };
-export const KIND_SIZE: Record<PieceKind, number> = { member: 2, fort: 3, gate: 2, gather: 2, warehouse: 2, hospital: 2, outpost: 1, blocked: 1 };
+export const KIND_SIZE: Record<PieceKind, number> = { member: 2, fort: 3, gate: 3, gather: 2, warehouse: 2, hospital: 2, outpost: 1, blocked: 1 };
 
 /** Order shown in the picker: Alliance member, Farm, Alliance building first. */
 export const HIVE_COLORS: HiveColor[] = ['gold', 'green', 'blue', 'red', 'orange', 'purple', 'pink', 'grey'];
@@ -218,13 +218,20 @@ export function normalizeLegend(raw: unknown): Record<HiveColor, string> {
  */
 function placeOld(out: Hive, p: Partial<HivePiece> & { kind: PieceKind; col: number; row: number }): Hive {
   const direct = putPiece(out, p);
-  if (direct || p.kind !== 'fort') return direct ?? out;
-  for (const [dc, dr] of [[-1, -1], [-1, 0], [0, -1]] as const) {
-    const n = putPiece(out, { ...p, col: p.col + dc, row: p.row + dr });
-    if (n) return n;
+  if (direct || (p.kind !== 'fort' && p.kind !== 'gate')) return direct ?? out;
+  // It grew to 3×3: try the nearest free spot (closest first); if there is none, make the plan a tile bigger and try again.
+  const tries: [number, number][] = [];
+  for (let dc = -6; dc <= 6; dc++) for (let dr = -6; dr <= 6; dr++) tries.push([dc, dr]);
+  tries.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+  let plan = out;
+  for (let grow = 0; grow < 4; grow++) {
+    for (const [dc, dr] of tries) {
+      const n = putPiece(plan, { ...p, col: p.col + dc, row: p.row + dr });
+      if (n) return n;
+    }
+    plan = { ...plan, cols: Math.min(MAX_SIDE, plan.cols + 1), rows: Math.min(MAX_SIDE, plan.rows + 1) };
   }
-  const grown: Hive = { ...out, cols: Math.min(MAX_SIDE, out.cols + 1), rows: Math.min(MAX_SIDE, out.rows + 1) };
-  return putPiece(grown, p) ?? out;
+  return out;
 }
 
 export function migrateHive(raw: unknown): Hive {
@@ -259,8 +266,9 @@ export function migrateHive(raw: unknown): Hive {
   const rows = clamp(Number(h.rows ?? 24), 2, MAX_SIDE);
   let out: Hive = { ...base, cols, rows, pieces: [], ref: { col: clamp(Number(ref.col), 0, cols - 1), row: clamp(Number(ref.row), 0, rows - 1), ...refXY } };
   const list = (Array.isArray(h.pieces) ? h.pieces : []).map((p) => (typeof p === 'object' && p ? p : {}) as Record<string, unknown>);
-  // Forts last, so a grown Fort only moves around pieces that are already placed.
-  list.sort((a, b) => Number(a.kind === 'fort') - Number(b.kind === 'fort'));
+  // Forts and gates (both grew to 3×3) last, so they only move around pieces that are already placed.
+  const big = (k: unknown) => Number(k === 'fort' || k === 'gate');
+  list.sort((a, b) => big(a.kind) - big(b.kind));
   for (const q of list) {
     if (!isKind(q.kind)) continue;
     out = placeOld(out, { id: typeof q.id === 'string' ? q.id : undefined, kind: q.kind, col: Number(q.col), row: Number(q.row), name: typeof q.name === 'string' ? q.name : undefined, color: isColor(q.color) ? q.color : undefined });
@@ -393,12 +401,12 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     fort = cleanPiece({ kind: 'fort', col: ring.col + 1, row: ring.row + 1 });
     out.push(fort);
     step = gateStep(h, fort.col + 1.5, fort.row + 1.5);
-    const g = near(2, fort.col + 1.5 + step[0] * 4, fort.row + 1.5 + step[1] * 4, true);
+    const g = near(3, fort.col + 1.5 + step[0] * 4, fort.row + 1.5 + step[1] * 4, false);
     gate = g ? add('gate', g.col, g.row) : null;
   } else if (fort) {
     mark(fort.col - 1, fort.row - 1, 5); // keep the ring round an existing fort clear too
   }
-  const ax = gate ? gate.col + 1 : fort ? fort.col + 1.5 : cx, ay = gate ? gate.row + 1 : fort ? fort.row + 1.5 : cy;
+  const ax = gate ? gate.col + 1.5 : fort ? fort.col + 1.5 : cx, ay = gate ? gate.row + 1.5 : fort ? fort.row + 1.5 : cy;
 
   // Castle spots: free 2×2 squares on the bold grid, nearest the gate first.
   const spots: { col: number; row: number; d: number }[] = [];
