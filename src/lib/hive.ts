@@ -305,3 +305,49 @@ export function importCode(text: string, id: string): Hive {
   });
   return migrateHive({ id, name: raw.n, cols: raw.c, rows: raw.r, pieces, ref: raw.ref, yDown: raw.yd, members: raw.l, legend: raw.lg, outpostTiles: raw.ot });
 }
+
+/**
+ * Starter hive template (24×24 tiles), laid out from a community plan: fort in the middle, gate just below it,
+ * alliance gather in the top-right corner and five outposts. Castle spots are numbered from the gate side
+ * outwards, row by row, so the top of the member list lands closest to the gate.
+ * Spots are [col, rowFromBottom] in tiles; each template row is 2 tiles tall.
+ */
+const T_ROWS: number[][] = [
+  [0, 2, 4, 6, 8, 10, 12, 14, 16, 18],
+  [0, 2, 4, 6, 8, 10, 12, 14, 16, 18],
+  [0, 2, 5, 7, 11, 13, 16, 18],
+  [0, 2, 4, 6, 8, 10, 12, 14, 16, 18],
+  [0, 2, 4, 6, 12, 14, 16, 18],
+  [0, 2, 4, 6, 12, 14, 16, 18],
+  [0, 2, 4, 6, 8, 10, 12, 14, 16, 18],
+  [0, 2, 5, 7, 9, 11, 13, 16, 18],
+  [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22],
+  [0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 22],
+  [16, 18, 20, 22],
+  [16, 18, 20],
+];
+export const TEMPLATE_SIZE = 24;
+export const TEMPLATE_SPOTS = T_ROWS.reduce((n, r) => n + r.length, 0);
+
+/** Replaces the plan's pieces with the template and places members in list order (top of the list nearest the gate). */
+export function applyTemplate(h: Hive): Hive {
+  const S = TEMPLATE_SIZE;
+  const top = (rb: number) => S - 2 * (rb + 1); // plan row of a template row's upper tile
+  const base = h.cols < S || h.rows < S ? resize(h, Math.max(h.cols, S), Math.max(h.rows, S)) : h;
+  const pieces: HivePiece[] = [
+    cleanPiece({ kind: 'fort', col: 8, row: top(5) }),
+    cleanPiece({ kind: 'gate', col: 9, row: top(2) }),
+    cleanPiece({ kind: 'gather', col: 22, row: top(11) }),
+    cleanPiece({ kind: 'outpost', col: 4, row: top(2) + 1 }),
+    cleanPiece({ kind: 'outpost', col: 15, row: top(2) + 1 }),
+    cleanPiece({ kind: 'outpost', col: 4, row: top(7) }),
+    cleanPiece({ kind: 'outpost', col: 15, row: top(7) }),
+    cleanPiece({ kind: 'outpost', col: 19, row: top(9) }),
+  ];
+  let i = 0;
+  T_ROWS.forEach((cols, rb) => cols.forEach((col) => {
+    const name = base.members[i++];
+    if (name) pieces.push(cleanPiece({ kind: 'member', col, row: top(rb), name, color: MEMBER_COLOR }));
+  }));
+  return { ...base, pieces };
+}

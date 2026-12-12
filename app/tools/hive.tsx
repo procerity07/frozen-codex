@@ -10,6 +10,7 @@ import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
   CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
+  applyTemplate, TEMPLATE_SIZE, TEMPLATE_SPOTS,
 } from '@/lib/hive';
 
 /** On-screen size of one map tile at 100% zoom. A castle is 2×2 tiles. */
@@ -486,7 +487,11 @@ export default function HivePlanner() {
           onSave={(h) => { commit(h); setEditing(null); }}
           onMove={(p) => { setEditing(null); setMoving(p); }} />
       ) : null}
-      <MembersSheet open={panel === 'members'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive} />
+      <MembersSheet open={panel === 'members'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
+        onTemplate={(h) => Alert.alert('Build the template?', 'This replaces everything on this plan with the template and places your members in list order. Undo brings the old layout back.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Build', onPress: () => { commit(applyTemplate(h)); setPanel('none'); } },
+        ])} />
       <SettingsSheet open={panel === 'settings'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
         onImport={() => setPanel('import')}
         onDelete={() => Alert.alert('Delete this plan?', `"${hive.name}" will be removed from this phone.`, [
@@ -569,7 +574,7 @@ function PieceSheet({ hive, editing, waiting, onClose, onSave, onMove }: {
   );
 }
 
-function MembersSheet({ open, hive, onClose, onSave }: { open: boolean; hive: Hive; onClose: () => void; onSave: (h: Hive) => void }) {
+function MembersSheet({ open, hive, onClose, onSave, onTemplate }: { open: boolean; hive: Hive; onClose: () => void; onSave: (h: Hive) => void; onTemplate: (h: Hive) => void }) {
   const [text, setText] = useState(hive.members.join('\n'));
   const waiting = unplaced(hive);
   return (
@@ -577,6 +582,9 @@ function MembersSheet({ open, hive, onClose, onSave }: { open: boolean; hive: Hi
       <Text style={type.caption}>Paste your member list, one name per line (or separated by commas). Placed names drop off the "not placed" list.</Text>
       <TextInput value={text} onChangeText={setText} multiline placeholder={'Crisa\nSemiX\n~-Ice-~'} placeholderTextColor={palette.textMuted} style={[type.body, st.textarea]} autoCapitalize="none" />
       <Button label="Save list" onPress={() => { onSave({ ...hive, members: parseMembers(text) }); onClose(); }} />
+      <SectionHeader title="Quick start: hive template" subtitle={`Up to ${TEMPLATE_SPOTS} castles on a ${TEMPLATE_SIZE}×${TEMPLATE_SIZE} plan`} />
+      <Text style={type.caption}>Put your strongest players at the top of the list. The template places the fort, gate, alliance gather and outposts, then fills castles in list order: the first names go in the rows right next to the gate, and each row after that is a step further out. Weaker players and farms end up on the far side. You can still move anyone afterwards by tapping their castle.</Text>
+      <Button label="Build from template" variant="secondary" onPress={() => onTemplate({ ...hive, members: parseMembers(text) })} />
       {waiting.length ? <Text style={[type.caption, { marginTop: space.md }]}>Not placed: {waiting.join(', ')}</Text> : null}
     </BottomSheet>
   );
