@@ -2,7 +2,7 @@ import React, { Fragment, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
-import { Copy, Download, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
+import { BoxSelect, Copy, Download, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -10,7 +10,7 @@ import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
   CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
-  applyTemplate, TEMPLATE_SIZE, TEMPLATE_SPOTS,
+  applyTemplate, autoLayout, TEMPLATE_H, TEMPLATE_SPOTS, TEMPLATE_W, type Area,
 } from '@/lib/hive';
 
 /** On-screen size of one map tile at 100% zoom. A castle is 2×2 tiles. */
@@ -228,6 +228,8 @@ export default function HivePlanner() {
   const [zoom, setZoom] = useState(1);
   // Where the last touch on the map began; read on press-in, when the browser can still measure it.
   const touch = useRef({ x: NaN, y: NaN });
+  // Choose-area mode: null = off, 'start' = waiting for the first corner, otherwise the first corner tapped.
+  const [area, setArea] = useState<null | 'start' | { col: number; row: number }>(null);
   // Visible part of the map in map pixels; scroll offsets are snapped to 150px steps so scrolling only re-draws trees now and then.
   const win = useWindowDimensions();
   const [view, setView] = useState({ x: 0, y: 0, w: win.width, h: win.height });
@@ -290,6 +292,17 @@ export default function HivePlanner() {
   const tapTile = (col: number, row: number) => {
     if (col < 0 || row < 0 || col >= hive.cols || row >= hive.rows) return;
     haptic();
+    if (area === 'start') { setArea({ col, row }); return; }
+    if (area) {
+      const box: Area = { col0: Math.min(area.col, col), row0: Math.min(area.row, row), col1: Math.max(area.col, col) + 1, row1: Math.max(area.row, row) + 1 };
+      setArea(null);
+      const res = autoLayout(hive, box);
+      if (!res.placed && !res.hive.pieces.some((p) => p.kind === 'fort' && !hive.pieces.includes(p))) { Alert.alert('Area too small', 'There is no open ground for a fort there. Pick a bigger area, away from the forest.'); return; }
+      Alert.alert('Lay out the hive here?',
+        `${res.usedTemplate ? 'Your template fits here, turned so the gate faces the Hall of Might.' : 'Castles are laid out in rings out from the gate (the full template is used when your list nearly fills it and there is room).'} ${res.placed} castle${res.placed === 1 ? '' : 's'} placed in list order${res.left ? `; ${res.left} member${res.left === 1 ? '' : 's'} did not fit` : ''}. Anything already in the area is replaced (Undo brings it back).`,
+        [{ text: 'Cancel', style: 'cancel' }, { text: 'Lay out', onPress: () => commit(res.hive) }]);
+      return;
+    }
     if (moving) {
       // Place the moving piece with its top-left on the tapped tile (nudged back inside the plan).
       const c = Math.min(col, hive.cols - moving.size);
@@ -354,6 +367,7 @@ export default function HivePlanner() {
           <IconPill icon={ZoomOut} onPress={() => step(1 / 1.25)} />
           <IconPill icon={ZoomIn} onPress={() => step(1.25)} />
           <IconPill icon={Maximize} label="Fit" onPress={fit} />
+          <IconPill icon={BoxSelect} active={!!area} onPress={() => setArea(area ? null : 'start')} />
           <IconPill icon={hive.dark ? Sun : Moon} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
           <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
           <Text style={[type.caption, { marginLeft: 4 }]}>{Math.round(zoom * 100)}% · {placed} castle{placed === 1 ? '' : 's'}</Text>
@@ -380,9 +394,11 @@ export default function HivePlanner() {
           </Row>
         ) : (
           <Text style={[type.caption, { marginTop: 4 }]}>
-            {query
+            {area === 'start' ? 'Choose area: tap one corner of where you want the hive. Tap the dashed-box button again to cancel.'
+              : area ? 'Now tap the opposite corner. The fort, gate and buildings go in, then castles in member-list order from the gate outwards.'
+              : query
               ? (hits.length ? hits.map((p) => { const c = coordsOf(hive, p.col, p.row); return `${p.name} X:${c.x} Y:${c.y}`; }).join(' · ') : 'No member with that name')
-              : 'Tap an empty tile to place a castle; tap a castle to edit or move it.'}
+              : 'Tap an empty tile to place a castle; tap a castle to edit or move it. The dashed-box button lays out a whole hive in an area you pick.'}
           </Text>
         )}
       </View>
@@ -413,6 +429,7 @@ export default function HivePlanner() {
                   return (bc + br) % 2 && c1 > c0 && r1 > r0 ? <Polygon key={`c${i}`} points={quad(c0, r0, c1, r1)} fill={hive.dark ? 'rgba(255,255,255,0.05)' : GRID.cell} /> : null;
                 })}
                 {lines.map((l, i) => <Polyline key={i} points={l.pts} stroke={hive.dark ? (l.major ? m.major : m.line) : (l.major ? GRID.major : GRID.minor)} strokeWidth={l.major ? 1.2 : 0.5} fill="none" />)}
+                {area && area !== 'start' ? <Polygon points={quad(area.col, area.row, area.col + 1, area.row + 1)} fill={palette.cyan} fillOpacity={0.5} stroke={palette.cyan} strokeWidth={2} /> : null}
                 {outpostAreas(hive).map((a, i) => <Polygon key={`o${i}`} points={quad(a.col0, a.row0, a.col1 + 1, a.row1 + 1)} fill={palette.success} fillOpacity={0.1} stroke={palette.success} strokeWidth={2} />)}
                 {hive.pieces.map((p) => {
                   const fill = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? m.member : KIND_FILL[p.kind];
@@ -503,10 +520,10 @@ export default function HivePlanner() {
   );
 }
 
-function IconPill({ icon: Icon, label, onPress, disabled }: { icon: typeof Users; label?: string; onPress: () => void; disabled?: boolean }) {
+function IconPill({ icon: Icon, label, onPress, disabled, active }: { icon: typeof Users; label?: string; onPress: () => void; disabled?: boolean; active?: boolean }) {
   const c = disabled ? palette.textMuted : palette.cyan;
   return (
-    <Pressable onPress={onPress} disabled={disabled} style={[st.pill, disabled && { opacity: 0.5 }]} accessibilityRole="button" accessibilityState={{ disabled }}>
+    <Pressable onPress={onPress} disabled={disabled} style={[st.pill, disabled && { opacity: 0.5 }, active && { borderColor: palette.cyan, backgroundColor: 'rgba(56,189,248,0.15)' }]} accessibilityRole="button" accessibilityState={{ disabled }}>
       <Icon size={16} color={c} />
       {label ? <Text style={[type.numberSmall, { color: c }]}>{label}</Text> : null}
     </Pressable>
@@ -582,8 +599,8 @@ function MembersSheet({ open, hive, onClose, onSave, onTemplate }: { open: boole
       <Text style={type.caption}>Paste your member list, one name per line (or separated by commas). Placed names drop off the "not placed" list.</Text>
       <TextInput value={text} onChangeText={setText} multiline placeholder={'Crisa\nSemiX\n~-Ice-~'} placeholderTextColor={palette.textMuted} style={[type.body, st.textarea]} autoCapitalize="none" />
       <Button label="Save list" onPress={() => { onSave({ ...hive, members: parseMembers(text) }); onClose(); }} />
-      <SectionHeader title="Quick start: hive template" subtitle={`Up to ${TEMPLATE_SPOTS} castles on a ${TEMPLATE_SIZE}×${TEMPLATE_SIZE} plan`} />
-      <Text style={type.caption}>Put your strongest players at the top of the list. The template places the fort, gate, alliance gather and outposts, then fills castles in list order: the first names go in the rows right next to the gate, and each row after that is a step further out. Weaker players and farms end up on the far side. You can still move anyone afterwards by tapping their castle.</Text>
+      <SectionHeader title="Quick start: hive template" subtitle={`Up to ${TEMPLATE_SPOTS} castles on a ${TEMPLATE_W}×${TEMPLATE_H} plan`} />
+      <Text style={type.caption}>Put your strongest players at the top of the list. The template places the fort, gate, alliance gather (with the warehouse and hospital beside it) and outposts, then fills castles in list order: the first names go in the rows right next to the gate, and each row after that is a step further out. Weaker players and farms end up on the far side. You can still move anyone afterwards by tapping their castle.</Text>
       <Button label="Build from template" variant="secondary" onPress={() => onTemplate({ ...hive, members: parseMembers(text) })} />
       {waiting.length ? <Text style={[type.caption, { marginTop: space.md }]}>Not placed: {waiting.join(', ')}</Text> : null}
     </BottomSheet>
