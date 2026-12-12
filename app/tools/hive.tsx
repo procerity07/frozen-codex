@@ -285,6 +285,10 @@ export default function HivePlanner() {
   }
 
   /** Saves a map change and remembers the previous version for Undo. */
+  const deletePlan = () => Alert.alert('Delete this plan?', `"${hive.name}" will be removed from this device. This can't be undone.`, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete', style: 'destructive', onPress: () => { removeHive(hive.id); setActiveId(null); setHistory([]); setPanel('none'); } },
+  ]);
   const commit = (next: Hive) => { setHistory((hs) => [...hs.slice(-(UNDO_MAX - 1)), hive]); saveHive(next); };
   const undo = () => { const prev = history[history.length - 1]; if (!prev || prev.id !== hive.id) { setHistory([]); return; } haptic(); setHistory((hs) => hs.slice(0, -1)); saveHive(prev); };
   const canUndo = history.length > 0 && history[history.length - 1]!.id === hive.id;
@@ -410,6 +414,7 @@ export default function HivePlanner() {
         <ChipRow>
           {hives.map((h) => <Chip key={h.id} label={h.name} active={h.id === hive.id} onPress={() => setActiveId(h.id)} />)}
           <Chip label="+ New" onPress={create} />
+          <Chip label="Delete" leading={<Trash size={14} color={palette.danger} />} onPress={deletePlan} />
         </ChipRow>
         <Row style={{ marginTop: space.xs }}>
           <View style={st.search}>
@@ -613,10 +618,7 @@ export default function HivePlanner() {
         onFill={(h) => { const r = fillSpots(h); if (!r.filled) { Alert.alert('Nothing to fill', 'There are no "Spot" castles left, or every name on your list is already placed.'); return; } commit(r.hive); setPanel('none'); }} />
       <SettingsSheet open={panel === 'settings'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
         onImport={() => setPanel('import')} onGoTo={goTo}
-        onDelete={() => Alert.alert('Delete this plan?', `"${hive.name}" will be removed from this phone.`, [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Delete', style: 'destructive', onPress: () => { removeHive(hive.id); setActiveId(null); setPanel('none'); } },
-        ])} />
+        onDelete={deletePlan} />
       <ImportSheet open={panel === 'import'} onClose={() => setPanel('none')} onImport={(h) => { saveHive(h); setActiveId(h.id); }} />
     </View>
   );
