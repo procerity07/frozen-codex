@@ -445,7 +445,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     fort = cleanPiece({ kind: 'fort', col: ring.col + 1, row: ring.row + 1 });
     out.push(fort);
     step = gateStep(h, fort.col + 1.5, fort.row + 1.5);
-    const g = near(3, fort.col + 1.5 + step[0] * 4, fort.row + 1.5 + step[1] * 4, false);
+    // Like the reference template: one row of castles between the fort's clear ring and the gate.
+    const g = near(3, fort.col + 1.5 + step[0] * 6, fort.row + 1.5 + step[1] * 6, false);
     gate = g ? add('gate', g.col, g.row) : null;
   } else if (fort) {
     mark(fort.col - 1, fort.row - 1, 5); // keep the ring round an existing fort clear too
@@ -453,11 +454,14 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   }
   const ax = gate ? gate.col + 1.5 : fort ? fort.col + 1.5 : cx, ay = gate ? gate.row + 1.5 : fort ? fort.row + 1.5 : cy;
 
+  // The hive is built round the fort (a little toward the gate), like the reference template; names still go
+  // nearest the gate first.
+  const mx = fort && gate ? (fort.col + 1.5) * 0.7 + (gate.col + 1.5) * 0.3 : ax, my = fort && gate ? (fort.row + 1.5) * 0.7 + (gate.row + 1.5) * 0.3 : ay;
   // Castle spots: free 2×2 squares on the bold grid, nearest the gate first.
   const spots: { col: number; row: number; d: number }[] = [];
   for (let r = a.row0; r + 2 <= a.row1; r++) for (let c = a.col0; c + 2 <= a.col1; c++) {
     if (!gridOk(c, r)) continue;
-    spots.push({ col: c, row: r, d: Math.hypot(c + 1 - ax, r + 1 - ay) });
+    spots.push({ col: c, row: r, d: Math.hypot(c + 1 - mx, r + 1 - my) });
   }
   spots.sort((p, q) => p.d - q.d);
   const firstFree = (n: number, ok: (s: { col: number; row: number }) => boolean = () => true) => {
@@ -497,6 +501,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       const ox = gc - dx, oy = gr - dy;
       const tiles = shape.map(([u, v]) => ({ col: ox + u! * span + before, row: oy + v! * span + before }));
       if (!tiles.every((t) => free(t.col, t.row, 1))) continue;
+      // Keep outposts off the first row of castles round the fort so the gap stays even.
+      if (ring0 && tiles.some((t) => t.col >= ring0!.col - 2 && t.col < ring0!.col + 7 && t.row >= ring0!.row - 2 && t.row < ring0!.row + 7)) continue;
       const cov = new Set<number>();
       for (const t of tiles) for (let c = t.col - before; c <= t.col + after; c++) for (let r = t.row - before; r <= t.row + after; r++) cov.add(key(c, r));
       tiles.forEach((t) => taken.add(key(t.col, t.row)));
@@ -555,6 +561,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     pick.forEach((s) => mark(s.col, s.row, 2));
     const extra = pick.length < want ? firstFree(want - pick.length) : [];
     uncovered = anyOutpost ? extra.length : 0;
+    const byGate = (q: { col: number; row: number }) => Math.hypot(q.col + 1 - ax, q.row + 1 - ay);
+    pick.sort((p, q) => byGate(p) - byGate(q)); extra.sort((p, q) => byGate(p) - byGate(q));
     [...pick, ...extra].forEach((s, i) => add('member', s.col, s.row, names[i] ?? spotName(keptMembers.length + i + 1)));
     castles = pick.length + extra.length;
   }
