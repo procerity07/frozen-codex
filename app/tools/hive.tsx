@@ -10,7 +10,7 @@ import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
   CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
-  applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, WORLD_HALF, type Area, type LayoutWhat,
+  applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, MAX_OUTPOSTS, outpostCount, WORLD_HALF, type Area, type LayoutWhat,
 } from '@/lib/hive';
 
 /** On-screen size of one map tile at 100% zoom. A castle is 2×2 tiles. */
@@ -334,7 +334,7 @@ export default function HivePlanner() {
       const parts = [
         layoutWhat !== 'castles' ? `Fort (with a clear ring for enemy circles), gate facing ${hasRef ? 'the Hall of Might' : 'the front'}, gather with warehouse and hospital, and ${res.outposts} outpost${res.outposts === 1 ? '' : 's'}.` : '',
         layoutWhat !== 'buildings' ? `${res.castles} castle${res.castles === 1 ? '' : 's'} in list order from the gate outwards${res.castles > waiting.length ? ' (spots past your list are named "Spot 1", "Spot 2"… to rename or fill later)' : ''}.` : '',
-        res.uncovered ? `${res.uncovered} castle${res.uncovered === 1 ? ' is' : 's are'} outside outpost territory: add outposts or pick a bigger area.` : '',
+        res.uncovered ? `${res.uncovered} castle${res.uncovered === 1 ? ' is' : 's are'} outside outpost territory. You can have at most ${MAX_OUTPOSTS} outposts, so try a more compact area or move castles closer together.` : '',
         res.short ? `${res.short} did not fit.` : '',
         'Anything already in the area is replaced (Undo brings it back).',
       ].filter(Boolean).join(' ');
@@ -622,6 +622,7 @@ function PieceSheet({ hive, editing, waiting, onClose, onSave, onMove }: {
     const pr = existing ? row : Math.min(row, hive.rows - size);
     if (kind === 'member' && !name.trim()) { Alert.alert('Add a name', 'Type the member name or pick one from your list.'); return; }
     if (!canPlace(hive, pc, pr, size, existing?.id)) { Alert.alert('No room here', `A ${KIND_LABELS[kind].toLowerCase()} needs ${size}×${size} free tiles. Move or clear what is in the way.`); return; }
+    if (kind === 'outpost' && existing?.kind !== 'outpost' && outpostCount(hive) >= MAX_OUTPOSTS) { Alert.alert('Outpost limit', `An alliance can have at most ${MAX_OUTPOSTS} outposts. Move or remove one first.`); return; }
     const next = putPiece(hive, { id: existing?.id, kind, col: pc, row: pr, name, color });
     if (next) onSave(next);
   };

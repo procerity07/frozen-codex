@@ -416,6 +416,7 @@ ok(searchEverything('boyd')[0]?.title === 'Boyd' && searchEverything('oblivion')
   ok(resize(h, 5, 5).pieces.every((p) => p.col + p.size <= 5) && resize(h, 99, 1).cols === 60 && resize(h, 1, 1).rows === 2, 'hive resize clamps and drops pieces outside');
   ok(normalizeLegend({ gold: 'R4 / R5', red: 'My leaders' }).gold === 'Alliance member' && normalizeLegend({ red: 'My leaders' }).red === 'My leaders', 'old default labels upgrade; custom labels kept');
   const op = outpostAreas(putPiece(h, { kind: 'outpost', col: 16, row: 16 })!)[0]!;
+  ok(!putPiece([1,2,3,4,5].reduce((x, i) => putPiece(x, { kind: 'outpost', col: i * 3, row: 0 })!, h), { kind: 'outpost', col: 20, row: 20 }), 'at most 5 outposts');
   ok(op.col0 === 12 && op.col1 === 21 && op.row0 === 12 && op.row1 === 21, 'outpost territory: 10x10 tiles around the outpost');
   // First-version plans (one square = one castle) convert to tiles.
   const v1 = migrateHive({ id: 'old', name: 'Old', cols: 2, rows: 2, cells: [{ kind: 'member', name: 'A', color: 'gold' }, { kind: 'marker' }, { kind: 'fort' }, { kind: 'blocked' }], ref: { col: 0, row: 1, x: 252, y: 506 }, yDown: true, members: [], legend: {} });

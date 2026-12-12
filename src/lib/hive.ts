@@ -154,8 +154,13 @@ function cleanPiece(p: Partial<HivePiece> & { kind: PieceKind; col: number; row:
 }
 
 /** Adds or replaces a piece. Returns null when it does not fit there (or a member castle has no name). */
+/** The game allows an alliance at most 5 outposts. */
+export const MAX_OUTPOSTS = 5;
+export const outpostCount = (h: Hive) => h.pieces.filter((p) => p.kind === 'outpost').length;
+
 export function putPiece(h: Hive, p: Partial<HivePiece> & { kind: PieceKind; col: number; row: number }): Hive | null {
   const piece = cleanPiece(p);
+  if (piece.kind === 'outpost' && !h.pieces.some((x) => x.id === piece.id) && outpostCount(h) >= MAX_OUTPOSTS) return null;
   if (piece.kind === 'member' && !piece.name) return null;
   if (!canPlace(h, piece.col, piece.row, piece.size, piece.id)) return null;
   return { ...h, pieces: [...h.pieces.filter((x) => x.id !== piece.id), piece] };
@@ -445,17 +450,6 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     return res;
   };
 
-  if (what !== 'castles') {
-    // Gather just behind where the back row of castles will be, warehouse and hospital beside it.
-    const plan = firstFree(want);
-    const reach = plan.reduce((m, s) => Math.max(m, s.d), 4);
-    const back = near(2, ax - step[0] * (reach + 2), ay - step[1] * (reach + 2), true);
-    if (back) {
-      add('gather', back.col, back.row);
-      for (const kind of ['warehouse', 'hospital'] as const) { const s = near(2, back.col + 1, back.row + 1, true); if (s) add(kind, s.col, s.row); }
-    }
-  }
-
   // Outpost territory, tile by tile.
   const span = Math.max(1, h.outpostTiles ?? DEFAULT_OUTPOST_TILES);
   const before = Math.floor((span - 1) / 2), after = span - 1 - before;
@@ -464,11 +458,52 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   [...kept, ...out].filter((p) => p.kind === 'outpost').forEach((p) => cover(p.col, p.row));
   const inside = (s: { col: number; row: number }) => covered.has(key(s.col, s.row)) && covered.has(key(s.col + 1, s.row)) && covered.has(key(s.col, s.row + 1)) && covered.has(key(s.col + 1, s.row + 1));
   let outposts = 0;
+  const have = [...kept, ...out].filter((p) => p.kind === 'outpost').length;
+
+  if (what !== 'castles' && have === 0 && want > 0) {
+    // Only 5 outposts are allowed, so plan their territory first: try compact shapes of whole territory squares
+    // round the gate (lined up with the castle grid) and keep the one that holds the most castle spots nearby.
+    const shapes = [
+      [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0]], [[0, 0], [1, 0], [0, 1], [1, 1], [0, -1]],
+      [[0, 0], [1, 0], [0, 1], [1, 1], [2, 0]], [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]], [[0, 0], [-1, 0], [0, -1], [-1, -1], [1, 0]],
+      [[0, 0], [-1, 0], [0, -1], [-1, -1], [0, 1]], [[0, 0], [1, 0], [0, -1], [1, -1], [-1, 0]], [[0, 0], [-1, 0], [0, 1], [-1, 1], [0, -1]],
+    ];
+    const target = Math.min(want, MAX_OUTPOSTS * Math.floor(span / 2) ** 2);
+    let best: { tiles: { col: number; row: number }[]; n: number; d: number } | null = null;
+    const gc = Math.floor(ax), gr = Math.floor(ay);
+    for (const shape of shapes.slice(0, MAX_OUTPOSTS >= 5 ? shapes.length : 0)) for (let dy = 0; dy < span; dy += 2) for (let dx = 0; dx < span; dx += 2) {
+      const ox = gc - dx - ((gc - dx - pc) % 2 + 2) % 2, oy = gr - dy - ((gr - dy - pr) % 2 + 2) % 2;
+      const tiles = shape.map(([u, v]) => ({ col: ox + u! * span + before, row: oy + v! * span + before }));
+      if (!tiles.every((t) => free(t.col, t.row, 1))) continue;
+      const cov = new Set<number>();
+      for (const t of tiles) for (let c = t.col - before; c <= t.col + after; c++) for (let r = t.row - before; r <= t.row + after; r++) cov.add(key(c, r));
+      tiles.forEach((t) => taken.add(key(t.col, t.row)));
+      let n = 0, d = 0;
+      for (const sp of spots) {
+        if (n >= target) break;
+        if (cov.has(key(sp.col, sp.row)) && cov.has(key(sp.col + 1, sp.row + 1)) && free(sp.col, sp.row, 2)) { n++; d += sp.d; }
+      }
+      tiles.forEach((t) => taken.delete(key(t.col, t.row)));
+      if (!best || n > best.n || (n === best.n && d < best.d)) best = { tiles, n, d };
+    }
+    if (best && best.n > 0) for (const t of best.tiles) { add('outpost', t.col, t.row); cover(t.col, t.row); outposts++; }
+  }
+
+  if (what !== 'castles') {
+    // Gather just behind where the back row of castles will be, warehouse and hospital beside it.
+    const plan = firstFree(want, outposts ? inside : undefined);
+    const reach = plan.reduce((m, s) => Math.max(m, s.d), 4);
+    const back = near(2, ax - step[0] * (reach + 2), ay - step[1] * (reach + 2), true);
+    if (back) {
+      add('gather', back.col, back.row);
+      for (const kind of ['warehouse', 'hospital'] as const) { const s = near(2, back.col + 1, back.row + 1, true); if (s) add(kind, s.col, s.row); }
+    }
+  }
 
   if (what !== 'castles') {
     // Add outposts until the castle ground is covered: each one goes on the free tile that covers the most
     // still-uncovered castle spots (ties go to the tile nearest the gate).
-    for (let guard = 0; guard < 40; guard++) {
+    for (let guard = 0; guard < 40 && have + outposts < MAX_OUTPOSTS; guard++) {
       const need = firstFree(want);
       const open = need.filter((s) => !inside(s));
       if (!open.length) break;
