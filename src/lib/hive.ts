@@ -306,168 +306,186 @@ export function importCode(text: string, id: string): Hive {
   return migrateHive({ id, name: raw.n, cols: raw.c, rows: raw.r, pieces, ref: raw.ref, yDown: raw.yd, members: raw.l, legend: raw.lg, outpostTiles: raw.ot });
 }
 
-/**
- * Starter hive template (24×26 tiles), laid out from a community plan: fort in the middle, gate just below it,
- * alliance gather in the top-right corner with the warehouse and hospital beside it, and five outposts. Castle spots are numbered from the gate side
- * outwards, row by row, so the top of the member list lands closest to the gate.
- * Spots are [col, rowFromBottom] in tiles; each template row is 2 tiles tall.
- */
-const T_ROWS: number[][] = [
-  [0, 2, 4, 6, 8, 10, 12, 14, 16, 18],
-  [0, 2, 4, 6, 8, 10, 12, 14, 16, 18],
-  [0, 2, 5, 7, 11, 13, 16, 18],
-  [0, 2, 4, 6, 8, 10, 12, 14, 16, 18],
-  [0, 2, 4, 6, 12, 14, 16, 18],
-  [0, 2, 4, 6, 12, 14, 16, 18],
-  [0, 2, 4, 6, 8, 10, 12, 14, 16, 18],
-  [0, 2, 5, 7, 9, 11, 13, 16, 18],
-  [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22],
-  [0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 22],
-  [16, 18, 20, 22],
-  [16, 18, 20],
-];
-export const TEMPLATE_W = 24;
-export const TEMPLATE_H = 26; // one extra row at the top for the warehouse and hospital beside the gather
-export const TEMPLATE_SPOTS = T_ROWS.reduce((n, r) => n + r.length, 0);
-
-/** Replaces the plan's pieces with the template and places members in list order (top of the list nearest the gate). */
-export function applyTemplate(h: Hive): Hive {
-  const base = h.cols < TEMPLATE_W || h.rows < TEMPLATE_H ? resize(h, Math.max(h.cols, TEMPLATE_W), Math.max(h.rows, TEMPLATE_H)) : h;
-  return autoLayout({ ...base, pieces: [] }, { col0: 0, row0: 0, col1: TEMPLATE_W, row1: TEMPLATE_H }, true).hive;
-}
+/** Alliances hold at most 100 members. */
+export const MAX_MEMBERS = 100;
+/** Name given to an unnamed castle spot; the number is its place in the list order (1 = next to the gate). */
+export const spotName = (n: number) => `Spot ${n}`;
+const SPOT_RE = /^Spot (\d+)$/;
 
 /** A rectangle of plan tiles, inclusive of col0/row0 and exclusive of col1/row1. */
 export type Area = { col0: number; row0: number; col1: number; row1: number };
-type Box = { kind: PieceKind; col: number; row: number; size: number; slot?: number };
-
-/** Template pieces in a TEMPLATE_W × TEMPLATE_H box, gate facing +row (towards the bottom). slot = list position for castles. */
-function templateBoxes(): Box[] {
-  const top = (rb: number) => TEMPLATE_H - 2 * (rb + 1);
-  const out: Box[] = [
-    { kind: 'fort', col: 8, row: top(5), size: 3 },
-    { kind: 'gate', col: 9, row: top(2), size: 2 },
-    { kind: 'gather', col: 22, row: top(11), size: 2 },
-    { kind: 'hospital', col: 22, row: top(12), size: 2 },
-    { kind: 'warehouse', col: 20, row: top(12), size: 2 },
-    { kind: 'outpost', col: 4, row: top(2) + 1, size: 1 },
-    { kind: 'outpost', col: 15, row: top(2) + 1, size: 1 },
-    { kind: 'outpost', col: 4, row: top(7), size: 1 },
-    { kind: 'outpost', col: 15, row: top(7), size: 1 },
-    { kind: 'outpost', col: 19, row: top(9), size: 1 },
-  ];
-  let slot = 0;
-  T_ROWS.forEach((cols, rb) => cols.forEach((col) => out.push({ kind: 'member', col, row: top(rb), size: 2, slot: slot++ })));
-  return out;
-}
-
-/** Turns template boxes so the gate faces dir (0 = +row, 1 = -col, 2 = -row, 3 = +col). Returns the boxes and the new box size. */
-function turn(boxes: Box[], dir: number): { boxes: Box[]; w: number; h: number } {
-  let w = TEMPLATE_W, h = TEMPLATE_H, b = boxes;
-  for (let k = 0; k < dir; k++) {
-    // Quarter turn: (col, row) -> (row, w - col - size); width and height swap.
-    b = b.map((x) => ({ ...x, col: x.row, row: w - x.col - x.size }));
-    [w, h] = [h, w];
-  }
-  return { boxes: b, w, h };
-}
+export type LayoutWhat = 'all' | 'buildings' | 'castles';
+export type LayoutResult = { hive: Hive; castles: number; outposts: number; uncovered: number; short: number; ok: boolean };
 
 /** Which way the gate should face: towards the Hall of Might when coordinates are set, otherwise the front of the screen. */
-function gateDir(h: Hive, cx: number, cy: number): number {
-  if (!(h.ref.x || h.ref.y)) return 0;
+function gateStep(h: Hive, cx: number, cy: number): [number, number] {
+  if (!(h.ref.x || h.ref.y)) return [0, 1];
   const hall = tileOf(h, CENTER.x, CENTER.y);
   const dc = hall.col - cx, dr = hall.row - cy;
-  if (Math.abs(dr) >= Math.abs(dc)) return dr >= 0 ? 0 : 2;
-  return dc >= 0 ? 3 : 1;
-}
-
-/** True when a tile is forest or lake (only known once the plan has coordinates). */
-function blockedTile(h: Hive, col: number, row: number): boolean {
-  if (!(h.ref.x || h.ref.y)) return false;
-  const hall = tileOf(h, CENTER.x, CENTER.y);
-  const u = col - Math.round(hall.col), v = row - Math.round(hall.row);
-  return u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to;
+  if (Math.abs(dr) >= Math.abs(dc)) return dr >= 0 ? [0, 1] : [0, -1];
+  return dc >= 0 ? [1, 0] : [-1, 0];
 }
 
 /**
- * Lays out a hive inside `area`: clears what is there, then uses the template (turned so the gate faces the Hall)
- * when it fits on open ground, otherwise fills the area itself — fort in the middle, gate on the Hall side,
- * castles in member-list order outwards from the gate, gather with warehouse and hospital at the far side.
- * Members already placed outside the area keep their spots. Returns the new plan and how many castles were placed.
+ * Lays out a hive inside `area`.
+ * - 'all': fort (with a clear 1-tile ring so enemy circles can spawn inside), gate on the Hall side, castles in
+ *   member-list order outwards from the gate, gather with warehouse and hospital at the back, and outposts so every
+ *   castle sits inside outpost territory.
+ * - 'buildings': the alliance buildings only, with outposts covering the ground the castles will need.
+ * - 'castles': castles only, around the plan's existing gate (or fort), kept inside existing outpost territory.
+ * Castles take names from the member list in order; spots beyond the list are named "Spot N" to rename later.
+ * Never builds on the forest or lake; pieces outside the area are kept.
  */
-export function autoLayout(h: Hive, area: Area, fixed = false): { hive: Hive; placed: number; usedTemplate: boolean; left: number } {
+export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?: number): LayoutResult {
   const a = { col0: Math.max(0, area.col0), row0: Math.max(0, area.row0), col1: Math.min(h.cols, area.col1), row1: Math.min(h.rows, area.row1) };
-  const inside = (p: { col: number; row: number; size: number }) => p.col >= a.col0 && p.row >= a.row0 && p.col + p.size <= a.col1 && p.row + p.size <= a.row1;
+  const hasRef = !!(h.ref.x || h.ref.y);
+  const hall = hasRef ? tileOf(h, CENTER.x, CENTER.y) : { col: 0, row: 0 };
+  const hc = Math.round(hall.col), hr = Math.round(hall.row);
+  const pc = ((hc % 2) + 2) % 2, pr = ((hr % 2) + 2) % 2; // castle spots line up with the bold grid
   const touches = (p: HivePiece) => p.col < a.col1 && p.col + p.size > a.col0 && p.row < a.row1 && p.row + p.size > a.row0;
-  const kept = h.pieces.filter((p) => !touches(p));
-  const keptNames = new Set(kept.filter((p) => p.kind === 'member' && p.name).map((p) => p.name!.toLowerCase()));
+  // What gets cleared: everything in the area, or only castles ('castles' keeps the buildings already there).
+  const kept = h.pieces.filter((p) => !touches(p) || (what === 'castles' && p.kind !== 'member'));
+  const keptMembers = kept.filter((p) => p.kind === 'member');
+  const keptNames = new Set(keptMembers.filter((p) => p.name).map((p) => p.name!.toLowerCase()));
+  const room = Math.max(0, MAX_MEMBERS - keptMembers.length);
   const names = h.members.filter((m) => !keptNames.has(m.toLowerCase()));
+  const want = Math.min(room, count ?? (names.length || room));
+
   const taken = new Set<number>();
-  const mark = (p: { col: number; row: number; size: number }) => { for (let c = p.col; c < p.col + p.size; c++) for (let r = p.row; r < p.row + p.size; r++) taken.add(c * 1000 + r); };
-  kept.forEach(mark);
-  const free = (p: { col: number; row: number; size: number }) => {
-    if (!inside(p)) return false;
-    for (let c = p.col; c < p.col + p.size; c++) for (let r = p.row; r < p.row + p.size; r++) if (taken.has(c * 1000 + r) || (!fixed && blockedTile(h, c, r))) return false;
+  const key = (c: number, r: number) => c * 1000 + r;
+  const mark = (col: number, row: number, size: number) => { for (let c = col; c < col + size; c++) for (let r = row; r < row + size; r++) taken.add(key(c, r)); };
+  kept.forEach((p) => mark(p.col, p.row, p.size));
+  const ground = (c: number, r: number) => {
+    if (!hasRef) return true;
+    const u = c - hc, v = r - hr;
+    return !(u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to);
+  };
+  const free = (col: number, row: number, size: number) => {
+    if (col < a.col0 || row < a.row0 || col + size > a.col1 || row + size > a.row1) return false;
+    for (let c = col; c < col + size; c++) for (let r = row; r < row + size; r++) if (taken.has(key(c, r)) || !ground(c, r)) return false;
     return true;
   };
-  const cx = (a.col0 + a.col1) / 2, cy = (a.row0 + a.row1) / 2;
-  const dir = fixed ? 0 : gateDir(h, cx, cy);
-  // Castle spots line up with the plan's bold grid (lined up with the Hall when coordinates are set).
-  const hall = h.ref.x || h.ref.y ? tileOf(h, CENTER.x, CENTER.y) : { col: 0, row: 0 };
-  const pc = ((Math.round(hall.col) % 2) + 2) % 2, pr = ((Math.round(hall.row) % 2) + 2) % 2;
-  const out: HivePiece[] = [];
-  const add = (b: Box, name?: string) => { const p = cleanPiece({ kind: b.kind, col: b.col, row: b.row, ...(name ? { name, color: MEMBER_COLOR } : {}) }); out.push(p); mark(p); };
-
-  // 1) Template, if it fits somewhere in the area (closest to the area's centre wins). Only used when the list nearly
-  // fills it: with far fewer members the gather and outposts would sit apart from the castles, so rings fit better.
-  const t = turn(templateBoxes(), dir);
-  let best: { dc: number; dr: number; d: number } | null = null;
-  const wantTemplate = fixed || names.length >= TEMPLATE_SPOTS - 13;
-  for (let r0 = a.row0; wantTemplate && r0 + t.h <= a.row1; r0++) for (let c0 = a.col0; c0 + t.w <= a.col1; c0++) {
-    if (!fixed && ((c0 - pc) % 2 || (r0 - pr) % 2)) continue;
-    const d = Math.hypot(c0 + t.w / 2 - cx, r0 + t.h / 2 - cy);
-    if (best && d >= best.d) continue;
-    if (t.boxes.every((b) => free({ col: b.col + c0, row: b.row + r0, size: b.size }))) best = { dc: c0, dr: r0, d };
-  }
-  if (best) {
-    const used = t.boxes.filter((b) => b.kind !== 'member' || (b.slot ?? 0) < names.length);
-    used.forEach((b) => add({ ...b, col: b.col + best!.dc, row: b.row + best!.dr }, b.kind === 'member' ? names[b.slot!] : undefined));
-    const placed = used.filter((b) => b.kind === 'member').length;
-    return { hive: { ...h, pieces: [...kept, ...out] }, placed, usedTemplate: true, left: names.length - placed };
-  }
-
-  // 2) Free fill. Fort as near the middle as it fits, gate right in front of it on the Hall side.
   const near = (size: number, x: number, y: number, parity: boolean) => {
     let pick: { col: number; row: number; d: number } | null = null;
     for (let r = a.row0; r + size <= a.row1; r++) for (let c = a.col0; c + size <= a.col1; c++) {
       if (parity && ((c - pc) % 2 || (r - pr) % 2)) continue;
       const d = Math.hypot(c + size / 2 - x, r + size / 2 - y);
-      if ((!pick || d < pick.d) && free({ col: c, row: r, size })) pick = { col: c, row: r, d };
+      if ((!pick || d < pick.d) && free(c, r, size)) pick = { col: c, row: r, d };
     }
     return pick;
   };
-  const fort = near(3, cx, cy, false);
-  if (!fort) return { hive: { ...h, pieces: kept }, placed: 0, usedTemplate: false, left: names.length };
-  add({ kind: 'fort', col: fort.col, row: fort.row, size: 3 });
-  const fx = fort.col + 1.5, fy = fort.row + 1.5;
-  const step = [[0, 1], [-1, 0], [0, -1], [1, 0]][dir] as [number, number];
-  const gate = near(2, fx + step[0] * 3, fy + step[1] * 3, true);
-  const gx = gate ? gate.col + 1 : fx, gy = gate ? gate.row + 1 : fy;
-  if (gate) add({ kind: 'gate', col: gate.col, row: gate.row, size: 2 });
-  // Castles: every free 2×2 spot, nearest the gate first, filled in list order.
+  const out: HivePiece[] = [];
+  const add = (kind: PieceKind, col: number, row: number, name?: string) => {
+    const p = cleanPiece({ kind, col, row, ...(name ? { name, color: MEMBER_COLOR } : {}) });
+    out.push(p); mark(col, row, p.size); return p;
+  };
+  const fail = (): LayoutResult => ({ hive: h, castles: 0, outposts: 0, uncovered: 0, short: want, ok: false });
+
+  const cx = (a.col0 + a.col1) / 2, cy = (a.row0 + a.row1) / 2;
+  let fort = kept.find((p) => p.kind === 'fort') ?? null;
+  let gate = kept.find((p) => p.kind === 'gate') ?? null;
+  let step = gateStep(h, fort ? fort.col + 1.5 : cx, fort ? fort.row + 1.5 : cy);
+  if (what !== 'castles') {
+    // Fort with a clear 1-tile ring: find a free 5×5 and put the fort in its middle; the ring stays empty.
+    const ring = near(5, cx, cy, false);
+    if (!ring) return fail();
+    mark(ring.col, ring.row, 5);
+    fort = cleanPiece({ kind: 'fort', col: ring.col + 1, row: ring.row + 1 });
+    out.push(fort);
+    step = gateStep(h, fort.col + 1.5, fort.row + 1.5);
+    const g = near(2, fort.col + 1.5 + step[0] * 4, fort.row + 1.5 + step[1] * 4, true);
+    gate = g ? add('gate', g.col, g.row) : null;
+  } else if (fort) {
+    mark(fort.col - 1, fort.row - 1, 5); // keep the ring round an existing fort clear too
+  }
+  const ax = gate ? gate.col + 1 : fort ? fort.col + 1.5 : cx, ay = gate ? gate.row + 1 : fort ? fort.row + 1.5 : cy;
+
+  // Castle spots: free 2×2 squares on the bold grid, nearest the gate first.
   const spots: { col: number; row: number; d: number }[] = [];
   for (let r = a.row0; r + 2 <= a.row1; r++) for (let c = a.col0; c + 2 <= a.col1; c++) {
     if ((c - pc) % 2 || (r - pr) % 2) continue;
-    spots.push({ col: c, row: r, d: Math.hypot(c + 1 - gx, r + 1 - gy) });
+    spots.push({ col: c, row: r, d: Math.hypot(c + 1 - ax, r + 1 - ay) });
   }
   spots.sort((p, q) => p.d - q.d);
-  let i = 0;
-  for (const s of spots) { if (i >= names.length) break; if (free({ ...s, size: 2 })) add({ kind: 'member', col: s.col, row: s.row, size: 2 }, names[i++]); }
-  // Alliance gather goes just behind the back row of castles (opposite the gate), warehouse and hospital right beside it.
-  const reach = out.filter((p) => p.kind === 'member').reduce((m, p) => Math.max(m, Math.hypot(p.col + 1 - gx, p.row + 1 - gy)), 4);
-  const back = near(2, gx - step[0] * (reach + 2), gy - step[1] * (reach + 2), true);
-  if (back) {
-    add({ kind: 'gather', col: back.col, row: back.row, size: 2 });
-    for (const kind of ['warehouse', 'hospital'] as const) { const s2 = near(2, back.col + 1, back.row + 1, true); if (s2) add({ kind, col: s2.col, row: s2.row, size: 2 }); }
+  const firstFree = (n: number, ok: (s: { col: number; row: number }) => boolean = () => true) => {
+    const res: { col: number; row: number; d: number }[] = [];
+    for (const s of spots) { if (res.length >= n) break; if (free(s.col, s.row, 2) && ok(s)) res.push(s); }
+    return res;
+  };
+
+  if (what !== 'castles') {
+    // Gather just behind where the back row of castles will be, warehouse and hospital beside it.
+    const plan = firstFree(want);
+    const reach = plan.reduce((m, s) => Math.max(m, s.d), 4);
+    const back = near(2, ax - step[0] * (reach + 2), ay - step[1] * (reach + 2), true);
+    if (back) {
+      add('gather', back.col, back.row);
+      for (const kind of ['warehouse', 'hospital'] as const) { const s = near(2, back.col + 1, back.row + 1, true); if (s) add(kind, s.col, s.row); }
+    }
   }
-  return { hive: { ...h, pieces: [...kept, ...out] }, placed: i, usedTemplate: false, left: names.length - i };
+
+  // Outpost territory, tile by tile.
+  const span = Math.max(1, h.outpostTiles ?? DEFAULT_OUTPOST_TILES);
+  const before = Math.floor((span - 1) / 2), after = span - 1 - before;
+  const covered = new Set<number>();
+  const cover = (col: number, row: number) => { for (let c = col - before; c <= col + after; c++) for (let r = row - before; r <= row + after; r++) covered.add(key(c, r)); };
+  [...kept, ...out].filter((p) => p.kind === 'outpost').forEach((p) => cover(p.col, p.row));
+  const inside = (s: { col: number; row: number }) => covered.has(key(s.col, s.row)) && covered.has(key(s.col + 1, s.row)) && covered.has(key(s.col, s.row + 1)) && covered.has(key(s.col + 1, s.row + 1));
+  let outposts = 0;
+
+  if (what !== 'castles') {
+    // Add outposts until the castle ground is covered: each one goes on the free tile that covers the most
+    // still-uncovered castle spots (ties go to the tile nearest the gate).
+    for (let guard = 0; guard < 40; guard++) {
+      const need = firstFree(want);
+      const open = need.filter((s) => !inside(s));
+      if (!open.length) break;
+      let best: { col: number; row: number; n: number; d: number } | null = null;
+      const minC = Math.min(...open.map((s) => s.col)) - after, maxC = Math.max(...open.map((s) => s.col)) + 1 + before;
+      const minR = Math.min(...open.map((s) => s.row)) - after, maxR = Math.max(...open.map((s) => s.row)) + 1 + before;
+      for (let r = Math.max(a.row0, minR); r <= Math.min(a.row1 - 1, maxR); r++) for (let c = Math.max(a.col0, minC); c <= Math.min(a.col1 - 1, maxC); c++) {
+        if (!free(c, r, 1)) continue;
+        // An outpost on a castle spot costs that spot, so prefer gaps.
+        const onSpot = need.some((s) => c >= s.col && c < s.col + 2 && r >= s.row && r < s.row + 2);
+        let n = 0;
+        for (const s of open) if (s.col >= c - before && s.col + 1 <= c + after && s.row >= r - before && s.row + 1 <= r + after) n++;
+        if (onSpot) n -= 0.5;
+        const d = Math.hypot(c - ax, r - ay);
+        if (n > 0 && (!best || n > best.n || (n === best.n && d < best.d))) best = { col: c, row: r, n, d };
+      }
+      if (!best) break;
+      add('outpost', best.col, best.row); cover(best.col, best.row); outposts++;
+    }
+  }
+
+  let castles = 0, uncovered = 0;
+  if (what !== 'buildings') {
+    const anyOutpost = covered.size > 0;
+    const pick = firstFree(want, anyOutpost ? inside : undefined);
+    // If outposts do not reach far enough, fill the rest outside territory and say so.
+    const extra = pick.length < want ? firstFree(want).filter((s) => !pick.includes(s)).slice(0, want - pick.length) : [];
+    uncovered = anyOutpost ? extra.length : 0;
+    [...pick, ...extra].forEach((s, i) => add('member', s.col, s.row, names[i] ?? spotName(keptMembers.length + i + 1)));
+    castles = pick.length + extra.length;
+  }
+  return { hive: { ...h, pieces: [...kept, ...out] }, castles, outposts, uncovered, short: what === 'buildings' ? 0 : want - castles, ok: true };
+}
+
+/** Puts list names on "Spot N" castles, in spot order, skipping names already on the plan. */
+export function fillSpots(h: Hive): { hive: Hive; filled: number } {
+  const used = placedNames(h);
+  const queue = h.members.filter((m) => !used.has(m.toLowerCase()));
+  const spots = h.pieces.filter((p) => p.kind === 'member' && p.name && SPOT_RE.test(p.name))
+    .sort((p, q) => Number(SPOT_RE.exec(p.name!)![1]) - Number(SPOT_RE.exec(q.name!)![1]));
+  let filled = 0;
+  const rename = new Map<string, string>();
+  for (const s of spots) { const n = queue[filled]; if (!n) break; rename.set(s.id, n); filled++; }
+  return { hive: { ...h, pieces: h.pieces.map((p) => (rename.has(p.id) ? { ...p, name: rename.get(p.id)! } : p)) }, filled };
+}
+
+/** Builds a full hive on its own plan (at least 30×30 tiles), gate towards the front. */
+export function applyTemplate(h: Hive): LayoutResult {
+  const S = 30;
+  const base = h.cols < S || h.rows < S ? resize(h, Math.max(h.cols, S), Math.max(h.rows, S)) : h;
+  return autoLayout({ ...base, pieces: [], ref: base.ref }, { col0: 0, row0: 0, col1: base.cols, row1: base.rows }, 'all');
 }

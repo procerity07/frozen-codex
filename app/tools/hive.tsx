@@ -10,7 +10,7 @@ import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
   CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
-  applyTemplate, autoLayout, TEMPLATE_H, TEMPLATE_SPOTS, TEMPLATE_W, type Area,
+  applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, type Area, type LayoutWhat,
 } from '@/lib/hive';
 
 /** On-screen size of one map tile at 100% zoom. A castle is 2×2 tiles. */
@@ -230,6 +230,7 @@ export default function HivePlanner() {
   const touch = useRef({ x: NaN, y: NaN });
   // Choose-area mode: null = off, 'start' = waiting for the first corner, otherwise the first corner tapped.
   const [area, setArea] = useState<null | 'start' | { col: number; row: number }>(null);
+  const [layoutWhat, setLayoutWhat] = useState<LayoutWhat>('all');
   // Visible part of the map in map pixels; scroll offsets are snapped to 150px steps so scrolling only re-draws trees now and then.
   const win = useWindowDimensions();
   const [view, setView] = useState({ x: 0, y: 0, w: win.width, h: win.height });
@@ -296,11 +297,16 @@ export default function HivePlanner() {
     if (area) {
       const box: Area = { col0: Math.min(area.col, col), row0: Math.min(area.row, row), col1: Math.max(area.col, col) + 1, row1: Math.max(area.row, row) + 1 };
       setArea(null);
-      const res = autoLayout(hive, box);
-      if (!res.placed && !res.hive.pieces.some((p) => p.kind === 'fort' && !hive.pieces.includes(p))) { Alert.alert('Area too small', 'There is no open ground for a fort there. Pick a bigger area, away from the forest.'); return; }
-      Alert.alert('Lay out the hive here?',
-        `${res.usedTemplate ? 'Your template fits here, turned so the gate faces the Hall of Might.' : 'Castles are laid out in rings out from the gate (the full template is used when your list nearly fills it and there is room).'} ${res.placed} castle${res.placed === 1 ? '' : 's'} placed in list order${res.left ? `; ${res.left} member${res.left === 1 ? '' : 's'} did not fit` : ''}. Anything already in the area is replaced (Undo brings it back).`,
-        [{ text: 'Cancel', style: 'cancel' }, { text: 'Lay out', onPress: () => commit(res.hive) }]);
+      const res = autoLayout(hive, box, layoutWhat);
+      if (!res.ok) { Alert.alert('Area too small', 'There is no open ground for the fort and the clear ring around it there. Pick a bigger area, away from the forest.'); return; }
+      const parts = [
+        layoutWhat !== 'castles' ? `Fort (with a clear ring for enemy circles), gate facing ${hasRef ? 'the Hall of Might' : 'the front'}, gather with warehouse and hospital, and ${res.outposts} outpost${res.outposts === 1 ? '' : 's'}.` : '',
+        layoutWhat !== 'buildings' ? `${res.castles} castle${res.castles === 1 ? '' : 's'} in list order from the gate outwards${res.castles > waiting.length ? ' (spots past your list are named "Spot 1", "Spot 2"… to rename or fill later)' : ''}.` : '',
+        res.uncovered ? `${res.uncovered} castle${res.uncovered === 1 ? ' is' : 's are'} outside outpost territory: add outposts or pick a bigger area.` : '',
+        res.short ? `${res.short} did not fit.` : '',
+        'Anything already in the area is replaced (Undo brings it back).',
+      ].filter(Boolean).join(' ');
+      Alert.alert('Lay out here?', parts, [{ text: 'Cancel', style: 'cancel' }, { text: 'Lay out', onPress: () => commit(res.hive) }]);
       return;
     }
     if (moving) {
@@ -386,6 +392,13 @@ export default function HivePlanner() {
           </Row>
         ) : <Text style={[type.caption, { marginTop: 4 }]}>Set coordinates in Plan settings to show the forest and Hall of Might on the plan.</Text>}
         {offMap(hive) ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>{offMap(hive)} Check the coordinates in Plan settings.</Text> : null}
+        {area ? (
+          <ChipRow>
+            {([['all', 'Buildings + castles'], ['buildings', 'Alliance buildings only'], ['castles', 'Castles only']] as const).map(([k, label]) => (
+              <Chip key={k} label={label} active={layoutWhat === k} onPress={() => setLayoutWhat(k)} />
+            ))}
+          </ChipRow>
+        ) : null}
         {moving ? (
           <Row style={[st.banner, { marginTop: 6 }]}>
             <Move size={15} color={palette.gold} />
@@ -394,8 +407,8 @@ export default function HivePlanner() {
           </Row>
         ) : (
           <Text style={[type.caption, { marginTop: 4 }]}>
-            {area === 'start' ? 'Choose area: tap one corner of where you want the hive. Tap the dashed-box button again to cancel.'
-              : area ? 'Now tap the opposite corner. The fort, gate and buildings go in, then castles in member-list order from the gate outwards.'
+            {area === 'start' ? 'Choose area: tap one corner, top or bottom tip, or the left (north-west) or right (south-east) tip. Tap the dashed-box button again to cancel.'
+              : area ? 'Now tap the opposite corner.'
               : query
               ? (hits.length ? hits.map((p) => { const c = coordsOf(hive, p.col, p.row); return `${p.name} X:${c.x} Y:${c.y}`; }).join(' · ') : 'No member with that name')
               : 'Tap an empty tile to place a castle; tap a castle to edit or move it. The dashed-box button lays out a whole hive in an area you pick.'}
@@ -505,10 +518,11 @@ export default function HivePlanner() {
           onMove={(p) => { setEditing(null); setMoving(p); }} />
       ) : null}
       <MembersSheet open={panel === 'members'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
-        onTemplate={(h) => Alert.alert('Build the template?', 'This replaces everything on this plan with the template and places your members in list order. Undo brings the old layout back.', [
+        onTemplate={(h) => Alert.alert('Build a full hive?', 'This replaces everything on this plan with a full hive and places your members in list order. Undo brings the old layout back.', [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Build', onPress: () => { commit(applyTemplate(h)); setPanel('none'); } },
-        ])} />
+          { text: 'Build', onPress: () => { const r = applyTemplate(h); if (r.ok) commit(r.hive); setPanel('none'); } },
+        ])}
+        onFill={(h) => { const r = fillSpots(h); if (!r.filled) { Alert.alert('Nothing to fill', 'There are no "Spot" castles left, or every name on your list is already placed.'); return; } commit(r.hive); setPanel('none'); }} />
       <SettingsSheet open={panel === 'settings'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
         onImport={() => setPanel('import')}
         onDelete={() => Alert.alert('Delete this plan?', `"${hive.name}" will be removed from this phone.`, [
@@ -591,7 +605,7 @@ function PieceSheet({ hive, editing, waiting, onClose, onSave, onMove }: {
   );
 }
 
-function MembersSheet({ open, hive, onClose, onSave, onTemplate }: { open: boolean; hive: Hive; onClose: () => void; onSave: (h: Hive) => void; onTemplate: (h: Hive) => void }) {
+function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { open: boolean; hive: Hive; onClose: () => void; onSave: (h: Hive) => void; onTemplate: (h: Hive) => void; onFill: (h: Hive) => void }) {
   const [text, setText] = useState(hive.members.join('\n'));
   const waiting = unplaced(hive);
   return (
@@ -599,9 +613,14 @@ function MembersSheet({ open, hive, onClose, onSave, onTemplate }: { open: boole
       <Text style={type.caption}>Paste your member list, one name per line (or separated by commas). Placed names drop off the "not placed" list.</Text>
       <TextInput value={text} onChangeText={setText} multiline placeholder={'Crisa\nSemiX\n~-Ice-~'} placeholderTextColor={palette.textMuted} style={[type.body, st.textarea]} autoCapitalize="none" />
       <Button label="Save list" onPress={() => { onSave({ ...hive, members: parseMembers(text) }); onClose(); }} />
-      <SectionHeader title="Quick start: hive template" subtitle={`Up to ${TEMPLATE_SPOTS} castles on a ${TEMPLATE_W}×${TEMPLATE_H} plan`} />
-      <Text style={type.caption}>Put your strongest players at the top of the list. The template places the fort, gate, alliance gather (with the warehouse and hospital beside it) and outposts, then fills castles in list order: the first names go in the rows right next to the gate, and each row after that is a step further out. Weaker players and farms end up on the far side. You can still move anyone afterwards by tapping their castle.</Text>
-      <Button label="Build from template" variant="secondary" onPress={() => onTemplate({ ...hive, members: parseMembers(text) })} />
+      {hive.members.length > MAX_MEMBERS ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>Alliances hold at most {MAX_MEMBERS} members, so only the first {MAX_MEMBERS} names are laid out.</Text> : null}
+      <SectionHeader title="How list order works" subtitle="Strongest at the top" />
+      <Text style={type.caption}>Put your strongest players at the top of the list. When the planner lays out castles, the first names go right beside the gate and each one after that a step further out, so weaker players and farms end up at the back. Castles are kept inside outpost territory (the green lines) and the 1-tile ring round the fort is left empty so enemy circles can spawn inside the hive. Move anyone afterwards by tapping their castle.</Text>
+      <Text style={[type.caption, { marginTop: 4 }]}>To choose where the hive goes, use the dashed-box button on the map. Castles past the end of your list are named "Spot 1", "Spot 2" and so on: rename them by tapping, or add names to the list and use Fill spots.</Text>
+      <Row style={{ marginTop: space.sm }}>
+        <View style={{ flex: 1 }}><Button label="Build a full hive" variant="secondary" onPress={() => onTemplate({ ...hive, members: parseMembers(text) })} /></View>
+        <View style={{ flex: 1 }}><Button label="Fill spots" variant="secondary" onPress={() => onFill({ ...hive, members: parseMembers(text) })} /></View>
+      </Row>
       {waiting.length ? <Text style={[type.caption, { marginTop: space.md }]}>Not placed: {waiting.join(', ')}</Text> : null}
     </BottomSheet>
   );
