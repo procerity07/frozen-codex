@@ -375,6 +375,20 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   const hall = hasRef ? tileOf(h, CENTER.x, CENTER.y) : { col: 0, row: 0 };
   const hc = Math.round(hall.col), hr = Math.round(hall.row);
   const pc = ((hc % 2) + 2) % 2, pr = ((hr % 2) + 2) % 2; // castle spots line up with the bold grid
+  // Round the fort, castles line up with its clear ring instead, so the gap is one tile (half a castle) on every
+  // side: spots left of / above the ring end at its edge, spots right of / below it start at its edge.
+  let ring0: { col: number; row: number } | null = null;
+  const gridOk = (c: number, r: number) => {
+    if (!ring0) return !((c - pc) % 2) && !((r - pr) % 2);
+    // Beside the fort the 5-tile ring holds castles at its top and bottom (or left and right) with a 1-tile seam.
+    // Elsewhere castles keep one grid, so only the rows and columns beside the fort shift.
+    const even = (v: number) => ((v % 2) + 2) % 2 === 0;
+    const side = (v: number, o: number) => (v <= o ? even(o - v) : v >= o + 3 ? even(v - o - 5) : false);
+    const inBand = (v: number, o: number) => v >= o - 1 && v <= o + 4;
+    const okC = inBand(r, ring0.row) ? side(c, ring0.col) : even(c - ring0.col - 5);
+    const okR = inBand(c, ring0.col) ? side(r, ring0.row) : even(r - ring0.row - 5);
+    return okC && okR;
+  };
   const touches = (p: HivePiece) => p.col < a.col1 && p.col + p.size > a.col0 && p.row < a.row1 && p.row + p.size > a.row0;
   // What gets cleared: everything in the area, or only castles ('castles' keeps the buildings already there).
   // An alliance has one fort, gate, gather, warehouse and hospital: a new layout with buildings moves them here.
@@ -405,7 +419,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   const near = (size: number, x: number, y: number, parity: boolean) => {
     let pick: { col: number; row: number; d: number } | null = null;
     for (let r = a.row0; r + size <= a.row1; r++) for (let c = a.col0; c + size <= a.col1; c++) {
-      if (parity && ((c - pc) % 2 || (r - pr) % 2)) continue;
+      if (parity && !gridOk(c, r)) continue;
       const d = Math.hypot(c + size / 2 - x, r + size / 2 - y);
       if ((!pick || d < pick.d) && free(c, r, size)) pick = { col: c, row: r, d };
     }
@@ -427,6 +441,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const ring = near(5, cx, cy, false);
     if (!ring) return fail();
     mark(ring.col, ring.row, 5);
+    ring0 = { col: ring.col, row: ring.row };
     fort = cleanPiece({ kind: 'fort', col: ring.col + 1, row: ring.row + 1 });
     out.push(fort);
     step = gateStep(h, fort.col + 1.5, fort.row + 1.5);
@@ -434,19 +449,26 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     gate = g ? add('gate', g.col, g.row) : null;
   } else if (fort) {
     mark(fort.col - 1, fort.row - 1, 5); // keep the ring round an existing fort clear too
+    ring0 = { col: fort.col - 1, row: fort.row - 1 };
   }
   const ax = gate ? gate.col + 1.5 : fort ? fort.col + 1.5 : cx, ay = gate ? gate.row + 1.5 : fort ? fort.row + 1.5 : cy;
 
   // Castle spots: free 2×2 squares on the bold grid, nearest the gate first.
   const spots: { col: number; row: number; d: number }[] = [];
   for (let r = a.row0; r + 2 <= a.row1; r++) for (let c = a.col0; c + 2 <= a.col1; c++) {
-    if ((c - pc) % 2 || (r - pr) % 2) continue;
+    if (!gridOk(c, r)) continue;
     spots.push({ col: c, row: r, d: Math.hypot(c + 1 - ax, r + 1 - ay) });
   }
   spots.sort((p, q) => p.d - q.d);
   const firstFree = (n: number, ok: (s: { col: number; row: number }) => boolean = () => true) => {
     const res: { col: number; row: number; d: number }[] = [];
-    for (const s of spots) { if (res.length >= n) break; if (free(s.col, s.row, 2) && ok(s)) res.push(s); }
+    // Spots can sit off one grid beside the fort, so make sure picked spots do not overlap each other.
+    const used = new Set<number>();
+    const clear = (s: { col: number; row: number }) => !used.has(key(s.col, s.row)) && !used.has(key(s.col + 1, s.row)) && !used.has(key(s.col, s.row + 1)) && !used.has(key(s.col + 1, s.row + 1));
+    for (const s of spots) {
+      if (res.length >= n) break;
+      if (free(s.col, s.row, 2) && clear(s) && ok(s)) { res.push(s); for (let c = 0; c < 2; c++) for (let r = 0; r < 2; r++) used.add(key(s.col + c, s.row + r)); }
+    }
     return res;
   };
 
@@ -471,8 +493,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const target = Math.min(want, MAX_OUTPOSTS * Math.floor(span / 2) ** 2);
     let best: { tiles: { col: number; row: number }[]; n: number; d: number } | null = null;
     const gc = Math.floor(ax), gr = Math.floor(ay);
-    for (const shape of shapes.slice(0, MAX_OUTPOSTS >= 5 ? shapes.length : 0)) for (let dy = 0; dy < span; dy += 2) for (let dx = 0; dx < span; dx += 2) {
-      const ox = gc - dx - ((gc - dx - pc) % 2 + 2) % 2, oy = gr - dy - ((gr - dy - pr) % 2 + 2) % 2;
+    for (const shape of shapes.slice(0, MAX_OUTPOSTS >= 5 ? shapes.length : 0)) for (let dy = 0; dy < span; dy++) for (let dx = 0; dx < span; dx++) {
+      const ox = gc - dx, oy = gr - dy;
       const tiles = shape.map(([u, v]) => ({ col: ox + u! * span + before, row: oy + v! * span + before }));
       if (!tiles.every((t) => free(t.col, t.row, 1))) continue;
       const cov = new Set<number>();
@@ -530,7 +552,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const anyOutpost = covered.size > 0;
     const pick = firstFree(want, anyOutpost ? inside : undefined);
     // If outposts do not reach far enough, fill the rest outside territory and say so.
-    const extra = pick.length < want ? firstFree(want).filter((s) => !pick.includes(s)).slice(0, want - pick.length) : [];
+    pick.forEach((s) => mark(s.col, s.row, 2));
+    const extra = pick.length < want ? firstFree(want - pick.length) : [];
     uncovered = anyOutpost ? extra.length : 0;
     [...pick, ...extra].forEach((s, i) => add('member', s.col, s.row, names[i] ?? spotName(keptMembers.length + i + 1)));
     castles = pick.length + extra.length;
