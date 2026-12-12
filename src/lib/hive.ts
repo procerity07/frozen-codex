@@ -26,6 +26,8 @@ export interface Hive {
   legend: Record<HiveColor, string>;
   /** Width of an outpost's territory in map tiles (shown as a green outline). */
   outpostTiles?: number;
+  /** Map background: white (default) or dark. Kept on this phone only. */
+  dark?: boolean;
 }
 
 export const KIND_LABELS: Record<PieceKind, string> = {
@@ -172,7 +174,7 @@ export function migrateHive(raw: unknown): Hive {
   const name = typeof h.name === 'string' && h.name.trim() ? h.name.trim().slice(0, 40) : 'Hive';
   const ref = (typeof h.ref === 'object' && h.ref ? h.ref : {}) as Record<string, unknown>;
   const members = Array.isArray(h.members) ? parseMembers(h.members.filter((m) => typeof m === 'string').join('\n')) : [];
-  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40) };
+  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}) };
   const refXY = { x: clamp(Number(ref.x), 0, 99999), y: clamp(Number(ref.y), 0, 99999) };
 
   if (Array.isArray(h.cells)) {

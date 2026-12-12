@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import Svg, { Line } from 'react-native-svg';
-import { Copy, Download, LayoutGrid, Maximize, Move, Plus, Search, Settings2, Share2, Trash, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
+import { Copy, Download, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -21,6 +21,14 @@ const KIND_FILL: Record<PieceKind, string> = {
   member: palette.surface, fort: palette.success, gate: palette.success, gather: palette.success, warehouse: palette.success, hospital: palette.success, outpost: palette.cyan, blocked: palette.textMuted,
 };
 const newId = () => `h${Date.now().toString(36)}`;
+/** Map colours for the white (default) and dark backgrounds. */
+const MAP = {
+  light: { bg: '#FFFFFF', line: '#E2E8F0', major: '#94A3B8', text: '#0F172A', ruler: '#475569', member: '#94A3B8', alpha: 0.55 },
+  dark: { bg: palette.bg, line: palette.border, major: palette.borderStrong, text: palette.text, ruler: palette.textMuted, member: palette.textSecondary, alpha: 0.35 },
+};
+/** Space for the coordinate ruler along the top and left edges. */
+const RULER = 22;
+const UNDO_MAX = 30;
 
 type Editing = { piece: HivePiece } | { col: number; row: number };
 
@@ -41,6 +49,8 @@ export default function HivePlanner() {
   const [moving, setMoving] = useState<HivePiece | null>(null);
   const [panel, setPanel] = useState<'none' | 'settings' | 'members' | 'import'>('none');
   const [query, setQuery] = useState('');
+  const [history, setHistory] = useState<Hive[]>([]);
+  const [fitted, setFitted] = useState<string | null>(null);
 
   const create = () => { const h = newHive(newId(), hives.length ? `Hive ${hives.length + 1}` : 'Main hive'); saveHive(h); setActiveId(h.id); };
 
@@ -58,6 +68,14 @@ export default function HivePlanner() {
     );
   }
 
+  /** Saves a map change and remembers the previous version for Undo. */
+  const commit = (next: Hive) => { setHistory((hs) => [...hs.slice(-(UNDO_MAX - 1)), hive]); saveHive(next); };
+  const undo = () => { const prev = history[history.length - 1]; if (!prev || prev.id !== hive.id) { setHistory([]); return; } haptic(); setHistory((hs) => hs.slice(0, -1)); saveHive(prev); };
+  const canUndo = history.length > 0 && history[history.length - 1]!.id === hive.id;
+  const m = hive.dark ? MAP.dark : MAP.light;
+  const fitZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (width - space.md * 2 - RULER) / (TILE * hive.cols)));
+  // Open each plan fitted to the screen width.
+  if (fitted !== hive.id) { setFitted(hive.id); setZoom(fitZoom); }
   const tile = Math.round(TILE * zoom);
   const W = tile * hive.cols;
   const H = tile * hive.rows;
@@ -65,7 +83,8 @@ export default function HivePlanner() {
   const hitIds = new Set(hits.map((p) => p.id));
   const waiting = unplaced(hive);
   const used = HIVE_COLORS.filter((c) => hive.pieces.some((p) => p.color === c));
-  const fit = () => setZoom(Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (width - space.md * 2) / (TILE * hive.cols))));
+  const fit = () => setZoom(fitZoom);
+  const placed = hive.pieces.filter((p) => p.kind === 'member').length;
   const step = (f: number) => setZoom((z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(z * f * 100) / 100)));
 
   const tapTile = (col: number, row: number) => {
@@ -76,7 +95,7 @@ export default function HivePlanner() {
       const r = Math.min(row, hive.rows - moving.size);
       const next = putPiece(hive, { ...moving, col: c, row: r });
       if (!next) { Alert.alert('No room there', `A ${KIND_LABELS[moving.kind].toLowerCase()} needs ${moving.size}×${moving.size} free tiles.`); return; }
-      saveHive(next);
+      commit(next);
       setMoving(null);
       return;
     }
@@ -110,7 +129,9 @@ export default function HivePlanner() {
           <IconPill icon={ZoomOut} onPress={() => step(1 / 1.25)} />
           <IconPill icon={ZoomIn} onPress={() => step(1.25)} />
           <IconPill icon={Maximize} label="Fit" onPress={fit} />
-          <Text style={[type.caption, { marginLeft: 4 }]}>{Math.round(zoom * 100)}%</Text>
+          <IconPill icon={hive.dark ? Sun : Moon} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
+          <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
+          <Text style={[type.caption, { marginLeft: 4 }]}>{Math.round(zoom * 100)}% · {placed} castle{placed === 1 ? '' : 's'}</Text>
         </Row>
         {used.length ? (
           <Row style={{ marginTop: 6, flexWrap: 'wrap' }} gap={8}>
@@ -134,38 +155,49 @@ export default function HivePlanner() {
 
       <ScrollView style={{ flex: 1, marginTop: space.sm }} contentContainerStyle={{ paddingBottom: space.xxl }}>
         <ScrollView horizontal contentContainerStyle={{ padding: space.md }}>
+          <View style={{ backgroundColor: m.bg, borderRadius: radius.sm, paddingTop: RULER, paddingLeft: RULER, paddingRight: 6, paddingBottom: 6 }}>
+          {/* Coordinate ruler: in-game X along the top and Y down the left, every second tile (castle steps). */}
+          {Array.from({ length: Math.ceil(hive.cols / 2) }, (_, i) => i * 2).filter((c) => tile * 2 >= 26 || c % 4 === 0).map((c) => (
+            <Text key={`x${c}`} style={[st.ruler, { color: m.ruler, left: RULER + c * tile, top: 4, width: tile * 2 }]}>{coordsOf(hive, c, 0).x}</Text>
+          ))}
+          {Array.from({ length: Math.ceil(hive.rows / 2) }, (_, i) => i * 2).filter((r) => tile * 2 >= 26 || r % 4 === 0).map((r) => (
+            <Text key={`y${r}`} style={[st.ruler, { color: m.ruler, left: 0, top: RULER + r * tile + tile - 6, width: RULER - 2, textAlign: 'right' }]}>{coordsOf(hive, 0, r).y}</Text>
+          ))}
           <View style={{ width: W, height: H }}>
             <Pressable style={StyleSheet.absoluteFill} onPress={(e) => tapTile(Math.floor(e.nativeEvent.locationX / tile), Math.floor(e.nativeEvent.locationY / tile))}>
               <Svg width={W} height={H} pointerEvents="none">
-                {lines.map((l, i) => <Line key={i} {...l} stroke={l.major ? palette.borderStrong : palette.border} strokeWidth={l.major ? 1 : 0.5} />)}
+                {lines.map((l, i) => <Line key={i} {...l} stroke={l.major ? m.major : m.line} strokeWidth={l.major ? 1 : 0.5} />)}
               </Svg>
             </Pressable>
             {outpostAreas(hive).map((a, i) => (
               <View key={`o${i}`} pointerEvents="none" style={{ position: 'absolute', left: a.col0 * tile, top: a.row0 * tile, width: (a.col1 - a.col0 + 1) * tile, height: (a.row1 - a.row0 + 1) * tile, borderWidth: 2, borderColor: palette.success, backgroundColor: tint(palette.success, 0.08) }} />
             ))}
             {hive.pieces.map((p) => {
-              const fill = p.color ? HIVE_COLOR_HEX[p.color] : KIND_FILL[p.kind];
+              const fill = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? m.member : KIND_FILL[p.kind];
+              const xy = coordsOf(hive, p.col, p.row);
               const isRef = hive.ref.col === p.col && hive.ref.row === p.row;
               return (
                 <Pressable key={p.id} onPress={() => { if (moving) return; haptic(); setEditing({ piece: p }); }}
-                  style={[st.piece, { left: p.col * tile, top: p.row * tile, width: p.size * tile, height: p.size * tile, backgroundColor: tint(fill, p.kind === 'blocked' ? 0.5 : 0.35), borderColor: fill },
-                    hitIds.has(p.id) && { borderColor: palette.text, borderWidth: 3 }, isRef && { borderColor: palette.cyan, borderWidth: 2 }, moving?.id === p.id && { opacity: 0.4 }]}
+                  style={[st.piece, { left: p.col * tile, top: p.row * tile, width: p.size * tile, height: p.size * tile, backgroundColor: tint(fill, p.kind === 'blocked' ? 0.5 : m.alpha), borderColor: fill, borderWidth: hive.dark ? 1 : 1.5 },
+                    hitIds.has(p.id) && { borderColor: m.text, borderWidth: 3 }, isRef && { borderColor: palette.cyan, borderWidth: 2 }, moving?.id === p.id && { opacity: 0.4 }]}
                   accessibilityLabel={p.kind === 'member' ? `${p.name}` : KIND_LABELS[p.kind]}>
-                  {zoom >= 0.5 && p.size > 1 ? (
-                    <Text style={[st.pieceText, { fontSize: Math.max(7, Math.round(10 * zoom)) }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={2}>
+                  {zoom >= 0.4 && p.size > 1 ? (
+                    <Text style={[st.pieceText, { color: m.text, fontSize: Math.max(7, Math.round(10 * zoom)) }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={2}>
                       {p.kind === 'member' ? p.name : KIND_LABELS[p.kind].toUpperCase()}
                     </Text>
                   ) : null}
+                  {zoom >= 0.9 && p.size > 1 ? <Text style={[st.pieceXY, { color: m.ruler }]}>{xy.x}:{xy.y}</Text> : null}
                 </Pressable>
               );
             })}
+          </View>
           </View>
         </ScrollView>
       </ScrollView>
 
       {editing ? (
         <PieceSheet hive={hive} editing={editing} waiting={waiting} onClose={() => setEditing(null)}
-          onSave={(h) => { saveHive(h); setEditing(null); }}
+          onSave={(h) => { commit(h); setEditing(null); }}
           onMove={(p) => { setEditing(null); setMoving(p); }} />
       ) : null}
       <MembersSheet open={panel === 'members'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive} />
@@ -180,11 +212,12 @@ export default function HivePlanner() {
   );
 }
 
-function IconPill({ icon: Icon, label, onPress }: { icon: typeof Users; label?: string; onPress: () => void }) {
+function IconPill({ icon: Icon, label, onPress, disabled }: { icon: typeof Users; label?: string; onPress: () => void; disabled?: boolean }) {
+  const c = disabled ? palette.textMuted : palette.cyan;
   return (
-    <Pressable onPress={onPress} style={st.pill} accessibilityRole="button">
-      <Icon size={16} color={palette.cyan} />
-      {label ? <Text style={[type.numberSmall, { color: palette.cyan }]}>{label}</Text> : null}
+    <Pressable onPress={onPress} disabled={disabled} style={[st.pill, disabled && { opacity: 0.5 }]} accessibilityRole="button" accessibilityState={{ disabled }}>
+      <Icon size={16} color={c} />
+      {label ? <Text style={[type.numberSmall, { color: c }]}>{label}</Text> : null}
     </Pressable>
   );
 }
@@ -320,7 +353,9 @@ function ImportSheet({ open, onClose, onImport }: { open: boolean; onClose: () =
 const st = StyleSheet.create({
   search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: palette.border, borderRadius: radius.md, paddingHorizontal: space.sm },
   piece: { position: 'absolute', borderWidth: 1, borderRadius: 3, alignItems: 'center', justifyContent: 'center', padding: 2 },
-  pieceText: { color: palette.text, fontWeight: '600', textAlign: 'center' },
+  pieceText: { fontWeight: '600', textAlign: 'center' },
+  pieceXY: { fontSize: 8, marginTop: 1 },
+  ruler: { position: 'absolute', fontSize: 9, textAlign: 'center' },
   banner: { alignItems: 'center', gap: 8, borderWidth: 1, borderColor: palette.goldLine, borderRadius: radius.md, padding: space.sm, backgroundColor: palette.surface },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: palette.border, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 9 },
   dot: { width: 10, height: 10, borderRadius: 5 },
