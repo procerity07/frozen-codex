@@ -8,7 +8,7 @@ import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, Se
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
-  CENTER, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
+  CENTER, GRASS, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
 } from '@/lib/hive';
 
@@ -41,6 +41,8 @@ const shade = (hex: string, f: number) => {
   return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
 };
 const STONE = '#B4BCC6', DARK = '#1E293B';
+/** Map colour beyond the grass. */
+const BLANK = '#2A3441';
 /** An upright block on the diamond centred at (x, y): half-width w, height h; left face lit, right face shaded. */
 const box = (k: string, x: number, y: number, w: number, h: number, col: string) => (
   <Fragment key={k}>
@@ -336,7 +338,7 @@ export default function HivePlanner() {
         ) : null}
         {hasRef ? (
           <Row style={{ marginTop: 4, flexWrap: 'wrap' }} gap={8}>
-            <Row gap={4}><View style={[st.dot, { backgroundColor: MAP.light.bg }]} /><Text style={type.caption}>Grass: beyond the forest</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: MAP.light.bg }]} /><Text style={type.caption}>Grass: beyond the forest (to 400 from the Hall)</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Dark green: forest ({ZONE_R.hall + 2}–{ZONE_R.forest} from the Hall)</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Lake around the Hall of Might</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: SPIRE }]} /><Text style={type.caption}>Hall and spires</Text></Row>
@@ -360,12 +362,17 @@ export default function HivePlanner() {
 
       <ScrollView style={{ flex: 1, marginTop: space.sm }} contentContainerStyle={{ paddingBottom: space.xxl }}>
         <ScrollView horizontal contentContainerStyle={{ padding: space.md }}>
-          <View style={{ backgroundColor: m.bg, borderRadius: radius.sm, padding: 6 }}>
+          <View style={{ backgroundColor: hall && !hive.dark ? BLANK : m.bg, borderRadius: radius.sm, padding: 6 }}>
           <View style={{ width: W, height: H }}>
             <Pressable style={StyleSheet.absoluteFill} onPressIn={(e) => { touch.current = { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }; }}
               onPress={() => { const t = tileAtPoint(touch.current.x, touch.current.y); if (Number.isFinite(t.col) && Number.isFinite(t.row)) tapTile(t.col, t.row); }}>
               <Svg width={W} height={H} pointerEvents="none">
-                <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : '#9DC07A'} />
+                {hall && !hive.dark ? (() => {
+                  // Grass reaches GRASS_R steps from the Hall in each direction; beyond it is left blank.
+                  const pt = (x: number, y: number) => { const t = tileOf(hive, x, y); return P(t.col, t.row).split(',').map(Number) as [number, number]; };
+                  const [ax, ay] = pt(GRASS.x0, GRASS.y0), [bx, by] = pt(GRASS.x1, GRASS.y1);
+                  return <Rect x={Math.min(ax, bx)} y={Math.min(ay, by)} width={Math.abs(bx - ax)} height={Math.abs(by - ay)} fill={MAP.light.bg} />;
+                })() : <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : MAP.light.bg} />}
                 {hall ? <>
                   <Polygon points={quad(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
                   <Polygon points={quad(hc + ZONE.lake.from, hr + ZONE.lake.from, hc + ZONE.lake.to + 1, hr + ZONE.lake.to + 1)} fill={HALL} fillOpacity={0.85} stroke="#0F2D5E" strokeWidth={2} />
@@ -632,7 +639,8 @@ function RealmOverview({ hive }: { hive: Hive }) {
   const x0 = Math.min(...cs.map((c) => c.x)), x1 = Math.max(...cs.map((c) => c.x)), y0 = Math.min(...cs.map((c) => c.y)), y1 = Math.max(...cs.map((c) => c.y));
   return (
     <View style={{ marginTop: space.sm, alignItems: 'center' }}>
-      <Svg width={W} height={H} style={{ backgroundColor: MAP.light.bg, borderRadius: 4 }}>
+      <Svg width={W} height={H} style={{ backgroundColor: BLANK, borderRadius: 4 }}>
+        <Rect x={GRASS.x0 * k} y={(GRASS.y0 * k) / 2} width={(GRASS.x1 - GRASS.x0) * k} height={((GRASS.y1 - GRASS.y0) * k) / 2} fill={MAP.light.bg} />
         <Rect x={0.5} y={0.5} width={W - 1} height={H - 1} fill="none" stroke="#94A3B8" />
         <Polygon points={dia(ZONE_R.forest)} fill={FOREST} fillOpacity={0.85} stroke={FOREST} />
         <Polygon points={dia(ZONE_R.hall)} fill={HALL} fillOpacity={0.85} stroke={HALL} />
@@ -640,7 +648,7 @@ function RealmOverview({ hive }: { hive: Hive }) {
         {set ? <Polygon points={cs.map((c) => P(c.x, c.y)).join(' ')} fill="#F59E0B" stroke="#B45309" strokeWidth={1.5} /> : null}
       </Svg>
       <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>
-        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Grass: beyond the forest. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
+        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Grass: beyond the forest, out to 400 from the Hall. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
       </Text>
     </View>
   );

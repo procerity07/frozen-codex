@@ -67,6 +67,12 @@ export const LANDMARKS: { name: string; x: number; y: number }[] = [
   { name: 'West Spire', x: 256, y: 532 },
 ];
 export const CENTER = { x: 267, y: 533 };
+/** Grass is drawn out to this many X and Y steps from the Hall of Might (and never past the map edges). */
+export const GRASS_R = 400;
+export const GRASS = {
+  x0: Math.max(1, 267 - GRASS_R), x1: Math.min(533, 267 + GRASS_R),
+  y0: Math.max(1, 533 - GRASS_R), y1: Math.min(1065, 533 + GRASS_R),
+};
 /**
  * Zones as tile squares around the Hall of Might, in tiles along the game's two diagonal directions
  * (u = (dX + dY) / 2, v = (dY - dX) / 2). The lake runs -6..5 each way: the four spires sit exactly on its
