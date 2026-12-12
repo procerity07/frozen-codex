@@ -1,20 +1,20 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
-import Svg, { Circle, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { Copy, Download, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
-  CENTER, LAKE_CENTER, LANDMARKS, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
+  CENTER, LANDMARKS, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
 } from '@/lib/hive';
 
 /** On-screen size of one map tile at 100% zoom. A castle is 2×2 tiles. */
 const TILE = 34;
-const ZOOM_MIN = 0.3;
+const ZOOM_MIN = 0.15;
 const ZOOM_MAX = 2;
 const KINDS: PieceKind[] = ['member', 'fort', 'gate', 'gather', 'warehouse', 'hospital', 'outpost', 'blocked'];
 const KIND_FILL: Record<PieceKind, string> = {
@@ -26,8 +26,6 @@ const MAP = {
   light: { bg: '#DDEFD3', line: '#C3DDB6', major: '#8FB487', text: '#0F172A', ruler: '#475569', member: '#94A3B8', alpha: 0.55 },
   dark: { bg: palette.bg, line: palette.border, major: palette.borderStrong, text: palette.text, ruler: palette.textMuted, member: palette.textSecondary, alpha: 0.35 },
 };
-/** Space for the coordinate ruler along the top and left edges. */
-const RULER = 22;
 /** Shorter map labels so building names fit on a 2×2 piece; the edit sheet keeps the full name. */
 const SHORT_LABEL: Partial<Record<PieceKind, string>> = { warehouse: 'Ware-\nhouse', hospital: 'Hos-\npital', gather: 'Gather' };
 /** Grid ink: translucent so it reads on the realm, forest and lake colours alike. */
@@ -36,11 +34,8 @@ const GRID = { minor: 'rgba(10,30,15,0.10)', major: 'rgba(10,30,15,0.38)', cell:
 const FOREST = '#2E6B3C';
 const HALL = '#1E4FA0';
 const SPIRE = '#E2B04A';
-/** Diamond (all tiles within r steps of a centre tile) as SVG points, in pixels. */
-const diamond = (cx: number, cy: number, r: number, t: number) => {
-  const x = (cx + 0.5) * t, y = (cy + 0.5) * t, d = (r + 0.5) * t;
-  return `${x},${y - d} ${x + d},${y} ${x},${y + d} ${x - d},${y}`;
-};
+/** Half the on-screen width of one tile's diamond, per unit of TILE at 100% zoom. */
+const ISO = 0.7;
 const UNDO_MAX = 30;
 
 type Editing = { piece: HivePiece } | { col: number; row: number };
@@ -58,6 +53,8 @@ export default function HivePlanner() {
   const hive = hives.find((h) => h.id === activeId) ?? hives[0] ?? null;
   const { width } = useWindowDimensions();
   const [zoom, setZoom] = useState(1);
+  // Where the last touch on the map began; read on press-in, when the browser can still measure it.
+  const touch = useRef({ x: NaN, y: NaN });
   const [editing, setEditing] = useState<Editing | null>(null);
   const [moving, setMoving] = useState<HivePiece | null>(null);
   const [panel, setPanel] = useState<'none' | 'settings' | 'members' | 'import'>('none');
@@ -86,12 +83,19 @@ export default function HivePlanner() {
   const undo = () => { const prev = history[history.length - 1]; if (!prev || prev.id !== hive.id) { setHistory([]); return; } haptic(); setHistory((hs) => hs.slice(0, -1)); saveHive(prev); };
   const canUndo = history.length > 0 && history[history.length - 1]!.id === hive.id;
   const m = hive.dark ? MAP.dark : MAP.light;
-  const fitZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (width - space.md * 2 - RULER) / (TILE * hive.cols)));
+  const fitZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (width - space.md * 2 - 40) / (TILE * ISO * (hive.cols + hive.rows))));
   // Open each plan fitted to the screen width.
   if (fitted !== hive.id) { setFitted(hive.id); setZoom(fitZoom); }
-  const tile = Math.round(TILE * zoom);
-  const W = tile * hive.cols;
-  const H = tile * hive.rows;
+  // Diamond (game-angle) layout: plan tile (c, r) sits at screen ((c - r) * A, (c + r) * A / 2), like the game's map.
+  const A = TILE * ISO * zoom;
+  const W = (hive.cols + hive.rows) * A;
+  const H = W / 2;
+  const P = (c: number, r: number) => `${(c - r + hive.rows) * A},${(c + r) * A / 2}`;
+  const quad = (c0: number, r0: number, c1: number, r1: number) => `${P(c0, r0)} ${P(c1, r0)} ${P(c1, r1)} ${P(c0, r1)}`;
+  const tileAtPoint = (sx: number, sy: number) => {
+    const u = sx / A - hive.rows, v = (2 * sy) / A;
+    return { col: Math.floor((u + v) / 2), row: Math.floor((v - u) / 2) };
+  };
   const hits = findName(hive, query);
   const hitIds = new Set(hits.map((p) => p.id));
   const waiting = unplaced(hive);
@@ -101,6 +105,7 @@ export default function HivePlanner() {
   const step = (f: number) => setZoom((z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(z * f * 100) / 100)));
 
   const tapTile = (col: number, row: number) => {
+    if (col < 0 || row < 0 || col >= hive.cols || row >= hive.rows) return;
     haptic();
     if (moving) {
       // Place the moving piece with its top-left on the tapped tile (nudged back inside the plan).
@@ -117,10 +122,12 @@ export default function HivePlanner() {
   };
 
   const hasRef = !!(hive.ref.x || hive.ref.y);
-  // Grid lines (no hook: this code runs after the early return above).
-  const lines: { x1: number; y1: number; x2: number; y2: number; major: boolean }[] = [];
-  for (let c = 0; c <= hive.cols; c++) lines.push({ x1: c * tile, y1: 0, x2: c * tile, y2: H, major: c % 2 === 0 });
-  for (let r = 0; r <= hive.rows; r++) lines.push({ x1: 0, y1: r * tile, x2: W, y2: r * tile, major: r % 2 === 0 });
+  // Grid lines along both tile directions (no hook: this code runs after the early return above).
+  const lines: { pts: string; major: boolean }[] = [];
+  for (let c = 0; c <= hive.cols; c++) lines.push({ pts: `${P(c, 0)} ${P(c, hive.rows)}`, major: c % 2 === 0 });
+  for (let r = 0; r <= hive.rows; r++) lines.push({ pts: `${P(0, r)} ${P(hive.cols, r)}`, major: r % 2 === 0 });
+  const hall = hasRef ? tileOf(hive, CENTER.x, CENTER.y) : null;
+  const hc = hall ? Math.round(hall.col) : 0, hr = hall ? Math.round(hall.row) : 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
@@ -155,7 +162,7 @@ export default function HivePlanner() {
         {hasRef ? (
           <Row style={{ marginTop: 4, flexWrap: 'wrap' }} gap={8}>
             <Row gap={4}><View style={[st.dot, { backgroundColor: MAP.light.bg }]} /><Text style={type.caption}>Light green: outer realm</Text></Row>
-            <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Dark green: forest ({ZONE_R.hall + 1}–{ZONE_R.forest} from the Hall)</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Dark green: forest ({ZONE_R.hall + 2}–{ZONE_R.forest} from the Hall)</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Lake around the Hall of Might</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: SPIRE }]} /><Text style={type.caption}>Hall and spires</Text></Row>
           </Row>
@@ -178,63 +185,54 @@ export default function HivePlanner() {
 
       <ScrollView style={{ flex: 1, marginTop: space.sm }} contentContainerStyle={{ paddingBottom: space.xxl }}>
         <ScrollView horizontal contentContainerStyle={{ padding: space.md }}>
-          <View style={{ backgroundColor: m.bg, borderRadius: radius.sm, paddingTop: RULER, paddingLeft: RULER, paddingRight: 6, paddingBottom: 6 }}>
-          {/* Coordinate ruler: in-game X along the top and Y down the left, every second tile (castle steps). */}
-          {Array.from({ length: Math.ceil(hive.cols / 2) }, (_, i) => i * 2).filter((c) => tile * 2 >= 26 || c % 4 === 0).map((c) => (
-            <Text key={`x${c}`} style={[st.ruler, { color: m.ruler, left: RULER + c * tile, top: 4, width: tile * 2 }]}>{coordsOf(hive, c, 0).x}</Text>
-          ))}
-          {Array.from({ length: Math.ceil(hive.rows / 2) }, (_, i) => i * 2).filter((r) => tile * 2 >= 26 || r % 4 === 0).map((r) => (
-            <Text key={`y${r}`} style={[st.ruler, { color: m.ruler, left: 0, top: RULER + r * tile + tile - 6, width: RULER - 2, textAlign: 'right' }]}>{coordsOf(hive, 0, r).y}</Text>
-          ))}
+          <View style={{ backgroundColor: m.bg, borderRadius: radius.sm, padding: 6 }}>
           <View style={{ width: W, height: H }}>
-            <Pressable style={StyleSheet.absoluteFill} onPress={(e) => tapTile(Math.floor(e.nativeEvent.locationX / tile), Math.floor(e.nativeEvent.locationY / tile))}>
+            <Pressable style={StyleSheet.absoluteFill} onPressIn={(e) => { touch.current = { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }; }}
+              onPress={() => { const t = tileAtPoint(touch.current.x, touch.current.y); if (Number.isFinite(t.col) && Number.isFinite(t.row)) tapTile(t.col, t.row); }}>
               <Svg width={W} height={H} pointerEvents="none">
-                {hasRef ? (() => {
-                  const c = tileOf(hive, CENTER.x, CENTER.y);
-                  const l = tileOf(hive, LAKE_CENTER.x, LAKE_CENTER.y);
-                  return <>
-                    <Polygon points={diamond(c.col, c.row, ZONE_R.forest, tile)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
-                    <Polygon points={diamond(l.col, l.row, ZONE_R.hall, tile)} fill={HALL} fillOpacity={hive.dark ? 0.85 : 0.85} stroke="#0F2D5E" strokeWidth={2} />
-                  </>;
-                })() : null}
-                {/* Every 2×2 castle square is outlined and every other one shaded, so castle spots read at a glance. */}
+                <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : '#E8F5E0'} />
+                {hall ? <>
+                  <Polygon points={quad(hc - 20, hr - 20, hc + 21, hr + 21)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
+                  <Polygon points={quad(hc - 6, hr - 6, hc + 7, hr + 7)} fill={HALL} fillOpacity={0.85} stroke="#0F2D5E" strokeWidth={2} />
+                </> : null}
+                {/* Every 2×2 castle spot is outlined and every other one shaded, so castle spots read at a glance. */}
                 {Array.from({ length: Math.ceil(hive.rows / 2) * Math.ceil(hive.cols / 2) }, (_, i) => {
                   const bc = i % Math.ceil(hive.cols / 2), br = Math.floor(i / Math.ceil(hive.cols / 2));
-                  return (bc + br) % 2 ? <Rect key={`c${i}`} x={bc * 2 * tile} y={br * 2 * tile} width={2 * tile} height={2 * tile} fill={hive.dark ? 'rgba(255,255,255,0.05)' : GRID.cell} /> : null;
+                  return (bc + br) % 2 ? <Polygon key={`c${i}`} points={quad(bc * 2, br * 2, Math.min(hive.cols, bc * 2 + 2), Math.min(hive.rows, br * 2 + 2))} fill={hive.dark ? 'rgba(255,255,255,0.05)' : GRID.cell} /> : null;
                 })}
-                {lines.map((l, i) => <Line key={i} {...l} stroke={hive.dark ? (l.major ? m.major : m.line) : (l.major ? GRID.major : GRID.minor)} strokeWidth={l.major ? 1.2 : 0.5} />)}
-                {hasRef ? LANDMARKS.map((l) => {
+                {lines.map((l, i) => <Polyline key={i} points={l.pts} stroke={hive.dark ? (l.major ? m.major : m.line) : (l.major ? GRID.major : GRID.minor)} strokeWidth={l.major ? 1.2 : 0.5} fill="none" />)}
+                {outpostAreas(hive).map((a, i) => <Polygon key={`o${i}`} points={quad(a.col0, a.row0, a.col1 + 1, a.row1 + 1)} fill={palette.success} fillOpacity={0.1} stroke={palette.success} strokeWidth={2} />)}
+                {hive.pieces.map((p) => {
+                  const fill = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? m.member : KIND_FILL[p.kind];
+                  const isRef = hive.ref.col === p.col && hive.ref.row === p.row;
+                  const stroke = hitIds.has(p.id) ? m.text : isRef ? palette.cyan : fill;
+                  return <Polygon key={p.id} points={quad(p.col, p.row, p.col + p.size, p.row + p.size)} fill={fill} fillOpacity={(p.kind === 'blocked' ? 0.5 : Math.max(m.alpha, 0.7)) * (moving?.id === p.id ? 0.4 : 1)}
+                    stroke={stroke} strokeWidth={hitIds.has(p.id) ? 3 : isRef ? 2.5 : 1.5} />;
+                })}
+                {hall ? LANDMARKS.map((l) => {
                   const t = tileOf(hive, l.x, l.y);
                   if (t.col < 0 || t.row < 0 || t.col >= hive.cols || t.row >= hive.rows) return null;
-                  const x = (t.col + 0.5) * tile, y = (t.row + 0.5) * tile;
+                  const [x, y] = P(t.col + 0.5, t.row + 0.5).split(',').map(Number) as [number, number];
                   return <Fragment key={l.name}>
-                    <Circle cx={x} cy={y} r={Math.max(4, tile * 0.45)} fill={SPIRE} stroke="#0F172A" strokeWidth={1} />
-                    {zoom >= 0.4 ? <SvgText x={x} y={y - tile * 0.7} fontSize={Math.max(8, Math.round(10 * zoom))} fontWeight="700" fill="#FFFFFF" stroke="#0F172A" strokeWidth={0.4} textAnchor="middle">{l.name}</SvgText> : null}
+                    <Circle cx={x} cy={y} r={Math.max(4, A * 0.45)} fill={SPIRE} stroke="#0F172A" strokeWidth={1} />
+                    {zoom >= 0.4 ? <SvgText x={x} y={y - A * 0.7} fontSize={Math.max(8, Math.round(10 * zoom))} fontWeight="700" fill="#FFFFFF" stroke="#0F172A" strokeWidth={0.4} textAnchor="middle" fontFamily="sans-serif">{l.name}</SvgText> : null}
                   </Fragment>;
                 }) : null}
               </Svg>
             </Pressable>
-            {outpostAreas(hive).map((a, i) => (
-              <View key={`o${i}`} pointerEvents="none" style={{ position: 'absolute', left: a.col0 * tile, top: a.row0 * tile, width: (a.col1 - a.col0 + 1) * tile, height: (a.row1 - a.row0 + 1) * tile, borderWidth: 2, borderColor: palette.success, backgroundColor: tint(palette.success, 0.08) }} />
-            ))}
-            {hive.pieces.map((p) => {
-              const fill = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? m.member : KIND_FILL[p.kind];
+            {zoom >= 0.4 ? hive.pieces.filter((p) => p.size > 1).map((p) => {
+              const [cx, cy] = P(p.col + p.size / 2, p.row + p.size / 2).split(',').map(Number) as [number, number];
+              const w = p.size * A * 1.1, h = p.size * A * 0.8;
               const xy = coordsOf(hive, p.col, p.row);
-              const isRef = hive.ref.col === p.col && hive.ref.row === p.row;
               return (
-                <Pressable key={p.id} onPress={() => { if (moving) return; haptic(); setEditing({ piece: p }); }}
-                  style={[st.piece, { left: p.col * tile, top: p.row * tile, width: p.size * tile, height: p.size * tile, backgroundColor: tint(fill, p.kind === 'blocked' ? 0.5 : m.alpha), borderColor: fill, borderWidth: hive.dark ? 1 : 1.5 },
-                    hitIds.has(p.id) && { borderColor: m.text, borderWidth: 3 }, isRef && { borderColor: palette.cyan, borderWidth: 2 }, moving?.id === p.id && { opacity: 0.4 }]}
-                  accessibilityLabel={p.kind === 'member' ? `${p.name}` : KIND_LABELS[p.kind]}>
-                  {zoom >= 0.4 && p.size > 1 ? (
-                    <Text style={[st.pieceText, { color: m.text, fontSize: Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom)) }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={2}>
-                      {p.kind === 'member' ? p.name : (SHORT_LABEL[p.kind] ?? KIND_LABELS[p.kind]).toUpperCase()}
-                    </Text>
-                  ) : null}
-                  {zoom >= 0.9 && p.size > 1 ? <Text style={[st.pieceXY, { color: m.ruler }]}>{xy.x}:{xy.y}</Text> : null}
-                </Pressable>
+                <View key={`t${p.id}`} pointerEvents="none" style={{ position: 'absolute', left: cx - w / 2, top: cy - h / 2, width: w, height: h, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={[st.pieceText, { color: m.text, fontSize: Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom)) }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={2}>
+                    {p.kind === 'member' ? p.name : (SHORT_LABEL[p.kind] ?? KIND_LABELS[p.kind]).toUpperCase()}
+                  </Text>
+                  {zoom >= 0.9 ? <Text style={[st.pieceXY, { color: m.ruler }]}>{xy.x}:{xy.y}</Text> : null}
+                </View>
               );
-            })}
+            }) : null}
           </View>
           </View>
         </ScrollView>
@@ -357,7 +355,7 @@ function SettingsSheet({ open, hive, onClose, onSave, onDelete, onImport }: { op
         <NumberField label={`Its Y (${MAP_Y.min}–${MAP_Y.max})`} value={hive.ref.y} onChange={(y) => set({ ref: { ...hive.ref, y: Math.max(0, Math.min(MAP_Y.max, y || 0)) } })} />
       </Row>
       <RealmOverview hive={hive} />
-      <Text style={[type.caption, { marginTop: 4 }]}>Map: X {MAP_X.min}–{MAP_X.max}, Y {MAP_Y.min}–{MAP_Y.max}. Forest ring within about 40 of the Hall of Might. Landmarks: {LANDMARKS.map((l) => `${l.name} ${l.x}:${l.y}`).join(' · ')}.</Text>
+      <Text style={[type.caption, { marginTop: 4 }]}>Map: X {MAP_X.min}–{MAP_X.max}, Y {MAP_Y.min}–{MAP_Y.max}. In-game X + Y is always even. Forest ring within about 40 of the Hall of Might. Landmarks: {LANDMARKS.map((l) => `${l.name} ${l.x}:${l.y}`).join(' · ')}.</Text>
       <Row style={{ marginTop: space.sm, justifyContent: 'space-between' }}>
         <View style={{ flex: 1 }}>
           <Text style={type.body}>Y goes up as you move down the plan</Text>
@@ -414,24 +412,25 @@ const st = StyleSheet.create({
 
 /** Whole realm at a glance: forest ring, Hall of Might island and where this plan sits. */
 function RealmOverview({ hive }: { hive: Hive }) {
-  const k = 0.3; // px per coordinate
-  const W = MAP_X.max * k, H = MAP_Y.max * k;
-  const P = (x: number, y: number) => `${x * k},${y * k}`;
-  const dia = (r: number, o = CENTER) => [P(o.x, o.y - r), P(o.x + r, o.y), P(o.x, o.y + r), P(o.x - r, o.y)].join(' ');
+  // Same angle as the game screen: X across, Y at half scale.
+  const k = 0.55; // px per X step
+  const W = MAP_X.max * k, H = (MAP_Y.max * k) / 2;
+  const P = (x: number, y: number) => `${x * k},${(y * k) / 2}`;
+  const dia = (r: number) => [P(CENTER.x, CENTER.y - r), P(CENTER.x + r, CENTER.y), P(CENTER.x, CENTER.y + r), P(CENTER.x - r, CENTER.y)].join(' ');
   const set = !!(hive.ref.x || hive.ref.y);
-  const a = coordsOf(hive, 0, 0), b = coordsOf(hive, hive.cols - 1, hive.rows - 1);
-  const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y);
+  const cs = [coordsOf(hive, 0, 0), coordsOf(hive, hive.cols, 0), coordsOf(hive, hive.cols, hive.rows), coordsOf(hive, 0, hive.rows)];
+  const x0 = Math.min(...cs.map((c) => c.x)), x1 = Math.max(...cs.map((c) => c.x)), y0 = Math.min(...cs.map((c) => c.y)), y1 = Math.max(...cs.map((c) => c.y));
   return (
     <View style={{ marginTop: space.sm, alignItems: 'center' }}>
       <Svg width={W} height={H} style={{ backgroundColor: MAP.light.bg, borderRadius: 4 }}>
         <Rect x={0.5} y={0.5} width={W - 1} height={H - 1} fill="none" stroke="#94A3B8" />
         <Polygon points={dia(ZONE_R.forest)} fill={FOREST} fillOpacity={0.85} stroke={FOREST} />
-        <Polygon points={dia(ZONE_R.hall, LAKE_CENTER)} fill={HALL} fillOpacity={0.85} stroke={HALL} />
+        <Polygon points={dia(ZONE_R.hall)} fill={HALL} fillOpacity={0.85} stroke={HALL} />
         <Circle cx={CENTER.x * k} cy={CENTER.y * k} r={2} fill="#0F172A" />
-        {set ? <Rect x={x0 * k} y={y0 * k} width={Math.max(3, (x1 - x0 + 1) * k)} height={Math.max(3, (y1 - y0 + 1) * k)} fill="#F59E0B" stroke="#B45309" /> : null}
+        {set ? <Polygon points={cs.map((c) => P(c.x, c.y)).join(' ')} fill="#F59E0B" stroke="#B45309" strokeWidth={1.5} /> : null}
       </Svg>
       <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>
-        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1). Light green: outer realm. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
+        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Light green: outer realm. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
       </Text>
     </View>
   );

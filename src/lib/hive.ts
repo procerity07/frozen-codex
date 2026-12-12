@@ -67,21 +67,16 @@ export const LANDMARKS: { name: string; x: number; y: number }[] = [
   { name: 'West Spire', x: 256, y: 532 },
 ];
 export const CENTER = { x: 267, y: 533 };
-/** Lake centre: midway between the spires (Y 521/543, X 256/278), so each spire sits in a corner of the lake. */
-export const LAKE_CENTER = { x: 267, y: 532 };
 /**
- * Zone radii (steps from the Hall of Might, X and Y added), all seen in-game. Water surrounds the Hall of Might
- * out to 13 (shore tiles 261:525, 274:526, 261:541, 273:541 are 14 away); forest runs from there to 40.
+ * Zone sizes as X and Y steps (added) from the Hall of Might, all from in-game coordinates. In tiles both are
+ * squares around the Hall: the lake reaches 6 tiles out (spires on its corners, shore 7 tiles out at
+ * 261:525, 274:526, 261:541, 273:541) and the forest 20 tiles (corners 227:533, 307:533, 267:493, 267:573).
  */
-export const ZONE_R = { hall: 13, forest: 40 };
-/**
- * Map zone of a coordinate. The forest ring is a diamond with corners about 40 from the Hall of Might
- * (X 227 / 307 at Y 533, Y 493 / 573 at X 267, all seen in-game). The Hall of Might and its
- * four spires sit inside a lake that reaches 13 from it.
- */
+export const ZONE_R = { hall: 12, forest: 40 };
+/** Map zone of a coordinate (see ZONE_R). */
 export function zoneOf(x: number, y: number): 'Hall of Might area' | 'Forest ring' | 'Outer realm' {
-  if (Math.abs(x - LAKE_CENTER.x) + Math.abs(y - LAKE_CENTER.y) <= ZONE_R.hall) return 'Hall of Might area';
   const d = Math.abs(x - CENTER.x) + Math.abs(y - CENTER.y);
+  if (d <= ZONE_R.hall) return 'Hall of Might area';
   if (d <= ZONE_R.forest) return 'Forest ring';
   return 'Outer realm';
 }
@@ -89,10 +84,9 @@ export function zoneOf(x: number, y: number): 'Hall of Might area' | 'Forest rin
 /** Describes any part of the plan that falls off the realm map, or null when it all fits. */
 export function offMap(h: Hive): string | null {
   if (h.ref.x === 0 && h.ref.y === 0) return null; // coordinates not set yet
-  const a = coordsOf(h, 0, 0);
-  const b = coordsOf(h, h.cols - 1, h.rows - 1);
-  const xs = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
-  const ys = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+  const cs = [coordsOf(h, 0, 0), coordsOf(h, h.cols - 1, 0), coordsOf(h, 0, h.rows - 1), coordsOf(h, h.cols - 1, h.rows - 1)];
+  const xs = [Math.min(...cs.map((c) => c.x)), Math.max(...cs.map((c) => c.x))];
+  const ys = [Math.min(...cs.map((c) => c.y)), Math.max(...cs.map((c) => c.y))];
   const out: string[] = [];
   if (xs[0]! < MAP_X.min || xs[1]! > MAP_X.max) out.push(`X ${xs[0]}–${xs[1]} (map is ${MAP_X.min}–${MAP_X.max})`);
   if (ys[0]! < MAP_Y.min || ys[1]! > MAP_Y.max) out.push(`Y ${ys[0]}–${ys[1]} (map is ${MAP_Y.min}–${MAP_Y.max})`);
@@ -138,16 +132,20 @@ export function putPiece(h: Hive, p: Partial<HivePiece> & { kind: PieceKind; col
 
 export const removePiece = (h: Hive, id: string): Hive => ({ ...h, pieces: h.pieces.filter((p) => p.id !== id) });
 
-/** Plan tile (may be outside the plan) holding an in-game coordinate, from the reference tile. */
-export function tileOf(h: Hive, x: number, y: number): { col: number; row: number } {
-  const dy = y - h.ref.y;
-  return { col: h.ref.col + (x - h.ref.x), row: h.ref.row + (h.yDown ? dy : -dy) };
+/**
+ * The game's tiles run diagonally to X and Y: one tile along the plan's columns is X+1 Y+1, one tile along its
+ * rows is X-1 Y+1 (every real coordinate has an even X+Y). The game screen shows X across and Y at half scale,
+ * so the plan is drawn as diamonds at the same angle as the game.
+ */
+export function coordsOf(h: Hive, col: number, row: number): { x: number; y: number } {
+  const dc = col - h.ref.col, dr = row - h.ref.row;
+  return { x: h.ref.x + (dc - dr), y: h.ref.y + (h.yDown ? 1 : -1) * (dc + dr) };
 }
 
-/** In-game coordinates of a tile, from the reference tile. A piece's coordinates are those of its top-left tile. */
-export function coordsOf(h: Hive, col: number, row: number): { x: number; y: number } {
-  const dy = row - h.ref.row;
-  return { x: h.ref.x + (col - h.ref.col), y: h.ref.y + (h.yDown ? dy : -dy) };
+/** Plan tile (may be outside the plan, may be fractional) holding an in-game coordinate. */
+export function tileOf(h: Hive, x: number, y: number): { col: number; row: number } {
+  const dx = x - h.ref.x, dy = (y - h.ref.y) * (h.yDown ? 1 : -1);
+  return { col: h.ref.col + (dx + dy) / 2, row: h.ref.row + (dy - dx) / 2 };
 }
 
 /** Resizes the plan; pieces that no longer fit are removed. */
