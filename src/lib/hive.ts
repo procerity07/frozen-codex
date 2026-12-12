@@ -519,7 +519,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       [[0, 0], [1, 0], [0, 1], [1, 1], [2, 0]], [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]], [[0, 0], [-1, 0], [0, -1], [-1, -1], [1, 0]],
       [[0, 0], [-1, 0], [0, -1], [-1, -1], [0, 1]], [[0, 0], [1, 0], [0, -1], [1, -1], [-1, 0]], [[0, 0], [-1, 0], [0, 1], [-1, 1], [0, -1]],
     ];
-    const target = Math.min(MAX_MEMBERS, MAX_OUTPOSTS * Math.floor(span / 2) ** 2);
+    // Room for a full 100 castles plus the gather, warehouse and hospital, all inside territory.
+    const target = Math.min(MAX_MEMBERS + 3, MAX_OUTPOSTS * Math.floor(span / 2) ** 2);
     let best: { tiles: { col: number; row: number }[]; n: number; d: number } | null = null;
     const gc = Math.floor(ax), gr = Math.floor(ay);
     for (const shape of shapes.slice(0, MAX_OUTPOSTS >= 5 ? shapes.length : 0)) for (let dy = 0; dy < span; dy++) for (let dx = 0; dx < span; dx++) {
@@ -530,10 +531,13 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       if (ring0 && tiles.some((t) => t.col >= ring0!.col - 2 && t.col < ring0!.col + 5 && t.row >= ring0!.row - 2 && t.row < ring0!.row + 5)) continue;
       const cov = new Set<number>();
       for (const t of tiles) for (let c = t.col - before; c <= t.col + after; c++) for (let r = t.row - before; r <= t.row + after; r++) cov.add(key(c, r));
+      // The fort and gate must sit inside the territory too.
+      const covers = (q: HivePiece | null) => !q || [...Array(q.size * q.size)].every((_, i) => cov.has(key(q.col + (i % q.size), q.row + Math.floor(i / q.size))));
+      if (!covers(fort) || !covers(gate)) continue;
       tiles.forEach((t) => taken.add(key(t.col, t.row)));
       let n = 0, d = 0;
       for (const sp of spots) {
-        if (n >= target) break;
+        if (n >= target + 12) break;
         if (cov.has(key(sp.col, sp.row)) && cov.has(key(sp.col + 1, sp.row + 1)) && free(sp.col, sp.row, 2)) { n++; d += sp.d; }
       }
       tiles.forEach((t) => taken.delete(key(t.col, t.row)));
@@ -547,11 +551,13 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const plan = firstFree(want, outposts ? inside : undefined);
     const reach = plan.reduce((m, s) => Math.max(m, s.d), 4);
     // Kept well away from the forest edge where possible (castles go on the edge instead).
-    const awayFromForest = (c: number, r: number) => Math.max(0, 10 - forestGap(c, r, 2)) * 3;
+    // Alliance buildings must be inside outpost territory; within it, kept well away from the forest edge.
+    const outside = (c: number, r: number) => (covered.size && !inside({ col: c, row: r }) ? 1000 : 0);
+    const awayFromForest = (c: number, r: number) => Math.max(0, 10 - forestGap(c, r, 2)) * 3 + outside(c, r);
     const back = near(2, ax - step[0] * (reach + 2), ay - step[1] * (reach + 2), true, awayFromForest);
     if (back) {
       add('gather', back.col, back.row);
-      for (const kind of ['warehouse', 'hospital'] as const) { const s = near(2, back.col + 1, back.row + 1, true, (c, r) => Math.max(0, 10 - forestGap(c, r, 2))); if (s) add(kind, s.col, s.row); }
+      for (const kind of ['warehouse', 'hospital'] as const) { const s = near(2, back.col + 1, back.row + 1, true, (c, r) => Math.max(0, 10 - forestGap(c, r, 2)) + outside(c, r)); if (s) add(kind, s.col, s.row); }
     }
   }
 
