@@ -34,63 +34,114 @@ const GRID = { minor: 'rgba(10,30,15,0.10)', major: 'rgba(10,30,15,0.38)', cell:
 const FOREST = '#2E6B3C';
 const HALL = '#1E4FA0';
 const SPIRE = '#E2B04A';
-const STONE = '#A7AFB8', STONE_D = '#6B7480', DOOR = '#3B2F25', OUTLINE = '#1E293B';
-/** A tower: wall block plus a pointed roof, standing on (x, y). */
-const tower = (k: string, x: number, y: number, w: number, h: number, roof: string) => (
+/** Darkens (f < 1) or lightens (f > 1) a #RRGGBB colour, for the shaded and lit faces of a block. */
+const shade = (hex: string, f: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v: number) => Math.max(0, Math.min(255, Math.round(f > 1 ? v + (255 - v) * (f - 1) : v * f)));
+  return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
+};
+const STONE = '#B4BCC6', DARK = '#1E293B';
+/** An upright block on the diamond centred at (x, y): half-width w, height h; left face lit, right face shaded. */
+const box = (k: string, x: number, y: number, w: number, h: number, col: string) => (
   <Fragment key={k}>
-    <Rect x={x - w / 2} y={y - h} width={w} height={h} fill={STONE} stroke={OUTLINE} strokeWidth={0.6} />
-    <Polygon points={`${x - w * 0.62},${y - h} ${x},${y - h - w * 1.1} ${x + w * 0.62},${y - h}`} fill={roof} stroke={OUTLINE} strokeWidth={0.6} />
+    <Polygon points={`${x - w},${y} ${x},${y + w / 2} ${x},${y + w / 2 - h} ${x - w},${y - h}`} fill={shade(col, 1.05)} stroke={DARK} strokeWidth={0.5} />
+    <Polygon points={`${x},${y + w / 2} ${x + w},${y} ${x + w},${y - h} ${x},${y + w / 2 - h}`} fill={shade(col, 0.72)} stroke={DARK} strokeWidth={0.5} />
+    <Polygon points={`${x - w},${y - h} ${x},${y - w / 2 - h} ${x + w},${y - h} ${x},${y + w / 2 - h}`} fill={shade(col, 1.2)} stroke={DARK} strokeWidth={0.5} />
   </Fragment>
 );
+/** A pointed roof of height r sitting on a block (x, y, w, h). */
+const roofOn = (k: string, x: number, y: number, w: number, h: number, r: number, col: string) => {
+  const top = y - h, ax = x, ay = top - r;
+  return (
+    <Fragment key={k}>
+      <Polygon points={`${x - w * 1.12},${top} ${x},${top + w * 0.56} ${ax},${ay}`} fill={shade(col, 1.05)} stroke={DARK} strokeWidth={0.5} />
+      <Polygon points={`${x},${top + w * 0.56} ${x + w * 1.12},${top} ${ax},${ay}`} fill={shade(col, 0.7)} stroke={DARK} strokeWidth={0.5} />
+    </Fragment>
+  );
+};
+/** A tower: block plus pointed roof. */
+const tower = (k: string, x: number, y: number, w: number, h: number, wall: string, roof: string) => (
+  <Fragment key={k}>{box(`${k}b`, x, y, w, h, wall)}{roofOn(`${k}r`, x, y, w, h, w * 1.3, roof)}</Fragment>
+);
+/** Battlements along the top front edges of a block. */
+const crenels = (k: string, x: number, y: number, w: number, h: number, col: string) => (
+  <Fragment key={k}>
+    {[0.15, 0.5, 0.85].flatMap((t, i) => [
+      box(`${k}l${i}`, x - w + w * t, y - h + (w / 2) * t, w * 0.09, w * 0.12, col),
+      box(`${k}r${i}`, x + w * t, y - h + w / 2 - (w / 2) * t, w * 0.09, w * 0.12, col),
+    ])}
+  </Fragment>
+);
+
 /**
- * Simple original drawings of each piece, standing on its diamond (centre cx, cy; s = half the diamond's width),
- * so a plan reads like the realm map at a glance.
+ * Simple original 3D drawings of each piece standing on its diamond (centre cx, cy; s = half the diamond's width),
+ * at the same angle as the realm map. Parts are drawn back to front.
  */
 function building(kind: PieceKind, cx: number, cy: number, s: number, roof: string, key: string) {
   const g = (els: React.ReactNode) => <Fragment key={key}>{els}</Fragment>;
-  if (kind === 'member') return g(<>
-    <Rect x={cx - s * 0.5} y={cy - s * 0.38} width={s} height={s * 0.42} fill={STONE} stroke={OUTLINE} strokeWidth={0.6} />
-    <Rect x={cx - s * 0.08} y={cy - s * 0.12} width={s * 0.16} height={s * 0.16} fill={DOOR} />
-    {tower('l', cx - s * 0.5, cy + s * 0.06, s * 0.2, s * 0.55, roof)}
-    {tower('r', cx + s * 0.5, cy + s * 0.06, s * 0.2, s * 0.55, roof)}
-    {tower('c', cx, cy - s * 0.3, s * 0.3, s * 0.45, roof)}
+  const at = (u: number, v: number) => [cx + (u - v) * s, cy + ((u + v) * s) / 2] as const; // offsets along the two tile directions
+  if (kind === 'member') {
+    const [bx, by] = at(-0.42, -0.42), [lx, ly] = at(-0.42, 0.42), [rx, ry] = at(0.42, -0.42), [fx, fy] = at(0.42, 0.42);
+    return g(<>
+      {tower('tb', bx, by, s * 0.17, s * 0.5, STONE, roof)}
+      {box('w', cx, cy, s * 0.55, s * 0.2, STONE)}
+      {tower('tl', lx, ly, s * 0.17, s * 0.42, STONE, roof)}
+      {tower('tr', rx, ry, s * 0.17, s * 0.42, STONE, roof)}
+      {box('k', cx, cy - s * 0.05, s * 0.3, s * 0.42, '#C7CED6')}
+      {roofOn('kr', cx, cy - s * 0.05, s * 0.3, s * 0.42, s * 0.42, roof)}
+      {tower('tf', fx, fy, s * 0.17, s * 0.36, STONE, roof)}
+    </>);
+  }
+  if (kind === 'fort') {
+    const [bx, by] = at(-0.5, -0.5), [lx, ly] = at(-0.5, 0.5), [rx, ry] = at(0.5, -0.5), [fx, fy] = at(0.5, 0.5);
+    return g(<>
+      {tower('tb', bx, by, s * 0.13, s * 0.45, '#8C96A3', '#64748B')}
+      {box('w', cx, cy, s * 0.6, s * 0.22, '#9AA4B1')}
+      {tower('tl', lx, ly, s * 0.13, s * 0.42, '#8C96A3', '#64748B')}
+      {tower('tr', rx, ry, s * 0.13, s * 0.42, '#8C96A3', '#64748B')}
+      {box('k', cx, cy - s * 0.04, s * 0.3, s * 0.85, '#7B8592')}
+      {crenels('kc', cx, cy - s * 0.04, s * 0.3, s * 0.85, '#7B8592')}
+      <Polyline points={`${cx},${cy - s * 1.05} ${cx},${cy - s * 1.4}`} stroke={DARK} strokeWidth={1} />
+      <Polygon points={`${cx},${cy - s * 1.4} ${cx + s * 0.25},${cy - s * 1.32} ${cx},${cy - s * 1.24}`} fill={roof === '#64748B' ? '#2563EB' : roof} />
+      {tower('tf', fx, fy, s * 0.13, s * 0.4, '#8C96A3', '#64748B')}
+    </>);
+  }
+  if (kind === 'outpost') return g(<>
+    {box('b', cx, cy, s * 0.45, s * 0.12, '#8C96A3')}
+    {box('t', cx, cy - s * 0.12, s * 0.3, s * 1.1, '#A0A9B4')}
+    {crenels('c', cx, cy - s * 0.12, s * 0.3, s * 1.1, '#A0A9B4')}
+    {box('top', cx, cy - s * 1.22, s * 0.2, s * 0.18, '#7A4B3A')}
   </>);
-  if (kind === 'fort') return g(<>
-    <Rect x={cx - s * 0.55} y={cy - s * 0.35} width={s * 1.1} height={s * 0.42} fill={STONE} stroke={OUTLINE} strokeWidth={0.7} />
-    <Rect x={cx - s * 0.22} y={cy - s * 0.85} width={s * 0.44} height={s * 0.6} fill={STONE_D} stroke={OUTLINE} strokeWidth={0.7} />
-    {[-0.22, -0.07, 0.08].map((o, i) => <Rect key={i} x={cx + s * o} y={cy - s * 0.92} width={s * 0.09} height={s * 0.08} fill={STONE_D} stroke={OUTLINE} strokeWidth={0.5} />)}
-    <Polyline points={`${cx},${cy - s * 0.92} ${cx},${cy - s * 1.25}`} stroke={OUTLINE} strokeWidth={1} />
-    <Polygon points={`${cx},${cy - s * 1.25} ${cx + s * 0.22},${cy - s * 1.17} ${cx},${cy - s * 1.09}`} fill={roof} />
-    {tower('l', cx - s * 0.55, cy + s * 0.07, s * 0.16, s * 0.6, STONE_D)}
-    {tower('r', cx + s * 0.55, cy + s * 0.07, s * 0.16, s * 0.6, STONE_D)}
-  </>);
-  if (kind === 'outpost') return g(tower('t', cx, cy + s * 0.2, s * 0.55, s * 1.4, STONE_D));
-  if (kind === 'gate') return g(<>
-    {tower('l', cx - s * 0.38, cy + s * 0.1, s * 0.26, s * 0.75, roof)}
-    {tower('r', cx + s * 0.38, cy + s * 0.1, s * 0.26, s * 0.75, roof)}
-    <Rect x={cx - s * 0.25} y={cy - s * 0.5} width={s * 0.5} height={s * 0.18} fill={STONE} stroke={OUTLINE} strokeWidth={0.6} />
-  </>);
+  if (kind === 'gate') {
+    const [lx, ly] = at(-0.3, 0.3), [rx, ry] = at(0.3, -0.3);
+    return g(<>
+      {tower('l', lx, ly, s * 0.2, s * 0.65, STONE, roof)}
+      {box('a', cx, cy, s * 0.22, s * 0.5, '#9AA4B1')}
+      {box('d', cx + s * 0.11, cy + s * 0.1, s * 0.06, s * 0.28, '#3B2F25')}
+      {tower('r', rx, ry, s * 0.2, s * 0.65, STONE, roof)}
+    </>);
+  }
   if (kind === 'warehouse') return g(<>
-    <Rect x={cx - s * 0.5} y={cy - s * 0.3} width={s} height={s * 0.38} fill="#8B6B4A" stroke={OUTLINE} strokeWidth={0.6} />
-    <Polygon points={`${cx - s * 0.6},${cy - s * 0.3} ${cx},${cy - s * 0.72} ${cx + s * 0.6},${cy - s * 0.3}`} fill="#4B6584" stroke={OUTLINE} strokeWidth={0.6} />
-    <Rect x={cx - s * 0.12} y={cy - s * 0.14} width={s * 0.24} height={s * 0.22} fill={DOOR} />
+    {box('b', cx, cy, s * 0.6, s * 0.32, '#8B6B4A')}
+    {roofOn('r', cx, cy, s * 0.6, s * 0.32, s * 0.4, '#3E5F86')}
+    {box('d', cx + s * 0.32, cy + s * 0.12, s * 0.08, s * 0.18, '#3B2F25')}
   </>);
   if (kind === 'hospital') return g(<>
-    <Rect x={cx - s * 0.5} y={cy - s * 0.42} width={s} height={s * 0.5} fill="#E5E7EB" stroke={OUTLINE} strokeWidth={0.6} />
-    <Polygon points={`${cx - s * 0.58},${cy - s * 0.42} ${cx},${cy - s * 0.75} ${cx + s * 0.58},${cy - s * 0.42}`} fill="#475569" stroke={OUTLINE} strokeWidth={0.6} />
-    <Rect x={cx - s * 0.05} y={cy - s * 0.32} width={s * 0.1} height={s * 0.3} fill="#DC2626" />
-    <Rect x={cx - s * 0.15} y={cy - s * 0.22} width={s * 0.3} height={s * 0.1} fill="#DC2626" />
+    {box('b', cx, cy, s * 0.6, s * 0.42, '#E7E9EE')}
+    {roofOn('r', cx, cy, s * 0.6, s * 0.42, s * 0.35, '#475569')}
+    <Polygon points={`${cx - s * 0.36},${cy - s * 0.2} ${cx - s * 0.24},${cy - s * 0.14} ${cx - s * 0.24},${cy - s * 0.3} ${cx - s * 0.36},${cy - s * 0.36}`} fill="#DC2626" />
+    <Polygon points={`${cx - s * 0.46},${cy - s * 0.3} ${cx - s * 0.14},${cy - s * 0.14} ${cx - s * 0.14},${cy - s * 0.22} ${cx - s * 0.46},${cy - s * 0.38}`} fill="#DC2626" />
   </>);
   if (kind === 'gather') return g(<>
-    {[-0.3, 0, 0.3].map((o, i) => <Polyline key={i} points={`${cx - s * 0.5},${cy + s * o * 0.5} ${cx + s * 0.5},${cy + s * o * 0.5}`} stroke="#C8A24A" strokeWidth={s * 0.08} />)}
-    <Rect x={cx - s * 0.06} y={cy - s * 0.65} width={s * 0.12} height={s * 0.6} fill="#8B6B4A" stroke={OUTLINE} strokeWidth={0.5} />
-    <Polyline points={`${cx - s * 0.3},${cy - s * 0.95} ${cx + s * 0.3},${cy - s * 0.35}`} stroke={OUTLINE} strokeWidth={1.2} />
-    <Polyline points={`${cx + s * 0.3},${cy - s * 0.95} ${cx - s * 0.3},${cy - s * 0.35}`} stroke={OUTLINE} strokeWidth={1.2} />
+    <Polygon points={`${cx - s * 0.7},${cy} ${cx},${cy - s * 0.35} ${cx + s * 0.7},${cy} ${cx},${cy + s * 0.35}`} fill="#C8A24A" stroke={DARK} strokeWidth={0.5} />
+    {box('m', cx, cy - s * 0.05, s * 0.16, s * 0.6, '#8B6B4A')}
+    {roofOn('mr', cx, cy - s * 0.05, s * 0.16, s * 0.6, s * 0.25, '#5B3E2B')}
+    <Polyline points={`${cx - s * 0.32},${cy - s * 1.0} ${cx + s * 0.32},${cy - s * 0.5}`} stroke={DARK} strokeWidth={1.4} />
+    <Polyline points={`${cx + s * 0.32},${cy - s * 1.0} ${cx - s * 0.32},${cy - s * 0.5}`} stroke={DARK} strokeWidth={1.4} />
   </>);
-  // blocked: rocks
   return g(<>
-    <Polygon points={`${cx - s * 0.45},${cy + s * 0.1} ${cx - s * 0.2},${cy - s * 0.35} ${cx + s * 0.1},${cy + s * 0.1}`} fill={STONE_D} stroke={OUTLINE} strokeWidth={0.6} />
-    <Polygon points={`${cx - s * 0.05},${cy + s * 0.12} ${cx + s * 0.22},${cy - s * 0.25} ${cx + s * 0.45},${cy + s * 0.12}`} fill={STONE} stroke={OUTLINE} strokeWidth={0.6} />
+    {roofOn('a', cx - s * 0.2, cy, s * 0.35, 0, s * 0.45, '#7B8592')}
+    {roofOn('b', cx + s * 0.22, cy + s * 0.08, s * 0.28, 0, s * 0.35, '#9AA4B1')}
   </>);
 }
 
