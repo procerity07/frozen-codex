@@ -227,6 +227,16 @@ export default function HivePlanner() {
   const [zoom, setZoom] = useState(1);
   // Where the last touch on the map began; read on press-in, when the browser can still measure it.
   const touch = useRef({ x: NaN, y: NaN });
+  // Visible part of the map in map pixels; scroll offsets are snapped to 150px steps so scrolling only re-draws trees now and then.
+  const win = useWindowDimensions();
+  const [view, setView] = useState({ x: 0, y: 0, w: win.width, h: win.height });
+  const MAP_PAD = space.md + 6;
+  const moveView = (p: Partial<typeof view>) => setView((v) => {
+    const n = { ...v, ...p };
+    if (p.x !== undefined) n.x = Math.floor(p.x / 150) * 150;
+    if (p.y !== undefined) n.y = Math.floor(p.y / 150) * 150;
+    return n.x === v.x && n.y === v.y && n.w === v.w && n.h === v.h ? v : n;
+  });
   const [editing, setEditing] = useState<Editing | null>(null);
   const [moving, setMoving] = useState<HivePiece | null>(null);
   const [panel, setPanel] = useState<'none' | 'settings' | 'members' | 'import'>('none');
@@ -306,6 +316,22 @@ export default function HivePlanner() {
   for (let c = 0; c <= hive.cols; c++) lines.push({ pts: `${P(c, 0)} ${P(c, hive.rows)}`, major: (c - pc) % 2 === 0 });
   for (let r = 0; r <= hive.rows; r++) lines.push({ pts: `${P(0, r)} ${P(hive.cols, r)}`, major: (r - pr) % 2 === 0 });
 
+  // Tiles on screen right now (plus a margin), so trees fill the whole visible forest without drawing the off-screen part.
+  // Inverts P(): c - r = x / A - rows, c + r = 2y / A.
+  const visibleTiles = () => {
+    const pad = A * 2 + 150; // covers the 150px scroll snapping too
+    const x0 = Math.max(0, view.x - pad), x1 = Math.min(W, view.x + view.w + pad);
+    const y0 = Math.max(0, view.y - pad), y1 = Math.min(H, view.y + view.h + pad);
+    const out: [number, number][] = [];
+    for (let sum = Math.floor((2 * y0) / A) - 1; sum <= Math.ceil((2 * y1) / A) + 1; sum++) {
+      for (let d = Math.floor(x0 / A - hive.rows) - 1; d <= Math.ceil(x1 / A - hive.rows) + 1; d++) {
+        if ((sum + d) % 2) continue;
+        out.push([(sum + d) / 2, (sum - d) / 2]);
+      }
+    }
+    return out;
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Hive Planner' }} />
@@ -360,8 +386,10 @@ export default function HivePlanner() {
         )}
       </View>
 
-      <ScrollView style={{ flex: 1, marginTop: space.sm }} contentContainerStyle={{ paddingBottom: space.xxl }}>
-        <ScrollView horizontal contentContainerStyle={{ padding: space.md }}>
+      <ScrollView style={{ flex: 1, marginTop: space.sm }} contentContainerStyle={{ paddingBottom: space.xxl }} scrollEventThrottle={100}
+        onLayout={(e) => moveView({ h: e.nativeEvent.layout.height })} onScroll={(e) => moveView({ y: e.nativeEvent.contentOffset.y - MAP_PAD })}>
+        <ScrollView horizontal contentContainerStyle={{ padding: space.md }} scrollEventThrottle={100}
+          onLayout={(e) => moveView({ w: e.nativeEvent.layout.width })} onScroll={(e) => moveView({ x: e.nativeEvent.contentOffset.x - MAP_PAD })}>
           <View style={{ backgroundColor: hall && !hive.dark ? BLANK : m.bg, borderRadius: radius.sm, padding: 6 }}>
           <View style={{ width: W, height: H }}>
             <Pressable style={StyleSheet.absoluteFill} onPressIn={(e) => { touch.current = { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }; }}
@@ -393,8 +421,8 @@ export default function HivePlanner() {
                     stroke={stroke} strokeWidth={hitIds.has(p.id) ? 3 : isRef ? 2.5 : 1.5} />;
                 })}
                 {/* Trees across the forest's open tiles and ripples on the lake, drawn back to front. */}
-                {hall && zoom >= 0.3 ? Array.from({ length: hive.cols * hive.rows }, (_, i) => {
-                  const c = i % hive.cols, r = Math.floor(i / hive.cols);
+                {hall && zoom >= 0.3 ? visibleTiles().map(([c, r]) => {
+                  const i = `${c}_${r}`;
                   const u = c - hc, v = r - hr;
                   const inLake = u >= ZONE.lake.from && u <= ZONE.lake.to && v >= ZONE.lake.from && v <= ZONE.lake.to;
                   const inForest = !inLake && u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to;
