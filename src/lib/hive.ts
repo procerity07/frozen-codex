@@ -66,7 +66,9 @@ export const LANDMARKS: { name: string; x: number; y: number }[] = [
   { name: 'South Spire', x: 267, y: 543 },
   { name: 'West Spire', x: 256, y: 532 },
 ];
-const CENTER = { x: 267, y: 533 };
+export const CENTER = { x: 267, y: 533 };
+/** Zone radii (steps from the Hall of Might, X and Y added). Forest corners seen in-game; the island edge is an estimate. */
+export const ZONE_R = { hall: 12, forest: 40 };
 /**
  * Map zone of a coordinate. The forest ring is a diamond with corners about 40 from the Hall of Might
  * (X 227 / 307 at Y 533, Y 493 / 573 at X 267, all seen in-game). The Hall of Might and its
@@ -74,8 +76,8 @@ const CENTER = { x: 267, y: 533 };
  */
 export function zoneOf(x: number, y: number): 'Hall of Might area' | 'Forest ring' | 'Outer realm' {
   const d = Math.abs(x - CENTER.x) + Math.abs(y - CENTER.y);
-  if (d <= 12) return 'Hall of Might area';
-  if (d <= 40) return 'Forest ring';
+  if (d <= ZONE_R.hall) return 'Hall of Might area';
+  if (d <= ZONE_R.forest) return 'Forest ring';
   return 'Outer realm';
 }
 
@@ -130,6 +132,12 @@ export function putPiece(h: Hive, p: Partial<HivePiece> & { kind: PieceKind; col
 }
 
 export const removePiece = (h: Hive, id: string): Hive => ({ ...h, pieces: h.pieces.filter((p) => p.id !== id) });
+
+/** Plan tile (may be outside the plan) holding an in-game coordinate, from the reference tile. */
+export function tileOf(h: Hive, x: number, y: number): { col: number; row: number } {
+  const dy = y - h.ref.y;
+  return { col: h.ref.col + (x - h.ref.x), row: h.ref.row + (h.yDown ? dy : -dy) };
+}
 
 /** In-game coordinates of a tile, from the reference tile. A piece's coordinates are those of its top-left tile. */
 export function coordsOf(h: Hive, col: number, row: number): { x: number; y: number } {

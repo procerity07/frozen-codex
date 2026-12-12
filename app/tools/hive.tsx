@@ -1,14 +1,14 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
-import Svg, { Line } from 'react-native-svg';
+import Svg, { Circle, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 import { Copy, Download, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
-  LANDMARKS, MAP_X, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
+  CENTER, LANDMARKS, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
 } from '@/lib/hive';
 
@@ -28,6 +28,13 @@ const MAP = {
 };
 /** Space for the coordinate ruler along the top and left edges. */
 const RULER = 22;
+const FOREST = '#22C55E';
+const HALL = '#38BDF8';
+/** Diamond (all tiles within r steps of a centre tile) as SVG points, in pixels. */
+const diamond = (cx: number, cy: number, r: number, t: number) => {
+  const x = (cx + 0.5) * t, y = (cy + 0.5) * t, d = (r + 0.5) * t;
+  return `${x},${y - d} ${x + d},${y} ${x},${y + d} ${x - d},${y}`;
+};
 const UNDO_MAX = 30;
 
 type Editing = { piece: HivePiece } | { col: number; row: number };
@@ -103,6 +110,7 @@ export default function HivePlanner() {
     setEditing(p ? { piece: p } : { col, row });
   };
 
+  const hasRef = !!(hive.ref.x || hive.ref.y);
   // Grid lines (no hook: this code runs after the early return above).
   const lines: { x1: number; y1: number; x2: number; y2: number; major: boolean }[] = [];
   for (let c = 0; c <= hive.cols; c++) lines.push({ x1: c * tile, y1: 0, x2: c * tile, y2: H, major: c % 2 === 0 });
@@ -138,6 +146,12 @@ export default function HivePlanner() {
             {used.map((c) => <Row key={c} gap={4}><View style={[st.dot, { backgroundColor: HIVE_COLOR_HEX[c] }]} /><Text style={type.caption}>{hive.legend[c]}</Text></Row>)}
           </Row>
         ) : null}
+        {hasRef ? (
+          <Row style={{ marginTop: 4, flexWrap: 'wrap' }} gap={8}>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Forest (within {ZONE_R.forest} of the Hall)</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Hall of Might island (edge approx.)</Text></Row>
+          </Row>
+        ) : <Text style={[type.caption, { marginTop: 4 }]}>Set coordinates in Plan settings to show the forest and Hall of Might on the plan.</Text>}
         {offMap(hive) ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>{offMap(hive)} Check the coordinates in Plan settings.</Text> : null}
         {moving ? (
           <Row style={[st.banner, { marginTop: 6 }]}>
@@ -167,7 +181,23 @@ export default function HivePlanner() {
           <View style={{ width: W, height: H }}>
             <Pressable style={StyleSheet.absoluteFill} onPress={(e) => tapTile(Math.floor(e.nativeEvent.locationX / tile), Math.floor(e.nativeEvent.locationY / tile))}>
               <Svg width={W} height={H} pointerEvents="none">
+                {hasRef ? (() => {
+                  const c = tileOf(hive, CENTER.x, CENTER.y);
+                  return <>
+                    <Polygon points={diamond(c.col, c.row, ZONE_R.forest, tile)} fill={FOREST} fillOpacity={hive.dark ? 0.14 : 0.12} stroke={FOREST} strokeWidth={2} strokeDasharray="6,4" />
+                    <Polygon points={diamond(c.col, c.row, ZONE_R.hall, tile)} fill={HALL} fillOpacity={hive.dark ? 0.2 : 0.16} stroke={HALL} strokeWidth={2} strokeDasharray="3,3" />
+                  </>;
+                })() : null}
                 {lines.map((l, i) => <Line key={i} {...l} stroke={l.major ? m.major : m.line} strokeWidth={l.major ? 1 : 0.5} />)}
+                {hasRef ? LANDMARKS.map((l) => {
+                  const t = tileOf(hive, l.x, l.y);
+                  if (t.col < 0 || t.row < 0 || t.col >= hive.cols || t.row >= hive.rows) return null;
+                  const x = (t.col + 0.5) * tile, y = (t.row + 0.5) * tile;
+                  return <Fragment key={l.name}>
+                    <Circle cx={x} cy={y} r={Math.max(4, tile * 0.45)} fill={HALL} stroke={m.text} strokeWidth={1} />
+                    {zoom >= 0.4 ? <SvgText x={x} y={y - tile * 0.7} fontSize={Math.max(8, Math.round(10 * zoom))} fontWeight="700" fill={m.text} textAnchor="middle">{l.name}</SvgText> : null}
+                  </Fragment>;
+                }) : null}
               </Svg>
             </Pressable>
             {outpostAreas(hive).map((a, i) => (
@@ -312,6 +342,7 @@ function SettingsSheet({ open, hive, onClose, onSave, onDelete, onImport }: { op
         <NumberField label={`Its X (${MAP_X.min}–${MAP_X.max})`} value={hive.ref.x} onChange={(x) => set({ ref: { ...hive.ref, x: Math.max(0, Math.min(MAP_X.max, x || 0)) } })} />
         <NumberField label={`Its Y (${MAP_Y.min}–${MAP_Y.max})`} value={hive.ref.y} onChange={(y) => set({ ref: { ...hive.ref, y: Math.max(0, Math.min(MAP_Y.max, y || 0)) } })} />
       </Row>
+      <RealmOverview hive={hive} />
       <Text style={[type.caption, { marginTop: 4 }]}>Map: X {MAP_X.min}–{MAP_X.max}, Y {MAP_Y.min}–{MAP_Y.max}. Forest ring within about 40 of the Hall of Might. Landmarks: {LANDMARKS.map((l) => `${l.name} ${l.x}:${l.y}`).join(' · ')}.</Text>
       <Row style={{ marginTop: space.sm, justifyContent: 'space-between' }}>
         <View style={{ flex: 1 }}>
@@ -366,3 +397,28 @@ const st = StyleSheet.create({
   textarea: { minHeight: 140, borderWidth: 1, borderColor: palette.border, borderRadius: radius.md, padding: space.sm, marginVertical: space.sm, textAlignVertical: 'top' },
   legendInput: { flex: 1, borderWidth: 1, borderColor: palette.border, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 6 },
 });
+
+/** Whole realm at a glance: forest ring, Hall of Might island and where this plan sits. */
+function RealmOverview({ hive }: { hive: Hive }) {
+  const k = 0.3; // px per coordinate
+  const W = MAP_X.max * k, H = MAP_Y.max * k;
+  const P = (x: number, y: number) => `${x * k},${y * k}`;
+  const dia = (r: number) => [P(CENTER.x, CENTER.y - r), P(CENTER.x + r, CENTER.y), P(CENTER.x, CENTER.y + r), P(CENTER.x - r, CENTER.y)].join(' ');
+  const set = !!(hive.ref.x || hive.ref.y);
+  const a = coordsOf(hive, 0, 0), b = coordsOf(hive, hive.cols - 1, hive.rows - 1);
+  const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y);
+  return (
+    <View style={{ marginTop: space.sm, alignItems: 'center' }}>
+      <Svg width={W} height={H} style={{ backgroundColor: '#FFFFFF', borderRadius: 4 }}>
+        <Rect x={0.5} y={0.5} width={W - 1} height={H - 1} fill="none" stroke="#94A3B8" />
+        <Polygon points={dia(ZONE_R.forest)} fill={FOREST} fillOpacity={0.25} stroke={FOREST} />
+        <Polygon points={dia(ZONE_R.hall)} fill={HALL} fillOpacity={0.5} stroke={HALL} />
+        <Circle cx={CENTER.x * k} cy={CENTER.y * k} r={2} fill="#0F172A" />
+        {set ? <Rect x={x0 * k} y={y0 * k} width={Math.max(3, (x1 - x0 + 1) * k)} height={Math.max(3, (y1 - y0 + 1) * k)} fill="#F59E0B" stroke="#B45309" /> : null}
+      </Svg>
+      <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>
+        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1). Green: forest. Blue: Hall of Might island. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
+      </Text>
+    </View>
+  );
+}
