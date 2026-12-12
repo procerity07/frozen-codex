@@ -376,18 +376,18 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   const hall = hasRef ? tileOf(h, CENTER.x, CENTER.y) : { col: 0, row: 0 };
   const hc = Math.round(hall.col), hr = Math.round(hall.row);
   const pc = ((hc % 2) + 2) % 2, pr = ((hr % 2) + 2) % 2; // castle spots line up with the bold grid
-  // Round the fort, castles line up with its clear ring instead, so the gap is one tile (half a castle) on every
-  // side: spots left of / above the ring end at its edge, spots right of / below it start at its edge.
+  // Round the fort, castles line up with its edges instead, so they touch it on every side with no gap:
+  // spots left of / above the fort end at its edge, spots right of / below it start at its edge.
   let ring0: { col: number; row: number } | null = null;
   const gridOk = (c: number, r: number) => {
     if (!ring0) return !((c - pc) % 2) && !((r - pr) % 2);
-    // Beside the fort the 5-tile ring holds castles at its top and bottom (or left and right) with a 1-tile seam.
+    // Beside the 3-tile fort a castle lines up with its top (or left) edge; the third row is a 1-tile seam.
     // Elsewhere castles keep one grid, so only the rows and columns beside the fort shift.
     const even = (v: number) => ((v % 2) + 2) % 2 === 0;
-    const side = (v: number, o: number) => (v <= o ? even(o - v) : v >= o + 3 ? even(v - o - 5) : false);
-    const inBand = (v: number, o: number) => v >= o - 1 && v <= o + 4;
-    const okC = inBand(r, ring0.row) ? side(c, ring0.col) : even(c - ring0.col - 5);
-    const okR = inBand(c, ring0.col) ? side(r, ring0.row) : even(r - ring0.row - 5);
+    const side = (v: number, o: number) => (v <= o ? even(o - v) : v >= o + 3 ? even(v - o - 3) : false);
+    const inBand = (v: number, o: number) => v >= o - 1 && v <= o + 2;
+    const okC = inBand(r, ring0.row) ? side(c, ring0.col) : even(c - ring0.col - 3);
+    const okR = inBand(c, ring0.col) ? side(r, ring0.row) : even(r - ring0.row - 3);
     return okC && okR;
   };
   const touches = (p: HivePiece) => p.col < a.col1 && p.col + p.size > a.col0 && p.row < a.row1 && p.row + p.size > a.row0;
@@ -438,20 +438,17 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   let gate = kept.find((p) => p.kind === 'gate') ?? null;
   let step = gateStep(h, fort ? fort.col + 1.5 : cx, fort ? fort.row + 1.5 : cy);
   if (what !== 'castles') {
-    // Fort with a clear 1-tile ring: find a free 5×5 and put the fort in its middle; the ring stays empty.
-    const ring = near(5, cx, cy, false);
-    if (!ring) return fail();
-    mark(ring.col, ring.row, 5);
-    ring0 = { col: ring.col, row: ring.row };
-    fort = cleanPiece({ kind: 'fort', col: ring.col + 1, row: ring.row + 1 });
-    out.push(fort);
+    // Fort with castles right up against it (like the reference template, without the gap).
+    const spot = near(3, cx, cy, false);
+    if (!spot) return fail();
+    fort = add('fort', spot.col, spot.row);
+    ring0 = { col: fort.col, row: fort.row };
     step = gateStep(h, fort.col + 1.5, fort.row + 1.5);
-    // Like the reference template: one row of castles between the fort's clear ring and the gate.
-    const g = near(3, fort.col + 1.5 + step[0] * 6, fort.row + 1.5 + step[1] * 6, false);
+    // Like the reference template: one row of castles between the fort and the gate.
+    const g = near(3, fort.col + 1.5 + step[0] * 5, fort.row + 1.5 + step[1] * 5, false);
     gate = g ? add('gate', g.col, g.row) : null;
   } else if (fort) {
-    mark(fort.col - 1, fort.row - 1, 5); // keep the ring round an existing fort clear too
-    ring0 = { col: fort.col - 1, row: fort.row - 1 };
+    ring0 = { col: fort.col, row: fort.row };
   }
   const ax = gate ? gate.col + 1.5 : fort ? fort.col + 1.5 : cx, ay = gate ? gate.row + 1.5 : fort ? fort.row + 1.5 : cy;
 
@@ -461,8 +458,12 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   // Castle spots: free 2×2 squares on the bold grid, nearest the gate first.
   const spots: { col: number; row: number; d: number }[] = [];
   for (let r = a.row0; r + 2 <= a.row1; r++) for (let c = a.col0; c + 2 <= a.col1; c++) {
-    if (!gridOk(c, r)) continue;
-    spots.push({ col: c, row: r, d: Math.hypot(c + 1 - mx, r + 1 - my) });
+    // Spots touching the fort go first (on or off the grid) so it is closed in on every side.
+    const touchesFort = fort && c <= fort.col + 3 && c + 2 >= fort.col && r <= fort.row + 3 && r + 2 >= fort.row && (c + 2 === fort.col || c === fort.col + 3 || r + 2 === fort.row || r === fort.row + 3) && !(c + 2 <= fort.col && r + 2 <= fort.row) && !(c >= fort.col + 3 && r >= fort.row + 3) && !(c + 2 <= fort.col && r >= fort.row + 3) && !(c >= fort.col + 3 && r + 2 <= fort.row);
+    if (!gridOk(c, r) && !touchesFort) continue;
+    // More contact with the fort first; on-grid spots win ties.
+    const contact = touchesFort ? Math.min(c + 2, fort!.col + 3) - Math.max(c, fort!.col) + Math.min(r + 2, fort!.row + 3) - Math.max(r, fort!.row) : 0;
+    spots.push({ col: c, row: r, d: touchesFort ? -contact - (gridOk(c, r) ? 0.5 : 0) : Math.hypot(c + 1 - mx, r + 1 - my) });
   }
   spots.sort((p, q) => p.d - q.d);
   const firstFree = (n: number, ok: (s: { col: number; row: number }) => boolean = () => true) => {
@@ -503,7 +504,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       const tiles = shape.map(([u, v]) => ({ col: ox + u! * span + before, row: oy + v! * span + before }));
       if (!tiles.every((t) => free(t.col, t.row, 1))) continue;
       // Keep outposts off the first row of castles round the fort so the gap stays even.
-      if (ring0 && tiles.some((t) => t.col >= ring0!.col - 2 && t.col < ring0!.col + 7 && t.row >= ring0!.row - 2 && t.row < ring0!.row + 7)) continue;
+      if (ring0 && tiles.some((t) => t.col >= ring0!.col - 2 && t.col < ring0!.col + 5 && t.row >= ring0!.row - 2 && t.row < ring0!.row + 5)) continue;
       const cov = new Set<number>();
       for (const t of tiles) for (let c = t.col - before; c <= t.col + after; c++) for (let r = t.row - before; r <= t.row + after; r++) cov.add(key(c, r));
       tiles.forEach((t) => taken.add(key(t.col, t.row)));

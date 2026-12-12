@@ -337,9 +337,9 @@ export default function HivePlanner() {
       const box: Area = { col0: Math.max(0, Math.min(p.col, q.col)), row0: Math.max(0, Math.min(p.row, q.row)), col1: Math.min(hive.cols, Math.max(p.col, q.col) + 1), row1: Math.min(hive.rows, Math.max(p.row, q.row) + 1) };
       setArea(null);
       const res = autoLayout(hive, box, layoutWhat);
-      if (!res.ok) { Alert.alert('Area too small', 'There is no open ground for the fort and the clear ring around it there. Pick a bigger area, away from the forest.'); return; }
+      if (!res.ok) { Alert.alert('Area too small', 'There is no open ground for the fort there. Pick a bigger area, away from the forest.'); return; }
       const parts = [
-        layoutWhat !== 'castles' ? `Fort (with a clear ring for enemy circles), gate facing ${hasRef ? 'the Hall of Might' : 'the front'}, gather with warehouse and hospital, and ${res.outposts} outpost${res.outposts === 1 ? '' : 's'}.` : '',
+        layoutWhat !== 'castles' ? `Fort with castles right round it, a row of castles then the gate facing ${hasRef ? 'the Hall of Might' : 'the front'}, gather with warehouse and hospital, and ${res.outposts} outpost${res.outposts === 1 ? '' : 's'}.` : '',
         layoutWhat !== 'buildings' ? `${res.castles} castle${res.castles === 1 ? '' : 's'} in list order from the gate outwards${res.castles > waiting.length ? ' (spots past your list are named "Spot 1", "Spot 2"… to rename or fill later)' : ''}.` : '',
         res.uncovered ? `${res.uncovered} castle${res.uncovered === 1 ? ' is' : 's are'} outside outpost territory. You can have at most ${MAX_OUTPOSTS} outposts, so try a more compact area or move castles closer together.` : '',
         res.short ? `${res.short} did not fit.` : '',
@@ -704,7 +704,7 @@ function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { ope
       <Button label="Save list" onPress={() => { onSave({ ...hive, members: parseMembers(text) }); onClose(); }} />
       {hive.members.length > MAX_MEMBERS ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>Alliances hold at most {MAX_MEMBERS} members, so only the first {MAX_MEMBERS} names are laid out.</Text> : null}
       <SectionHeader title="How list order works" subtitle="Strongest at the top" />
-      <Text style={type.caption}>Put your strongest players at the top of the list. When the planner lays out castles, the first names go right beside the gate and each one after that a step further out, so weaker players and farms end up at the back. Castles are kept inside outpost territory (the green lines) and the 1-tile ring round the fort is left empty so enemy circles can spawn inside the hive. Move anyone afterwards by tapping their castle.</Text>
+      <Text style={type.caption}>Put your strongest players at the top of the list. When the planner lays out castles, the first names go right beside the gate and each one after that a step further out, so weaker players and farms end up at the back. Castles are kept inside outpost territory (the green lines) and castles are packed right up against the fort, with one row of castles between the fort and the gate. Move anyone afterwards by tapping their castle.</Text>
       <Text style={[type.caption, { marginTop: 4 }]}>To choose where the hive goes, use the dashed-box button on the map. Castles past the end of your list are named "Spot 1", "Spot 2" and so on: rename them by tapping, or add names to the list and use Fill spots.</Text>
       <Row style={{ marginTop: space.sm }}>
         <View style={{ flex: 1 }}><Button label="Build a full hive" variant="secondary" onPress={() => onTemplate({ ...hive, members: parseMembers(text) })} /></View>
