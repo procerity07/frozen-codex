@@ -1,7 +1,7 @@
-import { Fragment, useMemo, useRef, useState } from 'react';
+import React, { Fragment, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
-import Svg, { Circle, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { Copy, Download, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
@@ -27,13 +27,73 @@ const MAP = {
   dark: { bg: palette.bg, line: palette.border, major: palette.borderStrong, text: palette.text, ruler: palette.textMuted, member: palette.textSecondary, alpha: 0.35 },
 };
 /** Shorter map labels so building names fit on a 2×2 piece; the edit sheet keeps the full name. */
-const SHORT_LABEL: Partial<Record<PieceKind, string>> = { warehouse: 'Ware-\nhouse', hospital: 'Hos-\npital', gather: 'Gather' };
+const SHORT_LABEL: Partial<Record<PieceKind, string>> = { warehouse: 'Warehouse', hospital: 'Hospital', gather: 'Gather' };
 /** Grid ink: translucent so it reads on the realm, forest and lake colours alike. */
 const GRID = { minor: 'rgba(10,30,15,0.10)', major: 'rgba(10,30,15,0.38)', cell: 'rgba(10,30,15,0.06)' };
 /** Zone colours picked to look like the in-game realm map: dark pine forest, deep blue lake. */
 const FOREST = '#2E6B3C';
 const HALL = '#1E4FA0';
 const SPIRE = '#E2B04A';
+const STONE = '#A7AFB8', STONE_D = '#6B7480', DOOR = '#3B2F25', OUTLINE = '#1E293B';
+/** A tower: wall block plus a pointed roof, standing on (x, y). */
+const tower = (k: string, x: number, y: number, w: number, h: number, roof: string) => (
+  <Fragment key={k}>
+    <Rect x={x - w / 2} y={y - h} width={w} height={h} fill={STONE} stroke={OUTLINE} strokeWidth={0.6} />
+    <Polygon points={`${x - w * 0.62},${y - h} ${x},${y - h - w * 1.1} ${x + w * 0.62},${y - h}`} fill={roof} stroke={OUTLINE} strokeWidth={0.6} />
+  </Fragment>
+);
+/**
+ * Simple original drawings of each piece, standing on its diamond (centre cx, cy; s = half the diamond's width),
+ * so a plan reads like the realm map at a glance.
+ */
+function building(kind: PieceKind, cx: number, cy: number, s: number, roof: string, key: string) {
+  const g = (els: React.ReactNode) => <Fragment key={key}>{els}</Fragment>;
+  if (kind === 'member') return g(<>
+    <Rect x={cx - s * 0.5} y={cy - s * 0.38} width={s} height={s * 0.42} fill={STONE} stroke={OUTLINE} strokeWidth={0.6} />
+    <Rect x={cx - s * 0.08} y={cy - s * 0.12} width={s * 0.16} height={s * 0.16} fill={DOOR} />
+    {tower('l', cx - s * 0.5, cy + s * 0.06, s * 0.2, s * 0.55, roof)}
+    {tower('r', cx + s * 0.5, cy + s * 0.06, s * 0.2, s * 0.55, roof)}
+    {tower('c', cx, cy - s * 0.3, s * 0.3, s * 0.45, roof)}
+  </>);
+  if (kind === 'fort') return g(<>
+    <Rect x={cx - s * 0.55} y={cy - s * 0.35} width={s * 1.1} height={s * 0.42} fill={STONE} stroke={OUTLINE} strokeWidth={0.7} />
+    <Rect x={cx - s * 0.22} y={cy - s * 0.85} width={s * 0.44} height={s * 0.6} fill={STONE_D} stroke={OUTLINE} strokeWidth={0.7} />
+    {[-0.22, -0.07, 0.08].map((o, i) => <Rect key={i} x={cx + s * o} y={cy - s * 0.92} width={s * 0.09} height={s * 0.08} fill={STONE_D} stroke={OUTLINE} strokeWidth={0.5} />)}
+    <Polyline points={`${cx},${cy - s * 0.92} ${cx},${cy - s * 1.25}`} stroke={OUTLINE} strokeWidth={1} />
+    <Polygon points={`${cx},${cy - s * 1.25} ${cx + s * 0.22},${cy - s * 1.17} ${cx},${cy - s * 1.09}`} fill={roof} />
+    {tower('l', cx - s * 0.55, cy + s * 0.07, s * 0.16, s * 0.6, STONE_D)}
+    {tower('r', cx + s * 0.55, cy + s * 0.07, s * 0.16, s * 0.6, STONE_D)}
+  </>);
+  if (kind === 'outpost') return g(tower('t', cx, cy + s * 0.2, s * 0.55, s * 1.4, STONE_D));
+  if (kind === 'gate') return g(<>
+    {tower('l', cx - s * 0.38, cy + s * 0.1, s * 0.26, s * 0.75, roof)}
+    {tower('r', cx + s * 0.38, cy + s * 0.1, s * 0.26, s * 0.75, roof)}
+    <Rect x={cx - s * 0.25} y={cy - s * 0.5} width={s * 0.5} height={s * 0.18} fill={STONE} stroke={OUTLINE} strokeWidth={0.6} />
+  </>);
+  if (kind === 'warehouse') return g(<>
+    <Rect x={cx - s * 0.5} y={cy - s * 0.3} width={s} height={s * 0.38} fill="#8B6B4A" stroke={OUTLINE} strokeWidth={0.6} />
+    <Polygon points={`${cx - s * 0.6},${cy - s * 0.3} ${cx},${cy - s * 0.72} ${cx + s * 0.6},${cy - s * 0.3}`} fill="#4B6584" stroke={OUTLINE} strokeWidth={0.6} />
+    <Rect x={cx - s * 0.12} y={cy - s * 0.14} width={s * 0.24} height={s * 0.22} fill={DOOR} />
+  </>);
+  if (kind === 'hospital') return g(<>
+    <Rect x={cx - s * 0.5} y={cy - s * 0.42} width={s} height={s * 0.5} fill="#E5E7EB" stroke={OUTLINE} strokeWidth={0.6} />
+    <Polygon points={`${cx - s * 0.58},${cy - s * 0.42} ${cx},${cy - s * 0.75} ${cx + s * 0.58},${cy - s * 0.42}`} fill="#475569" stroke={OUTLINE} strokeWidth={0.6} />
+    <Rect x={cx - s * 0.05} y={cy - s * 0.32} width={s * 0.1} height={s * 0.3} fill="#DC2626" />
+    <Rect x={cx - s * 0.15} y={cy - s * 0.22} width={s * 0.3} height={s * 0.1} fill="#DC2626" />
+  </>);
+  if (kind === 'gather') return g(<>
+    {[-0.3, 0, 0.3].map((o, i) => <Polyline key={i} points={`${cx - s * 0.5},${cy + s * o * 0.5} ${cx + s * 0.5},${cy + s * o * 0.5}`} stroke="#C8A24A" strokeWidth={s * 0.08} />)}
+    <Rect x={cx - s * 0.06} y={cy - s * 0.65} width={s * 0.12} height={s * 0.6} fill="#8B6B4A" stroke={OUTLINE} strokeWidth={0.5} />
+    <Polyline points={`${cx - s * 0.3},${cy - s * 0.95} ${cx + s * 0.3},${cy - s * 0.35}`} stroke={OUTLINE} strokeWidth={1.2} />
+    <Polyline points={`${cx + s * 0.3},${cy - s * 0.95} ${cx - s * 0.3},${cy - s * 0.35}`} stroke={OUTLINE} strokeWidth={1.2} />
+  </>);
+  // blocked: rocks
+  return g(<>
+    <Polygon points={`${cx - s * 0.45},${cy + s * 0.1} ${cx - s * 0.2},${cy - s * 0.35} ${cx + s * 0.1},${cy + s * 0.1}`} fill={STONE_D} stroke={OUTLINE} strokeWidth={0.6} />
+    <Polygon points={`${cx - s * 0.05},${cy + s * 0.12} ${cx + s * 0.22},${cy - s * 0.25} ${cx + s * 0.45},${cy + s * 0.12}`} fill={STONE} stroke={OUTLINE} strokeWidth={0.6} />
+  </>);
+}
+
 /** Half the on-screen width of one tile's diamond, per unit of TILE at 100% zoom. */
 const ISO = 0.7;
 const UNDO_MAX = 30;
@@ -210,9 +270,31 @@ export default function HivePlanner() {
                   const fill = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? m.member : KIND_FILL[p.kind];
                   const isRef = hive.ref.col === p.col && hive.ref.row === p.row;
                   const stroke = hitIds.has(p.id) ? m.text : isRef ? palette.cyan : fill;
-                  return <Polygon key={p.id} points={quad(p.col, p.row, p.col + p.size, p.row + p.size)} fill={fill} fillOpacity={(p.kind === 'blocked' ? 0.5 : Math.max(m.alpha, 0.7)) * (moving?.id === p.id ? 0.4 : 1)}
+                  return <Polygon key={p.id} points={quad(p.col, p.row, p.col + p.size, p.row + p.size)} fill={fill} fillOpacity={0.4 * (moving?.id === p.id ? 0.4 : 1)}
                     stroke={stroke} strokeWidth={hitIds.has(p.id) ? 3 : isRef ? 2.5 : 1.5} />;
                 })}
+                {/* Trees across the forest's open tiles and ripples on the lake, drawn back to front. */}
+                {hall && zoom >= 0.3 ? Array.from({ length: hive.cols * hive.rows }, (_, i) => {
+                  const c = i % hive.cols, r = Math.floor(i / hive.cols);
+                  const u = c - hc, v = r - hr;
+                  const inLake = u >= ZONE.lake.from && u <= ZONE.lake.to && v >= ZONE.lake.from && v <= ZONE.lake.to;
+                  const inForest = !inLake && u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to;
+                  if ((!inForest && !inLake) || pieceAt(hive, c, r)) return null;
+                  const [x, y] = P(c + 0.5, r + 0.5).split(',').map(Number) as [number, number];
+                  const h = ((c * 73856093) ^ (r * 19349663)) >>> 0;
+                  if (inLake) return h % 5 === 0 ? <Polyline key={`w${i}`} points={`${x - A * 0.35},${y} ${x - A * 0.12},${y - A * 0.08} ${x + A * 0.12},${y} ${x + A * 0.35},${y - A * 0.08}`} stroke="#7FA8E0" strokeWidth={1} fill="none" /> : null;
+                  const dx = ((h % 7) - 3) * A * 0.06, rr = A * (0.28 + (h % 3) * 0.04);
+                  return <Fragment key={`t${i}`}>
+                    <Rect x={x + dx - A * 0.04} y={y - A * 0.05} width={A * 0.08} height={A * 0.2} fill="#3B2F25" />
+                    <Circle cx={x + dx} cy={y - rr * 0.9} r={rr} fill="#24502C" />
+                    <Circle cx={x + dx - rr * 0.3} cy={y - rr * 1.2} r={rr * 0.55} fill="#3A7442" />
+                  </Fragment>;
+                }) : null}
+                {zoom >= 0.25 ? [...hive.pieces].sort((a, b) => (a.col + a.row + a.size) - (b.col + b.row + b.size)).map((p) => {
+                  const [cx, cy] = P(p.col + p.size / 2, p.row + p.size / 2).split(',').map(Number) as [number, number];
+                  const roof = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? '#64748B' : '#2563EB';
+                  return <G key={`b${p.id}`} opacity={moving?.id === p.id ? 0.4 : 1}>{building(p.kind, cx, cy, p.size * A * 0.8, roof, p.id)}</G>;
+                }) : null}
                 {hall ? LANDMARKS.map((l) => {
                   const t = tileOf(hive, l.x, l.y);
                   if (t.col < 0 || t.row < 0 || t.col >= hive.cols || t.row >= hive.rows) return null;
@@ -226,14 +308,14 @@ export default function HivePlanner() {
             </Pressable>
             {zoom >= 0.4 ? hive.pieces.filter((p) => p.size > 1).map((p) => {
               const [cx, cy] = P(p.col + p.size / 2, p.row + p.size / 2).split(',').map(Number) as [number, number];
-              const w = p.size * A * 1.1, h = p.size * A * 0.8;
+              const w = p.size * A * 1.5;
               const xy = coordsOf(hive, p.col, p.row);
               return (
-                <View key={`t${p.id}`} pointerEvents="none" style={{ position: 'absolute', left: cx - w / 2, top: cy - h / 2, width: w, height: h, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={[st.pieceText, { color: m.text, fontSize: Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom)) }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={2}>
+                <View key={`t${p.id}`} pointerEvents="none" style={{ position: 'absolute', left: cx - w / 2, top: cy + p.size * A * 0.12, width: w, alignItems: 'center' }}>
+                  <Text style={[st.pieceText, st.plate, { fontSize: Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom)) }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={1}>
                     {p.kind === 'member' ? p.name : (SHORT_LABEL[p.kind] ?? KIND_LABELS[p.kind]).toUpperCase()}
                   </Text>
-                  {zoom >= 0.9 ? <Text style={[st.pieceXY, { color: m.ruler }]}>{xy.x}:{xy.y}</Text> : null}
+                  {zoom >= 0.9 ? <Text style={[st.pieceXY, st.plate]}>{xy.x}:{xy.y}</Text> : null}
                 </View>
               );
             }) : null}
@@ -404,6 +486,7 @@ const st = StyleSheet.create({
   piece: { position: 'absolute', borderWidth: 1, borderRadius: 3, alignItems: 'center', justifyContent: 'center', padding: 2 },
   pieceText: { fontWeight: '600', textAlign: 'center' },
   pieceXY: { fontSize: 8, marginTop: 1 },
+  plate: { color: '#F8FAFC', backgroundColor: 'rgba(15,23,42,0.72)', paddingHorizontal: 4, borderRadius: 3, overflow: 'hidden' },
   ruler: { position: 'absolute', fontSize: 9, textAlign: 'center' },
   banner: { alignItems: 'center', gap: 8, borderWidth: 1, borderColor: palette.goldLine, borderRadius: radius.md, padding: space.sm, backgroundColor: palette.surface },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: palette.border, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 9 },
