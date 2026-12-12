@@ -2,7 +2,7 @@ import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
-import { BoxSelect, Copy, Download, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
+import { BoxSelect, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -267,6 +267,9 @@ export default function HivePlanner() {
   const [query, setQuery] = useState('');
   const [history, setHistory] = useState<Hive[]>([]);
   // Exact scroll offsets (map pixels) and the world tile to bring to the middle of the screen after the next render.
+  // Hand tool: drag the map around freely; taps place nothing while it is on.
+  const [hand, setHand] = useState(false);
+  const drag = useRef({ px: 0, py: 0, sx: 0, sy: 0 });
   const vScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const hScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollPos = useRef({ x: 0, y: 0 });
@@ -451,6 +454,7 @@ export default function HivePlanner() {
           <IconPill icon={ZoomOut} a11y="Zoom out" onPress={() => step(1 / 1.25)} />
           <IconPill icon={ZoomIn} a11y="Zoom in" onPress={() => step(1.25)} />
           <IconPill icon={Maximize} label="Fit" onPress={fit} />
+          <IconPill icon={Hand} a11y={hand ? 'Stop dragging the map' : 'Drag the map'} active={hand} onPress={() => setHand(!hand)} />
           <IconPill icon={BoxSelect} a11y="Choose an area for the hive" active={!!area} onPress={() => setArea(area ? null : 'start')} />
           <IconPill icon={hive.dark ? Sun : Moon} a11y={hive.dark ? 'Light map' : 'Dark map'} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
           <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
@@ -613,6 +617,16 @@ export default function HivePlanner() {
                 }) : null}
               </Svg>
             </Pressable>
+            {hand ? (
+              <View style={[StyleSheet.absoluteFill, { cursor: 'grab' } as object]}
+                onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false}
+                onResponderGrant={(e) => { drag.current = { px: e.nativeEvent.pageX, py: e.nativeEvent.pageY, sx: scrollPos.current.x, sy: scrollPos.current.y }; }}
+                onResponderMove={(e) => {
+                  const d = drag.current;
+                  hScroll.current?.scrollTo({ x: Math.max(0, d.sx - (e.nativeEvent.pageX - d.px)), animated: false });
+                  vScroll.current?.scrollTo({ y: Math.max(0, d.sy - (e.nativeEvent.pageY - d.py)), animated: false });
+                }} />
+            ) : null}
             {zoom >= 0.4 ? hive.pieces.filter((p) => p.size > 1).map((p) => {
               const [cx, cy] = P(p.col + p.size / 2, p.row + p.size / 2).split(',').map(Number) as [number, number];
               const w = p.size * A * 1.5;
