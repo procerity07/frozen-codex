@@ -23,7 +23,7 @@ const KIND_FILL: Record<PieceKind, string> = {
 const newId = () => `h${Date.now().toString(36)}`;
 /** Map colours for the white (default) and dark backgrounds. */
 const MAP = {
-  light: { bg: '#DDEFD3', line: '#C3DDB6', major: '#8FB487', text: '#0F172A', ruler: '#475569', member: '#94A3B8', alpha: 0.55 },
+  light: { bg: '#B5D395', line: '#C3DDB6', major: '#8FB487', text: '#0F172A', ruler: '#475569', member: '#94A3B8', alpha: 0.55 },
   dark: { bg: palette.bg, line: palette.border, major: palette.borderStrong, text: palette.text, ruler: palette.textMuted, member: palette.textSecondary, alpha: 0.35 },
 };
 /** Shorter map labels so building names fit on a 2×2 piece; the edit sheet keeps the full name. */
@@ -73,72 +73,131 @@ const crenels = (k: string, x: number, y: number, w: number, h: number, col: str
   </Fragment>
 );
 
+/** Small dark windows on the lit (left) face of a block. */
+const windows = (k: string, x: number, y: number, w: number, h: number, n: number) => (
+  <Fragment key={k}>
+    {Array.from({ length: n }, (_, i) => {
+      const t = (i + 0.7) / (n + 0.4), wx = x - w + w * t, wy = y + (w / 2) * t - h * 0.55, ww = w * 0.12, wh = h * 0.22;
+      return <Polygon key={i} points={`${wx},${wy} ${wx + ww},${wy + ww / 2} ${wx + ww},${wy + ww / 2 + wh} ${wx},${wy + wh}`} fill="#2B2118" />;
+    })}
+  </Fragment>
+);
+const ROOFS = ['#6B4BA6', '#D9772B', '#5B6FB5', '#C2562F'];
+const PLATE = '#8E969F';
+
 /**
- * Simple original 3D drawings of each piece standing on its diamond (centre cx, cy; s = half the diamond's width),
- * at the same angle as the realm map. Parts are drawn back to front.
+ * Original 3D drawings of each piece standing on its diamond (centre cx, cy; s = half the diamond's width), in
+ * the realm map's style: stone castles with steep roofs and spires, alliance buildings on a glowing base.
+ * `tag` is the piece's own colour (roles), shown as a banner. Parts are drawn back to front.
  */
-function building(kind: PieceKind, cx: number, cy: number, s: number, roof: string, key: string) {
+function building(kind: PieceKind, cx: number, cy: number, s: number, tag: string, key: string, seed: number) {
   const g = (els: React.ReactNode) => <Fragment key={key}>{els}</Fragment>;
-  const at = (u: number, v: number) => [cx + (u - v) * s, cy + ((u + v) * s) / 2] as const; // offsets along the two tile directions
+  const at = (u: number, v: number) => [cx + (u - v) * s, cy + ((u + v) * s) / 2] as const;
+  const roof = ROOFS[seed % ROOFS.length]!;
+  const glow = (k: string, r: number) => (
+    <Polygon key={k} points={`${cx - s * r},${cy} ${cx},${cy - (s * r) / 2} ${cx + s * r},${cy} ${cx},${cy + (s * r) / 2}`} fill="#38BDF8" fillOpacity={0.28} stroke="#7DD3FC" strokeWidth={1.4} />
+  );
+  const banner = (k: string, x: number, y: number) => (
+    <Fragment key={k}>
+      <Polyline points={`${x},${y} ${x},${y - s * 0.35}`} stroke={DARK} strokeWidth={0.8} />
+      <Polygon points={`${x},${y - s * 0.35} ${x + s * 0.2},${y - s * 0.3} ${x},${y - s * 0.24}`} fill={tag} stroke={DARK} strokeWidth={0.4} />
+    </Fragment>
+  );
   if (kind === 'member') {
-    const [bx, by] = at(-0.42, -0.42), [lx, ly] = at(-0.42, 0.42), [rx, ry] = at(0.42, -0.42), [fx, fy] = at(0.42, 0.42);
+    const [bx, by] = at(-0.45, -0.45), [lx, ly] = at(-0.45, 0.45), [rx, ry] = at(0.45, -0.45), [fx, fy] = at(0.45, 0.45);
+    const [hlx, hly] = at(-0.05, 0.3), [hrx, hry] = at(0.3, -0.05);
     return g(<>
-      {tower('tb', bx, by, s * 0.17, s * 0.5, STONE, roof)}
-      {box('w', cx, cy, s * 0.55, s * 0.2, STONE)}
-      {tower('tl', lx, ly, s * 0.17, s * 0.42, STONE, roof)}
-      {tower('tr', rx, ry, s * 0.17, s * 0.42, STONE, roof)}
-      {box('k', cx, cy - s * 0.05, s * 0.3, s * 0.42, '#C7CED6')}
-      {roofOn('kr', cx, cy - s * 0.05, s * 0.3, s * 0.42, s * 0.42, roof)}
-      {tower('tf', fx, fy, s * 0.17, s * 0.36, STONE, roof)}
+      {box('pl', cx, cy + s * 0.04, s * 0.72, s * 0.08, PLATE)}
+      {tower('tb', bx, by, s * 0.13, s * 0.55, STONE, roof)}
+      {box('w', cx, cy - s * 0.04, s * 0.58, s * 0.2, STONE)}
+      {crenels('wc', cx, cy - s * 0.04, s * 0.58, s * 0.2, STONE)}
+      {tower('tl', lx, ly, s * 0.13, s * 0.5, STONE, roof)}
+      {tower('tr', rx, ry, s * 0.13, s * 0.5, STONE, roof)}
+      {box('k', cx, cy - s * 0.2, s * 0.26, s * 0.62, '#C9CFD6')}
+      {windows('kw', cx, cy - s * 0.2, s * 0.26, s * 0.62, 2)}
+      {roofOn('kr', cx, cy - s * 0.2, s * 0.26, s * 0.62, s * 0.55, roof)}
+      {banner('bn', cx, cy - s * 1.37)}
+      {box('hl', hlx, hly - s * 0.18, s * 0.2, s * 0.28, '#D3D8DE')}
+      {windows('hlw', hlx, hly - s * 0.18, s * 0.2, s * 0.28, 1)}
+      {roofOn('hlr', hlx, hly - s * 0.18, s * 0.2, s * 0.28, s * 0.28, roof)}
+      {box('hr', hrx, hry - s * 0.18, s * 0.2, s * 0.28, '#D3D8DE')}
+      {roofOn('hrr', hrx, hry - s * 0.18, s * 0.2, s * 0.28, s * 0.28, roof)}
+      {tower('tf', fx, fy, s * 0.13, s * 0.42, STONE, roof)}
     </>);
   }
   if (kind === 'fort') {
-    const [bx, by] = at(-0.5, -0.5), [lx, ly] = at(-0.5, 0.5), [rx, ry] = at(0.5, -0.5), [fx, fy] = at(0.5, 0.5);
+    const [bx, by] = at(-0.52, -0.52), [lx, ly] = at(-0.52, 0.52), [rx, ry] = at(0.52, -0.52), [fx, fy] = at(0.52, 0.52);
     return g(<>
-      {tower('tb', bx, by, s * 0.13, s * 0.45, '#8C96A3', '#64748B')}
-      {box('w', cx, cy, s * 0.6, s * 0.22, '#9AA4B1')}
-      {tower('tl', lx, ly, s * 0.13, s * 0.42, '#8C96A3', '#64748B')}
-      {tower('tr', rx, ry, s * 0.13, s * 0.42, '#8C96A3', '#64748B')}
-      {box('k', cx, cy - s * 0.04, s * 0.3, s * 0.85, '#7B8592')}
-      {crenels('kc', cx, cy - s * 0.04, s * 0.3, s * 0.85, '#7B8592')}
-      <Polyline points={`${cx},${cy - s * 1.05} ${cx},${cy - s * 1.4}`} stroke={DARK} strokeWidth={1} />
-      <Polygon points={`${cx},${cy - s * 1.4} ${cx + s * 0.25},${cy - s * 1.32} ${cx},${cy - s * 1.24}`} fill={roof === '#64748B' ? '#2563EB' : roof} />
-      {tower('tf', fx, fy, s * 0.13, s * 0.4, '#8C96A3', '#64748B')}
+      {glow('gl', 1.0)}
+      {box('pl', cx, cy + s * 0.04, s * 0.7, s * 0.08, PLATE)}
+      {tower('tb', bx, by, s * 0.13, s * 0.5, '#8C96A3', '#4B5563')}
+      {box('w', cx, cy - s * 0.04, s * 0.6, s * 0.24, '#9AA4B1')}
+      {crenels('wc', cx, cy - s * 0.04, s * 0.6, s * 0.24, '#9AA4B1')}
+      {tower('tl', lx, ly, s * 0.13, s * 0.46, '#8C96A3', '#4B5563')}
+      {tower('tr', rx, ry, s * 0.13, s * 0.46, '#8C96A3', '#4B5563')}
+      {box('k', cx, cy - s * 0.28, s * 0.32, s * 0.85, '#7B8592')}
+      {windows('kw', cx, cy - s * 0.28, s * 0.32, s * 0.85, 3)}
+      {crenels('kc', cx, cy - s * 0.28, s * 0.32, s * 0.85, '#7B8592')}
+      {banner('bn', cx, cy - s * 1.29)}
+      {tower('tf', fx, fy, s * 0.13, s * 0.42, '#8C96A3', '#4B5563')}
     </>);
   }
   if (kind === 'outpost') return g(<>
-    {box('b', cx, cy, s * 0.45, s * 0.12, '#8C96A3')}
-    {box('t', cx, cy - s * 0.12, s * 0.3, s * 1.1, '#A0A9B4')}
-    {crenels('c', cx, cy - s * 0.12, s * 0.3, s * 1.1, '#A0A9B4')}
-    {box('top', cx, cy - s * 1.22, s * 0.2, s * 0.18, '#7A4B3A')}
+    {glow('gl', 1.6)}
+    {box('b', cx, cy, s * 0.42, s * 0.14, PLATE)}
+    {box('t', cx, cy - s * 0.14, s * 0.3, s * 1.15, '#A0A9B4')}
+    {windows('tw', cx, cy - s * 0.14, s * 0.3, s * 1.15, 1)}
+    {crenels('c', cx, cy - s * 0.14, s * 0.3, s * 1.15, '#A0A9B4')}
+    {box('top', cx, cy - s * 1.29, s * 0.18, s * 0.2, '#7A4B3A')}
+    {roofOn('tr', cx, cy - s * 1.29, s * 0.18, s * 0.2, s * 0.22, '#8B3A2E')}
   </>);
   if (kind === 'gate') {
-    const [lx, ly] = at(-0.3, 0.3), [rx, ry] = at(0.3, -0.3);
+    const [lx, ly] = at(-0.32, 0.32), [rx, ry] = at(0.32, -0.32);
     return g(<>
-      {tower('l', lx, ly, s * 0.2, s * 0.65, STONE, roof)}
-      {box('a', cx, cy, s * 0.22, s * 0.5, '#9AA4B1')}
-      {box('d', cx + s * 0.11, cy + s * 0.1, s * 0.06, s * 0.28, '#3B2F25')}
-      {tower('r', rx, ry, s * 0.2, s * 0.65, STONE, roof)}
+      {glow('gl', 0.95)}
+      {tower('l', lx, ly, s * 0.2, s * 0.7, STONE, roof)}
+      {box('a', cx, cy, s * 0.24, s * 0.52, '#9AA4B1')}
+      {crenels('ac', cx, cy, s * 0.24, s * 0.52, '#9AA4B1')}
+      {box('d', cx + s * 0.12, cy + s * 0.1, s * 0.07, s * 0.3, '#3B2F25')}
+      {tower('r', rx, ry, s * 0.2, s * 0.7, STONE, roof)}
     </>);
   }
-  if (kind === 'warehouse') return g(<>
-    {box('b', cx, cy, s * 0.6, s * 0.32, '#8B6B4A')}
-    {roofOn('r', cx, cy, s * 0.6, s * 0.32, s * 0.4, '#3E5F86')}
-    {box('d', cx + s * 0.32, cy + s * 0.12, s * 0.08, s * 0.18, '#3B2F25')}
-  </>);
-  if (kind === 'hospital') return g(<>
-    {box('b', cx, cy, s * 0.6, s * 0.42, '#E7E9EE')}
-    {roofOn('r', cx, cy, s * 0.6, s * 0.42, s * 0.35, '#475569')}
-    <Polygon points={`${cx - s * 0.36},${cy - s * 0.2} ${cx - s * 0.24},${cy - s * 0.14} ${cx - s * 0.24},${cy - s * 0.3} ${cx - s * 0.36},${cy - s * 0.36}`} fill="#DC2626" />
-    <Polygon points={`${cx - s * 0.46},${cy - s * 0.3} ${cx - s * 0.14},${cy - s * 0.14} ${cx - s * 0.14},${cy - s * 0.22} ${cx - s * 0.46},${cy - s * 0.38}`} fill="#DC2626" />
-  </>);
-  if (kind === 'gather') return g(<>
-    <Polygon points={`${cx - s * 0.7},${cy} ${cx},${cy - s * 0.35} ${cx + s * 0.7},${cy} ${cx},${cy + s * 0.35}`} fill="#C8A24A" stroke={DARK} strokeWidth={0.5} />
-    {box('m', cx, cy - s * 0.05, s * 0.16, s * 0.6, '#8B6B4A')}
-    {roofOn('mr', cx, cy - s * 0.05, s * 0.16, s * 0.6, s * 0.25, '#5B3E2B')}
-    <Polyline points={`${cx - s * 0.32},${cy - s * 1.0} ${cx + s * 0.32},${cy - s * 0.5}`} stroke={DARK} strokeWidth={1.4} />
-    <Polyline points={`${cx + s * 0.32},${cy - s * 1.0} ${cx - s * 0.32},${cy - s * 0.5}`} stroke={DARK} strokeWidth={1.4} />
-  </>);
+  if (kind === 'warehouse') {
+    const [tx, ty] = at(0.35, -0.3);
+    return g(<>
+      {glow('gl', 0.95)}
+      {box('b', cx - s * 0.05, cy + s * 0.05, s * 0.55, s * 0.32, '#8B6B4A')}
+      {windows('bw', cx - s * 0.05, cy + s * 0.05, s * 0.55, s * 0.32, 2)}
+      {roofOn('r', cx - s * 0.05, cy + s * 0.05, s * 0.55, s * 0.32, s * 0.36, '#3E5F86')}
+      {tower('t', tx, ty, s * 0.17, s * 0.55, '#A58A68', '#3E5F86')}
+      {[[-0.5, 0.35], [-0.3, 0.45]].map(([u, v], i) => { const [bx, by] = at(u!, v!); return box(`cr${i}`, bx, by, s * 0.08, s * 0.1, '#7A5A3A'); })}
+    </>);
+  }
+  if (kind === 'hospital') {
+    const [tx, ty] = at(-0.32, -0.32);
+    return g(<>
+      {glow('gl', 0.95)}
+      {tower('t', tx, ty, s * 0.16, s * 0.8, '#D9DCE3', '#3F4C63')}
+      {box('b', cx + s * 0.05, cy + s * 0.05, s * 0.5, s * 0.4, '#E7E9EE')}
+      {windows('bw', cx + s * 0.05, cy + s * 0.05, s * 0.5, s * 0.4, 2)}
+      {roofOn('r', cx + s * 0.05, cy + s * 0.05, s * 0.5, s * 0.4, s * 0.32, '#3F4C63')}
+      <Rect x={cx + s * 0.02} y={cy - s * 0.85} width={s * 0.06} height={s * 0.22} fill="#DC2626" stroke={DARK} strokeWidth={0.4} />
+      <Rect x={cx - s * 0.04} y={cy - s * 0.79} width={s * 0.18} height={s * 0.06} fill="#DC2626" stroke={DARK} strokeWidth={0.4} />
+    </>);
+  }
+  if (kind === 'gather') {
+    const [mx, my] = at(-0.25, -0.25);
+    return g(<>
+      {glow('gl', 0.95)}
+      <Polygon points={`${cx - s * 0.7},${cy} ${cx},${cy - s * 0.35} ${cx + s * 0.7},${cy} ${cx},${cy + s * 0.35}`} fill="#C8A24A" stroke={DARK} strokeWidth={0.5} />
+      {[0.15, 0.3, 0.45].map((t, i) => <Polyline key={i} points={`${cx - s * 0.7 + s * t},${cy + s * t * 0.5} ${cx + s * t},${cy - s * 0.35 + s * t * 0.5}`} stroke="#A9842F" strokeWidth={0.8} />)}
+      {box('m', mx, my, s * 0.15, s * 0.6, '#8B6B4A')}
+      {roofOn('mr', mx, my, s * 0.15, s * 0.6, s * 0.25, '#5B3E2B')}
+      <Polyline points={`${mx - s * 0.32},${my - s * 0.95} ${mx + s * 0.32},${my - s * 0.45}`} stroke="#E8E2D0" strokeWidth={2} />
+      <Polyline points={`${mx + s * 0.32},${my - s * 0.95} ${mx - s * 0.32},${my - s * 0.45}`} stroke="#E8E2D0" strokeWidth={2} />
+      {[[0.3, 0.1], [0.15, 0.35], [0.4, 0.3]].map(([u, v], i) => { const [hx, hy] = at(u!, v!); return roofOn(`h${i}`, hx, hy, s * 0.1, 0, s * 0.16, '#E0B84F'); })}
+    </>);
+  }
   return g(<>
     {roofOn('a', cx - s * 0.2, cy, s * 0.35, 0, s * 0.45, '#7B8592')}
     {roofOn('b', cx + s * 0.22, cy + s * 0.08, s * 0.28, 0, s * 0.35, '#9AA4B1')}
@@ -303,7 +362,7 @@ export default function HivePlanner() {
             <Pressable style={StyleSheet.absoluteFill} onPressIn={(e) => { touch.current = { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }; }}
               onPress={() => { const t = tileAtPoint(touch.current.x, touch.current.y); if (Number.isFinite(t.col) && Number.isFinite(t.row)) tapTile(t.col, t.row); }}>
               <Svg width={W} height={H} pointerEvents="none">
-                <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : '#E8F5E0'} />
+                <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : '#9DC07A'} />
                 {hall ? <>
                   <Polygon points={quad(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
                   <Polygon points={quad(hc + ZONE.lake.from, hr + ZONE.lake.from, hc + ZONE.lake.to + 1, hr + ZONE.lake.to + 1)} fill={HALL} fillOpacity={0.85} stroke="#0F2D5E" strokeWidth={2} />
@@ -334,17 +393,23 @@ export default function HivePlanner() {
                   const [x, y] = P(c + 0.5, r + 0.5).split(',').map(Number) as [number, number];
                   const h = ((c * 73856093) ^ (r * 19349663)) >>> 0;
                   if (inLake) return h % 5 === 0 ? <Polyline key={`w${i}`} points={`${x - A * 0.35},${y} ${x - A * 0.12},${y - A * 0.08} ${x + A * 0.12},${y} ${x + A * 0.35},${y - A * 0.08}`} stroke="#7FA8E0" strokeWidth={1} fill="none" /> : null;
-                  const dx = ((h % 7) - 3) * A * 0.06, rr = A * (0.28 + (h % 3) * 0.04);
-                  return <Fragment key={`t${i}`}>
-                    <Rect x={x + dx - A * 0.04} y={y - A * 0.05} width={A * 0.08} height={A * 0.2} fill="#3B2F25" />
-                    <Circle cx={x + dx} cy={y - rr * 0.9} r={rr} fill="#24502C" />
-                    <Circle cx={x + dx - rr * 0.3} cy={y - rr * 1.2} r={rr * 0.55} fill="#3A7442" />
-                  </Fragment>;
+                  const trees = [0, 1].map((j) => {
+                    const hh = (h >>> (j * 5)) & 1023;
+                    const tx = x + ((hh % 9) - 4) * A * 0.09 + (j ? A * 0.25 : -A * 0.2), ty = y + (((hh >> 4) % 5) - 2) * A * 0.06 + (j ? A * 0.08 : -A * 0.05);
+                    const rr = A * (0.24 + (hh % 4) * 0.035);
+                    return <Fragment key={j}>
+                      <Rect x={tx - A * 0.035} y={ty - A * 0.04} width={A * 0.07} height={A * 0.16} fill="#3B2F25" />
+                      <Circle cx={tx} cy={ty - rr * 0.9} r={rr} fill={hh % 3 ? '#1F4A28' : '#24552E'} />
+                      <Circle cx={tx - rr * 0.32} cy={ty - rr * 1.2} r={rr * 0.5} fill="#3A7442" />
+                    </Fragment>;
+                  });
+                  return <Fragment key={`t${i}`}>{trees}</Fragment>;
                 }) : null}
                 {zoom >= 0.25 ? [...hive.pieces].sort((a, b) => (a.col + a.row + a.size) - (b.col + b.row + b.size)).map((p) => {
                   const [cx, cy] = P(p.col + p.size / 2, p.row + p.size / 2).split(',').map(Number) as [number, number];
-                  const roof = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? '#64748B' : '#2563EB';
-                  return <G key={`b${p.id}`} opacity={moving?.id === p.id ? 0.4 : 1}>{building(p.kind, cx, cy, p.size * A * 0.8, roof, p.id)}</G>;
+                  const tag = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? '#94A3B8' : '#2563EB';
+                  const seed = [...p.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+                  return <G key={`b${p.id}`} opacity={moving?.id === p.id ? 0.4 : 1}>{building(p.kind, cx, cy, p.size * A * 0.8, tag, p.id, seed)}</G>;
                 }) : null}
                 {hall ? LANDMARKS.map((l) => {
                   const t = tileOf(hive, l.x, l.y);
@@ -364,6 +429,7 @@ export default function HivePlanner() {
               return (
                 <View key={`t${p.id}`} pointerEvents="none" style={{ position: 'absolute', left: cx - w / 2, top: cy + p.size * A * 0.12, width: w, alignItems: 'center' }}>
                   <Text style={[st.pieceText, st.plate, { fontSize: Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom)) }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={1}>
+                    {p.color ? <Text style={{ color: HIVE_COLOR_HEX[p.color] }}>{'\u25C6 '}</Text> : null}
                     {p.kind === 'member' ? p.name : (SHORT_LABEL[p.kind] ?? KIND_LABELS[p.kind]).toUpperCase()}
                   </Text>
                   {zoom >= 0.9 ? <Text style={[st.pieceXY, st.plate]}>{xy.x}:{xy.y}</Text> : null}
