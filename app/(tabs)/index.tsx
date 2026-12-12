@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { Check, Gift, Hourglass, Plus, Timer, Trash } from 'lucide-react-native';
+import { Check, Gift, Hourglass, LayoutGrid, Plus, Timer, Trash } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { checklistTemplate, events, royalArmsRace } from '@/data/seed';
 import { palette, radius, space, tint, type } from '@/theme';
@@ -23,6 +23,7 @@ import { EventPrepCard } from '@/components/domain/EventPrepCard';
 
 const TOOLS: { label: string; sub: string; icon: LucideIcon; href: Href; color: string }[] = [
   { label: 'Gift Code Vault', sub: 'Copy & redeem', icon: Gift, href: '/tools/gift-codes', color: palette.gold },
+  { label: 'Hive Planner', sub: 'Plan your alliance hive', icon: LayoutGrid, href: '/tools/hive', color: palette.cyan },
 ];
 
 export default function HomeScreen() {
@@ -40,10 +41,20 @@ export default function HomeScreen() {
     <Screen scrollTop>
       <UpdateBanner />
       <AutoWhatsNew />
-      <GameTabs tabs={[{ key: 'today' as const, label: 'Today' }, { key: 'week' as const, label: 'Week & tools' }]} value={tab} onChange={setTab} />
+      <GameTabs tabs={[{ key: 'today' as const, label: 'Today' }, { key: 'week' as const, label: 'Week' }]} value={tab} onChange={setTab} />
       {tab === 'today' ? (<FadeView key="today">
       <GetStarted />
       <NextSteps />
+      <SectionHeader title="Quick tools" />
+      <View style={st.grid}>
+        {TOOLS.map((t) => (
+          <Pressable key={t.label} onPress={() => { haptic(); router.push(t.href); }} style={({ pressed }) => [st.tool, pressed && { opacity: 0.75 }]} accessibilityRole="button">
+            <View style={[st.toolIcon, { backgroundColor: tint(t.color, 0.14) }]}><t.icon size={18} color={t.color} /></View>
+            <Text style={[type.body, { fontWeight: '600' }]} numberOfLines={1}>{t.label}</Text>
+            <Text style={type.caption} numberOfLines={1}>{t.sub}</Text>
+          </Pressable>
+        ))}
+      </View>
       <TodayPlan now={now} />
       <TodayEvents now={now} />
       <EventPrepCard now={now} />
@@ -71,18 +82,6 @@ export default function HomeScreen() {
         </View>
       </Card>
       </CollapsibleSection>
-
-      <SectionHeader title="Quick tools" />
-      <View style={st.grid}>
-        {TOOLS.map((t) => (
-          <Pressable key={t.label} onPress={() => { haptic(); router.push(t.href); }} style={({ pressed }) => [st.tool, pressed && { opacity: 0.75 }]} accessibilityRole="button">
-            <View style={[st.toolIcon, { backgroundColor: tint(t.color, 0.14) }]}><t.icon size={18} color={t.color} /></View>
-            <Text style={[type.body, { fontWeight: '600' }]} numberOfLines={1}>{t.label}</Text>
-            <Text style={type.caption} numberOfLines={1}>{t.sub}</Text>
-          </Pressable>
-        ))}
-      </View>
-
 
       <CollapsibleSection title="At a glance" initiallyOpen={false}>
       <Dashboard now={now} />
