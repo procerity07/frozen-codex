@@ -28,6 +28,8 @@ export interface Hive {
   outpostTiles?: number;
   /** Map background: white (default) or dark. Kept on this phone only. */
   dark?: boolean;
+  /** True for plans on the shared world grid (every plan since the world map); older plans are moved onto it on load. */
+  world?: boolean;
 }
 
 export const KIND_LABELS: Record<PieceKind, string> = {
@@ -93,7 +95,14 @@ export function zoneOf(x: number, y: number): 'Hall of Might area' | 'Forest rin
 }
 
 /** Describes any part of the plan that falls off the realm map, or null when it all fits. */
+/** True when a tile's in-game coordinates are inside the realm. */
+export function onMap(h: Hive, col: number, row: number): boolean {
+  const c = coordsOf(h, col, row);
+  return c.x >= MAP_X.min && c.x <= MAP_X.max && c.y >= MAP_Y.min && c.y <= MAP_Y.max;
+}
+
 export function offMap(h: Hive): string | null {
+  if (h.world) return null; // world plans cannot hold anything off the map
   if (h.ref.x === 0 && h.ref.y === 0) return null; // coordinates not set yet
   const cs = [coordsOf(h, 0, 0), coordsOf(h, h.cols - 1, 0), coordsOf(h, 0, h.rows - 1), coordsOf(h, h.cols - 1, h.rows - 1)];
   const xs = [Math.min(...cs.map((c) => c.x)), Math.max(...cs.map((c) => c.x))];
@@ -108,12 +117,22 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, M
 let seq = 0;
 export const pieceId = () => `p${Date.now().toString(36)}${(seq++).toString(36)}`;
 
-export function newHive(id: string, name = 'Main hive', cols = 24, rows = 24): Hive {
-  const c = clamp(cols, 2, MAX_SIDE);
-  const r = clamp(rows, 2, MAX_SIDE);
-  const fort: HivePiece = { id: pieceId(), kind: 'fort', col: Math.floor((c - 3) / 2), row: Math.floor((r - 3) / 2), size: 3, color: 'blue' };
-  return { v: 2, id, name, cols: c, rows: r, pieces: [fort], ref: { col: 0, row: r - 2, x: 0, y: 0 }, yDown: true, members: [], legend: { ...DEFAULT_LEGEND } };
+/** Every plan is the whole map: the Hall of Might, the forest and the grass out to GRASS_R past the forest's edge. */
+export const WORLD_HALF = ZONE.forest.to + 1 + GRASS_R / 2;
+export const WORLD = WORLD_HALF * 2;
+/** World tile of the Hall of Might, whose coordinates anchor every plan. */
+export const WORLD_REF = { col: WORLD_HALF, row: WORLD_HALF, x: CENTER.x, y: CENTER.y };
+
+export function newHive(id: string, name = 'Main hive'): Hive {
+  return { v: 2, id, name, cols: WORLD, rows: WORLD, pieces: [], ref: { ...WORLD_REF }, yDown: true, members: [], legend: { ...DEFAULT_LEGEND }, world: true };
 }
+
+/** A small plan (the old fixed-size grid) for code that still needs one, e.g. tests and first-version imports. */
+function smallHive(id: string, name: string, cols: number, rows: number): Hive {
+  const c = clamp(cols, 2, MAX_SIDE), r = clamp(rows, 2, MAX_SIDE);
+  return { v: 2, id, name, cols: c, rows: r, pieces: [], ref: { col: 0, row: r - 2, x: 0, y: 0 }, yDown: true, members: [], legend: { ...DEFAULT_LEGEND } };
+}
+void smallHive;
 
 const covers = (p: HivePiece, col: number, row: number) => col >= p.col && col < p.col + p.size && row >= p.row && row < p.row + p.size;
 export const pieceAt = (h: Hive, col: number, row: number) => h.pieces.find((p) => covers(p, col, row)) ?? null;
@@ -121,6 +140,8 @@ export const pieceAt = (h: Hive, col: number, row: number) => h.pieces.find((p) 
 /** True when a piece of `size` fits at col/row inside the plan without overlapping others (except `ignoreId`). */
 export function canPlace(h: Hive, col: number, row: number, size: number, ignoreId?: string): boolean {
   if (col < 0 || row < 0 || col + size > h.cols || row + size > h.rows) return false;
+  // On the world grid, the grass reaches past the realm's east and west edges: nothing can go there.
+  if (h.world && !(onMap(h, col, row) && onMap(h, col + size - 1, row) && onMap(h, col, row + size - 1) && onMap(h, col + size - 1, row + size - 1))) return false;
   return !h.pieces.some((p) => p.id !== ignoreId && p.col < col + size && col < p.col + p.size && p.row < row + size && row < p.row + p.size);
 }
 
@@ -229,12 +250,12 @@ function placeOld(out: Hive, p: Partial<HivePiece> & { kind: PieceKind; col: num
       const n = putPiece(plan, { ...p, col: p.col + dc, row: p.row + dr });
       if (n) return n;
     }
-    plan = { ...plan, cols: Math.min(MAX_SIDE, plan.cols + 1), rows: Math.min(MAX_SIDE, plan.rows + 1) };
+    plan = { ...plan, cols: Math.max(plan.cols, Math.min(MAX_SIDE, plan.cols + 1)), rows: Math.max(plan.rows, Math.min(MAX_SIDE, plan.rows + 1)) };
   }
   return out;
 }
 
-export function migrateHive(raw: unknown): Hive {
+function migratePlan(raw: unknown): Hive {
   const h = (typeof raw === 'object' && raw ? raw : {}) as Record<string, unknown>;
   const id = typeof h.id === 'string' ? h.id : pieceId();
   const name = typeof h.name === 'string' && h.name.trim() ? h.name.trim().slice(0, 40) : 'Hive';
@@ -284,7 +305,7 @@ const FROM_CODE = Object.fromEntries(Object.entries(CODE).map(([k, v]) => [v, k]
 /** Text code to share a plan in chat; paste it into Import on another phone. */
 export function exportCode(h: Hive): string {
   const p = h.pieces.map((x) => [CODE[x.kind], x.col, x.row, x.name ?? '', x.color ?? '']);
-  return PREFIX2 + JSON.stringify({ n: h.name, c: h.cols, r: h.rows, p, ref: h.ref, yd: h.yDown, l: h.members, lg: h.legend, ot: h.outpostTiles ?? DEFAULT_OUTPOST_TILES });
+  return PREFIX2 + JSON.stringify({ n: h.name, c: h.cols, r: h.rows, p, ref: h.ref, yd: h.yDown, l: h.members, lg: h.legend, ot: h.outpostTiles ?? DEFAULT_OUTPOST_TILES, ...(h.world ? { w: 1 } : {}) });
 }
 
 /** Reads a shared code (tile codes and first-version square codes). Throws a readable error when invalid. */
@@ -311,7 +332,7 @@ export function importCode(text: string, id: string): Hive {
     const a = Array.isArray(x) ? x : [];
     return { kind: FROM_CODE[String(a[0])], col: Number(a[1]), row: Number(a[2]), name: typeof a[3] === 'string' ? a[3] : undefined, color: a[4] || undefined };
   });
-  return migrateHive({ id, name: raw.n, cols: raw.c, rows: raw.r, pieces, ref: raw.ref, yDown: raw.yd, members: raw.l, legend: raw.lg, outpostTiles: raw.ot });
+  return migrateHive({ id, name: raw.n, cols: raw.c, rows: raw.r, pieces, ref: raw.ref, yDown: raw.yd, members: raw.l, legend: raw.lg, outpostTiles: raw.ot, world: raw.w === 1 });
 }
 
 /** Alliances hold at most 100 members. */
@@ -367,6 +388,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   const mark = (col: number, row: number, size: number) => { for (let c = col; c < col + size; c++) for (let r = row; r < row + size; r++) taken.add(key(c, r)); };
   kept.forEach((p) => mark(p.col, p.row, p.size));
   const ground = (c: number, r: number) => {
+    if (h.world && !onMap(h, c, r)) return false;
     if (!hasRef) return true;
     const u = c - hc, v = r - hr;
     return !(u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to);
@@ -494,9 +516,46 @@ export function fillSpots(h: Hive): { hive: Hive; filled: number } {
   return { hive: { ...h, pieces: h.pieces.map((p) => (rename.has(p.id) ? { ...p, name: rename.get(p.id)! } : p)) }, filled };
 }
 
-/** Builds a full hive on its own plan (at least 30×30 tiles), gate towards the front. */
-export function applyTemplate(h: Hive): LayoutResult {
-  const S = 30;
-  const base = h.cols < S || h.rows < S ? resize(h, Math.max(h.cols, S), Math.max(h.rows, S)) : h;
-  return autoLayout({ ...base, pieces: [], ref: base.ref }, { col0: 0, row0: 0, col1: base.cols, row1: base.rows }, 'all');
+/** Builds a full hive in a 36×36-tile area centred on a world tile (usually the middle of the screen). */
+export function applyTemplate(h: Hive, center: { col: number; row: number }): LayoutResult {
+  const half = 18;
+  return autoLayout(h, { col0: Math.round(center.col) - half, row0: Math.round(center.row) - half, col1: Math.round(center.col) + half, row1: Math.round(center.row) + half }, 'all');
+}
+
+/**
+ * Loads a saved or shared plan onto the world grid. World plans load as they are; older fixed-size plans keep
+ * every piece's in-game X:Y. An old plan that never had coordinates is placed on the grass just south of the
+ * forest (the same spot the "Place beside the forest" button used).
+ */
+export function migrateHive(raw: unknown): Hive {
+  const h = (typeof raw === 'object' && raw ? raw : {}) as Record<string, unknown>;
+  if (h.world === true) {
+    const plan = migratePlan({ ...h, cols: MAX_SIDE, rows: MAX_SIDE, pieces: [], ref: { col: 0, row: 0, x: 0, y: 0 } });
+    let out: Hive = { ...plan, cols: WORLD, rows: WORLD, ref: { ...WORLD_REF }, yDown: h.yDown !== false, pieces: [], world: true };
+    const list = (Array.isArray(h.pieces) ? h.pieces : []).map((p) => (typeof p === 'object' && p ? p : {}) as Record<string, unknown>);
+    const big = (k: unknown) => Number(k === 'fort' || k === 'gate');
+    list.sort((a, b) => big(a.kind) - big(b.kind));
+    for (const q of list) {
+      if (!isKind(q.kind)) continue;
+      out = placeOld(out, { id: typeof q.id === 'string' ? q.id : undefined, kind: q.kind, col: Number(q.col), row: Number(q.row), name: typeof q.name === 'string' ? q.name : undefined, color: isColor(q.color) ? q.color : undefined });
+    }
+    return out;
+  }
+  const old = migratePlan(raw);
+  const world: Hive = { ...old, cols: WORLD, rows: WORLD, ref: { ...WORLD_REF }, pieces: [], world: true };
+  const hasRef = !!(old.ref.x || old.ref.y);
+  // Where each old tile lands on the world grid.
+  const u0 = -Math.floor(old.cols / 2), v0 = ZONE.forest.to + 1;
+  const place = (col: number, row: number) => {
+    if (!hasRef) return { col: WORLD_HALF + u0 + col, row: WORLD_HALF + v0 + row };
+    const g = coordsOf(old, col, row);
+    const t = tileOf(world, g.x, g.y);
+    return { col: Math.floor(t.col), row: Math.floor(t.row) };
+  };
+  let out = world;
+  for (const p of old.pieces) {
+    const t = place(p.col, p.row);
+    out = putPiece(out, { ...p, col: t.col, row: t.row }) ?? out;
+  }
+  return out;
 }

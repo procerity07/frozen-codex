@@ -1,4 +1,4 @@
-import React, { Fragment, useMemo, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
@@ -7,15 +7,15 @@ import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import {
-  canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
-  CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
+  canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
+  CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
-  applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, type Area, type LayoutWhat,
+  applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, WORLD_HALF, type Area, type LayoutWhat,
 } from '@/lib/hive';
 
 /** On-screen size of one map tile at 100% zoom. A castle is 2×2 tiles. */
 const TILE = 34;
-const ZOOM_MIN = 0.15;
+const ZOOM_MIN = 0.04; // low enough to see the whole map
 const ZOOM_MAX = 2;
 const KINDS: PieceKind[] = ['member', 'fort', 'gate', 'gather', 'warehouse', 'hospital', 'outpost', 'blocked'];
 const KIND_FILL: Record<PieceKind, string> = {
@@ -231,9 +231,10 @@ export default function HivePlanner() {
   // Choose-area mode: null = off, 'start' = waiting for the first corner, otherwise the first corner tapped.
   const [area, setArea] = useState<null | 'start' | { col: number; row: number }>(null);
   const [layoutWhat, setLayoutWhat] = useState<LayoutWhat>('all');
+  // Colour key and help text fold away so the map gets most of a phone screen.
+  const [showKey, setShowKey] = useState(false);
   // Visible part of the map in map pixels; scroll offsets are snapped to 150px steps so scrolling only re-draws trees now and then.
-  const win = useWindowDimensions();
-  const [view, setView] = useState({ x: 0, y: 0, w: win.width, h: win.height });
+  const [view, setView] = useState({ x: 0, y: 0, w: 0, h: 0 }); // real size arrives from onLayout; centring waits for it
   const MAP_PAD = space.md + 6;
   const moveView = (p: Partial<typeof view>) => setView((v) => {
     const n = { ...v, ...p };
@@ -246,7 +247,25 @@ export default function HivePlanner() {
   const [panel, setPanel] = useState<'none' | 'settings' | 'members' | 'import'>('none');
   const [query, setQuery] = useState('');
   const [history, setHistory] = useState<Hive[]>([]);
-  const [fitted, setFitted] = useState<string | null>(null);
+  // Exact scroll offsets (map pixels) and the world tile to bring to the middle of the screen after the next render.
+  const vScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const hScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scrollPos = useRef({ x: 0, y: 0 });
+  const pendingCenter = useRef<{ col: number; row: number } | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
+  useEffect(() => {
+    const t = pendingCenter.current;
+    if (!t || !view.w || !view.h) return;
+    const A0 = TILE * ISO * zoom;
+    const rows = hive?.rows ?? 0;
+    const x = (t.col - t.row + rows) * A0 + MAP_PAD - view.w / 2;
+    const y = ((t.col + t.row) * A0) / 2 + MAP_PAD - view.h / 2;
+    pendingCenter.current = null;
+    const go = () => { hScroll.current?.scrollTo({ x: Math.max(0, x), animated: false }); vScroll.current?.scrollTo({ y: Math.max(0, y), animated: false }); };
+    // Again once the bigger map has been laid out (the first try can be cut short while it is still growing).
+    go(); requestAnimationFrame(go); const t1 = setTimeout(go, 120), t2 = setTimeout(go, 400);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  });
 
   const create = () => { const h = newHive(newId(), hives.length ? `Hive ${hives.length + 1}` : 'Main hive'); saveHive(h); setActiveId(h.id); };
 
@@ -254,7 +273,7 @@ export default function HivePlanner() {
     return (
       <Screen>
         <Stack.Screen options={{ title: 'Hive Planner' }} />
-        <Text style={type.bodySecondary}>Plan where every alliance member's castle goes around the fort. The plan is made of map tiles: castles, the Gate, Alliance Warehouse and Alliance Hospital cover 2×2 tiles, the Fort 3×3, outposts 1 tile. Set one tile's coordinates and every castle shows its own X:Y for teleporting.</Text>
+        <Text style={type.bodySecondary}>Plan where every alliance member's castle goes around the fort. The plan is the whole map, with the forest and Hall of Might: castles, the Alliance Warehouse and Alliance Hospital cover 2×2 tiles, the Fort and Gate 3×3, outposts 1 tile. Every tile shows its in-game X:Y, so you can build exactly where your hive goes.</Text>
         <View style={{ marginTop: space.md, gap: space.sm }}>
           <Button icon={Plus} label="New hive plan" onPress={create} />
           <Button icon={Download} variant="secondary" label="Import a shared plan" onPress={() => setPanel('import')} />
@@ -269,9 +288,15 @@ export default function HivePlanner() {
   const undo = () => { const prev = history[history.length - 1]; if (!prev || prev.id !== hive.id) { setHistory([]); return; } haptic(); setHistory((hs) => hs.slice(0, -1)); saveHive(prev); };
   const canUndo = history.length > 0 && history[history.length - 1]!.id === hive.id;
   const m = hive.dark ? MAP.dark : MAP.light;
-  const fitZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (width - space.md * 2 - 40) / (TILE * ISO * (hive.cols + hive.rows))));
-  // Open each plan fitted to the screen width.
-  if (fitted !== hive.id) { setFitted(hive.id); setZoom(fitZoom); }
+  // What to show: the plan's pieces, or (empty plan) the grass just south of the forest.
+  const extent = (() => {
+    if (!hive.pieces.length) { const c = WORLD_HALF, r = WORLD_HALF + ZONE.forest.to + 14; return { c0: c - 14, r0: r - 14, c1: c + 14, r1: r + 14 }; }
+    return { c0: Math.min(...hive.pieces.map((p) => p.col)), r0: Math.min(...hive.pieces.map((p) => p.row)), c1: Math.max(...hive.pieces.map((p) => p.col + p.size)), r1: Math.max(...hive.pieces.map((p) => p.row + p.size)) };
+  })();
+  const fitZoom = Math.max(0.2, Math.min(ZOOM_MAX, (Math.max(200, view.w || width) - 40) / (TILE * ISO * ((extent.c1 - extent.c0) + (extent.r1 - extent.r0) + 4))));
+  const fit = () => { pendingCenter.current = { col: (extent.c0 + extent.c1) / 2, row: (extent.r0 + extent.r1) / 2 }; setZoom(fitZoom); };
+  // Open each plan centred on its hive.
+  if (opened !== hive.id) { setOpened(hive.id); fit(); }
   // Diamond (game-angle) layout: plan tile (c, r) sits at screen ((c - r) * A, (c + r) * A / 2), like the game's map.
   const A = TILE * ISO * zoom;
   const W = (hive.cols + hive.rows) * A;
@@ -286,9 +311,16 @@ export default function HivePlanner() {
   const hitIds = new Set(hits.map((p) => p.id));
   const waiting = unplaced(hive);
   const used = HIVE_COLORS.filter((c) => hive.pieces.some((p) => p.color === c));
-  const fit = () => setZoom(fitZoom);
   const placed = hive.pieces.filter((p) => p.kind === 'member').length;
-  const step = (f: number) => setZoom((z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(z * f * 100) / 100)));
+  /** World tile in the middle of the screen right now. */
+  const centerTile = () => {
+    const mx = scrollPos.current.x - MAP_PAD + view.w / 2, my = scrollPos.current.y - MAP_PAD + view.h / 2;
+    const u = mx / A - hive.rows, v = (2 * my) / A;
+    return { col: (u + v) / 2, row: (v - u) / 2 };
+  };
+  // Zooming keeps the middle of the screen where it is.
+  const step = (f: number) => { pendingCenter.current = centerTile(); setZoom((z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(z * f * 100) / 100))); };
+  const goTo = (x: number, y: number) => { const t = tileOf(hive, x, y); pendingCenter.current = t; setZoom((z) => Math.max(z, 0.5)); setPanel('none'); };
 
   const tapTile = (col: number, row: number) => {
     if (col < 0 || row < 0 || col >= hive.cols || row >= hive.rows) return;
@@ -332,9 +364,19 @@ export default function HivePlanner() {
   // Bold castle grid is lined up with the Hall, so the lake and forest edges fall exactly on bold lines.
   const pc = ((hc % 2) + 2) % 2, pr = ((hr % 2) + 2) % 2;
   // Grid lines along both tile directions (no hook: this code runs after the early return above).
+  // Only the part of the map on screen is drawn. Zoomed far out, lines thin to every 10th or 20th tile and the
+  // shaded castle squares are left off, so the whole map stays quick to draw.
+  const vis = (() => {
+    const pad = A * 2 + 150;
+    const x0 = Math.max(0, view.x - pad), x1 = Math.min(W, view.x + view.w + pad), y0 = Math.max(0, view.y - pad), y1 = Math.min(H, view.y + view.h + pad);
+    const cs = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => tileAtPoint(x!, y!));
+    const clampC = (n: number, max: number) => Math.max(0, Math.min(max, n));
+    return { c0: clampC(Math.min(...cs.map((t) => t.col)) - 1, hive.cols), c1: clampC(Math.max(...cs.map((t) => t.col)) + 2, hive.cols), r0: clampC(Math.min(...cs.map((t) => t.row)) - 1, hive.rows), r1: clampC(Math.max(...cs.map((t) => t.row)) + 2, hive.rows) };
+  })();
+  const every = zoom < 0.08 ? 20 : zoom < 0.15 ? 10 : zoom < 0.3 ? 2 : 1;
   const lines: { pts: string; major: boolean }[] = [];
-  for (let c = 0; c <= hive.cols; c++) lines.push({ pts: `${P(c, 0)} ${P(c, hive.rows)}`, major: (c - pc) % 2 === 0 });
-  for (let r = 0; r <= hive.rows; r++) lines.push({ pts: `${P(0, r)} ${P(hive.cols, r)}`, major: (r - pr) % 2 === 0 });
+  for (let c = vis.c0; c <= vis.c1; c++) if ((c - pc) % every === 0) lines.push({ pts: `${P(c, vis.r0)} ${P(c, vis.r1)}`, major: every > 1 || (c - pc) % 2 === 0 });
+  for (let r = vis.r0; r <= vis.r1; r++) if ((r - pr) % every === 0) lines.push({ pts: `${P(vis.c0, r)} ${P(vis.c1, r)}`, major: every > 1 || (r - pr) % 2 === 0 });
 
   // Tiles on screen right now (plus a margin), so trees fill the whole visible forest without drawing the off-screen part.
   // Inverts P(): c - r = x / A - rows, c + r = 2y / A.
@@ -377,33 +419,25 @@ export default function HivePlanner() {
           <IconPill icon={hive.dark ? Sun : Moon} a11y={hive.dark ? 'Light map' : 'Dark map'} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
           <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
         </Row>
-        <Text style={[type.caption, { marginTop: 4 }]}>{Math.round(zoom * 100)}% zoom · {placed} castle{placed === 1 ? '' : 's'}</Text>
-        {used.length ? (
+        <Row style={{ marginTop: 4, justifyContent: 'space-between' }}>
+          <Text style={type.caption}>{Math.round(zoom * 100)}% zoom · {placed} castle{placed === 1 ? '' : 's'}</Text>
+          <Pressable onPress={() => setShowKey((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showKey }} hitSlop={8}>
+            <Text style={[type.caption, { color: palette.cyan }]}>{showKey ? 'Hide map key ▴' : 'Map key ▾'}</Text>
+          </Pressable>
+        </Row>
+        {showKey && used.length ? (
           <Row style={{ marginTop: 6, flexWrap: 'wrap' }} gap={8}>
             {used.map((c) => <Row key={c} gap={4}><View style={[st.dot, { backgroundColor: HIVE_COLOR_HEX[c] }]} /><Text style={type.caption}>{hive.legend[c]}</Text></Row>)}
           </Row>
         ) : null}
-        {hasRef ? (
+        {showKey && hasRef ? (
           <Row style={{ marginTop: 4, flexWrap: 'wrap' }} gap={8}>
             <Row gap={4}><View style={[st.dot, { backgroundColor: MAP.light.bg }]} /><Text style={type.caption}>Grass: 400 out from the forest</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Dark green: forest ({ZONE_R.hall + 2}–{ZONE_R.forest} from the Hall)</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Lake around the Hall of Might</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: SPIRE }]} /><Text style={type.caption}>Hall and spires</Text></Row>
           </Row>
-        ) : (
-          <View style={[st.banner, { marginTop: 6, flexDirection: 'column', alignItems: 'stretch', gap: 6 }]}>
-            <Text style={type.body}>The forest and Hall of Might show once the plan knows where it is on the realm map.</Text>
-            <Row style={{ flexWrap: 'wrap' }} gap={8}>
-              <Button compact label="Place beside the forest" onPress={() => {
-                // Plan's top row on the grass just past the forest's south edge, centred on the Hall's column.
-                const u = -Math.floor(hive.cols / 2), v = ZONE.forest.to + 1;
-                commit({ ...hive, ref: { col: 0, row: 0, x: CENTER.x + (u - v), y: CENTER.y + (u + v) } });
-              }} />
-              <Button compact variant="secondary" label="Enter my coordinates" onPress={() => setPanel('settings')} />
-            </Row>
-            <Text style={type.caption}>Beside the forest is only a starting point: enter your real X:Y in Plan settings when you know it.</Text>
-          </View>
-        )}
+        ) : null}
         {offMap(hive) ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>{offMap(hive)} Check the coordinates in Plan settings.</Text> : null}
         {area ? (
           <ChipRow>
@@ -418,21 +452,21 @@ export default function HivePlanner() {
             <Text style={[type.body, { flex: 1 }]}>Tap where {moving.kind === 'member' ? moving.name : KIND_LABELS[moving.kind]} should go (top-left tile).</Text>
             <Pressable onPress={() => setMoving(null)} accessibilityLabel="Cancel move"><X size={18} color={palette.textSecondary} /></Pressable>
           </Row>
-        ) : (
+        ) : !area && !query && !showKey ? null : (
           <Text style={[type.caption, { marginTop: 4 }]}>
             {area === 'start' ? 'Choose area: tap one corner, top or bottom tip, or the left (north-west) or right (south-east) tip. Tap the dashed-box button again to cancel.'
               : area ? 'Now tap the opposite corner.'
               : query
               ? (hits.length ? hits.map((p) => { const c = coordsOf(hive, p.col, p.row); return `${p.name} X:${c.x} Y:${c.y}`; }).join(' · ') : 'No member with that name')
-              : 'Tap an empty tile to place a castle; tap a castle to edit or move it. The dashed-box button lays out a whole hive in an area you pick.'}
+              : 'Drag to move around the map. Tap an empty tile to place a castle; tap a castle to edit or move it. The dashed-box button lays out a whole hive in an area you pick.'}
           </Text>
         )}
       </View>
 
-      <ScrollView style={{ flex: 1, marginTop: space.sm }} contentContainerStyle={{ paddingBottom: space.xxl }} scrollEventThrottle={100}
-        onLayout={(e) => moveView({ h: e.nativeEvent.layout.height })} onScroll={(e) => moveView({ y: e.nativeEvent.contentOffset.y - MAP_PAD })}>
-        <ScrollView horizontal contentContainerStyle={{ padding: space.md }} scrollEventThrottle={100}
-          onLayout={(e) => moveView({ w: e.nativeEvent.layout.width })} onScroll={(e) => moveView({ x: e.nativeEvent.contentOffset.x - MAP_PAD })}>
+      <ScrollView ref={vScroll} style={{ flex: 1, marginTop: space.sm }} contentContainerStyle={{ paddingBottom: space.xxl }} scrollEventThrottle={100}
+        onLayout={(e) => moveView({ h: e.nativeEvent.layout.height })} onScroll={(e) => { scrollPos.current.y = e.nativeEvent.contentOffset.y; moveView({ y: e.nativeEvent.contentOffset.y - MAP_PAD }); }}>
+        <ScrollView ref={hScroll} horizontal contentContainerStyle={{ padding: space.md }} scrollEventThrottle={100}
+          onLayout={(e) => moveView({ w: e.nativeEvent.layout.width })} onScroll={(e) => { scrollPos.current.x = e.nativeEvent.contentOffset.x; moveView({ x: e.nativeEvent.contentOffset.x - MAP_PAD }); }}>
           <View style={{ backgroundColor: hall && !hive.dark ? BLANK : m.bg, borderRadius: radius.sm, padding: 6 }}>
           <View style={{ width: W, height: H }}>
             <Pressable style={StyleSheet.absoluteFill} onPressIn={(e) => { touch.current = { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }; }}
@@ -448,13 +482,25 @@ export default function HivePlanner() {
                   <Polygon points={quad(hc + ZONE.lake.from, hr + ZONE.lake.from, hc + ZONE.lake.to + 1, hr + ZONE.lake.to + 1)} fill={HALL} fillOpacity={0.85} stroke="#0F2D5E" strokeWidth={2} />
                 </> : null}
                 {/* Every 2×2 castle spot is outlined and every other one shaded, so castle spots read at a glance. */}
-                {Array.from({ length: (Math.ceil(hive.rows / 2) + 1) * (Math.ceil(hive.cols / 2) + 1) }, (_, i) => {
-                  const n = Math.ceil(hive.cols / 2) + 1;
-                  const bc = i % n, br = Math.floor(i / n);
-                  const c0 = Math.max(0, bc * 2 - pc), r0 = Math.max(0, br * 2 - pr), c1 = Math.min(hive.cols, bc * 2 - pc + 2), r1 = Math.min(hive.rows, br * 2 - pr + 2);
-                  return (bc + br) % 2 && c1 > c0 && r1 > r0 ? <Polygon key={`c${i}`} points={quad(c0, r0, c1, r1)} fill={hive.dark ? 'rgba(255,255,255,0.05)' : GRID.cell} /> : null;
-                })}
+                {zoom >= 0.35 ? (() => {
+                  const cells: React.ReactNode[] = [];
+                  for (let c = vis.c0 - ((vis.c0 - pc) % 2 + 2) % 2; c < vis.c1; c += 2) for (let r = vis.r0 - ((vis.r0 - pr) % 2 + 2) % 2; r < vis.r1; r += 2) {
+                    if (((c - pc) / 2 + (r - pr) / 2) % 2 === 0) continue;
+                    const c0 = Math.max(0, c), r0 = Math.max(0, r), c1 = Math.min(hive.cols, c + 2), r1 = Math.min(hive.rows, r + 2);
+                    if (c1 > c0 && r1 > r0) cells.push(<Polygon key={`c${c}_${r}`} points={quad(c0, r0, c1, r1)} fill={hive.dark ? 'rgba(255,255,255,0.05)' : GRID.cell} />);
+                  }
+                  return cells;
+                })() : null}
                 {lines.map((l, i) => <Polyline key={i} points={l.pts} stroke={hive.dark ? (l.major ? m.major : m.line) : (l.major ? GRID.major : GRID.minor)} strokeWidth={l.major ? 1.2 : 0.5} fill="none" />)}
+                {hive.world ? (() => {
+                  // The realm ends at X 1 and X 533 (straight up-and-down lines at this angle): past them is blank.
+                  const sx = (x: number) => (x - hive.ref.x + hive.ref.col - hive.ref.row + hive.rows) * A;
+                  const l = sx(MAP_X.min - 0.5), r = sx(MAP_X.max + 0.5);
+                  return <>
+                    {l > 0 ? <Rect x={0} y={0} width={l} height={H} fill={BLANK} /> : null}
+                    {r < W ? <Rect x={r} y={0} width={W - r} height={H} fill={BLANK} /> : null}
+                  </>;
+                })() : null}
                 {area && area !== 'start' ? <Polygon points={quad(area.col, area.row, area.col + 1, area.row + 1)} fill={palette.cyan} fillOpacity={0.5} stroke={palette.cyan} strokeWidth={2} /> : null}
                 {outpostAreas(hive).map((a, i) => <Polygon key={`o${i}`} points={quad(a.col0, a.row0, a.col1 + 1, a.row1 + 1)} fill={palette.success} fillOpacity={0.1} stroke={palette.success} strokeWidth={2} />)}
                 {hive.pieces.map((p) => {
@@ -531,13 +577,13 @@ export default function HivePlanner() {
           onMove={(p) => { setEditing(null); setMoving(p); }} />
       ) : null}
       <MembersSheet open={panel === 'members'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
-        onTemplate={(h) => Alert.alert('Build a full hive?', 'This replaces everything on this plan with a full hive and places your members in list order. Undo brings the old layout back.', [
+        onTemplate={(h) => Alert.alert('Build a full hive?', 'This lays out a full hive around the middle of the screen (anything already there is replaced) and places your members in list order. Undo brings the old layout back.', [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Build', onPress: () => { const r = applyTemplate(h); if (r.ok) commit(r.hive); setPanel('none'); } },
+          { text: 'Build', onPress: () => { const r = applyTemplate(h, centerTile()); if (r.ok) commit(r.hive); else Alert.alert('No room here', 'Scroll to open grass, away from the forest, and try again.'); setPanel('none'); } },
         ])}
         onFill={(h) => { const r = fillSpots(h); if (!r.filled) { Alert.alert('Nothing to fill', 'There are no "Spot" castles left, or every name on your list is already placed.'); return; } commit(r.hive); setPanel('none'); }} />
       <SettingsSheet open={panel === 'settings'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
-        onImport={() => setPanel('import')}
+        onImport={() => setPanel('import')} onGoTo={goTo}
         onDelete={() => Alert.alert('Delete this plan?', `"${hive.name}" will be removed from this phone.`, [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Delete', style: 'destructive', onPress: () => { removeHive(hive.id); setActiveId(null); setPanel('none'); } },
@@ -639,21 +685,19 @@ function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { ope
   );
 }
 
-function SettingsSheet({ open, hive, onClose, onSave, onDelete, onImport }: { open: boolean; hive: Hive; onClose: () => void; onSave: (h: Hive) => void; onDelete: () => void; onImport: () => void }) {
+function SettingsSheet({ open, hive, onClose, onSave, onDelete, onImport, onGoTo }: { open: boolean; hive: Hive; onClose: () => void; onSave: (h: Hive) => void; onDelete: () => void; onImport: () => void; onGoTo: (x: number, y: number) => void }) {
   const set = (patch: Partial<Hive>) => onSave({ ...hive, ...patch });
+  const [go, setGo] = useState({ x: CENTER.x, y: CENTER.y + 2 * (ZONE.forest.to + 6) });
   return (
     <BottomSheet visible={open} onClose={onClose} title="Plan settings">
       <Field label="Plan name" value={hive.name} onChangeText={(name) => set({ name })} />
-      <Row style={{ marginTop: space.sm }}>
-        <NumberField label={`Width in tiles (max ${MAX_SIDE})`} value={hive.cols} onChange={(n) => onSave(resize(hive, n, hive.rows))} />
-        <NumberField label={`Height in tiles (max ${MAX_SIDE})`} value={hive.rows} onChange={(n) => onSave(resize(hive, hive.cols, n))} />
-      </Row>
-      <Text style={[type.caption, { marginTop: 4 }]}>A castle is 2×2 tiles, so 24×24 tiles fits 12×12 castles.</Text>
-      <SectionHeader title="Coordinates" subtitle={`Reference: tile ${hive.ref.col + 1}, ${hive.ref.row + 1} (outlined in cyan)`} />
+      <SectionHeader title="Go to X:Y" subtitle="Jump the map to a spot from the game" />
       <Row>
-        <NumberField label={`Its X (${MAP_X.min}–${MAP_X.max})`} value={hive.ref.x} onChange={(x) => set({ ref: { ...hive.ref, x: Math.max(0, Math.min(MAP_X.max, x || 0)) } })} />
-        <NumberField label={`Its Y (${MAP_Y.min}–${MAP_Y.max})`} value={hive.ref.y} onChange={(y) => set({ ref: { ...hive.ref, y: Math.max(0, Math.min(MAP_Y.max, y || 0)) } })} />
+        <NumberField label={`X (${MAP_X.min}–${MAP_X.max})`} value={go.x} onChange={(x) => setGo((g) => ({ ...g, x: x || 0 }))} />
+        <NumberField label={`Y (${MAP_Y.min}–${MAP_Y.max})`} value={go.y} onChange={(y) => setGo((g) => ({ ...g, y: y || 0 }))} />
       </Row>
+      <View style={{ marginTop: space.sm }}><Button label="Go there" onPress={() => onGoTo(go.x, go.y)} /></View>
+      <Text style={[type.caption, { marginTop: 4 }]}>The planner is the whole map: every tile already has its in-game X:Y, so build where your hive really is.</Text>
       <RealmOverview hive={hive} />
       <Text style={[type.caption, { marginTop: 4 }]}>Map: X {MAP_X.min}–{MAP_X.max}, Y {MAP_Y.min}–{MAP_Y.max}. In-game X + Y is always even. Forest ring within about 40 of the Hall of Might. Landmarks: {LANDMARKS.map((l) => `${l.name} ${l.x}:${l.y}`).join(' · ')}.</Text>
       <Row style={{ marginTop: space.sm, justifyContent: 'space-between' }}>
@@ -718,8 +762,11 @@ function RealmOverview({ hive }: { hive: Hive }) {
   const W = MAP_X.max * k, H = (MAP_Y.max * k) / 2;
   const P = (x: number, y: number) => `${x * k},${(y * k) / 2}`;
   const dia = (r: number) => [P(CENTER.x, CENTER.y - r), P(CENTER.x + r, CENTER.y), P(CENTER.x, CENTER.y + r), P(CENTER.x - r, CENTER.y)].join(' ');
-  const set = !!(hive.ref.x || hive.ref.y);
-  const cs = [coordsOf(hive, 0, 0), coordsOf(hive, hive.cols, 0), coordsOf(hive, hive.cols, hive.rows), coordsOf(hive, 0, hive.rows)];
+  // The hive: the area its pieces cover.
+  const set = hive.pieces.length > 0;
+  const c0 = set ? Math.min(...hive.pieces.map((p) => p.col)) : 0, r0 = set ? Math.min(...hive.pieces.map((p) => p.row)) : 0;
+  const c1 = set ? Math.max(...hive.pieces.map((p) => p.col + p.size)) : 0, r1 = set ? Math.max(...hive.pieces.map((p) => p.row + p.size)) : 0;
+  const cs = [coordsOf(hive, c0, r0), coordsOf(hive, c1, r0), coordsOf(hive, c1, r1), coordsOf(hive, c0, r1)];
   const x0 = Math.min(...cs.map((c) => c.x)), x1 = Math.max(...cs.map((c) => c.x)), y0 = Math.min(...cs.map((c) => c.y)), y1 = Math.max(...cs.map((c) => c.y));
   return (
     <View style={{ marginTop: space.sm, alignItems: 'center' }}>
@@ -732,7 +779,7 @@ function RealmOverview({ hive }: { hive: Hive }) {
         {set ? <Polygon points={cs.map((c) => P(c.x, c.y)).join(' ')} fill="#F59E0B" stroke="#B45309" strokeWidth={1.5} /> : null}
       </Svg>
       <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>
-        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Grass: from the forest's edge out 400 on every side. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
+        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Grass: from the forest's edge out 400 on every side. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: your hive (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Your hive shows in orange once you place something.'}
       </Text>
     </View>
   );
