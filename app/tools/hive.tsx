@@ -402,7 +402,7 @@ export default function HivePlanner() {
     const x0 = Math.max(0, view.x - pad), x1 = Math.min(W, view.x + view.w + pad), y0 = Math.max(0, view.y - pad), y1 = Math.min(H, view.y + view.h + pad);
     const cs = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => tileAtPoint(x!, y!));
     const clampC = (n: number, max: number) => Math.max(0, Math.min(max, n));
-    return { c0: clampC(Math.min(...cs.map((t) => t.col)) - 1, hive.cols), c1: clampC(Math.max(...cs.map((t) => t.col)) + 2, hive.cols), r0: clampC(Math.min(...cs.map((t) => t.row)) - 1, hive.rows), r1: clampC(Math.max(...cs.map((t) => t.row)) + 2, hive.rows) };
+    return { x0, y0, x1, y1, c0: clampC(Math.min(...cs.map((t) => t.col)) - 1, hive.cols), c1: clampC(Math.max(...cs.map((t) => t.col)) + 2, hive.cols), r0: clampC(Math.min(...cs.map((t) => t.row)) - 1, hive.rows), r1: clampC(Math.max(...cs.map((t) => t.row)) + 2, hive.rows) };
   })();
   const every = zoom < 0.08 ? 20 : zoom < 0.15 ? 10 : zoom < 0.3 ? 2 : 1;
   const lines: { pts: string; major: boolean }[] = [];
@@ -523,7 +523,9 @@ export default function HivePlanner() {
           <View style={{ width: W, height: H }}>
             <Pressable style={StyleSheet.absoluteFill} onPressIn={(e) => { touch.current = { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }; }}
               onPress={() => { const t = tileAtPoint(touch.current.x, touch.current.y); if (Number.isFinite(t.col) && Number.isFinite(t.row)) tapTile(t.col, t.row); }}>
-              <Svg width={W} height={H} pointerEvents="none">
+              {/* Only the on-screen window of the map is one SVG (with the same coordinates via viewBox): a single
+                  map-sized SVG gets tens of thousands of pixels wide zoomed in, and phone browsers then draw it wrong. */}
+              <Svg width={vis.x1 - vis.x0} height={vis.y1 - vis.y0} viewBox={`${vis.x0} ${vis.y0} ${vis.x1 - vis.x0} ${vis.y1 - vis.y0}`} pointerEvents="none" style={{ position: 'absolute', left: vis.x0, top: vis.y0 }}>
                 {hall && !hive.dark ? (() => {
                   // Grass: from the forest's edge out GRASS_R steps on every side (GRASS_R / 2 tiles), same shape as the forest.
                   const g = GRASS_R / 2;
