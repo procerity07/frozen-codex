@@ -69,7 +69,7 @@ export const LANDMARKS: { name: string; x: number; y: number }[] = [
 const CENTER = { x: 267, y: 533 };
 /**
  * Map zone of a coordinate. The forest ring is a diamond with corners about 40 from the Hall of Might
- * (X 227 / 307 at Y 533, Y 493 / 573 at X 267; the X 307 corner is inferred). The Hall of Might and its
+ * (X 227 / 307 at Y 533, Y 493 / 573 at X 267, all seen in-game). The Hall of Might and its
  * four spires sit on an island inside, surrounded by water; its exact edge is not measured.
  */
 export function zoneOf(x: number, y: number): 'Hall of Might area' | 'Forest ring' | 'Outer realm' {
