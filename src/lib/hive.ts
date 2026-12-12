@@ -128,11 +128,10 @@ export function newHive(id: string, name = 'Main hive'): Hive {
 }
 
 /** A small plan (the old fixed-size grid) for code that still needs one, e.g. tests and first-version imports. */
-function smallHive(id: string, name: string, cols: number, rows: number): Hive {
+export function smallHive(id: string, name: string, cols: number, rows: number): Hive {
   const c = clamp(cols, 2, MAX_SIDE), r = clamp(rows, 2, MAX_SIDE);
   return { v: 2, id, name, cols: c, rows: r, pieces: [], ref: { col: 0, row: r - 2, x: 0, y: 0 }, yDown: true, members: [], legend: { ...DEFAULT_LEGEND } };
 }
-void smallHive;
 
 const covers = (p: HivePiece, col: number, row: number) => col >= p.col && col < p.col + p.size && row >= p.row && row < p.row + p.size;
 export const pieceAt = (h: Hive, col: number, row: number) => h.pieces.find((p) => covers(p, col, row)) ?? null;

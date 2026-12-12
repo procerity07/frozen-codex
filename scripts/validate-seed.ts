@@ -13,7 +13,7 @@ import { packContent } from './pack-content';
 import { readFileSync as readPackFile } from 'node:fs';
 import { cycleForDate as tCycle, rotationWeek as tRotation, weekIndex as tWeekIndex } from '../src/lib/time';
 import { anchorFor, cleanAllianceTime, timeForWeek, upcomingStarts } from '../src/lib/allianceTimes';
-import { coordsOf, exportCode, importCode, migrateHive, newHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
+import { coordsOf, exportCode, importCode, migrateHive, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
 import { nextOccurrence, weeklyTriggers, normalizeTime, describeDays } from '../src/lib/reminders';
 /* Validates seed integrity, runs the real migrations + seeder on SQLite, and exercises search + calculators. */
 import assert from 'node:assert/strict';
@@ -397,7 +397,8 @@ ok(searchEverything('boyd')[0]?.title === 'Boyd' && searchEverything('oblivion')
 
 // Hive planner (tiles: castles and gate 2x2, fort 3x3, outposts 1x1)
 {
-  let h = newHive('t', 'Test', 24, 24);
+  ok(newHive('w').world === true && newHive('w').cols === 440 && coordsOf(newHive('w'), 220, 220).x === 267, 'new plans are the whole map, centred on the Hall');
+  let h = putPiece(smallHive('t', 'Test', 24, 24), { kind: 'fort', col: 11, row: 11 })!;
   h = { ...h, ref: { col: 0, row: 22, x: 252, y: 506 } };
   ok(coordsOf(h, 0, 22).x === 252 && coordsOf(h, 2, 22).x === 254 && coordsOf(h, 0, 20).y === 504, 'tile coords: neighbouring castles 2 apart (Y down)');
   ok(coordsOf({ ...h, yDown: false }, 0, 20).y === 508, 'tile coords with Y going up');
@@ -410,18 +411,20 @@ ok(searchEverything('boyd')[0]?.title === 'Boyd' && searchEverything('oblivion')
   ok(h.members.length === 3 && unplaced(h).join() === 'SemiX,~-Ice-~', 'member list dedupes and tracks placed names');
   const coloured = putPiece({ ...h, legend: { ...h.legend, green: 'Farms' } }, { kind: 'member', col: 0, row: 0, name: 'FarmA', color: 'green' })!;
   const back = importCode('shared: ' + exportCode(coloured), 'n');
-  ok(back.pieces.find((p) => p.name === 'Crisa')?.col === 4 && back.pieces.find((p) => p.name === 'FarmA')?.color === 'green' && back.legend.green === 'Farms' && back.ref.x === 252 && back.members.length === 3 && back.pieces.filter((p) => p.kind === 'fort').length === 1, 'hive share code round-trips');
+  const xy = (hv: typeof h, n: string) => { const q = hv.pieces.find((p) => p.name === n)!; const c = coordsOf(hv, q.col, q.row); return c.x + ':' + c.y; };
+  ok(xy(back, 'Crisa') === xy(coloured, 'Crisa') && back.world === true && back.pieces.find((p) => p.name === 'FarmA')?.color === 'green' && back.legend.green === 'Farms' && back.members.length === 3 && back.pieces.filter((p) => p.kind === 'fort').length === 1, 'hive share code round-trips');
   ok(resize(h, 5, 5).pieces.every((p) => p.col + p.size <= 5) && resize(h, 99, 1).cols === 60 && resize(h, 1, 1).rows === 2, 'hive resize clamps and drops pieces outside');
   ok(normalizeLegend({ gold: 'R4 / R5', red: 'My leaders' }).gold === 'Alliance member' && normalizeLegend({ red: 'My leaders' }).red === 'My leaders', 'old default labels upgrade; custom labels kept');
   const op = outpostAreas(putPiece(h, { kind: 'outpost', col: 16, row: 16 })!)[0]!;
   ok(op.col0 === 12 && op.col1 === 21 && op.row0 === 12 && op.row1 === 21, 'outpost territory: 10x10 tiles around the outpost');
   // First-version plans (one square = one castle) convert to tiles.
   const v1 = migrateHive({ id: 'old', name: 'Old', cols: 2, rows: 2, cells: [{ kind: 'member', name: 'A', color: 'gold' }, { kind: 'marker' }, { kind: 'fort' }, { kind: 'blocked' }], ref: { col: 0, row: 1, x: 252, y: 506 }, yDown: true, members: [], legend: {} });
-  ok(v1.cols === 5 && v1.pieces.find((p) => p.name === 'A')?.size === 2 && v1.pieces.find((p) => p.kind === 'outpost')?.col === 2 && v1.pieces.find((p) => p.kind === 'fort')?.size === 3 && v1.ref.row === 2 && coordsOf(v1, 0, 0).y === 504, 'first-version plans convert to tiles with the same coordinates (old Fort kept as 3x3)');
+  ok(v1.world === true && v1.pieces.find((p) => p.name === 'A')?.size === 2 && xy(v1, 'A') === '254:504' && v1.pieces.some((p) => p.kind === 'outpost') && v1.pieces.find((p) => p.kind === 'fort')?.size === 3, 'first-version plans convert to tiles with the same coordinates (old Fort kept as 3x3)');
   const oldFort = migrateHive({ v: 2, id: 'f', name: 'F', cols: 24, rows: 24, pieces: [{ kind: 'fort', col: 11, row: 11 }, { kind: 'member', col: 13, row: 11, name: 'Next' }], ref: { col: 0, row: 0, x: 0, y: 0 } });
   ok(oldFort.pieces.some((p) => p.kind === 'fort' && p.size === 3) && oldFort.pieces.some((p) => p.name === 'Next'), 'saved 2x2 Fort becomes 3x3 without losing castles');
-  const fromV1 = importCode('FCHIVE1:' + JSON.stringify({ n: 'X', c: 2, r: 1, g: 'mF', m: { 0: 'Bob' }, ref: { col: 0, row: 0, x: 10, y: 10 } }), 'z');
-  ok(fromV1.pieces.find((p) => p.name === 'Bob')?.col === 0 && fromV1.pieces.find((p) => p.kind === 'fort')?.col === 2, 'old share codes still import');
+  const fromV1 = importCode('FCHIVE1:' + JSON.stringify({ n: 'X', c: 2, r: 1, g: 'mF', m: { 0: 'Bob' }, ref: { col: 0, row: 0, x: 260, y: 560 } }), 'z');
+  const bob = fromV1.pieces.find((p) => p.name === 'Bob'), ft = fromV1.pieces.find((p) => p.kind === 'fort');
+  ok(!!bob && !!ft && coordsOf(fromV1, ft.col, ft.row).x - coordsOf(fromV1, bob.col, bob.row).x === 2, 'old share codes still import');
   let threw = false; try { importCode('hello', 'x'); } catch { threw = true; }
   ok(threw, 'invalid hive code rejected');
 }
