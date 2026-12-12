@@ -394,6 +394,10 @@ export default function HivePlanner() {
   const hc = hall ? Math.round(hall.col) : 0, hr = hall ? Math.round(hall.row) : 0;
   // Bold castle grid is lined up with the Hall, so the lake and forest edges fall exactly on bold lines.
   const pc = ((hc % 2) + 2) % 2, pr = ((hr % 2) + 2) % 2;
+  // The forest runs 20 tiles out on the north/west sides but 21 on the south/east, so the grid shifts by one tile
+  // past the Hall (hidden under the lake): that way every forest edge falls on a bold line.
+  const half = (v: number, h: number) => v - h - (v > h ? 1 : 0);
+  const onBold = (v: number, h: number) => half(v, h) % 2 === 0;
   // Grid lines along both tile directions (no hook: this code runs after the early return above).
   // Only the part of the map on screen is drawn. Zoomed far out, lines thin to every 10th or 20th tile and the
   // shaded castle squares are left off, so the whole map stays quick to draw.
@@ -406,8 +410,8 @@ export default function HivePlanner() {
   })();
   const every = zoom < 0.08 ? 20 : zoom < 0.15 ? 10 : zoom < 0.3 ? 2 : 1;
   const lines: { pts: string; major: boolean }[] = [];
-  for (let c = vis.c0; c <= vis.c1; c++) if ((c - pc) % every === 0) lines.push({ pts: `${P(c, vis.r0)} ${P(c, vis.r1)}`, major: every > 1 || (c - pc) % 2 === 0 });
-  for (let r = vis.r0; r <= vis.r1; r++) if ((r - pr) % every === 0) lines.push({ pts: `${P(vis.c0, r)} ${P(vis.c1, r)}`, major: every > 1 || (r - pr) % 2 === 0 });
+  for (let c = vis.c0; c <= vis.c1; c++) if ((c - pc) % every === 0) lines.push({ pts: `${P(c, vis.r0)} ${P(c, vis.r1)}`, major: every > 1 || onBold(c, hc) });
+  for (let r = vis.r0; r <= vis.r1; r++) if ((r - pr) % every === 0) lines.push({ pts: `${P(vis.c0, r)} ${P(vis.c1, r)}`, major: every > 1 || onBold(r, hr) });
 
   // Tiles on screen right now (plus a margin), so trees fill the whole visible forest without drawing the off-screen part.
   // Inverts P(): c - r = x / A - rows, c + r = 2y / A.
@@ -538,8 +542,9 @@ export default function HivePlanner() {
                 {/* Every 2×2 castle spot is outlined and every other one shaded, so castle spots read at a glance. */}
                 {zoom >= 0.35 ? (() => {
                   const cells: React.ReactNode[] = [];
-                  for (let c = vis.c0 - ((vis.c0 - pc) % 2 + 2) % 2; c < vis.c1; c += 2) for (let r = vis.r0 - ((vis.r0 - pr) % 2 + 2) % 2; r < vis.r1; r += 2) {
-                    if (((c - pc) / 2 + (r - pr) / 2) % 2 === 0) continue;
+                  for (let c = vis.c0 - 2; c < vis.c1; c++) for (let r = vis.r0 - 2; r < vis.r1; r++) {
+                    if (!onBold(c, hc) || !onBold(r, hr) || c === hc || r === hr) continue;
+                    if (((half(c, hc) / 2 + half(r, hr) / 2) % 2 + 2) % 2 === 0) continue;
                     const c0 = Math.max(0, c), r0 = Math.max(0, r), c1 = Math.min(hive.cols, c + 2), r1 = Math.min(hive.rows, r + 2);
                     if (c1 > c0 && r1 > r0) cells.push(<Polygon key={`c${c}_${r}`} points={quad(c0, r0, c1, r1)} fill={hive.dark ? 'rgba(255,255,255,0.05)' : GRID.cell} />);
                   }
