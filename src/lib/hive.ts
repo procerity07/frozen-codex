@@ -67,12 +67,15 @@ export const LANDMARKS: { name: string; x: number; y: number }[] = [
   { name: 'West Spire', x: 256, y: 532 },
 ];
 export const CENTER = { x: 267, y: 533 };
-/** Zone radii (steps from the Hall of Might, X and Y added). Forest corners seen in-game; the island edge is an estimate. */
-export const ZONE_R = { hall: 12, forest: 40 };
+/**
+ * Zone radii (steps from the Hall of Might, X and Y added), all seen in-game. Water surrounds the Hall of Might
+ * out to 13 (shore tiles 261:525, 274:526, 261:541, 273:541 are 14 away); forest runs from there to 40.
+ */
+export const ZONE_R = { hall: 13, forest: 40 };
 /**
  * Map zone of a coordinate. The forest ring is a diamond with corners about 40 from the Hall of Might
  * (X 227 / 307 at Y 533, Y 493 / 573 at X 267, all seen in-game). The Hall of Might and its
- * four spires sit on an island inside, surrounded by water; its exact edge is not measured.
+ * four spires sit inside a lake that reaches 13 from it.
  */
 export function zoneOf(x: number, y: number): 'Hall of Might area' | 'Forest ring' | 'Outer realm' {
   const d = Math.abs(x - CENTER.x) + Math.abs(y - CENTER.y);

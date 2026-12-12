@@ -28,8 +28,10 @@ const MAP = {
 };
 /** Space for the coordinate ruler along the top and left edges. */
 const RULER = 22;
-const FOREST = '#22C55E';
-const HALL = '#38BDF8';
+/** Zone colours picked to look like the in-game realm map: dark pine forest, deep blue lake. */
+const FOREST = '#2F6B3F';
+const HALL = '#1E4FA0';
+const SPIRE = '#E2B04A';
 /** Diamond (all tiles within r steps of a centre tile) as SVG points, in pixels. */
 const diamond = (cx: number, cy: number, r: number, t: number) => {
   const x = (cx + 0.5) * t, y = (cy + 0.5) * t, d = (r + 0.5) * t;
@@ -148,8 +150,9 @@ export default function HivePlanner() {
         ) : null}
         {hasRef ? (
           <Row style={{ marginTop: 4, flexWrap: 'wrap' }} gap={8}>
-            <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Forest (within {ZONE_R.forest} of the Hall)</Text></Row>
-            <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Hall of Might island (edge approx.)</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Forest ({ZONE_R.hall + 1}–{ZONE_R.forest} from the Hall)</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Lake around the Hall of Might</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: SPIRE }]} /><Text style={type.caption}>Hall and spires</Text></Row>
           </Row>
         ) : <Text style={[type.caption, { marginTop: 4 }]}>Set coordinates in Plan settings to show the forest and Hall of Might on the plan.</Text>}
         {offMap(hive) ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>{offMap(hive)} Check the coordinates in Plan settings.</Text> : null}
@@ -184,8 +187,8 @@ export default function HivePlanner() {
                 {hasRef ? (() => {
                   const c = tileOf(hive, CENTER.x, CENTER.y);
                   return <>
-                    <Polygon points={diamond(c.col, c.row, ZONE_R.forest, tile)} fill={FOREST} fillOpacity={hive.dark ? 0.14 : 0.12} stroke={FOREST} strokeWidth={2} strokeDasharray="6,4" />
-                    <Polygon points={diamond(c.col, c.row, ZONE_R.hall, tile)} fill={HALL} fillOpacity={hive.dark ? 0.2 : 0.16} stroke={HALL} strokeWidth={2} strokeDasharray="3,3" />
+                    <Polygon points={diamond(c.col, c.row, ZONE_R.forest, tile)} fill={FOREST} fillOpacity={hive.dark ? 0.45 : 0.32} stroke={FOREST} strokeWidth={2} />
+                    <Polygon points={diamond(c.col, c.row, ZONE_R.hall, tile)} fill={HALL} fillOpacity={hive.dark ? 0.7 : 0.5} stroke="#0F2D5E" strokeWidth={2} />
                   </>;
                 })() : null}
                 {lines.map((l, i) => <Line key={i} {...l} stroke={l.major ? m.major : m.line} strokeWidth={l.major ? 1 : 0.5} />)}
@@ -194,8 +197,8 @@ export default function HivePlanner() {
                   if (t.col < 0 || t.row < 0 || t.col >= hive.cols || t.row >= hive.rows) return null;
                   const x = (t.col + 0.5) * tile, y = (t.row + 0.5) * tile;
                   return <Fragment key={l.name}>
-                    <Circle cx={x} cy={y} r={Math.max(4, tile * 0.45)} fill={HALL} stroke={m.text} strokeWidth={1} />
-                    {zoom >= 0.4 ? <SvgText x={x} y={y - tile * 0.7} fontSize={Math.max(8, Math.round(10 * zoom))} fontWeight="700" fill={m.text} textAnchor="middle">{l.name}</SvgText> : null}
+                    <Circle cx={x} cy={y} r={Math.max(4, tile * 0.45)} fill={SPIRE} stroke="#0F172A" strokeWidth={1} />
+                    {zoom >= 0.4 ? <SvgText x={x} y={y - tile * 0.7} fontSize={Math.max(8, Math.round(10 * zoom))} fontWeight="700" fill="#FFFFFF" stroke="#0F172A" strokeWidth={0.4} textAnchor="middle">{l.name}</SvgText> : null}
                   </Fragment>;
                 }) : null}
               </Svg>
@@ -411,13 +414,13 @@ function RealmOverview({ hive }: { hive: Hive }) {
     <View style={{ marginTop: space.sm, alignItems: 'center' }}>
       <Svg width={W} height={H} style={{ backgroundColor: '#FFFFFF', borderRadius: 4 }}>
         <Rect x={0.5} y={0.5} width={W - 1} height={H - 1} fill="none" stroke="#94A3B8" />
-        <Polygon points={dia(ZONE_R.forest)} fill={FOREST} fillOpacity={0.25} stroke={FOREST} />
-        <Polygon points={dia(ZONE_R.hall)} fill={HALL} fillOpacity={0.5} stroke={HALL} />
+        <Polygon points={dia(ZONE_R.forest)} fill={FOREST} fillOpacity={0.6} stroke={FOREST} />
+        <Polygon points={dia(ZONE_R.hall)} fill={HALL} fillOpacity={0.85} stroke={HALL} />
         <Circle cx={CENTER.x * k} cy={CENTER.y * k} r={2} fill="#0F172A" />
         {set ? <Rect x={x0 * k} y={y0 * k} width={Math.max(3, (x1 - x0 + 1) * k)} height={Math.max(3, (y1 - y0 + 1) * k)} fill="#F59E0B" stroke="#B45309" /> : null}
       </Svg>
       <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>
-        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1). Green: forest. Blue: Hall of Might island. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
+        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1). Green: forest. Blue: lake around the Hall of Might. {set ? `Orange: this plan (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Set coordinates to see where this plan sits.'}
       </Text>
     </View>
   );
