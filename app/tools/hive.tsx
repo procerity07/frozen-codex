@@ -535,10 +535,6 @@ export default function HivePlanner() {
                   const g = GRASS_R / 2;
                   return <Polygon points={quad(hc + ZONE.forest.from - g, hr + ZONE.forest.from - g, hc + ZONE.forest.to + 1 + g, hr + ZONE.forest.to + 1 + g)} fill={MAP.light.bg} />;
                 })() : <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : MAP.light.bg} />}
-                {hall ? <>
-                  <Polygon points={quad(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
-                  <Polygon points={quad(hc + ZONE.lake.from, hr + ZONE.lake.from, hc + ZONE.lake.to + 1, hr + ZONE.lake.to + 1)} fill={HALL} fillOpacity={0.85} stroke="#0F2D5E" strokeWidth={2} />
-                </> : null}
                 {/* Every 2×2 castle spot is outlined and every other one shaded, so castle spots read at a glance. */}
                 {zoom >= 0.35 ? (() => {
                   const cells: React.ReactNode[] = [];
@@ -551,6 +547,12 @@ export default function HivePlanner() {
                   return cells;
                 })() : null}
                 {lines.map((l, i) => <Polyline key={i} points={l.pts} stroke={hive.dark ? (l.major ? m.major : m.line) : (l.major ? GRID.major : GRID.minor)} strokeWidth={l.major ? 1.2 : 0.5} fill="none" />)}
+                {/* Forest and lake drawn over the grid with a solid base, so grid squares only show where you can build. */}
+                {hall ? <>
+                  <Polygon points={quad(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={hive.dark ? m.bg : MAP.light.bg} />
+                  <Polygon points={quad(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
+                  <Polygon points={quad(hc + ZONE.lake.from, hr + ZONE.lake.from, hc + ZONE.lake.to + 1, hr + ZONE.lake.to + 1)} fill={HALL} fillOpacity={0.85} stroke="#0F2D5E" strokeWidth={2} />
+                </> : null}
                 {hive.world ? (() => {
                   // The realm ends at X 1 and X 533 (straight up-and-down lines at this angle): past them is blank.
                   const sx = (x: number) => (x - hive.ref.x + hive.ref.col - hive.ref.row + hive.rows) * A;
