@@ -292,6 +292,9 @@ export default function HivePlanner() {
   };
 
   const hasRef = !!(hive.ref.x || hive.ref.y);
+  // Tiles covered by a piece, so trees are left off them (one lookup per tile instead of scanning every piece).
+  const occupied = new Set<number>();
+  for (const p of hive.pieces) for (let dc = 0; dc < p.size; dc++) for (let dr = 0; dr < p.size; dr++) occupied.add((p.col + dc) * 1000 + p.row + dr);
   const hall = hasRef ? tileOf(hive, CENTER.x, CENTER.y) : null;
   const hc = hall ? Math.round(hall.col) : 0, hr = hall ? Math.round(hall.row) : 0;
   // Bold castle grid is lined up with the Hall, so the lake and forest edges fall exactly on bold lines.
@@ -389,14 +392,17 @@ export default function HivePlanner() {
                   const u = c - hc, v = r - hr;
                   const inLake = u >= ZONE.lake.from && u <= ZONE.lake.to && v >= ZONE.lake.from && v <= ZONE.lake.to;
                   const inForest = !inLake && u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to;
-                  if ((!inForest && !inLake) || pieceAt(hive, c, r)) return null;
+                  if ((!inForest && !inLake) || occupied.has(c * 1000 + r)) return null;
                   const [x, y] = P(c + 0.5, r + 0.5).split(',').map(Number) as [number, number];
                   const h = ((c * 73856093) ^ (r * 19349663)) >>> 0;
                   if (inLake) return h % 5 === 0 ? <Polyline key={`w${i}`} points={`${x - A * 0.35},${y} ${x - A * 0.12},${y - A * 0.08} ${x + A * 0.12},${y} ${x + A * 0.35},${y - A * 0.08}`} stroke="#7FA8E0" strokeWidth={1} fill="none" /> : null;
-                  const trees = [0, 1].map((j) => {
+                  // Zoomed out: one simple tree per tile (far fewer shapes to draw); closer: two trees with trunks.
+                  const full = zoom >= 0.6;
+                  const trees = (full ? [0, 1] : [0]).map((j) => {
                     const hh = (h >>> (j * 5)) & 1023;
                     const tx = x + ((hh % 9) - 4) * A * 0.09 + (j ? A * 0.25 : -A * 0.2), ty = y + (((hh >> 4) % 5) - 2) * A * 0.06 + (j ? A * 0.08 : -A * 0.05);
                     const rr = A * (0.24 + (hh % 4) * 0.035);
+                    if (!full) return <Circle key={j} cx={x} cy={y - A * 0.3} r={A * 0.42} fill={hh % 3 ? '#1F4A28' : '#24552E'} />;
                     return <Fragment key={j}>
                       <Rect x={tx - A * 0.035} y={ty - A * 0.04} width={A * 0.07} height={A * 0.16} fill="#3B2F25" />
                       <Circle cx={tx} cy={ty - rr * 0.9} r={rr} fill={hh % 3 ? '#1F4A28' : '#24552E'} />
