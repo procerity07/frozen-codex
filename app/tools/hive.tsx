@@ -8,7 +8,7 @@ import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, Se
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
-  CENTER, LANDMARKS, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
+  CENTER, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
 } from '@/lib/hive';
 
@@ -122,12 +122,14 @@ export default function HivePlanner() {
   };
 
   const hasRef = !!(hive.ref.x || hive.ref.y);
-  // Grid lines along both tile directions (no hook: this code runs after the early return above).
-  const lines: { pts: string; major: boolean }[] = [];
-  for (let c = 0; c <= hive.cols; c++) lines.push({ pts: `${P(c, 0)} ${P(c, hive.rows)}`, major: c % 2 === 0 });
-  for (let r = 0; r <= hive.rows; r++) lines.push({ pts: `${P(0, r)} ${P(hive.cols, r)}`, major: r % 2 === 0 });
   const hall = hasRef ? tileOf(hive, CENTER.x, CENTER.y) : null;
   const hc = hall ? Math.round(hall.col) : 0, hr = hall ? Math.round(hall.row) : 0;
+  // Bold castle grid is lined up with the Hall, so the lake and forest edges fall exactly on bold lines.
+  const pc = ((hc % 2) + 2) % 2, pr = ((hr % 2) + 2) % 2;
+  // Grid lines along both tile directions (no hook: this code runs after the early return above).
+  const lines: { pts: string; major: boolean }[] = [];
+  for (let c = 0; c <= hive.cols; c++) lines.push({ pts: `${P(c, 0)} ${P(c, hive.rows)}`, major: (c - pc) % 2 === 0 });
+  for (let r = 0; r <= hive.rows; r++) lines.push({ pts: `${P(0, r)} ${P(hive.cols, r)}`, major: (r - pr) % 2 === 0 });
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
@@ -192,13 +194,15 @@ export default function HivePlanner() {
               <Svg width={W} height={H} pointerEvents="none">
                 <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : '#E8F5E0'} />
                 {hall ? <>
-                  <Polygon points={quad(hc - 20, hr - 20, hc + 21, hr + 21)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
-                  <Polygon points={quad(hc - 6, hr - 6, hc + 7, hr + 7)} fill={HALL} fillOpacity={0.85} stroke="#0F2D5E" strokeWidth={2} />
+                  <Polygon points={quad(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
+                  <Polygon points={quad(hc + ZONE.lake.from, hr + ZONE.lake.from, hc + ZONE.lake.to + 1, hr + ZONE.lake.to + 1)} fill={HALL} fillOpacity={0.85} stroke="#0F2D5E" strokeWidth={2} />
                 </> : null}
                 {/* Every 2×2 castle spot is outlined and every other one shaded, so castle spots read at a glance. */}
-                {Array.from({ length: Math.ceil(hive.rows / 2) * Math.ceil(hive.cols / 2) }, (_, i) => {
-                  const bc = i % Math.ceil(hive.cols / 2), br = Math.floor(i / Math.ceil(hive.cols / 2));
-                  return (bc + br) % 2 ? <Polygon key={`c${i}`} points={quad(bc * 2, br * 2, Math.min(hive.cols, bc * 2 + 2), Math.min(hive.rows, br * 2 + 2))} fill={hive.dark ? 'rgba(255,255,255,0.05)' : GRID.cell} /> : null;
+                {Array.from({ length: (Math.ceil(hive.rows / 2) + 1) * (Math.ceil(hive.cols / 2) + 1) }, (_, i) => {
+                  const n = Math.ceil(hive.cols / 2) + 1;
+                  const bc = i % n, br = Math.floor(i / n);
+                  const c0 = Math.max(0, bc * 2 - pc), r0 = Math.max(0, br * 2 - pr), c1 = Math.min(hive.cols, bc * 2 - pc + 2), r1 = Math.min(hive.rows, br * 2 - pr + 2);
+                  return (bc + br) % 2 && c1 > c0 && r1 > r0 ? <Polygon key={`c${i}`} points={quad(c0, r0, c1, r1)} fill={hive.dark ? 'rgba(255,255,255,0.05)' : GRID.cell} /> : null;
                 })}
                 {lines.map((l, i) => <Polyline key={i} points={l.pts} stroke={hive.dark ? (l.major ? m.major : m.line) : (l.major ? GRID.major : GRID.minor)} strokeWidth={l.major ? 1.2 : 0.5} fill="none" />)}
                 {outpostAreas(hive).map((a, i) => <Polygon key={`o${i}`} points={quad(a.col0, a.row0, a.col1 + 1, a.row1 + 1)} fill={palette.success} fillOpacity={0.1} stroke={palette.success} strokeWidth={2} />)}

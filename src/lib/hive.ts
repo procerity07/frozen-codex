@@ -68,16 +68,22 @@ export const LANDMARKS: { name: string; x: number; y: number }[] = [
 ];
 export const CENTER = { x: 267, y: 533 };
 /**
- * Zone sizes as X and Y steps (added) from the Hall of Might, all from in-game coordinates. In tiles both are
- * squares around the Hall: the lake reaches 6 tiles out (spires on its corners, shore 7 tiles out at
- * 261:525, 274:526, 261:541, 273:541) and the forest 20 tiles (corners 227:533, 307:533, 267:493, 267:573).
+ * Zones as tile squares around the Hall of Might, in tiles along the game's two diagonal directions
+ * (u = (dX + dY) / 2, v = (dY - dX) / 2). The lake runs -6..5 each way: the four spires sit exactly on its
+ * corners and shore tiles 261:525, 274:526, 261:541, 273:541 are just outside. The forest runs -20..19, from
+ * the corners seen in-game at 227:533, 307:533, 267:493 and 267:573 (within a tile). Both are an even number
+ * of tiles, so their edges fall on the 2×2 castle grid.
  */
+export const ZONE = { lake: { from: -6, to: 5 }, forest: { from: -20, to: 19 } };
+/** Legend steps (X and Y added) from the Hall for the forest band, rounded. */
 export const ZONE_R = { hall: 12, forest: 40 };
-/** Map zone of a coordinate (see ZONE_R). */
+/** Map zone of a coordinate. */
 export function zoneOf(x: number, y: number): 'Hall of Might area' | 'Forest ring' | 'Outer realm' {
-  const d = Math.abs(x - CENTER.x) + Math.abs(y - CENTER.y);
-  if (d <= ZONE_R.hall) return 'Hall of Might area';
-  if (d <= ZONE_R.forest) return 'Forest ring';
+  const dx = x - CENTER.x, dy = y - CENTER.y;
+  const u = Math.floor((dx + dy) / 2), v = Math.floor((dy - dx) / 2);
+  const inside = (z: { from: number; to: number }) => u >= z.from && u <= z.to && v >= z.from && v <= z.to;
+  if (inside(ZONE.lake)) return 'Hall of Might area';
+  if (inside(ZONE.forest)) return 'Forest ring';
   return 'Outer realm';
 }
 
