@@ -230,6 +230,7 @@ export default function HivePlanner() {
   const touch = useRef({ x: NaN, y: NaN });
   // Choose-area mode: null = off, 'start' = waiting for the first corner, otherwise the first corner tapped.
   const [area, setArea] = useState<null | 'start' | { col: number; row: number }>(null);
+  const [corners, setCorners] = useState({ nwx: 0, nwy: 0, sex: 0, sey: 0 });
   const [layoutWhat, setLayoutWhat] = useState<LayoutWhat>('all');
   // Colour key and help text fold away so the map gets most of a phone screen.
   const [showKey, setShowKey] = useState(false);
@@ -326,8 +327,14 @@ export default function HivePlanner() {
     if (col < 0 || row < 0 || col >= hive.cols || row >= hive.rows) return;
     haptic();
     if (area === 'start') { setArea({ col, row }); return; }
-    if (area) {
-      const box: Area = { col0: Math.min(area.col, col), row0: Math.min(area.row, row), col1: Math.max(area.col, col) + 1, row1: Math.max(area.row, row) + 1 };
+    if (area) { layoutBetween(area, { col, row }); return; }
+    tapPiece(col, row);
+  };
+
+  // Lay out a hive in the box between two corner tiles (tapped, or typed as X:Y).
+  const layoutBetween = (p: { col: number; row: number }, q: { col: number; row: number }) => {
+    {
+      const box: Area = { col0: Math.max(0, Math.min(p.col, q.col)), row0: Math.max(0, Math.min(p.row, q.row)), col1: Math.min(hive.cols, Math.max(p.col, q.col) + 1), row1: Math.min(hive.rows, Math.max(p.row, q.row) + 1) };
       setArea(null);
       const res = autoLayout(hive, box, layoutWhat);
       if (!res.ok) { Alert.alert('Area too small', 'There is no open ground for the fort and the clear ring around it there. Pick a bigger area, away from the forest.'); return; }
@@ -339,8 +346,10 @@ export default function HivePlanner() {
         'Anything already in the area is replaced (Undo brings it back).',
       ].filter(Boolean).join(' ');
       Alert.alert('Lay out here?', parts, [{ text: 'Cancel', style: 'cancel' }, { text: 'Lay out', onPress: () => commit(res.hive) }]);
-      return;
     }
+  };
+
+  const tapPiece = (col: number, row: number) => {
     if (moving) {
       // Place the moving piece with its top-left on the tapped tile (nudged back inside the plan).
       const c = Math.min(col, hive.cols - moving.size);
@@ -446,6 +455,26 @@ export default function HivePlanner() {
             ))}
           </ChipRow>
         ) : null}
+        {area === 'start' ? (
+          <View>
+            <Row>
+              <NumberField label="North-west X" value={corners.nwx} onChange={(v) => setCorners((c) => ({ ...c, nwx: v || 0 }))} />
+              <NumberField label="North-west Y" value={corners.nwy} onChange={(v) => setCorners((c) => ({ ...c, nwy: v || 0 }))} />
+            </Row>
+            <Row>
+              <NumberField label="South-east X" value={corners.sex} onChange={(v) => setCorners((c) => ({ ...c, sex: v || 0 }))} />
+              <NumberField label="South-east Y" value={corners.sey} onChange={(v) => setCorners((c) => ({ ...c, sey: v || 0 }))} />
+            </Row>
+            <View style={{ marginTop: space.xs }}>
+              <Button label="Use these corners" onPress={() => {
+                const { nwx, nwy, sex, sey } = corners;
+                if (!nwx || !nwy || !sex || !sey) { Alert.alert('Add both corners', 'Type the X and Y of the north-west and south-east corners from the game.'); return; }
+                const a = tileOf(hive, nwx, nwy), b = tileOf(hive, sex, sey);
+                layoutBetween({ col: Math.round(a.col), row: Math.round(a.row) }, { col: Math.round(b.col), row: Math.round(b.row) });
+              }} />
+            </View>
+          </View>
+        ) : null}
         {moving ? (
           <Row style={[st.banner, { marginTop: 6 }]}>
             <Move size={15} color={palette.gold} />
@@ -454,7 +483,7 @@ export default function HivePlanner() {
           </Row>
         ) : !area && !query && !showKey ? null : (
           <Text style={[type.caption, { marginTop: 4 }]}>
-            {area === 'start' ? 'Choose area: tap one corner, top or bottom tip, or the left (north-west) or right (south-east) tip. Tap the dashed-box button again to cancel.'
+            {area === 'start' ? 'Choose area: tap one corner, top or bottom tip, or the left (north-west) or right (south-east) tip, or type the north-west and south-east X:Y below. Tap the dashed-box button again to cancel.'
               : area ? 'Now tap the opposite corner.'
               : query
               ? (hits.length ? hits.map((p) => { const c = coordsOf(hive, p.col, p.row); return `${p.name} X:${c.x} Y:${c.y}`; }).join(' · ') : 'No member with that name')

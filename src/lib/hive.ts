@@ -81,7 +81,7 @@ export const GRASS_R = 400;
  * the corners seen in-game at 227:533, 307:533, 267:493 and 267:573 (within a tile). Both are an even number
  * of tiles, so their edges fall on the 2×2 castle grid.
  */
-export const ZONE = { lake: { from: -6, to: 5 }, forest: { from: -20, to: 19 } };
+export const ZONE = { lake: { from: -6, to: 5 }, forest: { from: -20, to: 20 } };
 /** Legend steps (X and Y added) from the Hall for the forest band, rounded. */
 export const ZONE_R = { hall: 12, forest: 40 };
 /** Map zone of a coordinate. */
@@ -118,7 +118,8 @@ let seq = 0;
 export const pieceId = () => `p${Date.now().toString(36)}${(seq++).toString(36)}`;
 
 /** Every plan is the whole map: the Hall of Might, the forest and the grass out to GRASS_R past the forest's edge. */
-export const WORLD_HALF = ZONE.forest.to + 1 + GRASS_R / 2;
+// Fixed so saved whole-map plans keep their tiles (the forest edge was corrected from 19 to 20 after plans were saved).
+export const WORLD_HALF = 220;
 export const WORLD = WORLD_HALF * 2;
 /** World tile of the Hall of Might, whose coordinates anchor every plan. */
 export const WORLD_REF = { col: WORLD_HALF, row: WORLD_HALF, x: CENTER.x, y: CENTER.y };
@@ -486,7 +487,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   let outposts = 0;
   const have = [...kept, ...out].filter((p) => p.kind === 'outpost').length;
 
-  if (what !== 'castles' && have === 0 && want > 0) {
+  if (what !== 'castles' && have === 0) {
     // Only 5 outposts are allowed, so plan their territory first: try compact shapes of whole territory squares
     // round the gate (lined up with the castle grid) and keep the one that holds the most castle spots nearby.
     const shapes = [
@@ -494,7 +495,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       [[0, 0], [1, 0], [0, 1], [1, 1], [2, 0]], [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]], [[0, 0], [-1, 0], [0, -1], [-1, -1], [1, 0]],
       [[0, 0], [-1, 0], [0, -1], [-1, -1], [0, 1]], [[0, 0], [1, 0], [0, -1], [1, -1], [-1, 0]], [[0, 0], [-1, 0], [0, 1], [-1, 1], [0, -1]],
     ];
-    const target = Math.min(want, MAX_OUTPOSTS * Math.floor(span / 2) ** 2);
+    const target = Math.min(MAX_MEMBERS, MAX_OUTPOSTS * Math.floor(span / 2) ** 2);
     let best: { tiles: { col: number; row: number }[]; n: number; d: number } | null = null;
     const gc = Math.floor(ax), gr = Math.floor(ay);
     for (const shape of shapes.slice(0, MAX_OUTPOSTS >= 5 ? shapes.length : 0)) for (let dy = 0; dy < span; dy++) for (let dx = 0; dx < span; dx++) {
