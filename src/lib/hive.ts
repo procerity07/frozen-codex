@@ -54,6 +54,22 @@ const KINDS = Object.keys(KIND_SIZE) as PieceKind[];
 const isKind = (k: unknown): k is PieceKind => typeof k === 'string' && (KINDS as string[]).includes(k);
 
 export const MAX_SIDE = 60;
+/** Realm map edges seen in-game (corners X:1 Y:1, X:533 Y:1, X:1 Y:1065, X:533 Y:~1061-1065). */
+export const MAP_X = { min: 1, max: 533 };
+export const MAP_Y = { min: 1, max: 1065 };
+
+/** Describes any part of the plan that falls off the realm map, or null when it all fits. */
+export function offMap(h: Hive): string | null {
+  if (h.ref.x === 0 && h.ref.y === 0) return null; // coordinates not set yet
+  const a = coordsOf(h, 0, 0);
+  const b = coordsOf(h, h.cols - 1, h.rows - 1);
+  const xs = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+  const ys = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+  const out: string[] = [];
+  if (xs[0]! < MAP_X.min || xs[1]! > MAP_X.max) out.push(`X ${xs[0]}–${xs[1]} (map is ${MAP_X.min}–${MAP_X.max})`);
+  if (ys[0]! < MAP_Y.min || ys[1]! > MAP_Y.max) out.push(`Y ${ys[0]}–${ys[1]} (map is ${MAP_Y.min}–${MAP_Y.max})`);
+  return out.length ? `Part of this plan is off the map: ${out.join(', ')}.` : null;
+}
 export const DEFAULT_OUTPOST_TILES = 10;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(Number.isFinite(n) ? n : lo)));
 let seq = 0;
@@ -175,7 +191,7 @@ export function migrateHive(raw: unknown): Hive {
   const ref = (typeof h.ref === 'object' && h.ref ? h.ref : {}) as Record<string, unknown>;
   const members = Array.isArray(h.members) ? parseMembers(h.members.filter((m) => typeof m === 'string').join('\n')) : [];
   const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}) };
-  const refXY = { x: clamp(Number(ref.x), 0, 99999), y: clamp(Number(ref.y), 0, 99999) };
+  const refXY = { x: clamp(Number(ref.x), 0, MAP_X.max), y: clamp(Number(ref.y), 0, MAP_Y.max) };
 
   if (Array.isArray(h.cells)) {
     // First version: one square = one 2×2 castle.

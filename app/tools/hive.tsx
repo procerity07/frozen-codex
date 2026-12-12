@@ -8,7 +8,7 @@ import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, Se
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE, MAX_SIDE,
-  MEMBER_COLOR, migrateHive, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
+  MAP_X, MAP_Y, MEMBER_COLOR, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, resize, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
 } from '@/lib/hive';
 
@@ -138,6 +138,7 @@ export default function HivePlanner() {
             {used.map((c) => <Row key={c} gap={4}><View style={[st.dot, { backgroundColor: HIVE_COLOR_HEX[c] }]} /><Text style={type.caption}>{hive.legend[c]}</Text></Row>)}
           </Row>
         ) : null}
+        {offMap(hive) ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>{offMap(hive)} Check the coordinates in Plan settings.</Text> : null}
         {moving ? (
           <Row style={[st.banner, { marginTop: 6 }]}>
             <Move size={15} color={palette.gold} />
@@ -308,8 +309,8 @@ function SettingsSheet({ open, hive, onClose, onSave, onDelete, onImport }: { op
       <Text style={[type.caption, { marginTop: 4 }]}>A castle is 2×2 tiles, so 24×24 tiles fits 12×12 castles.</Text>
       <SectionHeader title="Coordinates" subtitle={`Reference: tile ${hive.ref.col + 1}, ${hive.ref.row + 1} (outlined in cyan)`} />
       <Row>
-        <NumberField label="Its X" value={hive.ref.x} onChange={(x) => set({ ref: { ...hive.ref, x } })} />
-        <NumberField label="Its Y" value={hive.ref.y} onChange={(y) => set({ ref: { ...hive.ref, y } })} />
+        <NumberField label={`Its X (${MAP_X.min}–${MAP_X.max})`} value={hive.ref.x} onChange={(x) => set({ ref: { ...hive.ref, x: Math.max(0, Math.min(MAP_X.max, x || 0)) } })} />
+        <NumberField label={`Its Y (${MAP_Y.min}–${MAP_Y.max})`} value={hive.ref.y} onChange={(y) => set({ ref: { ...hive.ref, y: Math.max(0, Math.min(MAP_Y.max, y || 0)) } })} />
       </Row>
       <Row style={{ marginTop: space.sm, justifyContent: 'space-between' }}>
         <View style={{ flex: 1 }}>
