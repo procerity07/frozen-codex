@@ -13,7 +13,7 @@ import { packContent } from './pack-content';
 import { readFileSync as readPackFile } from 'node:fs';
 import { cycleForDate as tCycle, rotationWeek as tRotation, weekIndex as tWeekIndex } from '../src/lib/time';
 import { anchorFor, cleanAllianceTime, timeForWeek, upcomingStarts } from '../src/lib/allianceTimes';
-import { coordsOf, exportCode, importCode, migrateHive, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
+import { zoneOf, coordsOf, exportCode, importCode, migrateHive, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
 import { nextOccurrence, weeklyTriggers, normalizeTime, describeDays } from '../src/lib/reminders';
 /* Validates seed integrity, runs the real migrations + seeder on SQLite, and exercises search + calculators. */
 import assert from 'node:assert/strict';
@@ -398,6 +398,8 @@ ok(searchEverything('boyd')[0]?.title === 'Boyd' && searchEverything('oblivion')
 // Hive planner (tiles: castles and gate 2x2, fort 3x3, outposts 1x1)
 {
   ok(newHive('w').world === true && newHive('w').cols === 440 && coordsOf(newHive('w'), 220, 220).x === 267, 'new plans are the whole map, centred on the Hall');
+  // Forest corners checked in game: the first buildable tiles past each corner, with forest one step in.
+  ok([[267, 575, 267, 573], [267, 491, 267, 493], [309, 533, 307, 533], [225, 533, 227, 533]].every(([x, y, ix, iy]) => zoneOf(x!, y!) === 'Outer realm' && zoneOf(ix!, iy!) === 'Forest ring'), 'forest corners match the game');
   let h = putPiece(smallHive('t', 'Test', 24, 24), { kind: 'fort', col: 11, row: 11 })!;
   h = { ...h, ref: { col: 0, row: 22, x: 252, y: 506 } };
   ok(coordsOf(h, 0, 22).x === 252 && coordsOf(h, 2, 22).x === 254 && coordsOf(h, 0, 20).y === 504, 'tile coords: neighbouring castles 2 apart (Y down)');
