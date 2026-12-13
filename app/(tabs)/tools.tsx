@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import { Bell, BookOpen, Brain, Building2, Castle, Crown, Database, Gift, LayoutGrid, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, TrendingUp, Users } from 'lucide-react-native';
+import { Bell, BookOpen, Brain, Building2, Castle, Crown, Database, Gift, Hourglass, LayoutGrid, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, TrendingUp, Users } from 'lucide-react-native';
 import { Field, Screen, haptic } from '@/components/ui';
 import { palette, radius, space, type } from '@/theme';
 
@@ -19,6 +19,7 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
     { label: 'Citadel Planner', sub: 'What your next level needs', icon: Castle, href: '/tools/citadel', keys: 'upgrade resources cost' },
     { label: 'Buildings', sub: 'Levels and what to build next', icon: Building2, href: '/tools/buildings', keys: 'upgrade' },
     { label: 'Equipment', sub: 'Gear, runes, totems and holystones', icon: TrendingUp, href: '/progression?view=Equipment', keys: 'gear rune totem essence' },
+    { label: 'Items that expire', sub: 'Event currencies to spend or keep', icon: Hourglass, href: '/tools/item-expiry', keys: 'expiry currency resource save spend' },
     { label: 'Scan equipment', sub: 'Read levels from screenshots', icon: ScanLine, href: '/tools/scan-equipment', keys: 'screenshot ocr' },
   ] },
   { title: 'Heroes & alliance', tools: [

@@ -2,7 +2,7 @@ import { WeekOverview } from '@/components/domain/WeekOverview';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Bell, BellOff, Brain, ChevronDown, ChevronRight, Search } from 'lucide-react-native';
+import { Bell, BellOff, Brain, Hourglass, ChevronDown, ChevronRight, Search } from 'lucide-react-native';
 import type { EventCategory, GameEvent } from '@/types/game';
 import { listEvents } from '@/db/repo';
 import { eventCurrencies, royalArmsRace } from '@/data/seed';
@@ -18,23 +18,27 @@ import { doubleDipPlan } from '@/lib/planner';
 import { nextRun } from '@/lib/todayEvents';
 import { cancelEventAlarm, ensurePermission, scheduleEventAlarm } from '@/services/notifications';
 
-const VIEWS = ['This Week', 'Schedule', 'All Events', 'Item Expiry'] as const;
+const VIEWS = ['This Week', 'Schedule', 'All Events'] as const;
 const CATS: EventCategory[] = ['Core Cycle', 'Weekly', 'Alliance', 'Cross-Realm War', 'Mini-Game', 'Recruitment & Seasonal'];
 
 export default function EventsScreen() {
   const [view, setView] = useState<(typeof VIEWS)[number]>('This Week');
   const params = useLocalSearchParams<{ view?: string }>();
-  useEffect(() => { if (params.view && (VIEWS as readonly string[]).includes(params.view)) setView(params.view as (typeof VIEWS)[number]); }, [params.view]);
+  useEffect(() => {
+    if (params.view === 'Item Expiry') { router.replace('/tools/item-expiry'); return; }
+    if (params.view && (VIEWS as readonly string[]).includes(params.view)) setView(params.view as (typeof VIEWS)[number]);
+  }, [params.view]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm }}>
-        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Schedule: 'Calendar', 'Item Expiry': 'Items that expire' }} />
+        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ 'This Week': 'Today', Schedule: 'Calendar' }} />
         <Row>
           <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Brain} label="Sophia" onPress={() => router.push('/tools/sophia')} /></View>
-          <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Bell} label="My Alarms" onPress={() => router.push('/tools/reminders')} /></View>
+          <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Bell} label="Alarms" onPress={() => router.push('/tools/reminders')} /></View>
+          <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Hourglass} label="Expiry" onPress={() => router.push('/tools/item-expiry')} /></View>
         </Row>
       </View>
-      {view === 'This Week' ? <WeekOverview /> : view === 'Schedule' ? <CalendarView /> : view === 'All Events' ? <Registry /> : <ExpiryMatrix />}
+      {view === 'This Week' ? <WeekOverview /> : view === 'Schedule' ? <CalendarView /> : <Registry />}
     </View>
   );
 }
@@ -211,34 +215,6 @@ function PlannerSections() {
         </Card>
       ))}
     </>
-  );
-}
-
-function ExpiryMatrix() {
-  const seedEvents = useEvents();
-  const [q, setQ] = useState('');
-  const [filter, setFilter] = useState<'all' | 'save' | 'spend'>('all');
-  const rows = eventCurrencies.filter((c) => (filter === 'all' || (filter === 'save' ? !c.expires : c.expires)) && (`${c.name} ${c.eventId}`).toLowerCase().includes(q.toLowerCase()));
-  return (
-    <Screen>
-      <View style={{ marginTop: space.sm, gap: space.sm }}>
-        <Row><Search size={16} color={palette.textMuted} /><Field placeholder="Search currencies" value={q} onChangeText={setQ} /></Row>
-        <Segmented options={['all', 'save', 'spend'] as const} value={filter} onChange={setFilter} labels={{ all: 'All', save: 'Safe to save', spend: 'Expires' }} />
-      </View>
-      <View style={{ marginTop: space.md }}>
-        {rows.map((c) => (
-          <Card key={c.id} style={{ padding: space.md }} accent={c.expires ? palette.danger : palette.success}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Text style={[type.heading, { flex: 1 }]}>{c.name}</Text>
-              <Badge label={c.expires ? 'Expires' : 'Keeps'} color={c.expires ? palette.danger : palette.success} />
-            </Row>
-            <Pressable onPress={() => router.push(`/event/${c.eventId}`)}><Text style={[type.caption, { color: palette.cyan, marginTop: 2 }]}>{seedEvents.find((e) => e.id === c.eventId)?.name ?? c.eventId}</Text></Pressable>
-            <Text style={[type.bodySecondary, { marginTop: 4 }]}>{c.guidance}</Text>
-            {c.salvage ? <Text style={[type.caption, { marginTop: 2 }]}>Salvage: {c.salvage}</Text> : null}
-          </Card>
-        ))}
-      </View>
-    </Screen>
   );
 }
 

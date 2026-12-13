@@ -111,7 +111,12 @@ export default function EventDetail() {
           {saveLines.map((r, i) => <Text key={i} style={[type.body, { marginTop: 4 }]}>{r}</Text>)}
         </Card>
       ) : null}
-      {hasCalc ? <Button variant="secondary" icon={Calculator} label="How many points can I earn? Open points calculator" onPress={openCalc} /> : null}
+      {hasCalc ? (
+        <Card style={{ padding: space.md }}>
+          <Text style={[type.heading, { marginBottom: space.xs }]}>How many points can I earn?</Text>
+          <Button variant="secondary" icon={Calculator} label="Open points calculator" onPress={openCalc} />
+        </Card>
+      ) : null}
     </View>
   );
   const infoCard = (
