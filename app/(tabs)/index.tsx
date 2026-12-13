@@ -18,17 +18,14 @@ import { UpdateBanner } from '@/components/domain/UpdateBanner';
 import { AutoWhatsNew, Dashboard } from '@/components/domain/Dashboard';
 import { CycleWeekPicker } from '@/components/domain/CycleWeekPicker';
 import { TodayEvents } from '@/components/domain/TodayEvents';
+import { ALL_TOOLS, DEFAULT_FAVOURITES, type Tool } from '@/lib/toolCatalog';
 import { TodayPlan } from '@/components/domain/TodayPlan';
 import { GetStarted } from '@/components/domain/GetStarted';
 import { NextSteps, useNextSteps } from '@/components/domain/NextSteps';
 import { EventPrepCard } from '@/components/domain/EventPrepCard';
 
-const TOOLS: { label: string; icon: LucideIcon; href: Href }[] = [
-  { label: 'Codes', icon: Gift, href: '/tools/gift-codes' },
-  { label: 'Sophia', icon: Brain, href: '/tools/sophia' },
-  { label: 'Hive', icon: LayoutGrid, href: '/tools/hive' },
-  { label: 'Tools', icon: Calculator, href: '/tools' as Href },
-];
+
+const SHORT: Record<string, string> = { 'Gift Codes': 'Codes', "Sophia's Test": 'Sophia', 'Hive Planner': 'Hive' };
 
 type Open = 'events' | 'tasks' | 'upgrade' | null;
 
@@ -57,6 +54,11 @@ export default function HomeScreen() {
   const cycle = cycleForDate(now, s.aceLordAnchorWeek);
   const themes = todayThemes(now, anchors, events);
   const rar = royalArmsRaceNow(now, events);
+  const favs = useAppStore((x) => x.favouriteTools);
+  const quickTools = useMemo(() => {
+    const picked = (favs.length ? favs : DEFAULT_FAVOURITES).map((l) => ALL_TOOLS.find((t) => t.label === l)).filter((t): t is Tool => !!t).slice(0, 7);
+    return [...picked.map((t) => ({ label: t.label, short: SHORT[t.label] ?? t.label, icon: t.icon, href: t.href })), { label: 'All tools', short: 'Tools', icon: Calculator, href: '/tools' as Href }];
+  }, [favs]);
 
   return (
     <Screen scrollTop>
@@ -90,12 +92,12 @@ export default function HomeScreen() {
       </BriefCard>
       {open === 'upgrade' ? <FadeView><NextSteps /></FadeView> : null}
 
-      <SectionHeader title="Quick tools" />
+      <SectionHeader title="Quick tools" subtitle={favs.length ? undefined : "Star tools on the Tools tab to choose your own"} />
       <View style={st.grid}>
-        {TOOLS.map((t) => (
+        {quickTools.map((t) => (
           <Pressable key={t.label} onPress={() => { haptic(); router.push(t.href); }} style={({ pressed }) => [st.tool, pressed && { opacity: 0.75 }]} accessibilityRole="button">
             <t.icon size={22} color={palette.gold} />
-            <Text style={[type.body, { marginTop: 6 }]} numberOfLines={1}>{t.label}</Text>
+            <Text style={[type.body, { marginTop: 6 }]} numberOfLines={1}>{t.short}</Text>
           </Pressable>
         ))}
       </View>

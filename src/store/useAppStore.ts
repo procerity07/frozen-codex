@@ -43,6 +43,8 @@ export interface AppState {
   /** Load hero portraits from the community wiki (off = letter badges, no image downloads). */
   showPortraits: boolean;
   hapticsOn: boolean;
+  /** Tool labels pinned to Home's quick tools (empty = the default set). */
+  favouriteTools: string[];
   /** First-run setup finished or skipped. */
   onboarded: boolean;
   /** Version whose "What's new" notes were last shown. */
@@ -94,6 +96,7 @@ export interface AppState {
   mergeRoster: (entries: Record<string, RosterEntry>) => void;
   setShowPortraits: (on: boolean) => void;
   setHapticsOn: (on: boolean) => void;
+  toggleFavouriteTool: (label: string) => void;
   setOnboarded: (on: boolean) => void;
   setSeenWhatsNew: (version: string) => void;
   setTourDone: (done: boolean) => void;
@@ -140,6 +143,7 @@ export const defaultState: PersistedState = {
   roster: {},
   showPortraits: true,
   hapticsOn: true,
+  favouriteTools: [],
   onboarded: false,
   seenWhatsNew: '',
   tourDone: false,
@@ -160,7 +164,7 @@ export const MAX_PROFILES = 10;
 
 export const PROFILE_META = ['profiles', 'activeProfile', 'profileData'] as const;
 /** Shared by every profile on this device: app settings, alerts and reminders (phone alarms can't belong to one profile). */
-export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek'] as const;
+export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'favouriteTools', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek'] as const;
 /** Everything that belongs to one game account. */
 export const PROFILE_KEYS = (Object.keys(defaultState) as (keyof PersistedState)[])
   .filter((k) => !(PROFILE_META as readonly string[]).includes(k) && !(DEVICE_KEYS as readonly string[]).includes(k));
@@ -250,6 +254,7 @@ export const useAppStore = create<AppState>()(
       mergeRoster: (entries) => set({ roster: { ...get().roster, ...entries } }),
       setShowPortraits: (showPortraits) => set({ showPortraits }),
       setHapticsOn: (hapticsOn) => set({ hapticsOn }),
+      toggleFavouriteTool: (label) => { const f = get().favouriteTools; set({ favouriteTools: f.includes(label) ? f.filter((x) => x !== label) : [...f, label].slice(-8) }); },
       setOnboarded: (onboarded) => set({ onboarded }),
       setSeenWhatsNew: (seenWhatsNew) => set({ seenWhatsNew }),
       setTourDone: (tourDone) => set({ tourDone }),
