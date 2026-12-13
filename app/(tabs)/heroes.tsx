@@ -120,7 +120,10 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
 
   return (
     <Screen>
-      <View style={{ marginTop: space.sm }}><Button variant="secondary" label="Add or update many heroes" onPress={() => router.push('/tools/roster-setup')} /></View>
+      <Row style={{ marginTop: space.sm, gap: space.xs }}>
+        <View style={{ flex: 1 }}><Button variant="secondary" label="Update from screenshots" onPress={() => router.push('/tools/roster-setup?scan=1')} /></View>
+        <View style={{ flex: 1 }}><Button variant="secondary" label="Add or update many" onPress={() => router.push('/tools/roster-setup')} /></View>
+      </Row>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <Stat label="Heroes owned" value={`${owned.length} / ${seedHeroes.length}`} color={palette.cyan} />

@@ -1,6 +1,6 @@
 import { memo, useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { Check, ClipboardPaste, Copy, ScanText, Wand2 } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { heroes as allHeroes } from '@/data/seed';
@@ -92,6 +92,7 @@ export default function RosterSetup() {
   const count = Object.keys(roster).length;
   const merge = useAppStore((s) => s.mergeRoster);
   const [msg, setMsg] = useState('');
+  const params = useLocalSearchParams<{ scan?: string }>();
   const [busy, setBusy] = useState(false);
   const [scan, setScan] = useState<(ScanMatch & { pick: boolean })[] | null>(null);
   const [sheet, setSheet] = useState<'fill' | 'code' | null>(null);
@@ -106,7 +107,7 @@ export default function RosterSetup() {
       // Per-card reads (website) win over whole-screenshot reads; heroes found only one way are kept too.
       const m = parseHeroScan(r.lines, allHeroes).map((x) => {
         const c = r.cards.find((k) => k.heroId === x.heroId);
-        return c ? { ...x, enhancement: c.enhancement ?? x.enhancement, level: c.level ?? x.level, enhSure: c.enhSure, levelSure: c.levelSure } : x;
+        return c ? { ...x, enhancement: c.enhancement ?? x.enhancement, level: c.level ?? x.level, stars: c.stars ?? x.stars, enhSure: c.enhSure, levelSure: c.levelSure } : x;
       });
       for (const c of r.cards) if (!m.some((x) => x.heroId === c.heroId)) m.push({ heroId: c.heroId, name: allHeroes.find((h) => h.id === c.heroId)!.name, enhancement: c.enhancement, level: c.level, stars: c.stars, enhSure: c.enhSure, levelSure: c.levelSure });
       // Game rules: below 5★ the cap is +5; 3★ reach Lv. 130 and 4★ Lv. 210. Anything past that needs a look.
@@ -130,7 +131,8 @@ export default function RosterSetup() {
       const cur = roster[h.id] ?? newEntry(h);
       out[h.id] = clampEntry(h, { ...cur, ...(m.level !== null ? { level: m.level } : {}), ...(m.stars !== null ? { stars: m.stars } : {}), ...(m.enhancement !== null ? { enhancement: m.enhancement } : {}) });
     }
-    merge(out); setScan(null); setMsg(`${Object.keys(out).length} heroes added or updated. Check stars and enhancement below.`);
+    const n = Object.keys(out).length; const upd = Object.keys(out).filter((id) => roster[id]).length;
+    merge(out); setScan(null); setMsg(`${upd} heroes updated${n - upd ? `, ${n - upd} added` : ''}. Heroes not in the screenshots were left as they were.`);
   };
   const applyFill = () => {
     const lv = Number(fill.level.replace(/\D/g, ''));
@@ -170,6 +172,12 @@ export default function RosterSetup() {
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: `Set up my heroes (${count})` }} />
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.xs }}>
+        {params.scan && canScan() ? (
+          <View style={{ gap: 4, marginBottom: space.xs }}>
+            <Button icon={ScanText} variant="gold" label={busy ? 'Reading…' : 'Choose screenshots to update my heroes'} disabled={busy} onPress={() => { void doScan(); }} />
+            <Text style={type.caption}>Pick screenshots of your hero list. Only the heroes found are updated; you can check each one before saving.</Text>
+          </View>
+        ) : null}
         <Text style={type.caption}>Tick each hero you own, then set stars, enhancement, level and bond. Changes save straight away.</Text>
         <View style={{ height: 44 }}><Field placeholder="Search heroes" value={q} onChangeText={setQ} autoCapitalize="none" /></View>
         <ChipRow>
@@ -192,13 +200,18 @@ export default function RosterSetup() {
         keyboardShouldPersistTaps="handled"
         initialNumToRender={20}
       />
-      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Numbers in a gold box were hard to read: check those against the game. A ? means it was not read, so your current value is kept. Stars are not read: set them after.">
+      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Only the heroes ticked here change; every other hero you own stays as it is. Gold boxes were hard to read, so check those. A ? keeps your current value. On the website, orange stars are read as 6★ and 7★.">
         {(scan ?? []).map((m, i) => {
           const set = (p: Partial<ScanMatch>) => setScan(scan!.map((x, j) => (j === i ? { ...x, ...p } : x)));
           return (
             <View key={m.heroId} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 4, opacity: m.pick ? 1 : 0.5 }}>
               <Pressable onPress={() => set({ pick: !m.pick } as Partial<ScanMatch>)} hitSlop={6} style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: m.pick ? palette.cyan : palette.border, backgroundColor: m.pick ? palette.cyan : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{m.pick ? <Check size={14} color={palette.bg} /> : null}</Pressable>
-              <Text style={[type.body, { flex: 1 }]} noTranslate numberOfLines={1}>{m.name}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={type.body} noTranslate numberOfLines={1}>{m.name}</Text>
+                <Text style={[type.caption, { fontSize: 11, color: roster[m.heroId] ? palette.textSecondary : palette.success }]} noTranslate numberOfLines={1}>
+                  {roster[m.heroId] ? `Now ${roster[m.heroId]!.stars}★ · ${enhancementLabel(roster[m.heroId]!.enhancement)} · Lv ${roster[m.heroId]!.level}${m.stars !== null ? ` → ${m.stars}★` : ''}` : `New${m.stars !== null ? ` · ${m.stars}★` : ''}`}
+                </Text>
+              </View>
               <View style={m.enhSure === false ? { borderWidth: 2, borderColor: palette.gold, borderRadius: radius.sm } : undefined}><Mini label="Enh." value={m.enhancement === null ? '?' : `+${m.enhancement}`} onMinus={() => set({ enhancement: Math.max(0, (m.enhancement ?? 1) - 1), enhSure: true })} onPlus={() => set({ enhancement: Math.min(8, (m.enhancement ?? -1) + 1), enhSure: true })} /></View>
               <View style={{ alignItems: 'center' }}>
                 <Text style={[type.caption, { fontSize: 11 }]}>Level</Text>
@@ -213,7 +226,7 @@ export default function RosterSetup() {
             </View>
           );
         })}
-        <View style={{ marginTop: space.md }}><Button label="Add to my heroes" onPress={addScan} /></View>
+        <View style={{ marginTop: space.md }}><Button label={scan?.some((x) => x.pick && !roster[x.heroId]) ? 'Add and update my heroes' : 'Update my heroes'} onPress={addScan} /></View>
       </BottomSheet>
       <BottomSheet visible={sheet === 'fill'} onClose={() => setSheet(null)} title="Quick fill" subtitle="Applies to the heroes shown in the list right now (use the filters first)." heightRatio={0.6}>
         <Button variant="secondary" label={`Tick all ${list.length} heroes shown`} onPress={() => { tickAll(); setSheet(null); }} />

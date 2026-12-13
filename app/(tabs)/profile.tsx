@@ -94,6 +94,10 @@ export default function ProfileScreen() {
         </Card>
       ) : (
         <Card>
+          <Row style={{ gap: space.xs, marginBottom: space.sm }}>
+            <View style={{ flex: 1 }}><Button compact variant="secondary" label="Update from screenshots" onPress={() => router.push('/tools/roster-setup?scan=1')} /></View>
+            <View style={{ flex: 1 }}><Button compact variant="secondary" label="Edit heroes" onPress={() => router.push('/tools/roster-setup')} /></View>
+          </Row>
           <Row style={{ flexWrap: 'wrap' }}>{byStars.map(([st, n]) => <Badge key={st} label={`${st}★ × ${n}`} color={palette.gold} />)}</Row>
           {unchecked ? <Text style={[type.caption, { marginTop: space.sm, color: palette.gold }]}>{unchecked} of your heroes have skills not checked in-game yet.</Text> : null}
           <View style={{ marginTop: space.sm, gap: 6 }}>
