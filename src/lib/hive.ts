@@ -139,9 +139,21 @@ export function smallHive(id: string, name: string, cols: number, rows: number):
 const covers = (p: HivePiece, col: number, row: number) => col >= p.col && col < p.col + p.size && row >= p.row && row < p.row + p.size;
 export const pieceAt = (h: Hive, col: number, row: number) => h.pieces.find((p) => covers(p, col, row)) ?? null;
 
-/** True when a piece of `size` fits at col/row inside the plan without overlapping others (except `ignoreId`). */
+/** True when any tile of a size×size piece at col/row is in the forest ring or the lake (nothing can be built there). */
+export function inForest(h: Hive, col: number, row: number, size: number): boolean {
+  // Only whole-map plans have the real forest; small plans exist only briefly while old saves are converted.
+  if (!h.world || !(h.ref.x || h.ref.y)) return false;
+  const hall = tileOf(h, CENTER.x, CENTER.y);
+  const hc = Math.round(hall.col), hr = Math.round(hall.row), F = ZONE.forest;
+  // The piece overlaps the forest square when their column and row ranges both overlap.
+  return col - hc <= F.to && col + size - 1 - hc >= F.from && row - hr <= F.to && row + size - 1 - hr >= F.from;
+}
+
+/** True when a piece of `size` fits at col/row inside the plan without overlapping others (except `ignoreId`)
+ *  and without touching the forest or lake. */
 export function canPlace(h: Hive, col: number, row: number, size: number, ignoreId?: string): boolean {
   if (col < 0 || row < 0 || col + size > h.cols || row + size > h.rows) return false;
+  if (inForest(h, col, row, size)) return false;
   // On the world grid, the grass reaches past the realm's east and west edges: nothing can go there.
   if (h.world && !(onMap(h, col, row) && onMap(h, col + size - 1, row) && onMap(h, col, row + size - 1) && onMap(h, col + size - 1, row + size - 1))) return false;
   return !h.pieces.some((p) => p.id !== ignoreId && p.col < col + size && col < p.col + p.size && p.row < row + size && row < p.row + p.size);
@@ -248,7 +260,16 @@ export function normalizeLegend(raw: unknown): Record<HiveColor, string> {
  */
 function placeOld(out: Hive, p: Partial<HivePiece> & { kind: PieceKind; col: number; row: number }): Hive {
   const direct = putPiece(out, p);
-  if (direct || (p.kind !== 'fort' && p.kind !== 'gate' && p.kind !== 'outpost')) return direct ?? out;
+  if (direct) return direct;
+  // A piece saved inside the forest (allowed before) moves out to the nearest open ground instead of being lost.
+  if (inForest(out, p.col, p.row, KIND_SIZE[p.kind])) {
+    for (let d = 1; d <= 50; d++) {
+      for (let dc = -d; dc <= d; dc++) for (const dr of [-d, d]) { const n = putPiece(out, { ...p, col: p.col + dc, row: p.row + dr }); if (n) return n; }
+      for (let dr = -d + 1; dr < d; dr++) for (const dc of [-d, d]) { const n = putPiece(out, { ...p, col: p.col + dc, row: p.row + dr }); if (n) return n; }
+    }
+    return out;
+  }
+  if (p.kind !== 'fort' && p.kind !== 'gate' && p.kind !== 'outpost') return out;
   // It grew (Fort/Gate to 3×3, outpost to 2×2): try the nearest free spot (closest first); if there is none, make the plan a tile bigger and try again.
   const tries: [number, number][] = [];
   for (let dc = -6; dc <= 6; dc++) for (let dr = -6; dr <= 6; dr++) tries.push([dc, dr]);
@@ -675,7 +696,7 @@ export function migrateHive(raw: unknown): Hive {
   let out = world;
   for (const p of old.pieces) {
     const t = place(p.col, p.row);
-    out = putPiece(out, { ...p, col: t.col, row: t.row }) ?? out;
+    out = placeOld(out, { ...p, col: t.col, row: t.row });
   }
   return out;
 }

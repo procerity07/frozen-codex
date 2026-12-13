@@ -13,7 +13,7 @@ import { packContent } from './pack-content';
 import { readFileSync as readPackFile } from 'node:fs';
 import { cycleForDate as tCycle, rotationWeek as tRotation, weekIndex as tWeekIndex } from '../src/lib/time';
 import { anchorFor, cleanAllianceTime, timeForWeek, upcomingStarts } from '../src/lib/allianceTimes';
-import { zoneOf, coordsOf, exportCode, importCode, migrateHive, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
+import { autoLayout, inForest, tileOf, zoneOf, coordsOf, exportCode, importCode, migrateHive, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
 import { nextOccurrence, weeklyTriggers, normalizeTime, describeDays } from '../src/lib/reminders';
 /* Validates seed integrity, runs the real migrations + seeder on SQLite, and exercises search + calculators. */
 import assert from 'node:assert/strict';
@@ -422,16 +422,29 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   ok(resize(h, 5, 5).pieces.every((p) => p.col + p.size <= 5) && resize(h, 99, 1).cols === 60 && resize(h, 1, 1).rows === 2, 'hive resize clamps and drops pieces outside');
   ok(normalizeLegend({ gold: 'R4 / R5', red: 'My leaders' }).gold === 'Alliance member' && normalizeLegend({ red: 'My leaders' }).red === 'My leaders', 'old default labels upgrade; custom labels kept');
   { const o = putPiece(newHive('o'), { kind: 'outpost', col: 4, row: 4 })!; ok(o.pieces[0]!.size === 2 && pieceAt(o, 5, 5)?.kind === 'outpost' && !pieceAt(o, 6, 4), 'outposts cover 2x2 tiles'); }
-  { let w = newHive('w'); const c = w.ref.col + 4, r = w.ref.row + 4; w = putPiece(w, { kind: 'member', col: c + 1, row: r, name: 'Z' })!;
+  { let w = newHive('w'); const hw = tileOf(w, 267, 533); const c = Math.round(hw.col) + 26, r = Math.round(hw.row); w = putPiece(w, { kind: 'member', col: c + 1, row: r, name: 'Z' })!;
     const saved = JSON.parse(JSON.stringify(w)); saved.pieces.push({ id: 'op', kind: 'outpost', col: c, row: r, size: 1 });
     const m = migrateHive(saved); const o2 = m.pieces.find((p) => p.kind === 'outpost'); const z = m.pieces.find((p) => p.name === 'Z');
     ok(!!o2 && o2.size === 2 && !!z && z.col === c + 1 && z.row === r && Math.hypot(o2.col - c, o2.row - r) <= 3, 'saved 1x1 outposts grow to 2x2 nearby, castles stay put'); }
-  const op = outpostAreas(putPiece(h, { kind: 'outpost', col: 16, row: 16 })!)[0]!;
-  ok(!putPiece([1,2,3,4,5].reduce((x, i) => putPiece(x, { kind: 'outpost', col: i * 3, row: 0 })!, h), { kind: 'outpost', col: 20, row: 20 }), 'at most 5 outposts');
+  { // Nothing in the forest or lake: by hand, by moving, by auto layout, or from old saved plans.
+    const w = newHive('f'); const hall = tileOf(w, 267, 533); const hc = Math.round(hall.col), hr = Math.round(hall.row);
+    ok(!putPiece(w, { kind: 'member', col: hc + 20, row: hr + 5, name: 'Edge' }) && !!putPiece(w, { kind: 'member', col: hc + 21, row: hr + 5, name: 'Grass' }) && !putPiece(w, { kind: 'outpost', col: hc, row: hr }), 'nothing can be placed on forest or lake tiles');
+    const lay = autoLayout(w, { col0: hc + 5, row0: hc - 5 + (hr - hc), col1: hc + 45, row1: hr + 35 }, 'all');
+    const inF = (p: { col: number; row: number; size: number }) => p.col - hc <= 20 && p.col + p.size - 1 - hc >= -20 && p.row - hr <= 20 && p.row + p.size - 1 - hr >= -20;
+    ok(lay.ok && lay.hive.pieces.length > 10 && !lay.hive.pieces.some(inF), 'auto layout next to the forest keeps every piece out of it');
+    const saved = JSON.parse(JSON.stringify(w)); saved.pieces = [{ id: 'old', kind: 'member', col: hc + 10, row: hr + 10, size: 2, name: 'Lost' }];
+    const mv = migrateHive(saved).pieces.find((p) => p.name === 'Lost');
+    ok(!!mv && !inF(mv), 'a castle saved in the forest moves out to the grass, not lost');
+    let agree = true; for (let c = hc - 30; c <= hc + 30; c++) for (let r = hr - 30; r <= hr + 30; r++) { const g = coordsOf(w, c, r); if (inForest(w, c, r, 1) !== (zoneOf(g.x, g.y) !== 'Outer realm')) agree = false; }
+    ok(agree, 'forest tiles match the in-game forest edges tile for tile');
+  }
+  const hp = h;
+  const op = outpostAreas(putPiece(hp, { kind: 'outpost', col: 16, row: 16 })!)[0]!;
+  ok(!putPiece([1,2,3,4,5].reduce((x, i) => putPiece(x, { kind: 'outpost', col: i * 3, row: 0 })!, hp), { kind: 'outpost', col: 20, row: 20 }), 'at most 5 outposts');
   ok(op.col0 === 12 && op.col1 === 21 && op.row0 === 12 && op.row1 === 21, 'outpost territory: 10x10 tiles around the outpost');
   // First-version plans (one square = one castle) convert to tiles.
   const v1 = migrateHive({ id: 'old', name: 'Old', cols: 2, rows: 2, cells: [{ kind: 'member', name: 'A', color: 'gold' }, { kind: 'marker' }, { kind: 'fort' }, { kind: 'blocked' }], ref: { col: 0, row: 1, x: 252, y: 506 }, yDown: true, members: [], legend: {} });
-  ok(v1.world === true && v1.pieces.find((p) => p.name === 'A')?.size === 2 && xy(v1, 'A') === '254:504' && v1.pieces.some((p) => p.kind === 'outpost') && v1.pieces.find((p) => p.kind === 'fort')?.size === 3, 'first-version plans convert to tiles with the same coordinates (old Fort kept as 3x3)');
+  ok(v1.world === true && v1.pieces.find((p) => p.name === 'A')?.size === 2 && zoneOf(...Object.values(coordsOf(v1, v1.pieces.find((p) => p.name === 'A')!.col, v1.pieces.find((p) => p.name === 'A')!.row)) as [number, number]) === 'Outer realm' && v1.pieces.some((p) => p.kind === 'outpost') && v1.pieces.find((p) => p.kind === 'fort')?.size === 3, 'first-version plans convert to tiles (old Fort kept as 3x3; anything touching the forest moves out)');
   const oldFort = migrateHive({ v: 2, id: 'f', name: 'F', cols: 24, rows: 24, pieces: [{ kind: 'fort', col: 11, row: 11 }, { kind: 'member', col: 13, row: 11, name: 'Next' }], ref: { col: 0, row: 0, x: 0, y: 0 } });
   ok(oldFort.pieces.some((p) => p.kind === 'fort' && p.size === 3) && oldFort.pieces.some((p) => p.name === 'Next'), 'saved 2x2 Fort becomes 3x3 without losing castles');
   const fromV1 = importCode('FCHIVE1:' + JSON.stringify({ n: 'X', c: 2, r: 1, g: 'mF', m: { 0: 'Bob' }, ref: { col: 0, row: 0, x: 260, y: 560 } }), 'z');

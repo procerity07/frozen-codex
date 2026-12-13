@@ -7,7 +7,7 @@ import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, ModeTabs, NumberField, Row, Screen, SectionHeader, haptic, type DetailMode , useDetailMode, DetailModeContext } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import {
-  canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
+  canPlace, inForest, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
   CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
   applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, MAX_OUTPOSTS, outpostCount, WORLD_HALF, type Area, type LayoutWhat,
@@ -336,6 +336,9 @@ export default function HivePlanner() {
   const H = W / 2;
   const P = (c: number, r: number) => `${(c - r + hive.rows) * A},${(c + r) * A / 2}`;
   const quad = (c0: number, r0: number, c1: number, r1: number) => `${P(c0, r0)} ${P(c1, r0)} ${P(c1, r1)} ${P(c0, r1)}`;
+  // A piece's footprint pulled in a little on every side, so neighbouring castles show a strip of grass between them.
+  const GAP = 0.09;
+  const pieceQuad = (p: { col: number; row: number; size: number }) => quad(p.col + GAP, p.row + GAP, p.col + p.size - GAP, p.row + p.size - GAP);
   const tileAtPoint = (sx: number, sy: number) => {
     const u = sx / A - hive.rows, v = (2 * sy) / A;
     return { col: Math.floor((u + v) / 2), row: Math.floor((v - u) / 2) };
@@ -387,7 +390,7 @@ export default function HivePlanner() {
       const c = Math.min(col, hive.cols - moving.size);
       const r = Math.min(row, hive.rows - moving.size);
       const next = putPiece(hive, { ...moving, col: c, row: r });
-      if (!next) { Alert.alert('No room there', `A ${KIND_LABELS[moving.kind].toLowerCase()} needs ${moving.size}×${moving.size} free tiles.`); return; }
+      if (!next) { Alert.alert('No room there', inForest(hive, c, r, moving.size) ? 'Nothing can be built in the forest or the lake. Pick a spot on the grass.' : `A ${KIND_LABELS[moving.kind].toLowerCase()} needs ${moving.size}×${moving.size} free tiles.`); return; }
       commit(next);
       setMoving(null);
       return;
@@ -579,7 +582,9 @@ export default function HivePlanner() {
                   const fill = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? m.member : KIND_FILL[p.kind];
                   const isRef = hive.ref.col === p.col && hive.ref.row === p.row;
                   const stroke = hitIds.has(p.id) ? m.text : isRef ? palette.cyan : fill;
-                  return <Polygon key={p.id} points={quad(p.col, p.row, p.col + p.size, p.row + p.size)} fill={fill} fillOpacity={(hive.flat ? 0.9 : 0.4) * (moving?.id === p.id ? 0.4 : 1)}
+                  // Alternate a lighter and darker shade castle to castle, so a block of same-coloured castles still reads as separate ones.
+                  const alt = p.kind === 'member' && (Math.floor(p.col / 2) + Math.floor(p.row / 2)) % 2 === 1;
+                  return <Polygon key={p.id} points={pieceQuad(p)} fill={fill} fillOpacity={(hive.flat ? (alt ? 0.68 : 0.95) : (alt ? 0.3 : 0.5)) * (moving?.id === p.id ? 0.4 : 1)}
                     stroke={hive.flat && !hitIds.has(p.id) && !isRef ? 'rgba(15,23,42,0.6)' : stroke} strokeWidth={hitIds.has(p.id) ? 3 : isRef ? 2.5 : 1.5} />;
                 })}
                 {/* Trees across the forest's open tiles and ripples on the lake, drawn back to front. */}
@@ -709,6 +714,8 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
   const [name, setName] = useState(existing?.name ?? '');
   const [color, setColor] = useState<HiveColor | undefined>(existing ? existing.color : MEMBER_COLOR);
   const c = coordsOf(hive, col, row);
+  const sz = KIND_SIZE[kind];
+  const blockedByForest = !existing && inForest(hive, Math.min(col, hive.cols - sz), Math.min(row, hive.rows - sz), sz);
   const suggestions = waiting.filter((m) => !name || m.toLowerCase().includes(name.toLowerCase())).slice(0, 12);
 
   const save = () => {
@@ -717,7 +724,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
     const pc = existing ? col : Math.min(col, hive.cols - size);
     const pr = existing ? row : Math.min(row, hive.rows - size);
     if (kind === 'member' && !name.trim()) { Alert.alert('Add a name', 'Type the member name or pick one from your list.'); return; }
-    if (!canPlace(hive, pc, pr, size, existing?.id)) { Alert.alert('No room here', `A ${KIND_LABELS[kind].toLowerCase()} needs ${size}×${size} free tiles. Move or clear what is in the way.`); return; }
+    if (!canPlace(hive, pc, pr, size, existing?.id)) { Alert.alert('No room here', inForest(hive, pc, pr, size) ? 'Nothing can be built in the forest or the lake. Pick a spot on the grass.' : `A ${KIND_LABELS[kind].toLowerCase()} needs ${size}×${size} free tiles. Move or clear what is in the way.`); return; }
     if (kind === 'outpost' && existing?.kind !== 'outpost' && outpostCount(hive) >= MAX_OUTPOSTS) { Alert.alert('Outpost limit', `An alliance can have at most ${MAX_OUTPOSTS} outposts. Move or remove one first.`); return; }
     const next = putPiece(hive, { id: existing?.id, kind, col: pc, row: pr, name, color });
     if (next) onSave(next);
@@ -725,6 +732,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
 
   return (
     <BottomSheet visible onClose={onClose} title={existing ? (existing.kind === 'member' ? existing.name ?? 'Castle' : KIND_LABELS[existing.kind]) : 'Place on the map'} subtitle={`X:${c.x} Y:${c.y}${hive.ref.x || hive.ref.y ? ` · ${zoneOf(c.x, c.y)}` : ''}`}>
+      {blockedByForest ? <Text style={[type.body, { color: palette.danger, marginBottom: space.sm }]}>This is forest. Nothing can be built in the forest or the lake: tap a spot on the grass instead.</Text> : null}
       <ChipRow>{KINDS.map((k) => <Chip key={k} label={`${KIND_LABELS[k]} (${KIND_SIZE[k]}×${KIND_SIZE[k]})`} active={kind === k} onPress={() => setKind(k)} />)}</ChipRow>
       {kind === 'member' ? (
         <>
@@ -749,7 +757,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
       </Row>
       <Row style={{ marginTop: space.md }}>
         {existing ? <View style={{ flex: 1 }}><Button variant="secondary" icon={Trash} label="Remove" onPress={() => onSave(removePiece(hive, existing.id))} /></View> : null}
-        <View style={{ flex: 1 }}><Button label={existing ? 'Save' : 'Place'} onPress={save} /></View>
+        <View style={{ flex: 1 }}><Button label={existing ? 'Save' : 'Place'} onPress={save} disabled={blockedByForest} /></View>
       </Row>
       {existing ? (
         <View style={{ marginTop: space.sm, gap: 4 }}>
