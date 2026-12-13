@@ -104,7 +104,9 @@ export function citadelFromCode(c: Partial<P['citadel']>): Partial<P['citadel']>
   const { levelSet, ...rest } = c;
   const set = levelSet ?? ('from' in c && (c.from !== 15 || (c.to ?? 25) !== 25));
   if (set) return { ...rest, levelSet: true };
-  const { from: _f, to: _t, ...other } = rest;
-  return other;
+  // The current level and the goal are separate: an unentered level is left out, but a goal the code really
+  // holds (anything other than the starting 25) is kept.
+  const { from: _f, to, ...other } = rest;
+  return to !== undefined && to !== 25 ? { ...other, to } : other;
 }
 

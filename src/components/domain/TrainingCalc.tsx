@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
-import { heroes } from '@/data/seed';
+import { listHeroes } from '@/db/repo';
+import { useDataVersion } from '@/store/useLiveData';
+import { heroes as bundledHeroes } from '@/data/seed';
+import type { Hero } from '@/types/game';
 import { palette, space, type } from '@/theme';
 import { Card, Chip, ChipRow, DetailView, ModeTabs, useDetailMode, DetailModeContext, NumberField, Row, SectionHeader, Segmented, Stat } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -31,6 +34,10 @@ export function TrainingCalc() {
   const setPer = (k: keyof TroopCost, v: number) => save('trainingCosts', { ...(saved.trainingCosts ?? {}), [costKey(k)]: v });
 
   // Owned-hero bonuses the app knows about (Fiona, Carvell, Schubert…): shown as a hint, not added automatically.
+  // Current hero records (including downloaded updates), the same ones the hero pages use.
+  const [heroes, setHeroes] = useState<Hero[]>(bundledHeroes);
+  const dataVersion = useDataVersion();
+  useEffect(() => { let on = true; listHeroes().then((h) => { if (on && h.length) setHeroes(h); }).catch(() => undefined); return () => { on = false; }; }, [dataVersion]);
   const heroSpeed = civilBonuses(heroes, roster).filter((b) => b.stat === 'trainSpeed' && b.active && b.value !== null).reduce((t, b) => t + b.value!, 0);
 
   const costDown = (s.costDown ?? 0) > 0;

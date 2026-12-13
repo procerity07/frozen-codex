@@ -155,10 +155,9 @@ export function NumberField({ label, value, onChange, suffix, width, min = 0, ma
         <TextInput
           value={draft ?? (value ? String(value) : '')}
           onChangeText={(t) => {
+            // Only the draft changes while typing; the saved value changes when you finish (leave the box or press
+            // Done), and only if the text is a valid number. A half-typed or wrong entry never replaces it.
             setDraft(t);
-            // Results update while typing once the text is a complete number.
-            const n = read(t);
-            if (n !== null && !t.endsWith('.')) onChange(clamp(n));
           }}
           onBlur={commit}
           onSubmitEditing={commit}

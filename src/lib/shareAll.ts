@@ -13,11 +13,17 @@ export function makeAccountCode() {
 /** Loads a code. The whole code is checked first; nothing changes if any part is damaged. A recovery copy of the
  *  profile is saved before loading into it. Adds or updates; anything the code doesn't hold is kept. */
 export async function loadAccountCode(code: string, asNewProfile = false) {
+  // The profile the player chose when they pressed Load. Everything below goes to this profile only.
+  const startedOn = useAppStore.getState().activeProfile;
   const d = readShareCode(code, await listHeroes());
+  const moved = () => new Error('You switched profile while the code was loading, so nothing was changed. Open the profile you want and load the code again.');
+  if (useAppStore.getState().activeProfile !== startedOn) throw moved();
+  let target = startedOn;
   if (asNewProfile) {
     const app = useAppStore.getState();
     if (app.profiles.length >= MAX_PROFILES) throw new Error(`You already have ${MAX_PROFILES} profiles. Delete one first, or load into this profile.`);
-    app.switchProfile(app.addProfile(d.realm?.lordName ?? ''));
+    target = app.addProfile(d.realm?.lordName ?? '');
+    app.switchProfile(target);
   } else {
     const st = useAppStore.getState();
     const name = st.profiles.find((p) => p.id === st.activeProfile)?.name ?? '';
@@ -25,6 +31,8 @@ export async function loadAccountCode(code: string, asNewProfile = false) {
     try { await saveRecovery(st.activeProfile, name, selectPersisted(st)); }
     catch { throw new Error('Could not save a recovery copy of this profile first, so nothing was changed. Free some storage, or load the code into a new profile.'); }
   }
+  // The recovery copy belongs to `target`; never apply the data to a different profile.
+  if (useAppStore.getState().activeProfile !== target) throw moved();
   const st = useAppStore.getState();
   st.mergeRoster(d.roster);
   // Only the parts the code holds are changed; nested maps (equipment levels, stars, owned materials,

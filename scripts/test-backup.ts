@@ -104,12 +104,15 @@ console.log('Backup validation passed: all checks');
   const cases: [string, { decimal?: boolean; negative?: boolean }, number | null][] = [
     ['1,500', {}, 1500], ['12.5', {}, null], ['12.5', { decimal: true }, 12.5], ['-50', {}, null], ['-50', { negative: true }, -50],
     ['1.5M', {}, 1_500_000], ['2k', {}, 2000], ['1B', {}, 1e9], ['1.2345K', {}, null], ['abc', {}, null], ['1,50', {}, null], ['', {}, null], ['.5', { decimal: true }, 0.5],
+    ['1 2', {}, null], ['1. 5M', {}, null], ['0.0000001', { decimal: true }, null], ['1.0000001', {}, null], ['9007199254740993', {}, null], ['1.1K', {}, 1100], ['12.0', {}, 12], [' 42 ', {}, 42], ['2.25', { decimal: true }, 2.25],
   ];
   for (const [t, o, want] of cases) if (parseNumberText(t, o) !== want) fail(`number box reads "${t}" ${JSON.stringify(o)} as ${want}`);
   if (citadelFromCode({ from: 15, to: 25, levelSet: false }).from !== undefined) fail('code with an unset Citadel leaves the level alone');
   if (citadelFromCode({ from: 15, to: 25, levelSet: true }).levelSet !== true) fail('code with a set Citadel keeps the flag');
   if (citadelFromCode({ from: 15, to: 25 }).from !== undefined) fail('older code with starting values is not treated as set');
   if (citadelFromCode({ from: 22, to: 25 }).levelSet !== true) fail('older code with a changed level is treated as set');
+  { const c = citadelFromCode({ from: 15, to: 30, levelSet: false }); if (c.from !== undefined || c.to !== 30) fail('unset level is left out but a real goal is kept'); }
+  if (citadelFromCode({ to: 30 }).to !== 30) fail('a code holding only a goal keeps it');
   let threw = false; try { readShareCode('FC1.' + 'A'.repeat(400_000), heroes); } catch (e) { threw = /too long/.test(String(e)); }
   if (!threw) fail('oversized code refused before decoding');
   const live = searchEverything('zzqtest', [], 40, { heroes: [{ id: 'zzqtest', name: 'Zzqtest', rarity: 5, element: 'Fire', unitType: 'Archer', title: '', role: '' } as never], shops: [], sophia: [] });
