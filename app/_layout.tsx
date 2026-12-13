@@ -14,6 +14,8 @@ import { useAppStore } from '@/store/useAppStore';
 import { palette, space, type } from '@/theme';
 import { Button } from '@/components/ui';
 import { listHeroes } from '@/db/repo';
+import { reloadLiveData, useLiveData } from '@/store/useLiveData';
+import { refreshAlarms } from '@/services/notifications';
 import { configureTranslation, protectTerms } from '@/i18n/autoTranslate';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -79,6 +81,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (state !== 'ready') return;
     listHeroes().then((hs) => protectTerms(hs.map((h) => h.name))).catch(() => undefined);
+  }, [state]);
+
+  // Alarms are one-off dated alarms for the next few weeks, so top them up every time the app starts.
+  useEffect(() => {
+    if (state !== 'ready' || Platform.OS === 'web') return;
+    reloadLiveData().then(() => refreshAlarms(useLiveData.getState().events, useAppStore.getState())).catch(() => undefined);
   }, [state]);
 
   useEffect(() => {

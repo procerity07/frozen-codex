@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Bell, CalendarClock, Clock, Sparkles } from 'lucide-react-native';
@@ -12,7 +12,6 @@ import { cycleForDate, msUntilUtcMidnight, nextUtcOccurrence, utcWeekStart } fro
 import { eventsOn } from '@/lib/schedule';
 import { nextOccurrence } from '@/lib/reminders';
 import { CURRENT_VERSION } from '@/services/appUpdate';
-import { scheduleAllianceEventAlarm, scheduleEndingSoon, scheduleReminder, scheduleThemeTips } from '@/services/notifications';
 import { upcomingStarts } from '@/lib/allianceTimes';
 import { ReleaseNotes } from './UpdateBanner';
 
@@ -49,22 +48,6 @@ export function Dashboard({ now }: { now: Date }) {
     .sort((a, b) => a.at.getTime() - b.at.getTime())[0];
 
   // Re-schedule reminders once per launch so daylight-saving changes never shift them.
-  const rescheduled = useRef(false);
-  useEffect(() => {
-    if (rescheduled.current) return;
-    rescheduled.current = true;
-    const st = useAppStore.getState();
-    for (const r of st.reminders) if (r.enabled) scheduleReminder(r).catch(() => undefined);
-    // Alliance-time alarms are one-off, so top them up for the coming weeks.
-    const a = { aceLordAnchorWeek: st.aceLordAnchorWeek, rotationAnchorWeek: st.rotationAnchorWeek };
-    for (const [id, at] of Object.entries(st.allianceTimes)) {
-      const e = events.find((x) => x.id === id);
-      if (e && st.alarms[id]) scheduleAllianceEventAlarm(e, at, st.alarmLeadMinutes, a).catch(() => undefined);
-    }
-    if (st.alarms['theme-tips']) scheduleThemeTips(true, a).catch(() => undefined);
-    if (st.alarms['ending-soon']) scheduleEndingSoon(true, events).catch(() => undefined);
-  }, []);
-
   return (
     <Card>
       <Row style={{ justifyContent: 'space-between' }}>

@@ -1,10 +1,9 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import type { GameEvent } from '@/types/game';
-import { nextUtcOccurrence } from '@/lib/time';
 import { weeklyTriggers, type Reminder } from '@/lib/reminders';
 import { upcomingStarts, type AllianceTime } from '@/lib/allianceTimes';
-import { todayThemes, type Anchors } from '@/lib/schedule';
+import { todayThemes, upcomingEventStarts, type Anchors } from '@/lib/schedule';
 import { utcDayOfWeek } from '@/lib/time';
 import { cycleDays } from '@/data/seed';
 
@@ -28,27 +27,41 @@ export async function ensurePermission(): Promise<boolean> {
 
 const tag = (eventId: string, day: string) => `evt:${eventId}:${day}`;
 
-/** Schedules weekly repeating alarms (one per event weekday) `leadMinutes` before the UTC start. */
-export async function scheduleEventAlarm(event: GameEvent, leadMinutes: number): Promise<number> {
+/**
+ * Alarms `leadMinutes` before each real start in the next 4 weeks. One-off dated alarms (not weekly repeats), so
+ * events that only run in Ace Lord or Realm Expedition weeks, or in one week of the 4-week rotation, never ring in
+ * the wrong week. They are topped up each time the app opens (refreshAlarms).
+ */
+export async function scheduleEventAlarm(event: GameEvent, leadMinutes: number, anchors: Anchors): Promise<number> {
   await cancelEventAlarm(event.id);
-  if (!event.days.length) return 0;
-  let n = 0;
-  for (const day of event.days) {
-    const at = new Date(nextUtcOccurrence(new Date(), day, event.startUtc).getTime() - leadMinutes * 60_000);
+  const now = new Date();
+  const starts = upcomingEventStarts(event, now, anchors, 28).filter((d) => d.getTime() - leadMinutes * 60_000 > now.getTime() + 30_000).slice(0, 12);
+  for (const start of starts) {
     await Notifications.scheduleNotificationAsync({
-      identifier: tag(event.id, day),
+      identifier: `evt:${event.id}:d${start.getTime()}`,
       content: { title: event.name, body: `Starts in ${leadMinutes} min (${event.startUtc} UTC). ${event.summary}`, data: { eventId: event.id } },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
-        weekday: at.getDay() + 1,
-        hour: at.getHours(),
-        minute: at.getMinutes(),
-        channelId: CHANNEL,
-      },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(start.getTime() - leadMinutes * 60_000), channelId: CHANNEL },
     });
-    n++;
   }
-  return n;
+  return starts.length;
+}
+
+/**
+ * Re-schedules every one-off alarm for the coming weeks: event alarms (at the alliance's time when one is set),
+ * reminders, theme tips and ending-soon alerts. Called once when the app starts.
+ */
+export async function refreshAlarms(events: GameEvent[], st: { alarms: Record<string, boolean>; alarmLeadMinutes: number; allianceTimes: Record<string, AllianceTime>; reminders: Reminder[] } & Anchors): Promise<void> {
+  const a: Anchors = { aceLordAnchorWeek: st.aceLordAnchorWeek, rotationAnchorWeek: st.rotationAnchorWeek };
+  const cur = await Notifications.getPermissionsAsync();
+  if (!cur.granted) return;
+  for (const r of st.reminders) if (r.enabled) await scheduleReminder(r).catch(() => undefined);
+  for (const e of events) {
+    if (!st.alarms[e.id]) continue;
+    const at = st.allianceTimes[e.id];
+    await (at ? scheduleAllianceEventAlarm(e, at, st.alarmLeadMinutes, a) : scheduleEventAlarm(e, st.alarmLeadMinutes, a)).catch(() => undefined);
+  }
+  if (st.alarms['theme-tips']) await scheduleThemeTips(true, a).catch(() => undefined);
+  if (st.alarms['ending-soon']) await scheduleEndingSoon(true, events).catch(() => undefined);
 }
 
 export async function cancelEventAlarm(eventId: string): Promise<void> {

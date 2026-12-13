@@ -125,7 +125,7 @@ function Registry() {
     const on = !alarms[e.id];
     if (on) {
       if (!(await ensurePermission())) return;
-      await scheduleEventAlarm(e, lead);
+      await scheduleEventAlarm(e, lead, anchors);
     } else {
       await cancelEventAlarm(e.id);
     }

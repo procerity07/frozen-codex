@@ -46,3 +46,23 @@ export function twoWeekCalendar(start: Date, events: GameEvent[], a: Anchors) {
     return { date: d, cycle: cycleForDate(d, a.aceLordAnchorWeek), rotation: rotationWeek(d, a.rotationAnchorWeek), themes: todayThemes(d, a), events: eventsOn(events, d, a) };
   });
 }
+
+/**
+ * The event's real start times (UTC date + startUtc) from `now` over the next `days` days, using isEventOn,
+ * so Ace Lord / Realm Expedition weeks, the 4-week rotation and dated festival windows are respected.
+ * A festival window gives its first day only (or its listed weekdays, when it has some).
+ */
+export function upcomingEventStarts(e: GameEvent, now: Date, a: Anchors, days = 28): Date[] {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(e.startUtc ?? '');
+  if (!m) return [];
+  const out: Date[] = [];
+  const day0 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  for (let i = 0; i <= days; i++) {
+    const d = new Date(day0 + i * 86_400_000);
+    if (!isEventOn(e, d, a)) continue;
+    if (e.window && (e.days.length ? !e.days.includes(utcWeekday(d)) : d.toISOString().slice(0, 10) !== e.window.from)) continue;
+    const start = new Date(d.getTime() + (Number(m[1]) * 60 + Number(m[2])) * 60_000);
+    if (start.getTime() > now.getTime()) out.push(start);
+  }
+  return out;
+}

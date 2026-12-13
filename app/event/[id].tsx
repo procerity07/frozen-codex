@@ -49,7 +49,7 @@ export default function EventDetail() {
     if (!alarmOn) {
       if (!(await ensurePermission())) return;
       if (allianceTime) await scheduleAllianceEventAlarm(ev, allianceTime, lead, { aceLordAnchorWeek: aceAnchor, rotationAnchorWeek: rotAnchor });
-      else await scheduleEventAlarm(ev, lead);
+      else await scheduleEventAlarm(ev, lead, { aceLordAnchorWeek: aceAnchor, rotationAnchorWeek: rotAnchor });
     } else await cancelEventAlarm(ev.id);
     setAlarm(ev.id, !alarmOn);
   };
