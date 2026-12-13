@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Bell, BellOff, Calculator, Swords, Coins, Gift, Lightbulb, ScrollText } from 'lucide-react-native';
@@ -25,7 +25,6 @@ import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { GameTabs, InfoLines, PointRows } from '@/components/domain/GameUI';
 import { FadeView } from '@/components/ui';
 import { cleanSourceNotes } from '@/lib/text';
-import type { Scroller } from '@/components/ui/Screen';
 import { isEventOn } from '@/lib/schedule';
 import { EventPrepCard } from '@/components/domain/EventPrepCard';
 import { eventPrep } from '@/lib/eventPrep';
@@ -36,7 +35,6 @@ export default function EventDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [ev, setEv] = useState<GameEvent | null | undefined>(undefined);
   const [calcOpen, setCalcOpen] = useState(false);
-  const scrollRef = useRef<Scroller | null>(null);
   const [tabState, setTab] = useState<'earn' | 'rewards' | 'rules' | 'info'>('earn');
   const alarmOn = useAppStore((s) => !!s.alarms[String(id)]);
   const setAlarm = useAppStore((s) => s.setAlarm);
@@ -71,7 +69,7 @@ export default function EventDetail() {
   const plain = rules.filter((r) => !isEarn(r) && !isReward(r));
   const tabs = [
     ...(earn.length ? [{ key: 'earn' as const, label: 'Points' }] : []),
-    ...(ev.rewardGroups?.length || rewardRules.length || ev.rewards.length ? [{ key: 'rewards' as const, label: 'Rewards & milestones' }] : []),
+    ...(ev.rewardGroups?.length || rewardRules.length || ev.rewards.length ? [{ key: 'rewards' as const, label: 'Rewards' }] : []),
     ...(plain.length ? [{ key: 'rules' as const, label: 'Full rules' }] : []),
     { key: 'info' as const, label: 'Info' },
   ];
@@ -85,7 +83,6 @@ export default function EventDetail() {
   const prep = eventPrep(now, aceAnchor);
   const showPrep = prep.eventId === ev.id && liveNow;
   const hasCalc = !!planner || ev.name === 'Conquest of Lords' || ev.name === 'Realm Expedition';
-  const openCalc = () => { setCalcOpen(true); setTimeout(() => scrollRef.current?.scrollToEnd?.({ animated: true }), 150); };
   const saveLines = currencies.map((c) => `${c.name}: ${c.guidance}`);
   const guide = isAce ? null : (
     <View style={{ gap: space.sm, marginTop: space.sm }}>
@@ -113,8 +110,10 @@ export default function EventDetail() {
       ) : null}
       {hasCalc ? (
         <Card style={{ padding: space.md }}>
-          <Text style={[type.heading, { marginBottom: space.xs }]}>How many points can I earn?</Text>
-          <Button variant="secondary" icon={Calculator} label="Open points calculator" onPress={openCalc} />
+          <Text style={type.heading}>How many points can I earn?</Text>
+          {ev.name === 'Conquest of Lords' ? <CollapsibleSection title="Conquest points calculator" open={calcOpen} onOpenChange={setCalcOpen} icon={Calculator} subtitle="Troops needed for an agreed trade" initiallyOpen={false}><ColCalc /></CollapsibleSection> : null}
+          {ev.name === 'Realm Expedition' ? <CollapsibleSection title="Kill points calculator" open={calcOpen} onOpenChange={setCalcOpen} icon={Calculator} subtitle="Foreign troops only" initiallyOpen={false}><RePoints /></CollapsibleSection> : null}
+          {planner ? <CollapsibleSection title="Plan my points" open={calcOpen} onOpenChange={setCalcOpen} icon={Calculator} subtitle="Points from the items you're saving" initiallyOpen={false}><PointsPlanner prefix={planner} /></CollapsibleSection> : null}
         </Card>
       ) : null}
     </View>
@@ -155,7 +154,7 @@ export default function EventDetail() {
   );
 
   return (
-    <Screen stickyHeaderIndices={isAce ? undefined : [1]} scrollTop scrollRef={scrollRef}>
+    <Screen stickyHeaderIndices={isAce ? undefined : [1]} scrollTop>
       <View>
       <Stack.Screen options={{ title: ev.name }} />
       {isAce ? <><AceLordView /><RealmCards kind="ace-lord" /></> : (
@@ -232,9 +231,6 @@ export default function EventDetail() {
         </>
       )}
       {hasBattleFacts(ev.name) ? <CollapsibleSection title="Battle guide" icon={Swords} subtitle="Key facts at a glance" initiallyOpen={false}><BattleFacts name={ev.name} /></CollapsibleSection> : null}
-      {ev.name === 'Conquest of Lords' ? <CollapsibleSection title="Conquest points calculator" open={calcOpen} onOpenChange={setCalcOpen} icon={Calculator} subtitle="Troops needed for an agreed trade" initiallyOpen={false}><ColCalc /></CollapsibleSection> : null}
-      {ev.name === 'Realm Expedition' ? <CollapsibleSection title="Kill points calculator" open={calcOpen} onOpenChange={setCalcOpen} icon={Calculator} subtitle="Foreign troops only" initiallyOpen={false}><RePoints /></CollapsibleSection> : null}
-      {planner ? <CollapsibleSection title="Plan my points" open={calcOpen} onOpenChange={setCalcOpen} icon={Calculator} subtitle="Points from the items you're saving" initiallyOpen={false}><PointsPlanner prefix={planner} /></CollapsibleSection> : null}
       {isAce && plain.length ? <CollapsibleSection title="Rules" icon={ScrollText} subtitle="How the event works" initiallyOpen={false}><InfoLines lines={plain} panel={false} /></CollapsibleSection> : null}
       {isAce ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" initiallyOpen={false}>{infoCard}</CollapsibleSection> : null}
       <ReportMistake subject={`Event: ${ev.name}`} />

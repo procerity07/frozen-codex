@@ -330,6 +330,11 @@ function useBoosted() {
 
 const resLabel = (k: string) => k.replace(/([A-Z])/g, ' $1').replace(/^./, (x) => x.toUpperCase());
 
+/** Divider between the summary/action part of a page and its optional reference data. */
+function DetailsDivider() {
+  return <SectionHeader title="Details and reference data" />;
+}
+
 function CitadelView() {
   const c = useAppStore((s) => s.citadel);
   const myLevel = c.from;
@@ -339,7 +344,8 @@ function CitadelView() {
   const list = citadelLevels.filter((l) => l.level > myLevel && (all || l.level <= goal));
   return (
     <>
-      <Text style={[type.caption, { marginTop: space.sm }]}>Set your Citadel in the Planner and your buildings in My Buildings. Everything below then starts from where you are.</Text>
+      <DetailsDivider />
+      <Text style={type.caption}>Set your Citadel in the Planner and your buildings in My Buildings. Everything below then starts from where you are.</Text>
       <CollapsibleSection title="Citadel levels" icon={Castle} subtitle={myLevel >= CITADEL_MAX ? 'Maxed' : `Lv. ${myLevel + 1}–${all ? CITADEL_MAX : goal}: what each level needs, costs and unlocks`} initiallyOpen={false}>
         {toggle}
         {list.map((l) => (
@@ -452,9 +458,18 @@ function DragonView({ focus }: { focus: TroopFocus }) {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const total = dragonExpItems.reduce((s, i) => s + (counts[i.name] ?? 0) * i.exp, 0);
   const lairRows = dragonLair.filter((r) => r.level >= (lair ?? 1));
+  const lairRow = lair ? dragonLair.find((r) => r.level === lair) : undefined;
+  const citadel = useAppStore((s) => s.citadel.from);
   return (
     <>
-      <Text style={[type.caption, { marginTop: space.sm }]}>What your dragon items are worth, what Draconic Stones do, and how your Dragon Lair and building Glory help your troops.</Text>
+      <Card accent={palette.cyan} style={{ marginTop: space.sm }}>
+        <Text style={type.heading}>What do I need to know?</Text>
+        <Text style={[type.body, { marginTop: 4 }]}>{lairRow ? `Your Dragon Lair (Lv. ${lair}) cuts build costs by ${lairRow.militaryReduction.toFixed(1)}% for military and ${lairRow.civilReduction.toFixed(1)}% for civil buildings.` : 'Your Dragon Lair cuts build costs. Set its level in My Buildings to see by how much.'}</Text>
+        <Text style={[type.body, { marginTop: 4 }]}>{`Draconic Stones unlock at Dragon Lv. ${[...new Set(draconicStones.map((d) => d.dragonLevel))].join(', ')}. Building Glory starts once your Citadel and the building are Lv. 15${citadel ? (citadel >= 15 ? ' (your Citadel is there).' : ` (your Citadel is Lv. ${citadel}).`) : '.'}`}</Text>
+        <Text style={[type.heading, { marginTop: space.md }]}>What should I do?</Text>
+        <Text style={[type.body, { marginTop: 4 }]}>Count your Holy Water and dragon shards in the calculator below to see how much Dragon EXP they give.</Text>
+        {!lair ? <View style={{ marginTop: space.sm }}><Button compact variant="secondary" icon={Castle} label="Set my Dragon Lair" onPress={() => router.push('/tools/buildings')} /></View> : null}
+      </Card>
       <CollapsibleSection title="Dragon EXP calculator" subtitle={total ? `${fmtFull(total)} EXP from your items` : 'Enter your Holy Water and shards'} initiallyOpen={false}>
         {dragonExpItems.map((i) => (
           <Row key={i.name} style={{ marginBottom: space.sm }}>
@@ -464,6 +479,7 @@ function DragonView({ focus }: { focus: TroopFocus }) {
         ))}
         <Stat label="Total Dragon EXP" value={fmtFull(total)} color={palette.cyan} />
       </CollapsibleSection>
+      <DetailsDivider />
       <CollapsibleSection title="Draconic Stones" subtitle="Unlock at Dragon Lv. 30, 40 and 50" initiallyOpen={false}>
         {draconicStones.map((d) => (
           <View key={d.name} style={{ marginBottom: space.sm, opacity: relevant(focus, d.focus) ? 1 : 0.45 }}>
