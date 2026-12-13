@@ -5,9 +5,10 @@ import { Bell, CalendarClock, Clock, Sparkles } from 'lucide-react-native';
 import { useEvents } from '@/store/useLiveData';
 import whatsNew from '@/data/whatsNew.json';
 import { palette, radius, space, type } from '@/theme';
-import { BottomSheet, Button, Card, Row, haptic } from '@/components/ui';
+import { BottomSheet, Button, Card, LiveDuration, Row, haptic } from '@/components/ui';
+import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/store/useAppStore';
-import { cycleForDate, formatDuration, msUntilUtcMidnight, nextUtcOccurrence, utcWeekStart } from '@/lib/time';
+import { cycleForDate, msUntilUtcMidnight, nextUtcOccurrence, utcWeekStart } from '@/lib/time';
 import { eventsOn } from '@/lib/schedule';
 import { nextOccurrence } from '@/lib/reminders';
 import { CURRENT_VERSION } from '@/services/appUpdate';
@@ -19,7 +20,7 @@ const WEEK_MS = 7 * 86_400_000;
 
 /** "At a glance" card: reset countdowns, the next big event, tomorrow's new events and the next personal reminder. */
 export function Dashboard({ now }: { now: Date }) {
-  const s = useAppStore();
+  const s = useAppStore(useShallow((x) => ({ aceLordAnchorWeek: x.aceLordAnchorWeek, rotationAnchorWeek: x.rotationAnchorWeek, allianceTimes: x.allianceTimes, reminders: x.reminders })));
   const events = useEvents();
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
   const weeklyMs = utcWeekStart(now).getTime() + WEEK_MS - now.getTime();
@@ -67,19 +68,19 @@ export function Dashboard({ now }: { now: Date }) {
   return (
     <Card>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Countdown icon={Clock} label="Daily reset" value={formatDuration(msUntilUtcMidnight(now))} />
-        <Countdown icon={CalendarClock} label={`Weekly reset · ${nextCycle} next`} value={formatDuration(weeklyMs)} align="right" />
+        <Countdown icon={Clock} label="Daily reset" until={now.getTime() + msUntilUtcMidnight(now)} />
+        <Countdown icon={CalendarClock} label={`Weekly reset · ${nextCycle} next`} until={now.getTime() + weeklyMs} align="right" />
       </Row>
       {war ? (
         <Pressable onPress={() => router.push(`/event/${war.e.id}`)} style={st.line}>
           <Text style={type.caption}>Next war event</Text>
-          <Text style={type.body}><Text style={{ fontWeight: '700' }}>{war.e.name}</Text> in {formatDuration(war.at.getTime() - now.getTime())}</Text>
+          <Text style={type.body}><Text style={{ fontWeight: '700' }}>{war.e.name}</Text> in <LiveDuration until={war.at.getTime()} /></Text>
         </Pressable>
       ) : null}
       {nextAlliance ? (
         <Pressable onPress={() => router.push(`/event/${nextAlliance.e.id}`)} style={st.line}>
           <Text style={type.caption}>Next alliance event (your alliance's time)</Text>
-          <Text style={type.body}><Text style={{ fontWeight: '700' }}>{nextAlliance.e.name}</Text> in {formatDuration(nextAlliance.at.getTime() - now.getTime())}</Text>
+          <Text style={type.body}><Text style={{ fontWeight: '700' }}>{nextAlliance.e.name}</Text> in <LiveDuration until={nextAlliance.at.getTime()} /></Text>
         </Pressable>
       ) : null}
       {startingTomorrow.length ? (
@@ -91,7 +92,7 @@ export function Dashboard({ now }: { now: Date }) {
       <Pressable onPress={() => { haptic(); router.push('/tools/reminders'); }} style={[st.line, { flexDirection: 'row', alignItems: 'center', gap: space.sm }]} accessibilityRole="button">
         <Bell size={15} color={palette.gold} />
         <Text style={[type.body, { flex: 1 }]}>
-          {nextReminder ? <>{nextReminder.r.title} in <Text style={{ color: palette.gold }}>{formatDuration(nextReminder.at.getTime() - now.getTime())}</Text></> : 'Set up alarms and reminders'}
+          {nextReminder ? <>{nextReminder.r.title} in <LiveDuration style={{ color: palette.gold }} until={nextReminder.at.getTime()} /></> : 'Set up alarms and reminders'}
         </Text>
         <Text style={type.caption}>{s.reminders.length ? 'Manage' : 'Add'}</Text>
       </Pressable>
@@ -99,11 +100,11 @@ export function Dashboard({ now }: { now: Date }) {
   );
 }
 
-function Countdown({ icon: Icon, label, value, align = 'left' }: { icon: typeof Clock; label: string; value: string; align?: 'left' | 'right' }) {
+function Countdown({ icon: Icon, label, until, align = 'left' }: { icon: typeof Clock; label: string; until: number; align?: 'left' | 'right' }) {
   return (
     <View style={{ flex: 1, alignItems: align === 'right' ? 'flex-end' : 'flex-start' }}>
       <Row gap={4}><Icon size={13} color={palette.textMuted} /><Text style={type.caption}>{label}</Text></Row>
-      <Text style={[type.number, { marginTop: 2 }]}>{value}</Text>
+      <LiveDuration style={[type.number, { marginTop: 2 }]} until={until} />
     </View>
   );
 }

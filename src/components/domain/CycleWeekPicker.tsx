@@ -3,6 +3,7 @@ import { currentEvents } from '@/store/useLiveData';
 import { palette, radius, space, type } from '@/theme';
 import { Row, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
+import { useShallow } from 'zustand/react/shallow';
 import { cycleForDate, rotationWeek } from '@/lib/time';
 
 const WEEKS = [1, 2, 3, 4] as const;
@@ -15,7 +16,7 @@ export const rotationEvents = (w: number) => currentEvents().filter((e) => e.rot
  * weeks, so choosing the week also sets the cycle. Shows what is special about each week.
  */
 export function CycleWeekPicker({ now, compact }: { now: Date; compact?: boolean }) {
-  const s = useAppStore();
+  const s = useAppStore(useShallow((x) => ({ rotationAnchorWeek: x.rotationAnchorWeek, aceLordAnchorWeek: x.aceLordAnchorWeek, setCycleWeek: x.setCycleWeek })));
   const cur = rotationWeek(now, s.rotationAnchorWeek);
   const cycle = cycleForDate(now, s.aceLordAnchorWeek);
   const consistent = cycleOf(cur) === cycle;

@@ -4,10 +4,10 @@ import { router } from 'expo-router';
 import { Bell, Users } from 'lucide-react-native';
 import { useEvents } from '@/store/useLiveData';
 import { todayEventRows, type TodayStatus } from '@/lib/todayEvents';
-import { formatDuration } from '@/lib/time';
+import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, radius, space, type } from '@/theme';
-import { Button, Card, Pulse, Row, SectionHeader, haptic } from '@/components/ui';
+import { Button, Card, LiveDuration, Pulse, Row, SectionHeader, haptic } from '@/components/ui';
 import type { EventCategory } from '@/types/game';
 
 const CAT_COLOR: Record<EventCategory, string> = {
@@ -19,7 +19,7 @@ const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.g
 
 /** Today's events as a vertical list: live first, then upcoming, then ended. */
 export function TodayEvents({ now }: { now: Date }) {
-  const s = useAppStore();
+  const s = useAppStore(useShallow((x) => ({ aceLordAnchorWeek: x.aceLordAnchorWeek, rotationAnchorWeek: x.rotationAnchorWeek, allianceTimes: x.allianceTimes, alarms: x.alarms })));
   const events = useEvents();
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
   const rows = useMemo(() => todayEventRows(events, now, anchors, s.allianceTimes), [events, now, s.aceLordAnchorWeek, s.rotationAnchorWeek, s.allianceTimes]);
@@ -29,8 +29,8 @@ export function TodayEvents({ now }: { now: Date }) {
   const ended = rows.filter((r) => r.status === 'ended');
   const list = showEnded ? [...active, ...ended] : active;
   const shown = all ? list : list.slice(0, SHOW);
-  const label = (st: TodayStatus, start: Date, end: Date) =>
-    st === 'live' ? `Live now · ends in ${formatDuration(end.getTime() - now.getTime())}` : st === 'upcoming' ? `Starts in ${formatDuration(start.getTime() - now.getTime())}` : 'Ended';
+  const label = (st: TodayStatus, start: Date, end: Date, style: object) =>
+    st === 'live' ? <LiveDuration style={style} prefix="Live now · ends in " until={end.getTime()} /> : st === 'upcoming' ? <LiveDuration style={style} prefix="Starts in " until={start.getTime()} /> : <Text style={style}>Ended</Text>;
 
   return (
     <>
@@ -43,7 +43,7 @@ export function TodayEvents({ now }: { now: Date }) {
             <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: CAT_COLOR[r.ev.category] }} />
             <View style={{ flex: 1 }}>
               <Text style={[type.body, { fontWeight: '600' }]} numberOfLines={1}>{r.ev.name}</Text>
-              {r.status === 'live' ? <Pulse><Text style={[type.caption, { color: palette.success }]}>{label(r.status, r.start, r.end)}</Text></Pulse> : <Text style={[type.caption, { color: palette.textSecondary }]}>{label(r.status, r.start, r.end)}</Text>}
+              {r.status === 'live' ? <Pulse>{label(r.status, r.start, r.end, [type.caption, { color: palette.success }])}</Pulse> : label(r.status, r.start, r.end, [type.caption, { color: palette.textSecondary }])}
             </View>
             <Row gap={6}>
               {r.allianceTime ? <Users size={13} color={palette.gold} /> : null}

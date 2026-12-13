@@ -3,12 +3,13 @@ import { router } from 'expo-router';
 import { CheckCircle2, Circle, ChevronRight } from 'lucide-react-native';
 import { Card, Row, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
+import { useShallow } from 'zustand/react/shallow';
 import { citadelIsSet } from './MyAccount';
 import { palette, space, type } from '@/theme';
 
 /** First steps that make the rest of the app personal. Each ticks itself off and links to where it is done. */
-export function GetStarted() {
-  const s = useAppStore();
+function useSetupSteps() {
+  const s = useAppStore(useShallow((x) => ({ troopFocus: x.troopFocus, citadel: x.citadel, roster: x.roster, setupHidden: x.setupHidden })));
   const c = s.citadel;
   const citadelSet = citadelIsSet(c);
   const steps = [
@@ -19,7 +20,18 @@ export function GetStarted() {
     { done: Object.keys(s.roster ?? {}).length > 0, label: 'Mark the heroes you own', hint: 'Heroes › My Heroes. Used for upgrade tips and march advice.', go: '/tools/roster-setup' },
   ] as const;
   const left = steps.filter((x) => !x.done).length;
-  if (s.setupHidden || !left) return null;
+  return { steps, left, hidden: s.setupHidden };
+}
+
+/** True once every setup step is done or the card was hidden: Home then puts today's plan first. */
+export function useSetupDone(): boolean {
+  const { left, hidden } = useSetupSteps();
+  return hidden || !left;
+}
+
+export function GetStarted() {
+  const { steps, left, hidden } = useSetupSteps();
+  if (hidden || !left) return null;
   return (
     <Card accent={palette.cyan}>
       <Row style={{ justifyContent: 'space-between' }}>

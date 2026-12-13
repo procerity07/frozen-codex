@@ -9,3 +9,4 @@ export * from './CollapsibleSection';
 export * from './MoreText';
 export * from './Motion';
 export * from './ResourceIcon';
+export * from './LiveDuration';

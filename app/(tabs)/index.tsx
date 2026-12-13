@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Check, Gift, Hourglass, LayoutGrid, Plus, Timer, Trash } from 'lucide-react-native';
@@ -6,10 +7,10 @@ import type { LucideIcon } from 'lucide-react-native';
 import { checklistTemplate, royalArmsRace } from '@/data/seed';
 import { useEvents } from '@/store/useLiveData';
 import { palette, radius, space, tint, type } from '@/theme';
-import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ProgressBar, Field, IconButton, Row, Screen, SectionHeader, haptic, FadeView } from '@/components/ui';
+import { Badge, Card, Chip, ChipRow, CollapsibleSection, ProgressBar, Field, IconButton, LiveDuration, Row, Screen, SectionHeader, haptic, FadeView } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
-import { formatDuration, royalSlot, utcWeekday } from '@/lib/time';
+import { royalSlot, utcWeekday } from '@/lib/time';
 import { eventsOn, todayThemes } from '@/lib/schedule';
 import { scheduleCooldown, ensurePermission } from '@/services/notifications';
 import { UpdateBanner } from '@/components/domain/UpdateBanner';
@@ -17,7 +18,7 @@ import { AutoWhatsNew, Dashboard } from '@/components/domain/Dashboard';
 import { CycleWeekPicker } from '@/components/domain/CycleWeekPicker';
 import { TodayEvents } from '@/components/domain/TodayEvents';
 import { TodayPlan } from '@/components/domain/TodayPlan';
-import { GetStarted } from '@/components/domain/GetStarted';
+import { GetStarted, useSetupDone } from '@/components/domain/GetStarted';
 import { NextSteps } from '@/components/domain/NextSteps';
 import { GameTabs } from '@/components/domain/GameUI';
 import { EventPrepCard } from '@/components/domain/EventPrepCard';
@@ -29,8 +30,19 @@ const TOOLS: { label: string; sub: string; icon: LucideIcon; href: Href; color: 
 
 export default function HomeScreen() {
   const [tab, setTab] = useState<'today' | 'week'>('today');
-  const now = useNow(1000);
-  const s = useAppStore();
+  // A slow clock: lists and day changes only need updating every half minute. Countdowns tick on their own (LiveDuration).
+  const now = useNow(30_000);
+  const s = useAppStore(useShallow((x) => ({ aceLordAnchorWeek: x.aceLordAnchorWeek, rotationAnchorWeek: x.rotationAnchorWeek })));
+  const setupDone = useSetupDone();
+  const scroll = useRef<{ scrollTo: (o: { y: number; animated?: boolean }) => void } | null>(null);
+  const [checklistOpen, setChecklistOpen] = useState(false);
+  const checklistY = useRef(0);
+  const todayY = useRef(0);
+  const openChecklist = () => {
+    setChecklistOpen(true);
+    // Wait a frame for the opened list to lay out, then scroll its header to the top.
+    setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, todayY.current + checklistY.current - 8), animated: true }), 60);
+  };
   const events = useEvents();
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
   const themes = todayThemes(now, anchors);
@@ -39,14 +51,8 @@ export default function HomeScreen() {
   const slot = royalSlot(now);
   const rar = ['Thu', 'Fri', 'Sat'].includes(weekday) ? royalArmsRace.find((r) => r.slot === slot) : undefined;
 
-  return (
-    <Screen scrollTop>
-      <UpdateBanner />
-      <AutoWhatsNew />
-      <GameTabs tabs={[{ key: 'today' as const, label: 'Today' }, { key: 'week' as const, label: 'Week' }]} value={tab} onChange={setTab} />
-      {tab === 'today' ? (<FadeView key="today">
-      <GetStarted />
-      <NextSteps />
+  const quickTools = (
+    <>
       <SectionHeader title="Quick tools" />
       <View style={st.grid}>
         {TOOLS.map((t) => (
@@ -57,10 +63,28 @@ export default function HomeScreen() {
           </Pressable>
         ))}
       </View>
-      <TodayPlan now={now} />
+    </>
+  );
+
+  return (
+    <Screen scrollTop scrollRef={scroll}>
+      <UpdateBanner />
+      <AutoWhatsNew />
+      <GameTabs tabs={[{ key: 'today' as const, label: 'Today' }, { key: 'week' as const, label: 'Week' }]} value={tab} onChange={setTab} />
+      {tab === 'today' ? (<FadeView key="today"><View onLayout={(e) => { todayY.current = e.nativeEvent.layout.y; }}>
+      <GetStarted />
+      {/* Once setup is done, what needs doing today comes first; long-term upgrade tips go below it. */}
+      {setupDone ? null : <NextSteps />}
+      {setupDone ? null : quickTools}
+      <TodayPlan now={now} onChecklist={openChecklist} />
       <TodayEvents now={now} />
       <EventPrepCard now={now} />
-      <DailyChecklist now={now} />
+      <View onLayout={(e) => { checklistY.current = e.nativeEvent.layout.y; }}>
+        <DailyChecklist now={now} open={checklistOpen} onOpenChange={setChecklistOpen} />
+      </View>
+      {setupDone ? <NextSteps /> : null}
+      {setupDone ? quickTools : null}
+      </View>
       </FadeView>) : (<FadeView key="week">
       <CollapsibleSection title="Realm cycle" subtitle="Week picker, day themes, Royal Arms Race" initiallyOpen={false}>
       <Card>
@@ -93,7 +117,7 @@ export default function HomeScreen() {
   );
 }
 
-function DailyChecklist({ now }: { now: Date }) {
+function DailyChecklist({ now, open, onOpenChange }: { now: Date; open: boolean; onOpenChange: (o: boolean) => void }) {
   const castles = useAppStore((x) => x.castles);
   const checklist = useAppStore((x) => x.checklist);
   const cooldowns = useAppStore((x) => x.cooldowns);
@@ -111,7 +135,7 @@ function DailyChecklist({ now }: { now: Date }) {
 
   return (
     <>
-      <CollapsibleSection title="Daily checklist" subtitle={`${castle.name} · resets 00:00 UTC`} right={<Badge label={`${completed}/${items.length}`} color={completed === items.length ? palette.success : palette.gold} />} initiallyOpen={false}>
+      <CollapsibleSection title="Daily checklist" subtitle={`${castle.name} · resets 00:00 UTC`} right={<Badge label={`${completed}/${items.length}`} color={completed === items.length ? palette.success : palette.gold} />} open={open} onOpenChange={onOpenChange}>
       <View style={{ marginBottom: space.sm }}><ProgressBar ratio={items.length ? completed / items.length : 0} color={completed === items.length ? palette.success : palette.gold} /></View>
       <ChipRow>
         {castles.map((c) => <Chip key={c.id} label={c.name} active={c.id === castle.id} onPress={() => setCastleId(c.id)} color={c.kind === 'main' ? palette.gold : palette.cyan} />)}
@@ -133,7 +157,7 @@ function DailyChecklist({ now }: { now: Date }) {
               </Pressable>
               {i.cooldownHours ? (
                 remaining > 0 ? (
-                  <Row gap={4}><Hourglass size={13} color={palette.gold} /><Text style={[type.numberSmall, { color: palette.gold }]}>{formatDuration(remaining)}</Text></Row>
+                  <Row gap={4}><Hourglass size={13} color={palette.gold} /><LiveDuration style={[type.numberSmall, { color: palette.gold }]} until={started! + i.cooldownHours * 3600_000} /></Row>
                 ) : (
                   <IconButton icon={Timer} label="Start cooldown" color={palette.cyan} onPress={async () => {
                     startCooldown(castle.id, i.id, Date.now());
