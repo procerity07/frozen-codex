@@ -180,6 +180,10 @@ const MIGRATIONS: Record<number, (p: Record<string, unknown>) => Record<string, 
   0: (p) => p,
 };
 
+/** Fewest usable fields a backup must have (exports hold about 30). Files without the app's wrapper need more. */
+export const MIN_FIELDS_WRAPPED = 5;
+export const MIN_FIELDS_BARE = 10;
+
 export interface BackupResult<T> { data: Partial<T>; warnings: string[]; fromSchema: number }
 
 /** Reads a parsed backup file (any version) into profile data that is safe to load. Throws only when nothing usable is there. */
@@ -187,7 +191,8 @@ export function validateBackup<T>(raw: unknown, heroes: Pick<Hero, 'id' | 'rarit
   if (!isObj(raw)) throw new Error('Backup is not a JSON object');
   const wrapped = raw.app === 'frozen-codex';
   if (wrapped && !isObj(raw.profile)) throw new Error('Backup has no profile data');
-  let schema = wrapped ? (typeof raw.schema === 'number' ? raw.schema : 1) : 0;
+  if (wrapped && !(typeof raw.schema === 'number' && Number.isInteger(raw.schema) && raw.schema >= 1)) throw new Error('This backup has no valid version number');
+  let schema = wrapped ? (raw.schema as number) : 0;
   if (schema > BACKUP_SCHEMA) throw new Error('This backup was made by a newer version of Frozen Codex. Update the app, then import it again.');
   let profile = (wrapped ? raw.profile : raw) as Record<string, unknown>;
   const fromSchema = schema;
@@ -199,7 +204,10 @@ export function validateBackup<T>(raw: unknown, heroes: Pick<Hero, 'id' | 'rarit
     const r = s(profile[k], { path: k, warn: (m) => { if (warnings.length < 200) warnings.push(m); } });
     if (r !== undefined) out[k] = r;
   }
-  if (!Object.keys(out).length) throw new Error('No Frozen Codex data found in this file');
+  // A real export holds every field. Too few usable ones means this is not a Frozen Codex backup (or it is badly
+  // damaged), and loading it would reset the rest of the profile, so it is refused before anything changes.
+  const need = wrapped ? MIN_FIELDS_WRAPPED : MIN_FIELDS_BARE;
+  if (Object.keys(out).length < need) throw new Error(Object.keys(out).length ? 'This file has too little Frozen Codex data to be a backup. Nothing was changed.' : 'No Frozen Codex data found in this file. Nothing was changed.');
   return { data: out as Partial<T>, warnings, fromSchema };
 }
 

@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -76,3 +77,22 @@ export async function importRoster(): Promise<{ entries: Record<string, RosterEn
   const text = await readPicked(res.assets[0]);
   return parseRosterFile(JSON.parse(text), heroes);
 }
+
+const RECOVERY_KEY = 'frozen-codex-recovery';
+export interface RecoveryCopy { profileId: string; profileName: string; savedAt: string; data: PersistedState }
+
+/** Saves the profile as it is now, just before an import replaces it, so the import can be undone. */
+export async function saveRecovery(profileId: string, profileName: string, data: PersistedState): Promise<void> {
+  const copy: RecoveryCopy = { profileId, profileName, savedAt: new Date().toISOString(), data };
+  await AsyncStorage.setItem(RECOVERY_KEY, JSON.stringify(copy));
+}
+/** The copy saved before the last import, checked like any backup; null when there is none. */
+export async function loadRecovery(): Promise<(Omit<RecoveryCopy, 'data'> & { data: Partial<PersistedState> }) | null> {
+  try {
+    const raw = await AsyncStorage.getItem(RECOVERY_KEY);
+    if (!raw) return null;
+    const c = JSON.parse(raw) as RecoveryCopy;
+    return { ...c, data: validateBackup<PersistedState>({ app: 'frozen-codex', schema: BACKUP_SCHEMA, profile: c.data }, heroes).data };
+  } catch { return null; }
+}
+export const clearRecovery = () => AsyncStorage.removeItem(RECOVERY_KEY);

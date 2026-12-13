@@ -9,6 +9,7 @@ import { eventCurrencies, royalArmsRace } from '@/data/seed';
 import { useEvents } from '@/store/useLiveData';
 import { palette, radius, space, type } from '@/theme';
 import { Badge, Button, Card, Chip, ChipRow, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
+import { setEventAlarm } from '@/services/eventAlarms';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
 import { localOffsetLabel, utcToLocalLabel, utcWeekStart, WEEKDAYS } from '@/lib/time';
@@ -121,16 +122,7 @@ function Registry() {
     || (quick === 'alarms' && !!alarms[e.id]);
   const data = rows.filter((e) => (!cat || e.category === cat) && passQuick(e));
 
-  const toggleAlarm = async (e: GameEvent) => {
-    const on = !alarms[e.id];
-    if (on) {
-      if (!(await ensurePermission())) return;
-      await scheduleEventAlarm(e, lead, anchors);
-    } else {
-      await cancelEventAlarm(e.id);
-    }
-    setAlarm(e.id, on);
-  };
+  const toggleAlarm = (e: GameEvent) => setEventAlarm(e, !alarms[e.id]);
 
   return (
     <FlatList

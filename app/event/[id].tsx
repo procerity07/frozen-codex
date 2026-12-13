@@ -7,6 +7,7 @@ import { getEvent } from '@/db/repo';
 import { cycleDays, eventCurrencies, heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
 import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, EmptyState, Row, Screen, SectionHeader } from '@/components/ui';
+import { setEventAlarm } from '@/services/eventAlarms';
 import { useAppStore } from '@/store/useAppStore';
 import { utcToLocalLabel } from '@/lib/time';
 import { cancelEventAlarm, ensurePermission, scheduleAllianceEventAlarm, scheduleEventAlarm } from '@/services/notifications';
@@ -45,14 +46,8 @@ export default function EventDetail() {
   const currencies = eventCurrencies.filter((c) => c.eventId === ev.id);
   const featured = heroes.filter((h) => ev.featuredHeroes.includes(h.id));
 
-  const toggle = async () => {
-    if (!alarmOn) {
-      if (!(await ensurePermission())) return;
-      if (allianceTime) await scheduleAllianceEventAlarm(ev, allianceTime, lead, { aceLordAnchorWeek: aceAnchor, rotationAnchorWeek: rotAnchor });
-      else await scheduleEventAlarm(ev, lead, { aceLordAnchorWeek: aceAnchor, rotationAnchorWeek: rotAnchor });
-    } else await cancelEventAlarm(ev.id);
-    setAlarm(ev.id, !alarmOn);
-  };
+  const toggle = () => setEventAlarm(ev, !alarmOn);
+
 
   const isAce = ev.id === 'ace-lord';
   const planner = isAce ? 'AL' as const : ev.id === 'arms-race' ? 'AR' as const  : null;

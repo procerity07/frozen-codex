@@ -4,6 +4,7 @@ import { Users } from 'lucide-react-native';
 import type { GameEvent, Weekday } from '@/types/game';
 import { palette, space, type } from '@/theme';
 import { Button, Card, Chip, Field, Row, Segmented } from '@/components/ui';
+import { applyEventAlarm } from '@/services/eventAlarms';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
 import { anchorFor, cleanAllianceTime, currentSlot, plannedStart, timeForWeek, upcomingStarts, type AllianceTime } from '@/lib/allianceTimes';
@@ -45,7 +46,7 @@ export function AllianceTimeCard({ ev }: { ev: GameEvent }) {
     if (dateTime && !at.dateTime) { Alert.alert('Check the planned time', 'Use 24-hour time, for example 20:30.'); return; }
     if (alternate && !at.altTime) { Alert.alert('Check the second time', 'Enter a different second time, or turn alternating weeks off.'); return; }
     s.setAllianceTime(ev.id, at);
-    if (s.alarms[ev.id]) scheduleAllianceEventAlarm(ev, at, s.alarmLeadMinutes, anchors).catch(() => undefined);
+    applyEventAlarm(ev).catch(() => undefined);
     setEditing(false);
   };
 
@@ -67,7 +68,7 @@ export function AllianceTimeCard({ ev }: { ev: GameEvent }) {
           {next ? <Text style={[type.numberSmall, { marginTop: 4, color: palette.cyan }]}>Next: {fmtLocal(next)} your time · in {formatDuration(next.getTime() - now.getTime())}</Text> : null}
           <Row style={{ marginTop: space.sm }}>
             <View style={{ flex: 1 }}><Button compact variant="secondary" label="Change" onPress={() => setEditing(true)} /></View>
-            <View style={{ flex: 1 }}><Button compact variant="ghost" label="Remove" onPress={() => { s.setAllianceTime(ev.id, null); setTime(''); setAlt(''); setAlternate(false); setDays(defaultDays); setDate(''); setDateTime(''); setEditing(true); }} /></View>
+            <View style={{ flex: 1 }}><Button compact variant="ghost" label="Remove" onPress={() => { s.setAllianceTime(ev.id, null); applyEventAlarm(ev).catch(() => undefined); setTime(''); setAlt(''); setAlternate(false); setDays(defaultDays); setDate(''); setDateTime(''); setEditing(true); }} /></View>
           </Row>
         </>
       ) : ev.id === 'oblivion-war' ? (
@@ -84,7 +85,7 @@ export function AllianceTimeCard({ ev }: { ev: GameEvent }) {
               if (!OBLIVION_SLOTS.includes(time)) { Alert.alert('Pick a slot', 'Choose one of the battle slots.'); return; }
               const at = cleanAllianceTime({ time, zone: 'utc', anchorWeek: anchorFor(now, 'A'), days: ['Fri'] })!;
               s.setAllianceTime(ev.id, at);
-              if (s.alarms[ev.id]) scheduleAllianceEventAlarm(ev, at, s.alarmLeadMinutes, anchors).catch(() => undefined);
+              applyEventAlarm(ev).catch(() => undefined);
               setEditing(false);
             }} />
           </View>

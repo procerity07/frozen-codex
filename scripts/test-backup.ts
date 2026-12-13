@@ -7,9 +7,12 @@ const ok = (cond: unknown, msg: string) => { if (!cond) { fail++; console.error(
 const h5 = heroes.find((h) => h.rarity === 5)!;
 const h3 = heroes.find((h) => h.rarity <= 3)!;
 const v = (raw: unknown) => validateBackup<Record<string, any>>(raw, heroes);
+// Fields every real export has, used to pad small test files up to a believable backup.
+const base = { troopFocus: 'All', castles: [{ id: 'main', name: 'Main Castle', kind: 'main' }], claimedCodes: [], alarms: {}, alarmLeadMinutes: 10,
+  manifestUrl: '', bagInventory: {}, savedCalcs: {}, showPortraits: true, hapticsOn: true, onboarded: true, tourDone: true };
 
 // Good current backup passes untouched.
-const good = { app: 'frozen-codex', schema: 1, exportedAt: '', profile: {
+const good = { app: 'frozen-codex', schema: 1, exportedAt: '', profile: { ...base,
   realm: { number: '456', ageWeeks: 30, server: '456', lordName: 'Lord' }, alarmLeadMinutes: 10, claimedCodes: ['A1'],
   roster: { [h5.id]: { stars: 6, level: 200, enhancement: 5, bond: 40 } },
   reminders: [{ id: 'r1', title: 'Shield', days: [0, 3], time: '20:00', zone: 'utc', enabled: true }],
@@ -20,7 +23,7 @@ ok(r.warnings.length === 0, `good backup has no warnings: ${r.warnings.join('; '
 ok(r.data.roster[h5.id].stars === 6 && r.data.reminders.length === 1 && r.data.citadel.owned.food === 1000, 'good values kept');
 
 // Old unwrapped profile (schema 0) is migrated.
-r = v({ realm: { number: '1', ageWeeks: 2, server: '1', lordName: 'x' }, hapticsOn: false });
+r = v({ ...base, realm: { number: '1', ageWeeks: 2, server: '1', lordName: 'x' }, hapticsOn: false });
 ok(r.fromSchema === 0 && r.data.hapticsOn === false, 'bare old profile reads');
 
 // Malformed nested data is fixed or dropped, never passed through.
@@ -51,11 +54,11 @@ ok(!('manifestUrl' in d), 'non-https data URL refused');
 ok(r.warnings.length > 10, `warnings listed (${r.warnings.length})`);
 
 // Hostile keys are not copied.
-r = v(JSON.parse('{"app":"frozen-codex","schema":1,"profile":{"alarms":{"__proto__":{"x":true},"a":true}}}'));
+r = v(JSON.parse('{"app":"frozen-codex","schema":1,"profile":{"alarms":{"__proto__":{"x":true},"a":true},"hapticsOn":true,"onboarded":true,"tourDone":true,"alarmLeadMinutes":5,"claimedCodes":[]}}'));
 ok(r.data.alarms.a === true && !Object.prototype.hasOwnProperty.call(r.data.alarms, '__proto__') && ({} as any).x === undefined, 'prototype keys skipped');
 
 // Files that are not backups, or are from a newer version, are refused.
-for (const [raw, why] of [[null, 'null'], [[1, 2], 'array'], [{ app: 'frozen-codex', schema: 1 }, 'no profile'], [{ foo: 1 }, 'unrelated'], [{ app: 'frozen-codex', schema: 99, profile: {} }, 'newer']] as const) {
+for (const [raw, why] of [[null, 'null'], [[1, 2], 'array'], [{ app: 'frozen-codex', schema: 1 }, 'no profile'], [{ foo: 1 }, 'unrelated'], [{ app: 'frozen-codex', schema: 99, profile: {} }, 'newer'], [{ app: 'frozen-codex', schema: 1, profile: {} }, 'empty profile'], [{ app: 'frozen-codex', schema: 1, profile: { hapticsOn: true, foo: 1 } }, 'too few fields'], [{ app: 'frozen-codex', profile: base }, 'no version'], [{ app: 'frozen-codex', schema: '1', profile: base }, 'text version'], [{ hapticsOn: true, onboarded: true, tourDone: true }, 'small bare object'], [{}, 'empty object']] as const) {
   let threw = false; try { v(raw); } catch { threw = true; } ok(threw, `refuses ${why}`);
 }
 

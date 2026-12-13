@@ -10,8 +10,9 @@ import { MAX_PROFILES, selectPersisted, useAppStore } from '@/store/useAppStore'
 import { dbStats, getMeta } from '@/db/repo';
 import { checkForUpdates, DEFAULT_MANIFEST_URL, type SyncResult } from '@/db/ota';
 import { clearContentCache } from '@/services/content';
-import { exportProfile, exportRoster, importProfile, importRoster } from '@/services/backup';
-import { ensurePermission, scheduleDailyReset } from '@/services/notifications';
+import { useLiveData } from '@/store/useLiveData';
+import { clearRecovery, exportProfile, exportRoster, importProfile, importRoster, loadRecovery, saveRecovery } from '@/services/backup';
+import { ensurePermission, refreshAlarms, scheduleDailyReset } from '@/services/notifications';
 import { SmartReminders } from '@/components/domain/SmartReminders';
 import { SEED_VERSION } from '@/data/seed';
 import { checkForAppUpdate, CURRENT_VERSION, type UpdateCheck } from '@/services/appUpdate';
@@ -23,6 +24,8 @@ const LEADS = [5, 10, 15, 30, 60];
 
 export default function SettingsScreen() {
   const s = useAppStore();
+  const [recovery, setRecovery] = useState<{ profileName: string; savedAt: string } | null>(null);
+  useEffect(() => { loadRecovery().then((c) => setRecovery(c ? { profileName: c.profileName, savedAt: c.savedAt } : null)).catch(() => undefined); }, []);
   const [stats, setStats] = useState<{ heroes: number; events: number; sophia: number; codes: number } | null>(null);
   const [otaVersion, setOtaVersion] = useState<string | null>(null);
   const [syncedAt, setSyncedAt] = useState<string | null>(null);
@@ -71,7 +74,7 @@ export default function SettingsScreen() {
 
       <CollapsibleSection title="Alerts" icon={Bell} subtitle="Alarm lead time and exact alarms" initiallyOpen={false}>
             <Text style={type.caption}>Lead time before event start</Text>
-      <ChipRow>{LEADS.map((m) => <Chip key={m} label={`${m} min`} active={s.alarmLeadMinutes === m} onPress={() => s.setAlarmLead(m)} />)}</ChipRow>
+      <ChipRow>{LEADS.map((m) => <Chip key={m} label={`${m} min`} active={s.alarmLeadMinutes === m} onPress={() => { s.setAlarmLead(m); refreshAlarms(useLiveData.getState().events, useAppStore.getState()).catch(() => undefined); }} />)}</ChipRow>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }}>
@@ -188,11 +191,37 @@ export default function SettingsScreen() {
               Alert.alert('Where should this backup go?', `Into a new profile keeps your current one. Replacing overwrites the profile you are using now.${fixed}`, [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'New profile', onPress: () => { if (s.profiles.length >= MAX_PROFILES) { Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the Profile tab first.`); return; } s.switchProfile(s.addProfile(String(data.realm?.lordName ?? ''))); useAppStore.getState().importState(data); } },
-                { text: 'Replace this one', style: 'destructive', onPress: () => s.importState(data) },
+                { text: 'Replace this one', style: 'destructive', onPress: () => {
+                  const st = useAppStore.getState();
+                  const name = st.profiles.find((p) => p.id === st.activeProfile)?.name ?? 'Profile';
+                  // Keep a copy of the profile first, so "Undo last import" can bring it back.
+                  saveRecovery(st.activeProfile, name, selectPersisted(st))
+                    .then(() => { useAppStore.getState().importState(data); setRecovery({ profileName: name, savedAt: new Date().toISOString() }); })
+                    .catch(() => Alert.alert('Import stopped', 'Could not save a copy of your current profile first, so nothing was changed.'));
+                } },
               ]);
             }).catch((e: unknown) => Alert.alert('Import failed', e instanceof Error ? e.message : String(e)));
           }} /></View>
         </Row>
+        {recovery ? (
+          <View style={{ marginTop: space.md }}>
+            <Text style={[type.caption, { marginBottom: space.sm }]}>{`A copy of "${recovery.profileName}" was saved before the last import (${new Date(recovery.savedAt).toLocaleString()}).`}</Text>
+            <Button variant="secondary" label="Undo last import" onPress={() => {
+              Alert.alert('Undo last import?', `Puts "${recovery.profileName}" back the way it was before the import. Changes made since then are lost.`, [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Undo import', style: 'destructive', onPress: () => {
+                  loadRecovery().then((c) => {
+                    if (!c) { Alert.alert('Nothing to undo', 'The saved copy could not be read.'); return; }
+                    const st = useAppStore.getState();
+                    if (st.profiles.some((p) => p.id === c.profileId) && st.activeProfile !== c.profileId) st.switchProfile(c.profileId);
+                    useAppStore.getState().importState(c.data);
+                    return clearRecovery().then(() => { setRecovery(null); Alert.alert('Import undone', `"${c.profileName}" is back as it was.`); });
+                  }).catch(() => undefined);
+                } },
+              ]);
+            }} />
+          </View>
+        ) : null}
       </Card>
       <Card>
         <Text style={type.body}>My Heroes</Text>
