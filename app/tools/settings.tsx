@@ -20,6 +20,7 @@ import { openDownload } from '@/components/domain/UpdateBanner';
 import { hasWhatsNew, WhatsNewSheet } from '@/components/domain/Dashboard';
 import { FeedbackCard } from '@/components/domain/FeedbackCard';
 import { LinkDevicesCard } from '@/components/domain/LinkDevicesCard';
+import { syncAvailable } from '@/services/deviceSync';
 
 const LEADS = [5, 10, 15, 30, 60];
 
@@ -194,8 +195,10 @@ export default function SettingsScreen() {
       </Card>
 
 
-      <SectionHeader title="Link your devices" subtitle="Phone and computer in step, no account" />
-      <LinkDevicesCard />
+      {syncAvailable() ? (<>
+        <SectionHeader title="Link your devices" subtitle="Phone and computer in step, no account" />
+        <LinkDevicesCard />
+      </>) : null}
 
       <SectionHeader title="Backup" subtitle="The profile in use, plus app settings" />
       <Card>
