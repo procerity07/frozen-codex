@@ -65,7 +65,7 @@ export function NextSteps() {
         </Pressable>
       )) : (
         <Pressable onPress={() => router.push('/profile' as never)}>
-          <Text style={[type.caption, { marginTop: 6 }]}>Enter your Citadel, building and equipment levels on your profile, and your next upgrades show here.</Text>
+          <Text style={[type.caption, { marginTop: 6 }]}>Enter your Citadel, building and equipment levels in My Castle, and your next upgrades show here.</Text>
         </Pressable>
       )}
     </Card>

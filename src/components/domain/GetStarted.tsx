@@ -16,7 +16,7 @@ function useSetupSteps() {
     { done: s.troopFocus !== 'All', label: 'Pick your main troop type', hint: 'Tap Infantry, Cavalry or Archer at the top. The app then highlights what helps it.', go: null },
     { done: citadelSet, label: 'Set your Citadel level and boosts', hint: 'Shows what your next Citadel level needs and costs.', go: '/tools/citadel' },
     { done: Object.keys(c.buildingLevels ?? {}).length > 0, label: 'Enter your building levels', hint: 'Ticks off Citadel requirements and suggests what to build next.', go: '/tools/buildings' },
-    { done: Object.keys(c.pieceLevels ?? {}).length > 0, label: 'Enter your gear, runes and totems', hint: 'Upgrades › Equipment shows what reaching your goal costs.', go: '/progression?view=Equipment' },
+    { done: Object.keys(c.pieceLevels ?? {}).length > 0, label: 'Enter your gear, runes and totems', hint: 'Growth › Equipment shows what reaching your goal costs.', go: '/progression?view=Equipment' },
     { done: Object.keys(s.roster ?? {}).length > 0, label: 'Mark the heroes you own', hint: 'Heroes › My Heroes. Used for upgrade tips and march advice.', go: '/tools/roster-setup' },
   ] as const;
   const left = steps.filter((x) => !x.done).length;

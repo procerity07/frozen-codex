@@ -1,6 +1,6 @@
 import { Redirect, Tabs } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
-import { BookOpen, CalendarDays, Crown, House, TrendingUp, User } from 'lucide-react-native';
+import { CalendarDays, Castle, Crown, House, LayoutGrid, TrendingUp } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 import type React from 'react';
@@ -40,11 +40,13 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><House color={color} size={size - 2} /></TabIcon> }} />
-      <Tabs.Screen name="heroes" options={{ title: 'Heroes', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Crown color={color} size={size - 2} /></TabIcon> }} />
       <Tabs.Screen name="events" options={{ title: 'Events', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><CalendarDays color={color} size={size - 2} /></TabIcon> }} />
-      <Tabs.Screen name="progression" options={{ title: 'Upgrades', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><TrendingUp color={color} size={size - 2} /></TabIcon> }} />
-      <Tabs.Screen name="guides" options={{ title: 'Guides', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><BookOpen color={color} size={size - 2} /></TabIcon> }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><User color={color} size={size - 2} /></TabIcon> }} />
+      <Tabs.Screen name="heroes" options={{ title: 'Heroes', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Crown color={color} size={size - 2} /></TabIcon> }} />
+      <Tabs.Screen name="progression" options={{ title: 'Growth', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><TrendingUp color={color} size={size - 2} /></TabIcon> }} />
+      <Tabs.Screen name="tools" options={{ title: 'Tools', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><LayoutGrid color={color} size={size - 2} /></TabIcon> }} />
+      <Tabs.Screen name="profile" options={{ title: 'My Castle', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Castle color={color} size={size - 2} /></TabIcon> }} />
+      {/* Guides moved into the Tools tab; the page still opens from there and from links. */}
+      <Tabs.Screen name="guides" options={{ href: null, title: 'Guides' }} />
     </Tabs>
     <AppTour />
     </>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { router, Stack, type Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import { Bell, BookOpen, Brain, Building2, Castle, Crown, Database, Gift, LayoutGrid, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, TrendingUp, Users } from 'lucide-react-native';
 import { Field, Screen, haptic } from '@/components/ui';
@@ -35,7 +35,7 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
   ] },
   { title: 'App', tools: [
     { label: 'Settings', sub: 'Alerts, language, backup', icon: Settings, href: '/tools/settings', keys: 'backup import export language' },
-    { label: 'Profile', sub: 'Your account and stats', icon: Shield, href: '/profile' as Href, keys: 'account castle' },
+    { label: 'My Castle', sub: 'Your account and stats', icon: Shield, href: '/profile' as Href, keys: 'account castle profile' },
   ] },
 ];
 
@@ -46,7 +46,7 @@ export default function ToolsHub() {
   const groups = GROUPS.map((g) => ({ ...g, tools: g.tools.filter((t) => !term || `${t.label} ${t.sub} ${t.keys ?? ''}`.toLowerCase().includes(term)) })).filter((g) => g.tools.length);
   return (
     <Screen>
-      <Stack.Screen options={{ title: 'Tools' }} />
+      <Text style={[type.title, { marginBottom: space.md }]}>Tools</Text>
       <Field placeholder="Find a tool…" value={q} onChangeText={setQ} autoCorrect={false} />
       {groups.map((g) => (
         <View key={g.title} style={{ marginTop: space.lg }}>

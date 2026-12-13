@@ -180,7 +180,7 @@ export default function SettingsScreen() {
 
       <SectionHeader title="Backup" subtitle="The profile in use, plus app settings" />
       <Card>
-        <Text style={[type.caption, { marginBottom: space.sm }]}>Moving from the website to the app (or between phones): tap Export JSON there, get the frozen-codex-backup file onto this device (email or Drive, then download it), then tap Import JSON here and pick New profile if unsure. Full steps: Guides → Move Your Data.</Text>
+        <Text style={[type.caption, { marginBottom: space.sm }]}>Moving from the website to the app (or between phones): tap Export JSON there, get the frozen-codex-backup file onto this device (email or Drive, then download it), then tap Import JSON here and pick New profile if unsure. Full steps: Tools → Game Guides → Move Your Data.</Text>
         <Row>
           <View style={{ flex: 1 }}><Button icon={Upload} variant="secondary" label="Export JSON" onPress={() => { exportProfile(selectPersisted(useAppStore.getState())).catch((e: unknown) => Alert.alert('Export failed', String(e))); }} /></View>
           <View style={{ flex: 1 }}><Button icon={Download} variant="secondary" label="Import JSON" onPress={() => {
@@ -190,7 +190,7 @@ export default function SettingsScreen() {
               const fixed = res.warnings.length ? ` ${res.warnings.length} damaged or out-of-range value${res.warnings.length === 1 ? ' was' : 's were'} reset or skipped.` : '';
               Alert.alert('Where should this backup go?', `Into a new profile keeps your current one. Replacing overwrites the profile you are using now.${fixed}`, [
                 { text: 'Cancel', style: 'cancel' },
-                { text: 'New profile', onPress: () => { if (s.profiles.length >= MAX_PROFILES) { Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the Profile tab first.`); return; } s.switchProfile(s.addProfile(String(data.realm?.lordName ?? ''))); useAppStore.getState().importState(data); } },
+                { text: 'New profile', onPress: () => { if (s.profiles.length >= MAX_PROFILES) { Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the My Castle tab first.`); return; } s.switchProfile(s.addProfile(String(data.realm?.lordName ?? ''))); useAppStore.getState().importState(data); } },
                 { text: 'Replace this one', style: 'destructive', onPress: () => {
                   const st = useAppStore.getState();
                   const name = st.profiles.find((p) => p.id === st.activeProfile)?.name ?? 'Profile';
