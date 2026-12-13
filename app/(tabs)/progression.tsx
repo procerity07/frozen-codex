@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ascendCosts } from '@/data/seed/progression';
 import { PIECES, RUNE_NAMES, SLOTS, TOTEM_TROOP, forTroop, pickFocus, pieceKey } from '@/lib/equipFocus';
-import { Castle, Calculator, Feather, Gem, Shield, Sparkles } from 'lucide-react-native';
+import { Castle, Calculator, Feather, Gem, ScanLine, Shield, Sparkles } from 'lucide-react-native';
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
 import {
   buildings, CITADEL_MAX, citadelEffects, citadelLevels, dragonExpItems, dragonLair, draconicStones, gearSlots, gearStages, gloryBuildings, holystoneNotes, holystoneSets, runeExtras, runeSets,
@@ -92,9 +92,10 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
           <Text style={type.heading}>1 · Your levels</Text>
           {have.length ? null : <Badge label="Not set" color={palette.warning} />}
         </View>
-        <Pressable onPress={() => router.push('/tools/scan-equipment')} accessibilityRole="button" style={{ marginBottom: 4 }}>
-          <Text style={[type.caption, { color: palette.cyan }]}>Scan from Lord Info screenshots instead of typing →</Text>
-        </Pressable>
+        <View style={{ marginTop: space.xs, marginBottom: space.sm }}>
+          <Button label="Scan Lord Info screenshots" icon={ScanLine} variant="secondary" onPress={() => router.push('/tools/scan-equipment')} />
+          <Text style={[type.caption, { marginTop: 4 }]}>Quicker than typing: upload your screenshots and the levels fill in.</Text>
+        </View>
         <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and use − / + under each one to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
         {grid ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
