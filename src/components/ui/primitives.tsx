@@ -1,3 +1,4 @@
+import { parseNumberText } from '@/lib/numberText';
 import { useAppStore } from '@/store/useAppStore';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
@@ -135,12 +136,16 @@ export function Field(props: TextInputProps & { label?: string }) {
  *  `min` / `max` hold the value inside the field's valid range. */
 export function NumberField({ label, value, onChange, suffix, width, min = 0, max = Number.MAX_SAFE_INTEGER, decimal = false }: { label?: string; value: number; onChange: (n: number) => void; suffix?: string; width?: number; min?: number; max?: number; decimal?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
-  const clamp = (n: number) => Math.min(max, Math.max(min, decimal ? n : Math.round(n)));
+  const clamp = (n: number) => Math.min(max, Math.max(min, n));
+  const read = (t: string) => parseNumberText(t, { decimal, negative: min < 0 });
+  const bad = draft !== null && draft.trim() !== '' && read(draft) === null;
   const commit = () => {
     if (draft === null) return;
-    const n = Number(draft.replace(/,/g, ''));
-    const v = Number.isFinite(n) ? clamp(n) : value;
+    // Blank means 0 (or the lowest allowed); text that isn't a clear number is dropped and the old value kept.
+    const n = draft.trim() === '' ? Math.max(min, 0) : read(draft);
     setDraft(null);
+    if (n === null) return;
+    const v = clamp(n);
     if (v !== value) onChange(v);
   };
   return (
@@ -150,22 +155,23 @@ export function NumberField({ label, value, onChange, suffix, width, min = 0, ma
         <TextInput
           value={draft ?? (value ? String(value) : '')}
           onChangeText={(t) => {
-            const clean = t.replace(decimal ? /[^0-9.,]/g : /[^0-9,]/g, '');
-            setDraft(clean);
-            // Results update while typing when the text is already a whole number.
-            const n = Number(clean.replace(/,/g, ''));
-            if (clean !== '' && Number.isFinite(n) && !clean.endsWith('.')) onChange(clamp(n));
+            setDraft(t);
+            // Results update while typing once the text is a complete number.
+            const n = read(t);
+            if (n !== null && !t.endsWith('.')) onChange(clamp(n));
           }}
           onBlur={commit}
           onSubmitEditing={commit}
-          keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
+          keyboardType={decimal ? 'decimal-pad' : 'numbers-and-punctuation'}
           placeholder="0"
           placeholderTextColor={palette.textMuted}
           selectionColor={palette.cyan}
-          style={[s.input, s.numberInput]}
+          accessibilityHint={decimal ? 'Number, decimals allowed. 1.5K, 2M and 1B also work.' : 'Whole number. 1.5K, 2M and 1B also work.'}
+          style={[s.input, s.numberInput, bad && { borderColor: palette.danger }]}
         />
         {suffix ? <Text style={s.suffix}>{suffix}</Text> : null}
       </View>
+      {bad ? <Text style={[type.caption, { color: palette.danger }]} numberOfLines={2}>{decimal ? 'Not a number' : 'Whole numbers only'} (1.5K, 2M also work). Until fixed, {value.toLocaleString()} is kept.</Text> : null}
     </View>
   );
 }

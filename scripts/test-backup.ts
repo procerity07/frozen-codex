@@ -1,7 +1,9 @@
 /* Checks backup validation with good, old, malformed and hostile files. Run: npx tsx scripts/test-backup.ts */
 import { validateBackup } from '../src/lib/backupSchema';
 import { heroes } from '../src/data/seed';
-import { makeShareCode, mergeDeep, readShareCode } from '../src/lib/shareCode';
+import { citadelFromCode, makeShareCode, mergeDeep, readShareCode } from '../src/lib/shareCode';
+import { parseNumberText } from '../src/lib/numberText';
+import { searchEverything } from '../src/lib/globalSearch';
 
 let fail = 0;
 const ok = (cond: unknown, msg: string) => { if (!cond) { fail++; console.error('FAIL', msg); } };
@@ -94,4 +96,23 @@ console.log('Backup validation passed: all checks');
   const m = mergeDeep(base, { pieceLevels: { 'gear.helmet': 20 } });
   if (!(m.pieceLevels['gear.helmet'] === 20 && m.pieceLevels['gear.armour'] === 18 && m.pieceLevels['gear.weapon'] === 20 && m.from === 20 && m.owned.food === 5)) { console.error('FAIL: partial equipment import keeps other pieces'); process.exit(1); }
   console.log('Nested merge checks passed');
+}
+
+// Number boxes, Citadel flag in codes, oversized codes, search uses current records
+{
+  const fail = (m: string) => { console.error('FAIL: ' + m); process.exit(1); };
+  const cases: [string, { decimal?: boolean; negative?: boolean }, number | null][] = [
+    ['1,500', {}, 1500], ['12.5', {}, null], ['12.5', { decimal: true }, 12.5], ['-50', {}, null], ['-50', { negative: true }, -50],
+    ['1.5M', {}, 1_500_000], ['2k', {}, 2000], ['1B', {}, 1e9], ['1.2345K', {}, null], ['abc', {}, null], ['1,50', {}, null], ['', {}, null], ['.5', { decimal: true }, 0.5],
+  ];
+  for (const [t, o, want] of cases) if (parseNumberText(t, o) !== want) fail(`number box reads "${t}" ${JSON.stringify(o)} as ${want}`);
+  if (citadelFromCode({ from: 15, to: 25, levelSet: false }).from !== undefined) fail('code with an unset Citadel leaves the level alone');
+  if (citadelFromCode({ from: 15, to: 25, levelSet: true }).levelSet !== true) fail('code with a set Citadel keeps the flag');
+  if (citadelFromCode({ from: 15, to: 25 }).from !== undefined) fail('older code with starting values is not treated as set');
+  if (citadelFromCode({ from: 22, to: 25 }).levelSet !== true) fail('older code with a changed level is treated as set');
+  let threw = false; try { readShareCode('FC1.' + 'A'.repeat(400_000), heroes); } catch (e) { threw = /too long/.test(String(e)); }
+  if (!threw) fail('oversized code refused before decoding');
+  const live = searchEverything('zzqtest', [], 40, { heroes: [{ id: 'zzqtest', name: 'Zzqtest', rarity: 5, element: 'Fire', unitType: 'Archer', title: '', role: '' } as never], shops: [], sophia: [] });
+  if (!live.some((r) => r.kind === 'Hero' && r.title === 'Zzqtest')) fail('search uses current hero records');
+  console.log('Number box, Citadel flag, size limit and search checks passed');
 }

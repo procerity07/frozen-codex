@@ -6,7 +6,7 @@ import type { Element, Hero, Rarity, UnitType } from '@/types/game';
 import { listHeroes } from '@/db/repo';
 import { bondGifts, bondGroups, bondLevels, curioStarCosts, heroCurios, heroes as seedHeroes, troopTriangle } from '@/data/seed';
 import { elementColors, palette, rarityColors, space, troopColors, type } from '@/theme';
-import { AdvancedLink, ModeTabs, useDetailMode, Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ElementEmblem, EmptyState, Field, NumberField, Row, Screen, SectionHeader, Segmented, Stat, Table, TroopEmblem } from '@/components/ui';
+import { AdvancedLink, ModeTabs, useDetailMode, DetailModeContext, Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ElementEmblem, EmptyState, Field, NumberField, Row, Screen, SectionHeader, Segmented, Stat, Table, TroopEmblem } from '@/components/ui';
 import { HeroCard } from '@/components/domain/HeroCard';
 import { ElementWheel, TroopTriangle } from '@/components/domain/CounterVisualizers';
 import { useDataVersion } from '@/store/useLiveData';
@@ -156,6 +156,7 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
   }
 
   return (
+    <DetailModeContext.Provider value={mode}>
     <Screen>
       <View style={{ marginTop: space.sm }}><ModeTabs mode={mode} onChange={setMode} /></View>
       <Row style={{ gap: space.xs }}>
@@ -203,6 +204,7 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
       ))}
       <Text style={[type.caption, { marginTop: space.sm }]}>Bonuses show — where the wiki doesn't list a value for that enhancement level, and those are left out of the troop capacity total.</Text>
     </Screen>
+    </DetailModeContext.Provider>
   );
 }
 
@@ -210,6 +212,7 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
 function Reference() {
   const [mode, setMode] = useDetailMode();
   return (
+    <DetailModeContext.Provider value={mode}>
     <Screen>
       <View style={{ marginTop: space.sm }}><ModeTabs mode={mode} onChange={setMode} /></View>
       <CollapsibleSection title="Matchups" subtitle="Element wheel, troop triangle, formations" initiallyOpen={false}><Counters /></CollapsibleSection>
@@ -218,6 +221,7 @@ function Reference() {
       <CollapsibleSection title="Curios" subtitle="Ascend calculator, star costs, encyclopedia" initiallyOpen={false}><Curios /></CollapsibleSection>
       </>}
     </Screen>
+    </DetailModeContext.Provider>
   );
 }
 

@@ -4,7 +4,7 @@ import { Stack } from 'expo-router';
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { BoxSelect, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
-import { BottomSheet, Button, Chip, ChipRow, Field, ModeTabs, NumberField, Row, Screen, SectionHeader, haptic, type DetailMode , useDetailMode } from '@/components/ui';
+import { BottomSheet, Button, Chip, ChipRow, Field, ModeTabs, NumberField, Row, Screen, SectionHeader, haptic, type DetailMode , useDetailMode, DetailModeContext } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
@@ -437,6 +437,7 @@ export default function HivePlanner() {
   };
 
   return (
+    <DetailModeContext.Provider value={mode}>
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Hive Planner' }} />
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
@@ -679,6 +680,7 @@ export default function HivePlanner() {
         onDelete={deletePlan} />
       <ImportSheet open={panel === 'import'} onClose={() => setPanel('none')} onImport={(h) => { saveHive(h); setActiveId(h.id); }} />
     </View>
+    </DetailModeContext.Provider>
   );
 }
 

@@ -11,7 +11,7 @@ import {
 } from '@/data/seed';
 import type { CitadelLevel } from '@/types/game';
 import { palette, space, troopColors, type } from '@/theme';
-import { Accordion, Badge, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, DetailView, ModeTabs, useDetailMode, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem, haptic } from '@/components/ui';
+import { Accordion, Badge, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, DetailView, ModeTabs, useDetailMode, DetailModeContext, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem, haptic } from '@/components/ui';
 import { citadelIsSet } from '@/components/domain/MyAccount';
 import { useAppStore } from '@/store/useAppStore';
 import { BUILDING_ID, fmt, fmtFull, planCitadel } from '@/lib/calculators';
@@ -113,6 +113,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         )
   );
   return (
+    <DetailModeContext.Provider value={dm}>
     <>
       <FocusNext kind={kind} />
       <ModeTabs mode={dm} onChange={setDm} />
@@ -203,6 +204,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
       />
       <ConfidenceNote confidence="estimate" />
     </>
+    </DetailModeContext.Provider>
   );
 }
 

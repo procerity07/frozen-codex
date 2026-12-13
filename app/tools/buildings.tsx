@@ -3,7 +3,7 @@ import { Stack, router } from 'expo-router';
 import { Calculator } from 'lucide-react-native';
 import { buildings, buildingCosts, CITADEL_MAX } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { AdvancedLink, Badge, Button, Card, ModeTabs, Row, Screen, SectionHeader, Stepper, useDetailMode } from '@/components/ui';
+import { AdvancedLink, Badge, Button, Card, ModeTabs, Row, Screen, SectionHeader, Stepper, useDetailMode, DetailModeContext } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { costLine, NextUpgrades } from '@/components/domain/NextUpgrades';
 import { citadelIsSet } from '@/components/domain/MyAccount';
@@ -31,6 +31,7 @@ export default function MyBuildings() {
   const behind = rows.filter((r) => r.lv !== undefined && r.gap > 0 && r.unlocked).sort((x, y) => y.gap - x.gap);
 
   return (
+    <DetailModeContext.Provider value={mode}>
     <Screen>
       <Stack.Screen options={{ title: 'My Buildings' }} />
       <ModeTabs mode={mode} onChange={setMode} />
@@ -84,5 +85,6 @@ export default function MyBuildings() {
         </Card>
       ))}
     </Screen>
+    </DetailModeContext.Provider>
   );
 }

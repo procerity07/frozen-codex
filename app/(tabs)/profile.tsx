@@ -11,7 +11,7 @@ import { MyStatsCard } from '@/components/domain/MyStatsCard';
 import { MyAccount } from '@/components/domain/MyAccount';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
 import { ShareAccount } from '@/components/domain/ShareAccount';
-import { AdvancedLink, ModeTabs, useDetailMode, Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic, FadeView } from '@/components/ui';
+import { AdvancedLink, ModeTabs, useDetailMode, DetailModeContext, Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic, FadeView } from '@/components/ui';
 import { listHeroes } from '@/db/repo';
 import { civilBonuses, clampEntry, enhancementLabel, type CivilBonus } from '@/lib/roster';
 import { skillsCheckedInGame } from '@/lib/heroData';
@@ -64,6 +64,7 @@ export default function ProfileScreen() {
   const b = s.citadel.bonuses;
 
   return (
+    <DetailModeContext.Provider value={mode}>
     <Screen scrollTop>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <ProfileSwitcher />
@@ -161,5 +162,6 @@ export default function ProfileScreen() {
 
       </FadeView>) : null}
     </Screen>
+    </DetailModeContext.Provider>
   );
 }

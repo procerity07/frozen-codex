@@ -7,7 +7,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { guides } from '@/data/seed';
 import { useShops } from '@/services/content';
 import { palette, space, type, verdictColors } from '@/theme';
-import { Accordion, AdvancedLink, Badge, Card, Chip, ChipRow, ModeTabs, Row, Screen, SectionHeader, Segmented, useDetailMode } from '@/components/ui';
+import { Accordion, AdvancedLink, Badge, Card, Chip, ChipRow, ModeTabs, Row, Screen, SectionHeader, Segmented, useDetailMode, DetailModeContext } from '@/components/ui';
 import type { Verdict } from '@/types/game';
 
 const VIEWS = ['Guides', 'Shops', 'Items'] as const;
@@ -61,6 +61,7 @@ function ShopAdvisor() {
     );
   };
   return (
+    <DetailModeContext.Provider value={mode}>
     <Screen scrollTop sticky={<View style={{ backgroundColor: palette.bg, paddingTop: space.sm }}>
       <View style={{ paddingHorizontal: space.lg }}>
         <Segmented options={['f2p', 'spender'] as const} value={profile} onChange={setProfile} labels={{ f2p: 'F2P', spender: 'Low / Mid Spender' }} />
@@ -88,6 +89,7 @@ function ShopAdvisor() {
       })}
       {!adv ? <AdvancedLink label="Show why each item is rated" onPress={() => setMode('advanced')} /> : null}
     </Screen>
+    </DetailModeContext.Provider>
   );
 }
 

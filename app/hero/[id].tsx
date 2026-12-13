@@ -13,7 +13,7 @@ import { SoulficeCard } from '@/components/domain/SoulficeCard';
 import { CurioCard } from '@/components/domain/CurioCard';
 import { HeroUpgradePlanner } from '@/components/domain/UpgradeTools';
 import { elementColors, palette, rarityColors, rarityLabels, space, tint, type } from '@/theme';
-import { Badge, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, RarityStars, Row, Screen, CollapsibleSection, MoreText, TroopEmblem, FadeView, ModeTabs, type DetailMode , useDetailMode } from '@/components/ui';
+import { Badge, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, RarityStars, Row, Screen, CollapsibleSection, MoreText, TroopEmblem, FadeView, ModeTabs, type DetailMode , useDetailMode, DetailModeContext } from '@/components/ui';
 import { combatRoleLabel, isFieldVerified, skillsCheckedInGame } from '@/lib/heroData';
 import { GameTabs } from '@/components/domain/GameUI';
 import { MyHeroCard } from '@/components/domain/MyHeroCard';
@@ -90,6 +90,7 @@ export default function HeroDetail() {
   const roleLabel = combatRoleLabel(hero);
 
   return (
+    <DetailModeContext.Provider value={mode}>
     <Screen scrollTop>
       <Stack.Screen options={{ title: hero.name }} />
       <Card style={{ borderColor: tint(rc, 0.5) }}>
@@ -248,5 +249,6 @@ export default function HeroDetail() {
       </FadeView>) : null}
       <ReportMistake subject={`Hero: ${hero.name}`} />
     </Screen>
+    </DetailModeContext.Provider>
   );
 }

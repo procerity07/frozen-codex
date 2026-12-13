@@ -8,7 +8,7 @@ import { listEvents } from '@/db/repo';
 import { eventCurrencies, royalArmsRace } from '@/data/seed';
 import { useDataVersion, useEvents } from '@/store/useLiveData';
 import { palette, radius, space, type } from '@/theme';
-import { AdvancedLink, ModeTabs, useDetailMode, Badge, Button, Card, Chip, ChipRow, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
+import { AdvancedLink, ModeTabs, useDetailMode, DetailModeContext, Badge, Button, Card, Chip, ChipRow, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
 import { toggleEventAlarm } from '@/services/eventAlarms';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
@@ -182,6 +182,7 @@ function PlannerSections() {
   const [openDays, setOpenDays] = useState<Record<string, boolean>>({});
   const [mode, setMode] = useDetailMode();
   return (
+    <DetailModeContext.Provider value={mode}>
     <>
       <View style={{ marginTop: space.md }}><ModeTabs mode={mode} onChange={setMode} /></View>
       <SectionHeader title="Ace Lord week planner" subtitle="Daily theme, side events and Royal Arms Race" />
@@ -220,6 +221,7 @@ function PlannerSections() {
       ))}
       </>}
     </>
+    </DetailModeContext.Provider>
   );
 }
 

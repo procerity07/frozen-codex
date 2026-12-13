@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { Card, Chip, ChipRow, DetailView, ModeTabs, useDetailMode, NumberField, Row, SectionHeader, Segmented, Stat } from '@/components/ui';
+import { Card, Chip, ChipRow, DetailView, ModeTabs, useDetailMode, DetailModeContext, NumberField, Row, SectionHeader, Segmented, Stat } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { civilBonuses } from '@/lib/roster';
 import { fmtFull } from '@/lib/calculators';
@@ -38,13 +38,14 @@ export function TrainingCalc() {
   const totalCut = Math.min(100, (s.costCutPct ?? 0) + (costDown ? COST_DOWN_PCT : 0));
   const r = trainingCost({ count: s.count ?? 0, perTroop: per, speedPct: s.speedPct ?? 0, costCutPct: totalCut, capacity: s.capacity ?? 0 }, tier);
   const canAfford = affordable({ food: s.haveFood, wood: s.haveWood, stone: s.haveStone, iron: s.haveIron }, per, totalCut);
-  const filled = RESOURCES.some((k) => per[k] > 0);
-  // Costs never typed in are unknown, not free: results then show a known minimum.
+  // Costs never typed in are unknown, not free: results then show a known minimum. A cost typed as 0 counts.
   const missing = RESOURCES.filter((k) => saved.trainingCosts?.[costKey(k)] === undefined);
+  const filled = missing.length < RESOURCES.length;
   const missingNote = missing.length ? `Not entered: ${missing.map((k) => LABEL[k]).join(', ')}. Enter 0 if a resource is really not needed.` : '';
   const [dm, setDm] = useDetailMode();
 
   return (
+    <DetailModeContext.Provider value={dm}>
     <>
     <ModeTabs mode={dm} onChange={setDm} />
     <DetailView mode={dm} onModeChange={setDm} advancedLabel="Training speed, cost cuts and batch size"
@@ -133,5 +134,6 @@ export function TrainingCalc() {
       </>}
     />
     </>
+    </DetailModeContext.Provider>
   );
 }

@@ -38,6 +38,8 @@ export function makeShareCode(d: ShareData): string {
 /** Decodes and fully checks a code with the same rules as backup files. Throws before anything is changed when
  *  any part is unusable, so a bad code can never half-load. Unknown heroes are skipped and counted. */
 export function readShareCode(code: string, heroes: Pick<Hero, 'id' | 'rarity'>[]): ShareData & { skipped: number; warnings: string[] } {
+  // A full account is a few kilobytes; anything far larger is refused before it is decoded.
+  if (code.length > 300_000) throw new Error('This code is too long to be a Frozen Codex share code. Nothing was changed.');
   const t = code.trim().replace(/\s+/g, '');
   const i = t.indexOf(PREFIX);
   if (i < 0) throw new Error('This is not a Frozen Codex share code.');
@@ -95,3 +97,14 @@ export function mergeDeep<T>(base: T, add: unknown): T {
   for (const [k, v] of Object.entries(add)) o[k] = mergeDeep(base[k], v);
   return o as T;
 }
+
+/** The Citadel part of a code. A code that says the level was never entered leaves your level alone; older codes
+ *  without the flag count as entered only if the level or goal differs from the starting values. */
+export function citadelFromCode(c: Partial<P['citadel']>): Partial<P['citadel']> {
+  const { levelSet, ...rest } = c;
+  const set = levelSet ?? ('from' in c && (c.from !== 15 || (c.to ?? 25) !== 25));
+  if (set) return { ...rest, levelSet: true };
+  const { from: _f, to: _t, ...other } = rest;
+  return other;
+}
+

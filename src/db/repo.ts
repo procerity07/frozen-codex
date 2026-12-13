@@ -87,6 +87,12 @@ export async function searchSophia(query: string, limit = 25): Promise<SophiaQue
     .map((x) => toSophia(x.r));
 }
 
+/** Every Sophia's Test answer, including ones from downloaded updates. */
+export async function listSophia(): Promise<SophiaQuestion[]> {
+  const db = await getDb();
+  return (await db.getAllAsync<SophiaRow>('SELECT * FROM sophia')).map(toSophia);
+}
+
 export async function countSophia(): Promise<number> {
   const db = await getDb();
   return (await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM sophia'))?.n ?? 0;

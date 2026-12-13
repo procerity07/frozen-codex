@@ -1,6 +1,6 @@
 import { listHeroes } from '@/db/repo';
 import { saveRecovery } from '@/services/backup';
-import { makeShareCode, mergeDeep, readShareCode } from '@/lib/shareCode';
+import { citadelFromCode, makeShareCode, mergeDeep, readShareCode } from '@/lib/shareCode';
 import { citadelIsSet } from '@/components/domain/MyAccount';
 import { MAX_PROFILES, selectPersisted, useAppStore } from '@/store/useAppStore';
 
@@ -33,7 +33,7 @@ export async function loadAccountCode(code: string, asNewProfile = false) {
   if (d.myStats) useAppStore.setState({ myStats: mergeDeep(st.myStats, d.myStats) });
   if (d.speedups) useAppStore.setState({ speedups: mergeDeep(st.speedups, d.speedups) });
   if (d.soulficeChoice) useAppStore.setState({ soulficeChoice: mergeDeep(st.soulficeChoice, d.soulficeChoice) });
-  if (d.citadel) useAppStore.setState({ citadel: mergeDeep(st.citadel, { ...d.citadel, ...('from' in d.citadel ? { levelSet: true } : {}) }) });
+  if (d.citadel) useAppStore.setState({ citadel: mergeDeep(st.citadel, citadelFromCode(d.citadel)) });
   if (d.realm) useAppStore.setState({ realm: mergeDeep(st.realm, d.realm) });
   if (d.troopFocus) st.setTroopFocus(d.troopFocus);
   const now = useAppStore.getState();

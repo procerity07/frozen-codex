@@ -6,7 +6,7 @@ import type { GameEvent } from '@/types/game';
 import { getEvent } from '@/db/repo';
 import { cycleDays, eventCurrencies, heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, EmptyState, ModeTabs, Row, Screen, SectionHeader, type DetailMode , useDetailMode } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, EmptyState, ModeTabs, Row, Screen, SectionHeader, type DetailMode , useDetailMode, DetailModeContext } from '@/components/ui';
 import { toggleEventAlarm } from '@/services/eventAlarms';
 import { useDataVersion } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
@@ -168,6 +168,7 @@ export default function EventDetail() {
   );
 
   return (
+    <DetailModeContext.Provider value={mode}>
     <Screen stickyHeaderIndices={isAce ? undefined : [1]} scrollTop>
       <View>
       <Stack.Screen options={{ title: ev.name }} />
@@ -263,5 +264,6 @@ export default function EventDetail() {
       <ReportMistake subject={`Event: ${ev.name}`} />
       </View>
     </Screen>
+    </DetailModeContext.Provider>
   );
 }
