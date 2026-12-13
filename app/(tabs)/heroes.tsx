@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Search } from 'lucide-react-native';
+import { ArrowUpDown, Search, SlidersHorizontal } from 'lucide-react-native';
 import type { Element, Hero, Rarity, UnitType } from '@/types/game';
 import { listHeroes } from '@/db/repo';
 import { bondGifts, bondGroups, bondLevels, curioStarCosts, heroCurios, heroes as seedHeroes, troopTriangle } from '@/data/seed';
@@ -29,7 +29,7 @@ export default function HeroesScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xs }}>
-        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Codex: 'All Heroes', Mine: 'My Heroes', Reference: 'Hero tools & guides' }} />
+        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Codex: 'All Heroes', Mine: 'My Heroes', Reference: 'Hero Tools' }} />
       </View>
       {view === 'Codex' ? <Codex /> : view === 'Mine' ? <MyHeroes onBrowse={() => setView('Codex')} /> : <Reference />}
     </View>
@@ -45,6 +45,8 @@ function Codex() {
   const [rows, setRows] = useState<Hero[]>([]);
   const roster = useAppStore((s) => s.roster);
   const [own, setOwn] = useState<'all' | 'owned' | 'missing'>('all');
+  const [showFilters, setShowFilters] = useState(false);
+  const extraCount = els.length + rars.length + (own === 'all' ? 0 : 1) + units.filter((u) => u === 'All-round' || u === 'Civil').length;
 
   const dataVersion = useDataVersion();
   useEffect(() => {
@@ -74,19 +76,48 @@ function Codex() {
           <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
             <Row>
               <Search size={16} color={palette.textMuted} />
-              <Field placeholder="Search heroes, skills, sources" value={q} onChangeText={setQ} autoCorrect={false} />
+              <View style={{ flex: 1 }}><Field placeholder="Search heroes, skills, sources" value={q} onChangeText={setQ} autoCorrect={false} /></View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Filters${extraCount ? `, ${extraCount} active` : ''}`}
+                onPress={() => setShowFilters(!showFilters)}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space.sm, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: showFilters || extraCount ? palette.cyan : palette.border }}
+              >
+                <SlidersHorizontal size={16} color={showFilters || extraCount ? palette.cyan : palette.textMuted} />
+                {extraCount ? <Text style={[type.caption, { color: palette.cyan, fontWeight: '700' }]}>{extraCount}</Text> : null}
+              </Pressable>
             </Row>
           </View>
           <ChipRow>
-            <Chip label="Owned" active={own === 'owned'} color={palette.success} onPress={() => setOwn(own === 'owned' ? 'all' : 'owned')} />
-            <Chip label="Missing" active={own === 'missing'} onPress={() => setOwn(own === 'missing' ? 'all' : 'missing')} />
-            {ELEMENTS.map((e) => <Chip key={e} label={e} active={els.includes(e)} color={elementColors[e]} leading={<ElementEmblem element={e} size={16} />} onPress={() => setEls(toggle(els, e))} />)}
+            <Chip label="All troops" active={!units.some((u) => u === 'Infantry' || u === 'Cavalry' || u === 'Archer')} onPress={() => setUnits(units.filter((u) => u !== 'Infantry' && u !== 'Cavalry' && u !== 'Archer'))} />
+            {(['Infantry', 'Cavalry', 'Archer'] as UnitType[]).map((u) => <Chip key={u} label={u} active={units.includes(u)} color={troopColors[u]} leading={<TroopEmblem type={u} size={16} />} onPress={() => setUnits(toggle(units, u))} />)}
           </ChipRow>
-          <ChipRow>
-            {RARITIES.map((r) => <Chip key={r} label={`${r}-Star`} active={rars.includes(r)} color={rarityColors[r]} onPress={() => setRars(toggle(rars, r))} />)}
-            {UNITS.map((u) => <Chip key={u} label={u} active={units.includes(u)} color={troopColors[u]} leading={<TroopEmblem type={u} size={16} />} onPress={() => setUnits(toggle(units, u))} />)}
-          </ChipRow>
-          <Text style={[type.caption, { paddingHorizontal: space.lg }]}>{sorted.length} heroes{focus !== 'All' ? ` · ${focus} heroes listed first` : ''}</Text>
+          {showFilters ? (
+            <View style={{ marginHorizontal: space.lg, marginBottom: space.xs, padding: space.sm, borderRadius: 12, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface, gap: 4 }}>
+              <Text style={type.caption}>Collection</Text>
+              <ChipRow>
+                <Chip label="Owned" active={own === 'owned'} color={palette.success} onPress={() => setOwn(own === 'owned' ? 'all' : 'owned')} />
+                <Chip label="Missing" active={own === 'missing'} onPress={() => setOwn(own === 'missing' ? 'all' : 'missing')} />
+              </ChipRow>
+              <Text style={type.caption}>Element</Text>
+              <ChipRow>
+                {ELEMENTS.map((e) => <Chip key={e} label={e} active={els.includes(e)} color={elementColors[e]} leading={<ElementEmblem element={e} size={16} />} onPress={() => setEls(toggle(els, e))} />)}
+              </ChipRow>
+              <Text style={type.caption}>Rarity</Text>
+              <ChipRow>
+                {RARITIES.map((r) => <Chip key={r} label={`${r}-Star`} active={rars.includes(r)} color={rarityColors[r]} onPress={() => setRars(toggle(rars, r))} />)}
+              </ChipRow>
+              <Text style={type.caption}>Other roles</Text>
+              <ChipRow>
+                {(['All-round', 'Civil'] as UnitType[]).map((u) => <Chip key={u} label={u} active={units.includes(u)} color={troopColors[u]} leading={<TroopEmblem type={u} size={16} />} onPress={() => setUnits(toggle(units, u))} />)}
+              </ChipRow>
+              {extraCount ? <Chip label="Clear filters" onPress={() => { setEls([]); setRars([]); setOwn('all'); setUnits(units.filter((u) => u !== 'All-round' && u !== 'Civil')); }} /> : null}
+            </View>
+          ) : null}
+          <Row style={{ paddingHorizontal: space.lg }}>
+            {focus !== 'All' ? <ArrowUpDown size={14} color={palette.textMuted} /> : null}
+            <Text style={type.caption}>{sorted.length} heroes{focus !== 'All' ? ` · Recommended for your troop type (${focus}) first` : ''}</Text>
+          </Row>
         </View>
       }
       renderItem={({ item }) => (
