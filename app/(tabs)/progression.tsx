@@ -35,7 +35,7 @@ export default function ProgressionScreen() {
       {view === 'Citadel & Buildings' && <><MyProgressCard /><CitadelView /></>}
       {view === 'Equipment' && (
         <>
-          <Text style={[type.caption, { marginTop: space.sm }]}>Open a section, enter your levels, then pick a goal. The cost to reach it shows straight away.</Text>
+          <Text style={[type.caption, { marginTop: space.sm }]}>Open a section and follow the three steps: enter your equipment, choose a target level, see what it needs.</Text>
           <EquipSection title="Gear" icon={Shield} kind="gear"><GearView focus={focus} /></EquipSection>
           <EquipSection title="Runes" icon={Gem} kind="rune"><RunesView focus={focus} /></EquipSection>
           <EquipSection title="Totems" icon={Feather} kind="totem"><TotemsView focus={focus} /></EquipSection>
@@ -89,13 +89,14 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
       <FocusNext kind={kind} />
       <Card style={{ padding: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={type.heading}>1 · Your levels</Text>
-          {have.length ? null : <Badge label="Not set" color={palette.warning} />}
+          <Text style={type.heading}>1 · Your current equipment</Text>
+          <Badge label={`${have.length}/${keys.length} entered`} color={have.length === keys.length ? palette.success : palette.warning} />
         </View>
         <View style={{ marginTop: space.xs, marginBottom: space.sm }}>
-          <Button label="Scan Lord Info screenshots" icon={ScanLine} variant="secondary" onPress={() => router.push('/tools/scan-equipment')} />
-          <Text style={[type.caption, { marginTop: 4 }]}>Quicker than typing: upload your screenshots and the levels fill in.</Text>
+          <Button label="Scan equipment screenshot" icon={ScanLine} onPress={() => router.push('/tools/scan-equipment')} />
+          <Text style={[type.caption, { marginTop: 4 }]}>Quicker than typing: upload your Lord Info screenshots and the levels fill in.</Text>
         </View>
+        <CollapsibleSection title="Or edit levels manually" initiallyOpen={false}>
         <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and use − / + under each one to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
         {grid ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -120,27 +121,22 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
             ))}
           </>
         )}
-        <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Change all at once</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-          <TextInput value={fill} onChangeText={setFill} keyboardType="number-pad" placeholder="Lv" placeholderTextColor={palette.textMuted} accessibilityLabel="Set all to level" style={{ width: 56, borderWidth: 1, borderColor: palette.border, borderRadius: 8, paddingVertical: 6, color: palette.text, backgroundColor: palette.surface, textAlign: 'center' }} />
-          <Chip label="Set all" onPress={() => { const x = parseInt(fill, 10); if (!Number.isNaN(x)) bulk(() => x); }} />
-          <Chip label="+1 all" onPress={() => bulk((_, v) => (v === undefined ? undefined : v + 1))} />
-          <Chip label="−1 all" onPress={() => bulk((_, v) => (v === undefined ? undefined : v - 1))} />
-          <Chip label="Clear" onPress={() => { bulk(() => undefined); const n = { ...c.pieceStars }; for (const k of keys) delete n[k]; setCitadel({ pieceStars: n }); }} />
-        </View>
-        <Text style={[type.caption, { marginTop: space.sm, marginBottom: 4 }]}>Set all stars</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {[2, 3, 4, 5, 6, 7, 8].filter((x) => x >= base).map((x) => (
-            <Chip key={x} label={`${x}★`} onPress={() => { const n = { ...c.pieceStars }; for (const k of keys) n[k] = x; haptic(); setCitadel({ pieceStars: n }); }} />
+        </CollapsibleSection>
+      </Card>
+      <Card style={{ padding: space.md }}>
+        <Text style={type.heading}>2 · Choose your target level</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: space.xs }}>
+          {[...new Set([15, 20, 25, max])].filter((x) => x <= max && x >= mine).sort((a, b) => a - b).map((x) => (
+            <Chip key={x} label={x === max ? `Lv. ${x} (max)` : `Lv. ${x}`} active={top === x} onPress={() => { haptic(); setCitadel({ equipGoals: { ...c.equipGoals, [kind]: x } }); }} />
           ))}
         </View>
+        <Stepper label="Exact level" value={top} min={mine} max={max} onChange={(n) => setCitadel({ equipGoals: { ...c.equipGoals, [kind]: n } })} />
       </Card>
       <Card style={{ padding: space.md }} accent={have.length && mine < top ? palette.gold : palette.success}>
-        <Text style={type.heading}>2 · Your goal</Text>
-        <Stepper label="Goal" value={top} min={mine} max={max} onChange={(n) => setCitadel({ equipGoals: { ...c.equipGoals, [kind]: n } })} />
-        {!have.length ? <Text style={type.caption}>Enter your levels above to see the cost.</Text> : mine >= top ? <Text style={[type.body, { color: palette.success }]}>Every piece you entered is at the goal.</Text> : (
+        <Text style={type.heading}>3 · Your upgrade requirements</Text>
+        {!have.length ? <Text style={type.caption}>Enter your levels in step 1 to see the cost.</Text> : mine >= top ? <Text style={[type.body, { color: palette.success }]}>Every piece you entered is at the target.</Text> : (
           <>
-            <Text style={[type.caption, { marginTop: 4 }]}>{`Cost to bring ${have.filter((v) => v < top).length} pieces up to Lv. ${top}`}</Text>
+            <Text style={[type.caption, { marginTop: 4 }]}>{`Total to bring ${have.filter((v) => v < top).length} pieces up to Lv. ${top}`}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginTop: 4 }}>
               <Stat label="Essence" value={fmt(gap.essence)} color={palette.gold} />
               {gap.spinel ? <Stat label="Spinel" value={fmt(gap.spinel)} /> : null}
@@ -151,15 +147,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
           </>
         )}
       </Card>
-      <CollapsibleSection title="Star promotion" subtitle="Spinel (+ Crystal) per star" initiallyOpen={false}>
-        <Text style={[type.caption, { marginBottom: 4 }]}>Ascend raises a piece by one star and boosts its stats. Reaching 7★ also unlocks Modification. Costs are from in-game Ascend screens.</Text>
-        {[2, 3, 4, 5, 6, 7].filter((f) => f >= base).map((f) => { const st = ascendCosts[kind]?.steps[f]; const mineN = keys.filter((k) => c.pieceStars?.[k] === f).length; return (
-          <Text key={f} style={[type.body, { color: st ? palette.text : palette.textMuted }]}>{`${f}★ → ${f + 1}★: ${st ? `${st.spinel.toLocaleString()} Spinel${st.crystal ? ` + ${st.crystal} Crystal` : ''}` : 'not known yet'}${mineN ? `  · ${mineN} of yours` : ''}`}</Text>
-        ); })}
-        <Chip label="Help fill the gaps" onPress={() => router.push('/tools/data-gaps')} />
-      </CollapsibleSection>
-      {about ? <CollapsibleSection title="How it works" initiallyOpen={false}>{about}</CollapsibleSection> : null}
-      {bands.length ? <CollapsibleSection title="Cost per level" subtitle={`Lv. ${mine + 1}–${top}`} initiallyOpen={false}>
+      {bands.length ? <CollapsibleSection title="View detailed cost breakdown" subtitle={`Lv. ${mine + 1}–${top}`} initiallyOpen={false}>
       {bands.map((band, i) => (
         <Accordion key={band[0]!.level} title={`Levels ${band[0]!.level}–${band[band.length - 1]!.level}`} subtitle={`Essence total ${fmtFull(band.reduce((s, r) => s + r.essence, 0))}`} initiallyOpen={i === 0}>
           <Table
@@ -175,6 +163,28 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         </Accordion>
       ))}
       </CollapsibleSection> : null}
+      <CollapsibleSection title="Advanced controls and star promotion" subtitle="Change many pieces at once, star costs" initiallyOpen={false}>
+        <Text style={[type.caption, { marginBottom: 4 }]}>Change all at once</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+          <TextInput value={fill} onChangeText={setFill} keyboardType="number-pad" placeholder="Lv" placeholderTextColor={palette.textMuted} accessibilityLabel="Set all to level" style={{ width: 56, borderWidth: 1, borderColor: palette.border, borderRadius: 8, paddingVertical: 6, color: palette.text, backgroundColor: palette.surface, textAlign: 'center' }} />
+          <Chip label="Set all" onPress={() => { const x = parseInt(fill, 10); if (!Number.isNaN(x)) bulk(() => x); }} />
+          <Chip label="+1 all" onPress={() => bulk((_, v) => (v === undefined ? undefined : v + 1))} />
+          <Chip label="−1 all" onPress={() => bulk((_, v) => (v === undefined ? undefined : v - 1))} />
+          <Chip label="Clear" onPress={() => { bulk(() => undefined); const n = { ...c.pieceStars }; for (const k of keys) delete n[k]; setCitadel({ pieceStars: n }); }} />
+        </View>
+        <Text style={[type.caption, { marginTop: space.sm, marginBottom: 4 }]}>Set all stars</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {[2, 3, 4, 5, 6, 7, 8].filter((x) => x >= base).map((x) => (
+            <Chip key={x} label={`${x}★`} onPress={() => { const n = { ...c.pieceStars }; for (const k of keys) n[k] = x; haptic(); setCitadel({ pieceStars: n }); }} />
+          ))}
+        </View>
+        <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Star promotion (Spinel + Crystal per star)</Text>
+        {[2, 3, 4, 5, 6, 7].filter((f) => f >= base).map((f) => { const st = ascendCosts[kind]?.steps[f]; const mineN = keys.filter((k) => c.pieceStars?.[k] === f).length; return (
+          <Text key={f} style={[type.body, { color: st ? palette.text : palette.textMuted }]}>{`${f}★ → ${f + 1}★: ${st ? `${st.spinel.toLocaleString()} Spinel${st.crystal ? ` + ${st.crystal} Crystal` : ''}` : 'not known yet'}${mineN ? `  · ${mineN} of yours` : ''}`}</Text>
+        ); })}
+        <Chip label="Help fill the gaps" onPress={() => router.push('/tools/data-gaps')} />
+      </CollapsibleSection>
+      {about ? <CollapsibleSection title="How it works" initiallyOpen={false}>{about}</CollapsibleSection> : null}
       <ConfidenceNote confidence="estimate" />
     </>
   );
