@@ -7,23 +7,22 @@ import { useAppStore } from '@/store/useAppStore';
 import { eventPrep } from '@/lib/eventPrep';
 
 /** "Use today / save for later" checklist for this week's Ace Lord or Arms Race. */
-export function EventPrepCard({ now }: { now: Date }) {
+export function EventPrepCard({ now, inline }: { now: Date; inline?: boolean }) {
   const anchor = useAppStore((s) => s.aceLordAnchorWeek);
   const p = eventPrep(now, anchor);
   const names = (list: { label: string }[]) => list.map((i) => i.label).join(', ');
-  return (
-    <CollapsibleSection title="What to use today" icon={PackageCheck} subtitle={`${p.event}: what to use today and what to save for later this week`} initiallyOpen={false}>
+  const body = (
       <Card>
         {p.today ? (
           <View style={{ marginBottom: space.sm }}>
-            <Text style={[type.caption, { color: palette.success }]}>USE TODAY · Day {p.today.day} {p.today.label}</Text>
-            <Text style={type.body}>{p.today.items.length ? names(p.today.items) : 'No saved items score today.'}</Text>
+            <Text style={[type.heading, { color: palette.success }]}>Use today · Day {p.today.day} {p.today.label}</Text>
+            <Text style={[type.body, { fontWeight: '600' }]}>{p.today.items.length ? names(p.today.items) : 'No saved items score today.'}</Text>
           </View>
         ) : null}
         {p.holdBack.length ? (
           <View style={{ marginBottom: space.sm }}>
-            <Text style={[type.caption, { color: palette.gold }]}>DON'T USE YET</Text>
-            <Text style={type.body}>{names(p.holdBack)}</Text>
+            <Text style={[type.heading, { color: palette.gold }]}>Don't use yet</Text>
+            <Text style={[type.body, { fontWeight: '600' }]}>{names(p.holdBack)}</Text>
           </View>
         ) : null}
         {p.later.map((d) => (
@@ -34,6 +33,11 @@ export function EventPrepCard({ now }: { now: Date }) {
         ))}
         <Pressable onPress={() => router.push(`/event/${p.eventId}`)}><Text style={[type.caption, { color: palette.cyan, marginTop: space.xs }]}>See points per item in {p.event} → Plan my points</Text></Pressable>
       </Card>
+  );
+  if (inline) return body;
+  return (
+    <CollapsibleSection title="What to use today" icon={PackageCheck} subtitle={`${p.event}: what to use today and what to save for later this week`} initiallyOpen={!!p.today}>
+      {body}
     </CollapsibleSection>
   );
 }

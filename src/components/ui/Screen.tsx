@@ -4,7 +4,7 @@ import { ArrowUp } from 'lucide-react-native';
 import { palette, space } from '@/theme';
 
 /** Scrollable page. `scrollTop` shows a floating ↑ button after scrolling down a long page. */
-type Scroller = { scrollTo: (o: { y: number; animated?: boolean }) => void };
+export type Scroller = { scrollTo: (o: { y: number; animated?: boolean }) => void; scrollToEnd?: (o?: { animated?: boolean }) => void };
 /** `scrollRef` lets a screen scroll itself, e.g. to a section. */
 export function Screen({ children, sticky, scrollTop, scrollRef, ...rest }: { children: ReactNode; sticky?: ReactNode; scrollTop?: boolean; scrollRef?: { current: Scroller | null } } & ScrollViewProps) {
   const own = useRef<Scroller | null>(null);
