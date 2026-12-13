@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { Card, Chip, ChipRow, NumberField, Row, SectionHeader, Segmented, Stat } from '@/components/ui';
+import { Card, Chip, ChipRow, DetailView, NumberField, Row, SectionHeader, Segmented, Stat } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { civilBonuses } from '@/lib/roster';
 import { fmtFull } from '@/lib/calculators';
@@ -42,6 +42,8 @@ export function TrainingCalc() {
 
   return (
     <>
+    <DetailView advancedLabel="Training speed, cost cuts and batch size"
+      essential={<>
       <Text style={[type.bodySecondary, { marginTop: space.sm }]}>Work out the resources, time and power for training troops. Enter one troop's cost from the in-game training screen once; it is remembered for each tier.</Text>
       <View style={{ marginTop: space.md }}><Segmented options={TYPES} value={troop} onChange={setTroop} /></View>
       <ChipRow>
@@ -57,29 +59,11 @@ export function TrainingCalc() {
         <View style={{ marginTop: space.sm }}><NumberField label="Training time per troop (seconds)" value={per.seconds} onChange={(v) => setPer('seconds', v)} suffix="s" /></View>
       </Card>
 
-      <SectionHeader title="Your bonuses" />
+      <SectionHeader title="How many to train?" />
       <Card>
         <NumberField label="Troops to train" value={s.count ?? 0} onChange={(v) => set('count', v)} />
         <ChipRow>{AMOUNTS.map((a) => <Chip key={a} label={fmtFull(a)} active={s.count === a} onPress={() => set('count', a)} />)}</ChipRow>
-        <Row style={{ marginTop: space.sm }}>
-          <NumberField label="Training speed bonus" value={s.speedPct ?? 0} onChange={(v) => set('speedPct', v)} suffix="%" />
-          <NumberField label="Training cost reduction" value={s.costCutPct ?? 0} onChange={(v) => set('costCutPct', Math.min(100, v))} suffix="%" />
-        </Row>
-        <Pressable onPress={() => set('costDown', costDown ? 0 : 1)} style={{ marginTop: space.sm }}>
-          <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-            <View style={{ flex: 1 }}>
-              <Text style={type.body}>Cost Down talent active (−{COST_DOWN_PCT}%)</Text>
-              <Text style={type.caption}>Military talent: training and healing cost −25% for 60 min, 24 h cooldown. Added to your cost reduction above.</Text>
-            </View>
-            <Switch value={costDown} onValueChange={(on) => set('costDown', on ? 1 : 0)} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
-          </Row>
-        </Pressable>
-        <View style={{ marginTop: space.sm }}><NumberField label="Training capacity (troops per batch)" value={s.capacity ?? 0} onChange={(v) => set('capacity', v)} /></View>
-        <Text style={[type.caption, { marginTop: space.sm }]}>
-          Use the totals from your Lord stats (research, VIP, buffs and heroes). {heroSpeed ? `Your owned heroes add +${heroSpeed}% training speed (already part of your in-game total).` : 'Fiona, Carvell and Schubert add training speed; Fiona also cuts training cost; Lucia adds capacity.'}
-        </Text>
       </Card>
-
       <SectionHeader title="Result" />
       <Card>
         {!filled || !((s.count ?? 0) > 0) ? (
@@ -103,6 +87,31 @@ export function TrainingCalc() {
         <Row style={{ marginTop: space.sm }}>{(['haveStone', 'haveIron'] as const).map((k) => <NumberField key={k} label={k === 'haveStone' ? 'Stone' : 'Iron'} value={s[k] ?? 0} onChange={(v) => set(k, v)} />)}</Row>
         <Text style={[type.heading, { marginTop: space.md, color: palette.success }]}>{filled ? `${fmtFull(canAfford)} ${TROOP_TIERS[troop][tier - 1]}` : 'Enter the cost of one troop first'}</Text>
       </Card>
+      </>}
+      advanced={<>
+      <SectionHeader title="Your bonuses" subtitle="Speed, cost cuts and batch size. Saved values count in both views." />
+      <Card>
+        <Row>
+          <NumberField label="Training speed bonus" value={s.speedPct ?? 0} onChange={(v) => set('speedPct', v)} suffix="%" />
+          <NumberField label="Training cost reduction" value={s.costCutPct ?? 0} onChange={(v) => set('costCutPct', Math.min(100, v))} suffix="%" />
+        </Row>
+        <Pressable onPress={() => set('costDown', costDown ? 0 : 1)} style={{ marginTop: space.sm }}>
+          <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flex: 1 }}>
+              <Text style={type.body}>Cost Down talent active (−{COST_DOWN_PCT}%)</Text>
+              <Text style={type.caption}>Military talent: training and healing cost −25% for 60 min, 24 h cooldown. Added to your cost reduction above.</Text>
+            </View>
+            <Switch value={costDown} onValueChange={(on) => set('costDown', on ? 1 : 0)} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+          </Row>
+        </Pressable>
+        <View style={{ marginTop: space.sm }}><NumberField label="Training capacity (troops per batch)" value={s.capacity ?? 0} onChange={(v) => set('capacity', v)} /></View>
+        <Text style={[type.caption, { marginTop: space.sm }]}>
+          Use the totals from your Lord stats (research, VIP, buffs and heroes). {heroSpeed ? `Your owned heroes add +${heroSpeed}% training speed (already part of your in-game total).` : 'Fiona, Carvell and Schubert add training speed; Fiona also cuts training cost; Lucia adds capacity.'}
+        </Text>
+      </Card>
+
+      </>}
+    />
     </>
   );
 }

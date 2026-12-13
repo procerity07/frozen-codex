@@ -26,8 +26,8 @@ export function searchEverything(query: string, events: GameEvent[], limit = 40)
   for (const h of heroes) add({ kind: 'Hero', title: h.name, detail: `${h.rarity}★ ${h.element} ${h.unitType}`, href: `/hero/${h.id}` }, `${h.title} ${h.role}`);
   for (const e of events) add({ kind: 'Event', title: e.name, detail: e.cadence, href: `/event/${e.id}` }, `${e.summary} ${e.category}`);
   for (const c of heroCurios) add({ kind: 'Curio', title: c.name, detail: `${c.heroName}'s curio`, href: heroes.some((h) => h.id === c.heroId) ? `/hero/${c.heroId}` : '/heroes' }, `${c.heroName} ${c.exclusive.map((a) => a.name).join(' ')}`);
-  for (const g of guides) add({ kind: 'Guide', title: g.title, detail: g.summary, href: '/guides' }, g.sections.map((s) => `${s.heading} ${s.points.join(' ')}`).join(' '));
-  for (const sh of shops) for (const it of sh.items) add({ kind: 'Shop item', title: it.name, detail: `${sh.name} · ${it.price}`, href: '/guides' }, sh.name);
+  for (const g of guides) add({ kind: 'Guide', title: g.title, detail: g.summary, href: '/tools/guides?view=Guides' }, g.sections.map((s) => `${s.heading} ${s.points.join(' ')}`).join(' '));
+  for (const sh of shops) for (const it of sh.items) add({ kind: 'Shop item', title: it.name, detail: `${sh.name} · ${it.price}`, href: '/tools/guides?view=Shops' }, sh.name);
   for (const s of sophiaQuestions) add({ kind: "Sophia's Test", title: s.answer, detail: s.question, href: `/tools/sophia?q=${encodeURIComponent(query.trim())}` }, `${s.question} ${s.keywords.join(' ')}`);
   const kindRank: Record<ResultKind, number> = { Hero: 0, Event: 1, Curio: 2, Guide: 3, 'Shop item': 4, "Sophia's Test": 5 };
   return out.sort((a, b) => b.score - a.score || kindRank[a.kind] - kindRank[b.kind] || a.title.localeCompare(b.title)).slice(0, limit);

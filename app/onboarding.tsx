@@ -71,6 +71,24 @@ export default function Onboarding() {
               }} />
           </View>
 
+          <Text style={[type.body, { fontWeight: '600', marginTop: space.md }]}>How much detail do you want?</Text>
+          <View style={{ marginTop: space.xs }}>
+            {([['essential', "I'm new, or I want it simple", 'Key numbers and what to do first. Every screen still has an Advanced tab.'], ['advanced', 'Show me all the numbers', 'Full tables, level-by-level costs and every control, straight away.']] as const).map(([k, label, hint]) => {
+              const on = (s.displayMode ?? 'essential') === k;
+              return (
+                <Pressable key={k} onPress={() => s.setDisplayMode(k)} accessibilityRole="radio" accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: 8 }}>
+                  <View style={{ width: 24, height: 24, marginTop: 1, borderRadius: 12, borderWidth: 2, borderColor: on ? palette.text : palette.borderStrong, alignItems: 'center', justifyContent: 'center' }}>
+                    {on ? <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: palette.text }} /> : null}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[type.body, { fontSize: 17 }]}>{label}</Text>
+                    <Text style={type.caption}>{hint}</Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+
           <Text style={[type.body, { fontWeight: '600', marginTop: space.md }]}>Which realm are you in?</Text>
           <View style={{ marginTop: space.xs }}>
             <Field value={s.realm.number} onChangeText={(v) => s.setRealm({ number: v })} keyboardType="numeric" placeholder="Realm number (optional)" />

@@ -28,9 +28,9 @@ export const GROUPS: { title: string; tools: Tool[] }[] = [
     { label: 'Matchups', sub: 'Troop and element counters', icon: Swords, href: '/heroes?view=Reference' as Href, keys: 'counter troop triangle element' },
   ] },
   { title: 'Knowledge base', tools: [
-    { label: 'Game Guides', sub: 'How the game works', icon: BookOpen, href: '/guides?view=Guides' as Href, keys: 'learn' },
-    { label: 'Shops', sub: 'What each shop sells', icon: ShoppingCart, href: '/guides?view=Shops' as Href, keys: 'buy store' },
-    { label: 'Items explained', sub: 'What your items do', icon: Package, href: '/guides?view=Items' as Href, keys: 'bag inventory' },
+    { label: 'Game Guides', sub: 'How the game works', icon: BookOpen, href: '/tools/guides?view=Guides' as Href, keys: 'learn' },
+    { label: 'Shops', sub: 'What each shop sells', icon: ShoppingCart, href: '/tools/guides?view=Shops' as Href, keys: 'buy store' },
+    { label: 'Items explained', sub: 'What your items do', icon: Package, href: '/tools/guides?view=Items' as Href, keys: 'bag inventory' },
     { label: 'Data gaps', sub: 'What is still unconfirmed', icon: Database, href: '/tools/data-gaps', keys: 'missing unverified' },
   ] },
   { title: 'App', tools: [

@@ -32,7 +32,7 @@ export default function ProgressionScreen() {
       {focus !== 'All' ? (
         <Row style={{ marginTop: space.xs }}><TroopEmblem type={focus} size={16} /><Text style={type.caption}>Highlighting upgrades for {focus} mains</Text></Row>
       ) : null}
-      {view === 'Citadel & Buildings' && <><MyProgressCard /><CitadelView /></>}
+      {view === 'Citadel & Buildings' && <DetailView essential={<MyProgressCard />} advanced={<CitadelView />} advancedLabel="Citadel levels, building costs and what each building does" />}
       {view === 'Equipment' && (
         <>
           <Text style={[type.caption, { marginTop: space.sm }]}>Open a section and follow the three steps: enter your equipment, choose a target level, see what it needs.</Text>
@@ -42,7 +42,7 @@ export default function ProgressionScreen() {
           <EquipSection title="Holystones" icon={Sparkles} kind="holystone"><HolystonesView /></EquipSection>
         </>
       )}
-      {view === 'Dragon & Glory' && <><DragonView focus={focus} /><GloryView focus={focus} /></>}
+      {view === 'Dragon & Glory' && <DetailView essential={<DragonView focus={focus} part="essential" />} advanced={<><DragonView focus={focus} part="advanced" /><GloryView focus={focus} /></>} advancedLabel="Draconic Stones, Lair cost cuts and Building Glory" />}
     </Screen>
   );
 }
@@ -338,10 +338,6 @@ function useBoosted() {
 
 const resLabel = (k: string) => k.replace(/([A-Z])/g, ' $1').replace(/^./, (x) => x.toUpperCase());
 
-/** Divider between the summary/action part of a page and its optional reference data. */
-function DetailsDivider() {
-  return <SectionHeader title="Details and reference data" />;
-}
 
 function CitadelView() {
   const c = useAppStore((s) => s.citadel);
@@ -352,7 +348,6 @@ function CitadelView() {
   const list = citadelLevels.filter((l) => l.level > myLevel && (all || l.level <= goal));
   return (
     <>
-      <DetailsDivider />
       <Text style={type.caption}>Set your Citadel in the Planner and your buildings in My Buildings. Everything below then starts from where you are.</Text>
       <CollapsibleSection title="Citadel levels" icon={Castle} subtitle={myLevel >= CITADEL_MAX ? 'Maxed' : `Lv. ${myLevel + 1}–${all ? CITADEL_MAX : goal}: what each level needs, costs and unlocks`} advanced>
         {toggle}
@@ -461,14 +456,14 @@ function HolystonesView() {
   );
 }
 
-function DragonView({ focus }: { focus: TroopFocus }) {
+function DragonView({ focus, part }: { focus: TroopFocus; part: 'essential' | 'advanced' }) {
   const lair = useAppStore((s) => s.citadel.buildingLevels?.['dragon-lair']);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const total = dragonExpItems.reduce((s, i) => s + (counts[i.name] ?? 0) * i.exp, 0);
   const lairRows = dragonLair.filter((r) => r.level >= (lair ?? 1));
   const lairRow = lair ? dragonLair.find((r) => r.level === lair) : undefined;
   const citadel = useAppStore((s) => s.citadel.from);
-  return (
+  if (part === 'essential') return (
     <>
       <Card accent={palette.cyan} style={{ marginTop: space.sm }}>
         <Text style={type.heading}>What do I need to know?</Text>
@@ -487,7 +482,10 @@ function DragonView({ focus }: { focus: TroopFocus }) {
         ))}
         <Stat label="Total Dragon EXP" value={fmtFull(total)} color={palette.cyan} />
       </CollapsibleSection>
-      <DetailsDivider />
+    </>
+  );
+  return (
+    <>
       <CollapsibleSection title="Draconic Stones" subtitle="Unlock at Dragon Lv. 30, 40 and 50" advanced>
         {draconicStones.map((d) => (
           <View key={d.name} style={{ marginBottom: space.sm, opacity: relevant(focus, d.focus) ? 1 : 0.45 }}>

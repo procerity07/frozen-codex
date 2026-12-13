@@ -4,7 +4,7 @@ import { Stack } from 'expo-router';
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { BoxSelect, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
-import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
+import { BottomSheet, Button, Chip, ChipRow, Field, ModeTabs, NumberField, Row, Screen, SectionHeader, haptic, type DetailMode } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
@@ -270,6 +270,10 @@ export default function HivePlanner() {
   // Exact scroll offsets (map pixels) and the world tile to bring to the middle of the screen after the next render.
   // Hand tool: drag the map around freely; taps place nothing while it is on.
   const [hand, setHand] = useState(false);
+  // Essential: place castles, find members, zoom and share. Advanced adds auto layout, drag tool, map style and plan settings.
+  const pref = useAppStore((st) => st.displayMode ?? 'essential');
+  const [mode, setMode] = useState<DetailMode>(pref);
+  const adv = mode === 'advanced';
   // Area mode: typed corners are optional (off = pick on the map); a drag on the map marks the whole area at once.
   const [typeCorners, setTypeCorners] = useState(false);
   const [sel, setSel] = useState<{ a: { col: number; row: number }; b: { col: number; row: number } } | null>(null);
@@ -437,10 +441,11 @@ export default function HivePlanner() {
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Hive Planner' }} />
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
+        <ModeTabs mode={mode} onChange={(m) => { setMode(m); if (m === 'essential') { setHand(false); setArea(null); } }} />
         <ChipRow>
           {hives.map((h) => <Chip key={h.id} label={h.name} active={h.id === hive.id} onPress={() => setActiveId(h.id)} />)}
           <Chip label="+ New" onPress={create} />
-          <Chip label="Delete" leading={<Trash size={14} color={palette.danger} />} onPress={deletePlan} />
+          {adv ? <Chip label="Delete" leading={<Trash size={14} color={palette.danger} />} onPress={deletePlan} /> : null}
         </ChipRow>
         <Row style={{ marginTop: space.xs }}>
           <View style={st.search}>
@@ -448,16 +453,18 @@ export default function HivePlanner() {
             <TextInput value={query} onChangeText={setQuery} placeholder="Find a member" placeholderTextColor={palette.textMuted} style={[type.body, { flex: 1, paddingVertical: 8 }]} autoCapitalize="none" />
           </View>
           <IconPill icon={Users} label={`${waiting.length}`} a11y={`Members, ${waiting.length} not placed`} onPress={() => setPanel('members')} />
-          <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} />
+          {adv ? <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} /> : null}
           <IconPill icon={Share2} a11y="Share plan" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
         </Row>
         <Row style={{ marginTop: space.xs, alignItems: 'center' }}>
           <IconPill icon={ZoomOut} a11y="Zoom out" onPress={() => step(1 / 1.25)} />
           <IconPill icon={ZoomIn} a11y="Zoom in" onPress={() => step(1.25)} />
           <IconPill icon={Maximize} label="Fit" onPress={fit} />
+          {adv ? <>
           <IconPill icon={Hand} a11y={hand ? 'Stop dragging the map' : 'Drag the map'} active={hand} onPress={() => setHand(!hand)} />
           <IconPill icon={BoxSelect} a11y="Choose an area for the hive" active={!!area} onPress={() => setArea(area ? null : 'start')} />
           <IconPill icon={hive.dark ? Sun : Moon} a11y={hive.dark ? 'Light map' : 'Dark map'} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
+          </> : null}
           <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
         </Row>
         <Row style={{ marginTop: 4, justifyContent: 'space-between' }}>
@@ -520,7 +527,7 @@ export default function HivePlanner() {
               : area ? 'Now tap the opposite corner.'
               : query
               ? (hits.length ? hits.map((p) => { const c = coordsOf(hive, p.col, p.row); return `${p.name} X:${c.x} Y:${c.y}`; }).join(' · ') : 'No member with that name')
-              : 'Drag to move around the map. Tap an empty tile to place a castle; tap a castle to edit or move it. The dashed-box button lays out a whole hive in an area you pick.'}
+              : `Drag to move around the map. Tap an empty tile to place a castle; tap a castle to edit or move it.${adv ? ' The dashed-box button lays out a whole hive in an area you pick.' : ' Advanced adds automatic hive layout, a drag tool and plan settings.'}`}
           </Text>
         )}
       </View>

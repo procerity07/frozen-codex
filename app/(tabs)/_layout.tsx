@@ -45,8 +45,6 @@ export default function TabLayout() {
       <Tabs.Screen name="progression" options={{ title: 'Growth', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><TrendingUp color={color} size={size - 2} /></TabIcon> }} />
       <Tabs.Screen name="tools" options={{ title: 'Tools', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><LayoutGrid color={color} size={size - 2} /></TabIcon> }} />
       <Tabs.Screen name="profile" options={{ title: 'My Castle', tabBarLabel: 'Castle', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Castle color={color} size={size - 2} /></TabIcon> }} />
-      {/* Guides moved into the Tools tab; the page still opens from there and from links. */}
-      <Tabs.Screen name="guides" options={{ href: null, title: 'Guides' }} />
     </Tabs>
     <AppTour />
     </>
