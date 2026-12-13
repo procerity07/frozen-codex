@@ -3,7 +3,7 @@ import { requireOptionalNativeModule } from 'expo';
 import * as DocumentPicker from 'expo-document-picker';
 import type { Hero } from '@/types/game';
 import { matchNameWord, parseEnhStrip, parseLevelStrip } from '@/lib/heroScan';
-import { readEnhancement, readLevel, type Bits } from '@/lib/digitMatch';
+import { readEnhancement, readLevel, readOrangeStars, type Bits } from '@/lib/digitMatch';
 import { combineReads, findAnchors, slotRects, type EquipKind, type SlotRead } from '@/lib/equipScan';
 
 interface NWord { text: string; x0: number; y0: number; x1: number; y1: number }
@@ -36,15 +36,15 @@ function loadTesseract(): Promise<NonNullable<Window['Tesseract']>> {
 export const canScan = () => Platform.OS === 'web' || !!native?.recognizeText;
 
 /** Values read from one hero card's own number strip (more reliable than reading the whole screenshot). */
-export interface CardRead { heroId: string; enhancement: number | null; level: number | null; enhSure: boolean; levelSure: boolean }
+export interface CardRead { heroId: string; enhancement: number | null; level: number | null; stars: number | null; enhSure: boolean; levelSure: boolean }
 export interface ScanResult { lines: string[]; cards: CardRead[] }
 
 const loadImage = (src: string) => new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not open the screenshot')); i.src = src; });
 
-const isOn = (r: number, g: number, b: number, mode: 'gold' | 'white') => (mode === 'gold' ? (r > 170 && g > 130 && b < 150) || (r > 200 && g > 200) : r > 185 && g > 185 && b > 185);
+const isOn = (r: number, g: number, b: number, mode: 'gold' | 'white' | 'orange') => (mode === 'orange' ? r > 215 && g > 60 && g < 140 && b < 90 : mode === 'gold' ? (r > 170 && g > 130 && b < 150) || (r > 200 && g > 200) : r > 185 && g > 185 && b > 185);
 
 /** Same crop at full size as on/off pixels, for the digit matcher. */
-function cropBits(img: HTMLImageElement, x: number, y: number, w: number, h: number, mode: 'gold' | 'white'): Bits {
+function cropBits(img: HTMLImageElement, x: number, y: number, w: number, h: number, mode: 'gold' | 'white' | 'orange'): Bits {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
   const g = c.getContext('2d')!;
@@ -76,6 +76,8 @@ interface CardIO {
   bits(x: number, y: number, w: number, h: number, gold: boolean): Promise<Bits>;
   enhText(x: number, y: number, w: number, h: number): Promise<string>;
   levelText(x: number, y: number, w: number, h: number): Promise<string>;
+  /** Orange pixels (the 6★/7★ stars); not available in the phone app yet. */
+  orange?(x: number, y: number, w: number, h: number): Promise<Bits>;
 }
 
 /**
@@ -100,7 +102,9 @@ async function readCards(words: TWord[], imgW: number, heroes: Pick<Hero, 'id' |
     // The text reader turns the game's italic "+1" into "7", so its "7 means 1" guess is ignored when the font matcher itself saw a 7.
     if (!enhSure) { const t = parseEnhStrip(await io.enhText(ex, top, 0.28 * colW, h16)); if (t !== null && !(enh === 7 && t === 1)) { enhSure = t === enh; enh = t; } }
     if (!levelSure) { const t = parseLevelStrip(await io.levelText(lx, top, 0.43 * colW, h16)); if (t !== null) { levelSure = t === lvl; lvl = t; } }
-    cards.push({ heroId: h!.id, enhancement: enh, level: lvl, enhSure, levelSure });
+    // Stars sit just under the name, centred in the card.
+    const stars = io.orange ? readOrangeStars(await io.orange(col * colW + 0.2 * colW, w.bbox.y1, 0.6 * colW, 0.2 * colW), colW) : null;
+    cards.push({ heroId: h!.id, enhancement: enh, level: lvl, stars, enhSure, levelSure });
   }
 }
 
@@ -150,6 +154,7 @@ export async function scanScreenshots(heroes: Pick<Hero, 'id' | 'name'>[], onPro
       const words = (r.data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
       await readCards(words, img.naturalWidth, heroes, cards, (i, n) => onProgress?.(`Screenshot ${ai + 1}: reading hero ${i} of ${n}…`), {
         bits: async (x, y, w, h, gold) => cropBits(img, x, y, w, h, gold ? 'gold' : 'white'),
+        orange: async (x, y, w, h) => cropBits(img, x, y, w, h, 'orange'),
         enhText: async (x, y, w, h) => (await plus.recognize(cleanCrop(img, x, y, w, h, 'gold'))).data.text,
         levelText: async (x, y, w, h) => (await lv.recognize(cleanCrop(img, x, y, w, h, 'white'))).data.text,
       });

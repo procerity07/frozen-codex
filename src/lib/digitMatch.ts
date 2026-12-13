@@ -16,7 +16,7 @@ const templates: Template[] = (templatesRaw as { ch: string; b: string; a: numbe
 
 interface Comp { px: number[]; x0: number; x1: number; y0: number; y1: number }
 
-function components(b: Bits): Comp[] {
+export function components(b: Bits): Comp[] {
   const { w, h, bits } = b;
   const seen = new Uint8Array(w * h);
   const out: Comp[] = [];
@@ -103,4 +103,17 @@ export function readLevel(b: Bits): DigitRead {
   const n = digits.length ? Number(digits.map((c) => c.ch).join('')) : null;
   const value = n !== null && n >= 1 && n <= 400 ? n : null;
   return { value, sure: value !== null && isSure(digits) };
+}
+
+/**
+ * Orange stars under a hero's name: one = 6★, two = 7★ (gold stars below that are not counted).
+ * Counts star-sized orange blobs in the strip; null when there are none.
+ */
+export function readOrangeStars(b: Bits, colW: number): number | null {
+  const min = colW * colW * 0.0005; const max = colW * colW * 0.012;
+  const n = components(b).filter((c) => {
+    const w = c.x1 - c.x0 + 1; const h = c.y1 - c.y0 + 1;
+    return c.px.length >= min && c.px.length <= max && w / h > 0.6 && w / h < 1.7;
+  }).length;
+  return n === 1 ? 6 : n === 2 ? 7 : null;
 }

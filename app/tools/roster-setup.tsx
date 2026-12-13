@@ -108,7 +108,7 @@ export default function RosterSetup() {
         const c = r.cards.find((k) => k.heroId === x.heroId);
         return c ? { ...x, enhancement: c.enhancement ?? x.enhancement, level: c.level ?? x.level, enhSure: c.enhSure, levelSure: c.levelSure } : x;
       });
-      for (const c of r.cards) if (!m.some((x) => x.heroId === c.heroId)) m.push({ heroId: c.heroId, name: allHeroes.find((h) => h.id === c.heroId)!.name, enhancement: c.enhancement, level: c.level, stars: null, enhSure: c.enhSure, levelSure: c.levelSure });
+      for (const c of r.cards) if (!m.some((x) => x.heroId === c.heroId)) m.push({ heroId: c.heroId, name: allHeroes.find((h) => h.id === c.heroId)!.name, enhancement: c.enhancement, level: c.level, stars: c.stars, enhSure: c.enhSure, levelSure: c.levelSure });
       // Game rules: below 5★ the cap is +5; 3★ reach Lv. 130 and 4★ Lv. 210. Anything past that needs a look.
       for (const x of m) {
         const h = allHeroes.find((k) => k.id === x.heroId)!;
