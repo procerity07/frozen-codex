@@ -77,3 +77,29 @@ export function describeDays(days: number[]): string {
   if (d.join() === '5,6') return 'Weekends';
   return d.map((i) => DAY_LABELS[i]).join(', ');
 }
+
+/** Game-time (UTC) reminder: its exact fire times over the next `days` days, as absolute dates. */
+export function utcReminderTimes(r: Reminder, now: Date, days = 14): Date[] {
+  if (r.zone !== 'utc') return [];
+  const t = parseTime(r.time);
+  if (!t) return [];
+  const active = activeDays(r);
+  const out: Date[] = [];
+  const day0 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  for (let i = 0; i <= days; i++) {
+    const at = new Date(day0 + i * DAY_MS + (t[0] * 60 + t[1]) * 60_000);
+    if (at.getTime() > now.getTime() + 30_000 && active.includes(mondayIndex(at, 'utc'))) out.push(at);
+  }
+  return out;
+}
+
+/** Daily reset alarm times: 00:00 UTC minus the lead time, for each of the next `days` days still ahead. */
+export function dailyResetTimes(now: Date, leadMinutes: number, days = 14): Date[] {
+  const out: Date[] = [];
+  const day0 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  for (let i = 1; i <= days + 1 && out.length < days; i++) {
+    const at = new Date(day0 + i * DAY_MS - leadMinutes * 60_000);
+    if (at.getTime() > now.getTime() + 30_000) out.push(at);
+  }
+  return out;
+}

@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import type { GameEvent } from '@/types/game';
-import { weeklyTriggers, type Reminder } from '@/lib/reminders';
+import { dailyResetTimes, utcReminderTimes, weeklyTriggers, type Reminder } from '@/lib/reminders';
 import { upcomingStarts, type AllianceTime } from '@/lib/allianceTimes';
 import { todayThemes, upcomingEventStarts, type Anchors } from '@/lib/schedule';
 import { utcDayOfWeek } from '@/lib/time';
@@ -48,7 +48,8 @@ export async function scheduleEventAlarm(event: GameEvent, leadMinutes: number, 
 
 /**
  * Re-schedules every one-off alarm for the coming weeks: event alarms (at the alliance's time when one is set),
- * reminders, theme tips and ending-soon alerts. Called once when the app starts.
+ * reminders, the daily reset alarm, theme tips and ending-soon alerts. Called when the app starts, when it
+ * comes back to the front (at most once a day), and when the lead time changes.
  */
 export async function refreshAlarms(events: GameEvent[], st: { alarms: Record<string, boolean>; alarmLeadMinutes: number; allianceTimes: Record<string, AllianceTime>; reminders: Reminder[] } & Anchors): Promise<void> {
   const a: Anchors = { aceLordAnchorWeek: st.aceLordAnchorWeek, rotationAnchorWeek: st.rotationAnchorWeek };
@@ -60,6 +61,7 @@ export async function refreshAlarms(events: GameEvent[], st: { alarms: Record<st
     const at = st.allianceTimes[e.id];
     await (at ? scheduleAllianceEventAlarm(e, at, st.alarmLeadMinutes, a) : scheduleEventAlarm(e, st.alarmLeadMinutes, a)).catch(() => undefined);
   }
+  if (st.alarms['daily-reset']) await scheduleDailyReset(true, st.alarmLeadMinutes).catch(() => undefined);
   if (st.alarms['theme-tips']) await scheduleThemeTips(true, a, events).catch(() => undefined);
   if (st.alarms['ending-soon']) await scheduleEndingSoon(true, events).catch(() => undefined);
 }
@@ -79,17 +81,24 @@ export async function scheduleCooldown(id: string, title: string, seconds: numbe
   });
 }
 
-export async function scheduleDailyReset(on: boolean, leadMinutes: number): Promise<void> {
-  await Notifications.cancelScheduledNotificationAsync('daily-reset').catch(() => undefined);
-  if (!on) return;
-  const now = new Date();
-  const nextUtcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0);
-  const at = new Date(nextUtcMidnight - leadMinutes * 60_000);
-  await Notifications.scheduleNotificationAsync({
-    identifier: 'daily-reset',
-    content: { title: 'Daily reset soon', body: `00:00 UTC reset in ${leadMinutes} min — finish dailies on every castle.` },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: at.getHours(), minute: at.getMinutes(), channelId: CHANNEL },
-  });
+/**
+ * Daily reset alarms as one-off dated notifications at an exact UTC moment (00:00 UTC minus the lead time)
+ * for the next 14 days. A repeating local-time alarm would drift by an hour when the phone's clocks change.
+ * Topped up by refreshAlarms when the app opens and when it comes back to the front.
+ */
+export async function scheduleDailyReset(on: boolean, leadMinutes: number): Promise<number> {
+  await Notifications.cancelScheduledNotificationAsync('daily-reset').catch(() => undefined); // older repeating alarm
+  await cancelPrefix('reset:');
+  if (!on) return 0;
+  const times = dailyResetTimes(new Date(), leadMinutes, 14);
+  for (const at of times) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: `reset:${at.toISOString().slice(0, 16)}`,
+      content: { title: 'Daily reset soon', body: `00:00 UTC reset in ${leadMinutes} min. Finish your dailies on every castle.` },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
+    });
+  }
+  return times.length;
 }
 
 const remTag = (id: string) => `rem:${id}:`;
@@ -100,15 +109,30 @@ export async function cancelReminder(id: string): Promise<void> {
   await Promise.all(all.filter((r) => r.identifier.startsWith(remTag(id))).map((r) => Notifications.cancelScheduledNotificationAsync(r.identifier)));
 }
 
-/** (Re)schedules a user reminder as weekly repeating notifications. Returns how many were set. */
+/**
+ * (Re)schedules a user reminder. Local-time reminders repeat weekly in the phone's time. Game-time (UTC)
+ * reminders are one-off dated notifications for the next 14 days, so they stay on the UTC time when the
+ * phone's clocks change; refreshAlarms tops them up. Returns how many were set.
+ */
 export async function scheduleReminder(r: Reminder): Promise<number> {
   await cancelReminder(r.id);
   if (!r.enabled) return 0;
+  if (r.zone === 'utc') {
+    const times = utcReminderTimes(r, new Date(), 14);
+    for (const at of times) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: `${remTag(r.id)}d${at.getTime()}`,
+        content: { title: r.title || 'Frozen Codex reminder', body: `Your reminder (${r.time} UTC).` },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
+      });
+    }
+    return times.length;
+  }
   const triggers = weeklyTriggers(r);
   for (const t of triggers) {
     await Notifications.scheduleNotificationAsync({
       identifier: `${remTag(r.id)}${t.weekday}-${t.hour}-${t.minute}`,
-      content: { title: r.title || 'Frozen Codex reminder', body: `Your reminder (${r.time} ${r.zone === 'utc' ? 'UTC' : 'local'}).` },
+      content: { title: r.title || 'Frozen Codex reminder', body: `Your reminder (${r.time} local).` },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: t.weekday, hour: t.hour, minute: t.minute, channelId: CHANNEL },
     });
   }

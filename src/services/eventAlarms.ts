@@ -8,17 +8,18 @@ import { cancelEventAlarm, ensurePermission, scheduleAllianceEventAlarm, schedul
  * The one place that decides how an event's alarm is scheduled. Every screen goes through here, so an alarm
  * always uses your alliance's time when you set one, and the event's normal start time otherwise.
  */
-export async function applyEventAlarm(event: GameEvent): Promise<void> {
+/** Returns how many notifications were scheduled (0 when the alarm is off or no start falls in the next 4 weeks). */
+export async function applyEventAlarm(event: GameEvent): Promise<number> {
   const s = useAppStore.getState();
-  if (!s.alarms[event.id]) { await cancelEventAlarm(event.id); return; }
+  if (!s.alarms[event.id]) { await cancelEventAlarm(event.id); return 0; }
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
   const at = s.allianceTimes[event.id];
-  if (at) await scheduleAllianceEventAlarm(event, at, s.alarmLeadMinutes, anchors);
-  else await scheduleEventAlarm(event, s.alarmLeadMinutes, anchors);
+  return at ? scheduleAllianceEventAlarm(event, at, s.alarmLeadMinutes, anchors) : scheduleEventAlarm(event, s.alarmLeadMinutes, anchors);
 }
 
 export type AlarmResult =
-  | { ok: true }
+  /** scheduled: notifications set now. waiting: the alarm is on, but no start falls in the next 4 weeks yet. */
+  | { ok: true; outcome: 'scheduled' | 'waiting' | 'off'; count: number }
   | { ok: false; reason: 'permission' | 'schedule'; title: string; message: string };
 
 /**
@@ -39,8 +40,8 @@ export async function setEventAlarm(event: GameEvent, on: boolean): Promise<Alar
   const prev = !!useAppStore.getState().alarms[event.id];
   useAppStore.getState().setAlarm(event.id, on);
   try {
-    await applyEventAlarm(event);
-    return { ok: true };
+    const count = await applyEventAlarm(event);
+    return { ok: true, outcome: !on ? 'off' : count > 0 ? 'scheduled' : 'waiting', count };
   } catch {
     // Put the previous setting back, and re-apply it so a half-scheduled alarm is not left behind.
     useAppStore.getState().setAlarm(event.id, prev);
@@ -55,5 +56,8 @@ export async function setEventAlarm(event: GameEvent, on: boolean): Promise<Alar
 export async function toggleEventAlarm(event: GameEvent, on: boolean): Promise<boolean> {
   const r = await setEventAlarm(event, on);
   if (!r.ok) showMessage(r.title, r.message);
+  else if (r.outcome === 'waiting') {
+    showMessage('Alarm on', `${event.name} doesn't start in the next 4 weeks${useAppStore.getState().allianceTimes[event.id] ? " at your alliance's time" : ''}. The alarm stays on and is set automatically once a start comes up.`);
+  }
   return r.ok;
 }

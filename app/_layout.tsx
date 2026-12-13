@@ -62,6 +62,8 @@ function WebSidePanels() {
   );
 }
 
+const ALARM_REFRESH_EVERY_MS = 24 * 60 * 60 * 1000;
+
 export default function RootLayout() {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
@@ -100,10 +102,19 @@ export default function RootLayout() {
     return () => sub.remove();
   }, [state]);
 
-  // Alarms are one-off dated alarms for the next few weeks, so top them up every time the app starts.
+  // Alarms are one-off dated alarms for the next few weeks, so top them up when the app starts and, separately
+  // from the data check, whenever it comes back to the front (at most once every 24 hours).
   useEffect(() => {
     if (state !== 'ready' || Platform.OS === 'web') return;
-    reloadLiveData().then(() => refreshAlarms(useLiveData.getState().events, useAppStore.getState())).catch(() => undefined);
+    let last = 0;
+    const top = () => {
+      if (Date.now() - last < ALARM_REFRESH_EVERY_MS) return;
+      last = Date.now();
+      reloadLiveData().then(() => refreshAlarms(useLiveData.getState().events, useAppStore.getState())).catch(() => undefined);
+    };
+    top();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') top(); });
+    return () => sub.remove();
   }, [state]);
 
   useEffect(() => {
