@@ -269,6 +269,9 @@ export default function HivePlanner() {
   // Exact scroll offsets (map pixels) and the world tile to bring to the middle of the screen after the next render.
   // Hand tool: drag the map around freely; taps place nothing while it is on.
   const [hand, setHand] = useState(false);
+  // Area mode: typed corners are optional (off = pick on the map); a drag on the map marks the whole area at once.
+  const [typeCorners, setTypeCorners] = useState(false);
+  const [sel, setSel] = useState<{ a: { col: number; row: number }; b: { col: number; row: number } } | null>(null);
   const drag = useRef({ px: 0, py: 0, sx: 0, sy: 0 });
   const vScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const hScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -484,9 +487,10 @@ export default function HivePlanner() {
             {([['all', 'Buildings + castles'], ['buildings', 'Alliance buildings only'], ['castles', 'Castles only']] as const).map(([k, label]) => (
               <Chip key={k} label={label} active={layoutWhat === k} onPress={() => setLayoutWhat(k)} />
             ))}
+            {area === 'start' ? <Chip label="Type X:Y corners" active={typeCorners} onPress={() => setTypeCorners(!typeCorners)} /> : null}
           </ChipRow>
         ) : null}
-        {area === 'start' ? (
+        {area === 'start' && typeCorners ? (
           <View>
             <Row>
               <NumberField label="North-west X" value={corners.nwx} onChange={(v) => setCorners((c) => ({ ...c, nwx: v || 0 }))} />
@@ -514,7 +518,7 @@ export default function HivePlanner() {
           </Row>
         ) : !area && !query && !showKey ? null : (
           <Text style={[type.caption, { marginTop: 4 }]}>
-            {area === 'start' ? 'Choose area: tap one corner, top or bottom tip, or the left (north-west) or right (south-east) tip, or type the north-west and south-east X:Y below. Tap the dashed-box button again to cancel.'
+            {area === 'start' ? `Choose area: drag across the map from one corner to the other, or tap one corner then the opposite one${typeCorners ? ', or type the north-west and south-east X:Y above' : '. To type X:Y instead, turn on Type X:Y corners'}. Use the hand button to move the map, and the dashed-box button again to cancel.`
               : area ? 'Now tap the opposite corner.'
               : query
               ? (hits.length ? hits.map((p) => { const c = coordsOf(hive, p.col, p.row); return `${p.name} X:${c.x} Y:${c.y}`; }).join(' · ') : 'No member with that name')
@@ -566,6 +570,7 @@ export default function HivePlanner() {
                     {r < W ? <Rect x={r} y={0} width={W - r} height={H} fill={BLANK} /> : null}
                   </>;
                 })() : null}
+                {sel ? <Polygon points={quad(Math.min(sel.a.col, sel.b.col), Math.min(sel.a.row, sel.b.row), Math.max(sel.a.col, sel.b.col) + 1, Math.max(sel.a.row, sel.b.row) + 1)} fill={palette.cyan} fillOpacity={0.2} stroke={palette.cyan} strokeWidth={2} /> : null}
                 {area && area !== 'start' ? <Polygon points={quad(area.col, area.row, area.col + 1, area.row + 1)} fill={palette.cyan} fillOpacity={0.5} stroke={palette.cyan} strokeWidth={2} /> : null}
                 {outpostAreas(hive).map((a, i) => <Polygon key={`o${i}`} points={quad(a.col0, a.row0, a.col1 + 1, a.row1 + 1)} fill={palette.success} fillOpacity={0.1} stroke={palette.success} strokeWidth={2} />)}
                 {hive.pieces.map((p) => {
@@ -625,6 +630,18 @@ export default function HivePlanner() {
                   const d = drag.current;
                   hScroll.current?.scrollTo({ x: Math.max(0, d.sx - (e.nativeEvent.pageX - d.px)), animated: false });
                   vScroll.current?.scrollTo({ y: Math.max(0, d.sy - (e.nativeEvent.pageY - d.py)), animated: false });
+                }} />
+            ) : null}
+            {area && !hand ? (
+              <View style={[StyleSheet.absoluteFill, { cursor: 'crosshair' } as object]}
+                onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false}
+                onResponderGrant={(e) => { const t = tileAtPoint(e.nativeEvent.locationX, e.nativeEvent.locationY); const a = { col: Math.round(t.col), row: Math.round(t.row) }; setSel({ a, b: a }); }}
+                onResponderMove={(e) => { const t = tileAtPoint(e.nativeEvent.locationX, e.nativeEvent.locationY); setSel((s0) => (s0 ? { a: s0.a, b: { col: Math.round(t.col), row: Math.round(t.row) } } : s0)); }}
+                onResponderRelease={() => {
+                  const s0 = sel; setSel(null);
+                  if (!s0) return;
+                  if (Math.abs(s0.a.col - s0.b.col) + Math.abs(s0.a.row - s0.b.row) < 2) tapTile(s0.a.col, s0.a.row);
+                  else layoutBetween(s0.a, s0.b);
                 }} />
             ) : null}
             {zoom >= 0.4 ? hive.pieces.filter((p) => p.size > 1).map((p) => {
