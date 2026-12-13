@@ -56,7 +56,7 @@ export const hivePlannerGuide: Guide = {
       { p: 'Castles past the end of your list are named "Spot 1", "Spot 2" and so on. Add names to your list and tap Fill spots to fill them in order. Anything already in the area is replaced, and Undo brings it back.' },
     ] },
     { heading: 'Placing and Moving by Hand', points: [], blocks: [
-      { p: 'Tap an empty tile to open Place on the map, which shows that tile\'s X:Y. Pick what to place: a castle (2×2), the Fort or Gate (3×3), the Warehouse, Hospital or Gather, or an outpost (1×1). For a castle, type the member\'s name or tap one from the "not placed yet" list.' },
+      { p: 'Tap an empty tile to open Place on the map, which shows that tile\'s X:Y. Pick what to place: a castle (2×2), the Fort or Gate (3×3), the Warehouse, Hospital or Gather, or an outpost (2×2). For a castle, type the member\'s name or tap one from the "not placed yet" list.' },
       { p: 'Tap anything already on the map to rename it, change its colour, Remove it, or Move it. After tapping Move, tap the tile where it should go. The planner refuses spots that are taken, and stops you adding a sixth outpost.' },
       { p: 'Undo steps back through your recent changes.' },
     ] },

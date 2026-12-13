@@ -1,7 +1,7 @@
 /**
  * Pure hive-planner logic (no React Native imports, so it is testable in Node).
  * The plan is a grid of map tiles. Castles, the Fort, the Gate and Alliance Gather cover 2×2 tiles;
- * outposts and blocked spots cover 1 tile. Coordinates step 1 per tile.
+ * outposts cover 2×2 tiles and blocked spots 1 tile. Coordinates step 1 per tile.
  */
 
 export type PieceKind = 'member' | 'fort' | 'gate' | 'gather' | 'warehouse' | 'hospital' | 'outpost' | 'blocked';
@@ -35,7 +35,7 @@ export interface Hive {
 export const KIND_LABELS: Record<PieceKind, string> = {
   member: 'Member castle', fort: 'Fort', gate: 'Gate', gather: 'Alliance Gather', warehouse: 'Alliance Warehouse', hospital: 'Alliance Hospital', outpost: 'Outpost', blocked: 'Blocked',
 };
-export const KIND_SIZE: Record<PieceKind, number> = { member: 2, fort: 3, gate: 3, gather: 2, warehouse: 2, hospital: 2, outpost: 1, blocked: 1 };
+export const KIND_SIZE: Record<PieceKind, number> = { member: 2, fort: 3, gate: 3, gather: 2, warehouse: 2, hospital: 2, outpost: 2, blocked: 1 };
 
 /** Order shown in the picker: Alliance member, Farm, Alliance building first. */
 export const HIVE_COLORS: HiveColor[] = ['gold', 'green', 'blue', 'red', 'orange', 'purple', 'pink', 'grey'];
@@ -218,8 +218,10 @@ export function findName(h: Hive, query: string): HivePiece[] {
 /** Tile ranges covered by each outpost's territory, clipped to the plan. */
 export function outpostAreas(h: Hive): { col0: number; row0: number; col1: number; row1: number }[] {
   const span = Math.max(1, h.outpostTiles ?? DEFAULT_OUTPOST_TILES);
-  const before = Math.floor((span - 1) / 2);
-  const after = span - 1 - before;
+  // The territory is centred on the outpost itself, which covers KIND_SIZE.outpost tiles.
+  const size = KIND_SIZE.outpost;
+  const before = Math.floor(Math.max(0, span - size) / 2);
+  const after = Math.max(0, span - size) - before + size - 1;
   return h.pieces.filter((p) => p.kind === 'outpost').map((p) => ({
     col0: Math.max(0, p.col - before), row0: Math.max(0, p.row - before),
     col1: Math.min(h.cols - 1, p.col + after), row1: Math.min(h.rows - 1, p.row + after),
@@ -244,8 +246,8 @@ export function normalizeLegend(raw: unknown): Record<HiveColor, string> {
  */
 function placeOld(out: Hive, p: Partial<HivePiece> & { kind: PieceKind; col: number; row: number }): Hive {
   const direct = putPiece(out, p);
-  if (direct || (p.kind !== 'fort' && p.kind !== 'gate')) return direct ?? out;
-  // It grew to 3×3: try the nearest free spot (closest first); if there is none, make the plan a tile bigger and try again.
+  if (direct || (p.kind !== 'fort' && p.kind !== 'gate' && p.kind !== 'outpost')) return direct ?? out;
+  // It grew (Fort/Gate to 3×3, outpost to 2×2): try the nearest free spot (closest first); if there is none, make the plan a tile bigger and try again.
   const tries: [number, number][] = [];
   for (let dc = -6; dc <= 6; dc++) for (let dr = -6; dr <= 6; dr++) tries.push([dc, dr]);
   tries.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
@@ -292,8 +294,8 @@ function migratePlan(raw: unknown): Hive {
   const rows = clamp(Number(h.rows ?? 24), 2, MAX_SIDE);
   let out: Hive = { ...base, cols, rows, pieces: [], ref: { col: clamp(Number(ref.col), 0, cols - 1), row: clamp(Number(ref.row), 0, rows - 1), ...refXY } };
   const list = (Array.isArray(h.pieces) ? h.pieces : []).map((p) => (typeof p === 'object' && p ? p : {}) as Record<string, unknown>);
-  // Forts and gates (both grew to 3×3) last, so they only move around pieces that are already placed.
-  const big = (k: unknown) => Number(k === 'fort' || k === 'gate');
+  // Pieces that grew (Forts and Gates to 3×3, outposts to 2×2) go last, so only they move around pieces already placed.
+  const big = (k: unknown) => (k === 'fort' || k === 'gate' ? 2 : k === 'outpost' ? 1 : 0);
   list.sort((a, b) => big(a.kind) - big(b.kind));
   for (const q of list) {
     if (!isKind(q.kind)) continue;
@@ -649,7 +651,7 @@ export function migrateHive(raw: unknown): Hive {
     const plan = migratePlan({ ...h, cols: MAX_SIDE, rows: MAX_SIDE, pieces: [], ref: { col: 0, row: 0, x: 0, y: 0 } });
     let out: Hive = { ...plan, cols: WORLD, rows: WORLD, ref: { ...WORLD_REF }, yDown: h.yDown !== false, pieces: [], world: true };
     const list = (Array.isArray(h.pieces) ? h.pieces : []).map((p) => (typeof p === 'object' && p ? p : {}) as Record<string, unknown>);
-    const big = (k: unknown) => Number(k === 'fort' || k === 'gate');
+    const big = (k: unknown) => (k === 'fort' || k === 'gate' ? 2 : k === 'outpost' ? 1 : 0);
     list.sort((a, b) => big(a.kind) - big(b.kind));
     for (const q of list) {
       if (!isKind(q.kind)) continue;

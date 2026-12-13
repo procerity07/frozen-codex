@@ -399,7 +399,7 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   ok(rank5[0]?.hero.id === same[1]!.id, 'same stars: +5 ranks first');
 }
 
-// Hive planner (tiles: castles and gate 2x2, fort 3x3, outposts 1x1)
+// Hive planner (tiles: castles and outposts 2x2, fort and gate 3x3)
 {
   ok(newHive('w').world === true && newHive('w').cols === 440 && coordsOf(newHive('w'), 220, 220).x === 267, 'new plans are the whole map, centred on the Hall');
   // Forest corners checked in game: the first buildable tiles past each corner, with forest one step in.
@@ -421,6 +421,11 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   ok(xy(back, 'Crisa') === xy(coloured, 'Crisa') && back.world === true && back.pieces.find((p) => p.name === 'FarmA')?.color === 'green' && back.legend.green === 'Farms' && back.members.length === 3 && back.pieces.filter((p) => p.kind === 'fort').length === 1, 'hive share code round-trips');
   ok(resize(h, 5, 5).pieces.every((p) => p.col + p.size <= 5) && resize(h, 99, 1).cols === 60 && resize(h, 1, 1).rows === 2, 'hive resize clamps and drops pieces outside');
   ok(normalizeLegend({ gold: 'R4 / R5', red: 'My leaders' }).gold === 'Alliance member' && normalizeLegend({ red: 'My leaders' }).red === 'My leaders', 'old default labels upgrade; custom labels kept');
+  { const o = putPiece(newHive('o'), { kind: 'outpost', col: 4, row: 4 })!; ok(o.pieces[0]!.size === 2 && pieceAt(o, 5, 5)?.kind === 'outpost' && !pieceAt(o, 6, 4), 'outposts cover 2x2 tiles'); }
+  { let w = newHive('w'); const c = w.ref.col + 4, r = w.ref.row + 4; w = putPiece(w, { kind: 'member', col: c + 1, row: r, name: 'Z' })!;
+    const saved = JSON.parse(JSON.stringify(w)); saved.pieces.push({ id: 'op', kind: 'outpost', col: c, row: r, size: 1 });
+    const m = migrateHive(saved); const o2 = m.pieces.find((p) => p.kind === 'outpost'); const z = m.pieces.find((p) => p.name === 'Z');
+    ok(!!o2 && o2.size === 2 && !!z && z.col === c + 1 && z.row === r && Math.hypot(o2.col - c, o2.row - r) <= 3, 'saved 1x1 outposts grow to 2x2 nearby, castles stay put'); }
   const op = outpostAreas(putPiece(h, { kind: 'outpost', col: 16, row: 16 })!)[0]!;
   ok(!putPiece([1,2,3,4,5].reduce((x, i) => putPiece(x, { kind: 'outpost', col: i * 3, row: 0 })!, h), { kind: 'outpost', col: 20, row: 20 }), 'at most 5 outposts');
   ok(op.col0 === 12 && op.col1 === 21 && op.row0 === 12 && op.row1 === 21, 'outpost territory: 10x10 tiles around the outpost');

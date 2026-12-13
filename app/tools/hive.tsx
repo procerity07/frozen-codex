@@ -233,7 +233,7 @@ type Editing = { piece: HivePiece } | { col: number; row: number };
 
 /**
  * Alliance hive planner on a grid of map tiles: castles, the Fort, the Gate and Alliance Gather cover 2×2 tiles,
- * outposts and blocked spots 1 tile. Tap an empty tile to place, tap a piece to edit or move it.
+ * outposts 2×2, blocked spots 1 tile. Tap an empty tile to place, tap a piece to edit or move it.
  */
 export default function HivePlanner() {
   const stored = useAppStore((s) => s.hives);
@@ -302,7 +302,7 @@ export default function HivePlanner() {
     return (
       <Screen>
         <Stack.Screen options={{ title: 'Hive Planner' }} />
-        <Text style={type.bodySecondary}>Plan where every alliance member's castle goes around the fort. The plan is the whole map, with the forest and Hall of Might: castles, the Alliance Warehouse and Alliance Hospital cover 2×2 tiles, the Fort and Gate 3×3, outposts 1 tile. Every tile shows its in-game X:Y, so you can build exactly where your hive goes.</Text>
+        <Text style={type.bodySecondary}>Plan where every alliance member's castle goes around the fort. The plan is the whole map, with the forest and Hall of Might: castles, the Alliance Warehouse and Alliance Hospital cover 2×2 tiles, the Fort and Gate 3×3, outposts 2×2. Every tile shows its in-game X:Y, so you can build exactly where your hive goes.</Text>
         <View style={{ marginTop: space.md, gap: space.sm }}>
           <Button icon={Plus} label="New hive plan" onPress={create} />
           <Button icon={Download} variant="secondary" label="Import a shared plan" onPress={() => setPanel('import')} />
