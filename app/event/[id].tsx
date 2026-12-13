@@ -8,6 +8,7 @@ import { cycleDays, eventCurrencies, heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
 import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, EmptyState, Row, Screen, SectionHeader } from '@/components/ui';
 import { setEventAlarm } from '@/services/eventAlarms';
+import { useDataVersion } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
 import { utcToLocalLabel } from '@/lib/time';
 import { cancelEventAlarm, ensurePermission, scheduleAllianceEventAlarm, scheduleEventAlarm } from '@/services/notifications';
@@ -37,7 +38,8 @@ export default function EventDetail() {
   const allianceTime = useAppStore((s) => s.allianceTimes[String(id)]);
   const aceAnchor = useAppStore((s) => s.aceLordAnchorWeek);
   const rotAnchor = useAppStore((s) => s.rotationAnchorWeek);
-  useEffect(() => { getEvent(String(id)).then(setEv).catch(() => setEv(null)); }, [id]);
+  const dataVersion = useDataVersion();
+  useEffect(() => { getEvent(String(id)).then(setEv).catch(() => setEv(null)); }, [id, dataVersion]);
 
   if (ev === undefined) return <Screen><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!ev) return <Screen><Stack.Screen options={{ title: 'Not found' }} /><EmptyState title="Event not found" /></Screen>;

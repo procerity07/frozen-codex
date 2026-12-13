@@ -1,6 +1,6 @@
-import type { GameEvent, Weekday } from '@/types/game';
-import { cycleDays, events as allEvents } from '@/data/seed';
-import { cycleForDate, rotationWeek, utcDayOfWeek, utcWeekday } from './time';
+import type { GameEvent, RoyalArmsRaceSlot, Weekday } from '@/types/game';
+import { cycleDays, events as allEvents, royalArmsRace } from '@/data/seed';
+import { cycleForDate, rotationWeek, royalSlot, utcDayOfWeek, utcWeekday } from './time';
 
 export interface Anchors { aceLordAnchorWeek: number; rotationAnchorWeek: number }
 
@@ -65,4 +65,19 @@ export function upcomingEventStarts(e: GameEvent, now: Date, a: Anchors, days = 
     if (start.getTime() > now.getTime()) out.push(start);
   }
   return out;
+}
+
+/**
+ * Royal Arms Race: the one place its days and slots are worked out. Days come from the event entry
+ * (Thu–Sat, from the in-game Event Schedule; see GAME_DATA_AUDIT.md), slot times and themes from cycles.ts.
+ */
+export const ROYAL_ARMS_RACE_ID = 'royal-arms-race';
+export const royalArmsRaceDays = (): Weekday[] => allEvents.find((e) => e.id === ROYAL_ARMS_RACE_ID)?.days ?? [];
+export const isRoyalArmsRaceDay = (d: Date) => royalArmsRaceDays().includes(utcWeekday(d));
+/** The slot running now (with its UTC start and possible themes), or null on days it does not run. */
+export function royalArmsRaceNow(d: Date): (RoyalArmsRaceSlot & { slot: 1 | 2 | 3 }) | null {
+  if (!isRoyalArmsRaceDay(d)) return null;
+  const slot = royalSlot(d);
+  const row = royalArmsRace.find((r) => r.slot === slot);
+  return row ? { ...row, slot } : null;
 }

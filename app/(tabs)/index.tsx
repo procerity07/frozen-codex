@@ -4,14 +4,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Check, Gift, Hourglass, LayoutGrid, Plus, Timer, Trash } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { checklistTemplate, royalArmsRace } from '@/data/seed';
+import { checklistTemplate } from '@/data/seed';
 import { useEvents } from '@/store/useLiveData';
 import { palette, radius, space, tint, type } from '@/theme';
 import { Badge, Card, Chip, ChipRow, CollapsibleSection, ProgressBar, Field, IconButton, LiveDuration, Row, Screen, SectionHeader, haptic, FadeView } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
-import { royalSlot, utcWeekday } from '@/lib/time';
-import { eventsOn, todayThemes } from '@/lib/schedule';
+import { eventsOn, royalArmsRaceNow, todayThemes } from '@/lib/schedule';
 import { scheduleCooldown, ensurePermission } from '@/services/notifications';
 import { UpdateBanner } from '@/components/domain/UpdateBanner';
 import { AutoWhatsNew, Dashboard } from '@/components/domain/Dashboard';
@@ -46,10 +45,8 @@ export default function HomeScreen() {
   const events = useEvents();
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
   const themes = todayThemes(now, anchors);
-  const weekday = utcWeekday(now);
   const todayEvents = eventsOn(events, now, anchors).filter((e) => e.category !== 'Core Cycle');
-  const slot = royalSlot(now);
-  const rar = ['Thu', 'Fri', 'Sat'].includes(weekday) ? royalArmsRace.find((r) => r.slot === slot) : undefined;
+  const rar = royalArmsRaceNow(now);
 
   const quickTools = (
     <>
@@ -101,7 +98,7 @@ export default function HomeScreen() {
           ))}
           {rar ? (
             <View style={[st.theme, { borderColor: palette.goldLine }]}>
-              <Text style={[type.caption, { color: palette.gold }]}>Royal Arms Race · Slot {slot} · {royalArmsRace[slot - 1]!.utc} UTC</Text>
+              <Text style={[type.caption, { color: palette.gold }]}>Royal Arms Race · Slot {rar.slot} · {rar.utc} UTC</Text>
               <Text style={type.body}>One of: {rar.themes.join(' · ')}</Text>
             </View>
           ) : null}

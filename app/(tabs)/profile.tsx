@@ -15,6 +15,7 @@ import { Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic, Fad
 import { listHeroes } from '@/db/repo';
 import { civilBonuses, clampEntry, enhancementLabel, type CivilBonus } from '@/lib/roster';
 import { skillsCheckedInGame } from '@/lib/heroData';
+import { useDataVersion } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
 import { elementColors, palette, space, type } from '@/theme';
 import type { Hero } from '@/types/game';
@@ -47,7 +48,8 @@ export default function ProfileScreen() {
   const [heroes, setHeroes] = useState<Hero[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [tab, setTab] = useState<'overview' | 'heroes' | 'battle'>('overview');
-  useEffect(() => { listHeroes().then(setHeroes).catch(() => undefined); }, []);
+  const dataVersion = useDataVersion();
+  useEffect(() => { listHeroes().then(setHeroes).catch(() => undefined); }, [dataVersion]);
 
   const owned = useMemo(() => heroes.filter((h) => s.roster[h.id]).map((h) => ({ h, e: clampEntry(h, s.roster[h.id]) }))
     .sort((a, b) => b.e.stars - a.e.stars || b.e.level - a.e.level || a.h.name.localeCompare(b.h.name)), [heroes, s.roster]);

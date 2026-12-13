@@ -21,6 +21,7 @@ import { SkillValues } from '@/components/domain/SkillValues';
 import { cleanSourceNotes, withoutTierSentence } from '@/lib/text';
 import { gridFromTiers, parseTierText, type TierGrid } from '@/lib/tiers';
 import { clampEntry, type RosterEntry } from '@/lib/roster';
+import { useDataVersion } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
 
@@ -67,7 +68,8 @@ function Match3Section({ hero, m3 }: { hero: Hero; m3: Match3Skill }) {
 export default function HeroDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [hero, setHero] = useState<Hero | null | undefined>(undefined);
-  useEffect(() => { getHero(String(id)).then(setHero).catch(() => setHero(null)); }, [id]);
+  const dataVersion = useDataVersion();
+  useEffect(() => { getHero(String(id)).then(setHero).catch(() => setHero(null)); }, [id, dataVersion]);
   const rawEntry = useAppStore((st) => st.roster[String(id)]);
   const events = useEvents();
   const [tab, setTab] = useState<'mine' | 'curio' | 'soulfice' | 'bonds' | 'info'>('info');

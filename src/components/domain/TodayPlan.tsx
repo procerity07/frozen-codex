@@ -2,10 +2,9 @@ import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { CalendarClock, ChevronRight, ClipboardCheck, Crown, Gift, Swords } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { checklistTemplate, royalArmsRace } from '@/data/seed';
+import { checklistTemplate } from '@/data/seed';
 import { useEvents, useGiftCodes } from '@/store/useLiveData';
-import { todayThemes, type Anchors } from '@/lib/schedule';
-import { royalSlot, utcWeekday } from '@/lib/time';
+import { ROYAL_ARMS_RACE_ID, royalArmsRaceNow, todayThemes, type Anchors } from '@/lib/schedule';
 import { useShallow } from 'zustand/react/shallow';
 import { todayEventRows } from '@/lib/todayEvents';
 import { useAppStore } from '@/store/useAppStore';
@@ -28,11 +27,8 @@ export function TodayPlan({ now, onChecklist }: { now: Date; onChecklist?: () =>
   if (theme) steps.push({ icon: Crown, color: palette.gold, title: `${theme.label}: ${theme.theme}`, detail: 'See what scores points today', href: `/event/${theme.eventId}` });
 
   // 2. Royal Arms Race slot right now.
-  if (['Thu', 'Fri', 'Sat'].includes(utcWeekday(now))) {
-    const slot = royalSlot(now);
-    const r = royalArmsRace.find((x) => x.slot === slot);
-    if (r) steps.push({ icon: Swords, color: palette.gold, title: `Royal Arms Race slot ${slot}`, detail: `One of: ${r.themes.slice(0, 3).join(', ')}…`, href: '/event/royal-arms-race' });
-  }
+  const r = royalArmsRaceNow(now);
+  if (r) steps.push({ icon: Swords, color: palette.gold, title: `Royal Arms Race slot ${r.slot}`, detail: `One of: ${r.themes.slice(0, 3).join(', ')}…`, href: `/event/${ROYAL_ARMS_RACE_ID}` });
 
   // 3. Next event to start (your alliance's time if set).
   const next = todayEventRows(events, now, anchors, s.allianceTimes).find((r) => r.status === 'upcoming');

@@ -1,6 +1,6 @@
 import '@/lib/webAlert';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Platform, Text, UIManager, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Platform, Text, UIManager, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Font from 'expo-font';
 import { Cinzel_700Bold } from '@expo-google-fonts/cinzel/700Bold';
@@ -16,6 +16,7 @@ import { Button } from '@/components/ui';
 import { listHeroes } from '@/db/repo';
 import { reloadLiveData, useLiveData } from '@/store/useLiveData';
 import { refreshAlarms } from '@/services/notifications';
+import { autoSync, DEFAULT_MANIFEST_URL } from '@/db/ota';
 import { configureTranslation, protectTerms } from '@/i18n/autoTranslate';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -81,6 +82,22 @@ export default function RootLayout() {
   useEffect(() => {
     if (state !== 'ready') return;
     listHeroes().then((hs) => protectTerms(hs.map((h) => h.name))).catch(() => undefined);
+  }, [state]);
+
+  // Check the online data pack once the database is ready and whenever the app comes back to the front.
+  // autoSync skips the check if one ran in the last 3 hours; a merged update reloads the shared data (and the
+  // screens that read the database) through reloadLiveData.
+  useEffect(() => {
+    if (state !== 'ready') return;
+    const sync = () => {
+      const url = useAppStore.getState().manifestUrl.trim() || DEFAULT_MANIFEST_URL;
+      autoSync(url).then((r) => {
+        if (r?.status === 'updated' && Platform.OS !== 'web') refreshAlarms(useLiveData.getState().events, useAppStore.getState()).catch(() => undefined);
+      }).catch(() => undefined);
+    };
+    sync();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') sync(); });
+    return () => sub.remove();
   }, [state]);
 
   // Alarms are one-off dated alarms for the next few weeks, so top them up every time the app starts.

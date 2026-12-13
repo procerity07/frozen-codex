@@ -6,7 +6,7 @@ Checked against the Puzzles & Chaos community wiki (puzzles-chaos.fandom.com), r
 
 | Area | Was | Now (wiki) | Source |
 |---|---|---|---|
-| Royal Arms Race days | Thu–Sat | Thu–Sun (wiki Events grid shows Thursday only; conflict noted in-app) | [Royal Arms Race](https://puzzles-chaos.fandom.com/wiki/Royal_Arms_Race) |
+| Royal Arms Race days | Thu–Sat | Thu–Sun at the time of this audit. **Superseded:** later in-game Event Schedule screenshots show Thursday–Saturday, so the app uses Thu–Sat (see note below) | [Royal Arms Race](https://puzzles-chaos.fandom.com/wiki/Royal_Arms_Race) |
 | Royal Arms Race themes | Fixed theme per day and slot | Random each day from a fixed set per slot (3 sets listed) | same |
 | Ace Lord day names | Theme descriptions only | Heroes Assemble, Path to Development, Daily Activity, Training Master, Draconic Stone, Supreme Power, Path of Eternity (descriptions kept) | [Ace Lord](https://puzzles-chaos.fandom.com/wiki/Ace_Lord) |
 | Ace Lord phases | 30,000 → 600,000, invented rewards | Phase 1 = 15,000; phase 6 = 600,000 with 2x Radiant Hero Choice Card (Days 1–4); Day 6 top 800,000; Day 7 30,000 → 1,200,000; rank needs 100,000. Phases 2–5 marked not verified | same |
@@ -41,3 +41,14 @@ Your Citadel 1–40 values were kept as entered. One conflict to check in-game: 
 
 ## Not checked (no usable wiki data found)
 VIP levels, shop item lists/prices, essence upgrade cost tables, bag-hoard point values, gift codes, Battle Pass, Seasonal events.
+
+
+## Note: Royal Arms Race days (in-game evidence supersedes the wiki)
+
+This audit first changed Royal Arms Race to Thursday–Sunday from the wiki. Later in-game Event Schedule screenshots
+show it running **Thursday–Saturday**, and in-game data outranks the wiki, so the app runs it Thu–Sat. Sunday is
+deliberately not included.
+
+The days are defined once, on the `royal-arms-race` entry in `src/data/seed/events.ts`. Everything else reads them
+through `royalArmsRaceDays()` / `royalArmsRaceNow()` in `src/lib/schedule.ts` (Home, Today, the planner, the calendar
+and alarms), with slot times and themes from `royalArmsRace` in `src/data/seed/cycles.ts`. Change the days there only.

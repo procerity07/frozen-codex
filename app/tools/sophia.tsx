@@ -1,3 +1,4 @@
+import { useDataVersion } from '@/store/useLiveData';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -17,13 +18,14 @@ export default function SophiaLookup() {
   const [ms, setMs] = useState(0);
   const input = useRef<TextInputInstance>(null);
 
-  useEffect(() => { countSophia().then(setTotal).catch(() => undefined); }, []);
+  const dataVersion = useDataVersion();
+  useEffect(() => { countSophia().then(setTotal).catch(() => undefined); }, [dataVersion]);
   useEffect(() => {
     let alive = true;
     const t0 = Date.now();
     searchSophia(q, 30).then((r) => { if (alive) { setRows(r); setMs(Date.now() - t0); } }).catch(() => undefined);
     return () => { alive = false; };
-  }, [q]);
+  }, [q, dataVersion]);
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>

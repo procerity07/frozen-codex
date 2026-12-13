@@ -9,6 +9,7 @@ import { elementColors, palette, rarityColors, space, troopColors, type } from '
 import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ElementEmblem, EmptyState, Field, NumberField, Row, Screen, SectionHeader, Segmented, Stat, Table, TroopEmblem } from '@/components/ui';
 import { HeroCard } from '@/components/domain/HeroCard';
 import { ElementWheel, TroopTriangle } from '@/components/domain/CounterVisualizers';
+import { useDataVersion } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
 import { bondExpBetween, bondGiftPlan, curioCost, fmtFull } from '@/lib/calculators';
 import { civilBonuses, clampEntry, enhancementLabel, promotionStatus, requiredEnhancementForBond, type CivilBonus } from '@/lib/roster';
@@ -42,6 +43,7 @@ function Codex() {
   const roster = useAppStore((s) => s.roster);
   const [own, setOwn] = useState<'all' | 'owned' | 'missing'>('all');
 
+  const dataVersion = useDataVersion();
   useEffect(() => {
     let alive = true;
     const t = setTimeout(() => {
@@ -50,7 +52,7 @@ function Codex() {
         .catch(() => { if (alive) setRows([]); });
     }, 120);
     return () => { alive = false; clearTimeout(t); };
-  }, [q, els, rars, units]);
+  }, [q, els, rars, units, dataVersion]);
 
   const sorted = useMemo(() => {
     const filtered = own === 'all' ? rows : rows.filter((h) => (own === 'owned') === !!roster[h.id]);

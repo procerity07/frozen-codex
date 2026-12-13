@@ -8,14 +8,16 @@ import type { GameEvent, GiftCode } from '@/types/game';
  * It starts as the bundled data so screens draw at once, then switches to the on-device database,
  * which holds downloaded updates and codes the user added. Call reloadLiveData() after either changes.
  */
-interface LiveData { events: GameEvent[]; giftCodes: GiftCode[]; loaded: boolean }
-export const useLiveData = create<LiveData>(() => ({ events: seedEvents, giftCodes: seedCodes, loaded: false }));
+/** `version` goes up each time the database is re-read, so screens that query it directly can load again. */
+interface LiveData { events: GameEvent[]; giftCodes: GiftCode[]; loaded: boolean; version: number }
+export const useLiveData = create<LiveData>(() => ({ events: seedEvents, giftCodes: seedCodes, loaded: false, version: 0 }));
+export const useDataVersion = () => useLiveData((s) => s.version);
 
 let pending: Promise<void> | null = null;
 export function reloadLiveData(): Promise<void> {
   pending = Promise.all([listEvents(), listGiftCodes()])
     .then(([events, giftCodes]) => {
-      useLiveData.setState({ events: events.length ? events : seedEvents, giftCodes, loaded: true });
+      useLiveData.setState((s) => ({ events: events.length ? events : seedEvents, giftCodes, loaded: true, version: s.version + 1 }));
     })
     .catch(() => undefined) // keep the bundled data if the database can't be read
     .finally(() => { pending = null; });

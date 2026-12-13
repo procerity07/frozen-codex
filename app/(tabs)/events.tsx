@@ -6,7 +6,7 @@ import { Bell, BellOff, Brain, ChevronDown, ChevronRight, Search } from 'lucide-
 import type { EventCategory, GameEvent } from '@/types/game';
 import { listEvents } from '@/db/repo';
 import { eventCurrencies, royalArmsRace } from '@/data/seed';
-import { useEvents } from '@/store/useLiveData';
+import { useDataVersion, useEvents } from '@/store/useLiveData';
 import { palette, radius, space, type } from '@/theme';
 import { Badge, Button, Card, Chip, ChipRow, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
 import { setEventAlarm } from '@/services/eventAlarms';
@@ -106,11 +106,12 @@ function Registry() {
   const setAlarm = useAppStore((s) => s.setAlarm);
   const lead = useAppStore((s) => s.alarmLeadMinutes);
 
+  const dataVersion = useDataVersion();
   useEffect(() => {
     let alive = true;
     const t = setTimeout(() => { listEvents(q.trim() || undefined).then((r) => alive && setRows(r)).catch(() => alive && setRows([])); }, 120);
     return () => { alive = false; clearTimeout(t); };
-  }, [q]);
+  }, [q, dataVersion]);
 
   // Quick filters: what is live now, what ends within a day, festival events, events with an alarm.
   const runs = useMemo(() => new Map(rows.map((e) => [e.id, nextRun(e, now, anchors, allianceTimes)])), [rows, now.getTime() >= 0 && Math.floor(now.getTime() / 600_000), anchors.aceLordAnchorWeek, anchors.rotationAnchorWeek, allianceTimes]);
