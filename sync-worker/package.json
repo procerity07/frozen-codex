@@ -1,0 +1,6 @@
+{
+  "name": "frozen-codex-sync",
+  "private": true,
+  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0", "@cloudflare/workers-types": "^4.0.0" }
+}

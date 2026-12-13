@@ -1,0 +1,154 @@
+/** Checks device linking: codes, keys, locking, and merging between two devices. */
+import { codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '../src/lib/syncCore';
+
+let passed = 0;
+function ok(cond: unknown, msg: string) {
+  if (!cond) { console.error(`FAIL: ${msg}`); process.exit(1); }
+  passed++;
+}
+const throws = (f: () => unknown) => { try { f(); return false; } catch { return true; } };
+
+// Codes
+const bytes = new Uint8Array(16).map((_, i) => (i * 37 + 11) & 255);
+const code = codeFromBytes(bytes);
+ok(code.length === CODE_CHARS, 'code has 25 characters');
+ok(/^[0-9A-HJKMNP-TV-Z]+$/.test(code), 'code uses only easy-to-read characters');
+ok(normalizeCode(formatCode(code).toLowerCase()) === code, 'code with dashes in lower case is accepted');
+ok(normalizeCode(` ${formatCode(code)} `) === code, 'spaces around the code are ignored');
+ok(normalizeCode(code.slice(1)) === null, 'a code that is too short is refused');
+ok(normalizeCode(`${code.slice(0, 24)}U`) === null, 'a code with a letter not used in codes is refused');
+ok(normalizeCode('0000000000000000000000000'.replace(/0/g, 'O')) === '0000000000000000000000000', 'O is read as 0');
+ok(throws(() => codeFromBytes(new Uint8Array(4))), 'too few random bytes is an error');
+const seenCodes = new Set<string>();
+for (let i = 0; i < 200; i++) seenCodes.add(codeFromBytes(new Uint8Array(16).map(() => Math.floor(Math.random() * 256))));
+ok(seenCodes.size === 200, '200 random codes are all different');
+
+// Keys
+const k1 = keysFromCode(code);
+const k2 = keysFromCode(code);
+ok(k1.id === k2.id && fingerprint([...k1.key]) === fingerprint([...k2.key]), 'the same code gives the same mailbox and key on every device');
+ok(/^[0-9a-f]{64}$/.test(k1.id), 'mailbox id is 64 hex characters (the format the link store accepts)');
+ok(k1.key.length === 32, 'key is 256 bits');
+const other = keysFromCode(codeFromBytes(new Uint8Array(16).fill(1)));
+ok(other.id !== k1.id, 'a different code gives a different mailbox');
+ok(!k1.id.includes(code.toLowerCase()) && !k1.id.toUpperCase().includes(code), 'the mailbox id does not contain the code');
+
+// Locking
+const nonce = new Uint8Array(12).fill(7);
+const secret = JSON.stringify({ lordName: 'Snow Queen', roster: { a: 1 } });
+const sealed = seal(k1.key, secret, nonce);
+ok(sealed.startsWith('v1.'), 'locked data is marked with its format version');
+ok(!sealed.includes('Snow') && !sealed.includes('roster'), 'locked data does not show the contents');
+ok(open(k1.key, sealed) === secret, 'locked data unlocks with the same key');
+ok(throws(() => open(other.key, sealed)), 'locked data does not unlock with another key');
+const tampered = sealed.slice(0, 20) + (sealed[20] === 'A' ? 'B' : 'A') + sealed.slice(21);
+ok(throws(() => open(k1.key, tampered)), 'changed data is detected and refused');
+ok(throws(() => open(k1.key, `v9.${sealed.slice(3)}`)), 'data from a newer format is refused');
+ok(seal(k1.key, secret, new Uint8Array(12).fill(8)) !== sealed, 'a fresh nonce gives different scrambled text');
+const unicode = 'Ślężna ★ 雪 🏰';
+ok(open(k1.key, seal(k1.key, unicode, nonce)) === unicode, 'names in any language survive locking');
+const big = 'x'.repeat(300_001);
+ok(open(k1.key, seal(k1.key, big, nonce)) === big, 'large data survives locking');
+ok(throws(() => seal(k1.key, 'a', new Uint8Array(8))), 'a wrong-size nonce is refused');
+
+// Splitting and joining
+const KEYS = ['roster', 'hives', 'citadel', 'curioChoice', 'soulficeChoice', 'realm'];
+const profile = {
+  roster: { h1: { stars: 3 }, h2: { stars: 5 } },
+  hives: [{ id: 'B', name: 'Second' }, { id: 'A', name: 'First' }],
+  citadel: { from: 20, to: 25 },
+  curioChoice: {},
+  soulficeChoice: { h1: { quality: 'gold' } },
+  realm: { lordName: 'X' },
+  notSynced: 1,
+};
+const units = splitUnits(profile, KEYS);
+ok('roster/h1' in units && 'roster/h2' in units, 'each hero is its own unit');
+ok('hives/A' in units && 'hives/B' in units, 'each hive plan is its own unit');
+ok('citadel' in units && !('notSynced' in units), 'only synced keys are included');
+const back = joinUnits(units, KEYS);
+ok(JSON.stringify(back.hives) === JSON.stringify(profile.hives), 'hive plans keep their order');
+ok(JSON.stringify(back.roster) === JSON.stringify(profile.roster), 'heroes come back unchanged');
+ok(JSON.stringify(back.curioChoice) === '{}', 'an empty list stays empty');
+ok(JSON.stringify(back.citadel) === JSON.stringify(profile.citadel), 'whole keys come back unchanged');
+
+// Two devices
+type Dev = { data: typeof profile; seen: Record<string, { f: string; t: number }> };
+function sync(dev: Dev, remote: Units, now: number): Units {
+  const current = splitUnits(dev.data, KEYS);
+  dev.seen = stampLocal(current, dev.seen, now);
+  const local: Units = {};
+  for (const [u, s] of Object.entries(dev.seen)) local[u] = u in current ? { t: s.t, v: current[u] } : { t: s.t };
+  const merged = mergeUnits(remote, local);
+  dev.data = { ...dev.data, ...(joinUnits(liveValues(merged), KEYS) as Partial<typeof profile>) };
+  dev.seen = {};
+  for (const [u, r] of Object.entries(merged)) dev.seen[u] = { f: r.v === undefined ? '-' : fingerprint(r.v), t: r.t };
+  return merged;
+}
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+const phone: Dev = { data: clone(profile), seen: {} };
+let store = sync(phone, {}, 1000);
+const pc: Dev = { data: { ...clone(profile), roster: { h9: { stars: 1 } }, hives: [], citadel: { from: 1, to: 2 } }, seen: {} };
+// Joining: the computer's own copies count as oldest.
+for (const [u, v] of Object.entries(splitUnits(pc.data, KEYS))) pc.seen[u] = { f: fingerprint(v), t: 0 };
+store = sync(pc, store, 1001);
+ok(pc.data.citadel.from === 20, 'joining keeps the linked copy where both devices have the same thing');
+ok('h1' in pc.data.roster && 'h9' in pc.data.roster, "joining adds the heroes only the new device had");
+ok(pc.data.hives.length === 2, 'joining brings over the hive plans');
+store = sync(phone, store, 1002);
+ok('h9' in phone.data.roster, 'the first device then gets what the new device added');
+
+// Different edits on each device are both kept.
+phone.data.roster = { ...phone.data.roster, h1: { stars: 4 } };
+pc.data.roster = { ...pc.data.roster, h2: { stars: 6 } };
+store = sync(phone, store, 2000);
+store = sync(pc, store, 2001);
+store = sync(phone, store, 2002);
+ok(phone.data.roster.h1!.stars === 4 && phone.data.roster.h2!.stars === 6, 'edits to different heroes on two devices are both kept (phone)');
+ok(pc.data.roster.h1!.stars === 4 && pc.data.roster.h2!.stars === 6, 'edits to different heroes on two devices are both kept (computer)');
+
+// The same thing edited on both: the newer edit wins on both devices.
+phone.data.citadel = { from: 21, to: 25 };
+store = sync(phone, store, 3000);
+pc.data.citadel = { from: 22, to: 25 };
+store = sync(pc, store, 3005);
+store = sync(phone, store, 3006);
+ok(phone.data.citadel.from === 22 && pc.data.citadel.from === 22, 'the newer edit wins on both devices');
+
+// Deleting
+pc.data.hives = pc.data.hives.filter((h) => h.id !== 'A');
+store = sync(pc, store, 4000);
+store = sync(phone, store, 4001);
+ok(phone.data.hives.length === 1 && phone.data.hives[0]!.id === 'B', 'a hive plan deleted on one device is deleted on the other');
+const { h9: _gone, ...rest } = phone.data.roster as Record<string, { stars: number }>;
+phone.data.roster = rest as typeof phone.data.roster;
+store = sync(phone, store, 4100);
+store = sync(pc, store, 4101);
+ok(!('h9' in pc.data.roster), 'a hero removed on one device is removed on the other');
+store = sync(pc, store, 4102);
+ok(!('h9' in pc.data.roster), 'a removed hero does not come back on the next sync');
+
+// A device that was offline with old data does not bring deleted things back.
+const tablet: Dev = { data: clone(phone.data), seen: clone(phone.seen) };
+tablet.data.hives = [...tablet.data.hives, { id: 'A', name: 'First' }];
+tablet.seen['hives/A'] = { f: fingerprint({ id: 'A', name: 'First', _order: 1 }), t: 1000 };
+store = sync(tablet, store, 4200);
+ok(!tablet.data.hives.some((h) => h.id === 'A'), 'an old copy on an offline device does not bring a deleted hive back');
+
+// Nothing changed: syncing again gives the same data.
+const before = fingerprint(store);
+store = sync(phone, store, 5000);
+store = sync(pc, store, 5001);
+ok(fingerprint(store) === before, 'syncing with no changes changes nothing');
+
+// Old deletions are forgotten after 90 days, recent ones are kept.
+const withTomb: Units = { a: { t: 0 }, b: { t: 100 * 86_400_000 }, c: { t: 0, v: 1 } };
+const cleaned = dropOldTombstones(withTomb, 120 * 86_400_000);
+ok(!('a' in cleaned) && 'b' in cleaned && 'c' in cleaned, 'deletions older than 90 days are dropped; data is never dropped');
+
+// Ties are settled the same way on every device.
+const t1: Units = { x: { t: 5, v: 'one' } };
+const t2: Units = { x: { t: 5, v: 'two' } };
+ok(fingerprint(mergeUnits(t1, t2)) === fingerprint(mergeUnits(t2, t1)), 'two edits at the same moment end the same on every device');
+
+console.log(`Device link checks passed: ${passed}`);

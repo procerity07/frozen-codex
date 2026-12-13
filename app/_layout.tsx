@@ -1,5 +1,6 @@
 import '@/lib/webAlert';
 import { useEffect, useState } from 'react';
+import { startAutoSync } from '@/services/deviceSync';
 import { ActivityIndicator, AppState, Image, Platform, Text, UIManager, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Font from 'expo-font';
@@ -85,6 +86,9 @@ export default function RootLayout() {
     if (state !== 'ready') return;
     listHeroes().then((hs) => protectTerms(hs.map((h) => h.name))).catch(() => undefined);
   }, [state]);
+
+  // Linked devices: sync this profile once the app is ready (does nothing when the device isn't linked).
+  useEffect(() => { if (state === 'ready') startAutoSync(); }, [state]);
 
   // Check the online data pack once the database is ready and whenever the app comes back to the front.
   // autoSync skips the check if one ran in the last 3 hours; a merged update reloads the shared data (and the

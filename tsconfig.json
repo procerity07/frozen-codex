@@ -23,6 +23,7 @@
     "android",
     "ios",
     "scripts",
-    "functions"
+    "functions",
+    "sync-worker"
   ]
 }

@@ -1,0 +1,11 @@
+name = "frozen-codex-sync"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "frozen-codex-sync"
+database_id = "REPLACE_ON_FIRST_DEPLOY"
+
+[triggers]
+crons = ["17 3 * * *"]

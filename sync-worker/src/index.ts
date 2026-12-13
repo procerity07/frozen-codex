@@ -1,0 +1,61 @@
+/**
+ * Frozen Codex device link store.
+ * Holds one scrambled (end-to-end encrypted) blob per link. The id is a hash of the player's link code and the
+ * blob is encrypted on the device, so this server never sees a name, a key or readable game data.
+ */
+interface Env { DB: D1Database }
+
+const MAX_BYTES = 1_000_000;
+/** Links nobody has used for a year are removed. */
+const KEEP_DAYS = 365;
+const ID = /^[0-9a-f]{64}$/;
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400',
+};
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    const m = new URL(req.url).pathname.match(/^\/v1\/box\/([^/]+)$/);
+    if (!m) return json({ error: 'not found' }, 404);
+    const id = m[1];
+    if (!ID.test(id)) return json({ error: 'bad id' }, 400);
+
+    if (req.method === 'GET') {
+      const row = await env.DB.prepare('SELECT rev, data FROM boxes WHERE id = ?').bind(id).first<{ rev: number; data: string }>();
+      return row ? json(row) : json({ rev: 0 }, 404);
+    }
+
+    if (req.method === 'DELETE') {
+      await env.DB.prepare('DELETE FROM boxes WHERE id = ?').bind(id).run();
+      return new Response(null, { status: 204, headers: cors });
+    }
+
+    if (req.method === 'PUT') {
+      const text = await req.text();
+      if (text.length > MAX_BYTES) return json({ error: 'too large' }, 413);
+      let body: { rev?: unknown; data?: unknown };
+      try { body = JSON.parse(text); } catch { return json({ error: 'bad json' }, 400); }
+      const rev = body.rev;
+      if (typeof rev !== 'number' || !Number.isInteger(rev) || rev < 0 || typeof body.data !== 'string' || !body.data) return json({ error: 'bad body' }, 400);
+      const now = Date.now();
+      // Only writes on top of the version the device last saw, so two devices never overwrite each other.
+      const res = rev === 0
+        ? await env.DB.prepare('INSERT OR IGNORE INTO boxes (id, rev, data, updated) VALUES (?, 1, ?, ?)').bind(id, body.data, now).run()
+        : await env.DB.prepare('UPDATE boxes SET rev = rev + 1, data = ?, updated = ? WHERE id = ? AND rev = ?').bind(body.data, now, id, rev).run();
+      if (res.meta.changes === 1) return json({ rev: rev + 1 });
+      const row = await env.DB.prepare('SELECT rev, data FROM boxes WHERE id = ?').bind(id).first<{ rev: number; data: string }>();
+      return json(row ?? { rev: 0 }, 409);
+    }
+    return json({ error: 'method' }, 405);
+  },
+
+  async scheduled(_e: ScheduledController, env: Env): Promise<void> {
+    await env.DB.prepare('DELETE FROM boxes WHERE updated < ?').bind(Date.now() - KEEP_DAYS * 86_400_000).run();
+  },
+};

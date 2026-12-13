@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS boxes (
+  id TEXT PRIMARY KEY,
+  rev INTEGER NOT NULL,
+  data TEXT NOT NULL,
+  updated INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS boxes_updated ON boxes (updated);

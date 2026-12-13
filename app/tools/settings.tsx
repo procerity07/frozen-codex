@@ -19,6 +19,7 @@ import { checkForAppUpdate, CURRENT_VERSION, type UpdateCheck } from '@/services
 import { openDownload } from '@/components/domain/UpdateBanner';
 import { hasWhatsNew, WhatsNewSheet } from '@/components/domain/Dashboard';
 import { FeedbackCard } from '@/components/domain/FeedbackCard';
+import { LinkDevicesCard } from '@/components/domain/LinkDevicesCard';
 
 const LEADS = [5, 10, 15, 30, 60];
 
@@ -192,6 +193,9 @@ export default function SettingsScreen() {
         ) : null}
       </Card>
 
+
+      <SectionHeader title="Link your devices" subtitle="Phone and computer in step, no account" />
+      <LinkDevicesCard />
 
       <SectionHeader title="Backup" subtitle="The profile in use, plus app settings" />
       <Card>

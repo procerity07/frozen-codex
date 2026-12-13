@@ -1,0 +1,189 @@
+/**
+ * Device linking: the parts that need no phone or network, so they can be tested on their own.
+ *
+ * A link code is 125 random bits written as 25 letters and digits. From it each device works out
+ *  - a mailbox id (a one-way hash: the server can't get the code back from it), and
+ *  - a separate 256-bit key that locks the data before it leaves the device.
+ * The server only ever holds the mailbox id and scrambled text.
+ */
+import { gcm } from '@noble/ciphers/aes.js';
+import { hkdf } from '@noble/hashes/hkdf.js';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
+
+/** Crockford base32: no I, L, O or U, so codes are easy to read out and type. */
+const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+export const CODE_CHARS = 25;
+
+export function codeFromBytes(bytes: Uint8Array): string {
+  let bits = 0;
+  let value = 0;
+  let out = '';
+  for (const b of bytes) {
+    value = (value << 8) | b;
+    bits += 8;
+    while (bits >= 5 && out.length < CODE_CHARS) { out += ALPHABET[(value >>> (bits - 5)) & 31]; bits -= 5; }
+    value &= (1 << bits) - 1;
+  }
+  if (out.length < CODE_CHARS) throw new Error('Not enough random bytes for a link code');
+  return out;
+}
+
+/** "ABCDEFGHJK..." → "ABCDE-FGHJK-…" */
+export function formatCode(code: string): string {
+  return code.match(/.{1,5}/g)?.join('-') ?? code;
+}
+
+/** Accepts the code with or without dashes or spaces, in any case, and with O/I/L typed for 0/1/1.
+ *  Returns null when it isn't a whole code. */
+export function normalizeCode(text: string): string | null {
+  const c = text.toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  if (c.length !== CODE_CHARS) return null;
+  for (const ch of c) if (!ALPHABET.includes(ch)) return null;
+  return c;
+}
+
+export interface LinkKeys { id: string; key: Uint8Array }
+
+export function keysFromCode(code: string): LinkKeys {
+  const secret = utf8ToBytes(`frozen-codex-link:${code}`);
+  return {
+    id: bytesToHex(sha256(utf8ToBytes(`frozen-codex-mailbox:${code}`))),
+    key: hkdf(sha256, secret, utf8ToBytes('frozen-codex-sync'), utf8ToBytes('data key v1'), 32),
+  };
+}
+
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function toB64(bytes: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const n = (bytes[i]! << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0);
+    s += B64[(n >> 18) & 63]! + B64[(n >> 12) & 63]! + (i + 1 < bytes.length ? B64[(n >> 6) & 63]! : '=') + (i + 2 < bytes.length ? B64[n & 63]! : '=');
+  }
+  return s;
+}
+function fromB64(s: string): Uint8Array {
+  const clean = s.replace(/=+$/, '');
+  const out = new Uint8Array(Math.floor((clean.length * 3) / 4));
+  let bits = 0;
+  let value = 0;
+  let j = 0;
+  for (const ch of clean) {
+    const v = B64.indexOf(ch);
+    if (v < 0) throw new Error('Bad data');
+    value = (value << 6) | v;
+    bits += 6;
+    if (bits >= 8) { out[j++] = (value >>> (bits - 8)) & 255; bits -= 8; value &= (1 << bits) - 1; }
+  }
+  return out;
+}
+
+/** Locks text with AES-256-GCM. `nonce` must be 12 fresh random bytes for every call. */
+export function seal(key: Uint8Array, text: string, nonce: Uint8Array): string {
+  if (nonce.length !== 12) throw new Error('Nonce must be 12 bytes');
+  const ct = gcm(key, nonce).encrypt(utf8ToBytes(text));
+  const all = new Uint8Array(12 + ct.length);
+  all.set(nonce);
+  all.set(ct, 12);
+  return `v1.${toB64(all)}`;
+}
+
+/** Unlocks text from seal(). Throws if the key is wrong or anything was changed. */
+export function open(key: Uint8Array, data: string): string {
+  if (!data.startsWith('v1.')) throw new Error('This linked data is from a newer app version. Update the app.');
+  const all = fromB64(data.slice(3));
+  if (all.length < 28) throw new Error('Bad data');
+  const pt = gcm(key, all.slice(0, 12)).decrypt(all.slice(12));
+  return new TextDecoder().decode(pt);
+}
+
+// ---------------------------------------------------------------- merging
+
+/** One piece of synced data, with the time it was last changed. No `v` means it was deleted. */
+export interface Unit { t: number; v?: unknown }
+export type Units = Record<string, Unit>;
+
+/** Parts where each item is synced on its own, so two devices editing different heroes or hives don't clash. */
+const BY_ITEM = ['roster', 'hives', 'curioChoice', 'soulficeChoice', 'speedups', 'myStats', 'savedCalcs', 'cooldowns', 'bagInventory'] as const;
+
+/** Splits profile data into units: "roster/<heroId>", "hives/<hiveId>", or a whole key like "citadel". */
+export function splitUnits(data: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const k of keys) {
+    const v = data[k];
+    if (v === undefined) continue;
+    if ((BY_ITEM as readonly string[]).includes(k)) {
+      if (k === 'hives') {
+        if (!Array.isArray(v)) continue;
+        v.forEach((h: { id?: unknown }, i: number) => { if (h && typeof h.id === 'string') out[`hives/${h.id}`] = { ...h, _order: i }; });
+      } else if (v && typeof v === 'object') {
+        for (const [id, item] of Object.entries(v as Record<string, unknown>)) out[`${k}/${id}`] = item;
+      }
+    } else out[k] = v;
+  }
+  return out;
+}
+
+/** Rebuilds profile data from units (the reverse of splitUnits). Only keys with at least one unit, or
+ *  per-item keys in `keys`, are returned. */
+export function joinUnits(units: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const k of keys) if ((BY_ITEM as readonly string[]).includes(k)) out[k] = k === 'hives' ? [] : {};
+  const hives: { _order: number }[] = [];
+  for (const [u, v] of Object.entries(units)) {
+    const slash = u.indexOf('/');
+    if (slash < 0) { if (keys.includes(u)) out[u] = v; continue; }
+    const k = u.slice(0, slash);
+    if (!keys.includes(k)) continue;
+    if (k === 'hives') hives.push(v as { _order: number });
+    else (out[k] as Record<string, unknown>)[u.slice(slash + 1)] = v;
+  }
+  if (keys.includes('hives')) {
+    out.hives = hives.sort((a, b) => (a._order ?? 0) - (b._order ?? 0)).map((h) => { const { _order, ...rest } = h; return rest; });
+  }
+  return out;
+}
+
+/** A short fingerprint of a value, to tell whether it changed since the last sync. */
+export function fingerprint(v: unknown): string {
+  return bytesToHex(sha256(utf8ToBytes(JSON.stringify(v) ?? 'undefined'))).slice(0, 24);
+}
+
+/**
+ * Marks what changed on this device since the last sync.
+ * `seen` holds each unit's fingerprint and time from the last sync. Returns the new record.
+ */
+export function stampLocal(current: Record<string, unknown>, seen: Record<string, { f: string; t: number }>, now: number): Record<string, { f: string; t: number }> {
+  const next: Record<string, { f: string; t: number }> = {};
+  for (const [u, v] of Object.entries(current)) {
+    const f = fingerprint(v);
+    next[u] = seen[u]?.f === f ? seen[u] : { f, t: now };
+  }
+  for (const [u, s] of Object.entries(seen)) if (!(u in current)) next[u] = s.f === '-' ? s : { f: '-', t: now };
+  return next;
+}
+
+/** The newest version of every unit from both sides. Ties go to the larger fingerprint so every device picks the same one. */
+export function mergeUnits(a: Units, b: Units): Units {
+  const out: Units = { ...a };
+  for (const [u, rb] of Object.entries(b)) {
+    const ra = out[u];
+    if (!ra || rb.t > ra.t || (rb.t === ra.t && fingerprint(rb.v) > fingerprint(ra.v))) out[u] = rb;
+  }
+  return out;
+}
+
+/** Units that are still there (not deleted), as plain values. */
+export function liveValues(units: Units): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [u, r] of Object.entries(units)) if ('v' in r && r.v !== undefined) out[u] = r.v;
+  return out;
+}
+
+/** Deleted items are remembered for 90 days so a device that was offline doesn't bring them back, then forgotten. */
+export const TOMBSTONE_DAYS = 90;
+export function dropOldTombstones(units: Units, now: number): Units {
+  const out: Units = {};
+  for (const [u, r] of Object.entries(units)) if (r.v !== undefined || now - r.t < TOMBSTONE_DAYS * 86_400_000) out[u] = r;
+  return out;
+}
