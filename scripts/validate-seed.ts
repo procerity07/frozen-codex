@@ -163,10 +163,10 @@ ok(!/\p{Extended_Pictographic}/u.test(allSeedText), 'seed data must not contain 
   const sat = new Date(Date.UTC(2026, 10, 28, 11));
   ok(eventsOn(seed.events, sat, a).some((e) => e.id === 'conquest-of-lords'), 'CoL on Ace Lord Saturday');
   ok(!eventsOn(seed.events, sat, a).some((e) => e.id === 'realm-expedition'), 'no RE on Ace Lord Saturday');
-  ok(todayThemes(mon, a).map((t) => t.theme).join('|') === 'Heroes Assemble (Hero Upgrade)', 'Monday themes (no Alliance Duel)');
-  ok(todayThemes(new Date(mon.getTime() + 86_400_000), a).map((t) => t.theme).join('|') === 'Path to Development (Build & Research)|Curio', 'Tuesday shows Curio as the daily event');
+  ok(todayThemes(mon, a, seed.events).map((t) => t.theme).join('|') === 'Heroes Assemble (Hero Upgrade)', 'Monday themes (no Alliance Duel)');
+  ok(todayThemes(new Date(mon.getTime() + 86_400_000), a, seed.events).map((t) => t.theme).join('|') === 'Path to Development (Build & Research)|Curio', 'Tuesday shows Curio as the daily event');
   ok(!eventsOn(seed.events, mon, a).some((e) => e.id === 'alliance-duel'), 'Alliance Duel not scheduled');
-  ok(doubleDipPlan().length === 7, 'double dip plan');
+  ok(doubleDipPlan(seed.events).length === 7, 'double dip plan');
 
 
   // ---------- Hero audit: combat role, older records, revision precedence ----------
@@ -352,7 +352,7 @@ ok(!/\p{Extended_Pictographic}/u.test(allSeedText), 'seed data must not contain 
 }
 
 // Global search
-ok(searchEverything('boyd')[0]?.title === 'Boyd' && searchEverything('oblivion')[0]?.kind === 'Event' && searchEverything('iron claw')[0]?.kind === 'Curio' && searchEverything('x').length === 0, 'global search finds heroes, events and curios');
+ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverything('oblivion', seed.events)[0]?.kind === 'Event' && searchEverything('iron claw', seed.events)[0]?.kind === 'Curio' && searchEverything('x', seed.events).length === 0, 'global search finds heroes, events and curios');
 
 // Every event with rules has a Rules tab (at least one line that is not a points table or reward list).
 {

@@ -1,5 +1,6 @@
 /** One search over everything in the app (pure, testable in Node). */
-import { events, guides, heroCurios, heroes, shops, sophiaQuestions } from '@/data/seed';
+import type { GameEvent } from '@/types/game';
+import { guides, heroCurios, heroes, shops, sophiaQuestions } from '@/data/seed';
 
 export type ResultKind = 'Hero' | 'Event' | 'Curio' | 'Guide' | 'Shop item' | "Sophia's Test";
 export interface SearchResult { kind: ResultKind; title: string; detail: string; href: string; score: number }
@@ -16,7 +17,8 @@ function score(q: string, title: string, body: string): number {
   return 0;
 }
 
-export function searchEverything(query: string, limit = 40): SearchResult[] {
+/** `events` is the current event list (live data, including downloaded updates). */
+export function searchEverything(query: string, events: GameEvent[], limit = 40): SearchResult[] {
   const q = norm(query.trim());
   if (q.length < 2) return [];
   const out: SearchResult[] = [];

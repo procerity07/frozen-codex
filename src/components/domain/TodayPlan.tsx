@@ -23,11 +23,11 @@ export function TodayPlan({ now, onChecklist }: { now: Date; onChecklist?: () =>
   const steps: Step[] = [];
 
   // 1. Today's cycle theme (Ace Lord / Arms Race day).
-  const theme = todayThemes(now, anchors)[0];
+  const theme = todayThemes(now, anchors, events)[0];
   if (theme) steps.push({ icon: Crown, color: palette.gold, title: `${theme.label}: ${theme.theme}`, detail: 'See what scores points today', href: `/event/${theme.eventId}` });
 
   // 2. Royal Arms Race slot right now.
-  const r = royalArmsRaceNow(now);
+  const r = royalArmsRaceNow(now, events);
   if (r) steps.push({ icon: Swords, color: palette.gold, title: `Royal Arms Race slot ${r.slot}`, detail: `One of: ${r.themes.slice(0, 3).join(', ')}…`, href: `/event/${ROYAL_ARMS_RACE_ID}` });
 
   // 3. Next event to start (your alliance's time if set).

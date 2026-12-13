@@ -30,7 +30,7 @@ export function SmartReminders() {
               thumbColor={palette.text}
               onValueChange={async (on) => {
                 if (on && !(await ensurePermission())) return;
-                if (x.id === 'theme-tips') await scheduleThemeTips(on, { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek });
+                if (x.id === 'theme-tips') await scheduleThemeTips(on, { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek }, allEvents);
                 else await scheduleEndingSoon(on, allEvents);
                 s.setAlarm(x.id, on);
               }}

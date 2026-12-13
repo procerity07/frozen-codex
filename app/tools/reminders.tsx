@@ -5,7 +5,7 @@ import { useEvents } from '@/store/useLiveData';
 import { BellPlus, Pencil, Trash } from 'lucide-react-native';
 import { palette, radius, space, type } from '@/theme';
 import { Button, Card, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented, haptic } from '@/components/ui';
-import { setEventAlarm } from '@/services/eventAlarms';
+import { toggleEventAlarm } from '@/services/eventAlarms';
 import { useAppStore } from '@/store/useAppStore';
 import { SmartReminders } from '@/components/domain/SmartReminders';
 import { useNow } from '@/store/useNow';
@@ -65,7 +65,7 @@ export default function RemindersScreen() {
               <Text style={type.heading}>{e.name}</Text>
               <Text style={type.caption}>{e.days.join(', ') || 'Varies'} · {e.startUtc} UTC</Text>
             </Pressable>
-            <IconButton icon={Trash} label="Cancel alarm" color={palette.danger} onPress={() => { setEventAlarm(e, false).catch(() => undefined); }} />
+            <IconButton icon={Trash} label="Cancel alarm" color={palette.danger} onPress={() => { toggleEventAlarm(e, false).catch(() => undefined); }} />
           </Row>
         </Card>
       )) : <Text style={type.caption}>None yet. Open any event and tap its alarm button.</Text>}

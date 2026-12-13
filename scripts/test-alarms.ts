@@ -1,6 +1,7 @@
 /* Event alarms must ring only on days the schedule says the event runs. Run: npx tsx scripts/test-alarms.ts */
 import { events } from '../src/data/seed';
-import { isEventOn, upcomingEventStarts } from '../src/lib/schedule';
+import { isEventOn, isRoyalArmsRaceDay, royalArmsRaceDays, ROYAL_ARMS_RACE_ID, todayThemes, upcomingEventStarts } from '../src/lib/schedule';
+import { doubleDipPlan } from '../src/lib/planner';
 
 let fail = 0, checked = 0;
 const now = new Date('2026-12-14T03:00:00Z');
@@ -29,6 +30,20 @@ const fortnightly = rotational.filter((e) => !e.window && e.days.length);
 for (const e of fortnightly) {
   const n = upcomingEventStarts(e, now, anchorSets[0]!, 56).length;
   if (n >= e.days.length * 8) { fail++; console.error('FAIL', e.id, 'rings every week'); }
+}
+// Schedule helpers follow the event list they are given (live data), not the bundled copy.
+{
+  const check = (cond: boolean, msg: string) => { if (!cond) { fail++; console.error('FAIL', msg); } };
+  check(royalArmsRaceDays(events).join() === 'Thu,Fri,Sat', 'bundled Royal Arms Race runs Thu–Sat');
+  const updated = events.map((e) => (e.id === ROYAL_ARMS_RACE_ID ? { ...e, days: ['Wed' as const] } : e));
+  check(royalArmsRaceDays(updated).join() === 'Wed', 'an updated event list changes the Royal Arms Race days');
+  const wed = new Date('2026-12-09T12:00:00Z');
+  check(isRoyalArmsRaceDay(wed, updated) && !isRoyalArmsRaceDay(wed, events), 'Royal Arms Race day check uses the given list');
+  check(doubleDipPlan(updated).find((r) => r.weekday === 'Wed')!.royal.length > 0 && doubleDipPlan(events).find((r) => r.weekday === 'Wed')!.royal.length === 0, 'double-dip plan uses the given list');
+  const tue = new Date('2026-12-08T12:00:00Z');
+  const a = { aceLordAnchorWeek: 0, rotationAnchorWeek: 0 };
+  const extra = { ...events.find((e) => e.category === 'Core Cycle' && e.id !== 'ace-lord' && e.id !== 'arms-race')!, id: 'test-mini', name: 'Test Mini', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const, cycleWeek: 'Both' as const, rotationWeek: undefined, window: undefined };
+  check(todayThemes(tue, a, [...events, { ...extra, days: [...extra.days] }]).some((t) => t.eventId === 'test-mini') && !todayThemes(tue, a, events).some((t) => t.eventId === 'test-mini'), 'daily themes use the given list');
 }
 if (fail) { console.error(`${fail} alarm check(s) failed`); process.exit(1); }
 console.log(`Alarm schedule passed: ${checked} alarm dates over ${events.length} events (${fortnightly.length} rotational)`);

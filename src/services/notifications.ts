@@ -60,7 +60,7 @@ export async function refreshAlarms(events: GameEvent[], st: { alarms: Record<st
     const at = st.allianceTimes[e.id];
     await (at ? scheduleAllianceEventAlarm(e, at, st.alarmLeadMinutes, a) : scheduleEventAlarm(e, st.alarmLeadMinutes, a)).catch(() => undefined);
   }
-  if (st.alarms['theme-tips']) await scheduleThemeTips(true, a).catch(() => undefined);
+  if (st.alarms['theme-tips']) await scheduleThemeTips(true, a, events).catch(() => undefined);
   if (st.alarms['ending-soon']) await scheduleEndingSoon(true, events).catch(() => undefined);
 }
 
@@ -144,7 +144,7 @@ async function cancelPrefix(prefix: string): Promise<void> {
  * "Tomorrow's theme" heads-up, 2 hours before each daily reset, for the next 10 days.
  * One-off alarms, topped up each time the app opens.
  */
-export async function scheduleThemeTips(on: boolean, anchors: Anchors): Promise<number> {
+export async function scheduleThemeTips(on: boolean, anchors: Anchors, events: GameEvent[]): Promise<number> {
   await cancelPrefix('tip:');
   if (!on) return 0;
   const now = Date.now();
@@ -153,7 +153,7 @@ export async function scheduleThemeTips(on: boolean, anchors: Anchors): Promise<
     const t = new Date(now); const day = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + i));
     const at = new Date(day.getTime() - 2 * 3_600_000);
     if (at.getTime() < now + 60_000) continue;
-    const themes = todayThemes(day, anchors);
+    const themes = todayThemes(day, anchors, events);
     const main = themes.find((x) => x.eventId === 'ace-lord' || x.eventId === 'arms-race');
     if (!main) continue;
     const dn = utcDayOfWeek(day);

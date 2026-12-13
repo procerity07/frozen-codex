@@ -1,3 +1,4 @@
+import { useEvents } from '@/store/useLiveData';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { Stack, router, type Href } from 'expo-router';
@@ -10,7 +11,8 @@ const KIND_COLOR: Record<ResultKind, string> = { Hero: palette.gold, Event: pale
 /** Search heroes, events, curios, guides, shop items and Sophia's Test answers in one place. */
 export default function SearchScreen() {
   const [q, setQ] = useState('');
-  const results = useMemo(() => searchEverything(q), [q]);
+  const liveEvents = useEvents();
+  const results = useMemo(() => searchEverything(q, liveEvents), [q, liveEvents]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Search' }} />

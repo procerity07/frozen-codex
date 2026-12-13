@@ -9,7 +9,7 @@ import { eventCurrencies, royalArmsRace } from '@/data/seed';
 import { useDataVersion, useEvents } from '@/store/useLiveData';
 import { palette, radius, space, type } from '@/theme';
 import { Badge, Button, Card, Chip, ChipRow, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
-import { setEventAlarm } from '@/services/eventAlarms';
+import { toggleEventAlarm } from '@/services/eventAlarms';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
 import { localOffsetLabel, utcToLocalLabel, utcWeekStart, WEEKDAYS } from '@/lib/time';
@@ -129,7 +129,7 @@ function Registry() {
     || (quick === 'alarms' && !!alarms[e.id]);
   const data = rows.filter((e) => (!cat || e.category === cat) && passQuick(e));
 
-  const toggleAlarm = (e: GameEvent) => setEventAlarm(e, !alarms[e.id]);
+  const toggleAlarm = (e: GameEvent) => toggleEventAlarm(e, !alarms[e.id]);
 
   return (
     <FlatList
@@ -175,7 +175,8 @@ function Registry() {
 }
 
 function PlannerSections() {
-  const plan = useMemo(doubleDipPlan, []);
+  const liveEvents = useEvents();
+  const plan = useMemo(() => doubleDipPlan(liveEvents), [liveEvents]);
   const now = useNow(60_000);
   const todayWd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][now.getUTCDay()] ?? 'Mon';
   const [openDays, setOpenDays] = useState<Record<string, boolean>>({});

@@ -1,5 +1,5 @@
-import { cycleDays, events, royalArmsRace } from '@/data/seed';
-import type { Weekday } from '@/types/game';
+import { cycleDays, royalArmsRace } from '@/data/seed';
+import type { GameEvent, Weekday } from '@/types/game';
 import { royalArmsRaceDays } from '@/lib/schedule';
 
 const TAGS: Record<string, string[]> = {
@@ -41,14 +41,15 @@ const dayText = (eventId: string, weekday: Weekday) => {
   return d ? { theme: d.theme, full: `${d.theme} ${d.scoring.join(' ')}` } : { theme: '—', full: '' };
 };
 
-export function doubleDipPlan(): DoubleDipRow[] {
+/** `events` is the current event list (live data, including downloaded updates). */
+export function doubleDipPlan(events: GameEvent[]): DoubleDipRow[] {
   const days: Weekday[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   return days.map((weekday) => {
     const al = dayText('ace-lord', weekday);
     // Daily mini-event on this weekday in Ace Lord weeks (e.g. Curio on Tuesday).
     const side = events.find((e) => e.category === 'Core Cycle' && e.id !== 'ace-lord' && e.id !== 'arms-race' && e.days.includes(weekday) && e.cycleWeek !== 'Arms Race');
     const sideTheme = side ? side.name.replace(' (Event)', '') : '—';
-    const royalDay = royalArmsRaceDays().includes(weekday);
+    const royalDay = royalArmsRaceDays(events).includes(weekday);
     const royal = royalDay ? royalArmsRace.flatMap((s) => s.themes.map((theme) => ({ utc: s.utc, theme }))) : [];
     const alTags = tagsFor(al.full);
     const sideTags = side ? tagsFor(`${side.name} ${side.summary}`) : new Set<string>();

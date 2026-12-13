@@ -55,8 +55,8 @@ export default function HomeScreen() {
   const tasksLeft = tasks.length - tasksDone;
   const steps = useNextSteps();
   const cycle = cycleForDate(now, s.aceLordAnchorWeek);
-  const themes = todayThemes(now, anchors);
-  const rar = royalArmsRaceNow(now);
+  const themes = todayThemes(now, anchors, events);
+  const rar = royalArmsRaceNow(now, events);
 
   return (
     <Screen scrollTop>

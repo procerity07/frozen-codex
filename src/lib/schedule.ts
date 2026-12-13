@@ -1,5 +1,5 @@
 import type { GameEvent, RoyalArmsRaceSlot, Weekday } from '@/types/game';
-import { cycleDays, events as allEvents, royalArmsRace } from '@/data/seed';
+import { cycleDays, royalArmsRace } from '@/data/seed';
 import { cycleForDate, rotationWeek, royalSlot, utcDayOfWeek, utcWeekday } from './time';
 
 export interface Anchors { aceLordAnchorWeek: number; rotationAnchorWeek: number }
@@ -18,7 +18,8 @@ export function eventsOn(events: GameEvent[], d: Date, a: Anchors): GameEvent[] 
   return events.filter((e) => isEventOn(e, d, a));
 }
 
-export function todayThemes(d: Date, a: Anchors): { label: string; theme: string; eventId: string }[] {
+/** `events` is the current event list (live data, including downloaded updates). */
+export function todayThemes(d: Date, a: Anchors, events: GameEvent[]): { label: string; theme: string; eventId: string }[] {
   const cycle = cycleForDate(d, a.aceLordAnchorWeek);
   const day = utcDayOfWeek(d);
   const pick = (id: string) => cycleDays.find((c) => c.eventId === id)?.days.find((x) => x.day === day);
@@ -31,7 +32,7 @@ export function todayThemes(d: Date, a: Anchors): { label: string; theme: string
     if (ar) out.push({ label: `Arms Race · Day ${day}`, theme: ar.theme, eventId: 'arms-race' });
   }
   // Daily mini-events that run inside the cycle (e.g. Curio on Tuesday of Ace Lord weeks).
-  for (const e of allEvents) {
+  for (const e of events) {
     if (e.category === 'Core Cycle' && e.id !== 'ace-lord' && e.id !== 'arms-race' && isEventOn(e, d, a)) {
       out.push({ label: 'Daily event', theme: e.name.replace(' (Event)', ''), eventId: e.id });
     }
@@ -43,7 +44,7 @@ export function todayThemes(d: Date, a: Anchors): { label: string; theme: string
 export function twoWeekCalendar(start: Date, events: GameEvent[], a: Anchors) {
   return Array.from({ length: 14 }, (_, i) => {
     const d = new Date(start.getTime() + i * 86_400_000);
-    return { date: d, cycle: cycleForDate(d, a.aceLordAnchorWeek), rotation: rotationWeek(d, a.rotationAnchorWeek), themes: todayThemes(d, a), events: eventsOn(events, d, a) };
+    return { date: d, cycle: cycleForDate(d, a.aceLordAnchorWeek), rotation: rotationWeek(d, a.rotationAnchorWeek), themes: todayThemes(d, a, events), events: eventsOn(events, d, a) };
   });
 }
 
@@ -68,15 +69,15 @@ export function upcomingEventStarts(e: GameEvent, now: Date, a: Anchors, days = 
 }
 
 /**
- * Royal Arms Race: the one place its days and slots are worked out. Days come from the event entry
+ * Royal Arms Race: the one place its days and slots are worked out. Days come from the event entry in the live event list (so a data update changes them everywhere)
  * (Thu–Sat, from the in-game Event Schedule; see GAME_DATA_AUDIT.md), slot times and themes from cycles.ts.
  */
 export const ROYAL_ARMS_RACE_ID = 'royal-arms-race';
-export const royalArmsRaceDays = (): Weekday[] => allEvents.find((e) => e.id === ROYAL_ARMS_RACE_ID)?.days ?? [];
-export const isRoyalArmsRaceDay = (d: Date) => royalArmsRaceDays().includes(utcWeekday(d));
+export const royalArmsRaceDays = (events: GameEvent[]): Weekday[] => events.find((e) => e.id === ROYAL_ARMS_RACE_ID)?.days ?? [];
+export const isRoyalArmsRaceDay = (d: Date, events: GameEvent[]) => royalArmsRaceDays(events).includes(utcWeekday(d));
 /** The slot running now (with its UTC start and possible themes), or null on days it does not run. */
-export function royalArmsRaceNow(d: Date): (RoyalArmsRaceSlot & { slot: 1 | 2 | 3 }) | null {
-  if (!isRoyalArmsRaceDay(d)) return null;
+export function royalArmsRaceNow(d: Date, events: GameEvent[]): (RoyalArmsRaceSlot & { slot: 1 | 2 | 3 }) | null {
+  if (!isRoyalArmsRaceDay(d, events)) return null;
   const slot = royalSlot(d);
   const row = royalArmsRace.find((r) => r.slot === slot);
   return row ? { ...row, slot } : null;

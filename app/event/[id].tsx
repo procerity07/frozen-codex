@@ -7,7 +7,7 @@ import { getEvent } from '@/db/repo';
 import { cycleDays, eventCurrencies, heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
 import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, EmptyState, Row, Screen, SectionHeader } from '@/components/ui';
-import { setEventAlarm } from '@/services/eventAlarms';
+import { toggleEventAlarm } from '@/services/eventAlarms';
 import { useDataVersion } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
 import { utcToLocalLabel } from '@/lib/time';
@@ -52,7 +52,7 @@ export default function EventDetail() {
   const currencies = eventCurrencies.filter((c) => c.eventId === ev.id);
   const featured = heroes.filter((h) => ev.featuredHeroes.includes(h.id));
 
-  const toggle = () => setEventAlarm(ev, !alarmOn);
+  const toggle = () => toggleEventAlarm(ev, !alarmOn);
 
 
   const isAce = ev.id === 'ace-lord';
