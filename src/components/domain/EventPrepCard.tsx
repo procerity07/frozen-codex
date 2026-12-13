@@ -12,7 +12,7 @@ export function EventPrepCard({ now }: { now: Date }) {
   const p = eventPrep(now, anchor);
   const names = (list: { label: string }[]) => list.map((i) => i.label).join(', ');
   return (
-    <CollapsibleSection title="Use or save" icon={PackageCheck} subtitle={`${p.event} items for the rest of this week`} initiallyOpen={false}>
+    <CollapsibleSection title="What to use today" icon={PackageCheck} subtitle={`${p.event}: what to use today and what to save for later this week`} initiallyOpen={false}>
       <Card>
         {p.today ? (
           <View style={{ marginBottom: space.sm }}>

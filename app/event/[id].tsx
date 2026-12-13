@@ -181,7 +181,7 @@ export default function EventDetail() {
         </>
       )}
       {hasBattleFacts(ev.name) ? <CollapsibleSection title="Battle guide" icon={Swords} subtitle="Key facts at a glance" initiallyOpen={false}><BattleFacts name={ev.name} /></CollapsibleSection> : null}
-      {ev.name === 'Conquest of Lords' ? <CollapsibleSection title="Point exchange calculator" icon={Calculator} subtitle="Troops needed for an agreed trade" initiallyOpen={false}><ColCalc /></CollapsibleSection> : null}
+      {ev.name === 'Conquest of Lords' ? <CollapsibleSection title="Conquest points calculator" icon={Calculator} subtitle="Troops needed for an agreed trade" initiallyOpen={false}><ColCalc /></CollapsibleSection> : null}
       {ev.name === 'Realm Expedition' ? <CollapsibleSection title="Kill points calculator" icon={Calculator} subtitle="Foreign troops only" initiallyOpen={false}><RePoints /></CollapsibleSection> : null}
       {planner ? <CollapsibleSection title="Plan my points" icon={Calculator} subtitle="Points from the items you're saving" initiallyOpen={false}><PointsPlanner prefix={planner} /></CollapsibleSection> : null}
       {isAce && plain.length ? <CollapsibleSection title="Rules" icon={ScrollText} subtitle="How the event works" initiallyOpen={false}><InfoLines lines={plain} panel={false} /></CollapsibleSection> : null}

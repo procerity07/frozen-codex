@@ -29,7 +29,7 @@ export default function HeroesScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xs }}>
-        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Codex: 'All Heroes', Mine: 'My Heroes' }} />
+        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Codex: 'All Heroes', Mine: 'My Heroes', Reference: 'Hero tools & guides' }} />
       </View>
       {view === 'Codex' ? <Codex /> : view === 'Mine' ? <MyHeroes onBrowse={() => setView('Codex')} /> : <Reference />}
     </View>
@@ -146,7 +146,7 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
         </>
       ) : null}
 
-      <CollapsibleSection title="Civil bonuses from your heroes" subtitle={troopCap ? `Known troop capacity: +${fmtFull(troopCap)}` : 'Own-only skills, active without marching'} right={<Badge label={String(bonuses.length)} color={palette.gold} />} initiallyOpen={false}>
+      <CollapsibleSection title="Civil bonuses (passive city bonuses)" subtitle={`Benefits your heroes give even when they aren't marching${troopCap ? ` · known troop capacity +${fmtFull(troopCap)}` : ''}`} right={<Badge label={String(bonuses.length)} color={palette.gold} />} initiallyOpen={false}>
       {bonuses.length ? (
         <Card style={{ paddingVertical: space.sm }}>
           {bonuses.map((b, i) => (
@@ -293,7 +293,7 @@ function Curios() {
   const c = curioCost(curioStarCosts, Math.min(from, 10), Math.min(Math.max(from, to), 10));
   return (
     <>
-      <SectionHeader title="Curio ascend calculator" subtitle="Unlocks at Weapon Forge Lv. 20" />
+      <SectionHeader title="Curio upgrade calculator" subtitle="Ascend = raise a curio's star rating. Unlocks at Weapon Forge Lv. 20" />
       <Card>
         <Row>
           <NumberField label="Current star" value={from} onChange={setFrom} />

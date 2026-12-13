@@ -53,7 +53,7 @@ export function ColCalc() {
   const r = colExchange(target, tier, mode);
   return (
     <>
-      <SectionHeader title="Point exchange tile calculator" subtitle="Troops needed for an agreed trade" />
+      <SectionHeader title="Conquest points calculator" subtitle="Point exchange tiles: troops needed for an agreed trade" />
       <Card>
         <Segmented options={['lost', 'killed'] as const} value={mode} onChange={setMode} labels={{ lost: 'Power lost (400 / 1M)', killed: 'Power killed (100 / 1M)' }} />
         <View style={{ marginTop: space.md }}><NumberField label="Target points" value={target} onChange={setTarget} /></View>

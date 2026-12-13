@@ -28,7 +28,7 @@ export default function EventsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm }}>
-        <Segmented options={VIEWS} value={view} onChange={setView} />
+        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Schedule: 'Calendar', 'Item Expiry': 'Items that expire' }} />
         <Row>
           <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Brain} label="Sophia" onPress={() => router.push('/tools/sophia')} /></View>
           <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Bell} label="My Alarms" onPress={() => router.push('/tools/reminders')} /></View>

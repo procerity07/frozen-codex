@@ -79,7 +79,7 @@ export function SpeedupCalc({ needSeconds, label }: { needSeconds?: number; labe
   const mins = speedupMinutes(counts);
   const have = mins * 60;
   return (
-    <CollapsibleSection title="My speedups" icon={Hourglass} subtitle="Building or universal speedups you own" initiallyOpen={false}>
+    <CollapsibleSection title="Speedup inventory" icon={Hourglass} subtitle="Building or universal speedups you own" initiallyOpen={false}>
       <Card>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {SPEEDUP_SIZES.map((m) => (

@@ -60,7 +60,7 @@ export default function GiftCodeVault() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: 'Gift Code Vault' }} />
+      <Stack.Screen options={{ title: 'Gift Codes' }} />
       <Card>
         <Text style={type.caption}>Saved locally for the redemption form</Text>
         <Row style={{ marginTop: space.sm }}>
