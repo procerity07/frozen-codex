@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { LayoutAnimation, Pressable, Text, View } from 'react-native';
 import { ChevronDown } from 'lucide-react-native';
 import { palette, space, type } from '@/theme';
@@ -33,30 +33,33 @@ export function ModeTabs({ mode, onChange }: { mode: DetailMode; onChange: (m: D
  * belong in `essential` so they show in both.
  */
 export function DetailView({ essential, advanced, advancedLabel = 'Show advanced options', mode: outer, onModeChange }: { essential: ReactNode; advanced: ReactNode; advancedLabel?: string; mode?: DetailMode; onModeChange?: (m: DetailMode) => void }) {
-  const pref = useAppStore((s) => s.displayMode ?? 'essential');
-  const [own, setOwn] = useState<DetailMode>(pref);
+  const [own, setOwn] = useDetailMode();
   // When the screen already has its own tabs it passes mode in, and no second set is drawn here.
   const mode = outer ?? own;
   const setMode = outer && onModeChange ? onModeChange : setOwn;
   return (
-    <View>
-      {outer ? null : <ModeTabs mode={mode} onChange={setMode} />}
-      {essential}
-      {mode === 'advanced' ? <FadeView>{advanced}</FadeView> : (
-        <Pressable accessibilityRole="button" onPress={() => { haptic(); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setMode('advanced'); }}
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space.sm, paddingHorizontal: 4 }}>
-          <Text style={[type.body, { color: palette.cyan }]}>{advancedLabel}</Text>
-          <ChevronDown size={18} color={palette.cyan} />
-        </Pressable>
-      )}
-    </View>
+    <DetailModeContext.Provider value={mode}>
+      <View>
+        {outer ? null : <ModeTabs mode={mode} onChange={setMode} />}
+        {essential}
+        {mode === 'advanced' ? <FadeView>{advanced}</FadeView> : <AdvancedLink label={advancedLabel} onPress={() => setMode('advanced')} />}
+      </View>
+    </DetailModeContext.Provider>
   );
 }
 
-/** Mode state for screens that need Essential/Advanced in several places. Starts on the Display setting. */
-export function useDetailMode() {
+/** The mode of the nearest DetailView, so folded sections inside follow the screen's tab, not only Settings. */
+export const DetailModeContext = createContext<DetailMode | null>(null);
+export const useScreenMode = () => useContext(DetailModeContext);
+
+/** Mode for one screen: follows the Display setting unless the player picked a tab here. Changing the setting
+ *  clears that choice, so open screens follow the new setting. */
+export function useDetailMode(): [DetailMode, (m: DetailMode) => void] {
   const pref = useAppStore((s) => s.displayMode ?? 'essential');
-  return useState<DetailMode>(pref);
+  const [override, setOverride] = useState<DetailMode | null>(null);
+  const last = useRef(pref);
+  useEffect(() => { if (last.current !== pref) { last.current = pref; setOverride(null); } }, [pref]);
+  return [override ?? pref, setOverride];
 }
 
 /** "Show advanced options" link used in Essential mode. */

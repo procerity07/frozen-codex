@@ -94,6 +94,23 @@ const QUALITIES = ['Common', 'Uncommon', 'Superb', 'Epic', 'Legendary'] as const
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
 const castle = obj({ id, name: str(60), kind: oneOf(['main', 'farm'] as const) });
+type Castle = { id: string; name: string; kind: 'main' | 'farm' };
+/** Castle list with exactly one main castle and no repeated ids, so screens that need a castle always have one. */
+const castles: Schema<Castle[]> = (v, c) => {
+  const list = arr(castle, 20)(v, c);
+  if (!list) return undefined;
+  const seen = new Set<string>();
+  const out: Castle[] = [];
+  let main = false;
+  for (const x of list) {
+    if (seen.has(x.id)) { c.warn(`${c.path}: repeated castle ${x.id} skipped`); continue; }
+    seen.add(x.id);
+    if (x.kind === 'main') { if (main) { c.warn(`${c.path}: second main castle kept as a farm`); out.push({ ...x, kind: 'farm' }); continue; } main = true; }
+    out.push(x);
+  }
+  if (!main) { c.warn(`${c.path}: no main castle, one was added`); out.unshift({ id: seen.has('main') ? `main-${Date.now().toString(36)}` : 'main', name: 'Main Castle', kind: 'main' }); }
+  return out;
+};
 const reminder: Schema<Reminder> = obj<Reminder>({
   id, title: str(120), days: arr(num(0, 6), 7), time: str(5, hhmm), zone: oneOf(['utc', 'local'] as const), enabled: bool,
 });
@@ -141,7 +158,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
   return {
     troopFocus: oneOf(['Infantry', 'Cavalry', 'Archer', 'All'] as const),
     realm: obj({ number: str(20), ageWeeks: num(0, 10_000), server: str(20), lordName: str(60) }, { number: '', ageWeeks: 0, server: '', lordName: '' }),
-    castles: arr(castle, 20),
+    castles,
     checklist: obj({ dateKey: str(20), done: rec(bool) }, { dateKey: '', done: {} }),
     cooldowns: rec(num(0, 1e14)),
     claimedCodes: arr(str(60), 2000),
@@ -159,6 +176,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     hapticsOn: bool,
     displayMode: oneOf(['essential', 'advanced'] as const),
     favouriteTools: arr(str(80), 20),
+    favouritesSet: bool,
     onboarded: bool,
     seenWhatsNew: str(40),
     setupHidden: bool,

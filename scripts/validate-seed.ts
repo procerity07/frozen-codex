@@ -67,7 +67,8 @@ for (const s of seed.shops) ok(new Set(s.items.map((x) => x.name)).size === s.it
 ok(seed.bondLevels.length === 95 && seed.bondLevels[0]!.expToNext === 1000 && seed.bondLevels[94]!.expToNext === 330000 && seed.bondLevels[0]!.title === 'Stranger' && seed.bondLevels[79]!.title === 'Confidant', 'bond levels match wiki endpoints');
 for (const e of seed.events) ok(/^\d{2}:\d{2}$/.test(e.startUtc), `event ${e.id} bad startUtc`);
 const allSeedText = JSON.stringify(seed);
-ok(!/\p{Extended_Pictographic}/u.test(allSeedText), 'seed data must not contain emoji');
+// Star ratings (★ ☆) are normal text in the game's notation; any other pictograph is treated as an emoji.
+ok(!/\p{Extended_Pictographic}/u.test(allSeedText.replace(/[\u2605\u2606]/g, '')), 'seed data must not contain emoji');
 
 // ---------- SQLite: real migrations + seeder + FTS ----------
 (async () => {
@@ -515,6 +516,7 @@ ok(fmtDur(5 * 3600_000 + 12 * 60_000 + 9_000) === '05:12:09' && fmtDur(2 * 86_40
   const r = trainingCost({ count: 1000, perTroop: per, speedPct: 100, costCutPct: 20, capacity: 300 }, 10);
   ok(r.food === 80000 && r.iron === 4000 && r.seconds === 5000 && r.batches === 4 && r.power === 60000, 'training cost, speed, batches and power');
   ok(affordable({ food: 800, wood: 10000, stone: 10000, iron: 10000 }, per, 20) === 10, 'troops affordable limited by the scarcest resource');
+  ok(affordable({ food: 0 }, per, 100) === Infinity, 'a 100% cost cut sets no resource limit');
 }
 
 // Citadel planner: every level 1-40, boosts on/off, flat cuts

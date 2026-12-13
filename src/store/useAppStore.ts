@@ -47,6 +47,8 @@ export interface AppState {
   displayMode: 'essential' | 'advanced';
   /** Tool labels pinned to Home's quick tools (empty = the default set). */
   favouriteTools: string[];
+  /** True once the player has starred or unstarred a tool, so an empty list means "none", not "defaults". */
+  favouritesSet: boolean;
   /** First-run setup finished or skipped. */
   onboarded: boolean;
   /** Version whose "What's new" notes were last shown. */
@@ -148,6 +150,7 @@ export const defaultState: PersistedState = {
   hapticsOn: true,
   displayMode: 'essential',
   favouriteTools: [],
+  favouritesSet: false,
   onboarded: false,
   seenWhatsNew: '',
   tourDone: false,
@@ -168,7 +171,9 @@ export const MAX_PROFILES = 10;
 
 export const PROFILE_META = ['profiles', 'activeProfile', 'profileData'] as const;
 /** Shared by every profile on this device: app settings, alerts and reminders (phone alarms can't belong to one profile). */
-export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek'] as const;
+/** Most tools Home has room for (one more tile is "All tools"). Starring is capped at the same number. */
+export const MAX_FAVOURITES = 7;
+export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek'] as const;
 /** Everything that belongs to one game account. */
 export const PROFILE_KEYS = (Object.keys(defaultState) as (keyof PersistedState)[])
   .filter((k) => !(PROFILE_META as readonly string[]).includes(k) && !(DEVICE_KEYS as readonly string[]).includes(k));
@@ -259,7 +264,7 @@ export const useAppStore = create<AppState>()(
       setShowPortraits: (showPortraits) => set({ showPortraits }),
       setHapticsOn: (hapticsOn) => set({ hapticsOn }),
       setDisplayMode: (displayMode) => set({ displayMode }),
-      toggleFavouriteTool: (label) => { const f = get().favouriteTools; set({ favouriteTools: f.includes(label) ? f.filter((x) => x !== label) : [...f, label].slice(-8) }); },
+      toggleFavouriteTool: (label) => { const f = get().favouriteTools; set({ favouritesSet: true, favouriteTools: f.includes(label) ? f.filter((x) => x !== label) : [...f, label].slice(-MAX_FAVOURITES) }); },
       setOnboarded: (onboarded) => set({ onboarded }),
       setSeenWhatsNew: (seenWhatsNew) => set({ seenWhatsNew }),
       setTourDone: (tourDone) => set({ tourDone }),

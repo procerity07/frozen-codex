@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ascendCosts } from '@/data/seed/progression';
 import { PIECES, RUNE_NAMES, SLOTS, TOTEM_TROOP, forTroop, pickFocus, pieceKey } from '@/lib/equipFocus';
-import { Castle, Calculator, Feather, Gem, ScanLine, Shield, Sparkles } from 'lucide-react-native';
+import { Castle, Calculator, Feather, Gem, Pencil, ScanLine, Shield, Sparkles } from 'lucide-react-native';
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
 import {
   buildings, CITADEL_MAX, citadelEffects, citadelLevels, dragonExpItems, dragonLair, draconicStones, gearSlots, gearStages, gloryBuildings, holystoneNotes, holystoneSets, runeExtras, runeSets,
@@ -11,7 +11,8 @@ import {
 } from '@/data/seed';
 import type { CitadelLevel } from '@/types/game';
 import { palette, space, troopColors, type } from '@/theme';
-import { Accordion, Badge, ProgressBar, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, DetailView, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem, haptic } from '@/components/ui';
+import { Accordion, Badge, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, DetailView, ModeTabs, useDetailMode, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem, haptic } from '@/components/ui';
+import { citadelIsSet } from '@/components/domain/MyAccount';
 import { useAppStore } from '@/store/useAppStore';
 import { BUILDING_ID, fmt, fmtFull, planCitadel } from '@/lib/calculators';
 import { RES_LABEL, costLine } from '@/components/domain/NextUpgrades';
@@ -71,34 +72,63 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
   };
   const base = ascendCosts[kind]?.start ?? 3;
   const stepStar = (k: string, d: 1 | -1) => { const n = { ...c.pieceStars }; const cur = n[k]; const v = cur === undefined ? (d > 0 ? base : undefined) : cur + d; if (v === undefined || v < base) delete n[k]; else n[k] = Math.min(8, v); haptic(); setCitadel({ pieceStars: n }); };
-  const box = (k: string, label: string, item: string) => { const v = c.pieceLevels?.[k]; const on = forTroop(kind, item, focus); const st = c.pieceStars?.[k]; return (
+  const box = (k: string, label: string, item: string, stars = true) => { const v = c.pieceLevels?.[k]; const on = forTroop(kind, item, focus); const st = c.pieceStars?.[k]; return (
     <View style={{ flex: 1, minWidth: 0, opacity: on ? 1 : 0.4 }}>
     <TextInput value={v === undefined ? '' : String(v)} onChangeText={(t) => setPiece(k, t)} keyboardType="number-pad" placeholder="–" placeholderTextColor={palette.textMuted} accessibilityLabel={`${label} level`} selectTextOnFocus
       style={{ flex: 1, minWidth: 0, borderWidth: 1, borderColor: v !== undefined && v >= top ? palette.success : focus !== 'All' && on ? troopColors[focus] : palette.border, borderRadius: 8, paddingVertical: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'center', fontWeight: '600' }} />
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 }}>
+    {stars ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 }}>
       <Pressable onPress={() => stepStar(k, -1)} accessibilityRole="button" accessibilityLabel={`${label}: one star less`} hitSlop={4} style={({ pressed }) => ({ minWidth: 34, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: pressed ? palette.modal : 'transparent' })}><Text style={[type.heading, { color: palette.textSecondary }]}>−</Text></Pressable>
       <Text style={[type.caption, { color: st ? palette.warning : palette.textMuted, fontWeight: st ? '700' : '400' }]} accessibilityLabel={`${label} stars: ${st ?? 'not set'}`}>{st ? `${st}★` : '★'}</Text>
       <Pressable onPress={() => stepStar(k, 1)} accessibilityRole="button" accessibilityLabel={`${label}: one star more`} hitSlop={4} style={({ pressed }) => ({ minWidth: 34, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: pressed ? palette.modal : 'transparent' })}><Text style={[type.heading, { color: palette.textSecondary }]}>+</Text></Pressable>
-    </View>
+    </View> : null}
     </View>
   ); };
   const groups = PIECES[kind]!;
   const grid = groups.length === 1;
+  const [dm, setDm] = useDetailMode();
+  const [editing, setEditing] = useState(false);
+  const levelGrid = (stars: boolean) => (
+    grid ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {groups[0]!.items.map((i) => (
+              <View key={i} style={{ width: '31%' }}>
+                <Text style={[type.caption, { textAlign: 'center' }, focus !== 'All' && forTroop(kind, i, focus) ? { color: troopColors[focus], fontWeight: '700' } : null]} numberOfLines={1}>{i}</Text>
+                <View style={{ flexDirection: 'row' }}>{box(pieceKey(kind, groups[0]!.group, i), i, i, stars)}</View>
+              </View>
+            ))}
+          </View>
+        ) : (
+          <>
+            <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
+              <View style={{ width: 52 }} />
+              {groups[0]!.items.map((i) => <Text key={i} style={[type.caption, { flex: 1, textAlign: 'center' }, focus !== 'All' && forTroop(kind, i, focus) ? { color: troopColors[focus], fontWeight: '700' } : null]} numberOfLines={1}>{kind === 'rune' ? RUNE_NAMES[Number(i) - 1] : kind === 'totem' ? `${i} (${({ Bear: 'Inf', Eagle: 'Arch', Wolf: 'Cav' } as Record<string, string>)[i]})` : i}</Text>)}
+            </View>
+            {groups.map((g) => (
+              <View key={g.group} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginBottom: 6 }}>
+                <Text style={[type.caption, { width: 52 }]}>{g.group}</Text>
+                {g.items.map((i) => <View key={i} style={{ flex: 1, flexDirection: 'row' }}>{box(pieceKey(kind, g.group, i), `${g.group} ${i}`, i, stars)}</View>)}
+              </View>
+            ))}
+          </>
+        )
+  );
   return (
     <>
       <FocusNext kind={kind} />
-      <DetailView
+      <ModeTabs mode={dm} onChange={setDm} />
+      <DetailView mode={dm} onModeChange={setDm}
         essential={<>
       <Card style={{ padding: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={type.heading}>1 · Your current equipment</Text>
           <Badge label={`${have.length}/${keys.length} entered`} color={have.length === keys.length ? palette.success : palette.warning} />
         </View>
-        <View style={{ marginTop: space.xs, marginBottom: space.sm }}>
-          <Button label="Scan equipment screenshot" icon={ScanLine} onPress={() => router.push('/tools/scan-equipment')} />
-          <Text style={[type.caption, { marginTop: 4 }]}>Quicker than typing: upload your Lord Info screenshots and the levels fill in.</Text>
-        </View>
-        <Text style={type.caption}>Prefer typing? Open Advanced below to enter each piece's level and stars.</Text>
+        <Row style={{ marginTop: space.xs, gap: space.xs }}>
+          <View style={{ flex: 1 }}><Button label="Scan screenshot" icon={ScanLine} onPress={() => router.push('/tools/scan-equipment')} /></View>
+          <View style={{ flex: 1 }}><Button variant="secondary" label={editing ? 'Done' : 'Edit levels'} icon={Pencil} onPress={() => { haptic(); setEditing(!editing); }} /></View>
+        </Row>
+        <Text style={[type.caption, { marginTop: 4 }]}>Scan your Lord Info screenshots, or type each level from Lord Info.</Text>
+        {editing && dm === 'essential' ? <View style={{ marginTop: space.sm }}>{levelGrid(false)}</View> : null}
       </Card>
       <Card style={{ padding: space.md }}>
         <Text style={type.heading}>2 · Choose your target level</Text>
@@ -127,31 +157,9 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         </>}
         advanced={<>
       <Card style={{ padding: space.md }}>
-        <Text style={type.heading}>Individual equipment levels</Text>
+        <Text style={type.heading}>Levels and stars</Text>
         <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and use − / + under each one to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
-        {grid ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {groups[0]!.items.map((i) => (
-              <View key={i} style={{ width: '31%' }}>
-                <Text style={[type.caption, { textAlign: 'center' }, focus !== 'All' && forTroop(kind, i, focus) ? { color: troopColors[focus], fontWeight: '700' } : null]} numberOfLines={1}>{i}</Text>
-                <View style={{ flexDirection: 'row' }}>{box(pieceKey(kind, groups[0]!.group, i), i, i)}</View>
-              </View>
-            ))}
-          </View>
-        ) : (
-          <>
-            <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
-              <View style={{ width: 52 }} />
-              {groups[0]!.items.map((i) => <Text key={i} style={[type.caption, { flex: 1, textAlign: 'center' }, focus !== 'All' && forTroop(kind, i, focus) ? { color: troopColors[focus], fontWeight: '700' } : null]} numberOfLines={1}>{kind === 'rune' ? RUNE_NAMES[Number(i) - 1] : kind === 'totem' ? `${i} (${({ Bear: 'Inf', Eagle: 'Arch', Wolf: 'Cav' } as Record<string, string>)[i]})` : i}</Text>)}
-            </View>
-            {groups.map((g) => (
-              <View key={g.group} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginBottom: 6 }}>
-                <Text style={[type.caption, { width: 52 }]}>{g.group}</Text>
-                {g.items.map((i) => <View key={i} style={{ flex: 1, flexDirection: 'row' }}>{box(pieceKey(kind, g.group, i), `${g.group} ${i}`, i)}</View>)}
-              </View>
-            ))}
-          </>
-        )}
+        {levelGrid(true)}
       </Card>
       {bands.length ? <CollapsibleSection title="Detailed upgrade breakdown" subtitle={`Lv. ${mine + 1}–${top}`}>
       {bands.map((band, i) => (
@@ -255,32 +263,43 @@ function MyProgressCard() {
   const plan = useMemo(() => (next ? planCitadel(citadelLevels, c.from, c.from + 1, c.owned, c.bonuses) : null), [c, next]);
   const short = plan ? (Object.entries(plan.deficit) as [string, number][]).filter(([, v]) => v > 0) : [];
   const haveOwned = Object.values(c.owned).some((v) => (v ?? 0) > 0);
-  // Readiness for Citadel from → goal: resources you own against the total cost, and buildings at the levels needed.
+  // Readiness for Citadel from → goal, as a plain status: buildings met, and resources only if the player entered
+  // what they own. No combined percentage: plenty of one resource must never hide a shortage of another.
   const ready = useMemo(() => {
     if (c.to <= c.from) return null;
     const p = planCitadel(citadelLevels, c.from, c.to, c.owned, c.bonuses);
-    const need = (Object.values(p.totals) as number[]).reduce((x, y) => x + y, 0);
-    const miss = (Object.values(p.deficit) as number[]).reduce((x, y) => x + y, 0);
-    const res = need ? 1 - miss / need : 1;
+    const missing = (Object.entries(p.deficit) as [string, number][]).filter(([, v]) => v > 0);
     const req = new Map<string, number>();
     for (const l of citadelLevels) if (l.level > c.from && l.level <= c.to) for (const r of l.requires) { const id = BUILDING_ID[r.building]; if (id) req.set(id, Math.max(req.get(id) ?? 0, r.level)); }
+    const known = [...req].every(([id]) => levels[id] !== undefined);
     const met = [...req].filter(([id, lv]) => (levels[id] ?? 0) >= lv).length;
-    const bld = req.size ? met / req.size : 1;
-    return { ratio: req.size ? (res + bld) / 2 : res, res, met, total: req.size };
-  }, [c, levels]);
+    const bldOk = met === req.size;
+    const status = (!bldOk && known) || (haveOwned && missing.length) ? 'not' : bldOk && known && haveOwned ? 'ready' : 'unknown';
+    return { status, met, total: req.size, missing };
+  }, [c, levels, haveOwned]);
+  const isSet = citadelIsSet(c) || Object.keys(levels).length > 0;
   return (
     <Card accent={palette.success}>
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <View>
           <Text style={type.caption}>Your Citadel</Text>
-          <Text style={[type.title, { color: palette.success }]}>{next ? `Lv. ${c.from} → ${next.level}` : `Lv. ${c.from}`}</Text>
+          <Text style={[type.title, { color: isSet ? palette.success : palette.warning }]}>{!isSet ? 'Level not set' : next ? `Lv. ${c.from} → ${next.level}` : `Lv. ${c.from}`}</Text>
         </View>
-        <Text style={type.caption}>{`Goal Lv. ${c.to}`}</Text>
+        {isSet ? <Text style={type.caption}>{`Goal Lv. ${c.to}`}</Text> : null}
       </Row>
-      {ready ? (
+      {!isSet ? (
+        <View style={{ marginTop: space.sm }}>
+          <Text style={type.bodySecondary}>Set your Citadel level so costs and requirements match your castle. The numbers below use Lv. 15 as an example until then.</Text>
+          <View style={{ marginTop: space.sm }}><Button compact label="Set your Citadel level" onPress={() => router.push('/tools/buildings')} /></View>
+        </View>
+      ) : ready ? (
         <View style={{ marginTop: space.xs }}>
-          <ProgressBar ratio={ready.ratio} color={ready.ratio >= 1 ? palette.success : palette.gold} />
-          <Text style={[type.caption, { marginTop: 4 }]}>{`Ready for Lv. ${c.to}: ${Math.floor(ready.ratio * 100)}% · resources ${Math.floor(ready.res * 100)}%${ready.total ? ` · buildings ${ready.met}/${ready.total}` : ''}`}</Text>
+          <Text style={[type.body, { fontWeight: '700', color: ready.status === 'ready' ? palette.success : ready.status === 'not' ? palette.warning : palette.textSecondary }]}>
+            {ready.status === 'ready' ? `Ready for Lv. ${c.to}` : ready.status === 'not' ? `Not ready for Lv. ${c.to} yet` : `Ready for Lv. ${c.to}? Not known yet`}
+          </Text>
+          <Text style={[type.caption, { marginTop: 2 }]}>
+            {[ready.total ? `Buildings ${ready.met}/${ready.total} met` : 'No building requirements', haveOwned ? (ready.missing.length ? `Missing ${ready.missing.map(([k, v]) => `${fmt(v)} ${RES_LABEL[k] ?? k}`).join(' · ')}` : 'All materials covered') : 'Materials not entered'].join(' · ')}
+          </Text>
         </View>
       ) : null}
       {next && plan ? (

@@ -6,7 +6,7 @@ import type { GameEvent } from '@/types/game';
 import { getEvent } from '@/db/repo';
 import { cycleDays, eventCurrencies, heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, EmptyState, ModeTabs, Row, Screen, SectionHeader, type DetailMode } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, EmptyState, ModeTabs, Row, Screen, SectionHeader, type DetailMode , useDetailMode } from '@/components/ui';
 import { toggleEventAlarm } from '@/services/eventAlarms';
 import { useDataVersion } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
@@ -25,7 +25,8 @@ import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { GameTabs, InfoLines, PointRows } from '@/components/domain/GameUI';
 import { FadeView } from '@/components/ui';
 import { cleanSourceNotes } from '@/lib/text';
-import { isEventOn } from '@/lib/schedule';
+import { todayEventRows } from '@/lib/todayEvents';
+import { useNow } from '@/store/useNow';
 import { EventPrepCard } from '@/components/domain/EventPrepCard';
 import { eventPrep } from '@/lib/eventPrep';
 
@@ -37,8 +38,9 @@ export default function EventDetail() {
   const [calcOpen, setCalcOpen] = useState(false);
   const [tabState, setTab] = useState<'earn' | 'rewards' | 'rules' | 'info'>('earn');
   // Essential shows what to do today; Advanced adds scoring tables, rewards, rules and event info.
-  const pref = useAppStore((s) => s.displayMode ?? 'essential');
-  const [mode, setMode] = useState<DetailMode>(pref);
+  const [mode, setMode] = useDetailMode();
+  const now = useNow(30_000);
+  const allianceTimes = useAppStore((s) => s.allianceTimes);
   const adv = mode === 'advanced';
   const alarmOn = useAppStore((s) => !!s.alarms[String(id)]);
   const setAlarm = useAppStore((s) => s.setAlarm);
@@ -79,19 +81,26 @@ export default function EventDetail() {
   ];
   const tab = tabs.some((t) => t.key === tabState) ? tabState : tabs[0]!.key;
   // Guide block: what's live now, what to do, what to save, and a way to the calculator.
-  const now = new Date();
-  const liveNow = isEventOn(ev, now, { aceLordAnchorWeek: aceAnchor, rotationAnchorWeek: rotAnchor });
+  // Same start/end times (and alliance time) as the header countdown, so the two never disagree.
+  const run = todayEventRows([ev], now, { aceLordAnchorWeek: aceAnchor, rotationAnchorWeek: rotAnchor }, allianceTimes)[0];
+  const liveNow = run?.status === 'live';
+  const todayRun = !!run;
+  const status = !run && !ev.window && !ev.days.length ? { label: 'SCHEDULE NOT KNOWN', color: palette.warning }
+    : !run ? { label: 'NOT RUNNING TODAY', color: palette.textMuted }
+    : run.status === 'live' ? { label: 'LIVE NOW', color: palette.success }
+    : run.status === 'upcoming' ? { label: `UPCOMING · STARTS ${String(run.start.getHours()).padStart(2, '0')}:${String(run.start.getMinutes()).padStart(2, '0')} YOUR TIME`, color: palette.cyan }
+    : { label: 'ENDED FOR TODAY', color: palette.textMuted };
   const wd = now.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
-  const todayStage = liveNow ? days?.find((d) => d.weekday === wd) : undefined;
+  const todayStage = todayRun ? days?.find((d) => d.weekday === wd) : undefined;
   const nextStages = days ? days.filter((d) => d !== todayStage) : [];
   const prep = eventPrep(now, aceAnchor);
-  const showPrep = prep.eventId === ev.id && liveNow;
+  const showPrep = prep.eventId === ev.id && todayRun && run?.status !== 'ended';
   const hasCalc = !!planner || ev.name === 'Conquest of Lords' || ev.name === 'Realm Expedition';
   const saveLines = currencies.map((c) => `${c.name}: ${c.guidance}`);
   const guide = isAce ? null : (
     <View style={{ gap: space.sm, marginTop: space.sm }}>
       <Card accent={liveNow ? palette.success : palette.border} style={{ padding: space.md }}>
-        <Text style={[type.caption, { color: liveNow ? palette.success : palette.textMuted, fontWeight: '700' }]}>{liveNow ? 'CURRENTLY ACTIVE' : 'NOT RUNNING TODAY'}</Text>
+        <Text style={[type.caption, { color: status.color, fontWeight: '700' }]}>{status.label}</Text>
         {todayStage ? (
           <>
             <Text style={[type.heading, { marginTop: 2 }]}>Day {todayStage.day} · {todayStage.theme}</Text>
@@ -170,6 +179,7 @@ export default function EventDetail() {
       {ev.id === 'arms-race' ? <RealmCards kind="arms-race" /> : null}
       <View style={{ marginTop: space.sm }}><ModeTabs mode={mode} onChange={setMode} /></View>
       {guide}
+      {!adv && !isAce ? <ConfidenceNote confidence={ev.confidence} /> : null}
       </View>
       {isAce ? <View /> : adv ? <View style={{ backgroundColor: palette.bg, paddingTop: 4, paddingBottom: 2 }}><GameTabs tabs={tabs} value={tab} onChange={setTab} /></View> : (
         <Pressable accessibilityRole="button" onPress={() => setMode('advanced')} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: 4 }}>

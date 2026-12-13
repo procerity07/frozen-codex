@@ -48,7 +48,7 @@ ok(!('nobody' in d.roster), 'unknown hero dropped');
 ok(d.reminders.length === 0, 'bad reminders dropped');
 ok(d.citadel.from === 15 && d.citadel.owned.food === 0 && d.citadel.bonuses.civilSpeedPct === 0, 'citadel fixed');
 ok(!('a' in d.myStats) && d.myStats.b === 3 && !('a' in d.cooldowns), 'bad map values dropped');
-ok(d.castles.length === 0, 'castle with unknown kind dropped');
+ok(d.castles.length === 1 && d.castles[0].kind === 'main' && d.castles[0].id === 'main', 'castle with unknown kind dropped and a main castle put back');
 ok(Object.keys(d.allianceTimes).length === 0, 'bad alliance time dropped');
 ok(d.hives.length === 0, 'non-object hive dropped');
 ok(!('manifestUrl' in d), 'non-https data URL refused');
@@ -63,13 +63,23 @@ for (const [raw, why] of [[null, 'null'], [[1, 2], 'array'], [{ app: 'frozen-cod
   let threw = false; try { v(raw); } catch { threw = true; } ok(threw, `refuses ${why}`);
 }
 
+// Castle lists always end up with exactly one main castle and unique ids.
+{
+  const c0 = v({ app: 'frozen-codex', schema: 1, profile: { ...base, castles: [] } }).data.castles as { id: string; kind: string }[];
+  ok(c0.length === 1 && c0[0]!.kind === 'main', 'empty castle list gets a main castle');
+  const c2 = v({ app: 'frozen-codex', schema: 1, profile: { ...base, castles: [{ id: 'a', name: 'A', kind: 'main' }, { id: 'a', name: 'B', kind: 'farm' }, { id: 'b', name: 'C', kind: 'main' }] } }).data.castles as { id: string; kind: string }[];
+  ok(c2.length === 2 && c2.filter((x) => x.kind === 'main').length === 1, 'repeated ids dropped, second main kept as a farm');
+}
+
 // Share codes use the same checks as backups.
 {
   const enc = (o: unknown) => 'FC1.' + Buffer.from(JSON.stringify(o)).toString('base64url');
   const good = readShareCode(makeShareCode({ roster: { [h5.id]: { stars: 99, level: 5, enhancement: 0, bond: 0 } as any }, troopFocus: 'Cavalry' }), heroes);
   ok(good.troopFocus === 'Cavalry' && good.roster[h5.id] && good.roster[h5.id].stars! <= 10, 'share code loads and clamps stars');
-  ok(readShareCode(enc({ r: [['nope', 1, 1, 0, 0]] }), heroes).skipped === 1, 'share code skips unknown heroes');
-  const bad: [unknown, string][] = [[{ r: 'x' }, 'roster not a list'], [{ r: [[5]] }, 'bad roster row'], [{ t: 'castle' }, 'citadel not an object'], [{ f: 'Dragons' }, 'unknown troop type'], [{ s: [1, 2] }, 'stats not an object'], [[1], 'payload not an object']];
+  ok(readShareCode(enc({ r: [['nope', 1, 1, 0, 0]], f: 'Archer' }), heroes).skipped === 1, 'share code skips unknown heroes');
+  const part = readShareCode(enc({ t: { from: 20 } }), heroes);
+  ok(part.citadel?.from === 20 && !('to' in (part.citadel ?? {})) && !('owned' in (part.citadel ?? {})), 'share code leaves out citadel parts it does not hold');
+  const bad: [unknown, string][] = [[{}, 'empty code'], [{ t: {} }, 'empty citadel'], [{ t: { from: 'bad' } }, 'bad citadel level'], [{ t: null }, 'null citadel'], [{ r: [['nope', 1, 1, 0, 0]] }, 'only unknown heroes'], [{ r: 'x' }, 'roster not a list'], [{ r: [[5]] }, 'bad roster row'], [{ t: 'castle' }, 'citadel not an object'], [{ f: 'Dragons' }, 'unknown troop type'], [{ s: [1, 2] }, 'stats not an object'], [[1], 'payload not an object']];
   for (const [raw, why] of bad) { let threw = false; try { readShareCode(enc(raw), heroes); } catch { threw = true; } ok(threw, `share code refuses ${why}`); }
   let threw = false; try { readShareCode('hello', heroes); } catch { threw = true; } ok(threw, 'share code refuses non-codes');
 }

@@ -13,7 +13,7 @@ import { SoulficeCard } from '@/components/domain/SoulficeCard';
 import { CurioCard } from '@/components/domain/CurioCard';
 import { HeroUpgradePlanner } from '@/components/domain/UpgradeTools';
 import { elementColors, palette, rarityColors, rarityLabels, space, tint, type } from '@/theme';
-import { Badge, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, RarityStars, Row, Screen, CollapsibleSection, MoreText, TroopEmblem, FadeView, ModeTabs, type DetailMode } from '@/components/ui';
+import { Badge, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, RarityStars, Row, Screen, CollapsibleSection, MoreText, TroopEmblem, FadeView, ModeTabs, type DetailMode , useDetailMode } from '@/components/ui';
 import { combatRoleLabel, isFieldVerified, skillsCheckedInGame } from '@/lib/heroData';
 import { GameTabs } from '@/components/domain/GameUI';
 import { MyHeroCard } from '@/components/domain/MyHeroCard';
@@ -72,10 +72,11 @@ export default function HeroDetail() {
   useEffect(() => { getHero(String(id)).then(setHero).catch(() => setHero(null)); }, [id, dataVersion]);
   const rawEntry = useAppStore((st) => st.roster[String(id)]);
   const events = useEvents();
+  const curio = useAppStore((st) => st.curioChoice[String(id)]);
+  const soul = useAppStore((st) => st.soulficeChoice[String(id)]);
   const [tabPick, setTab] = useState<'mine' | 'curio' | 'soulfice' | 'bonds' | 'info'>('info');
   // Essential: skills, how to get and your own hero. Advanced adds Curio, Soulfice, Bonds, stats and sources.
-  const pref = useAppStore((s) => s.displayMode ?? 'essential');
-  const [mode, setMode] = useState<DetailMode>(pref);
+  const [mode, setMode] = useDetailMode();
   const adv = mode === 'advanced';
   const tab = !adv && tabPick !== 'info' && tabPick !== 'mine' ? 'info' : tabPick;
 
@@ -114,6 +115,24 @@ export default function HeroDetail() {
         value={tab} onChange={setTab} />
       {tab === 'mine' ? (<FadeView key="mine">
       <MyHeroCard hero={hero} />
+      {entry && !adv ? (
+        <Card style={{ padding: space.md }}>
+          <Text style={type.heading}>Extras</Text>
+          {([
+            ['Curio', curio ? `${curio.quality} ${curio.kind === 'exclusive' ? 'exclusive' : 'light'} · ${curio.stars}★ · +${curio.enhancement}${curio.equipped ? ' · equipped' : ''}` : 'Not set', 'curio'],
+            ['Soulfice', soul ? `${soul.quality} ${soul.kind} · +${soul.enhancement}${soul.equipped ? ' · equipped' : ''}` : 'Not set', 'soulfice'],
+            ...(hero.rarity >= 5 ? [['Bond', `Lv. ${entry.bond}`, 'bonds']] : []),
+          ] as [string, string, 'curio' | 'soulfice' | 'bonds'][]).map(([label, value, key]) => (
+            <Pressable key={key} accessibilityRole="button" onPress={() => { setMode('advanced'); setTab(key); }}>
+              <Row style={{ justifyContent: 'space-between', paddingVertical: 6 }}>
+                <Text style={type.bodySecondary}>{label}</Text>
+                <Text style={[type.body, { color: value === 'Not set' ? palette.textMuted : palette.text, flexShrink: 1, textAlign: 'right' }]} noTranslate>{value}</Text>
+              </Row>
+            </Pressable>
+          ))}
+          <Text style={type.caption}>Tap a line to see details and edit it.</Text>
+        </Card>
+      ) : null}
       {entry ? <HeroUpgradePlanner hero={hero} entry={entry} /> : null}
       </FadeView>) : null}
       {tab === 'info' ? (<FadeView key="skills">

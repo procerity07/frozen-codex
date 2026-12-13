@@ -18,7 +18,7 @@ import { UpdateBanner } from '@/components/domain/UpdateBanner';
 import { AutoWhatsNew, Dashboard } from '@/components/domain/Dashboard';
 import { CycleWeekPicker } from '@/components/domain/CycleWeekPicker';
 import { TodayEvents } from '@/components/domain/TodayEvents';
-import { ALL_TOOLS, DEFAULT_FAVOURITES, type Tool } from '@/lib/toolCatalog';
+import { ALL_TOOLS, DEFAULT_FAVOURITES, MAX_FAVOURITES, type Tool } from '@/lib/toolCatalog';
 import { TodayPlan } from '@/components/domain/TodayPlan';
 import { GetStarted } from '@/components/domain/GetStarted';
 import { NextSteps, useNextSteps } from '@/components/domain/NextSteps';
@@ -55,10 +55,11 @@ export default function HomeScreen() {
   const themes = todayThemes(now, anchors, events);
   const rar = royalArmsRaceNow(now, events);
   const favs = useAppStore((x) => x.favouriteTools);
+  const favsSet = useAppStore((x) => x.favouritesSet);
   const quickTools = useMemo(() => {
-    const picked = (favs.length ? favs : DEFAULT_FAVOURITES).map((l) => ALL_TOOLS.find((t) => t.label === l)).filter((t): t is Tool => !!t).slice(0, 7);
+    const picked = (favsSet || favs.length ? favs : DEFAULT_FAVOURITES).map((l) => ALL_TOOLS.find((t) => t.label === l)).filter((t): t is Tool => !!t).slice(0, MAX_FAVOURITES);
     return [...picked.map((t) => ({ label: t.label, short: SHORT[t.label] ?? t.label, icon: t.icon, href: t.href })), { label: 'All tools', short: 'Tools', icon: Calculator, href: '/tools' as Href }];
-  }, [favs]);
+  }, [favs, favsSet]);
 
   return (
     <Screen scrollTop>
@@ -92,7 +93,7 @@ export default function HomeScreen() {
       </BriefCard>
       {open === 'upgrade' ? <FadeView><NextSteps /></FadeView> : null}
 
-      <SectionHeader title="Quick tools" subtitle={favs.length ? undefined : "Star tools on the Tools tab to choose your own"} />
+      <SectionHeader title="Quick tools" subtitle={favsSet ? (favs.length ? undefined : "No tools starred. Star tools on the Tools tab to add them here") : "Star tools on the Tools tab to choose your own"} />
       <View style={st.grid}>
         {quickTools.map((t) => (
           <Pressable key={t.label} onPress={() => { haptic(); router.push(t.href); }} style={({ pressed }) => [st.tool, pressed && { opacity: 0.75 }]} accessibilityRole="button">
@@ -159,7 +160,8 @@ function DailyChecklist({ now }: { now: Date }) {
   const [newName, setNewName] = useState('');
   const todayKey = now.toISOString().slice(0, 10);
   const done = checklist.dateKey === todayKey ? checklist.done : {};
-  const castle = castles.find((c) => c.id === castleId) ?? castles[0]!;
+  // An old or damaged save could have no castles; the main castle is used then.
+  const castle = castles.find((c) => c.id === castleId) ?? castles[0] ?? { id: 'main', name: 'Main Castle', kind: 'main' as const };
   const items = checklistTemplate.filter((i) => i.castle === 'all' || castle.kind === 'main');
   const completed = items.filter((i) => done[`${castle.id}:${i.id}`]).length;
 

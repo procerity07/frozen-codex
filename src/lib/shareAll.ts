@@ -21,7 +21,9 @@ export async function loadAccountCode(code: string, asNewProfile = false) {
   } else {
     const st = useAppStore.getState();
     const name = st.profiles.find((p) => p.id === st.activeProfile)?.name ?? '';
-    await saveRecovery(st.activeProfile, name, selectPersisted(st)).catch(() => {});
+    // No recovery copy means no undo, so nothing is loaded.
+    try { await saveRecovery(st.activeProfile, name, selectPersisted(st)); }
+    catch { throw new Error('Could not save a recovery copy of this profile first, so nothing was changed. Free some storage, or load the code into a new profile.'); }
   }
   const st = useAppStore.getState();
   st.mergeRoster(d.roster);
@@ -29,7 +31,8 @@ export async function loadAccountCode(code: string, asNewProfile = false) {
   if (d.myStats) useAppStore.setState({ myStats: { ...st.myStats, ...d.myStats } });
   if (d.speedups) useAppStore.setState({ speedups: { ...st.speedups, ...d.speedups } });
   if (d.soulficeChoice) useAppStore.setState({ soulficeChoice: { ...st.soulficeChoice, ...d.soulficeChoice } });
-  if (d.citadel) st.setCitadel(d.citadel);
+  // Only the parts the code holds are changed; nested build boosts are merged too.
+  if (d.citadel) st.setCitadel({ ...d.citadel, ...(d.citadel.bonuses ? { bonuses: { ...st.citadel.bonuses, ...d.citadel.bonuses } } : {}) });
   if (d.realm) st.setRealm(d.realm);
   if (d.troopFocus) st.setTroopFocus(d.troopFocus);
   const now = useAppStore.getState();

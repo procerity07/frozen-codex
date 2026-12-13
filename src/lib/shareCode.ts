@@ -19,6 +19,16 @@ const fromB64 = (s: string) => {
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 };
 
+const BROKEN = /: (not |wrong format|unknown value|missing)/;
+const isPlain = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+/** Keeps only the keys the code itself holds (at every level). An object left empty is dropped. */
+function prune(v: unknown, raw: unknown): unknown {
+  if (!isPlain(v) || !isPlain(raw)) return v;
+  const o: Record<string, unknown> = {};
+  for (const k of Object.keys(v)) if (k in raw) { const x = prune(v[k], raw[k]); if (x !== undefined) o[k] = x; }
+  return Object.keys(o).length ? o : undefined;
+}
+
 export function makeShareCode(d: ShareData): string {
   // Roster as compact rows: id, stars, level, enhancement, bond.
   const r = Object.entries(d.roster).map(([id, e]) => [id, e.stars, e.level, e.enhancement, e.bond]);
@@ -54,12 +64,18 @@ export function readShareCode(code: string, heroes: Pick<Hero, 'id' | 'rarity'>[
   ];
   const out: Record<string, unknown> = {};
   for (const [key, sk, raw] of fields) {
-    if (raw === undefined || raw === null) continue;
+    if (raw === undefined) continue;
+    if (raw === null) throw new Error(`Part of this code (${key}) is empty or damaged. Nothing was changed.`);
     let broken = false;
-    const v = (schema[sk] as Schema<unknown>)(raw, { path: key, warn: (m) => { if (m.startsWith(`${key}: not`)) broken = true; if (warnings.length < 50) warnings.push(m); } });
-    // A wrong type at the top would be swapped for defaults and wipe the player's own values, so it is refused.
+    // Wrong types, unknown values and missing required parts are refused. Numbers outside the game's range are
+    // adjusted and reported; unknown heroes are skipped and counted.
+    const v = (schema[sk] as Schema<unknown>)(raw, { path: key, warn: (m) => { if (BROKEN.test(m)) broken = true; if (warnings.length < 50) warnings.push(m); } });
     if (v === undefined || broken) throw new Error(`Part of this code (${key}) is damaged. Nothing was changed.`);
-    out[key] = v;
+    // Anything the code leaves out stays out, so the player's own values are never swapped for defaults.
+    const kept = prune(v, raw);
+    if (kept !== undefined) out[key] = kept;
   }
+  const loaded = Object.keys(out).filter((k) => k !== 'roster' || Object.keys(out.roster as object).length);
+  if (!loaded.length) throw new Error(skipped ? 'None of the heroes in this code are known to this version of the app, and it holds nothing else. Nothing was changed.' : 'This code holds no account data. Nothing was changed.');
   return { roster: (out.roster as Record<string, RosterEntry>) ?? {}, ...out, skipped, warnings } as ShareData & { skipped: number; warnings: string[] };
 }

@@ -42,4 +42,5 @@ export const GROUPS: { title: string; tools: Tool[] }[] = [
 
 export const ALL_TOOLS: Tool[] = GROUPS.flatMap((g) => g.tools);
 /** Home's quick tools when the player has not picked favourites. */
+export { MAX_FAVOURITES } from '@/store/useAppStore';
 export const DEFAULT_FAVOURITES = ['Gift Codes', "Sophia's Test", 'Hive Planner'];

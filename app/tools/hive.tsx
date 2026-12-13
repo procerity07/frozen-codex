@@ -4,7 +4,7 @@ import { Stack } from 'expo-router';
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { BoxSelect, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
-import { BottomSheet, Button, Chip, ChipRow, Field, ModeTabs, NumberField, Row, Screen, SectionHeader, haptic, type DetailMode } from '@/components/ui';
+import { BottomSheet, Button, Chip, ChipRow, Field, ModeTabs, NumberField, Row, Screen, SectionHeader, haptic, type DetailMode , useDetailMode } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
@@ -271,8 +271,7 @@ export default function HivePlanner() {
   // Hand tool: drag the map around freely; taps place nothing while it is on.
   const [hand, setHand] = useState(false);
   // Essential: place castles, find members, zoom and share. Advanced adds auto layout, drag tool, map style and plan settings.
-  const pref = useAppStore((st) => st.displayMode ?? 'essential');
-  const [mode, setMode] = useState<DetailMode>(pref);
+  const [mode, setMode] = useDetailMode();
   const adv = mode === 'advanced';
   // Area mode: typed corners are optional (off = pick on the map); a drag on the map marks the whole area at once.
   const [typeCorners, setTypeCorners] = useState(false);

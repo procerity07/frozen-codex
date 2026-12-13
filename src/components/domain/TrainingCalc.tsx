@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { Card, Chip, ChipRow, DetailView, NumberField, Row, SectionHeader, Segmented, Stat } from '@/components/ui';
+import { Card, Chip, ChipRow, DetailView, ModeTabs, useDetailMode, NumberField, Row, SectionHeader, Segmented, Stat } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { civilBonuses } from '@/lib/roster';
 import { fmtFull } from '@/lib/calculators';
@@ -39,10 +39,12 @@ export function TrainingCalc() {
   const r = trainingCost({ count: s.count ?? 0, perTroop: per, speedPct: s.speedPct ?? 0, costCutPct: totalCut, capacity: s.capacity ?? 0 }, tier);
   const canAfford = affordable({ food: s.haveFood, wood: s.haveWood, stone: s.haveStone, iron: s.haveIron }, per, totalCut);
   const filled = RESOURCES.some((k) => per[k] > 0);
+  const [dm, setDm] = useDetailMode();
 
   return (
     <>
-    <DetailView advancedLabel="Training speed, cost cuts and batch size"
+    <ModeTabs mode={dm} onChange={setDm} />
+    <DetailView mode={dm} onModeChange={setDm} advancedLabel="Training speed, cost cuts and batch size"
       essential={<>
       <Text style={[type.bodySecondary, { marginTop: space.sm }]}>Work out the resources, time and power for training troops. Enter one troop's cost from the in-game training screen once; it is remembered for each tier.</Text>
       <View style={{ marginTop: space.md }}><Segmented options={TYPES} value={troop} onChange={setTroop} /></View>
@@ -85,8 +87,20 @@ export function TrainingCalc() {
       <Card>
         <Row>{(['haveFood', 'haveWood'] as const).map((k) => <NumberField key={k} label={k === 'haveFood' ? 'Food' : 'Wood'} value={s[k] ?? 0} onChange={(v) => set(k, v)} />)}</Row>
         <Row style={{ marginTop: space.sm }}>{(['haveStone', 'haveIron'] as const).map((k) => <NumberField key={k} label={k === 'haveStone' ? 'Stone' : 'Iron'} value={s[k] ?? 0} onChange={(v) => set(k, v)} />)}</Row>
-        <Text style={[type.heading, { marginTop: space.md, color: palette.success }]}>{filled ? `${fmtFull(canAfford)} ${TROOP_TIERS[troop][tier - 1]}` : 'Enter the cost of one troop first'}</Text>
+        <Text style={[type.heading, { marginTop: space.md, color: palette.success }]}>{!filled ? 'Enter the cost of one troop first' : Number.isFinite(canAfford) ? `${fmtFull(canAfford)} ${TROOP_TIERS[troop][tier - 1]}` : 'No limit: with your cost cut, training uses no resources'}</Text>
       </Card>
+      {dm === 'essential' ? (
+        <Card style={{ padding: space.md }}>
+          <Text style={type.heading}>Boosts used in this result</Text>
+          <Row style={{ justifyContent: 'space-between', marginTop: 4 }}><Text style={type.bodySecondary}>Training speed bonus</Text><Text style={type.number}>{`+${s.speedPct ?? 0}%`}</Text></Row>
+          <Row style={{ justifyContent: 'space-between' }}><Text style={type.bodySecondary}>Resource cost cut</Text><Text style={type.number}>{`−${totalCut}%${costDown ? ' (with Cost Down)' : ''}`}</Text></Row>
+          {s.capacity ? <Row style={{ justifyContent: 'space-between' }}><Text style={type.bodySecondary}>Batch size</Text><Text style={type.number}>{fmtFull(s.capacity)}</Text></Row> : null}
+          <Row style={{ justifyContent: 'space-between', marginTop: space.sm }}>
+            <Text style={[type.caption, { color: s.speedPct || totalCut ? palette.success : palette.textMuted, flex: 1 }]}>{s.speedPct || totalCut ? 'Using your saved boosts. Check temporary talents are still on in-game.' : 'No boosts saved.'}</Text>
+            <Pressable accessibilityRole="button" onPress={() => setDm('advanced')} hitSlop={8}><Text style={[type.body, { color: palette.cyan }]}>Edit boosts</Text></Pressable>
+          </Row>
+        </Card>
+      ) : null}
       </>}
       advanced={<>
       <SectionHeader title="Your bonuses" subtitle="Speed, cost cuts and batch size. Saved values count in both views." />

@@ -52,5 +52,6 @@ export function affordable(stock: Partial<Record<(typeof RESOURCES)[number], num
     const each = n(perTroop[k]) * cut;
     if (each > 0) best = Math.min(best, Math.floor(n(stock[k] ?? 0) / each));
   }
-  return best === Infinity ? 0 : best;
+  // Infinity when no resource costs anything (e.g. a 100% cost cut): resources set no limit.
+  return best;
 }
