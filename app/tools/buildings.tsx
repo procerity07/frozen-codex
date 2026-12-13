@@ -3,7 +3,7 @@ import { Stack, router } from 'expo-router';
 import { Calculator } from 'lucide-react-native';
 import { buildings, buildingCosts, CITADEL_MAX } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { Badge, Button, Card, Row, Screen, SectionHeader, Stepper } from '@/components/ui';
+import { AdvancedLink, Badge, Button, Card, ModeTabs, Row, Screen, SectionHeader, Stepper, useDetailMode } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { costLine, NextUpgrades } from '@/components/domain/NextUpgrades';
 import { formatDurationShort } from '@/lib/time';
@@ -12,6 +12,8 @@ import { formatDurationShort } from '@/lib/time';
 const COUNT: Record<string, number> = { residence: 5, 'medical-tent': 5, farm: 4, lumberyard: 4, quarry: 4, furnace: 4, 'well-of-life': 2 };
 
 export default function MyBuildings() {
+  const [mode, setMode] = useDetailMode();
+  const adv = mode === 'advanced';
   const c = useAppStore((s) => s.citadel);
   const set = useAppStore((s) => s.setCitadel);
   const citadel = Math.min(Math.max(1, c.from || 1), CITADEL_MAX);
@@ -30,6 +32,7 @@ export default function MyBuildings() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'My Buildings' }} />
+      <ModeTabs mode={mode} onChange={setMode} />
       <Card>
         <Row style={{ gap: space.md, alignItems: 'flex-end' }}>
           <Stepper label="Citadel level" value={citadel} min={1} max={CITADEL_MAX} onChange={(n) => set({ from: n, to: Math.max(n + 1, c.to) })} />
@@ -46,7 +49,7 @@ export default function MyBuildings() {
 
       <NextUpgrades unsetHint="Level not set, so estimated. Set it below." />
 
-      {behind.length ? (<>
+      {adv && behind.length ? (<>
         <SectionHeader title="Behind your Citadel" subtitle="Buildings below your Citadel level, furthest behind first" />
         <Card style={{ paddingVertical: space.sm }}>
           {behind.slice(0, 8).map((r, i) => (
@@ -61,20 +64,21 @@ export default function MyBuildings() {
         </Card>
       </>) : null}
 
+      {!adv ? <AdvancedLink label="Buildings behind your Citadel and next-level costs" onPress={() => setMode('advanced')} /> : null}
       <SectionHeader title="All buildings" subtitle="Where you have several, enter the lowest one" />
       {rows.map((r) => (
         <Card key={r.b.id} style={{ padding: space.md, opacity: r.unlocked ? 1 : 0.5 }}>
           <Row style={{ alignItems: 'center', gap: space.md }}>
             <View style={{ flex: 1.2 }}>
               <Text style={[type.body, { fontWeight: '600' }]}>{r.b.name}{COUNT[r.b.id] ? <Text style={type.caption}>{`  ×${COUNT[r.b.id]}`}</Text> : null}</Text>
-              <Text style={type.caption} numberOfLines={2}>{r.unlocked ? r.b.purpose : `Unlocks at Citadel ${r.b.unlockCitadel}`}</Text>
+              {adv || !r.unlocked ? <Text style={type.caption} numberOfLines={2}>{r.unlocked ? r.b.purpose : `Unlocks at Citadel ${r.b.unlockCitadel}`}</Text> : null}
               {r.lv === undefined && r.unlocked ? <Text style={[type.caption, { color: palette.gold }]}>Not set</Text> : null}
             </View>
             <View style={{ flex: 1 }}>
               <Stepper label={r.lv === undefined ? 'Level (guess)' : 'Level'} value={r.lv ?? Math.min(citadel, r.b.maxLevel)} min={0} max={r.b.maxLevel} onChange={(n) => setLevel(r.b.id, n)} />
             </View>
           </Row>
-          {r.next ? <Text style={[type.caption, { marginTop: 6, color: palette.textMuted }]}>{`Next Lv. ${r.next.level}${r.next.seconds != null ? ` · ${formatDurationShort(r.next.seconds)}` : ''} · ${costLine(r.next.cost)}`}</Text> : null}
+          {adv && r.next ? <Text style={[type.caption, { marginTop: 6, color: palette.textMuted }]}>{`Next Lv. ${r.next.level}${r.next.seconds != null ? ` · ${formatDurationShort(r.next.seconds)}` : ''} · ${costLine(r.next.cost)}`}</Text> : null}
         </Card>
       ))}
     </Screen>

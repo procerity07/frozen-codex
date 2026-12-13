@@ -11,7 +11,7 @@ import { MyStatsCard } from '@/components/domain/MyStatsCard';
 import { MyAccount } from '@/components/domain/MyAccount';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
 import { ShareAccount } from '@/components/domain/ShareAccount';
-import { Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic, FadeView } from '@/components/ui';
+import { AdvancedLink, ModeTabs, useDetailMode, Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic, FadeView } from '@/components/ui';
 import { listHeroes } from '@/db/repo';
 import { civilBonuses, clampEntry, enhancementLabel, type CivilBonus } from '@/lib/roster';
 import { skillsCheckedInGame } from '@/lib/heroData';
@@ -48,6 +48,7 @@ export default function ProfileScreen() {
   const [heroes, setHeroes] = useState<Hero[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [tab, setTab] = useState<'overview' | 'heroes' | 'battle'>('overview');
+  const [mode, setMode] = useDetailMode();
   const dataVersion = useDataVersion();
   useEffect(() => { listHeroes().then(setHeroes).catch(() => undefined); }, [dataVersion]);
 
@@ -87,6 +88,7 @@ export default function ProfileScreen() {
       </CollapsibleSection>
 
       </FadeView>) : null}
+      {tab !== 'overview' ? <ModeTabs mode={mode} onChange={setMode} /> : null}
       {tab === 'heroes' ? (<FadeView key="heroes">
       <CollapsibleSection title="My Heroes" icon={Shield} subtitle={`${owned.length} heroes`} right={<Badge label={String(owned.length)} color={palette.gold} />} initiallyOpen={false}>
       {owned.length === 0 ? (
@@ -119,13 +121,13 @@ export default function ProfileScreen() {
 
       </FadeView>) : null}
       {tab === 'battle' ? (<FadeView key="battle">
-      <MarchCard heroes={heroes} roster={s.roster} />
+      <MarchCard heroes={heroes} roster={s.roster} detail={mode} onModeChange={setMode} />
       <UpgradeSuggestions heroes={heroes} />
-      <MyStatsCard />
+      {mode === 'advanced' ? <MyStatsCard /> : <AdvancedLink label="Your Lord Details stats" onPress={() => setMode('advanced')} />}
       </FadeView>) : null}
       {tab === 'heroes' ? (<FadeView key="heroes2">
 
-      <CollapsibleSection title="Total hero bonuses" icon={Sparkles} subtitle="Civil (city) skills of your heroes added together. Tap a line to see where it comes from." initiallyOpen={false}>
+      {mode === 'essential' ? <AdvancedLink label="Total hero bonuses" onPress={() => setMode('advanced')} /> : <CollapsibleSection title="Total hero bonuses" icon={Sparkles} subtitle="Civil (city) skills of your heroes added together. Tap a line to see where it comes from." initiallyOpen={false}>
       {groups.length === 0 ? (
         <Card><Text style={type.bodySecondary}>Add heroes to My Heroes to see your totals.</Text></Card>
       ) : groups.map((g) => (
@@ -155,7 +157,7 @@ export default function ProfileScreen() {
           </Card>
         </Pressable>
       ))}
-      </CollapsibleSection>
+      </CollapsibleSection>}
 
       </FadeView>) : null}
     </Screen>

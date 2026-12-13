@@ -6,7 +6,7 @@ import type { Element, Hero, Rarity, UnitType } from '@/types/game';
 import { listHeroes } from '@/db/repo';
 import { bondGifts, bondGroups, bondLevels, curioStarCosts, heroCurios, heroes as seedHeroes, troopTriangle } from '@/data/seed';
 import { elementColors, palette, rarityColors, space, troopColors, type } from '@/theme';
-import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ElementEmblem, EmptyState, Field, NumberField, Row, Screen, SectionHeader, Segmented, Stat, Table, TroopEmblem } from '@/components/ui';
+import { AdvancedLink, ModeTabs, useDetailMode, Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ElementEmblem, EmptyState, Field, NumberField, Row, Screen, SectionHeader, Segmented, Stat, Table, TroopEmblem } from '@/components/ui';
 import { HeroCard } from '@/components/domain/HeroCard';
 import { ElementWheel, TroopTriangle } from '@/components/domain/CounterVisualizers';
 import { useDataVersion } from '@/store/useLiveData';
@@ -134,6 +134,7 @@ const signed = (n: number, text: string) => (n < 0 ? `-${text.replace('-', '')}`
 const BONUS_UNIT = (b: CivilBonus) => (b.value === null ? '' : b.unit === '%' ? `${signed(b.value, String(b.value))}%` : b.unit === 'min' ? `${b.value} min` : signed(b.value, fmtFull(b.value)));
 
 function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
+  const [mode, setMode] = useDetailMode();
   const roster = useAppStore((s) => s.roster);
   const focus = useAppStore((s) => s.troopFocus);
   const owned = seedHeroes.filter((h) => roster[h.id]).sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name));
@@ -156,7 +157,8 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
 
   return (
     <Screen>
-      <Row style={{ marginTop: space.sm, gap: space.xs }}>
+      <View style={{ marginTop: space.sm }}><ModeTabs mode={mode} onChange={setMode} /></View>
+      <Row style={{ gap: space.xs }}>
         <View style={{ flex: 1 }}><Button variant="secondary" label="Update from screenshots" onPress={() => router.push('/tools/roster-setup?scan=1')} /></View>
         <View style={{ flex: 1 }}><Button variant="secondary" label="Add or update many" onPress={() => router.push('/tools/roster-setup')} /></View>
       </Row>
@@ -177,7 +179,7 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
         </>
       ) : null}
 
-      <CollapsibleSection title="Civil bonuses (passive city bonuses)" subtitle={`Benefits your heroes give even when they aren't marching${troopCap ? ` · known troop capacity +${fmtFull(troopCap)}` : ''}`} right={<Badge label={String(bonuses.length)} color={palette.gold} />} initiallyOpen={false}>
+      {mode === 'essential' ? <AdvancedLink label="Civil bonuses from your heroes" onPress={() => setMode('advanced')} /> : <CollapsibleSection title="Civil bonuses (passive city bonuses)" subtitle={`Benefits your heroes give even when they aren't marching${troopCap ? ` · known troop capacity +${fmtFull(troopCap)}` : ''}`} right={<Badge label={String(bonuses.length)} color={palette.gold} />} initiallyOpen={false}>
       {bonuses.length ? (
         <Card style={{ paddingVertical: space.sm }}>
           {bonuses.map((b, i) => (
@@ -193,7 +195,7 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
       ) : (
         <Card><Text style={type.bodySecondary}>None of your heroes have civil skills yet.</Text></Card>
       )}
-      </CollapsibleSection>
+      </CollapsibleSection>}
 
       <SectionHeader title="Your heroes" subtitle="Tap a hero to update stars, level, enhancement and bond" />
       {owned.map((h) => (
@@ -206,11 +208,15 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
 
 /** Reference tables in one place, each folded. */
 function Reference() {
+  const [mode, setMode] = useDetailMode();
   return (
     <Screen>
+      <View style={{ marginTop: space.sm }}><ModeTabs mode={mode} onChange={setMode} /></View>
       <CollapsibleSection title="Matchups" subtitle="Element wheel, troop triangle, formations" initiallyOpen={false}><Counters /></CollapsibleSection>
+      {mode === 'essential' ? <AdvancedLink label="Bond and curio planners" onPress={() => setMode('advanced')} /> : <>
       <CollapsibleSection title="Bonds" subtitle="Bond EXP planner, gifts, bond groups" initiallyOpen={false}><Bonds /></CollapsibleSection>
       <CollapsibleSection title="Curios" subtitle="Ascend calculator, star costs, encyclopedia" initiallyOpen={false}><Curios /></CollapsibleSection>
+      </>}
     </Screen>
   );
 }
