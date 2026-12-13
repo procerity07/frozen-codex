@@ -46,15 +46,24 @@ export function todayEventRows(events: GameEvent[], now: Date, anchors: Anchors,
   for (const ev of events) {
     if (ev.category === 'Core Cycle' && events.length > 1) continue;
     const at = isAllianceTimed(ev.id) ? allianceTimes[ev.id] : undefined;
+    const lenMs = Math.max(0.25, ev.durationHours || 1) * 3_600_000;
+    // A run that began yesterday and crosses midnight is still live (e.g. 12:00 to 10:00 the next day).
+    const carried = (s: Date | undefined) => !ev.window && (ev.durationHours || 0) <= 24 && s && s.getTime() < dayStart && s.getTime() + lenMs > now.getTime();
     if (at) {
       // Alliance's own time (and days / planned date) decides whether it is on today.
-      const s = upcomingStarts(ev, at, yesterday, anchors, 2).find((d) => d.getTime() >= dayStart && d.getTime() < dayStart + DAY);
+      const starts = upcomingStarts(ev, at, new Date(dayStart - DAY), anchors, 3).sort((a, b) => a.getTime() - b.getTime());
+      const prev = starts.filter((d) => d.getTime() < dayStart).pop();
+      if (carried(prev)) { add(ev, prev!, true); continue; }
+      const s = starts.find((d) => d.getTime() >= dayStart && d.getTime() < dayStart + DAY);
       if (s) add(ev, s, true);
       continue;
     }
-    if (!eventsOn([ev], now, anchors).length) continue;
     const t = parseTime(ev.startUtc) ?? [0, 0];
-    add(ev, new Date(dayStart + (t[0] * 60 + t[1]) * 60_000), false);
+    const offset = (t[0] * 60 + t[1]) * 60_000;
+    const prev = new Date(dayStart - DAY + offset);
+    if (eventsOn([ev], yesterday, anchors).length && carried(prev)) { add(ev, prev, false); continue; }
+    if (!eventsOn([ev], now, anchors).length) continue;
+    add(ev, new Date(dayStart + offset), false);
   }
   const rank: Record<TodayStatus, number> = { live: 0, upcoming: 1, ended: 2 };
   return rows.sort((a, b) => rank[a.status] - rank[b.status] || a.start.getTime() - b.start.getTime());

@@ -275,8 +275,8 @@ function Bonds() {
       ) : null}
       <Card>
         <Row>
-          <NumberField label="Current level" value={from} onChange={setFrom} />
-          <NumberField label="Target level" value={to} onChange={setTo} />
+          <NumberField label="Current level" value={from} onChange={setFrom} min={1} max={bondLevels.length} />
+          <NumberField label="Target level" value={to} onChange={setTo} min={1} max={bondLevels.length} />
         </Row>
         <Row style={{ marginTop: space.md, justifyContent: 'space-between' }}>
           <Stat label="EXP needed" value={fmtFull(need)} color={palette.cyan} />
@@ -333,8 +333,8 @@ function Curios() {
       <SectionHeader title="Curio upgrade calculator" subtitle="Ascend = raise a curio's star rating. Unlocks at Weapon Forge Lv. 20" />
       <Card>
         <Row>
-          <NumberField label="Current star" value={from} onChange={setFrom} />
-          <NumberField label="Target star" value={to} onChange={setTo} />
+          <NumberField label="Current star" value={from} onChange={setFrom} max={10} />
+          <NumberField label="Target star" value={to} onChange={setTo} max={10} />
         </Row>
         <Row style={{ marginTop: space.md, justifyContent: 'space-between' }}>
           <Stat label="Curio Spinel" value={fmtFull(c.spinel)} color={palette.cyan} />

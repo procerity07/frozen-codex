@@ -34,7 +34,7 @@ export interface AppState {
   alarmLeadMinutes: number;
   manifestUrl: string;
   bagInventory: Record<string, number>;
-  citadel: { from: number; to: number; owned: Partial<Record<ResourceKey, number>>; bonuses: BuildBonuses; buildingLevels?: Record<string, number>; equipLevels?: Record<string, number>; equipGoals?: Record<string, number>; pieceLevels?: Record<string, number>; pieceStars?: Record<string, number>; skipBuildings?: boolean };
+  citadel: { from: number; to: number; owned: Partial<Record<ResourceKey, number>>; bonuses: BuildBonuses; buildingLevels?: Record<string, number>; equipLevels?: Record<string, number>; equipGoals?: Record<string, number>; pieceLevels?: Record<string, number>; pieceStars?: Record<string, number>; skipBuildings?: boolean; /** True once the player has entered their Citadel level. */ levelSet?: boolean };
   savedCalcs: Record<string, Record<string, number>>;
   /** App version whose update banner the user dismissed with "Later". */
   dismissedUpdate: string;
@@ -228,7 +228,7 @@ export const useAppStore = create<AppState>()(
       setManifestUrl: (manifestUrl) => set({ manifestUrl }),
       setBagQty: (id, qty) => set({ bagInventory: { ...get().bagInventory, [id]: Math.max(0, Math.floor(qty) || 0) } }),
       resetBag: () => set({ bagInventory: {} }),
-      setCitadel: (c) => set({ citadel: { ...get().citadel, ...c } }),
+      setCitadel: (c) => set({ citadel: { ...get().citadel, ...c, ...('from' in c ? { levelSet: true } : {}) } }),
       saveCalc: (key, values) => set({ savedCalcs: { ...get().savedCalcs, [key]: values } }),
       importState: (data) => {
         const keep: Record<string, unknown> = {};

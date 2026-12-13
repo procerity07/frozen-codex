@@ -50,8 +50,8 @@ export function MyHeroCard({ hero }: { hero: Hero }) {
           <Stepper label="Enhancement" value={e.enhancement} min={0} max={maxEnh} onChange={(enhancement) => update({ enhancement })} format={enhancementLabel} />
         </Row>
         <Row style={{ marginTop: space.sm }}>
-          <NumberField label={cap ? `Level (max ${cap})` : 'Level'} value={e.level} onChange={(level) => update({ level })} />
-          {hasBonds(hero) ? <NumberField label={`Bond level (1–${BOND_MAX})`} value={e.bond} onChange={(bond) => update({ bond })} /> : null}
+          <NumberField label={cap ? `Level (max ${cap})` : 'Level'} value={e.level} onChange={(level) => update({ level })} max={cap || 1000} />
+          {hasBonds(hero) ? <NumberField label={`Bond level (1–${BOND_MAX})`} value={e.bond} onChange={(bond) => update({ bond })} max={BOND_MAX} /> : null}
         </Row>
 
         <View style={{ marginTop: space.md, gap: 6 }}>

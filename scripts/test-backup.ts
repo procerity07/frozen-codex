@@ -1,7 +1,7 @@
 /* Checks backup validation with good, old, malformed and hostile files. Run: npx tsx scripts/test-backup.ts */
 import { validateBackup } from '../src/lib/backupSchema';
 import { heroes } from '../src/data/seed';
-import { makeShareCode, readShareCode } from '../src/lib/shareCode';
+import { makeShareCode, mergeDeep, readShareCode } from '../src/lib/shareCode';
 
 let fail = 0;
 const ok = (cond: unknown, msg: string) => { if (!cond) { fail++; console.error('FAIL', msg); } };
@@ -79,10 +79,19 @@ for (const [raw, why] of [[null, 'null'], [[1, 2], 'array'], [{ app: 'frozen-cod
   ok(readShareCode(enc({ r: [['nope', 1, 1, 0, 0]], f: 'Archer' }), heroes).skipped === 1, 'share code skips unknown heroes');
   const part = readShareCode(enc({ t: { from: 20 } }), heroes);
   ok(part.citadel?.from === 20 && !('to' in (part.citadel ?? {})) && !('owned' in (part.citadel ?? {})), 'share code leaves out citadel parts it does not hold');
-  const bad: [unknown, string][] = [[{}, 'empty code'], [{ t: {} }, 'empty citadel'], [{ t: { from: 'bad' } }, 'bad citadel level'], [{ t: null }, 'null citadel'], [{ r: [['nope', 1, 1, 0, 0]] }, 'only unknown heroes'], [{ r: 'x' }, 'roster not a list'], [{ r: [[5]] }, 'bad roster row'], [{ t: 'castle' }, 'citadel not an object'], [{ f: 'Dragons' }, 'unknown troop type'], [{ s: [1, 2] }, 'stats not an object'], [[1], 'payload not an object']];
+  const bad: [unknown, string][] = [[{}, 'empty code'], [{ t: {} }, 'empty citadel'], [{ t: { from: 'bad' } }, 'bad citadel level'], [{ t: null }, 'null citadel'], [{ r: [['nope', 1, 1, 0, 0]] }, 'only unknown heroes'], [{ r: 'x' }, 'roster not a list'], [{ r: [[5]] }, 'bad roster row'], [{ t: 'castle' }, 'citadel not an object'], [{ f: 'Dragons' }, 'unknown troop type'], [{ s: [1, 2] }, 'stats not an object'], [[1], 'payload not an object'], [{ r: [[h5.id]] }, 'hero row with no numbers'], [{ r: [[h5.id, 'bad', null, 'x', -2]] }, 'hero row with wrong types'], [{ r: [[h5.id, 5, 1.5, 0, 0]] }, 'hero row with a fraction'], [{ r: [[h5.id, 5, 10, 0, 0], [h5.id, 5, 20, 0, 0]] }, 'duplicate hero']];
   for (const [raw, why] of bad) { let threw = false; try { readShareCode(enc(raw), heroes); } catch { threw = true; } ok(threw, `share code refuses ${why}`); }
   let threw = false; try { readShareCode('hello', heroes); } catch { threw = true; } ok(threw, 'share code refuses non-codes');
 }
 
 if (fail) { console.error(`${fail} backup check(s) failed`); process.exit(1); }
 console.log('Backup validation passed: all checks');
+
+// Loaded parts merge into nested maps instead of replacing them
+{
+
+  const base = { from: 20, pieceLevels: { 'gear.helmet': 15, 'gear.armour': 18, 'gear.weapon': 20 }, owned: { food: 5 } };
+  const m = mergeDeep(base, { pieceLevels: { 'gear.helmet': 20 } });
+  if (!(m.pieceLevels['gear.helmet'] === 20 && m.pieceLevels['gear.armour'] === 18 && m.pieceLevels['gear.weapon'] === 20 && m.from === 20 && m.owned.food === 5)) { console.error('FAIL: partial equipment import keeps other pieces'); process.exit(1); }
+  console.log('Nested merge checks passed');
+}

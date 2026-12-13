@@ -5,7 +5,7 @@ import { normalizeLegend, outpostAreas } from '../src/lib/hive';
 import { recommendMarch } from '../src/lib/march';
 import { isRuleLine } from '../src/lib/eventSections';
 import { combineReads, findAnchors, parsePlus, slotRects, SCAN_STEPS } from '../src/lib/equipScan';
-import { todayEventRows } from '../src/lib/todayEvents';
+import { todayEventRows, nextRun } from '../src/lib/todayEvents';
 import { searchEverything } from '../src/lib/globalSearch';
 import { currentTier, parseTierText } from '../src/lib/tiers';
 import { cleanSourceNotes } from '../src/lib/text';
@@ -460,6 +460,19 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   const gateRow = rowsT.find((r) => r.ev.id === 'infernal-gate');
   const order = { live: 0, upcoming: 1, ended: 2 } as const;
   ok(!!gateRow && gateRow.allianceTime && gateRow.start.toISOString().slice(11, 16) === '19:30' && rowsT.every((r, i) => i === 0 || order[rowsT[i - 1]!.status] <= order[r.status]), "today's events: alliance time used; live first, then upcoming, then ended");
+  // Overnight runs stay live after midnight UTC (Conquest of Lords Sat 12:00 to Sun 10:00; Realm Expedition Sat 10:00 to Sun 10:00).
+  for (const id of ['conquest-of-lords', 'realm-expedition']) {
+    const ev = seed.events.find((e) => e.id === id)!;
+    let sat = Date.UTC(2026, 10, 21, 12);
+    while (!eventsOn([ev], new Date(sat), a0).length) sat += 7 * 864e5;
+    const sun1 = new Date(sat - 12 * 36e5 + 864e5 + 36e5);
+    const r = todayEventRows([ev], sun1, a0, {})[0];
+    ok(!!r && r.status === 'live' && r.end.getUTCHours() === 10 && r.end.getUTCDay() === 0, `${id}: still live on Sunday 01:00 UTC`);
+    const r2 = todayEventRows([ev], new Date(sun1.getTime() + 10 * 36e5), a0, {})[0];
+    ok(!r2 || r2.status === 'ended', `${id}: over on Sunday 11:00 UTC`);
+    const nr = nextRun(ev, sun1, a0, {});
+    ok(!!nr && nr.status === 'live' && nr.start.getUTCDay() === 6, `${id}: countdown keeps the current run`);
+  }
   ok(cleanAllianceTime({ time: '25:00', zone: 'utc', anchorWeek: 0 }) === null && !cleanAllianceTime({ time: '19:00', altTime: '19:00', zone: 'utc', anchorWeek: 0 })!.altTime, 'alliance time validation');
 }
 

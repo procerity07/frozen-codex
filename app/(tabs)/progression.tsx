@@ -125,9 +125,9 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         </View>
         <Row style={{ marginTop: space.xs, gap: space.xs }}>
           <View style={{ flex: 1 }}><Button label="Scan screenshot" icon={ScanLine} onPress={() => router.push('/tools/scan-equipment')} /></View>
-          <View style={{ flex: 1 }}><Button variant="secondary" label={editing ? 'Done' : 'Edit levels'} icon={Pencil} onPress={() => { haptic(); setEditing(!editing); }} /></View>
+          {dm === 'essential' ? <View style={{ flex: 1 }}><Button variant="secondary" label={editing ? 'Done' : 'Edit levels'} icon={Pencil} onPress={() => { haptic(); setEditing(!editing); }} /></View> : null}
         </Row>
-        <Text style={[type.caption, { marginTop: 4 }]}>Scan your Lord Info screenshots, or type each level from Lord Info.</Text>
+        <Text style={[type.caption, { marginTop: 4 }]}>{dm === 'essential' ? 'Scan your Lord Info screenshots, or type each level from Lord Info.' : 'Scan your Lord Info screenshots, or type each level in "Levels and stars" below.'}</Text>
         {editing && dm === 'essential' ? <View style={{ marginTop: space.sm }}>{levelGrid(false)}</View> : null}
       </Card>
       <Card style={{ padding: space.md }}>
@@ -277,7 +277,7 @@ function MyProgressCard() {
     const status = (!bldOk && known) || (haveOwned && missing.length) ? 'not' : bldOk && known && haveOwned ? 'ready' : 'unknown';
     return { status, met, total: req.size, missing };
   }, [c, levels, haveOwned]);
-  const isSet = citadelIsSet(c) || Object.keys(levels).length > 0;
+  const isSet = citadelIsSet(c);
   return (
     <Card accent={palette.success}>
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>

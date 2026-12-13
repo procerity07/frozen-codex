@@ -39,6 +39,9 @@ export function TrainingCalc() {
   const r = trainingCost({ count: s.count ?? 0, perTroop: per, speedPct: s.speedPct ?? 0, costCutPct: totalCut, capacity: s.capacity ?? 0 }, tier);
   const canAfford = affordable({ food: s.haveFood, wood: s.haveWood, stone: s.haveStone, iron: s.haveIron }, per, totalCut);
   const filled = RESOURCES.some((k) => per[k] > 0);
+  // Costs never typed in are unknown, not free: results then show a known minimum.
+  const missing = RESOURCES.filter((k) => saved.trainingCosts?.[costKey(k)] === undefined);
+  const missingNote = missing.length ? `Not entered: ${missing.map((k) => LABEL[k]).join(', ')}. Enter 0 if a resource is really not needed.` : '';
   const [dm, setDm] = useDetailMode();
 
   return (
@@ -58,6 +61,7 @@ export function TrainingCalc() {
         <Text style={[type.caption, { marginBottom: space.sm, color: palette.warning }]}>Enter the cost and time for 1 troop with no speed or cost boosts active, so they are not counted twice.</Text>
         <Row>{(['food', 'wood'] as const).map((k) => <NumberField key={k} label={LABEL[k]} value={per[k]} onChange={(v) => setPer(k, v)} />)}</Row>
         <Row style={{ marginTop: space.sm }}>{(['stone', 'iron'] as const).map((k) => <NumberField key={k} label={LABEL[k]} value={per[k]} onChange={(v) => setPer(k, v)} />)}</Row>
+        {filled && missingNote ? <Text style={[type.caption, { marginTop: space.sm, color: palette.warning }]}>{missingNote}</Text> : null}
         <View style={{ marginTop: space.sm }}><NumberField label="Training time per troop (seconds)" value={per.seconds} onChange={(v) => setPer('seconds', v)} suffix="s" /></View>
       </Card>
 
@@ -77,6 +81,7 @@ export function TrainingCalc() {
               <Stat label="Training time" value={per.seconds ? formatDuration(r.seconds * 1000) : '—'} color={palette.cyan} />
               <Stat label="Power gained" value={fmtFull(r.power)} color={palette.gold} align="right" />
             </Row>
+            {missing.length ? <Text style={[type.caption, { marginTop: space.sm, color: palette.warning }]}>Known minimum: {missing.map((k) => LABEL[k]).join(', ')} not entered, so not counted.</Text> : null}
             {totalCut ? <Text style={[type.caption, { marginTop: space.sm }]}>Includes −{totalCut}% cost{costDown ? ' (with Cost Down)' : ''}.</Text> : null}
             {r.batches ? <Text style={[type.caption, { marginTop: space.sm }]}>{r.batches} batch{r.batches > 1 ? 'es' : ''} at your training capacity.</Text> : null}
           </>
@@ -87,7 +92,8 @@ export function TrainingCalc() {
       <Card>
         <Row>{(['haveFood', 'haveWood'] as const).map((k) => <NumberField key={k} label={k === 'haveFood' ? 'Food' : 'Wood'} value={s[k] ?? 0} onChange={(v) => set(k, v)} />)}</Row>
         <Row style={{ marginTop: space.sm }}>{(['haveStone', 'haveIron'] as const).map((k) => <NumberField key={k} label={k === 'haveStone' ? 'Stone' : 'Iron'} value={s[k] ?? 0} onChange={(v) => set(k, v)} />)}</Row>
-        <Text style={[type.heading, { marginTop: space.md, color: palette.success }]}>{!filled ? 'Enter the cost of one troop first' : Number.isFinite(canAfford) ? `${fmtFull(canAfford)} ${TROOP_TIERS[troop][tier - 1]}` : 'No limit: with your cost cut, training uses no resources'}</Text>
+        <Text style={[type.heading, { marginTop: space.md, color: palette.success }]}>{!filled ? 'Enter the cost of one troop first' : Number.isFinite(canAfford) ? `${missing.length ? 'At most ' : ''}${fmtFull(canAfford)} ${TROOP_TIERS[troop][tier - 1]}` : missing.length ? 'Enter every resource cost to see how many you can afford' : 'No limit: with your cost cut, training uses no resources'}</Text>
+        {filled && missing.length && Number.isFinite(canAfford) ? <Text style={[type.caption, { color: palette.warning }]}>Upper limit: {missing.map((k) => LABEL[k]).join(', ')} cost not entered.</Text> : null}
       </Card>
       {dm === 'essential' ? (
         <Card style={{ padding: space.md }}>
@@ -106,8 +112,8 @@ export function TrainingCalc() {
       <SectionHeader title="Your bonuses" subtitle="Speed, cost cuts and batch size. Saved values count in both views." />
       <Card>
         <Row>
-          <NumberField label="Training speed bonus" value={s.speedPct ?? 0} onChange={(v) => set('speedPct', v)} suffix="%" />
-          <NumberField label="Training cost reduction" value={s.costCutPct ?? 0} onChange={(v) => set('costCutPct', v)} max={100} suffix="%" />
+          <NumberField label="Training speed bonus" value={s.speedPct ?? 0} onChange={(v) => set('speedPct', v)} max={10000} decimal suffix="%" />
+          <NumberField label="Training cost reduction" value={s.costCutPct ?? 0} onChange={(v) => set('costCutPct', v)} max={100} decimal suffix="%" />
         </Row>
         <Pressable onPress={() => set('costDown', costDown ? 0 : 1)} style={{ marginTop: space.sm }}>
           <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>

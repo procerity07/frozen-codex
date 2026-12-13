@@ -51,7 +51,7 @@ export default function CitadelPlanner() {
     <Row key={k} style={{ marginTop: space.sm, alignItems: 'flex-end' }}>
       <Switch value={isOn(k)} onValueChange={() => toggle(k)} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
       <View style={{ flex: 1, opacity: isOn(k) ? 1 : 0.4 }}>
-        <NumberField label={label} value={b[k] || 0} onChange={(n) => setB(k, k === 'costReductionPct' ? Math.min(n, 90) : n)} suffix="%" />
+        <NumberField label={label} value={b[k] || 0} onChange={(n) => setB(k, n)} max={k === 'costReductionPct' ? 90 : 10000} decimal suffix="%" />
         <Text style={type.caption}>{hint}</Text>
       </View>
     </Row>
@@ -116,7 +116,7 @@ export default function CitadelPlanner() {
         {steps.map((x) => (
           <Accordion key={x.id} title={`${x.name} ${x.from} → ${x.to}`} subtitle={`${formatDurationShort(x.netSeconds)} · ${costLine(x.totals)}`} accent={palette.cyan}>
             <Row style={{ alignItems: 'flex-end', gap: space.md }}>
-              <NumberField label="Current level" value={x.from} onChange={(n) => setBLevel(x.id, Math.min(n, x.to))} width={120} />
+              <NumberField label="Current level" value={x.from} onChange={(n) => setBLevel(x.id, n)} min={1} max={x.to} width={120} />
               <Text style={[type.caption, { flex: 1 }]}>Needed at Lv. {x.to} for Citadel {citadelLevels.find((l) => l.requires.some((r) => r.building === x.name && r.level === x.to))?.level ?? to}.</Text>
             </Row>
             {x.levels.map((l) => (

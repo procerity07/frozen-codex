@@ -6,6 +6,7 @@ import { palette, space, type } from '@/theme';
 import { AdvancedLink, Badge, Button, Card, ModeTabs, Row, Screen, SectionHeader, Stepper, useDetailMode } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { costLine, NextUpgrades } from '@/components/domain/NextUpgrades';
+import { citadelIsSet } from '@/components/domain/MyAccount';
 import { formatDurationShort } from '@/lib/time';
 
 /** How many of each building a castle has; enter the lowest one. */
@@ -38,6 +39,7 @@ export default function MyBuildings() {
           <Stepper label="Citadel level" value={citadel} min={1} max={CITADEL_MAX} onChange={(n) => set({ from: n, to: Math.max(n + 1, c.to) })} />
           <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Calculator} label="Citadel Planner" onPress={() => router.push('/tools/citadel')} /></View>
         </Row>
+        {!citadelIsSet(c) ? <View style={{ marginTop: space.sm }}><Button compact label={`My Citadel is level ${citadel}`} onPress={() => set({ from: citadel })} /></View> : null}
         {setCount < list.length ? <View style={{ marginTop: space.sm }}><Button compact variant="secondary" label="Set the rest to my Citadel level" onPress={() => {
           const nl = { ...levels }; for (const r of rows) if (nl[r.b.id] === undefined && r.unlocked) nl[r.b.id] = Math.min(citadel, r.b.maxLevel);
           set({ buildingLevels: nl });

@@ -131,9 +131,11 @@ export function Field(props: TextInputProps & { label?: string }) {
 /** Numeric input that keeps tabular alignment and clamps to >= 0. */
 /** Number box. Keeps exactly what the player types while editing (so "0." or "2.5" can be typed), and checks it
  *  when they finish: blank means 0, and the value is held between `min` and `max`. */
-export function NumberField({ label, value, onChange, suffix, width, min = 0, max = Number.MAX_SAFE_INTEGER }: { label?: string; value: number; onChange: (n: number) => void; suffix?: string; width?: number; min?: number; max?: number }) {
+/** Number box. Whole numbers by default (troops, resources, levels); pass `decimal` for bonuses such as 12.5%.
+ *  `min` / `max` hold the value inside the field's valid range. */
+export function NumberField({ label, value, onChange, suffix, width, min = 0, max = Number.MAX_SAFE_INTEGER, decimal = false }: { label?: string; value: number; onChange: (n: number) => void; suffix?: string; width?: number; min?: number; max?: number; decimal?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
-  const clamp = (n: number) => Math.min(max, Math.max(min, n));
+  const clamp = (n: number) => Math.min(max, Math.max(min, decimal ? n : Math.round(n)));
   const commit = () => {
     if (draft === null) return;
     const n = Number(draft.replace(/,/g, ''));
@@ -148,7 +150,7 @@ export function NumberField({ label, value, onChange, suffix, width, min = 0, ma
         <TextInput
           value={draft ?? (value ? String(value) : '')}
           onChangeText={(t) => {
-            const clean = t.replace(/[^0-9.,]/g, '');
+            const clean = t.replace(decimal ? /[^0-9.,]/g : /[^0-9,]/g, '');
             setDraft(clean);
             // Results update while typing when the text is already a whole number.
             const n = Number(clean.replace(/,/g, ''));
@@ -156,7 +158,7 @@ export function NumberField({ label, value, onChange, suffix, width, min = 0, ma
           }}
           onBlur={commit}
           onSubmitEditing={commit}
-          keyboardType="decimal-pad"
+          keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
           placeholder="0"
           placeholderTextColor={palette.textMuted}
           selectionColor={palette.cyan}

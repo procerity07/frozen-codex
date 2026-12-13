@@ -497,12 +497,12 @@ export default function HivePlanner() {
         {area === 'start' && typeCorners ? (
           <View>
             <Row>
-              <NumberField label="North-west X" value={corners.nwx} onChange={(v) => setCorners((c) => ({ ...c, nwx: v || 0 }))} />
-              <NumberField label="North-west Y" value={corners.nwy} onChange={(v) => setCorners((c) => ({ ...c, nwy: v || 0 }))} />
+              <NumberField label="North-west X" value={corners.nwx} onChange={(v) => setCorners((c) => ({ ...c, nwx: v || 0 }))} min={MAP_X.min} max={MAP_X.max} />
+              <NumberField label="North-west Y" value={corners.nwy} onChange={(v) => setCorners((c) => ({ ...c, nwy: v || 0 }))} min={MAP_Y.min} max={MAP_Y.max} />
             </Row>
             <Row>
-              <NumberField label="South-east X" value={corners.sex} onChange={(v) => setCorners((c) => ({ ...c, sex: v || 0 }))} />
-              <NumberField label="South-east Y" value={corners.sey} onChange={(v) => setCorners((c) => ({ ...c, sey: v || 0 }))} />
+              <NumberField label="South-east X" value={corners.sex} onChange={(v) => setCorners((c) => ({ ...c, sex: v || 0 }))} min={MAP_X.min} max={MAP_X.max} />
+              <NumberField label="South-east Y" value={corners.sey} onChange={(v) => setCorners((c) => ({ ...c, sey: v || 0 }))} min={MAP_Y.min} max={MAP_Y.max} />
             </Row>
             <View style={{ marginTop: space.xs }}>
               <Button label="Use these corners" onPress={() => {
@@ -784,8 +784,8 @@ function SettingsSheet({ open, hive, onClose, onSave, onDelete, onImport, onGoTo
       <Field label="Plan name" value={hive.name} onChangeText={(name) => set({ name })} />
       <SectionHeader title="Go to X:Y" subtitle="Jump the map to a spot from the game" />
       <Row>
-        <NumberField label={`X (${MAP_X.min}–${MAP_X.max})`} value={go.x} onChange={(x) => setGo((g) => ({ ...g, x: x || 0 }))} />
-        <NumberField label={`Y (${MAP_Y.min}–${MAP_Y.max})`} value={go.y} onChange={(y) => setGo((g) => ({ ...g, y: y || 0 }))} />
+        <NumberField label={`X (${MAP_X.min}–${MAP_X.max})`} value={go.x} onChange={(x) => setGo((g) => ({ ...g, x: x || 0 }))} min={MAP_X.min} max={MAP_X.max} />
+        <NumberField label={`Y (${MAP_Y.min}–${MAP_Y.max})`} value={go.y} onChange={(y) => setGo((g) => ({ ...g, y: y || 0 }))} min={MAP_Y.min} max={MAP_Y.max} />
       </Row>
       <View style={{ marginTop: space.sm }}><Button label="Go there" onPress={() => onGoTo(go.x, go.y)} /></View>
       <Text style={[type.caption, { marginTop: 4 }]}>The planner is the whole map: every tile already has its in-game X:Y, so build where your hive really is.</Text>
@@ -799,7 +799,7 @@ function SettingsSheet({ open, hive, onClose, onSave, onDelete, onImport, onGoTo
         <Switch value={hive.yDown} onValueChange={(yDown) => set({ yDown })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
       </Row>
       <Row style={{ marginTop: space.sm }}>
-        <NumberField label="Outpost territory (tiles wide)" value={hive.outpostTiles ?? DEFAULT_OUTPOST_TILES} onChange={(n) => set({ outpostTiles: Math.max(2, Math.min(40, n || DEFAULT_OUTPOST_TILES)) })} />
+        <NumberField label="Outpost territory (tiles wide)" min={2} max={40} value={hive.outpostTiles ?? DEFAULT_OUTPOST_TILES} onChange={(n) => set({ outpostTiles: Math.max(2, Math.min(40, n || DEFAULT_OUTPOST_TILES)) })} />
       </Row>
       <SectionHeader title="Colour meanings" subtitle="Rename to match your alliance" />
       {HIVE_COLORS.map((k) => (

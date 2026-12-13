@@ -23,8 +23,8 @@ export function HeroUpgradePlanner({ hero, entry }: { hero: Hero; entry: RosterE
       <Card>
         <Text style={type.caption}>Now: Lv. {entry.level} · {enhancementLabel(entry.enhancement)} · bond {entry.bond}</Text>
         <Row style={{ marginTop: space.sm }}>
-          <NumberField label={`Target level (max ${cap})`} value={lv} onChange={(n) => setLv(Math.min(cap, n))} />
-          {hero.rarity >= 5 ? <NumberField label="Target bond" value={bond} onChange={(n) => setBond(Math.min(99, n))} /> : null}
+          <NumberField label={`Target level (max ${cap})`} value={lv} onChange={setLv} min={1} max={cap} />
+          {hero.rarity >= 5 ? <NumberField label="Target bond" value={bond} onChange={setBond} max={99} /> : null}
         </Row>
         <Text style={[type.caption, { marginTop: space.sm }]}>Target enhancement</Text>
         <ChipRow>{Array.from({ length: maxEnhancement(entry.stars) + 1 }, (_, i) => i).filter((i) => i >= entry.enhancement).map((i) => <Chip key={i} label={enhancementLabel(i)} active={enh === i} onPress={() => setEnh(i)} />)}</ChipRow>

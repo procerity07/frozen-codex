@@ -1,6 +1,6 @@
 import { listHeroes } from '@/db/repo';
 import { saveRecovery } from '@/services/backup';
-import { makeShareCode, readShareCode } from '@/lib/shareCode';
+import { makeShareCode, mergeDeep, readShareCode } from '@/lib/shareCode';
 import { citadelIsSet } from '@/components/domain/MyAccount';
 import { MAX_PROFILES, selectPersisted, useAppStore } from '@/store/useAppStore';
 
@@ -27,13 +27,14 @@ export async function loadAccountCode(code: string, asNewProfile = false) {
   }
   const st = useAppStore.getState();
   st.mergeRoster(d.roster);
-  if (d.curioChoice) useAppStore.setState({ curioChoice: { ...st.curioChoice, ...d.curioChoice } });
-  if (d.myStats) useAppStore.setState({ myStats: { ...st.myStats, ...d.myStats } });
-  if (d.speedups) useAppStore.setState({ speedups: { ...st.speedups, ...d.speedups } });
-  if (d.soulficeChoice) useAppStore.setState({ soulficeChoice: { ...st.soulficeChoice, ...d.soulficeChoice } });
-  // Only the parts the code holds are changed; nested build boosts are merged too.
-  if (d.citadel) st.setCitadel({ ...d.citadel, ...(d.citadel.bonuses ? { bonuses: { ...st.citadel.bonuses, ...d.citadel.bonuses } } : {}) });
-  if (d.realm) st.setRealm(d.realm);
+  // Only the parts the code holds are changed; nested maps (equipment levels, stars, owned materials,
+  // build boosts, building levels) are merged entry by entry, never replaced as a whole.
+  if (d.curioChoice) useAppStore.setState({ curioChoice: mergeDeep(st.curioChoice, d.curioChoice) });
+  if (d.myStats) useAppStore.setState({ myStats: mergeDeep(st.myStats, d.myStats) });
+  if (d.speedups) useAppStore.setState({ speedups: mergeDeep(st.speedups, d.speedups) });
+  if (d.soulficeChoice) useAppStore.setState({ soulficeChoice: mergeDeep(st.soulficeChoice, d.soulficeChoice) });
+  if (d.citadel) useAppStore.setState({ citadel: mergeDeep(st.citadel, { ...d.citadel, ...('from' in d.citadel ? { levelSet: true } : {}) }) });
+  if (d.realm) useAppStore.setState({ realm: mergeDeep(st.realm, d.realm) });
   if (d.troopFocus) st.setTroopFocus(d.troopFocus);
   const now = useAppStore.getState();
   return `${asNewProfile ? `New profile "${now.profiles.find((p) => p.id === now.activeProfile)?.name}" made. ` : 'A recovery copy of this profile was saved first (Settings › Backup). '}Loaded ${Object.keys(d.roster).length} heroes and your account details${d.skipped ? ` (${d.skipped} unknown heroes skipped)` : ''}${d.warnings.length ? `; ${d.warnings.length} values were out of range and were adjusted` : ''}.`;

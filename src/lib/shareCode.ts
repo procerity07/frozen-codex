@@ -53,6 +53,13 @@ export function readShareCode(code: string, heroes: Pick<Hero, 'id' | 'rarity'>[
   for (const row of rows) {
     if (!Array.isArray(row) || typeof row[0] !== 'string') throw new Error('The hero list in this code is damaged. Nothing was changed.');
     const [id, stars, level, enhancement, bond] = row as unknown[];
+    // Every row must be complete: id plus four whole numbers. A short or mistyped row could otherwise
+    // reset a developed hero to defaults.
+    const nums = [stars, level, enhancement, bond];
+    if (row.length !== 5 || !nums.every((n) => typeof n === 'number' && Number.isInteger(n) && n >= 0)) {
+      throw new Error(`The entry for "${String(id).slice(0, 40)}" in this code is incomplete or damaged. Nothing was changed.`);
+    }
+    if ((id as string) in rawRoster) throw new Error(`This code lists "${String(id).slice(0, 40)}" more than once. Nothing was changed.`);
     if (!heroes.some((h) => h.id === id)) { skipped++; continue; }
     rawRoster[id as string] = { stars, level, enhancement, bond };
   }
@@ -78,4 +85,13 @@ export function readShareCode(code: string, heroes: Pick<Hero, 'id' | 'rarity'>[
   const loaded = Object.keys(out).filter((k) => k !== 'roster' || Object.keys(out.roster as object).length);
   if (!loaded.length) throw new Error(skipped ? 'None of the heroes in this code are known to this version of the app, and it holds nothing else. Nothing was changed.' : 'This code holds no account data. Nothing was changed.');
   return { roster: (out.roster as Record<string, RosterEntry>) ?? {}, ...out, skipped, warnings } as ShareData & { skipped: number; warnings: string[] };
+}
+
+/** Merges a loaded part into what is saved, at every level: maps such as equipment levels, stars, owned
+ *  materials and build boosts gain or update entries instead of being replaced. Lists are replaced. */
+export function mergeDeep<T>(base: T, add: unknown): T {
+  if (!isPlain(base) || !isPlain(add)) return (add === undefined ? base : add) as T;
+  const o: Record<string, unknown> = { ...base };
+  for (const [k, v] of Object.entries(add)) o[k] = mergeDeep(base[k], v);
+  return o as T;
 }

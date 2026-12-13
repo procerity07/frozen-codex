@@ -11,7 +11,8 @@ import type { TroopFocus } from '@/types/game';
 export const EQUIP_TOTALS = { gear: 6, rune: 24, totem: 15, holystone: 12 } as const;
 
 export function citadelIsSet(c: AppState['citadel']) {
-  return c.from !== 15 || c.to !== 25 || Object.values(c.owned).some(Boolean) || Object.entries(c.bonuses).some(([k, v]) => k !== 'off' && typeof v === 'number' && v > 0);
+  // An explicit flag; older saves without it count as set only if the level or goal was changed from the starting values.
+  return c.levelSet ?? (c.from !== 15 || c.to !== 25);
 }
 
 interface Item { key: string; title: string; status: string; done: boolean; ratio?: number; go?: () => void; extra?: React.ReactNode }
