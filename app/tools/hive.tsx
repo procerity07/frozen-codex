@@ -262,6 +262,7 @@ export default function HivePlanner() {
     return n.x === v.x && n.y === v.y && n.w === v.w && n.h === v.h ? v : n;
   });
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [previewSize, setPreviewSize] = useState(2);
   const [moving, setMoving] = useState<HivePiece | null>(null);
   const [panel, setPanel] = useState<'none' | 'settings' | 'members' | 'import'>('none');
   const [query, setQuery] = useState('');
@@ -398,16 +399,12 @@ export default function HivePlanner() {
   for (const p of hive.pieces) for (let dc = 0; dc < p.size; dc++) for (let dr = 0; dr < p.size; dr++) occupied.add((p.col + dc) * 1000 + p.row + dr);
   const hall = hasRef ? tileOf(hive, CENTER.x, CENTER.y) : null;
   const hc = hall ? Math.round(hall.col) : 0, hr = hall ? Math.round(hall.row) : 0;
-  // Bold castle grid is lined up with the Hall, so the lake and forest edges fall exactly on bold lines.
-  const pc = ((hc % 2) + 2) % 2, pr = ((hr % 2) + 2) % 2;
-  // Even 2×2 squares everywhere. The forest is 41 tiles across (20 out on the north/west, 21 on the south/east), so
-  // its south and east edges cut through the middle of a square; an earlier one-tile shift at the Hall avoided that
-  // but left a narrow strip running out on all four sides.
+  // The grid is the game's own 1×1 tiles, so every edge (forest, Fort, Gate, outposts) falls on a line. Every 10th
+  // line from the Hall is bold to help count tiles. A castle's 2×2 shows as an outline while you place it.
   const half = (v: number, h: number) => v - h;
-  const onBold = (v: number, h: number) => half(v, h) % 2 === 0;
   // Grid lines along both tile directions (no hook: this code runs after the early return above).
-  // Only the part of the map on screen is drawn. Zoomed far out, lines thin to every 10th or 20th tile and the
-  // shaded castle squares are left off, so the whole map stays quick to draw.
+  // Only the part of the map on screen is drawn. Zoomed far out, lines thin to every 2nd, 10th or 20th tile so the
+  // whole map stays quick to draw.
   const vis = (() => {
     const pad = A * 2 + 150;
     const x0 = Math.max(0, view.x - pad), x1 = Math.min(W, view.x + view.w + pad), y0 = Math.max(0, view.y - pad), y1 = Math.min(H, view.y + view.h + pad);
@@ -417,8 +414,8 @@ export default function HivePlanner() {
   })();
   const every = zoom < 0.08 ? 20 : zoom < 0.15 ? 10 : zoom < 0.3 ? 2 : 1;
   const lines: { pts: string; major: boolean }[] = [];
-  for (let c = vis.c0; c <= vis.c1; c++) if (half(c, hc) % every === 0) lines.push({ pts: `${P(c, vis.r0)} ${P(c, vis.r1)}`, major: every > 1 || onBold(c, hc) });
-  for (let r = vis.r0; r <= vis.r1; r++) if (half(r, hr) % every === 0) lines.push({ pts: `${P(vis.c0, r)} ${P(vis.c1, r)}`, major: every > 1 || onBold(r, hr) });
+  for (let c = vis.c0; c <= vis.c1; c++) if (half(c, hc) % every === 0) lines.push({ pts: `${P(c, vis.r0)} ${P(c, vis.r1)}`, major: every > 1 || half(c, hc) % 10 === 0 });
+  for (let r = vis.r0; r <= vis.r1; r++) if (half(r, hr) % every === 0) lines.push({ pts: `${P(vis.c0, r)} ${P(vis.c1, r)}`, major: every > 1 || half(r, hr) % 10 === 0 });
 
   // Tiles on screen right now (plus a margin), so trees fill the whole visible forest without drawing the off-screen part.
   // Inverts P(): c - r = x / A - rows, c + r = 2y / A.
@@ -545,19 +542,14 @@ export default function HivePlanner() {
                   const g = GRASS_R / 2;
                   return <Polygon points={quad(hc + ZONE.forest.from - g, hr + ZONE.forest.from - g, hc + ZONE.forest.to + 1 + g, hr + ZONE.forest.to + 1 + g)} fill={MAP.light.bg} />;
                 })() : <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : MAP.light.bg} />}
-                {/* Every 2×2 castle spot is outlined and every other one shaded, so castle spots read at a glance. */}
-                {zoom >= 0.35 ? (() => {
-                  const cells: React.ReactNode[] = [];
-                  for (let c = vis.c0 - 2; c < vis.c1; c++) for (let r = vis.r0 - 2; r < vis.r1; r++) {
-                    if (!onBold(c, hc) || !onBold(r, hr)) continue;
-                    if (((half(c, hc) / 2 + half(r, hr) / 2) % 2 + 2) % 2 === 0) continue;
-                    const c0 = Math.max(0, c), r0 = Math.max(0, r), c1 = Math.min(hive.cols, c + 2), r1 = Math.min(hive.rows, r + 2);
-                    if (c1 > c0 && r1 > r0) cells.push(<Polygon key={`c${c}_${r}`} points={quad(c0, r0, c1, r1)} fill={hive.dark ? 'rgba(255,255,255,0.05)' : GRID.cell} />);
-                  }
-                  return cells;
-                })() : null}
                 {lines.map((l, i) => <Polyline key={i} points={l.pts} stroke={hive.dark ? (l.major ? m.major : m.line) : (l.major ? GRID.major : GRID.minor)} strokeWidth={l.major ? 1.2 : 0.5} fill="none" />)}
-                {/* Forest and lake drawn over the grid with a solid base, so grid squares only show where you can build. */}
+                {editing && !('piece' in editing) ? (() => {
+                  // Outline of the tiles the new piece will cover (nudged inside the plan like the save does).
+                  const sz = previewSize, pc0 = Math.min(editing.col, hive.cols - sz), pr0 = Math.min(editing.row, hive.rows - sz);
+                  const ok = canPlace(hive, pc0, pr0, sz);
+                  return <Polygon points={quad(pc0, pr0, pc0 + sz, pr0 + sz)} fill={ok ? 'rgba(250,204,21,0.25)' : 'rgba(239,68,68,0.3)'} stroke={ok ? '#FACC15' : '#EF4444'} strokeWidth={2} strokeDasharray="6 4" />;
+                })() : null}
+                {/* Forest and lake drawn over the grid with a solid base, so grid lines only show where you can build. */}
                 {hall ? <>
                   <Polygon points={quad(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={hive.dark ? m.bg : MAP.light.bg} />
                   <Polygon points={quad(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
@@ -666,7 +658,7 @@ export default function HivePlanner() {
       </ScrollView>
 
       {editing ? (
-        <PieceSheet hive={hive} editing={editing} waiting={waiting} onClose={() => setEditing(null)}
+        <PieceSheet hive={hive} editing={editing} waiting={waiting} onSizeChange={setPreviewSize} onClose={() => setEditing(null)}
           onSave={(h) => { commit(h); setEditing(null); }}
           onMove={(p) => { setEditing(null); setMoving(p); }} />
       ) : null}
@@ -694,13 +686,14 @@ function IconPill({ icon: Icon, label, onPress, disabled, active, a11y }: { icon
   );
 }
 
-function PieceSheet({ hive, editing, waiting, onClose, onSave, onMove }: {
-  hive: Hive; editing: Editing; waiting: string[]; onClose: () => void; onSave: (h: Hive) => void; onMove: (p: HivePiece) => void;
+function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onMove }: {
+  hive: Hive; editing: Editing; waiting: string[]; onSizeChange: (size: number) => void; onClose: () => void; onSave: (h: Hive) => void; onMove: (p: HivePiece) => void;
 }) {
   const existing = 'piece' in editing ? editing.piece : null;
   const col = existing ? existing.col : (editing as { col: number }).col;
   const row = existing ? existing.row : (editing as { row: number }).row;
   const [kind, setKind] = useState<PieceKind>(existing?.kind ?? 'member');
+  useEffect(() => { onSizeChange(KIND_SIZE[kind]); }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
   const [name, setName] = useState(existing?.name ?? '');
   const [color, setColor] = useState<HiveColor | undefined>(existing ? existing.color : MEMBER_COLOR);
   const c = coordsOf(hive, col, row);
