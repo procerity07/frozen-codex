@@ -28,6 +28,8 @@ export interface Hive {
   outpostTiles?: number;
   /** Map background: white (default) or dark. Kept on this phone only. */
   dark?: boolean;
+  /** Flat 2D view (coloured tiles with names) instead of 3D buildings. Kept on this phone only. */
+  flat?: boolean;
   /** True for plans on the shared world grid (every plan since the world map); older plans are moved onto it on load. */
   world?: boolean;
 }
@@ -268,7 +270,7 @@ function migratePlan(raw: unknown): Hive {
   const name = typeof h.name === 'string' && h.name.trim() ? h.name.trim().slice(0, 40) : 'Hive';
   const ref = (typeof h.ref === 'object' && h.ref ? h.ref : {}) as Record<string, unknown>;
   const members = Array.isArray(h.members) ? parseMembers(h.members.filter((m) => typeof m === 'string').join('\n')) : [];
-  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}) };
+  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}), ...(h.flat === true ? { flat: true } : {}) };
   const refXY = { x: clamp(Number(ref.x), 0, MAP_X.max), y: clamp(Number(ref.y), 0, MAP_Y.max) };
 
   if (Array.isArray(h.cells)) {

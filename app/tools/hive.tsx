@@ -2,7 +2,7 @@ import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
-import { BoxSelect, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
+import { Box, BoxSelect, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, ModeTabs, NumberField, Row, Screen, SectionHeader, haptic, type DetailMode , useDetailMode, DetailModeContext } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -456,10 +456,11 @@ export default function HivePlanner() {
           {adv ? <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} /> : null}
           <IconPill icon={Share2} a11y="Share plan" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
         </Row>
-        <Row style={{ marginTop: space.xs, alignItems: 'center' }}>
+        <Row style={{ marginTop: space.xs, alignItems: 'center', flexWrap: 'wrap', rowGap: space.xs }}>
           <IconPill icon={ZoomOut} a11y="Zoom out" onPress={() => step(1 / 1.25)} />
           <IconPill icon={ZoomIn} a11y="Zoom in" onPress={() => step(1.25)} />
           <IconPill icon={Maximize} label="Fit" onPress={fit} />
+          <IconPill icon={hive.flat ? Box : LayoutGrid} label={hive.flat ? '3D' : '2D'} a11y={hive.flat ? 'Show 3D buildings' : 'Show flat 2D map with names'} onPress={() => saveHive({ ...hive, flat: !hive.flat })} />
           {adv ? <>
           <IconPill icon={Hand} a11y={hand ? 'Stop dragging the map' : 'Drag the map'} active={hand} onPress={() => setHand(!hand)} />
           <IconPill icon={BoxSelect} a11y="Choose an area for the hive" active={!!area} onPress={() => setArea(area ? null : 'start')} />
@@ -578,11 +579,11 @@ export default function HivePlanner() {
                   const fill = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? m.member : KIND_FILL[p.kind];
                   const isRef = hive.ref.col === p.col && hive.ref.row === p.row;
                   const stroke = hitIds.has(p.id) ? m.text : isRef ? palette.cyan : fill;
-                  return <Polygon key={p.id} points={quad(p.col, p.row, p.col + p.size, p.row + p.size)} fill={fill} fillOpacity={0.4 * (moving?.id === p.id ? 0.4 : 1)}
-                    stroke={stroke} strokeWidth={hitIds.has(p.id) ? 3 : isRef ? 2.5 : 1.5} />;
+                  return <Polygon key={p.id} points={quad(p.col, p.row, p.col + p.size, p.row + p.size)} fill={fill} fillOpacity={(hive.flat ? 0.9 : 0.4) * (moving?.id === p.id ? 0.4 : 1)}
+                    stroke={hive.flat && !hitIds.has(p.id) && !isRef ? 'rgba(15,23,42,0.6)' : stroke} strokeWidth={hitIds.has(p.id) ? 3 : isRef ? 2.5 : 1.5} />;
                 })}
                 {/* Trees across the forest's open tiles and ripples on the lake, drawn back to front. */}
-                {hall && zoom >= 0.3 ? visibleTiles().map(([c, r]) => {
+                {hall && !hive.flat && zoom >= 0.3 ? visibleTiles().map(([c, r]) => {
                   const i = `${c}_${r}`;
                   const u = c - hc, v = r - hr;
                   const inLake = u >= ZONE.lake.from && u <= ZONE.lake.to && v >= ZONE.lake.from && v <= ZONE.lake.to;
@@ -610,6 +611,7 @@ export default function HivePlanner() {
                   const [cx, cy] = P(p.col + p.size / 2, p.row + p.size / 2).split(',').map(Number) as [number, number];
                   const tag = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? '#94A3B8' : '#2563EB';
                   const seed = [...p.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+                  if (hive.flat) return null; // 2D: flat coloured tiles; the name tags below sit in the middle instead
                   return <G key={`b${p.id}`} opacity={moving?.id === p.id ? 0.4 : 1}>{building(p.kind, cx, cy, p.size * A * 0.8, tag, p.id, seed)}</G>;
                 }) : null}
                 {hall ? LANDMARKS.map((l) => {
@@ -647,11 +649,13 @@ export default function HivePlanner() {
             ) : null}
             {zoom >= 0.4 ? hive.pieces.filter((p) => p.size > 1).map((p) => {
               const [cx, cy] = P(p.col + p.size / 2, p.row + p.size / 2).split(',').map(Number) as [number, number];
-              const w = p.size * A * 1.5;
+              // 2D: larger tags centred on the tile (the full diamond width is free); 3D: tags at the foot of the building.
+              const w = p.size * A * (hive.flat ? 2 : 1.5);
               const xy = coordsOf(hive, p.col, p.row);
+              const fs = Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom * (hive.flat ? (p.kind === 'member' ? 1.35 : 1.1) : 1)));
               return (
-                <View key={`t${p.id}`} pointerEvents="none" style={{ position: 'absolute', left: cx - w / 2, top: cy + p.size * A * 0.12, width: w, alignItems: 'center' }}>
-                  <Text style={[st.pieceText, st.plate, { fontSize: Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom)) }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={1}>
+                <View key={`t${p.id}`} pointerEvents="none" style={{ position: 'absolute', left: cx - w / 2, top: hive.flat ? cy - fs * 0.8 - (zoom >= 0.9 ? fs * 0.5 : 0) : cy + p.size * A * 0.12, width: w, alignItems: 'center' }}>
+                  <Text style={[st.pieceText, st.plate, { fontSize: fs }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={1}>
                     {p.color ? <Text style={{ color: HIVE_COLOR_HEX[p.color] }}>{'\u25C6 '}</Text> : null}
                     {p.kind === 'member' ? p.name : (SHORT_LABEL[p.kind] ?? KIND_LABELS[p.kind]).toUpperCase()}
                   </Text>
