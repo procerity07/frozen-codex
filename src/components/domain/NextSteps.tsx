@@ -10,14 +10,15 @@ import { useAppStore } from '@/store/useAppStore';
 import { palette, space, troopColors, type } from '@/theme';
 import { citadelIsSet } from './MyAccount';
 
-interface Step { key: string; title: string; detail: string; go: () => void }
+export interface Step { key: string; title: string; detail: string; go: () => void }
 
 const ESSENCE: Record<string, string> = { gear: 'Gear Essence', rune: 'Rune Essence', totem: 'Totem Essence', holystone: 'Holystone Essence' };
 
 const buildingName = (id: string) => buildings.find((b) => b.id === id)?.name ?? id;
 
 /** The few most useful upgrades right now, worked out from what the player has entered. */
-export function NextSteps() {
+/** The upgrade suggestions, most useful first. */
+export function useNextSteps(): Step[] {
   const focus = useAppStore((s) => s.troopFocus);
   const c = useAppStore((s) => s.citadel);
   const steps: Step[] = [];
@@ -42,6 +43,12 @@ export function NextSteps() {
     }
   }
 
+  return steps;
+}
+
+export function NextSteps() {
+  const focus = useAppStore((s) => s.troopFocus);
+  const steps = useNextSteps();
   const shown = steps.slice(0, 5);
   return (
     <Card>

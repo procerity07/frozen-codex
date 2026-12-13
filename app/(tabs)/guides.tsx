@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { ItemGuide } from '@/components/domain/ItemGuide';
 import { GuideList } from '@/components/domain/GuideList';
 import { Text, View } from 'react-native';
@@ -13,6 +14,9 @@ const ORDER: Verdict[] = ['Must Buy', 'Situational', 'Trap / Skip'];
 
 export default function GuidesScreen() {
   const [view, setView] = useState<(typeof VIEWS)[number]>('Guides');
+  // ?view= opens a section directly (used by the Tools hub).
+  const params = useLocalSearchParams<{ view?: string }>();
+  useEffect(() => { if (params.view && (VIEWS as readonly string[]).includes(params.view)) setView(params.view as (typeof VIEWS)[number]); }, [params.view]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md }}>

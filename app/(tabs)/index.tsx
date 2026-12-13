@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { Check, Gift, Hourglass, LayoutGrid, Plus, Timer, Trash } from 'lucide-react-native';
+import { Brain, Calculator, CalendarDays, Check, ChevronDown, ChevronRight, Gift, Hourglass, LayoutGrid, ListChecks, Plus, Timer, Trash, TrendingUp } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { checklistTemplate } from '@/data/seed';
 import { useEvents } from '@/store/useLiveData';
@@ -10,111 +10,142 @@ import { palette, radius, space, tint, type } from '@/theme';
 import { Badge, Card, Chip, ChipRow, CollapsibleSection, ProgressBar, Field, IconButton, LiveDuration, Row, Screen, SectionHeader, haptic, FadeView } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
-import { eventsOn, royalArmsRaceNow, todayThemes } from '@/lib/schedule';
+import { royalArmsRaceNow, todayThemes } from '@/lib/schedule';
+import { todayEventRows } from '@/lib/todayEvents';
+import { cycleForDate } from '@/lib/time';
 import { scheduleCooldown, ensurePermission } from '@/services/notifications';
 import { UpdateBanner } from '@/components/domain/UpdateBanner';
 import { AutoWhatsNew, Dashboard } from '@/components/domain/Dashboard';
 import { CycleWeekPicker } from '@/components/domain/CycleWeekPicker';
 import { TodayEvents } from '@/components/domain/TodayEvents';
 import { TodayPlan } from '@/components/domain/TodayPlan';
-import { GetStarted, useSetupDone } from '@/components/domain/GetStarted';
-import { NextSteps } from '@/components/domain/NextSteps';
-import { GameTabs } from '@/components/domain/GameUI';
+import { GetStarted } from '@/components/domain/GetStarted';
+import { NextSteps, useNextSteps } from '@/components/domain/NextSteps';
 import { EventPrepCard } from '@/components/domain/EventPrepCard';
 
-const TOOLS: { label: string; sub: string; icon: LucideIcon; href: Href; color: string }[] = [
-  { label: 'Gift Code Vault', sub: 'Copy & redeem', icon: Gift, href: '/tools/gift-codes', color: palette.gold },
-  { label: 'Hive Planner', sub: 'Plan your alliance hive', icon: LayoutGrid, href: '/tools/hive', color: palette.cyan },
+const TOOLS: { label: string; icon: LucideIcon; href: Href }[] = [
+  { label: 'Codes', icon: Gift, href: '/tools/gift-codes' },
+  { label: 'Sophia', icon: Brain, href: '/tools/sophia' },
+  { label: 'Hive', icon: LayoutGrid, href: '/tools/hive' },
+  { label: 'Tools', icon: Calculator, href: '/tools' as Href },
 ];
 
+type Open = 'events' | 'tasks' | 'upgrade' | null;
+
+/**
+ * Home: a short daily briefing. Four main areas (today's events, daily tasks, next upgrade, quick tools);
+ * each card opens its full detail underneath, and realm details and reset timers sit in one collapsed section.
+ */
 export default function HomeScreen() {
-  const [tab, setTab] = useState<'today' | 'week'>('today');
   // A slow clock: lists and day changes only need updating every half minute. Countdowns tick on their own (LiveDuration).
   const now = useNow(30_000);
-  const s = useAppStore(useShallow((x) => ({ aceLordAnchorWeek: x.aceLordAnchorWeek, rotationAnchorWeek: x.rotationAnchorWeek })));
-  const setupDone = useSetupDone();
-  const scroll = useRef<{ scrollTo: (o: { y: number; animated?: boolean }) => void } | null>(null);
-  const [checklistOpen, setChecklistOpen] = useState(false);
-  const checklistY = useRef(0);
-  const todayY = useRef(0);
-  const openChecklist = () => {
-    setChecklistOpen(true);
-    // Wait a frame for the opened list to lay out, then scroll its header to the top.
-    setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, todayY.current + checklistY.current - 8), animated: true }), 60);
-  };
+  const s = useAppStore(useShallow((x) => ({ aceLordAnchorWeek: x.aceLordAnchorWeek, rotationAnchorWeek: x.rotationAnchorWeek, allianceTimes: x.allianceTimes, checklist: x.checklist })));
   const events = useEvents();
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
+  const [open, setOpen] = useState<Open>(null);
+  const toggle = (k: Exclude<Open, null>) => { haptic(); setOpen((o) => (o === k ? null : k)); };
+
+  const rows = useMemo(() => todayEventRows(events, now, anchors, s.allianceTimes), [events, now, s.aceLordAnchorWeek, s.rotationAnchorWeek, s.allianceTimes]);
+  const live = rows.filter((r) => r.status === 'live').length;
+  const upcoming = rows.filter((r) => r.status === 'upcoming').length;
+  const todayKey = now.toISOString().slice(0, 10);
+  const done = s.checklist.dateKey === todayKey ? s.checklist.done : {};
+  const tasks = checklistTemplate;
+  const tasksDone = tasks.filter((i) => done[`main:${i.id}`]).length;
+  const tasksLeft = tasks.length - tasksDone;
+  const steps = useNextSteps();
+  const cycle = cycleForDate(now, s.aceLordAnchorWeek);
   const themes = todayThemes(now, anchors);
-  const todayEvents = eventsOn(events, now, anchors).filter((e) => e.category !== 'Core Cycle');
   const rar = royalArmsRaceNow(now);
 
-  const quickTools = (
-    <>
+  return (
+    <Screen scrollTop>
+      <UpdateBanner />
+      <AutoWhatsNew />
+      <GetStarted />
+      <Row style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: space.sm }}>
+        <Text style={type.title}>Your daily briefing</Text>
+        <Text style={[type.body, { color: palette.cyan }]}>{cycle} week</Text>
+      </Row>
+
+      <BriefCard icon={CalendarDays} iconColor={palette.gold} title="Today's events" open={open === 'events'} onPress={() => toggle('events')}>
+        <Text style={type.bodySecondary}>See what's happening and what to prepare for.</Text>
+        <Row gap={space.sm} style={{ marginTop: space.sm, flexWrap: 'wrap' }}>
+          <Pill label={`${live} event${live === 1 ? '' : 's'} live`} color={palette.success} />
+          <Pill label={`${upcoming} upcoming`} color={palette.cyan} />
+        </Row>
+      </BriefCard>
+      {open === 'events' ? <FadeView><TodayPlan now={now} /><TodayEvents now={now} /><EventPrepCard now={now} /></FadeView> : null}
+
+      <BriefCard icon={ListChecks} iconColor={palette.cyan} title="Daily tasks" right={<Text style={[type.heading, { color: tasksLeft ? palette.gold : palette.success }]}>{`${tasksDone}/${tasks.length}`}</Text>} open={open === 'tasks'} onPress={() => toggle('tasks')}>
+        <ProgressBar ratio={tasks.length ? tasksDone / tasks.length : 0} color={tasksLeft ? palette.gold : palette.success} />
+        <Text style={[type.bodySecondary, { marginTop: space.sm }]}>{tasksLeft ? `${tasksLeft} task${tasksLeft === 1 ? '' : 's'} remaining before reset` : 'All done for today'}</Text>
+      </BriefCard>
+      {open === 'tasks' ? <FadeView><DailyChecklist now={now} /></FadeView> : null}
+
+      <BriefCard icon={TrendingUp} iconColor={palette.success} title="Your next upgrade" open={open === 'upgrade'} onPress={() => toggle('upgrade')}>
+        <Text style={type.bodySecondary}>{steps[0]?.title ?? 'Enter your Citadel, building and equipment levels to see your next upgrade.'}</Text>
+        {steps[0] ? <Text style={[type.caption, { marginTop: 4 }]}>{steps[0].detail}</Text> : null}
+        <Text style={[type.body, { color: palette.gold, marginTop: space.sm }]}>{open === 'upgrade' ? 'Hide upgrade plan' : 'View upgrade plan'} ›</Text>
+      </BriefCard>
+      {open === 'upgrade' ? <FadeView><NextSteps /></FadeView> : null}
+
       <SectionHeader title="Quick tools" />
       <View style={st.grid}>
         {TOOLS.map((t) => (
           <Pressable key={t.label} onPress={() => { haptic(); router.push(t.href); }} style={({ pressed }) => [st.tool, pressed && { opacity: 0.75 }]} accessibilityRole="button">
-            <View style={[st.toolIcon, { backgroundColor: tint(t.color, 0.14) }]}><t.icon size={18} color={t.color} /></View>
-            <Text style={[type.body, { fontWeight: '600' }]} numberOfLines={1}>{t.label}</Text>
-            <Text style={type.caption} numberOfLines={1}>{t.sub}</Text>
+            <t.icon size={22} color={palette.gold} />
+            <Text style={[type.body, { marginTop: 6 }]} numberOfLines={1}>{t.label}</Text>
           </Pressable>
         ))}
       </View>
-    </>
-  );
 
-  return (
-    <Screen scrollTop scrollRef={scroll}>
-      <UpdateBanner />
-      <AutoWhatsNew />
-      <GameTabs tabs={[{ key: 'today' as const, label: 'Today' }, { key: 'week' as const, label: 'Week' }]} value={tab} onChange={setTab} />
-      {tab === 'today' ? (<FadeView key="today"><View onLayout={(e) => { todayY.current = e.nativeEvent.layout.y; }}>
-      <GetStarted />
-      {/* Once setup is done, what needs doing today comes first; long-term upgrade tips go below it. */}
-      {setupDone ? null : <NextSteps />}
-      {setupDone ? null : quickTools}
-      <TodayPlan now={now} onChecklist={openChecklist} />
-      <TodayEvents now={now} />
-      <EventPrepCard now={now} />
-      <View onLayout={(e) => { checklistY.current = e.nativeEvent.layout.y; }}>
-        <DailyChecklist now={now} open={checklistOpen} onOpenChange={setChecklistOpen} />
-      </View>
-      {setupDone ? <NextSteps /> : null}
-      {setupDone ? quickTools : null}
-      </View>
-      </FadeView>) : (<FadeView key="week">
-      <CollapsibleSection title="Realm cycle" subtitle="Week picker, day themes, Royal Arms Race" initiallyOpen={false}>
-      <Card>
-        <Text style={type.caption}>Current realm cycle</Text>
-        <View style={{ marginTop: space.sm }}>
-          <CycleWeekPicker now={now} />
-        </View>
-        <View style={{ marginTop: space.md, gap: space.sm }}>
-          {themes.map((t) => (
-            <Pressable key={t.label} onPress={() => router.push(`/event/${t.eventId}`)} style={st.theme}>
-              <Text style={type.caption}>{t.label}</Text>
-              <Text style={type.heading}>{t.theme}</Text>
-            </Pressable>
-          ))}
-          {rar ? (
-            <View style={[st.theme, { borderColor: palette.goldLine }]}>
-              <Text style={[type.caption, { color: palette.gold }]}>Royal Arms Race · Slot {rar.slot} · {rar.utc} UTC</Text>
-              <Text style={type.body}>One of: {rar.themes.join(' · ')}</Text>
-            </View>
-          ) : null}
-        </View>
-      </Card>
+      <CollapsibleSection title="Realm info & reset timers" initiallyOpen={false}>
+        <Dashboard now={now} />
+        <Card>
+          <Text style={type.caption}>Current realm cycle</Text>
+          <View style={{ marginTop: space.sm }}><CycleWeekPicker now={now} /></View>
+          <View style={{ marginTop: space.md, gap: space.sm }}>
+            {themes.map((t) => (
+              <Pressable key={t.label} onPress={() => router.push(`/event/${t.eventId}`)} style={st.theme}>
+                <Text style={type.caption}>{t.label}</Text>
+                <Text style={type.heading}>{t.theme}</Text>
+              </Pressable>
+            ))}
+            {rar ? (
+              <View style={[st.theme, { borderColor: palette.goldLine }]}>
+                <Text style={[type.caption, { color: palette.gold }]}>Royal Arms Race · Slot {rar.slot} · {rar.utc} UTC</Text>
+                <Text style={type.body}>One of: {rar.themes.join(' · ')}</Text>
+              </View>
+            ) : null}
+          </View>
+        </Card>
       </CollapsibleSection>
-
-      <CollapsibleSection title="At a glance" initiallyOpen={false}>
-      <Dashboard now={now} />
-      </CollapsibleSection>
-      </FadeView>)}
     </Screen>
   );
 }
 
-function DailyChecklist({ now, open, onOpenChange }: { now: Date; open: boolean; onOpenChange: (o: boolean) => void }) {
+/** A tappable briefing card; tapping opens its detail below it. */
+function BriefCard({ icon: Icon, iconColor, title, right, open, onPress, children }: { icon: LucideIcon; iconColor: string; title: string; right?: ReactNode; open: boolean; onPress: () => void; children: ReactNode }) {
+  const Chevron = open ? ChevronDown : ChevronRight;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ expanded: open }} style={({ pressed }) => [st.brief, pressed && { opacity: 0.85 }]}>
+      <Row style={{ alignItems: 'center', marginBottom: space.sm }}>
+        <Icon size={22} color={iconColor} />
+        <Text style={[type.heading, { flex: 1, fontSize: 19 }]}>{title}</Text>
+        {right}
+        <Chevron size={18} color={palette.textSecondary} />
+      </Row>
+      {children}
+    </Pressable>
+  );
+}
+
+function Pill({ label, color }: { label: string; color: string }) {
+  return <View style={{ backgroundColor: tint(color, 0.16), borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 6 }}><Text style={[type.body, { color }]}>{label}</Text></View>;
+}
+
+function DailyChecklist({ now }: { now: Date }) {
   const castles = useAppStore((x) => x.castles);
   const checklist = useAppStore((x) => x.checklist);
   const cooldowns = useAppStore((x) => x.cooldowns);
@@ -132,7 +163,7 @@ function DailyChecklist({ now, open, onOpenChange }: { now: Date; open: boolean;
 
   return (
     <>
-      <CollapsibleSection title="Daily checklist" subtitle={`${castle.name} · resets 00:00 UTC`} right={<Badge label={`${completed}/${items.length}`} color={completed === items.length ? palette.success : palette.gold} />} open={open} onOpenChange={onOpenChange}>
+      <Text style={[type.caption, { marginBottom: space.sm }]}>{`${castle.name} · resets 00:00 UTC`}</Text>
       <View style={{ marginBottom: space.sm }}><ProgressBar ratio={items.length ? completed / items.length : 0} color={completed === items.length ? palette.success : palette.gold} /></View>
       <ChipRow>
         {castles.map((c) => <Chip key={c.id} label={c.name} active={c.id === castle.id} onPress={() => setCastleId(c.id)} color={c.kind === 'main' ? palette.gold : palette.cyan} />)}
@@ -172,7 +203,6 @@ function DailyChecklist({ now, open, onOpenChange }: { now: Date; open: boolean;
         {castle.kind === 'farm' ? <IconButton icon={Trash} label="Remove castle" color={palette.danger} onPress={() => { removeCastle(castle.id); setCastleId('main'); }} /> : null}
       </Row>
       <Row style={{ marginTop: space.sm }}><Badge label="Tip" color={palette.gold} /><Text style={[type.caption, { flex: 1 }]}>Use one essence for the daily quest and bank the rest for Ace Lord Day 6.</Text></Row>
-      </CollapsibleSection>
     </>
   );
 }
@@ -180,8 +210,9 @@ function DailyChecklist({ now, open, onOpenChange }: { now: Date; open: boolean;
 const st = StyleSheet.create({
   theme: { borderWidth: 1, borderColor: palette.border, borderRadius: radius.md, padding: space.md, backgroundColor: palette.bg },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  tool: { width: '31.5%', flexGrow: 1, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border, borderRadius: radius.lg, padding: space.md, gap: 4 },
-  toolIcon: { width: 34, height: 34, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  brief: { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border, borderRadius: radius.lg, padding: space.lg, marginTop: space.md },
+  tool: { width: '23%', alignItems: 'center', flexGrow: 1, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border, borderRadius: radius.lg, padding: space.md, gap: 4 },
+  toolIconUnused: { width: 34, height: 34, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.md },
   checkHit: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: palette.borderStrong, alignItems: 'center', justifyContent: 'center' },

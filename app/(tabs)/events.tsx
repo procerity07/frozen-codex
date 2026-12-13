@@ -1,7 +1,7 @@
 import { WeekOverview } from '@/components/domain/WeekOverview';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Bell, BellOff, Brain, ChevronDown, ChevronRight, Search } from 'lucide-react-native';
 import type { EventCategory, GameEvent } from '@/types/game';
 import { listEvents } from '@/db/repo';
@@ -23,6 +23,8 @@ const CATS: EventCategory[] = ['Core Cycle', 'Weekly', 'Alliance', 'Cross-Realm 
 
 export default function EventsScreen() {
   const [view, setView] = useState<(typeof VIEWS)[number]>('This Week');
+  const params = useLocalSearchParams<{ view?: string }>();
+  useEffect(() => { if (params.view && (VIEWS as readonly string[]).includes(params.view)) setView(params.view as (typeof VIEWS)[number]); }, [params.view]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm }}>
