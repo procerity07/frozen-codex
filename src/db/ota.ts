@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import type { DataManifest } from '@/types/game';
-import { parseManifest } from './ota-parse';
+import { parseManifest, shopsToStore, type ParsedManifest } from './ota-parse';
 
 import { reloadLiveData } from '@/store/useLiveData';
 export { parseManifest };
@@ -21,9 +21,11 @@ export interface SyncResult {
   message: string;
   /** Hero and event ids the pack contained but did not apply because stored data is a newer revision. */
   skippedHeroes?: string[];
+  /** Records the pack contained that failed validation and were not applied. */
+  rejected?: number;
 }
 
-export async function applyManifest(manifest: DataManifest): Promise<SyncResult['counts'] & { skippedHeroes: string[] }> {
+export async function applyManifest(manifest: DataManifest | ParsedManifest): Promise<SyncResult['counts'] & { skippedHeroes: string[] }> {
   const db = await getDb();
   const { heroes = [], events = [], giftCodes = [], sophia = [] } = manifest.packs;
   let heroResult = { applied: 0, skipped: [] as string[] };
@@ -36,7 +38,8 @@ export async function applyManifest(manifest: DataManifest): Promise<SyncResult[
     const bundledIds = new Set(sophiaQuestions.map((q) => q.id));
     await upsertSophia(db, sophia.filter((q) => !bundledIds.has(q.id)), 'ota');
   });
-  if (manifest.packs.shops?.length) await setMeta('ota_shops', JSON.stringify(manifest.packs.shops));
+  const shops = shopsToStore(manifest);
+  if (shops) await setMeta('ota_shops', JSON.stringify(shops));
   await setMeta('ota_version', String(manifest.version));
   await setMeta('ota_synced_at', new Date().toISOString());
   return { heroes: heroResult.applied, events: eventResult.applied, giftCodes: giftCodes.length, sophia: sophia.length, skippedHeroes: [...heroResult.skipped, ...eventResult.skipped] };
@@ -58,10 +61,16 @@ export async function checkForUpdates(url: string = DEFAULT_MANIFEST_URL, force 
     if (!force && manifest.version <= local) {
       return { status: 'up-to-date', version: local, counts: empty, message: `Data pack v${local} is current.` };
     }
+    if (manifest.rejected.length) {
+      // Keep a short note of what was left out, for the data-gaps screen and bug reports.
+      await setMeta('ota_rejected', JSON.stringify(manifest.rejected.slice(0, 50)));
+    }
     const { skippedHeroes, ...counts } = await applyManifest(manifest);
     await reloadLiveData();
     const skippedNote = skippedHeroes.length ? ` Kept newer local data for ${skippedHeroes.length} hero/event record${skippedHeroes.length === 1 ? '' : 's'}.` : '';
-    return { status: 'updated', version: manifest.version, counts, skippedHeroes, message: `Merged data pack v${manifest.version}.${skippedNote}` };
+    const n = manifest.rejected.length;
+    const rejectedNote = n ? ` Left out ${n} invalid record${n === 1 ? '' : 's'}; the copy already on your device was kept.` : '';
+    return { status: 'updated', version: manifest.version, counts, skippedHeroes, rejected: n, message: `Merged data pack v${manifest.version}.${skippedNote}${rejectedNote}` };
   } catch (e) {
     return { status: 'error', version: 0, counts: empty, message: e instanceof Error ? e.message : 'Unknown error' };
   }

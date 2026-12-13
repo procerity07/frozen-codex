@@ -75,7 +75,7 @@ export default function HomeScreen() {
           <Pill label={`${upcoming} upcoming`} color={palette.cyan} />
         </Row>
       </BriefCard>
-      {open === 'events' ? <FadeView><TodayPlan now={now} /><TodayEvents now={now} /><EventPrepCard now={now} /></FadeView> : null}
+      {open === 'events' ? <FadeView><TodayPlan now={now} onChecklist={() => { haptic(); setOpen('tasks'); }} /><TodayEvents now={now} /><EventPrepCard now={now} /></FadeView> : null}
 
       <BriefCard icon={ListChecks} iconColor={palette.cyan} title="Daily tasks" right={<Text style={[type.heading, { color: tasksLeft ? palette.gold : palette.success }]}>{`${tasksDone}/${tasks.length}`}</Text>} open={open === 'tasks'} onPress={() => toggle('tasks')}>
         <ProgressBar ratio={tasks.length ? tasksDone / tasks.length : 0} color={tasksLeft ? palette.gold : palette.success} />
