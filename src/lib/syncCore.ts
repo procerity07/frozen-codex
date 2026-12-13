@@ -106,6 +106,13 @@ export type Units = Record<string, Unit>;
 /** Parts where each item is synced on its own, so two devices editing different heroes or hives don't clash. */
 const BY_ITEM = ['roster', 'hives', 'curioChoice', 'soulficeChoice', 'speedups', 'myStats', 'savedCalcs', 'cooldowns', 'bagInventory'] as const;
 
+/** Keys whose nested lists are synced entry by entry too (e.g. each building level on its own). */
+const NESTED = ['citadel'] as const;
+const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** The top-level key a unit belongs to: "citadel.equipLevels/x" → "citadel". */
+export function unitKey(u: string): string { return u.split(/[/.]/)[0]!; }
+
 /** Splits profile data into units: "roster/<heroId>", "hives/<hiveId>", or a whole key like "citadel". */
 export function splitUnits(data: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -119,6 +126,14 @@ export function splitUnits(data: Record<string, unknown>, keys: readonly string[
       } else if (v && typeof v === 'object') {
         for (const [id, item] of Object.entries(v as Record<string, unknown>)) out[`${k}/${id}`] = item;
       }
+    } else if ((NESTED as readonly string[]).includes(k) && isMap(v)) {
+      const scalars: Record<string, unknown> = {};
+      const maps: string[] = [];
+      for (const [f, fv] of Object.entries(v)) {
+        if (isMap(fv)) { maps.push(f); for (const [id, item] of Object.entries(fv)) out[`${k}.${f}/${id}`] = item; }
+        else scalars[f] = fv;
+      }
+      out[k] = { ...scalars, _maps: maps.sort() };
     } else out[k] = v;
   }
   return out;
@@ -130,13 +145,31 @@ export function joinUnits(units: Record<string, unknown>, keys: readonly string[
   const out: Record<string, unknown> = {};
   for (const k of keys) if ((BY_ITEM as readonly string[]).includes(k)) out[k] = k === 'hives' ? [] : {};
   const hives: { _order: number }[] = [];
+  const nested: [string, string, string, unknown][] = [];
   for (const [u, v] of Object.entries(units)) {
     const slash = u.indexOf('/');
-    if (slash < 0) { if (keys.includes(u)) out[u] = v; continue; }
+    if (slash < 0) {
+      if (!keys.includes(u)) continue;
+      if ((NESTED as readonly string[]).includes(u) && isMap(v) && Array.isArray(v._maps)) {
+        const { _maps, ...scalars } = v as Record<string, unknown> & { _maps: string[] };
+        const obj: Record<string, unknown> = { ...scalars };
+        for (const f of _maps) obj[f] = {};
+        out[u] = obj;
+      } else out[u] = v;
+      continue;
+    }
+    const dot = u.indexOf('.');
+    if (dot > 0 && dot < slash) { nested.push([u.slice(0, dot), u.slice(dot + 1, slash), u.slice(slash + 1), v]); continue; }
     const k = u.slice(0, slash);
     if (!keys.includes(k)) continue;
     if (k === 'hives') hives.push(v as { _order: number });
     else (out[k] as Record<string, unknown>)[u.slice(slash + 1)] = v;
+  }
+  for (const [k, f, id, v] of nested) {
+    if (!keys.includes(k) || !isMap(out[k])) continue;
+    const obj = out[k] as Record<string, unknown>;
+    if (!isMap(obj[f])) obj[f] = {};
+    (obj[f] as Record<string, unknown>)[id] = v;
   }
   if (keys.includes('hives')) {
     out.hives = hives.sort((a, b) => (a._order ?? 0) - (b._order ?? 0)).map((h) => { const { _order, ...rest } = h; return rest; });

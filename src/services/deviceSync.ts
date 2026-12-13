@@ -8,8 +8,9 @@ import { uuid } from 'expo-modules-core';
 import { AppState, Platform } from 'react-native';
 import { heroes } from '@/data/seed';
 import { BACKUP_SCHEMA, validateBackup } from '@/lib/backupSchema';
-import { codeFromBytes, dropOldTombstones, fingerprint, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '@/lib/syncCore';
+import { unitKey, codeFromBytes, dropOldTombstones, fingerprint, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '@/lib/syncCore';
 import { saveRecovery } from '@/services/backup';
+import { listHeroes } from '@/db/repo';
 import { defaultState, PROFILE_KEYS, selectPersisted, useAppStore, type PersistedState } from '@/store/useAppStore';
 
 const LINK_KEY = 'frozen-codex-link';
@@ -22,7 +23,7 @@ export interface LinkInfo {
   /** The profile on this device that is linked. */
   profileId: string;
   /** Fingerprint and change time of each unit at the last sync. */
-  seen: Record<string, { f: string; t: number }>;
+  seen: Record<string, { f: string; t: number; keep?: boolean }>;
   rev: number;
   lastSync?: string;
   lastError?: string;
@@ -109,34 +110,59 @@ function profileUnits(st: PersistedState): Record<string, unknown> {
 let applying = false;
 let lastRecovery = 0;
 
-/** Puts merged data into the app. Everything is checked like a backup first; nothing is applied if the check fails. */
-async function applyMerged(merged: Units) {
-  const st = useAppStore.getState();
-  const current = profileUnits(st);
+/** Heroes the app knows now, including ones added by a data update (falls back to the bundled list). */
+async function knownHeroes() {
+  try { const list = await listHeroes(); return list.length ? list : heroes; } catch { return heroes; }
+}
+
+type ApplyResult = { status: 'applied'; dropped: string[] } | { status: 'stale' | 'moved' };
+
+/**
+ * Puts merged data into the app. Everything is checked like a backup first. Nothing is applied if the player
+ * switched profile (`moved`) or changed something (`stale`) since `before` was taken; the caller then starts again.
+ */
+async function applyMerged(merged: Units, profileId: string, before: string): Promise<ApplyResult> {
   const wanted = liveValues(merged);
+  const known = await knownHeroes();
+  const st0 = useAppStore.getState();
+  const current0 = profileUnits(st0);
   const changed = new Set<string>();
-  for (const u of new Set([...Object.keys(current), ...Object.keys(wanted)])) {
-    if (fingerprint(current[u]) !== fingerprint(wanted[u])) changed.add(u.split('/')[0]!);
+  for (const u of new Set([...Object.keys(current0), ...Object.keys(wanted)])) {
+    if (fingerprint(current0[u]) !== fingerprint(wanted[u])) changed.add(unitKey(u));
   }
-  if (!changed.size) return;
-  const joined = joinUnits(wanted, PROFILE_KEYS);
-  const candidate = { ...selectPersisted(st), ...joined };
-  const checked = validateBackup<PersistedState>({ app: 'frozen-codex', schema: BACKUP_SCHEMA, profile: candidate }, heroes).data;
-  if (Date.now() - lastRecovery > 30 * 60_000) {
-    const name = st.profiles.find((p) => p.id === st.activeProfile)?.name ?? '';
-    await saveRecovery(st.activeProfile, name, selectPersisted(st));
-    lastRecovery = Date.now();
+  let checked: Record<string, unknown> = {};
+  if (changed.size) {
+    const candidate = { ...selectPersisted(st0), ...joinUnits(wanted, PROFILE_KEYS) };
+    checked = validateBackup<PersistedState>({ app: 'frozen-codex', schema: BACKUP_SCHEMA, profile: candidate }, known).data as Record<string, unknown>;
+    if (Date.now() - lastRecovery > 30 * 60_000) {
+      if (useAppStore.getState().activeProfile !== profileId) return { status: 'moved' };
+      const name = st0.profiles.find((p) => p.id === profileId)?.name ?? '';
+      await saveRecovery(profileId, name, selectPersisted(st0));
+      lastRecovery = Date.now();
+    }
   }
-  const patch: Record<string, unknown> = {};
-  for (const k of changed) if (k in checked) patch[k] = (checked as Record<string, unknown>)[k];
-  applying = true;
-  try { useAppStore.setState(patch as Partial<PersistedState>); } finally { applying = false; }
+  // Checked again right before writing, with nothing awaited in between.
+  const st = useAppStore.getState();
+  if (st.activeProfile !== profileId) return { status: 'moved' };
+  if (fingerprint(profileUnits(st)) !== before) return { status: 'stale' };
+  if (changed.size) {
+    const patch: Record<string, unknown> = {};
+    for (const k of changed) if (k in checked) patch[k] = checked[k];
+    applying = true;
+    try { useAppStore.setState(patch as Partial<PersistedState>); } finally { applying = false; }
+  }
+  // Units the check refused (for example a hero this device doesn't know yet) are kept online, never deleted.
+  const after = profileUnits(useAppStore.getState());
+  return { status: 'applied', dropped: Object.keys(wanted).filter((u) => !(u in after)) };
 }
 
 let running: Promise<void> | null = null;
 /** Set when this device was unlinked because the online copy was deleted elsewhere. */
 export let unlinkNotice = '';
 export function clearUnlinkNotice() { unlinkNotice = ''; }
+
+/** True while `link` is still this device's link (it wasn't unlinked or replaced meanwhile). */
+async function stillLinked(link: LinkInfo) { return (await getLink())?.code === link.code; }
 
 /** Sends this device's changes and gets the other devices' changes. Safe to call often. */
 export function syncNow(): Promise<void> {
@@ -148,13 +174,20 @@ export function syncNow(): Promise<void> {
     busy = true; emit();
     try {
       const { id, key } = keysFromCode(link.code);
-      for (let attempt = 0; attempt < 4; attempt++) {
+      for (let attempt = 0; attempt < 6; attempt++) {
         const st = useAppStore.getState();
+        if (st.activeProfile !== link.profileId) return;
         const current = profileUnits(st);
+        const before = fingerprint(current);
         const seen = stampLocal(current, link.seen, clock(link.seen));
         const local: Units = {};
-        for (const [u, s] of Object.entries(seen)) local[u] = u in current ? { t: s.t, v: current[u] } : { t: s.t };
+        for (const [u, s] of Object.entries(seen)) {
+          if (u in current) local[u] = { t: s.t, v: current[u] };
+          // Kept units this device can't show aren't deletions: leave the online copy alone.
+          else if (!link.seen[u]?.keep) local[u] = { t: s.t };
+        }
         const found = await fetchRemote(link.code);
+        if (!(await stillLinked(link))) return;
         if (!found && link.rev > 0) {
           // Another device chose "Unlink and delete online copy": stop here instead of uploading it again.
           unlinkNotice = 'The online copy was deleted from another device, so this device was unlinked. Your data is still here.';
@@ -163,9 +196,10 @@ export function syncNow(): Promise<void> {
         }
         const remote = found ?? { rev: 0, units: {} };
         const merged = dropOldTombstones(mergeUnits(remote.units, local), Date.now());
-        // The player may have switched profile while this was loading.
-        if (useAppStore.getState().activeProfile !== link.profileId) return;
-        await applyMerged(merged);
+        const applied = await applyMerged(merged, link.profileId, before);
+        if (applied.status === 'moved') return;
+        if (applied.status === 'stale') continue; // The player changed something meanwhile: start again with it.
+        if (!(await stillLinked(link))) return;
         let rev = remote.rev;
         if (fingerprint(merged) !== fingerprint(remote.units)) {
           const data = seal(key, JSON.stringify({ schema: BACKUP_SCHEMA, units: merged }), randomBytes(12));
@@ -175,16 +209,17 @@ export function syncNow(): Promise<void> {
           if (!res.ok) throw new Error(`The link store answered with an error (${res.status}). Try again later.`);
           rev = ((await res.json()) as { rev: number }).rev;
         }
+        const dropped = new Set(applied.status === 'applied' ? applied.dropped : []);
         const nextSeen: LinkInfo['seen'] = {};
-        for (const [u, r] of Object.entries(merged)) nextSeen[u] = { f: r.v === undefined ? '-' : fingerprint(r.v), t: r.t };
-        // Values the backup check adjusted get a fresh time on the next sync.
+        for (const [u, r] of Object.entries(merged)) nextSeen[u] = { f: r.v === undefined ? '-' : fingerprint(r.v), t: r.t, ...(dropped.has(u) ? { keep: true } : {}) };
+        if (!(await stillLinked(link))) return;
         await saveLink({ ...link, seen: nextSeen, rev, lastSync: new Date().toISOString(), lastError: undefined });
         return;
       }
-      throw new Error('Other devices kept saving at the same moment. Try again.');
+      throw new Error('Your data kept changing while syncing. Try Sync now again in a moment.');
     } catch (e) {
       const cur = await getLink();
-      if (cur) await saveLink({ ...cur, lastError: e instanceof Error ? e.message : String(e) });
+      if (cur && cur.code === link.code) await saveLink({ ...cur, lastError: e instanceof Error ? e.message : String(e) });
       throw e;
     } finally {
       busy = false; emit();
@@ -193,9 +228,13 @@ export function syncNow(): Promise<void> {
   return running;
 }
 
+/** Waits for a sync that is already running, so linking and unlinking never overlap with one. */
+async function settle() { if (running) await running.catch(() => undefined); }
+
 /** Starts a new link from this device's data. Returns the code to enter on the other device. */
 export async function createLink(): Promise<string> {
   if (!syncAvailable()) throw new Error('Linking is not available in this version.');
+  await settle();
   const code = newCode();
   unlinkNotice = '';
   // Settings still at their starting values count as oldest, so they never replace real data from a device linked later.
@@ -213,32 +252,43 @@ export async function joinLink(text: string): Promise<void> {
   if (!syncAvailable()) throw new Error('Linking is not available in this version.');
   const code = normalizeCode(text);
   if (!code) throw new Error('That is not a whole link code. It has 25 letters and numbers, like ABCDE-FGHJK-MNPQR-STVWX-YZ012.');
+  await settle();
+  const profileId = useAppStore.getState().activeProfile;
   const remote = await fetchRemote(code);
   if (!remote) throw new Error('No linked data was found for this code. Check the code, or link again from the other device.');
+  const moved = () => new Error('You switched profile while linking, so nothing was changed. Open the profile you want to link and try again.');
+  if (useAppStore.getState().activeProfile !== profileId) throw moved();
   const st = useAppStore.getState();
   const name = st.profiles.find((p) => p.id === st.activeProfile)?.name ?? '';
   await saveRecovery(st.activeProfile, name, selectPersisted(st));
   lastRecovery = Date.now();
+  if (useAppStore.getState().activeProfile !== profileId) throw moved();
   // This device's copies count as older than anything already linked (time 1), and settings still at their
   // starting values as oldest of all (time 0), so they never replace real data from the other device.
   const defaults = profileUnits(defaultState);
   const seen: LinkInfo['seen'] = {};
-  for (const [u, v] of Object.entries(profileUnits(st))) seen[u] = { f: fingerprint(v), t: u in defaults && fingerprint(defaults[u]) === fingerprint(v) ? 0 : 1 };
+  for (const [u, v] of Object.entries(profileUnits(useAppStore.getState()))) seen[u] = { f: fingerprint(v), t: u in defaults && fingerprint(defaults[u]) === fingerprint(v) ? 0 : 1 };
   unlinkNotice = '';
-  await saveLink({ code, profileId: st.activeProfile, seen, rev: 0 });
+  await saveLink({ code, profileId, seen, rev: 0 });
   try { await syncNow(); } catch (e) { await saveLink(null); throw e; }
 }
 
 /** Stops syncing on this device. Its data stays. With `deleteOnline`, the scrambled copy in the link store is
  *  removed too, which also stops every other device linked with this code. */
 export async function unlink(deleteOnline: boolean): Promise<void> {
+  await settle();
   const link = await getLink();
   if (!link) return;
-  if (deleteOnline) {
-    const res = await request('DELETE', keysFromCode(link.code).id);
-    if (!res.ok && res.status !== 404) throw new Error(`Could not delete the online copy (${res.status}). Nothing was changed. Try again.`);
-  }
+  // Unlinked first, so no sync can start and upload the copy again while it is being deleted.
   await saveLink(null);
+  if (!deleteOnline) return;
+  let res: Response;
+  try { res = await request('DELETE', keysFromCode(link.code).id); }
+  catch (e) { await saveLink(link); throw e; }
+  if (!res.ok && res.status !== 404) {
+    await saveLink(link);
+    throw new Error(`Could not delete the online copy (${res.status}). Nothing was changed. Try again.`);
+  }
 }
 
 let started = false;

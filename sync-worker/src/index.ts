@@ -6,7 +6,7 @@
 interface Env { DB: D1Database }
 
 const MAX_BYTES = 1_000_000;
-/** Links nobody has used for a year are removed. */
+/** Links no device has read or saved for a year are removed. */
 const KEEP_DAYS = 365;
 const ID = /^[0-9a-f]{64}$/;
 
@@ -27,8 +27,12 @@ export default {
     if (!ID.test(id)) return json({ error: 'bad id' }, 400);
 
     if (req.method === 'GET') {
-      const row = await env.DB.prepare('SELECT rev, data FROM boxes WHERE id = ?').bind(id).first<{ rev: number; data: string }>();
-      return row ? json(row) : json({ rev: 0 }, 404);
+      const row = await env.DB.prepare('SELECT rev, data, updated FROM boxes WHERE id = ?').bind(id).first<{ rev: number; data: string; updated: number }>();
+      if (!row) return json({ rev: 0 }, 404);
+      // Reading counts as use, so a link that is synced but rarely changed is not removed (checked at most daily).
+      const now = Date.now();
+      if (now - row.updated > 86_400_000) await env.DB.prepare('UPDATE boxes SET updated = ? WHERE id = ?').bind(now, id).run();
+      return json({ rev: row.rev, data: row.data });
     }
 
     if (req.method === 'DELETE') {
@@ -37,12 +41,16 @@ export default {
     }
 
     if (req.method === 'PUT') {
+      const declared = Number(req.headers.get('Content-Length') ?? 0);
+      if (declared > MAX_BYTES) return json({ error: 'too large' }, 413);
       const text = await req.text();
       if (text.length > MAX_BYTES) return json({ error: 'too large' }, 413);
-      let body: { rev?: unknown; data?: unknown };
-      try { body = JSON.parse(text); } catch { return json({ error: 'bad json' }, 400); }
+      let parsed: unknown;
+      try { parsed = JSON.parse(text); } catch { return json({ error: 'bad json' }, 400); }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return json({ error: 'bad body' }, 400);
+      const body = parsed as { rev?: unknown; data?: unknown };
       const rev = body.rev;
-      if (typeof rev !== 'number' || !Number.isInteger(rev) || rev < 0 || typeof body.data !== 'string' || !body.data) return json({ error: 'bad body' }, 400);
+      if (typeof rev !== 'number' || !Number.isSafeInteger(rev) || rev < 0 || typeof body.data !== 'string' || !body.data) return json({ error: 'bad body' }, 400);
       const now = Date.now();
       // Only writes on top of the version the device last saw, so two devices never overwrite each other.
       const res = rev === 0

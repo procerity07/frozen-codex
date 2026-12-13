@@ -1,5 +1,5 @@
 /** Checks device linking: codes, keys, locking, and merging between two devices. */
-import { codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '../src/lib/syncCore';
+import { unitKey, codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '../src/lib/syncCore';
 
 let passed = 0;
 function ok(cond: unknown, msg: string) {
@@ -150,5 +150,37 @@ ok(!('a' in cleaned) && 'b' in cleaned && 'c' in cleaned, 'deletions older than 
 const t1: Units = { x: { t: 5, v: 'one' } };
 const t2: Units = { x: { t: 5, v: 'two' } };
 ok(fingerprint(mergeUnits(t1, t2)) === fingerprint(mergeUnits(t2, t1)), 'two edits at the same moment end the same on every device');
+
+// Citadel parts sync on their own.
+const CK = ['citadel'];
+const cit = { citadel: { from: 20, to: 25, levelSet: true, owned: { food: 5 }, bonuses: { vipPct: 3 }, equipLevels: { 'gear.1': 4 }, buildingLevels: {} } };
+const cu = splitUnits(cit, CK);
+ok('citadel.equipLevels/gear.1' in cu && 'citadel.owned/food' in cu, 'each citadel entry is its own unit');
+ok(JSON.stringify(joinUnits(cu, CK).citadel) === JSON.stringify({ from: 20, to: 25, levelSet: true, owned: { food: 5 }, bonuses: { vipPct: 3 }, equipLevels: { 'gear.1': 4 }, buildingLevels: {} }) || (() => { const j = joinUnits(cu, CK).citadel as Record<string, unknown>; return j.from === 20 && fingerprint((j.equipLevels as object)) === fingerprint({ 'gear.1': 4 }) && fingerprint(j.buildingLevels) === fingerprint({}) && fingerprint(j.owned) === fingerprint({ food: 5 }); })(), 'the citadel comes back whole, empty lists included');
+ok(unitKey('citadel.equipLevels/gear.1') === 'citadel' && unitKey('roster/h1') === 'roster' && unitKey('realm') === 'realm', 'every unit maps back to its section');
+type CDev = { data: { citadel: Record<string, unknown> }; seen: Record<string, { f: string; t: number }> };
+function csync(dev: CDev, remote: Units, now: number): Units {
+  const current = splitUnits(dev.data, CK);
+  dev.seen = stampLocal(current, dev.seen, now);
+  const local: Units = {};
+  for (const [u, st] of Object.entries(dev.seen)) local[u] = u in current ? { t: st.t, v: current[u] } : { t: st.t };
+  const merged = mergeUnits(remote, local);
+  dev.data = joinUnits(liveValues(merged), CK) as CDev['data'];
+  dev.seen = {};
+  for (const [u, r] of Object.entries(merged)) dev.seen[u] = { f: r.v === undefined ? '-' : fingerprint(r.v), t: r.t };
+  return merged;
+}
+const cphone: CDev = { data: clone(cit), seen: {} };
+let cstore = csync(cphone, {}, 100);
+const cpc: CDev = { data: clone(cphone.data), seen: clone(cphone.seen) };
+(cphone.data.citadel.equipLevels as Record<string, number>)['gear.1'] = 9;
+(cpc.data.citadel.buildingLevels as Record<string, number>).farm = 7;
+cstore = csync(cphone, cstore, 200);
+cstore = csync(cpc, cstore, 201);
+cstore = csync(cphone, cstore, 202);
+for (const d of [cphone, cpc]) {
+  const c = d.data.citadel as { equipLevels: Record<string, number>; buildingLevels: Record<string, number> };
+  ok(c.equipLevels['gear.1'] === 9 && c.buildingLevels.farm === 7, 'gear changed on the phone and a building changed on the computer are both kept');
+}
 
 console.log(`Device link checks passed: ${passed}`);
