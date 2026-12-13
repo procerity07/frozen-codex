@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "lint:data": "tsx scripts/validate-seed.ts",
     "build:apk": "eas build -p android --profile preview",
-    "update": "npx -y eas-cli@latest update --channel preview --environment preview --platform android --auto",
+    "update": "npx -y eas-cli@latest update --channel production --environment production --platform android --auto",
     "export:seed": "tsx scripts/export-seed-json.ts",
     "pack": "tsx scripts/export-seed-json.ts",
     "assets": "node scripts/render-assets.cjs",

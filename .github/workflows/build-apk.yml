@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 45
     env:
       EXPO_NO_TELEMETRY: '1'
+      # Optional: with this repository secret set, every release is also sent to installed apps over the air.
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
     steps:
       - name: Free runner disk space for NDK & New Architecture C++ build
@@ -80,7 +82,16 @@ jobs:
             major=1; minor=0; patch=0
           fi
           next="$major.$minor.$((patch + 1))"
+          # app.json's version sets the release line: when it is ahead (e.g. 2.0.0 after 1.0.x), start there.
+          base=$(node -p "require('./app.json').expo.version")
+          IFS=. read -r bmajor bminor bpatch <<< "$base"
+          if (( bmajor > major || (bmajor == major && bminor > minor) )); then
+            major=$bmajor; minor=$bminor; patch=$((bpatch - 1)); next="$base"
+          fi
           code=$((major * 10000 + minor * 100 + patch + 1))
+          # Over-the-air updates only reach APKs with the same runtime (major.minor), see app.json runtimeVersion.
+          rt=$(node -p "require('./app.json').expo.runtimeVersion")
+          if [ "$rt" != "$major.$minor" ]; then echo "::error::app.json runtimeVersion ($rt) must match the release line $major.$minor"; exit 1; fi
           echo "version=$next" >> "$GITHUB_OUTPUT"
           echo "previous=$latest" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
@@ -164,6 +175,13 @@ jobs:
             --title "Frozen Codex v${APP_VERSION}" \
             --notes-file release-notes.txt \
             --latest
+
+      - name: Send the new code to installed apps (over the air)
+        if: github.ref == 'refs/heads/main' && env.EXPO_TOKEN != ''
+        run: |
+          # Apps on the same major.minor version get this code the next time they open, without a new APK.
+          npx -y eas-cli@latest update --channel production --environment production --platform android \
+            --message "v${{ steps.version.outputs.version }}" --non-interactive
 
       - name: Keep only the 5 newest releases
         if: github.ref == 'refs/heads/main'

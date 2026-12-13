@@ -23,7 +23,7 @@ import { migrations } from '../src/db/schema';
 import { bundledEventsToSeed, bundledHeroesToSeed, mergePackEvents, mergePackHeroes, seedDatabase, upsertEvents, upsertHeroes } from '../src/db/seed';
 import { combatRoleLabel, normalizeHero } from '../src/lib/heroData';
 import { reKillPointsByTier } from '../src/lib/calculators';
-import { compareVersions, isNewer, notesToBlocks, parseRelease } from '../src/lib/appUpdate';
+import { compareVersions, isNewer, needsNewApk, notesToBlocks, parseRelease } from '../src/lib/appUpdate';
 import { chunk, parsePortraitResponse, portraitQueryUrl } from '../src/lib/portraits';
 import { bondCapForEnhancement, civilBonuses, clampEntry, makeRosterFile, maxStars, newEntry, parseRosterFile, promotionStatus, requiredEnhancementForBond, shardsBetween, specialtyUnlocked, unlockLevelOf } from '../src/lib/roster';
 import { readFileSync } from 'node:fs';
@@ -279,6 +279,7 @@ ok(!/\p{Extended_Pictographic}/u.test(allSeedText.replace(/[\u2605\u2606]/g, '')
   // ---------- App update check ----------
   ok(isNewer('v1.0.10', '1.0.9') && isNewer('1.1.0', '1.0.99') && !isNewer('V1.0.3', '1.0.3') && compareVersions('1.0.4', 'v1.0.5') < 0, 'version comparison');
   ok(!isNewer('garbage', '1.0.0') && isNewer('1.0.1', 'garbage'), 'unparseable versions sort lowest');
+  ok(needsNewApk('v2.0.0', '1.0.210') && needsNewApk('2.1.0', '2.0.9') && !needsNewApk('v2.0.7', '2.0.3') && !needsNewApk('2.0.0', '2.0.0') && !needsNewApk('1.9.0', '2.0.1'), 'a new APK is only offered when major.minor goes up');
   const relRaw = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'release-latest.json'), 'utf8'));
   const rel = parseRelease(relRaw, 'procerity07/frozen-codex');
   ok(rel !== null && rel.apkUrl.endsWith('.apk') && rel.apkUrl.startsWith('https://github.com/procerity07/frozen-codex/'), 'real release parses with APK link');

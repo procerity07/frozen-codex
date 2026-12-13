@@ -30,6 +30,16 @@ export function isNewer(latest: string, current: string): boolean {
   return compareVersions(latest, current) > 0;
 }
 
+/** True when the newer release needs a new APK. Within the same major.minor version, new code reaches the app by
+ *  itself as an over-the-air update, so only a change of the first two numbers (e.g. 2.0 → 2.1) needs a download. */
+export function needsNewApk(latest: string, current: string): boolean {
+  const pl = parseVersion(latest);
+  const pc = parseVersion(current);
+  if (!pl) return false;
+  if (!pc) return true;
+  return pl[0]! > pc[0]! || (pl[0] === pc[0] && pl[1]! > pc[1]!);
+}
+
 /**
  * Validates a GitHub "latest release" API response. Only links inside the expected repository
  * are accepted, so the app never opens an unexpected download URL.

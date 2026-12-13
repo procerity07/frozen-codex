@@ -16,7 +16,7 @@
     },
     "android": {
       "package": "com.frozencodex.companion",
-      "versionCode": 2,
+      "versionCode": 20000,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#121B2F"
@@ -67,10 +67,11 @@
     "updates": {
       "url": "https://u.expo.dev/0153517c-e0f3-4637-9710-7cd45312fb15",
       "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
     },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    }
+    "runtimeVersion": "2.0"
   }
 }

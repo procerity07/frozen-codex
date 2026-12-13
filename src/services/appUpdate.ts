@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { isNewer, parseRelease, type ReleaseInfo } from '@/lib/appUpdate';
+import { needsNewApk, parseRelease, type ReleaseInfo } from '@/lib/appUpdate';
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { releaseRepo?: string };
 export const RELEASE_REPO = extra.releaseRepo ?? 'procerity07/frozen-codex';
@@ -30,7 +30,7 @@ export async function checkForAppUpdate(force = false): Promise<UpdateCheck> {
     if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
     const release = parseRelease(await res.json(), RELEASE_REPO);
     if (!release) throw new Error('The latest release has no APK attached');
-    result = isNewer(release.version, CURRENT_VERSION) ? { status: 'update', release } : { status: 'current', release };
+    result = needsNewApk(release.version, CURRENT_VERSION) ? { status: 'update', release } : { status: 'current', release };
   } catch (e) {
     result = { status: 'error', message: e instanceof Error ? e.message : 'Could not reach GitHub' };
   }
