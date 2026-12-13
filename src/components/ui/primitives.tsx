@@ -1,5 +1,5 @@
 import { useAppStore } from '@/store/useAppStore';
-import { type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { AnimatedFill, FadeInView } from './Motion';
@@ -129,15 +129,34 @@ export function Field(props: TextInputProps & { label?: string }) {
 }
 
 /** Numeric input that keeps tabular alignment and clamps to >= 0. */
-export function NumberField({ label, value, onChange, suffix, width }: { label?: string; value: number; onChange: (n: number) => void; suffix?: string; width?: number }) {
+/** Number box. Keeps exactly what the player types while editing (so "0." or "2.5" can be typed), and checks it
+ *  when they finish: blank means 0, and the value is held between `min` and `max`. */
+export function NumberField({ label, value, onChange, suffix, width, min = 0, max = Number.MAX_SAFE_INTEGER }: { label?: string; value: number; onChange: (n: number) => void; suffix?: string; width?: number; min?: number; max?: number }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const clamp = (n: number) => Math.min(max, Math.max(min, n));
+  const commit = () => {
+    if (draft === null) return;
+    const n = Number(draft.replace(/,/g, ''));
+    const v = Number.isFinite(n) ? clamp(n) : value;
+    setDraft(null);
+    if (v !== value) onChange(v);
+  };
   return (
     <View style={{ gap: 4, flex: width ? undefined : 1, width, minWidth: 0 }}>
       {label ? <Text style={type.caption} numberOfLines={1}>{label}</Text> : null}
       <View style={s.numberWrap}>
         <TextInput
-          value={value ? String(value) : ''}
-          onChangeText={(t) => onChange(Math.max(0, Number(t.replace(/[^0-9.]/g, '')) || 0))}
-          keyboardType="numeric"
+          value={draft ?? (value ? String(value) : '')}
+          onChangeText={(t) => {
+            const clean = t.replace(/[^0-9.,]/g, '');
+            setDraft(clean);
+            // Results update while typing when the text is already a whole number.
+            const n = Number(clean.replace(/,/g, ''));
+            if (clean !== '' && Number.isFinite(n) && !clean.endsWith('.')) onChange(clamp(n));
+          }}
+          onBlur={commit}
+          onSubmitEditing={commit}
+          keyboardType="decimal-pad"
           placeholder="0"
           placeholderTextColor={palette.textMuted}
           selectionColor={palette.cyan}

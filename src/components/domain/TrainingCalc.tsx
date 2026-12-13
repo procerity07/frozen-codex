@@ -107,7 +107,7 @@ export function TrainingCalc() {
       <Card>
         <Row>
           <NumberField label="Training speed bonus" value={s.speedPct ?? 0} onChange={(v) => set('speedPct', v)} suffix="%" />
-          <NumberField label="Training cost reduction" value={s.costCutPct ?? 0} onChange={(v) => set('costCutPct', Math.min(100, v))} suffix="%" />
+          <NumberField label="Training cost reduction" value={s.costCutPct ?? 0} onChange={(v) => set('costCutPct', v)} max={100} suffix="%" />
         </Row>
         <Pressable onPress={() => set('costDown', costDown ? 0 : 1)} style={{ marginTop: space.sm }}>
           <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
