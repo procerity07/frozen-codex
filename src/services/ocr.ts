@@ -97,7 +97,8 @@ async function readCards(words: TWord[], imgW: number, heroes: Pick<Hero, 'id' |
     const em = readEnhancement(await io.bits(ex, top, 0.28 * colW, h16, true));
     const lm = readLevel(await io.bits(lx, top, 0.43 * colW, h16, false));
     let enh = em.value; let enhSure = em.sure; let lvl = lm.value; let levelSure = lm.sure;
-    if (!enhSure) { const t = parseEnhStrip(await io.enhText(ex, top, 0.28 * colW, h16)); if (t !== null) { enhSure = t === enh; enh = t; } }
+    // The text reader turns the game's italic "+1" into "7", so its "7 means 1" guess is ignored when the font matcher itself saw a 7.
+    if (!enhSure) { const t = parseEnhStrip(await io.enhText(ex, top, 0.28 * colW, h16)); if (t !== null && !(enh === 7 && t === 1)) { enhSure = t === enh; enh = t; } }
     if (!levelSure) { const t = parseLevelStrip(await io.levelText(lx, top, 0.43 * colW, h16)); if (t !== null) { levelSure = t === lvl; lvl = t; } }
     cards.push({ heroId: h!.id, enhancement: enh, level: lvl, enhSure, levelSure });
   }
