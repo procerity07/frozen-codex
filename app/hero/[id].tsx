@@ -163,7 +163,7 @@ export default function HeroDetail() {
       ) : null}
       </CollapsibleSection>
       {hero.baseStats || hero.teamPicks ? (
-        <CollapsibleSection title="Stats & teammates" icon={Users} subtitle="From a hero summary sheet" initiallyOpen={false}>
+        <CollapsibleSection title="Stats & teammates" icon={Users} subtitle="From a hero summary sheet" advanced>
           <Card>
             {hero.baseStats ? <InfoLines lines={[`Base stats: ATK ${hero.baseStats.atk.toLocaleString('en-US')} · DEF ${hero.baseStats.def.toLocaleString('en-US')} · HP ${hero.baseStats.hp.toLocaleString('en-US')}`]} /> : null}
             {hero.teamPicks ? <InfoLines lines={[`Match-3 teammates: Common: ${hero.teamPicks.common.join(', ')} · Advanced: ${hero.teamPicks.advanced.join(', ')}`]} /> : null}
@@ -201,7 +201,7 @@ export default function HeroDetail() {
 
       {hero.audit ? (
         <>
-          <CollapsibleSection title="Sources & notes" subtitle={`Where this data comes from · checked ${hero.audit.checkedOn}`} icon={ClipboardCheck} initiallyOpen={false}>
+          <CollapsibleSection title="Sources & notes" subtitle={`Where this data comes from · checked ${hero.audit.checkedOn}`} icon={ClipboardCheck} advanced>
           <Card>
             {hero.notes ? <Text style={[type.body, { marginBottom: 6 }]}>{hero.notes}</Text> : null}
             {hero.audit.notes.map((n, i) => <Text key={i} style={[type.bodySecondary, { marginBottom: 6 }]}>{n}</Text>)}

@@ -4,13 +4,17 @@ import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react-native'
 import { palette } from '@/theme';
 import { SectionHeader, haptic } from './primitives';
 import { FadeView } from './Motion';
+import { useAppStore } from '@/store/useAppStore';
 
 /** A section header you can tap to fold its content away. */
 /** Pass `open` and `onOpenChange` to control it from outside (e.g. open it from another card). */
-export function CollapsibleSection({ title, subtitle, icon, right, initiallyOpen = true, open: openProp, onOpenChange, children }: {
+export function CollapsibleSection({ title, subtitle, icon, right, initiallyOpen = true, advanced, open: openProp, onOpenChange, children }: {
+  /** Detail section: starts open only when the player chose Advanced in Settings. */
+  advanced?: boolean;
   title: string; subtitle?: string; icon?: LucideIcon; right?: ReactNode; initiallyOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void; children: ReactNode;
 }) {
-  const [openState, setOpenState] = useState(initiallyOpen);
+  const adv = useAppStore((st) => st.displayMode === 'advanced');
+  const [openState, setOpenState] = useState(advanced ? adv : initiallyOpen);
   const open = openProp ?? openState;
   const setOpen = (f: (o: boolean) => boolean) => { const n = f(open); setOpenState(n); onOpenChange?.(n); };
   const Chevron = open ? ChevronDown : ChevronRight;

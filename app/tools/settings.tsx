@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, Switch, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import Constants from 'expo-constants';
 import { Bell, Database, Download, Languages, RefreshCw, Smartphone, Sparkles, Upload, User } from 'lucide-react-native';
@@ -98,7 +98,7 @@ export default function SettingsScreen() {
       <SmartReminders />
       </CollapsibleSection>
 
-      <CollapsibleSection title="Language & display" icon={Languages} subtitle="Translation, hero portraits, app tour" initiallyOpen={false}>
+      <CollapsibleSection title="Language & display" icon={Languages} subtitle="Essential or Advanced, translation, hero portraits, app tour" initiallyOpen={false}>
       <TranslateCard />
             <Card>
         <Row style={{ justifyContent: 'space-between' }}>
@@ -108,6 +108,21 @@ export default function SettingsScreen() {
           </View>
           <Switch value={s.showPortraits} onValueChange={s.setShowPortraits} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
         </Row>
+      </Card>
+      <Card>
+        <Text style={type.body}>Display</Text>
+        <Text style={type.caption}>How much detail screens show when you open them.</Text>
+        {([['essential', 'Essential', 'Key information first. Detailed tables, level-by-level costs and extra controls start folded.'], ['advanced', 'Advanced', 'Detail sections start open, for planning and checking the numbers.']] as const).map(([k, label, hint]) => {
+          const on = (s.displayMode ?? 'essential') === k;
+          return (
+            <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => s.setDisplayMode(k)}
+              style={{ marginTop: space.sm, padding: space.sm, borderRadius: 10, borderWidth: 1, borderColor: on ? palette.gold : palette.border }}>
+              <Text style={[type.body, { fontWeight: '700', color: on ? palette.gold : palette.text }]}>{`${on ? '● ' : '○ '}${label}`}</Text>
+              <Text style={type.caption}>{hint}</Text>
+            </Pressable>
+          );
+        })}
+        <Text style={[type.caption, { marginTop: space.sm }]}>Nothing is hidden in either mode: tap any folded section to open it. Warnings, missing-data notes, totals and event times always show.</Text>
       </Card>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>

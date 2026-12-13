@@ -194,7 +194,7 @@ export default function EventDetail() {
 
       {days && !isAce ? (
         <>
-          <CollapsibleSection title="Upcoming stages" subtitle="Every day's theme and scoring" initiallyOpen={false}>
+          <CollapsibleSection title="Upcoming stages" subtitle="Every day's theme and scoring" advanced>
           {nextStages.map((d) => (
             <Card key={d.day} style={{ padding: space.md }}>
               <Row style={{ justifyContent: 'space-between' }}><Text style={type.heading}>Day {d.day} · {d.theme}</Text><Text style={type.caption}>{d.weekday}</Text></Row>
@@ -209,7 +209,7 @@ export default function EventDetail() {
 
       {currencies.length ? (
         <>
-          <CollapsibleSection title="Event currencies" icon={Coins} initiallyOpen={false}>
+          <CollapsibleSection title="Event currencies" icon={Coins} advanced>
           {currencies.map((c) => (
             <Card key={c.id} style={{ padding: space.md }} accent={c.expires ? palette.danger : palette.success}>
               <Row style={{ justifyContent: 'space-between' }}><Text style={type.heading}>{c.name}</Text><Badge label={c.expires ? 'Expires' : 'Keeps'} color={c.expires ? palette.danger : palette.success} /></Row>
@@ -231,8 +231,8 @@ export default function EventDetail() {
         </>
       )}
       {hasBattleFacts(ev.name) ? <CollapsibleSection title="Battle guide" icon={Swords} subtitle="Key facts at a glance" initiallyOpen={false}><BattleFacts name={ev.name} /></CollapsibleSection> : null}
-      {isAce && plain.length ? <CollapsibleSection title="Rules" icon={ScrollText} subtitle="How the event works" initiallyOpen={false}><InfoLines lines={plain} panel={false} /></CollapsibleSection> : null}
-      {isAce ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" initiallyOpen={false}>{infoCard}</CollapsibleSection> : null}
+      {isAce && plain.length ? <CollapsibleSection title="Rules" icon={ScrollText} subtitle="How the event works" advanced><InfoLines lines={plain} panel={false} /></CollapsibleSection> : null}
+      {isAce ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" advanced>{infoCard}</CollapsibleSection> : null}
       <ReportMistake subject={`Event: ${ev.name}`} />
       </View>
     </Screen>

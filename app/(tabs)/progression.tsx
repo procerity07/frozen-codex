@@ -96,7 +96,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
           <Button label="Scan equipment screenshot" icon={ScanLine} onPress={() => router.push('/tools/scan-equipment')} />
           <Text style={[type.caption, { marginTop: 4 }]}>Quicker than typing: upload your Lord Info screenshots and the levels fill in.</Text>
         </View>
-        <CollapsibleSection title="Or edit levels manually" initiallyOpen={false}>
+        <CollapsibleSection title="Or edit levels manually" advanced>
         <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and use − / + under each one to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
         {grid ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -147,7 +147,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
           </>
         )}
       </Card>
-      {bands.length ? <CollapsibleSection title="View detailed cost breakdown" subtitle={`Lv. ${mine + 1}–${top}`} initiallyOpen={false}>
+      {bands.length ? <CollapsibleSection title="View detailed cost breakdown" subtitle={`Lv. ${mine + 1}–${top}`} advanced>
       {bands.map((band, i) => (
         <Accordion key={band[0]!.level} title={`Levels ${band[0]!.level}–${band[band.length - 1]!.level}`} subtitle={`Essence total ${fmtFull(band.reduce((s, r) => s + r.essence, 0))}`} initiallyOpen={i === 0}>
           <Table
@@ -163,7 +163,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         </Accordion>
       ))}
       </CollapsibleSection> : null}
-      <CollapsibleSection title="Advanced controls and star promotion" subtitle="Change many pieces at once, star costs" initiallyOpen={false}>
+      <CollapsibleSection title="Advanced controls and star promotion" subtitle="Change many pieces at once, star costs" advanced>
         <Text style={[type.caption, { marginBottom: 4 }]}>Change all at once</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
           <TextInput value={fill} onChangeText={setFill} keyboardType="number-pad" placeholder="Lv" placeholderTextColor={palette.textMuted} accessibilityLabel="Set all to level" style={{ width: 56, borderWidth: 1, borderColor: palette.border, borderRadius: 8, paddingVertical: 6, color: palette.text, backgroundColor: palette.surface, textAlign: 'center' }} />
@@ -184,7 +184,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         ); })}
         <Chip label="Help fill the gaps" onPress={() => router.push('/tools/data-gaps')} />
       </CollapsibleSection>
-      {about ? <CollapsibleSection title="How it works" initiallyOpen={false}>{about}</CollapsibleSection> : null}
+      {about ? <CollapsibleSection title="How it works" advanced>{about}</CollapsibleSection> : null}
       <ConfidenceNote confidence="estimate" />
     </>
   );
@@ -346,7 +346,7 @@ function CitadelView() {
     <>
       <DetailsDivider />
       <Text style={type.caption}>Set your Citadel in the Planner and your buildings in My Buildings. Everything below then starts from where you are.</Text>
-      <CollapsibleSection title="Citadel levels" icon={Castle} subtitle={myLevel >= CITADEL_MAX ? 'Maxed' : `Lv. ${myLevel + 1}–${all ? CITADEL_MAX : goal}: what each level needs, costs and unlocks`} initiallyOpen={false}>
+      <CollapsibleSection title="Citadel levels" icon={Castle} subtitle={myLevel >= CITADEL_MAX ? 'Maxed' : `Lv. ${myLevel + 1}–${all ? CITADEL_MAX : goal}: what each level needs, costs and unlocks`} advanced>
         {toggle}
         {list.map((l) => (
           <Accordion key={l.level} title={`Citadel ${l.level}${l.level === myLevel + 1 ? ' · next' : ''}`} subtitle={[l.unlocks.length ? `Unlocks ${l.unlocks.join(', ')}` : null, (() => { const x = boosted(l).seconds; return x ? formatDurationShort(x) : null; })()].filter(Boolean).join(' · ') || undefined} accent={l.unlocks.length ? palette.gold : undefined}>
@@ -358,7 +358,7 @@ function CitadelView() {
         {goal < CITADEL_MAX ? <Chip label={all ? `Only up to my goal (Lv. ${goal})` : `Show all to Lv. ${CITADEL_MAX}`} onPress={() => setAll(!all)} /> : null}
       </CollapsibleSection>
       <BuildingCosts boosted={boosted} toggle={toggle} />
-      <CollapsibleSection title="What each building does" initiallyOpen={false}>
+      <CollapsibleSection title="What each building does" advanced>
         {buildings.map((b) => (
           <View key={b.id} style={{ marginBottom: space.sm }}>
             <Text style={type.body}><Text style={{ fontWeight: '700' }}>{b.name}</Text>{`  ·  from Citadel ${b.unlockCitadel}`}</Text>
@@ -381,7 +381,7 @@ function BuildingCosts({ boosted, toggle }: { boosted: (l: CitadelLevel) => { co
   const rows = more ? left : left.slice(0, 10);
   const asLevel = (r: (typeof rows)[number]): CitadelLevel => ({ level: r.level, requires: [], cost: { food: 0, wood: 0, stone: 0, iron: 0, ...r.cost }, baseSeconds: r.seconds, unlocks: [], confidence: 'community' });
   return (
-    <CollapsibleSection title="Building levels" subtitle="Pick a building to see what its next levels need and cost" initiallyOpen={false}>
+    <CollapsibleSection title="Building levels" subtitle="Pick a building to see what its next levels need and cost" advanced>
       <ChipRow>{list.map((b) => <Chip key={b.id} label={b.name} active={b.id === id} onPress={() => { setId(b.id); setMore(false); }} />)}</ChipRow>
       {toggle}
       <Text style={[type.caption, { marginVertical: space.sm }]}>{mine !== undefined ? `Your level: ${mine} (from My Buildings).` : 'Set this building in My Buildings to skip the levels you have.'}</Text>
@@ -480,7 +480,7 @@ function DragonView({ focus }: { focus: TroopFocus }) {
         <Stat label="Total Dragon EXP" value={fmtFull(total)} color={palette.cyan} />
       </CollapsibleSection>
       <DetailsDivider />
-      <CollapsibleSection title="Draconic Stones" subtitle="Unlock at Dragon Lv. 30, 40 and 50" initiallyOpen={false}>
+      <CollapsibleSection title="Draconic Stones" subtitle="Unlock at Dragon Lv. 30, 40 and 50" advanced>
         {draconicStones.map((d) => (
           <View key={d.name} style={{ marginBottom: space.sm, opacity: relevant(focus, d.focus) ? 1 : 0.45 }}>
             <Text style={[type.body, { fontWeight: '700', color: focus !== 'All' && d.focus === focus ? troopColors[focus] : palette.text }]}>{`${d.name}  ·  Dragon Lv. ${d.dragonLevel}`}</Text>
@@ -488,7 +488,7 @@ function DragonView({ focus }: { focus: TroopFocus }) {
           </View>
         ))}
       </CollapsibleSection>
-      <CollapsibleSection title="Dragon Lair cost cuts" subtitle={lair ? `Your Lair Lv. ${lair}: −${dragonLair.find((r) => r.level === lair)?.militaryReduction.toFixed(1) ?? '?'}% military · −${dragonLair.find((r) => r.level === lair)?.civilReduction.toFixed(1) ?? '?'}% civil` : 'Set your Lair in My Buildings'} initiallyOpen={false}>
+      <CollapsibleSection title="Dragon Lair cost cuts" subtitle={lair ? `Your Lair Lv. ${lair}: −${dragonLair.find((r) => r.level === lair)?.militaryReduction.toFixed(1) ?? '?'}% military · −${dragonLair.find((r) => r.level === lair)?.civilReduction.toFixed(1) ?? '?'}% civil` : 'Set your Lair in My Buildings'} advanced>
         <Text style={[type.caption, { marginBottom: 4 }]}>Each Lair level cuts build costs a little more. Values per level are not checked in-game yet.</Text>
         <Table rows={lairRows} columns={[
           { key: 'l', title: 'Lair Lv', render: (r) => (r.level === lair ? `${r.level} (you)` : String(r.level)) },
@@ -503,7 +503,7 @@ function DragonView({ focus }: { focus: TroopFocus }) {
 function GloryView({ focus }: { focus: TroopFocus }) {
   const rows = [...gloryBuildings].sort((a, b) => Number(relevant(focus, b.focus) && b.focus !== 'All') - Number(relevant(focus, a.focus) && a.focus !== 'All'));
   return (
-    <CollapsibleSection title="Building Glory" subtitle="Troop stats from buildings once Citadel and the building are Lv. 15" initiallyOpen={false}>
+    <CollapsibleSection title="Building Glory" subtitle="Troop stats from buildings once Citadel and the building are Lv. 15" advanced>
       <Text style={[type.caption, { marginBottom: 4 }]}>Glory levels use Marks of Glory.{focus !== 'All' ? ` ${focus} buildings are listed first.` : ''}</Text>
       <Table rows={rows} columns={[
         { key: 'b', title: 'Building', render: (g) => g.building },

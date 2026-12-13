@@ -157,6 +157,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     roster,
     showPortraits: bool,
     hapticsOn: bool,
+    displayMode: oneOf(['essential', 'advanced'] as const),
     favouriteTools: arr(str(80), 20),
     onboarded: bool,
     seenWhatsNew: str(40),

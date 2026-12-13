@@ -144,7 +144,7 @@ export default function CitadelPlanner() {
 
       <SpeedupCalc needSeconds={plan.netSeconds} label={`Citadel ${from} → ${to}`} />
 
-      <CollapsibleSection title="Boosts" subtitle={`Build speed +${Math.round((plan.speed - 1) * 100)}%${isOn('costReductionPct') && b.costReductionPct ? ` · cost −${b.costReductionPct}%` : ''} · switch each on or off`} initiallyOpen={false}>
+      <CollapsibleSection title="Boosts" subtitle={`Build speed +${Math.round((plan.speed - 1) * 100)}%${isOn('costReductionPct') && b.costReductionPct ? ` · cost −${b.costReductionPct}%` : ''} · switch each on or off`} advanced>
 
       <Card>
         <Text style={type.heading}>Build speed</Text>
