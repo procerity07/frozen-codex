@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { ClipboardCheck, Crosshair, Gem, Shield, Sparkles, Swords, Users } from 'lucide-react-native';
+import { ChevronDown, ClipboardCheck, Crosshair, Gem, Shield, Sparkles, Swords, Users } from 'lucide-react-native';
 import type { CombatRole, Hero, HeroAuditField, Match3Skill } from '@/types/game';
 import { getHero } from '@/db/repo';
 import { bondGroups } from '@/data/seed';
@@ -13,7 +13,7 @@ import { SoulficeCard } from '@/components/domain/SoulficeCard';
 import { CurioCard } from '@/components/domain/CurioCard';
 import { HeroUpgradePlanner } from '@/components/domain/UpgradeTools';
 import { elementColors, palette, rarityColors, rarityLabels, space, tint, type } from '@/theme';
-import { Badge, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, RarityStars, Row, Screen, CollapsibleSection, MoreText, TroopEmblem, FadeView } from '@/components/ui';
+import { Badge, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, RarityStars, Row, Screen, CollapsibleSection, MoreText, TroopEmblem, FadeView, ModeTabs, type DetailMode } from '@/components/ui';
 import { combatRoleLabel, isFieldVerified, skillsCheckedInGame } from '@/lib/heroData';
 import { GameTabs } from '@/components/domain/GameUI';
 import { MyHeroCard } from '@/components/domain/MyHeroCard';
@@ -72,7 +72,12 @@ export default function HeroDetail() {
   useEffect(() => { getHero(String(id)).then(setHero).catch(() => setHero(null)); }, [id, dataVersion]);
   const rawEntry = useAppStore((st) => st.roster[String(id)]);
   const events = useEvents();
-  const [tab, setTab] = useState<'mine' | 'curio' | 'soulfice' | 'bonds' | 'info'>('info');
+  const [tabPick, setTab] = useState<'mine' | 'curio' | 'soulfice' | 'bonds' | 'info'>('info');
+  // Essential: skills, how to get and your own hero. Advanced adds Curio, Soulfice, Bonds, stats and sources.
+  const pref = useAppStore((s) => s.displayMode ?? 'essential');
+  const [mode, setMode] = useState<DetailMode>(pref);
+  const adv = mode === 'advanced';
+  const tab = !adv && tabPick !== 'info' && tabPick !== 'mine' ? 'info' : tabPick;
 
   if (hero === undefined) return <Screen scrollTop><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!hero) return <Screen><Stack.Screen options={{ title: 'Not found' }} /><EmptyState title="Hero not found" /></Screen>;
@@ -103,8 +108,9 @@ export default function HeroDetail() {
         <ConfidenceNote confidence={hero.confidence} />
       </Card>
 
+      <View style={{ marginTop: space.sm }}><ModeTabs mode={mode} onChange={setMode} /></View>
       <GameTabs
-        tabs={[{ key: 'info' as const, label: 'Info' }, { key: 'mine' as const, label: 'My hero' }, { key: 'curio' as const, label: 'Curio' }, { key: 'soulfice' as const, label: 'Soulfice' }, ...(hero.rarity >= 5 ? [{ key: 'bonds' as const, label: 'Bonds' }] : [])]}
+        tabs={[{ key: 'info' as const, label: 'Info' }, { key: 'mine' as const, label: 'My hero' }, ...(adv ? [{ key: 'curio' as const, label: 'Curio' }, { key: 'soulfice' as const, label: 'Soulfice' }, ...(hero.rarity >= 5 ? [{ key: 'bonds' as const, label: 'Bonds' }] : [])] : [])]}
         value={tab} onChange={setTab} />
       {tab === 'mine' ? (<FadeView key="mine">
       <MyHeroCard hero={hero} />
@@ -150,7 +156,7 @@ export default function HeroDetail() {
         </>
       ) : null}
 
-      {hero.match3Skill ? <Match3Section hero={hero} m3={hero.match3Skill} /> : null}
+      {adv && hero.match3Skill ? <Match3Section hero={hero} m3={hero.match3Skill} /> : null}
 
       </FadeView>) : null}
       {tab === 'info' ? (<FadeView key="info">
@@ -162,8 +168,8 @@ export default function HeroDetail() {
         <ChipRow>{featuredIn.map((e) => <Chip key={e.id} label={e.name} onPress={() => router.push(`/event/${e.id}`)} />)}</ChipRow>
       ) : null}
       </CollapsibleSection>
-      {hero.baseStats || hero.teamPicks ? (
-        <CollapsibleSection title="Stats & teammates" icon={Users} subtitle="From a hero summary sheet" advanced>
+      {adv && (hero.baseStats || hero.teamPicks) ? (
+        <CollapsibleSection title="Stats & teammates" icon={Users} subtitle="From a hero summary sheet">
           <Card>
             {hero.baseStats ? <InfoLines lines={[`Base stats: ATK ${hero.baseStats.atk.toLocaleString('en-US')} · DEF ${hero.baseStats.def.toLocaleString('en-US')} · HP ${hero.baseStats.hp.toLocaleString('en-US')}`]} /> : null}
             {hero.teamPicks ? <InfoLines lines={[`Match-3 teammates: Common: ${hero.teamPicks.common.join(', ')} · Advanced: ${hero.teamPicks.advanced.join(', ')}`]} /> : null}
@@ -199,9 +205,15 @@ export default function HeroDetail() {
       {tab === 'info' ? (<FadeView key="info2">
 
 
-      {hero.audit ? (
+      {!adv ? (
+        <Pressable accessibilityRole="button" onPress={() => setMode('advanced')} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: 4 }}>
+          <Text style={[type.body, { color: palette.cyan }]}>Curio, Soulfice, bonds, stats and sources</Text>
+          <ChevronDown size={18} color={palette.cyan} />
+        </Pressable>
+      ) : null}
+      {adv && hero.audit ? (
         <>
-          <CollapsibleSection title="Sources & notes" subtitle={`Where this data comes from · checked ${hero.audit.checkedOn}`} icon={ClipboardCheck} advanced>
+          <CollapsibleSection title="Sources & notes" subtitle={`Where this data comes from · checked ${hero.audit.checkedOn}`} icon={ClipboardCheck} initiallyOpen={false}>
           <Card>
             {hero.notes ? <Text style={[type.body, { marginBottom: 6 }]}>{hero.notes}</Text> : null}
             {hero.audit.notes.map((n, i) => <Text key={i} style={[type.bodySecondary, { marginBottom: 6 }]}>{n}</Text>)}

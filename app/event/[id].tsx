@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Bell, BellOff, Calculator, Swords, Coins, Gift, Lightbulb, ScrollText } from 'lucide-react-native';
+import { Bell, BellOff, Calculator, ChevronDown, Swords, Coins, Gift, Lightbulb, ScrollText } from 'lucide-react-native';
 import type { GameEvent } from '@/types/game';
 import { getEvent } from '@/db/repo';
 import { cycleDays, eventCurrencies, heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, EmptyState, Row, Screen, SectionHeader } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, EmptyState, ModeTabs, Row, Screen, SectionHeader, type DetailMode } from '@/components/ui';
 import { toggleEventAlarm } from '@/services/eventAlarms';
 import { useDataVersion } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
@@ -36,6 +36,10 @@ export default function EventDetail() {
   const [ev, setEv] = useState<GameEvent | null | undefined>(undefined);
   const [calcOpen, setCalcOpen] = useState(false);
   const [tabState, setTab] = useState<'earn' | 'rewards' | 'rules' | 'info'>('earn');
+  // Essential shows what to do today; Advanced adds scoring tables, rewards, rules and event info.
+  const pref = useAppStore((s) => s.displayMode ?? 'essential');
+  const [mode, setMode] = useState<DetailMode>(pref);
+  const adv = mode === 'advanced';
   const alarmOn = useAppStore((s) => !!s.alarms[String(id)]);
   const setAlarm = useAppStore((s) => s.setAlarm);
   const lead = useAppStore((s) => s.alarmLeadMinutes);
@@ -164,11 +168,17 @@ export default function EventDetail() {
       )}
       {isAllianceTimed(ev.id) ? <AllianceTimeCard ev={ev} /> : null}
       {ev.id === 'arms-race' ? <RealmCards kind="arms-race" /> : null}
+      <View style={{ marginTop: space.sm }}><ModeTabs mode={mode} onChange={setMode} /></View>
       {guide}
       </View>
-      {isAce ? null : <View style={{ backgroundColor: palette.bg, paddingTop: 4, paddingBottom: 2 }}><GameTabs tabs={tabs} value={tab} onChange={setTab} /></View>}
+      {isAce ? <View /> : adv ? <View style={{ backgroundColor: palette.bg, paddingTop: 4, paddingBottom: 2 }}><GameTabs tabs={tabs} value={tab} onChange={setTab} /></View> : (
+        <Pressable accessibilityRole="button" onPress={() => setMode('advanced')} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: 4 }}>
+          <Text style={[type.body, { color: palette.cyan }]}>Advanced event planning: points, rewards, full rules</Text>
+          <ChevronDown size={18} color={palette.cyan} />
+        </Pressable>
+      )}
       <View>
-      {isAce ? null : (
+      {isAce || !adv ? null : (
         <>
           {tab === 'earn' ? (<FadeView key="earn">
             <View style={{ marginTop: space.sm }}><InfoLines lines={earn} panel={false} />
@@ -231,8 +241,14 @@ export default function EventDetail() {
         </>
       )}
       {hasBattleFacts(ev.name) ? <CollapsibleSection title="Battle guide" icon={Swords} subtitle="Key facts at a glance" initiallyOpen={false}><BattleFacts name={ev.name} /></CollapsibleSection> : null}
-      {isAce && plain.length ? <CollapsibleSection title="Rules" icon={ScrollText} subtitle="How the event works" advanced><InfoLines lines={plain} panel={false} /></CollapsibleSection> : null}
-      {isAce ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" advanced>{infoCard}</CollapsibleSection> : null}
+      {isAce && !adv ? (
+        <Pressable accessibilityRole="button" onPress={() => setMode('advanced')} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: 4 }}>
+          <Text style={[type.body, { color: palette.cyan }]}>Show rules and event info</Text>
+          <ChevronDown size={18} color={palette.cyan} />
+        </Pressable>
+      ) : null}
+      {isAce && adv && plain.length ? <CollapsibleSection title="Rules" icon={ScrollText} subtitle="How the event works"><InfoLines lines={plain} panel={false} /></CollapsibleSection> : null}
+      {isAce && adv ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" initiallyOpen={false}>{infoCard}</CollapsibleSection> : null}
       <ReportMistake subject={`Event: ${ev.name}`} />
       </View>
     </Screen>

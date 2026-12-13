@@ -111,8 +111,8 @@ export default function SettingsScreen() {
       </Card>
       <Card>
         <Text style={type.body}>Display</Text>
-        <Text style={type.caption}>How much detail screens show when you open them.</Text>
-        {([['essential', 'Essential', 'Key information first. Detailed tables, level-by-level costs and extra controls start folded.'], ['advanced', 'Advanced', 'Detail sections start open, for planning and checking the numbers.']] as const).map(([k, label, hint]) => {
+        <Text style={type.caption}>Which view planners, hero pages and event pages open on. Each of those screens also has its own Essential / Advanced switch at the top.</Text>
+        {([['essential', 'Essential', 'What you need and what to do: current level, target and total cost. Tap Advanced on any screen for the rest.'], ['advanced', 'Advanced', 'Everything on one screen: level-by-level costs, bulk editing, boosts, rewards, rules, stats and sources.']] as const).map(([k, label, hint]) => {
           const on = (s.displayMode ?? 'essential') === k;
           return (
             <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => s.setDisplayMode(k)}
@@ -122,7 +122,7 @@ export default function SettingsScreen() {
             </Pressable>
           );
         })}
-        <Text style={[type.caption, { marginTop: space.sm }]}>Nothing is hidden in either mode: tap any folded section to open it. Warnings, missing-data notes, totals and event times always show.</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Warnings, missing-data notes, totals and event times show in both views.</Text>
       </Card>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>

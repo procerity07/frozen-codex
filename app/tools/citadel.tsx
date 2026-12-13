@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { SpeedupCalc } from '@/components/domain/UpgradeTools';
 import { CITADEL_MAX, buildingCosts, citadelLevels, heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { Accordion, Badge, Button, Card, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Stepper } from '@/components/ui';
+import { Accordion, Badge, Button, Card, CollapsibleSection, ConfidenceNote, DetailView, NumberField, Row, Screen, SectionHeader, Stat, Stepper } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { civilBonuses } from '@/lib/roster';
 import { fmt, fmtFull, planBuildings, planCitadel, RESOURCE_KEYS, type ResourceKey } from '@/lib/calculators';
@@ -60,6 +60,8 @@ export default function CitadelPlanner() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Citadel Planner' }} />
+      <DetailView
+        essential={<>
       <Card>
         <Row style={{ gap: space.md }}>
           <Stepper label="Current Citadel" value={from} min={1} max={CITADEL_MAX} onChange={(n) => set({ from: n, to: Math.max(n + 1, c.to) })} />
@@ -107,6 +109,8 @@ export default function CitadelPlanner() {
         ))}
       </Card>
 
+        </>}
+        advanced={<>
       {withBuildings ? (<>
         <SectionHeader title="Buildings to upgrade first" subtitle={steps.length ? 'Tap one to see each level. Set its current level if it differs.' : 'Nothing extra needed for this range'} />
         {steps.map((x) => (
@@ -144,7 +148,7 @@ export default function CitadelPlanner() {
 
       <SpeedupCalc needSeconds={plan.netSeconds} label={`Citadel ${from} → ${to}`} />
 
-      <CollapsibleSection title="Boosts" subtitle={`Build speed +${Math.round((plan.speed - 1) * 100)}%${isOn('costReductionPct') && b.costReductionPct ? ` · cost −${b.costReductionPct}%` : ''} · switch each on or off`} advanced>
+      <CollapsibleSection title="Boosts" subtitle={`Build speed +${Math.round((plan.speed - 1) * 100)}%${isOn('costReductionPct') && b.costReductionPct ? ` · cost −${b.costReductionPct}%` : ''} · switch each on or off`}>
 
       <Card>
         <Text style={type.heading}>Build speed</Text>
@@ -198,6 +202,8 @@ export default function CitadelPlanner() {
       </Card>
 
       </CollapsibleSection>
+        </>}
+      />
       <ConfidenceNote confidence="community" />
     </Screen>
   );

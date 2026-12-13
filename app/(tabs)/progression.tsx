@@ -11,7 +11,7 @@ import {
 } from '@/data/seed';
 import type { CitadelLevel } from '@/types/game';
 import { palette, space, troopColors, type } from '@/theme';
-import { Accordion, Badge, ProgressBar, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem, haptic } from '@/components/ui';
+import { Accordion, Badge, ProgressBar, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, DetailView, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { BUILDING_ID, fmt, fmtFull, planCitadel } from '@/lib/calculators';
 import { RES_LABEL, costLine } from '@/components/domain/NextUpgrades';
@@ -87,6 +87,8 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
   return (
     <>
       <FocusNext kind={kind} />
+      <DetailView
+        essential={<>
       <Card style={{ padding: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={type.heading}>1 · Your current equipment</Text>
@@ -96,32 +98,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
           <Button label="Scan equipment screenshot" icon={ScanLine} onPress={() => router.push('/tools/scan-equipment')} />
           <Text style={[type.caption, { marginTop: 4 }]}>Quicker than typing: upload your Lord Info screenshots and the levels fill in.</Text>
         </View>
-        <CollapsibleSection title="Or edit levels manually" advanced>
-        <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and use − / + under each one to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
-        {grid ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {groups[0]!.items.map((i) => (
-              <View key={i} style={{ width: '31%' }}>
-                <Text style={[type.caption, { textAlign: 'center' }, focus !== 'All' && forTroop(kind, i, focus) ? { color: troopColors[focus], fontWeight: '700' } : null]} numberOfLines={1}>{i}</Text>
-                <View style={{ flexDirection: 'row' }}>{box(pieceKey(kind, groups[0]!.group, i), i, i)}</View>
-              </View>
-            ))}
-          </View>
-        ) : (
-          <>
-            <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
-              <View style={{ width: 52 }} />
-              {groups[0]!.items.map((i) => <Text key={i} style={[type.caption, { flex: 1, textAlign: 'center' }, focus !== 'All' && forTroop(kind, i, focus) ? { color: troopColors[focus], fontWeight: '700' } : null]} numberOfLines={1}>{kind === 'rune' ? RUNE_NAMES[Number(i) - 1] : kind === 'totem' ? `${i} (${({ Bear: 'Inf', Eagle: 'Arch', Wolf: 'Cav' } as Record<string, string>)[i]})` : i}</Text>)}
-            </View>
-            {groups.map((g) => (
-              <View key={g.group} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginBottom: 6 }}>
-                <Text style={[type.caption, { width: 52 }]}>{g.group}</Text>
-                {g.items.map((i) => <View key={i} style={{ flex: 1, flexDirection: 'row' }}>{box(pieceKey(kind, g.group, i), `${g.group} ${i}`, i)}</View>)}
-              </View>
-            ))}
-          </>
-        )}
-        </CollapsibleSection>
+        <Text style={type.caption}>Prefer typing? Open Advanced below to enter each piece's level and stars.</Text>
       </Card>
       <Card style={{ padding: space.md }}>
         <Text style={type.heading}>2 · Choose your target level</Text>
@@ -147,7 +124,36 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
           </>
         )}
       </Card>
-      {bands.length ? <CollapsibleSection title="View detailed cost breakdown" subtitle={`Lv. ${mine + 1}–${top}`} advanced>
+        </>}
+        advanced={<>
+      <Card style={{ padding: space.md }}>
+        <Text style={type.heading}>Individual equipment levels</Text>
+        <Text style={[type.caption, { marginBottom: space.sm }]}>{`Copy each level from Lord Info and use − / + under each one to set its stars (${base}★–8★). Leave locked ones blank.${focus !== 'All' && kind !== 'holystone' ? ` Pieces for ${focus} are highlighted${kind === 'rune' ? ' (Troop runes help every type)' : ''}.` : ''}`}</Text>
+        {grid ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {groups[0]!.items.map((i) => (
+              <View key={i} style={{ width: '31%' }}>
+                <Text style={[type.caption, { textAlign: 'center' }, focus !== 'All' && forTroop(kind, i, focus) ? { color: troopColors[focus], fontWeight: '700' } : null]} numberOfLines={1}>{i}</Text>
+                <View style={{ flexDirection: 'row' }}>{box(pieceKey(kind, groups[0]!.group, i), i, i)}</View>
+              </View>
+            ))}
+          </View>
+        ) : (
+          <>
+            <View style={{ flexDirection: 'row', gap: 6, marginBottom: 4 }}>
+              <View style={{ width: 52 }} />
+              {groups[0]!.items.map((i) => <Text key={i} style={[type.caption, { flex: 1, textAlign: 'center' }, focus !== 'All' && forTroop(kind, i, focus) ? { color: troopColors[focus], fontWeight: '700' } : null]} numberOfLines={1}>{kind === 'rune' ? RUNE_NAMES[Number(i) - 1] : kind === 'totem' ? `${i} (${({ Bear: 'Inf', Eagle: 'Arch', Wolf: 'Cav' } as Record<string, string>)[i]})` : i}</Text>)}
+            </View>
+            {groups.map((g) => (
+              <View key={g.group} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginBottom: 6 }}>
+                <Text style={[type.caption, { width: 52 }]}>{g.group}</Text>
+                {g.items.map((i) => <View key={i} style={{ flex: 1, flexDirection: 'row' }}>{box(pieceKey(kind, g.group, i), `${g.group} ${i}`, i)}</View>)}
+              </View>
+            ))}
+          </>
+        )}
+      </Card>
+      {bands.length ? <CollapsibleSection title="Detailed upgrade breakdown" subtitle={`Lv. ${mine + 1}–${top}`}>
       {bands.map((band, i) => (
         <Accordion key={band[0]!.level} title={`Levels ${band[0]!.level}–${band[band.length - 1]!.level}`} subtitle={`Essence total ${fmtFull(band.reduce((s, r) => s + r.essence, 0))}`} initiallyOpen={i === 0}>
           <Table
@@ -163,7 +169,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         </Accordion>
       ))}
       </CollapsibleSection> : null}
-      <CollapsibleSection title="Advanced controls and star promotion" subtitle="Change many pieces at once, star costs" advanced>
+      <CollapsibleSection title="Bulk editing and star promotion" subtitle="Change many pieces at once, star costs">
         <Text style={[type.caption, { marginBottom: 4 }]}>Change all at once</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
           <TextInput value={fill} onChangeText={setFill} keyboardType="number-pad" placeholder="Lv" placeholderTextColor={palette.textMuted} accessibilityLabel="Set all to level" style={{ width: 56, borderWidth: 1, borderColor: palette.border, borderRadius: 8, paddingVertical: 6, color: palette.text, backgroundColor: palette.surface, textAlign: 'center' }} />
@@ -184,7 +190,9 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         ); })}
         <Chip label="Help fill the gaps" onPress={() => router.push('/tools/data-gaps')} />
       </CollapsibleSection>
-      {about ? <CollapsibleSection title="How it works" advanced>{about}</CollapsibleSection> : null}
+      {about ? <CollapsibleSection title="Data sources and assumptions" initiallyOpen={false}>{about}</CollapsibleSection> : null}
+        </>}
+      />
       <ConfidenceNote confidence="estimate" />
     </>
   );
