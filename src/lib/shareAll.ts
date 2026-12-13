@@ -1,7 +1,8 @@
-import { heroes as allHeroes } from '@/data/seed';
+import { listHeroes } from '@/db/repo';
+import { saveRecovery } from '@/services/backup';
 import { makeShareCode, readShareCode } from '@/lib/shareCode';
 import { citadelIsSet } from '@/components/domain/MyAccount';
-import { MAX_PROFILES, useAppStore, type CurioChoice } from '@/store/useAppStore';
+import { MAX_PROFILES, selectPersisted, useAppStore } from '@/store/useAppStore';
 
 /** One code holding everything the app knows about the account. */
 export function makeAccountCode() {
@@ -9,29 +10,35 @@ export function makeAccountCode() {
   return makeShareCode({ roster: st.roster, curioChoice: st.curioChoice, citadel: st.citadel, myStats: st.myStats, realm: st.realm, troopFocus: st.troopFocus, speedups: st.speedups, soulficeChoice: st.soulficeChoice });
 }
 
-/** Loads a code. Adds or updates; anything the code doesn't hold is kept. Returns a short result line. */
-export function loadAccountCode(code: string, asNewProfile = false) {
-  const d = readShareCode(code, allHeroes);
+/** Loads a code. The whole code is checked first; nothing changes if any part is damaged. A recovery copy of the
+ *  profile is saved before loading into it. Adds or updates; anything the code doesn't hold is kept. */
+export async function loadAccountCode(code: string, asNewProfile = false) {
+  const d = readShareCode(code, await listHeroes());
   if (asNewProfile) {
-    const lord = d.realm && typeof d.realm === 'object' ? String((d.realm as { lordName?: unknown }).lordName ?? '') : '';
     const app = useAppStore.getState();
     if (app.profiles.length >= MAX_PROFILES) throw new Error(`You already have ${MAX_PROFILES} profiles. Delete one first, or load into this profile.`);
-    app.switchProfile(app.addProfile(lord));
+    app.switchProfile(app.addProfile(d.realm?.lordName ?? ''));
+  } else {
+    const st = useAppStore.getState();
+    const name = st.profiles.find((p) => p.id === st.activeProfile)?.name ?? '';
+    await saveRecovery(st.activeProfile, name, selectPersisted(st)).catch(() => {});
   }
   const st = useAppStore.getState();
   st.mergeRoster(d.roster);
-  if (d.curioChoice) useAppStore.setState({ curioChoice: { ...st.curioChoice, ...(d.curioChoice as Record<string, CurioChoice>) } });
+  if (d.curioChoice) useAppStore.setState({ curioChoice: { ...st.curioChoice, ...d.curioChoice } });
   if (d.myStats) useAppStore.setState({ myStats: { ...st.myStats, ...d.myStats } });
   if (d.speedups) useAppStore.setState({ speedups: { ...st.speedups, ...d.speedups } });
-  if (d.soulficeChoice) useAppStore.setState({ soulficeChoice: { ...st.soulficeChoice, ...(d.soulficeChoice as typeof st.soulficeChoice) } });
-  if (d.citadel && typeof d.citadel === 'object') st.setCitadel(d.citadel as Partial<typeof st.citadel>);
-  if (d.realm && typeof d.realm === 'object') st.setRealm(d.realm as Partial<typeof st.realm>);
-  if (d.troopFocus) st.setTroopFocus(d.troopFocus as typeof st.troopFocus);
-  return `${asNewProfile ? `New profile "${useAppStore.getState().profiles.find((p) => p.id === useAppStore.getState().activeProfile)?.name}" made. ` : ''}Loaded ${Object.keys(d.roster).length} heroes and your account details${d.skipped ? ` (${d.skipped} unknown heroes skipped)` : ''}.`;
+  if (d.soulficeChoice) useAppStore.setState({ soulficeChoice: { ...st.soulficeChoice, ...d.soulficeChoice } });
+  if (d.citadel) st.setCitadel(d.citadel);
+  if (d.realm) st.setRealm(d.realm);
+  if (d.troopFocus) st.setTroopFocus(d.troopFocus);
+  const now = useAppStore.getState();
+  return `${asNewProfile ? `New profile "${now.profiles.find((p) => p.id === now.activeProfile)?.name}" made. ` : 'A recovery copy of this profile was saved first (Settings › Backup). '}Loaded ${Object.keys(d.roster).length} heroes and your account details${d.skipped ? ` (${d.skipped} unknown heroes skipped)` : ''}${d.warnings.length ? `; ${d.warnings.length} values were out of range and were adjusted` : ''}.`;
 }
 
 /** Plain-text summary of the build, for sending to an alliance leader. */
-export function buildSummary() {
+export async function buildSummary() {
+  const allHeroes = await listHeroes();
   const st = useAppStore.getState();
   const c = st.citadel;
   const lines = ['My Frozen Codex build'];

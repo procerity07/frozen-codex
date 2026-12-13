@@ -30,12 +30,12 @@ export default function TabLayout() {
         tabBarInactiveTintColor: palette.textMuted,
         // Floating pill tab bar, raised off the bottom edge.
         tabBarStyle: {
-          position: 'absolute', left: 12, right: 12, bottom: insets.bottom + 10, height: 66, borderRadius: 33,
+          position: 'absolute', left: 8, right: 8, bottom: insets.bottom + 10, height: 66, borderRadius: 33,
           backgroundColor: palette.surface, borderTopWidth: 1, borderWidth: 1, borderColor: palette.goldLine, borderTopColor: palette.goldLine,
-          paddingTop: 6, paddingBottom: 8, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 12,
+          paddingTop: 6, paddingHorizontal: 10, paddingBottom: 8, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 12,
         },
-        tabBarItemStyle: { height: 52 },
-        tabBarLabelStyle: { fontSize: 11, lineHeight: 16, fontWeight: '600', marginTop: 2, overflow: 'visible' },
+        tabBarItemStyle: { height: 52, paddingHorizontal: 0, minWidth: 0 },
+        tabBarLabelStyle: { fontSize: 10, lineHeight: 14, fontWeight: '600', marginTop: 2, textAlign: 'center' },
         sceneStyle: { backgroundColor: palette.bg, paddingBottom: 66 + insets.bottom + 14 },
       }}
     >
@@ -44,7 +44,7 @@ export default function TabLayout() {
       <Tabs.Screen name="heroes" options={{ title: 'Heroes', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Crown color={color} size={size - 2} /></TabIcon> }} />
       <Tabs.Screen name="progression" options={{ title: 'Growth', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><TrendingUp color={color} size={size - 2} /></TabIcon> }} />
       <Tabs.Screen name="tools" options={{ title: 'Tools', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><LayoutGrid color={color} size={size - 2} /></TabIcon> }} />
-      <Tabs.Screen name="profile" options={{ title: 'My Castle', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Castle color={color} size={size - 2} /></TabIcon> }} />
+      <Tabs.Screen name="profile" options={{ title: 'My Castle', tabBarLabel: 'Castle', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Castle color={color} size={size - 2} /></TabIcon> }} />
       {/* Guides moved into the Tools tab; the page still opens from there and from links. */}
       <Tabs.Screen name="guides" options={{ href: null, title: 'Guides' }} />
     </Tabs>

@@ -6,8 +6,7 @@ import * as Clipboard from 'expo-clipboard';
 import { heroes as allHeroes } from '@/data/seed';
 import { BottomSheet, Button, Chip, ChipRow, Field, haptic } from '@/components/ui';
 import { parseHeroScan, type ScanMatch } from '@/lib/heroScan';
-import { readShareCode } from '@/lib/shareCode';
-import { makeAccountCode } from '@/lib/shareAll';
+import { loadAccountCode, makeAccountCode } from '@/lib/shareAll';
 import { canScan, scanScreenshots } from '@/services/ocr';
 import type { CurioChoice } from '@/store/useAppStore';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
@@ -155,17 +154,8 @@ export default function RosterSetup() {
     setMsg('Code copied. Paste it in Frozen Codex on your other phone or the website.');
   };
   const useCode = () => {
-    try {
-      const d = readShareCode(paste, allHeroes);
-      const st = useAppStore.getState();
-      merge(d.roster);
-      if (d.curioChoice) useAppStore.setState({ curioChoice: { ...st.curioChoice, ...(d.curioChoice as Record<string, CurioChoice>) } });
-      if (d.myStats) useAppStore.setState({ myStats: { ...st.myStats, ...d.myStats } });
-      if (d.citadel && typeof d.citadel === 'object') st.setCitadel(d.citadel as Partial<typeof st.citadel>);
-      if (d.realm && typeof d.realm === 'object') st.setRealm(d.realm as Partial<typeof st.realm>);
-      setSheet(null); setPaste('');
-      setMsg(`Loaded ${Object.keys(d.roster).length} heroes${d.skipped ? ` (${d.skipped} unknown skipped)` : ''}.`);
-    } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); setSheet(null); }
+    loadAccountCode(paste, false).then((m) => { setSheet(null); setPaste(''); setMsg(m); },
+      (e) => { setMsg(e instanceof Error ? e.message : String(e)); setSheet(null); });
   };
 
   return (

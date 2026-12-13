@@ -1,6 +1,7 @@
 /* Checks backup validation with good, old, malformed and hostile files. Run: npx tsx scripts/test-backup.ts */
 import { validateBackup } from '../src/lib/backupSchema';
 import { heroes } from '../src/data/seed';
+import { makeShareCode, readShareCode } from '../src/lib/shareCode';
 
 let fail = 0;
 const ok = (cond: unknown, msg: string) => { if (!cond) { fail++; console.error('FAIL', msg); } };
@@ -60,6 +61,17 @@ ok(r.data.alarms.a === true && !Object.prototype.hasOwnProperty.call(r.data.alar
 // Files that are not backups, or are from a newer version, are refused.
 for (const [raw, why] of [[null, 'null'], [[1, 2], 'array'], [{ app: 'frozen-codex', schema: 1 }, 'no profile'], [{ foo: 1 }, 'unrelated'], [{ app: 'frozen-codex', schema: 99, profile: {} }, 'newer'], [{ app: 'frozen-codex', schema: 1, profile: {} }, 'empty profile'], [{ app: 'frozen-codex', schema: 1, profile: { hapticsOn: true, foo: 1 } }, 'too few fields'], [{ app: 'frozen-codex', profile: base }, 'no version'], [{ app: 'frozen-codex', schema: '1', profile: base }, 'text version'], [{ hapticsOn: true, onboarded: true, tourDone: true }, 'small bare object'], [{}, 'empty object']] as const) {
   let threw = false; try { v(raw); } catch { threw = true; } ok(threw, `refuses ${why}`);
+}
+
+// Share codes use the same checks as backups.
+{
+  const enc = (o: unknown) => 'FC1.' + Buffer.from(JSON.stringify(o)).toString('base64url');
+  const good = readShareCode(makeShareCode({ roster: { [h5.id]: { stars: 99, level: 5, enhancement: 0, bond: 0 } as any }, troopFocus: 'Cavalry' }), heroes);
+  ok(good.troopFocus === 'Cavalry' && good.roster[h5.id] && good.roster[h5.id].stars! <= 10, 'share code loads and clamps stars');
+  ok(readShareCode(enc({ r: [['nope', 1, 1, 0, 0]] }), heroes).skipped === 1, 'share code skips unknown heroes');
+  const bad: [unknown, string][] = [[{ r: 'x' }, 'roster not a list'], [{ r: [[5]] }, 'bad roster row'], [{ t: 'castle' }, 'citadel not an object'], [{ f: 'Dragons' }, 'unknown troop type'], [{ s: [1, 2] }, 'stats not an object'], [[1], 'payload not an object']];
+  for (const [raw, why] of bad) { let threw = false; try { readShareCode(enc(raw), heroes); } catch { threw = true; } ok(threw, `share code refuses ${why}`); }
+  let threw = false; try { readShareCode('hello', heroes); } catch { threw = true; } ok(threw, 'share code refuses non-codes');
 }
 
 if (fail) { console.error(`${fail} backup check(s) failed`); process.exit(1); }
