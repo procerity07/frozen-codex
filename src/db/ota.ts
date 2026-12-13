@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import type { DataManifest } from '@/types/game';
 import { parseManifest } from './ota-parse';
 
+import { reloadLiveData } from '@/store/useLiveData';
 export { parseManifest };
 import { getDb } from './client';
 import { sophiaQuestions } from '@/data/seed';
@@ -58,6 +59,7 @@ export async function checkForUpdates(url: string = DEFAULT_MANIFEST_URL, force 
       return { status: 'up-to-date', version: local, counts: empty, message: `Data pack v${local} is current.` };
     }
     const { skippedHeroes, ...counts } = await applyManifest(manifest);
+    await reloadLiveData();
     const skippedNote = skippedHeroes.length ? ` Kept newer local data for ${skippedHeroes.length} hero/event record${skippedHeroes.length === 1 ? '' : 's'}.` : '';
     return { status: 'updated', version: manifest.version, counts, skippedHeroes, message: `Merged data pack v${manifest.version}.${skippedNote}` };
   } catch (e) {

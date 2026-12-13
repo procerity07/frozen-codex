@@ -2,7 +2,8 @@ import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { CalendarClock, ChevronRight, ClipboardCheck, Crown, Gift, Swords } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { checklistTemplate, events, giftCodes, royalArmsRace } from '@/data/seed';
+import { checklistTemplate, royalArmsRace } from '@/data/seed';
+import { useEvents, useGiftCodes } from '@/store/useLiveData';
 import { todayThemes, type Anchors } from '@/lib/schedule';
 import { formatDuration, royalSlot, utcWeekday } from '@/lib/time';
 import { todayEventRows } from '@/lib/todayEvents';
@@ -15,6 +16,8 @@ interface Step { icon: LucideIcon; color: string; title: string; detail: string;
 /** "What to do today": the day's actions in one list, each a tap away. */
 export function TodayPlan({ now }: { now: Date }) {
   const s = useAppStore();
+  const events = useEvents();
+  const giftCodes = useGiftCodes();
   const anchors: Anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
   const steps: Step[] = [];
 

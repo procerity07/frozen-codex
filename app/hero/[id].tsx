@@ -6,7 +6,8 @@ import * as WebBrowser from 'expo-web-browser';
 import { ClipboardCheck, Crosshair, Gem, Shield, Sparkles, Swords, Users } from 'lucide-react-native';
 import type { CombatRole, Hero, HeroAuditField, Match3Skill } from '@/types/game';
 import { getHero } from '@/db/repo';
-import { bondGroups, events } from '@/data/seed';
+import { bondGroups } from '@/data/seed';
+import { useEvents } from '@/store/useLiveData';
 import { ReportMistake } from '@/components/domain/FeedbackCard';
 import { SoulficeCard } from '@/components/domain/SoulficeCard';
 import { CurioCard } from '@/components/domain/CurioCard';
@@ -68,6 +69,7 @@ export default function HeroDetail() {
   const [hero, setHero] = useState<Hero | null | undefined>(undefined);
   useEffect(() => { getHero(String(id)).then(setHero).catch(() => setHero(null)); }, [id]);
   const rawEntry = useAppStore((st) => st.roster[String(id)]);
+  const events = useEvents();
   const [tab, setTab] = useState<'mine' | 'curio' | 'soulfice' | 'bonds' | 'info'>('info');
 
   if (hero === undefined) return <Screen scrollTop><Stack.Screen options={{ title: '' }} /></Screen>;

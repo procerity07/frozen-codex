@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { CalendarDays, Clock, Swords } from 'lucide-react-native';
-import { events as seedEvents } from '@/data/seed';
+import { useEvents } from '@/store/useLiveData';
 import type { GameEvent } from '@/types/game';
 import { palette, radius, space, type } from '@/theme';
 import { Badge, Card, Row, Screen, SectionHeader } from '@/components/ui';
@@ -31,12 +31,13 @@ function dayRange(idx: number[]): string {
 
 /** This week at a glance: rotation, the big events, each day's theme, your alliance times, and next week. */
 export function WeekOverview() {
+  const seedEvents = useEvents();
   const now = useNow(60_000);
   const a = useAppStore((s) => s.aceLordAnchorWeek);
   const r = useAppStore((s) => s.rotationAnchorWeek);
   const allianceTimes = useAppStore((s) => s.allianceTimes);
   const start = utcWeekStart(now);
-  const days = useMemo(() => twoWeekCalendar(start, seedEvents, { aceLordAnchorWeek: a, rotationAnchorWeek: r }), [start.getTime(), a, r]);
+  const days = useMemo(() => twoWeekCalendar(start, seedEvents, { aceLordAnchorWeek: a, rotationAnchorWeek: r }), [seedEvents, start.getTime(), a, r]);
   const thisWeek = days.slice(0, 7);
   const nextWeek = days.slice(7, 14);
   const todayIdx = Math.floor((now.getTime() - start.getTime()) / 86_400_000);

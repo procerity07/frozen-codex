@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Bell, CalendarClock, Clock, Sparkles } from 'lucide-react-native';
-import { events } from '@/data/seed';
+import { useEvents } from '@/store/useLiveData';
 import whatsNew from '@/data/whatsNew.json';
 import { palette, radius, space, type } from '@/theme';
 import { BottomSheet, Button, Card, Row, haptic } from '@/components/ui';
@@ -20,6 +20,7 @@ const WEEK_MS = 7 * 86_400_000;
 /** "At a glance" card: reset countdowns, the next big event, tomorrow's new events and the next personal reminder. */
 export function Dashboard({ now }: { now: Date }) {
   const s = useAppStore();
+  const events = useEvents();
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
   const weeklyMs = utcWeekStart(now).getTime() + WEEK_MS - now.getTime();
   const nextCycle = cycleForDate(new Date(now.getTime() + weeklyMs + 1000), s.aceLordAnchorWeek);

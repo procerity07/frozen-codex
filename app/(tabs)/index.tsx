@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Check, Gift, Hourglass, LayoutGrid, Plus, Timer, Trash } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { checklistTemplate, events, royalArmsRace } from '@/data/seed';
+import { checklistTemplate, royalArmsRace } from '@/data/seed';
+import { useEvents } from '@/store/useLiveData';
 import { palette, radius, space, tint, type } from '@/theme';
 import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ProgressBar, Field, IconButton, Row, Screen, SectionHeader, haptic, FadeView } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -30,6 +31,7 @@ export default function HomeScreen() {
   const [tab, setTab] = useState<'today' | 'week'>('today');
   const now = useNow(1000);
   const s = useAppStore();
+  const events = useEvents();
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
   const themes = todayThemes(now, anchors);
   const weekday = utcWeekday(now);

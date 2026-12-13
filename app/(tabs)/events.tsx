@@ -5,7 +5,8 @@ import { router } from 'expo-router';
 import { Bell, BellOff, Brain, ChevronDown, ChevronRight, Search } from 'lucide-react-native';
 import type { EventCategory, GameEvent } from '@/types/game';
 import { listEvents } from '@/db/repo';
-import { eventCurrencies, events as seedEvents, royalArmsRace } from '@/data/seed';
+import { eventCurrencies, royalArmsRace } from '@/data/seed';
+import { useEvents } from '@/store/useLiveData';
 import { palette, radius, space, type } from '@/theme';
 import { Badge, Button, Card, Chip, ChipRow, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -36,10 +37,11 @@ export default function EventsScreen() {
 }
 
 function CalendarView() {
+  const seedEvents = useEvents();
   const now = useNow(60_000);
   const a = useAppStore((s) => s.aceLordAnchorWeek);
   const r = useAppStore((s) => s.rotationAnchorWeek);
-  const days = useMemo(() => twoWeekCalendar(utcWeekStart(now), seedEvents, { aceLordAnchorWeek: a, rotationAnchorWeek: r }), [now, a, r]);
+  const days = useMemo(() => twoWeekCalendar(utcWeekStart(now), seedEvents, { aceLordAnchorWeek: a, rotationAnchorWeek: r }), [seedEvents, now, a, r]);
   const todayKey = now.toISOString().slice(0, 10);
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [showPast, setShowPast] = useState(false);
@@ -218,6 +220,7 @@ function PlannerSections() {
 }
 
 function ExpiryMatrix() {
+  const seedEvents = useEvents();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<'all' | 'save' | 'spend'>('all');
   const rows = eventCurrencies.filter((c) => (filter === 'all' || (filter === 'save' ? !c.expires : c.expires)) && (`${c.name} ${c.eventId}`).toLowerCase().includes(q.toLowerCase()));

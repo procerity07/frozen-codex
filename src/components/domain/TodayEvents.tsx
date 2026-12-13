@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Bell, Users } from 'lucide-react-native';
-import { events } from '@/data/seed';
+import { useEvents } from '@/store/useLiveData';
 import { todayEventRows, type TodayStatus } from '@/lib/todayEvents';
 import { formatDuration } from '@/lib/time';
 import { useAppStore } from '@/store/useAppStore';
@@ -20,8 +20,9 @@ const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.g
 /** Today's events as a vertical list: live first, then upcoming, then ended. */
 export function TodayEvents({ now }: { now: Date }) {
   const s = useAppStore();
+  const events = useEvents();
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
-  const rows = useMemo(() => todayEventRows(events, now, anchors, s.allianceTimes), [now, s.aceLordAnchorWeek, s.rotationAnchorWeek, s.allianceTimes]);
+  const rows = useMemo(() => todayEventRows(events, now, anchors, s.allianceTimes), [events, now, s.aceLordAnchorWeek, s.rotationAnchorWeek, s.allianceTimes]);
   const [all, setAll] = useState(false);
   const [showEnded, setShowEnded] = useState(false);
   const active = rows.filter((r) => r.status !== 'ended');

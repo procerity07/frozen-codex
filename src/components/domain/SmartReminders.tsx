@@ -1,6 +1,6 @@
 import { Switch, Text, View } from 'react-native';
 import { Card, Row } from '@/components/ui';
-import { events as allEvents } from '@/data/seed';
+import { useEvents } from '@/store/useLiveData';
 import { ensurePermission, scheduleEndingSoon, scheduleThemeTips } from '@/services/notifications';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, space, type } from '@/theme';
@@ -12,6 +12,7 @@ const SMART = [
 
 /** Opt-in alerts worked out from the event schedule. */
 export function SmartReminders() {
+  const allEvents = useEvents();
   const s = useAppStore();
   return (
     <>

@@ -8,6 +8,7 @@ import { Check, Copy, ExternalLink, Plus, RefreshCw, Trash } from 'lucide-react-
 import { checkForUpdates, DEFAULT_MANIFEST_URL } from '@/db/ota';
 import type { GiftCode } from '@/types/game';
 import { addGiftCode, listGiftCodes, removeGiftCode } from '@/db/repo';
+import { reloadLiveData } from '@/store/useLiveData';
 import { CODES_CHECKED_ON, GIFT_CODE_URL } from '@/data/seed';
 import { palette, radius, space, type } from '@/theme';
 import { Badge, BottomSheet, Button, Card, Field, IconButton, Row, Screen, SectionHeader, Segmented, hapticSuccess } from '@/components/ui';
@@ -40,7 +41,8 @@ export default function GiftCodeVault() {
     setFetching(false);
   };
 
-  const refresh = useCallback(() => { listGiftCodes().then(setCodes).catch(() => undefined); }, []);
+  // Also refreshes the shared copy so Home's open-code count matches this list.
+  const refresh = useCallback(() => { listGiftCodes().then(setCodes).catch(() => undefined); void reloadLiveData(); }, []);
   useEffect(refresh, [refresh]);
 
   const copy = async (code: string) => {

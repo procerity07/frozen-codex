@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { events } from '@/data/seed';
+import { useEvents } from '@/store/useLiveData';
 import { BellPlus, Pencil, Trash } from 'lucide-react-native';
 import { palette, radius, space, type } from '@/theme';
 import { Button, Card, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented, haptic } from '@/components/ui';
@@ -22,6 +22,7 @@ const blank = (): Reminder => ({ id: `r${Date.now().toString(36)}`, title: '', d
 
 /** Reminders the player builds: any title, chosen days, a time in game (UTC) or local time. */
 export default function RemindersScreen() {
+  const events = useEvents();
   const now = useNow(1000);
   const reminders = useAppStore((s) => s.reminders);
   const save = useAppStore((s) => s.saveReminder);
