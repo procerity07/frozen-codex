@@ -109,12 +109,24 @@ export default function RootLayout() {
     let last = 0;
     const top = () => {
       if (Date.now() - last < ALARM_REFRESH_EVERY_MS) return;
-      last = Date.now();
-      reloadLiveData().then(() => refreshAlarms(useLiveData.getState().events, useAppStore.getState())).catch(() => undefined);
+      // Only a successful top-up counts, so a failed one is tried again next time the app opens.
+      reloadLiveData().then(() => refreshAlarms(useLiveData.getState().events, useAppStore.getState())).then(() => { last = Date.now(); }).catch(() => undefined);
     };
     top();
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') top(); });
-    return () => sub.remove();
+    // Any change that moves alarms (cycle or rotation week, alarms on/off, lead time, alliance times, reminders,
+    // a backup or share code, switching profile) re-syncs them shortly after.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const pick = (x: ReturnType<typeof useAppStore.getState>) => [x.aceLordAnchorWeek, x.rotationAnchorWeek, x.alarms, x.alarmLeadMinutes, x.allianceTimes, x.reminders, x.activeProfile];
+    let prev = pick(useAppStore.getState());
+    const unsub = useAppStore.subscribe((x) => {
+      const next = pick(x);
+      if (next.every((v, i) => v === prev[i])) return;
+      prev = next;
+      clearTimeout(timer);
+      timer = setTimeout(() => { refreshAlarms(useLiveData.getState().events, useAppStore.getState()).catch(() => undefined); }, 1500);
+    });
+    return () => { sub.remove(); unsub(); clearTimeout(timer); };
   }, [state]);
 
   useEffect(() => {

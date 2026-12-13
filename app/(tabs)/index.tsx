@@ -193,7 +193,7 @@ function DailyChecklist({ now }: { now: Date }) {
                 ) : (
                   <IconButton icon={Timer} label="Start cooldown" color={palette.cyan} onPress={async () => {
                     startCooldown(castle.id, i.id, Date.now());
-                    if (await ensurePermission()) await scheduleCooldown(key, `${i.label} ready · ${castle.name}`, i.cooldownHours! * 3600);
+                    if (await ensurePermission()) await scheduleCooldown(`${useAppStore.getState().activeProfile}:${key}`, `${i.label} ready · ${castle.name}`, i.cooldownHours! * 3600);
                   }} />
                 )
               ) : null}

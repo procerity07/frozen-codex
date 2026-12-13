@@ -47,11 +47,17 @@ async function schedule(n: PlannedNotification) {
 }
 
 /** Makes the phone match `plan` within `scope`. Throws if scheduling fails. Returns how many planned notifications exist. */
-async function reconcile(plan: PlannedNotification[], scope: (id: string) => boolean): Promise<number> {
-  const { cancel, add } = diffPlan(plan, await scheduledInfo(), scope);
-  await Promise.all(cancel.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
-  for (const n of add) await schedule(n);
-  return plan.length;
+// One sync at a time: two running together could both read the old list and schedule the same alarm twice.
+let queue: Promise<unknown> = Promise.resolve();
+function reconcile(plan: PlannedNotification[], scope: (id: string) => boolean): Promise<number> {
+  const run = queue.then(async () => {
+    const { cancel, add } = diffPlan(plan, await scheduledInfo(), scope);
+    await Promise.all(cancel.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
+    for (const n of add) await schedule(n);
+    return plan.length;
+  });
+  queue = run.catch(() => undefined);
+  return run;
 }
 
 const prefix = (p: string) => (id: string) => id.startsWith(p);

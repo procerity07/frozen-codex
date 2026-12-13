@@ -39,10 +39,10 @@ export function nextOccurrence(r: Reminder, now: Date): Date | null {
   if (!t) return null;
   const days = activeDays(r);
   for (let i = 0; i <= 7; i++) {
-    const base = new Date(now.getTime() + i * DAY_MS);
+    // Calendar days, not 24-hour steps: a local day can be 23 or 25 hours long when the clocks change.
     const at = r.zone === 'utc'
-      ? new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), t[0], t[1]))
-      : new Date(base.getFullYear(), base.getMonth(), base.getDate(), t[0], t[1]);
+      ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i, t[0], t[1]))
+      : new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, t[0], t[1]);
     if (at.getTime() >= now.getTime() && days.includes(mondayIndex(at, r.zone))) return at;
   }
   return null;
@@ -56,6 +56,8 @@ export function nextOccurrence(r: Reminder, now: Date): Date | null {
 export function weeklyTriggers(r: Reminder, ref = new Date()): { weekday: number; hour: number; minute: number }[] {
   const t = parseTime(r.time);
   if (!t) return [];
+  // Local reminders map straight onto weekly triggers (expo weekday 1 = Sunday), so clock changes never skip a day.
+  if (r.zone === 'local') return activeDays(r).map((d) => ({ weekday: ((d + 1) % 7) + 1, hour: t[0], minute: t[1] })).sort((a, b) => a.weekday - b.weekday);
   const out = new Map<string, { weekday: number; hour: number; minute: number }>();
   // Walk the coming week and take the local time of every occurrence.
   for (let i = 0; i < 7; i++) {

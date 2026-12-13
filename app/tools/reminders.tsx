@@ -40,7 +40,8 @@ export default function RemindersScreen() {
       return false;
     }
     save(r);
-    await scheduleReminder(r).catch(() => undefined);
+    try { await scheduleReminder(r); }
+    catch { Alert.alert('Reminder saved, alarm not set', 'The phone refused to schedule this reminder. Try again, or check notification and exact-alarm permissions in Android settings.'); return false; }
     return true;
   };
 

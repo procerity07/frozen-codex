@@ -338,6 +338,9 @@ ok(!/\p{Extended_Pictographic}/u.test(allSeedText.replace(/[\u2605\u2606]/g, '')
   ok(nextOccurrence({ ...base, days: [0], time: '00:00', zone: 'utc' }, mon)!.toISOString() === '2026-11-30T00:00:00.000Z', 'weekly Monday reset reminder');
   ok(nextOccurrence({ ...base, days: [5], time: '10:00', zone: 'utc' }, mon)!.toISOString() === '2026-11-28T10:00:00.000Z', 'Saturday reminder');
   ok(weeklyTriggers({ ...base, days: [], time: '12:00', zone: 'utc' }, mon).length === 7 && weeklyTriggers({ ...base, days: [2, 4], time: '12:00', zone: 'utc' }, mon).length === 2, 'one weekly trigger per chosen day');
+  // Clock changes: a daily local reminder keeps all 7 days across the spring and autumn changes.
+  for (const ref of [new Date(2026, 2, 26), new Date(2026, 9, 22)]) ok(weeklyTriggers({ ...base, days: [], time: '07:30', zone: 'local' }, ref).length === 7, `local daily reminder keeps 7 days around ${ref.toDateString()}`);
+  ok(weeklyTriggers({ ...base, days: [0], time: '07:30', zone: 'local' })[0]!.weekday === 2, 'local Monday reminder maps to weekday 2');
   ok(normalizeTime('7:05') === '07:05' && normalizeTime('24:00') === null && normalizeTime('ab') === null, 'reminder time validation');
   ok(describeDays([]) === 'Every day' && describeDays([5, 6]) === 'Weekends' && describeDays([0, 2]) === 'Mon, Wed', 'reminder day labels');
 }

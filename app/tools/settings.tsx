@@ -93,7 +93,7 @@ export default function SettingsScreen() {
             }}
           />
         </Row>
-        <Text style={[type.caption, { marginTop: space.sm }]}>Event alarms already set keep their old lead time until toggled again.</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Changing the lead time moves every alarm that is already set.</Text>
       </Card>
       <SmartReminders />
       </CollapsibleSection>

@@ -157,7 +157,8 @@ export default function EventDetail() {
               {isAllianceTimed(ev.id) && !allianceTime ? (
                 <Text style={type.caption}>Set your alliance's time below to turn on an alarm.</Text>
               ) : (
-                <Button variant={alarmOn ? 'secondary' : 'primary'} icon={alarmOn ? BellOff : Bell} label={alarmOn ? 'Alarm on — tap to cancel' : `Alarm ${lead} min before`} onPress={() => { toggle().catch(() => undefined); }} />
+                <><Button variant={alarmOn ? 'secondary' : 'primary'} icon={alarmOn ? BellOff : Bell} label={alarmOn ? 'Alarm on — tap to cancel' : `Alarm ${lead} min before`} onPress={() => { toggle().catch(() => undefined); }} />
+                {ev.name === 'Royal Arms Race' ? <Text style={[type.caption, { marginTop: 4 }]}>One alarm a day, before the first window (00:00 UTC). The 08:00 and 16:00 windows don't get their own alarm.</Text> : null}</>
               )}
             </View>
           </>
