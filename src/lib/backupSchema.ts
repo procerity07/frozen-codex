@@ -1,0 +1,209 @@
+/**
+ * Schema for backup files. Every field has a type, and numbers have a range. Nested objects are checked
+ * field by field. A bad value falls back to the default (or the bad entry is dropped) and is listed in
+ * `warnings`, so one broken field never stops the rest of a backup loading, and nothing malformed gets
+ * into the app's saved state. Pure (no React Native imports) so scripts/test-backup.ts can run it.
+ */
+import type { Hero } from '@/types/game';
+import { clampEntry, type RosterEntry } from '@/lib/roster';
+import { migrateHive, type Hive } from '@/lib/hive';
+import { cleanAllianceTime, type AllianceTime } from '@/lib/allianceTimes';
+import type { Reminder } from '@/lib/reminders';
+import type { BuildBonuses } from '@/lib/calculators';
+import type { AppState, CurioChoice } from '@/store/useAppStore';
+
+/** Backup file format version written by this app. Bump it and add a step to MIGRATIONS when the format changes. */
+export const BACKUP_SCHEMA = 1;
+
+type Ctx = { path: string; warn: (msg: string) => void };
+/** Checks a value; returns the cleaned value, or `undefined` when it is unusable. */
+export type Schema<T> = (v: unknown, c: Ctx) => T | undefined;
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const sub = (c: Ctx, key: string | number): Ctx => ({ ...c, path: c.path ? `${c.path}.${key}` : String(key) });
+// Keys that could change object prototypes are never copied.
+const BAD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+
+export const num = (min: number, max: number, int = true): Schema<number> => (v, c) => {
+  if (typeof v !== 'number' || !Number.isFinite(v)) { if (v !== undefined) c.warn(`${c.path}: not a number`); return undefined; }
+  const n = int ? Math.round(v) : v;
+  if (n < min || n > max) { c.warn(`${c.path}: ${n} is outside ${min}–${max}`); return Math.min(max, Math.max(min, n)); }
+  return n;
+};
+export const str = (max = 200, pattern?: RegExp): Schema<string> => (v, c) => {
+  if (typeof v !== 'string') { if (v !== undefined) c.warn(`${c.path}: not text`); return undefined; }
+  if (pattern && !pattern.test(v)) { c.warn(`${c.path}: wrong format`); return undefined; }
+  return v.length > max ? v.slice(0, max) : v;
+};
+export const bool: Schema<boolean> = (v, c) => {
+  if (typeof v !== 'boolean') { if (v !== undefined) c.warn(`${c.path}: not true/false`); return undefined; }
+  return v;
+};
+export const oneOf = <T extends string>(values: readonly T[]): Schema<T> => (v, c) => {
+  if (typeof v === 'string' && (values as readonly string[]).includes(v)) return v as T;
+  if (v !== undefined) c.warn(`${c.path}: unknown value`);
+  return undefined;
+};
+/** Array of items; bad items are dropped. */
+export const arr = <T>(item: Schema<T>, max = 1000): Schema<T[]> => (v, c) => {
+  if (!Array.isArray(v)) { if (v !== undefined) c.warn(`${c.path}: not a list`); return undefined; }
+  if (v.length > max) c.warn(`${c.path}: only the first ${max} kept`);
+  const out: T[] = [];
+  v.slice(0, max).forEach((x, i) => { const r = item(x, sub(c, i)); if (r !== undefined) out.push(r); });
+  return out;
+};
+/** Object used as a map (string keys); bad entries are dropped. */
+export const rec = <T>(value: Schema<T>, maxKeys = 2000, keyMax = 100): Schema<Record<string, T>> => (v, c) => {
+  if (!isObj(v)) { if (v !== undefined) c.warn(`${c.path}: not an object`); return undefined; }
+  const out: Record<string, T> = {};
+  let n = 0;
+  for (const [k, x] of Object.entries(v)) {
+    if (BAD_KEYS.has(k) || k.length > keyMax) { c.warn(`${c.path}: skipped key`); continue; }
+    if (++n > maxKeys) { c.warn(`${c.path}: only the first ${maxKeys} kept`); break; }
+    const r = value(x, sub(c, k));
+    if (r !== undefined) out[k] = r;
+  }
+  return out;
+};
+/**
+ * Object with known fields. Required fields that are missing or bad take the value in `fallback`
+ * (or make the whole object unusable when there is no fallback); optional fields are left out.
+ */
+export const obj = <T extends object>(shape: { [K in keyof T]-?: Schema<T[K]> }, fallback?: T, optional: string[] = []): Schema<T> => (v, c) => {
+  if (v === undefined) return undefined; // missing: the app keeps its own default
+  if (!isObj(v)) { c.warn(`${c.path}: not an object`); return fallback ? { ...fallback } : undefined; }
+  const out: Partial<T> = {};
+  for (const k of Object.keys(shape) as (keyof T)[]) {
+    const r = shape[k](v[k as string], sub(c, k as string));
+    if (r !== undefined) out[k] = r;
+    else if (optional.includes(k as string)) continue;
+    else if (fallback) out[k] = fallback[k];
+    else { c.warn(`${sub(c, k as string).path}: missing, entry skipped`); return undefined; }
+  }
+  return out as T;
+};
+
+// ---- Field schemas ----
+const BIG = 1e15; // resource counts can be very large
+const pct = num(0, 1000, false);
+const count = num(0, BIG);
+const week = num(0, 100_000);
+const id = str(100);
+const hhmm = /^\d{1,2}:\d{2}$/;
+const QUALITIES = ['Common', 'Uncommon', 'Superb', 'Epic', 'Legendary'] as const;
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+
+const castle = obj({ id, name: str(60), kind: oneOf(['main', 'farm'] as const) });
+const reminder: Schema<Reminder> = obj<Reminder>({
+  id, title: str(120), days: arr(num(0, 6), 7), time: str(5, hhmm), zone: oneOf(['utc', 'local'] as const), enabled: bool,
+});
+const allianceTime: Schema<AllianceTime> = (v, c) => {
+  const r = obj<AllianceTime>({
+    time: str(5, hhmm), altTime: str(5, hhmm), anchorWeek: week, zone: oneOf(['utc', 'local'] as const),
+    days: arr(oneOf(WEEKDAYS), 7), date: str(10, /^\d{4}-\d{2}-\d{2}$/), dateTime: str(5, hhmm),
+  }, undefined, ['altTime', 'days', 'date', 'dateTime'])(v, c);
+  return r ? cleanAllianceTime(r) ?? undefined : undefined;
+};
+const bonuses = obj<BuildBonuses>({
+  civilSpeedPct: pct, builderGearPct: pct, vipPct: pct, institutePct: pct, costReductionPct: num(0, 100, false),
+  flatCut: obj({ food: count, wood: count, stone: count, iron: count }, undefined, ['food', 'wood', 'stone', 'iron']),
+  off: rec(bool, 10),
+}, { civilSpeedPct: 0, builderGearPct: 0, vipPct: 0, institutePct: 0, costReductionPct: 0 }, ['flatCut', 'off']);
+const levels = rec(num(0, 1000));
+const citadel = obj<AppState['citadel']>({
+  from: num(1, 100), to: num(1, 100), owned: rec(count, 50), bonuses: bonuses as Schema<BuildBonuses>,
+  buildingLevels: levels, equipLevels: levels, equipGoals: levels, pieceLevels: levels, pieceStars: rec(num(0, 10)), skipBuildings: bool,
+}, { from: 15, to: 25, owned: {}, bonuses: { civilSpeedPct: 0, builderGearPct: 0, vipPct: 0, institutePct: 0, costReductionPct: 0 } },
+['buildingLevels', 'equipLevels', 'equipGoals', 'pieceLevels', 'pieceStars', 'skipBuildings']);
+const curio = obj<CurioChoice>({
+  kind: oneOf(['exclusive', 'light'] as const), quality: oneOf(QUALITIES), stars: num(0, 10), enhancement: num(0, 100), equipped: bool,
+}, undefined, ['equipped']);
+const soulfice = obj<AppState['soulficeChoice'][string]>({ quality: str(30), kind: str(30), enhancement: num(0, 100), equipped: bool }, undefined, ['equipped']);
+const hive: Schema<Hive> = (v, c) => {
+  if (!isObj(v)) { c.warn(`${c.path}: not a hive plan`); return undefined; }
+  try { return migrateHive(v); } catch { c.warn(`${c.path}: hive plan could not be read`); return undefined; }
+};
+
+/** Profile fields and their schemas. Keys not listed here are never restored. */
+export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
+  const byId = new Map(heroes.map((h) => [h.id, h]));
+  const roster: Schema<Record<string, RosterEntry>> = (v, c) => {
+    const raw = rec((x: unknown) => (isObj(x) ? x : undefined), 500)(v, c);
+    if (!raw) return undefined;
+    const out: Record<string, RosterEntry> = {};
+    for (const [hid, e] of Object.entries(raw)) {
+      const hero = byId.get(hid);
+      if (!hero) { c.warn(`roster.${hid}: unknown hero, skipped`); continue; }
+      out[hid] = clampEntry(hero, e as Partial<RosterEntry>); // keeps stars, level, +N and bond in the game's limits
+    }
+    return out;
+  };
+  return {
+    troopFocus: oneOf(['Infantry', 'Cavalry', 'Archer', 'All'] as const),
+    realm: obj({ number: str(20), ageWeeks: num(0, 10_000), server: str(20), lordName: str(60) }, { number: '', ageWeeks: 0, server: '', lordName: '' }),
+    castles: arr(castle, 20),
+    checklist: obj({ dateKey: str(20), done: rec(bool) }, { dateKey: '', done: {} }),
+    cooldowns: rec(num(0, 1e14)),
+    claimedCodes: arr(str(60), 2000),
+    aceLordAnchorWeek: week,
+    rotationAnchorWeek: week,
+    alarms: rec(bool),
+    alarmLeadMinutes: num(0, 1440),
+    manifestUrl: str(500, /^(|https:\/\/.*)$/),
+    bagInventory: rec(count),
+    citadel,
+    savedCalcs: rec(rec(num(-BIG, BIG, false), 200), 200),
+    dismissedUpdate: str(40),
+    roster,
+    showPortraits: bool,
+    hapticsOn: bool,
+    onboarded: bool,
+    seenWhatsNew: str(40),
+    setupHidden: bool,
+    tourDone: bool,
+    reminders: arr(reminder, 100),
+    hives: arr(hive, 50),
+    allianceTimes: rec(allianceTime, 100),
+    translateMode: str(20),
+    myStats: rec(num(-BIG, BIG, false), 500),
+    curioChoice: rec(curio, 500),
+    speedups: rec(count, 100),
+    soulficeChoice: rec(soulfice, 500),
+  } satisfies Record<string, Schema<unknown>>;
+}
+
+/**
+ * Steps that bring an older backup's profile up to the current format, keyed by the version they start from.
+ * Version 0 is a bare profile with no wrapper (the oldest exports): it needs no field changes.
+ */
+const MIGRATIONS: Record<number, (p: Record<string, unknown>) => Record<string, unknown>> = {
+  0: (p) => p,
+};
+
+export interface BackupResult<T> { data: Partial<T>; warnings: string[]; fromSchema: number }
+
+/** Reads a parsed backup file (any version) into profile data that is safe to load. Throws only when nothing usable is there. */
+export function validateBackup<T>(raw: unknown, heroes: Pick<Hero, 'id' | 'rarity'>[]): BackupResult<T> {
+  if (!isObj(raw)) throw new Error('Backup is not a JSON object');
+  const wrapped = raw.app === 'frozen-codex';
+  if (wrapped && !isObj(raw.profile)) throw new Error('Backup has no profile data');
+  let schema = wrapped ? (typeof raw.schema === 'number' ? raw.schema : 1) : 0;
+  if (schema > BACKUP_SCHEMA) throw new Error('This backup was made by a newer version of Frozen Codex. Update the app, then import it again.');
+  let profile = (wrapped ? raw.profile : raw) as Record<string, unknown>;
+  const fromSchema = schema;
+  while (schema < BACKUP_SCHEMA) { profile = (MIGRATIONS[schema] ?? ((p) => p))(profile); schema++; }
+
+  const warnings: string[] = [];
+  const out: Record<string, unknown> = {};
+  for (const [k, s] of Object.entries(profileSchema(heroes)) as [string, Schema<unknown>][]) {
+    const r = s(profile[k], { path: k, warn: (m) => { if (warnings.length < 200) warnings.push(m); } });
+    if (r !== undefined) out[k] = r;
+  }
+  if (!Object.keys(out).length) throw new Error('No Frozen Codex data found in this file');
+  return { data: out as Partial<T>, warnings, fromSchema };
+}
+
+// Compile-time check: every saved profile field has a schema (fails to build when a new field is added without one).
+type Unchecked = Exclude<keyof import('@/store/useAppStore').PersistedState, keyof ReturnType<typeof profileSchema> | 'profiles' | 'activeProfile' | 'profileData'>;
+const allFieldsChecked: [Unchecked] extends [never] ? true : Unchecked = true;
+void allFieldsChecked;

@@ -181,9 +181,11 @@ export default function SettingsScreen() {
         <Row>
           <View style={{ flex: 1 }}><Button icon={Upload} variant="secondary" label="Export JSON" onPress={() => { exportProfile(selectPersisted(useAppStore.getState())).catch((e: unknown) => Alert.alert('Export failed', String(e))); }} /></View>
           <View style={{ flex: 1 }}><Button icon={Download} variant="secondary" label="Import JSON" onPress={() => {
-            importProfile().then((data) => {
-              if (!data) return;
-              Alert.alert('Where should this backup go?', 'Into a new profile keeps your current one. Replacing overwrites the profile you are using now.', [
+            importProfile().then((res) => {
+              if (!res) return;
+              const data = res.data;
+              const fixed = res.warnings.length ? ` ${res.warnings.length} damaged or out-of-range value${res.warnings.length === 1 ? ' was' : 's were'} reset or skipped.` : '';
+              Alert.alert('Where should this backup go?', `Into a new profile keeps your current one. Replacing overwrites the profile you are using now.${fixed}`, [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'New profile', onPress: () => { if (s.profiles.length >= MAX_PROFILES) { Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the Profile tab first.`); return; } s.switchProfile(s.addProfile(String(data.realm?.lordName ?? ''))); useAppStore.getState().importState(data); } },
                 { text: 'Replace this one', style: 'destructive', onPress: () => s.importState(data) },

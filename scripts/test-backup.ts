@@ -1,0 +1,63 @@
+/* Checks backup validation with good, old, malformed and hostile files. Run: npx tsx scripts/test-backup.ts */
+import { validateBackup } from '../src/lib/backupSchema';
+import { heroes } from '../src/data/seed';
+
+let fail = 0;
+const ok = (cond: unknown, msg: string) => { if (!cond) { fail++; console.error('FAIL', msg); } };
+const h5 = heroes.find((h) => h.rarity === 5)!;
+const h3 = heroes.find((h) => h.rarity <= 3)!;
+const v = (raw: unknown) => validateBackup<Record<string, any>>(raw, heroes);
+
+// Good current backup passes untouched.
+const good = { app: 'frozen-codex', schema: 1, exportedAt: '', profile: {
+  realm: { number: '456', ageWeeks: 30, server: '456', lordName: 'Lord' }, alarmLeadMinutes: 10, claimedCodes: ['A1'],
+  roster: { [h5.id]: { stars: 6, level: 200, enhancement: 5, bond: 40 } },
+  reminders: [{ id: 'r1', title: 'Shield', days: [0, 3], time: '20:00', zone: 'utc', enabled: true }],
+  citadel: { from: 15, to: 25, owned: { food: 1000 }, bonuses: { civilSpeedPct: 10, builderGearPct: 0, vipPct: 0, institutePct: 0, costReductionPct: 0 } },
+} };
+let r = v(good);
+ok(r.warnings.length === 0, `good backup has no warnings: ${r.warnings.join('; ')}`);
+ok(r.data.roster[h5.id].stars === 6 && r.data.reminders.length === 1 && r.data.citadel.owned.food === 1000, 'good values kept');
+
+// Old unwrapped profile (schema 0) is migrated.
+r = v({ realm: { number: '1', ageWeeks: 2, server: '1', lordName: 'x' }, hapticsOn: false });
+ok(r.fromSchema === 0 && r.data.hapticsOn === false, 'bare old profile reads');
+
+// Malformed nested data is fixed or dropped, never passed through.
+r = v({ app: 'frozen-codex', schema: 1, profile: {
+  realm: { number: 5, ageWeeks: -3, server: '1', lordName: 'x' },
+  alarmLeadMinutes: 1e9, claimedCodes: ['OK', 7, null],
+  roster: { [h5.id]: { stars: 99, level: -5, enhancement: 'x', bond: 1e6 }, [h3.id]: { stars: 6, bond: 50 }, nobody: { stars: 5 } },
+  reminders: [{ id: 'r', title: 't', days: [9], time: '25:99x', zone: 'utc', enabled: true }, 'junk'],
+  citadel: { from: 'a', to: 25, owned: { food: -1 }, bonuses: 'x' },
+  myStats: { a: NaN, b: 3 }, cooldowns: { a: 'soon' }, castles: [{ id: 'm', name: 'Main', kind: 'palace' }],
+  allianceTimes: { 'infernal-gate': { time: '20:00', anchorWeek: 3, zone: 'mars' } },
+  hives: [42], manifestUrl: 'javascript:alert(1)',
+} });
+const d = r.data;
+ok(d.realm.number === '' && d.realm.ageWeeks === 0, 'realm fields fixed');
+ok(d.alarmLeadMinutes === 1440, 'number clamped to range');
+ok(d.claimedCodes.length === 1, 'bad list items dropped');
+ok(d.roster[h5.id].stars === 7 && d.roster[h5.id].level >= 0 && d.roster[h5.id].enhancement === 0 && d.roster[h5.id].bond === 99, 'roster clamped to game limits');
+ok(d.roster[h3.id].stars === h3.rarity && d.roster[h3.id].bond === 0, 'low-star hero limits');
+ok(!('nobody' in d.roster), 'unknown hero dropped');
+ok(d.reminders.length === 0, 'bad reminders dropped');
+ok(d.citadel.from === 15 && d.citadel.owned.food === 0 && d.citadel.bonuses.civilSpeedPct === 0, 'citadel fixed');
+ok(!('a' in d.myStats) && d.myStats.b === 3 && !('a' in d.cooldowns), 'bad map values dropped');
+ok(d.castles.length === 0, 'castle with unknown kind dropped');
+ok(Object.keys(d.allianceTimes).length === 0, 'bad alliance time dropped');
+ok(d.hives.length === 0, 'non-object hive dropped');
+ok(!('manifestUrl' in d), 'non-https data URL refused');
+ok(r.warnings.length > 10, `warnings listed (${r.warnings.length})`);
+
+// Hostile keys are not copied.
+r = v(JSON.parse('{"app":"frozen-codex","schema":1,"profile":{"alarms":{"__proto__":{"x":true},"a":true}}}'));
+ok(r.data.alarms.a === true && !Object.prototype.hasOwnProperty.call(r.data.alarms, '__proto__') && ({} as any).x === undefined, 'prototype keys skipped');
+
+// Files that are not backups, or are from a newer version, are refused.
+for (const [raw, why] of [[null, 'null'], [[1, 2], 'array'], [{ app: 'frozen-codex', schema: 1 }, 'no profile'], [{ foo: 1 }, 'unrelated'], [{ app: 'frozen-codex', schema: 99, profile: {} }, 'newer']] as const) {
+  let threw = false; try { v(raw); } catch { threw = true; } ok(threw, `refuses ${why}`);
+}
+
+if (fail) { console.error(`${fail} backup check(s) failed`); process.exit(1); }
+console.log('Backup validation passed: all checks');

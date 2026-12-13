@@ -2,8 +2,9 @@ import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
-import { defaultState, PROFILE_META, type PersistedState } from '@/store/useAppStore';
+import { type PersistedState } from '@/store/useAppStore';
 import { heroes } from '@/data/seed';
+import { BACKUP_SCHEMA, validateBackup, type BackupResult } from '@/lib/backupSchema';
 import { makeRosterFile, parseRosterFile, type RosterEntry } from '@/lib/roster';
 
 const isWeb = Platform.OS === 'web';
@@ -26,10 +27,10 @@ async function readPicked(asset: { uri: string; file?: Blob }): Promise<string> 
   return new File(asset.uri).text();
 }
 
-export interface BackupFile { app: 'frozen-codex'; schema: 1; exportedAt: string; profile: PersistedState }
+export interface BackupFile { app: 'frozen-codex'; schema: number; exportedAt: string; profile: PersistedState }
 
 export async function exportProfile(profile: PersistedState): Promise<string> {
-  const payload: BackupFile = { app: 'frozen-codex', schema: 1, exportedAt: new Date().toISOString(), profile };
+  const payload: BackupFile = { app: 'frozen-codex', schema: BACKUP_SCHEMA, exportedAt: new Date().toISOString(), profile };
   const name = `frozen-codex-backup-${new Date().toISOString().slice(0, 10)}.json`;
   if (isWeb) return downloadOnWeb(name, JSON.stringify(payload, null, 2));
   const file = new File(Paths.cache, name);
@@ -42,24 +43,18 @@ export async function exportProfile(profile: PersistedState): Promise<string> {
   return file.uri;
 }
 
-/** Only keys known to the current profile schema are restored. */
+/** Checks a parsed backup against the profile schema (types, ranges, nested fields) and upgrades older versions. */
 export function sanitizeProfile(raw: unknown): Partial<PersistedState> {
-  if (typeof raw !== 'object' || raw === null) throw new Error('Backup is not a JSON object');
-  const obj = raw as Record<string, unknown>;
-  const src = (obj.app === 'frozen-codex' && typeof obj.profile === 'object' && obj.profile ? obj.profile : obj) as Record<string, unknown>;
-  const out: Record<string, unknown> = {};
-  for (const k of Object.keys(defaultState) as (keyof PersistedState)[]) {
-    if ((PROFILE_META as readonly string[]).includes(k)) continue;
-    if (k in src && typeof src[k] === typeof defaultState[k]) out[k] = src[k];
-  }
-  return out as Partial<PersistedState>;
+  return validateBackup<PersistedState>(raw, heroes).data;
 }
 
-export async function importProfile(): Promise<Partial<PersistedState> | null> {
+export async function importProfile(): Promise<BackupResult<PersistedState> | null> {
   const res = await DocumentPicker.getDocumentAsync({ type: 'application/json', copyToCacheDirectory: true });
   if (res.canceled || !res.assets[0]) return null;
   const text = await readPicked(res.assets[0]);
-  return sanitizeProfile(JSON.parse(text));
+  let parsed: unknown;
+  try { parsed = JSON.parse(text); } catch { throw new Error('This file is not valid JSON'); }
+  return validateBackup<PersistedState>(parsed, heroes);
 }
 
 export async function exportRoster(roster: Record<string, RosterEntry>): Promise<void> {
