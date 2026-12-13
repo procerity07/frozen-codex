@@ -400,9 +400,10 @@ export default function HivePlanner() {
   const hc = hall ? Math.round(hall.col) : 0, hr = hall ? Math.round(hall.row) : 0;
   // Bold castle grid is lined up with the Hall, so the lake and forest edges fall exactly on bold lines.
   const pc = ((hc % 2) + 2) % 2, pr = ((hr % 2) + 2) % 2;
-  // The forest runs 20 tiles out on the north/west sides but 21 on the south/east, so the grid shifts by one tile
-  // past the Hall (hidden under the lake): that way every forest edge falls on a bold line.
-  const half = (v: number, h: number) => v - h - (v > h ? 1 : 0);
+  // Even 2×2 squares everywhere. The forest is 41 tiles across (20 out on the north/west, 21 on the south/east), so
+  // its south and east edges cut through the middle of a square; an earlier one-tile shift at the Hall avoided that
+  // but left a narrow strip running out on all four sides.
+  const half = (v: number, h: number) => v - h;
   const onBold = (v: number, h: number) => half(v, h) % 2 === 0;
   // Grid lines along both tile directions (no hook: this code runs after the early return above).
   // Only the part of the map on screen is drawn. Zoomed far out, lines thin to every 10th or 20th tile and the
@@ -527,12 +528,13 @@ export default function HivePlanner() {
         )}
       </View>
 
-      <ScrollView ref={vScroll} style={{ flex: 1, marginTop: space.sm }} contentContainerStyle={{ paddingBottom: space.xxl }} scrollEventThrottle={100}
+      <ScrollView ref={vScroll} style={{ flex: 1, marginTop: space.sm, overflow: 'hidden' }} contentContainerStyle={{ paddingBottom: space.xxl }} scrollEventThrottle={100}
         onLayout={(e) => moveView({ h: e.nativeEvent.layout.height })} onScroll={(e) => { scrollPos.current.y = e.nativeEvent.contentOffset.y; moveView({ y: e.nativeEvent.contentOffset.y - MAP_PAD }); }}>
-        <ScrollView ref={hScroll} horizontal contentContainerStyle={{ padding: space.md }} scrollEventThrottle={100}
+        <ScrollView ref={hScroll} horizontal style={{ overflow: 'hidden' }} contentContainerStyle={{ padding: space.md }} scrollEventThrottle={100}
           onLayout={(e) => moveView({ w: e.nativeEvent.layout.width })} onScroll={(e) => { scrollPos.current.x = e.nativeEvent.contentOffset.x; moveView({ x: e.nativeEvent.contentOffset.x - MAP_PAD }); }}>
           <View style={{ backgroundColor: hall && !hive.dark ? BLANK : m.bg, borderRadius: radius.sm, padding: 6 }}>
-          <View style={{ width: W, height: H }}>
+          {/* Clipped so the map drawing can never spill over the page on phone browsers. */}
+          <View style={{ width: W, height: H, overflow: 'hidden' }}>
             <Pressable style={StyleSheet.absoluteFill} onPressIn={(e) => { touch.current = { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }; }}
               onPress={() => { const t = tileAtPoint(touch.current.x, touch.current.y); if (Number.isFinite(t.col) && Number.isFinite(t.row)) tapTile(t.col, t.row); }}>
               {/* Only the on-screen window of the map is one SVG (with the same coordinates via viewBox): a single
@@ -547,7 +549,7 @@ export default function HivePlanner() {
                 {zoom >= 0.35 ? (() => {
                   const cells: React.ReactNode[] = [];
                   for (let c = vis.c0 - 2; c < vis.c1; c++) for (let r = vis.r0 - 2; r < vis.r1; r++) {
-                    if (!onBold(c, hc) || !onBold(r, hr) || c === hc || r === hr) continue;
+                    if (!onBold(c, hc) || !onBold(r, hr)) continue;
                     if (((half(c, hc) / 2 + half(r, hr) / 2) % 2 + 2) % 2 === 0) continue;
                     const c0 = Math.max(0, c), r0 = Math.max(0, r), c1 = Math.min(hive.cols, c + 2), r1 = Math.min(hive.rows, r + 2);
                     if (c1 > c0 && r1 > r0) cells.push(<Polygon key={`c${c}_${r}`} points={quad(c0, r0, c1, r1)} fill={hive.dark ? 'rgba(255,255,255,0.05)' : GRID.cell} />);
