@@ -54,11 +54,23 @@
     },
     "extra": {
       "dataManifestUrl": "https://raw.githubusercontent.com/procerity07/frozen-codex/main/data-pack/manifest.json",
-      "releaseRepo": "procerity07/frozen-codex"
+      "releaseRepo": "procerity07/frozen-codex",
+      "eas": {
+        "projectId": "0153517c-e0f3-4637-9710-7cd45312fb15"
+      }
     },
     "web": {
       "bundler": "metro",
       "favicon": "./assets/favicon.png"
+    },
+    "owner": "procerity-tay",
+    "updates": {
+      "url": "https://u.expo.dev/0153517c-e0f3-4637-9710-7cd45312fb15",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }
