@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, ArrowRight, Bell, Check, Crown, Search } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, Bell, CalendarDays, Castle, Check, Crown, Search, Shield, TrendingUp } from 'lucide-react-native';
 import { palette, space, type } from '@/theme';
 import { Button, Card, Field, NumberField, Row, Segmented } from '@/components/ui';
 import { defaultState, useAppStore } from '@/store/useAppStore';
@@ -20,7 +20,8 @@ const CITADEL_MAX = 40;
 export default function Onboarding() {
   const s = useAppStore();
   const insets = useSafeAreaInsets();
-  const [step, setStep] = useState(0);
+  // -1 = the welcome screen, then the setup steps 0..STEPS-1.
+  const [step, setStep] = useState(-1);
   const now = new Date();
   const [reminder, setReminder] = useState(!!s.alarms['daily-reset']);
   // Starts empty for new players so they type their own level; returning players see theirs.
@@ -40,6 +41,8 @@ export default function Onboarding() {
     setReminder(on);
   };
 
+  if (step === -1) return <Welcome onEnter={() => setStep(0)} top={insets.top} bottom={insets.bottom} />;
+
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg, paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.md }}>
       <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
@@ -55,7 +58,7 @@ export default function Onboarding() {
       <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.md }} keyboardShouldPersistTaps="handled">
         {step === 0 ? (
           <>
-            <Text style={type.title}>Welcome to Frozen Codex</Text>
+            <Text style={type.title}>Set up your account</Text>
             <Text style={type.bodySecondary}>
               Your offline companion for Puzzles & Chaos: Frozen Castle. Three quick questions make the schedule, calculators and advice match your account. Everything can be changed later in Settings.
             </Text>
@@ -139,13 +142,49 @@ export default function Onboarding() {
       </ScrollView>
 
       <Row style={{ paddingHorizontal: space.lg }}>
-        {step > 0 ? <View style={{ flex: 1 }}><Button icon={ArrowLeft} variant="secondary" label="Back" onPress={() => setStep(step - 1)} /></View> : null}
+        <View style={{ flex: 1 }}><Button icon={ArrowLeft} variant="secondary" label="Back" onPress={() => setStep(step - 1)} /></View>
         <View style={{ flex: 1 }}>
           {step < STEPS - 1
             ? <Button icon={ArrowRight} label="Next" onPress={() => setStep(step + 1)} />
             : <Button icon={Check} variant="gold" label="Start" onPress={finish} />}
         </View>
       </Row>
+    </View>
+  );
+}
+
+const FEATURES = [
+  { icon: CalendarDays, text: 'Stay ahead of events' },
+  { icon: TrendingUp, text: 'Optimise your progression' },
+  { icon: Shield, text: 'Command your alliance' },
+] as const;
+
+/** First screen a new player sees, before the setup questions. */
+function Welcome({ onEnter, top, bottom }: { onEnter: () => void; top: number; bottom: number }) {
+  return (
+    <View style={{ flex: 1, backgroundColor: palette.bg, paddingTop: top, paddingBottom: bottom }}>
+      <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.lg }}>
+        <View style={{ backgroundColor: palette.surface, borderRadius: 24, borderWidth: 1, borderColor: palette.border, paddingHorizontal: space.lg, paddingVertical: space.xl, alignItems: 'center', width: '100%', maxWidth: 480, alignSelf: 'center' }}>
+          <Castle size={46} color={palette.gold} strokeWidth={1.8} />
+          <Text style={{ color: palette.gold, fontSize: 30, fontWeight: '700', letterSpacing: 8, marginTop: space.md, textAlign: 'center' }} accessibilityRole="header">FROZEN CODEX</Text>
+          <View style={{ height: 2, backgroundColor: palette.gold, alignSelf: 'stretch', marginHorizontal: space.xl, marginTop: space.lg, opacity: 0.85 }} />
+          <Text style={[type.bodySecondary, { textAlign: 'center', marginTop: space.lg, fontSize: 16, lineHeight: 23 }]}>Your personal command centre for Puzzles & Chaos: Frozen Castle.</Text>
+          <Text style={{ color: palette.gold, fontSize: 22, fontWeight: '700', textAlign: 'center', lineHeight: 29, marginTop: space.md }}>Plan smarter. Grow stronger.{'\n'}Lead your alliance.</Text>
+          <View style={{ alignSelf: 'stretch', gap: space.lg, marginTop: space.xl, paddingHorizontal: space.sm }}>
+            {FEATURES.map((f) => (
+              <Row key={f.text} gap={space.md} style={{ alignItems: 'center' }}>
+                <f.icon size={22} color={palette.cyan} />
+                <Text style={[type.body, { fontSize: 17, flex: 1 }]}>{f.text}</Text>
+              </Row>
+            ))}
+          </View>
+          <View style={{ alignSelf: 'stretch', marginTop: space.xl }}>
+            <Button variant="gold" label="Enter the Codex" onPress={onEnter} />
+          </View>
+          <Text style={[type.caption, { textAlign: 'center', marginTop: space.md }]}>Unofficial community companion app</Text>
+        </View>
+      </ScrollView>
     </View>
   );
 }
