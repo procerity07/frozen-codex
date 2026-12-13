@@ -57,7 +57,8 @@
       "releaseRepo": "procerity07/frozen-codex",
       "eas": {
         "projectId": "0153517c-e0f3-4637-9710-7cd45312fb15"
-      }
+      },
+      "syncUrl": "https://frozen-codex-sync.procerityftw.workers.dev"
     },
     "web": {
       "bundler": "metro",

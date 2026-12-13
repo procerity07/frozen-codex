@@ -5,7 +5,7 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "frozen-codex-sync"
-database_id = "REPLACE_ON_FIRST_DEPLOY"
+database_id = "84b4e80c-93e0-496b-bb7d-3c24e539c8ca"
 
 [triggers]
 crons = ["17 3 * * *"]
