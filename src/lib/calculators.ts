@@ -71,6 +71,8 @@ export interface CitadelPlan {
   unknownTimeLevels: number[];
   /** Combined speed multiplier (1 = no bonus). */
   speed: number;
+  /** Levels in the range with no cost data at all. When any are listed, totals are a known minimum, not the full cost. */
+  missingLevels: number[];
 }
 
 export function planCitadel(all: CitadelLevel[], from: number, to: number, owned: Partial<Record<ResourceKey, number>>, b: BuildBonuses): CitadelPlan {
@@ -89,7 +91,10 @@ export function planCitadel(all: CitadelLevel[], from: number, to: number, owned
   const baseSeconds = levels.reduce((s, l) => s + (l.baseSeconds ?? 0), 0);
   const unknownTimeLevels = levels.filter((l) => l.baseSeconds === null).map((l) => l.level);
   const speed = 1 + (pct('civilSpeedPct') + pct('builderGearPct') + pct('vipPct') + pct('institutePct')) / 100;
-  return { levels, totals, deficit, baseSeconds, netSeconds: baseSeconds / speed, unknownTimeLevels, speed };
+  const have = new Set(levels.map((l) => l.level));
+  const missingLevels: number[] = [];
+  for (let n = Math.floor(from) + 1; n <= to; n++) if (!have.has(n)) missingLevels.push(n);
+  return { levels, totals, deficit, baseSeconds, netSeconds: baseSeconds / speed, unknownTimeLevels, speed, missingLevels };
 }
 
 /** Citadel requirement names (old and new spellings) → building id used in buildingCosts. */

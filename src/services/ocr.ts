@@ -18,17 +18,23 @@ const native = Platform.OS === 'android' ? requireOptionalNativeModule<OcrNative
 interface TWord { text: string; bbox: { x0: number; y0: number; x1: number; y1: number } }
 interface TResult { data: { text: string; blocks?: { paragraphs: { lines: { text: string; words: TWord[] }[] }[] }[] | null } }
 interface TWorker { recognize(img: string | HTMLCanvasElement, opts?: object, out?: object): Promise<TResult>; setParameters(p: Record<string, string>): Promise<unknown>; terminate(): Promise<unknown> }
-declare global { interface Window { Tesseract?: { createWorker(lang: string, oem?: number): Promise<TWorker> } } }
+declare global { interface Window { Tesseract?: { createWorker(lang: string, oem?: number, opts?: object): Promise<TWorker> } } }
 
-const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+// The text reader (tesseract.js 5.1.1, its engine and the English data) is served from this site (public/ocr),
+// not a third-party CDN. Screenshots are read in the browser and never uploaded.
+const OCR_BASE = '/ocr';
+const TESSERACT_URL = `${OCR_BASE}/tesseract.min.js`;
+const TESSERACT_SRI = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';
+const WORKER_OPTS = { workerPath: `${OCR_BASE}/worker.min.js`, corePath: OCR_BASE, langPath: OCR_BASE, workerBlobURL: false };
 
 function loadTesseract(): Promise<NonNullable<Window['Tesseract']>> {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = TESSERACT_URL;
+    s.integrity = TESSERACT_SRI;
     s.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error('Text reader failed to load')));
-    s.onerror = () => reject(new Error('Text reader needs internet the first time on the website'));
+    s.onerror = () => reject(new Error('The text reader could not load. Check your connection and try again (it downloads about 7 MB the first time)'));
     document.head.appendChild(s);
   });
 }
@@ -140,10 +146,10 @@ export async function scanScreenshots(heroes: Pick<Hero, 'id' | 'name'>[], onPro
   }
   onProgress?.('Loading the text reader…');
   const T = await loadTesseract();
-  const full = await T.createWorker('eng', 1);
-  const plus = await T.createWorker('eng', 1);
+  const full = await T.createWorker('eng', 1, WORKER_OPTS);
+  const plus = await T.createWorker('eng', 1, WORKER_OPTS);
   await plus.setParameters({ tessedit_char_whitelist: '+0123456789', tessedit_pageseg_mode: '7' });
-  const lv = await T.createWorker('eng', 1);
+  const lv = await T.createWorker('eng', 1, WORKER_OPTS);
   await lv.setParameters({ tessedit_char_whitelist: 'Lv.0123456789', tessedit_pageseg_mode: '7' });
   try {
     for (const [ai, a] of res.assets.entries()) {
@@ -191,8 +197,8 @@ export async function scanEquipmentShot(kind: EquipKind, onProgress?: (msg: stri
   }
   onProgress?.('Loading the text reader…');
   const T = await loadTesseract();
-  const full = await T.createWorker('eng', 1);
-  const plus = await T.createWorker('eng', 1);
+  const full = await T.createWorker('eng', 1, WORKER_OPTS);
+  const plus = await T.createWorker('eng', 1, WORKER_OPTS);
   await plus.setParameters({ tessedit_char_whitelist: '+0123456789', tessedit_pageseg_mode: '7' });
   try {
     const img = await loadImage(a.uri);

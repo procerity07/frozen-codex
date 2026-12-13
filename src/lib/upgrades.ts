@@ -60,11 +60,12 @@ export function planHeroUpgrade(hero: Hero, cur: RosterEntry, target: Partial<Ro
   return { books, shards: shardsBetween(cur.enhancement, t.enhancement), exp: heroExpBetween(cur.level, t.level), bondExp: t.bond > cur.bond ? bondExpBetween(bondLevels, Math.max(1, cur.bond), t.bond) : 0, unlocks, troopSkill, notes };
 }
 
-export interface Suggestion { heroId: string; hero: string; title: string; detail: string; score: number }
+/** `reasons` are the plain facts that put a suggestion on the list, shown to the player instead of calling it "best". */
+export interface Suggestion { heroId: string; hero: string; title: string; detail: string; score: number; reasons: string[] }
 
 const TYPE_WORD = /(infantry|cavalry|archer|troop)\s+(atk|def|hp)/i;
 
-/** Cheapest upgrades with the biggest effect across the player's roster, best first. */
+/** Upgrades ranked by effect for their cost across the player's roster, each with the reasons it was picked. */
 export function suggestUpgrades(heroes: Hero[], roster: Record<string, RosterEntry>, focus: TroopFocus, limit = 8): Suggestion[] {
   const out: Suggestion[] = [];
   for (const h of heroes) {
@@ -73,6 +74,8 @@ export function suggestUpgrades(heroes: Hero[], roster: Record<string, RosterEnt
     const e = clampEntry(h, raw);
     const military = h.unitType !== 'Civil';
     const onFocus = focus === 'All' || h.unitType === focus;
+    const focusReason = focus !== 'All' && h.unitType === focus ? `Matches your troop type (${focus})` : null;
+    const r = (...xs: (string | null | false)[]) => xs.filter((x): x is string => !!x);
     // Next skill unlock by level.
     const next = skillUnlocks(h).find((u) => u.level > e.level && u.level <= (levelCap(e.stars) ?? 400));
     if (next) {
@@ -83,22 +86,24 @@ export function suggestUpgrades(heroes: Hero[], roster: Record<string, RosterEnt
       // Combat stats beat power: Troop Capacity and on-type ATK/DEF/HP count most; economy skills least.
       const capacity = /capacity|troop size|march size/i.test(next.skill);
       const impact = capacity ? 4.5 : m ? (helpsFocus ? 4 : 1.5) : next.kind === 'civil' ? 2 : 1.5;
-      out.push({ heroId: h.id, hero: h.name, title: `Level to ${next.level}`, detail: `Lv. ${e.level} → ${next.level} unlocks ${next.skill}`, score: impact * 10 / (1 + gap / 20) });
+      out.push({ heroId: h.id, hero: h.name, title: `Level to ${next.level}`, detail: `Lv. ${e.level} → ${next.level} unlocks ${next.skill}`, score: impact * 10 / (1 + gap / 20),
+        reasons: r(gap <= 20 && `Close to a skill unlock (${gap} level${gap === 1 ? '' : 's'} away)`, capacity && 'Adds Troop Capacity', m && helpsFocus && `Skill boosts ${m[1]} ${m[2]}`, focusReason) });
     }
     // Enhancement towards +5 (500% troop skill) for military heroes.
     if (military && e.enhancement < Math.min(5, maxEnhancement(e.stars))) {
       const shards = shardsBetween(e.enhancement, e.enhancement + 1);
       const from = mainSkillPct(e.enhancement); const to = mainSkillPct(e.enhancement + 1);
-      out.push({ heroId: h.id, hero: h.name, title: `Enhance to ${enhancementLabel(e.enhancement + 1)}`, detail: `Troop skill ${from}% → ${to}% for ${shards} shards`, score: ((to - from) / 5) * (onFocus ? 1.5 : 0.6) * (h.rarity >= 5 ? 1.3 : 1) / (1 + shards / 50) });
+      out.push({ heroId: h.id, hero: h.name, title: `Enhance to ${enhancementLabel(e.enhancement + 1)}`, detail: `Troop skill ${from}% → ${to}% for ${shards} shards`, score: ((to - from) / 5) * (onFocus ? 1.5 : 0.6) * (h.rarity >= 5 ? 1.3 : 1) / (1 + shards / 50),
+        reasons: r(`Raises the main troop skill`, focusReason) });
     }
     // Hero Specialty: spare shards keep adding troop ATK/DEF/HP once a hero reaches +8 and Lv. 350.
     if (e.enhancement >= SPECIALTY.enhancement) {
-      if (e.level >= SPECIALTY.level) out.push({ heroId: h.id, hero: h.name, title: 'Use spare shards on Specialty', detail: `Specialty is unlocked: pick ${focus === 'All' ? 'your main troop type\u2019s' : focus} ATK first, then Troop DEF and HP. Don\u2019t salvage spare shards`, score: 12 });
-      else if (e.level >= SPECIALTY.level - 40) out.push({ heroId: h.id, hero: h.name, title: `Level to ${SPECIALTY.level}`, detail: `Lv. ${e.level} → ${SPECIALTY.level} unlocks Hero Specialty`, score: 22 / (1 + (SPECIALTY.level - e.level) / 20) });
+      if (e.level >= SPECIALTY.level) out.push({ heroId: h.id, hero: h.name, title: 'Use spare shards on Specialty', detail: `Specialty is unlocked: pick ${focus === 'All' ? 'your main troop type\u2019s' : focus} ATK first, then Troop DEF and HP. Don\u2019t salvage spare shards`, score: 12, reasons: r('Specialty is unlocked', focusReason) });
+      else if (e.level >= SPECIALTY.level - 40) out.push({ heroId: h.id, hero: h.name, title: `Level to ${SPECIALTY.level}`, detail: `Lv. ${e.level} → ${SPECIALTY.level} unlocks Hero Specialty`, score: 22 / (1 + (SPECIALTY.level - e.level) / 20), reasons: r(`Already +${e.enhancement}`, `${SPECIALTY.level - e.level} levels from Specialty`, focusReason) });
     }
     const promo = promotionStatus(h, e);
-    if (promo.eligible) out.push({ heroId: h.id, hero: h.name, title: 'Ready for 6★', detail: `Meets Lv. ${PROMOTION.level} and +${PROMOTION.enhancement}; needs ${PROMOTION.heroExp.toLocaleString('en-US')} Hero EXP and ${PROMOTION.t6Books.toLocaleString('en-US')} T6 books`, score: 30 });
-    else if (promo.possible && promo.missing.length === 1 && e.level >= PROMOTION.level - 20 && e.enhancement >= PROMOTION.enhancement) out.push({ heroId: h.id, hero: h.name, title: 'Close to 6★', detail: `Still needs ${promo.missing[0]}`, score: 18 });
+    if (promo.eligible) out.push({ heroId: h.id, hero: h.name, title: 'Ready for 6★', detail: `Meets Lv. ${PROMOTION.level} and +${PROMOTION.enhancement}; needs ${PROMOTION.heroExp.toLocaleString('en-US')} Hero EXP and ${PROMOTION.t6Books.toLocaleString('en-US')} T6 books`, score: 30, reasons: r('Meets the level and enhancement needed for 6★', focusReason) });
+    else if (promo.possible && promo.missing.length === 1 && e.level >= PROMOTION.level - 20 && e.enhancement >= PROMOTION.enhancement) out.push({ heroId: h.id, hero: h.name, title: 'Close to 6★', detail: `Still needs ${promo.missing[0]}`, score: 18, reasons: r('Only one 6★ requirement left', focusReason) });
   }
   // Spread upgrades out: at most 2 suggestions per hero, so one hero can't fill the list.
   const per: Record<string, number> = {};

@@ -23,6 +23,8 @@ export default function CitadelPlanner() {
   const withBuildings = !c.skipBuildings;
   const steps = planBuildings(citadelLevels, from, to, c.buildingLevels, buildingCosts, b);
   const grand = Object.fromEntries(RESOURCE_KEYS.map((k) => [k, plan.totals[k] + (withBuildings ? steps.reduce((t, x) => t + x.totals[k], 0) : 0)])) as Record<ResourceKey, number>;
+  // Levels with no recorded cost are left out, so the totals are then a known minimum rather than the full cost.
+  const gaps = [...plan.missingLevels.map((n) => `Citadel ${n}`), ...(withBuildings ? steps.flatMap((x) => x.missing.map((n) => `${x.name} ${n}`)) : [])];
   const short = (k: ResourceKey) => Math.max(0, grand[k] - (c.owned[k] ?? 0));
   const buildingSeconds = steps.reduce((t, x) => t + x.netSeconds, 0);
   const longest = steps.reduce((m, x) => Math.max(m, x.netSeconds), 0);
@@ -86,11 +88,12 @@ export default function CitadelPlanner() {
 
       <NextUpgrades unsetHint='Level not set, so estimated. Set your levels in My Buildings.' />
 
-      <SectionHeader title="What you need" subtitle={`Citadel ${from} → ${to}${withBuildings && steps.length ? ' plus buildings' : ''} · type what you own`} />
+      <SectionHeader title={gaps.length ? 'What you need (known minimum)' : 'What you need'} subtitle={`Citadel ${from} → ${to}${withBuildings && steps.length ? ' plus buildings' : ''} · type what you own`} />
+      {gaps.length ? <Text style={[type.caption, { color: palette.gold, marginBottom: space.sm }]}>{`No cost recorded yet for ${gaps.slice(0, 6).join(', ')}${gaps.length > 6 ? ` and ${gaps.length - 6} more` : ''}. Those levels are not counted, so the real cost is higher.`}</Text> : null}
       <Card style={{ paddingVertical: space.sm }}>
         <Row style={{ paddingVertical: 6 }}>
           <Text style={[type.caption, { flex: 1.3 }]}>Item</Text>
-          <Text style={[type.caption, { flex: 1, textAlign: 'right' }]}>Needed</Text>
+          <Text style={[type.caption, { flex: 1, textAlign: 'right' }]}>{gaps.length ? 'At least' : 'Needed'}</Text>
           <Text style={[type.caption, { width: 110, textAlign: 'right' }]}>Owned</Text>
           <Text style={[type.caption, { flex: 1, textAlign: 'right' }]}>Short</Text>
         </Row>

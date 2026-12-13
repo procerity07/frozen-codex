@@ -95,7 +95,7 @@ export default function ScanEquipment() {
         <Text style={[type.body, { marginTop: 4 }]}>1. In the game, tap your avatar (top left) to open Lord Info.</Text>
         <Text style={type.body}>2. For each line below, open that tab and take a screenshot.</Text>
         <Text style={type.body}>3. Tap Add screenshot and pick it. Check the numbers, then Save.</Text>
-        <Text style={[type.caption, { marginTop: 6 }]}>Skip any tab that's still locked in your game. Screenshots are read on your device and never uploaded. Stars aren't read yet: set them with − / + on Upgrades.</Text>
+        <Text style={[type.caption, { marginTop: 6 }]}>Skip any tab that's still locked in your game. Screenshots are read on your device and never uploaded. On the website the text reader downloads once (about 7 MB) from this site, then works from your browser's cache. Stars aren't read yet: set them with − / + on Upgrades.</Text>
         {!canScan() ? <Text style={[type.body, { marginTop: 6, color: palette.warning }]}>Screenshot reading isn't available on this device. Use the website or the latest app.</Text> : null}
       </Card>
 

@@ -55,7 +55,7 @@ export function UpgradeSuggestions({ heroes }: { heroes: Hero[] }) {
   const focus = useAppStore((s) => s.troopFocus);
   const list = suggestUpgrades(heroes, roster, focus);
   return (
-    <CollapsibleSection title="What to upgrade next" icon={TrendingUp} subtitle={focus === 'All' ? 'Biggest gains for the least cost' : `Best for ${focus}, then everything else`} initiallyOpen={false}>
+    <CollapsibleSection title="What to upgrade next" icon={TrendingUp} subtitle={focus === 'All' ? 'Suggestions from your heroes, with the reasons' : `${focus} heroes first, then everything else`} initiallyOpen={false}>
       <Card>
         {list.length ? list.map((s, i) => (
           <Pressable key={`${s.heroId}-${s.title}`} onPress={() => router.push(`/hero/${s.heroId}`)} style={{ flexDirection: 'row', gap: space.sm, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: palette.border }}>
@@ -63,10 +63,14 @@ export function UpgradeSuggestions({ heroes }: { heroes: Hero[] }) {
             <View style={{ flex: 1 }}>
               <Text style={type.body}><Text style={{ fontWeight: '700' }} noTranslate>{s.hero}</Text> · {s.title}</Text>
               <Text style={type.caption}>{s.detail}</Text>
+              {s.reasons.map((x) => <Text key={x} style={[type.caption, { color: palette.success }]}>{`✓ ${x}`}</Text>)}
             </View>
           </Pressable>
         )) : null}
-        {list.length ? <Text style={[type.caption, { marginTop: 6 }]}>Ranked by combat stats (Troop Capacity, your type's ATK, DEF and HP), not power. Several cheap upgrades usually beat one expensive one; time shard and level spending for Ace Lord days.</Text> : <Text style={type.caption}>Add your heroes with their levels and enhancement to get suggestions.</Text>}
+        {list.length ? <View style={{ marginTop: 6 }}>
+          <Text style={type.caption}>Your upgrade materials (shards, Hero EXP, books): not checked. Make sure you have them before you start.</Text>
+          <Text style={[type.caption, { marginTop: 4 }]}>Ordered by combat stats (Troop Capacity, your type's ATK, DEF and HP) for the cost, not by power. Time shard and level spending for Ace Lord days.</Text>
+        </View> : <Text style={type.caption}>Add your heroes with their levels and enhancement to get suggestions.</Text>}
       </Card>
     </CollapsibleSection>
   );

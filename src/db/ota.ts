@@ -37,15 +37,27 @@ export async function applyManifest(manifest: DataManifest | ParsedManifest): Pr
     // Online questions can add to the bundled list but never replace a bundled (real in-game) question.
     const bundledIds = new Set(sophiaQuestions.map((q) => q.id));
     await upsertSophia(db, sophia.filter((q) => !bundledIds.has(q.id)), 'ota');
+    // Shops and the version number are written in the same transaction, so a failure part-way never leaves
+    // new records under an old version number (or a new version number over old records).
+    const put = (k: string, v: string) => db.runAsync('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', k, v);
+    const shops = shopsToStore(manifest);
+    if (shops) await put('ota_shops', JSON.stringify(shops));
+    await put('ota_version', String(manifest.version));
+    await put('ota_synced_at', new Date().toISOString());
   });
-  const shops = shopsToStore(manifest);
-  if (shops) await setMeta('ota_shops', JSON.stringify(shops));
-  await setMeta('ota_version', String(manifest.version));
-  await setMeta('ota_synced_at', new Date().toISOString());
   return { heroes: heroResult.applied, events: eventResult.applied, giftCodes: giftCodes.length, sophia: sophia.length, skippedHeroes: [...heroResult.skipped, ...eventResult.skipped] };
 }
 
-export async function checkForUpdates(url: string = DEFAULT_MANIFEST_URL, force = false): Promise<SyncResult> {
+// Only one sync runs at a time. A manual check that arrives during another sync waits for it, then runs.
+let running: Promise<unknown> = Promise.resolve();
+let busy = false;
+export function checkForUpdates(url: string = DEFAULT_MANIFEST_URL, force = false): Promise<SyncResult> {
+  const next = running.then(async () => { busy = true; try { return await runSync(url, force); } finally { busy = false; } });
+  running = next.catch(() => {});
+  return next;
+}
+
+async function runSync(url: string, force: boolean): Promise<SyncResult> {
   const empty = { heroes: 0, events: 0, giftCodes: 0, sophia: 0 };
   try {
     const controller = new AbortController();
@@ -84,6 +96,7 @@ const AUTO_SYNC_EVERY_MS = 3 * 60 * 60 * 1000;
  */
 export async function autoSync(url: string = DEFAULT_MANIFEST_URL): Promise<SyncResult | null> {
   try {
+    if (busy) return null; // a sync is already running
     const last = Date.parse((await getMeta('ota_checked_at')) ?? '');
     if (Number.isFinite(last) && Date.now() - last < AUTO_SYNC_EVERY_MS) return null;
     const r = await checkForUpdates(url, false);
