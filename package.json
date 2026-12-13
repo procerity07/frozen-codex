@@ -1,6 +1,6 @@
 {
   "name": "frozen-codex",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "lint:data": "tsx scripts/validate-seed.ts",
     "build:apk": "eas build -p android --profile preview",
-    "update": "eas update --channel preview --platform android --auto",
+    "update": "npx -y eas-cli@latest update --channel preview --platform android --auto",
     "export:seed": "tsx scripts/export-seed-json.ts",
     "pack": "tsx scripts/export-seed-json.ts",
     "assets": "node scripts/render-assets.cjs",
