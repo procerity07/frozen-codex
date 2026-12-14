@@ -78,6 +78,9 @@ export interface AppState {
   saveFormation: (id: string, f: { name: string; troop: string; heroIds: string[] }) => void;
   removeFormation: (id: string) => void;
   /** Heroes the player wants, with target stars and enhancement. */
+  /** Hive relocation checklist: per hive, the castles marked as moved ("name@x:y"). */
+  relocated: Record<string, string[]>;
+  toggleRelocated: (hiveId: string, key: string | null) => void;
   wishlist: Record<string, { stars: number; enhancement: number }>;
   setWish: (heroId: string, w: { stars: number; enhancement: number } | null) => void;
 
@@ -174,6 +177,7 @@ export const defaultState: PersistedState = {
   speedups: {},
   formations: {},
   wishlist: {},
+  relocated: {},
   soulficeChoice: {},
 };
 
@@ -209,6 +213,7 @@ export const useAppStore = create<AppState>()(
       setCurioChoice: (heroId, c) => set({ curioChoice: { ...get().curioChoice, [heroId]: c } }),
       setSoulficeChoice: (heroId, c) => set({ soulficeChoice: { ...get().soulficeChoice, [heroId]: c } }),
       saveFormation: (id, f) => set({ formations: { ...get().formations, [id]: { ...f, at: Date.now() } } }),
+      toggleRelocated: (hiveId, key) => { const cur = get().relocated[hiveId] ?? []; const next = key === null ? [] : cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key]; set({ relocated: { ...get().relocated, [hiveId]: next } }); },
       setWish: (heroId, w) => { const n = { ...get().wishlist }; if (w) n[heroId] = w; else delete n[heroId]; set({ wishlist: n }); },
       removeFormation: (id) => { const n = { ...get().formations }; delete n[id]; set({ formations: n }); },
       setSpeedup: (m, qty) => set({ speedups: { ...get().speedups, [m]: Math.max(0, Math.floor(qty) || 0) } }),

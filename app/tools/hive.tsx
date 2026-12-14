@@ -856,6 +856,8 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
 }
 
 function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { open: boolean; hive: Hive; onClose: () => void; onSave: (h: Hive) => void; onTemplate: (h: Hive) => void; onFill: (h: Hive) => void }) {
+  const relocated = useAppStore((st) => st.relocated);
+  const toggleRelocated = useAppStore((st) => st.toggleRelocated);
   const [text, setText] = useState(hive.members.join('\n'));
   const waiting = unplaced(hive);
   return (
@@ -891,12 +893,38 @@ function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { ope
               </Row>
             ) : null}
             <Text style={[type.caption, { marginTop: space.xs }]}>Anyone can view the plan without changing yours: share the plan code and they import it as their own copy.</Text>
-            {rows.map((r, i) => (
-              <Pressable key={`${r.name}-${i}`} onPress={() => copy(`X:${r.x} Y:${r.y}`, `${r.name}: X:${r.x} Y:${r.y}`)} accessibilityRole="button" style={{ flexDirection: 'row', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: palette.border }}>
-                <Text style={[type.body, { flex: 1 }]} numberOfLines={1}>{r.name}</Text>
-                <Text style={type.numberSmall}>{`X:${r.x} Y:${r.y}`}</Text>
-              </Pressable>
-            ))}
+            {(() => {
+              const keyOf = (r: (typeof rows)[number]) => `${r.name}@${r.x}:${r.y}`;
+              const done = new Set((relocated[hive.id] ?? []).filter((k) => rows.some((r) => keyOf(r) === k)));
+              const left = rows.filter((r) => !done.has(keyOf(r)));
+              return (
+                <>
+                  <Row style={{ justifyContent: 'space-between', marginTop: space.sm }}>
+                    <Text style={type.heading}>Relocation checklist</Text>
+                    <Text style={[type.numberSmall, { color: palette.success }]}>{done.size}/{rows.length}</Text>
+                  </Row>
+                  <Text style={type.caption}>Tick each castle once it has moved. Saved on this device only; tap a row to copy its coordinates.</Text>
+                  {rows.map((r, i) => {
+                    const k = keyOf(r); const on = done.has(k);
+                    return (
+                      <View key={`${r.name}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: palette.border }}>
+                        <Pressable onPress={() => { haptic(); toggleRelocated(hive.id, k); }} accessibilityRole="checkbox" accessibilityState={{ checked: on }} hitSlop={8}
+                          style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? palette.success : palette.textMuted, backgroundColor: on ? palette.success : 'transparent' }} />
+                        <Pressable onPress={() => copy(`X:${r.x} Y:${r.y}`, `${r.name}: X:${r.x} Y:${r.y}`)} accessibilityRole="button" style={{ flex: 1, flexDirection: 'row' }}>
+                          <Text style={[type.body, { flex: 1, opacity: on ? 0.55 : 1 }]} numberOfLines={1}>{r.name}</Text>
+                          <Text style={[type.caption, { color: on ? palette.success : palette.gold, marginRight: space.sm }]}>{on ? 'Moved' : 'Waiting'}</Text>
+                          <Text style={type.numberSmall}>{`X:${r.x} Y:${r.y}`}</Text>
+                        </Pressable>
+                      </View>
+                    );
+                  })}
+                  <Row style={{ flexWrap: 'wrap', marginTop: space.sm }}>
+                    <View style={{ flex: 1, minWidth: 140 }}><Button variant="secondary" icon={Copy} label="Copy outstanding" onPress={() => copy(left.map((r) => `${r.name}: X:${r.x} Y:${r.y}`).join('\n') || 'Everyone has moved.', `${left.length} still to move.`)} /></View>
+                    {done.size ? <View style={{ flex: 1, minWidth: 140 }}><Button variant="ghost" label="Clear ticks" onPress={() => toggleRelocated(hive.id, null)} /></View> : null}
+                  </Row>
+                </>
+              );
+            })()}
           </>
         );
       })()}
