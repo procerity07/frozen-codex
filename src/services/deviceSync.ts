@@ -8,7 +8,7 @@ import { uuid } from 'expo-modules-core';
 import { AppState, Platform } from 'react-native';
 import { heroes } from '@/data/seed';
 import { BACKUP_SCHEMA, validateBackup } from '@/lib/backupSchema';
-import { unitKey, codeFromBytes, dropOldTombstones, fingerprint, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '@/lib/syncCore';
+import { changeTime, unitKey, codeFromBytes, dropOldTombstones, fingerprint, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '@/lib/syncCore';
 import { saveRecovery } from '@/services/backup';
 import { listHeroes } from '@/db/repo';
 import { defaultState, PROFILE_KEYS, selectPersisted, useAppStore, type PersistedState } from '@/store/useAppStore';
@@ -68,20 +68,28 @@ function randomBytes(n: number): Uint8Array {
 
 export function newCode(): string { return codeFromBytes(randomBytes(16)); }
 
-/** Local clock that never goes backwards, so a later change always has a later time. */
-function clock(seen: LinkInfo['seen']): number {
-  let max = 0;
-  for (const s of Object.values(seen)) if (s.t > max) max = s.t;
-  return Math.max(Date.now(), max + 1);
+/** How far this device's clock is from the link store's clock, so a phone set to the wrong time doesn't decide
+ *  which change is newer. Updated from every answer the store gives. */
+let clockOffset = 0;
+function noteServerTime(serverNow: unknown, sentAt: number) {
+  if (typeof serverNow !== 'number' || !Number.isFinite(serverNow)) return;
+  clockOffset = serverNow - (sentAt + Date.now()) / 2;
 }
+
+/** Change time for this device's edits: store time, never going backwards. */
+function clock(seen: LinkInfo['seen']): number { return changeTime(Date.now(), clockOffset, seen); }
 
 interface Remote { rev: number; units: Units }
 
 async function request(method: string, id: string, body?: unknown): Promise<Response> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20_000);
+  const sentAt = Date.now();
   try {
-    return await fetch(`${SYNC_URL}/v1/box/${id}`, { method, signal: ctrl.signal, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+    const res = await fetch(`${SYNC_URL}/v1/box/${id}`, { method, signal: ctrl.signal, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+    const now = Number(res.headers.get('X-Store-Time'));
+    if (now) noteServerTime(now, sentAt);
+    return res;
   } catch { throw new Error('Could not reach the link store. Check your internet connection.'); }
   finally { clearTimeout(timer); }
 }
@@ -156,7 +164,14 @@ async function applyMerged(merged: Units, profileId: string, before: string): Pr
   return { status: 'applied', dropped: Object.keys(wanted).filter((u) => !(u in after)) };
 }
 
-let running: Promise<void> | null = null;
+/** Linking, joining, syncing and unlinking all run one at a time through this queue. */
+let chain: Promise<unknown> = Promise.resolve();
+function serial<T>(fn: () => Promise<T>): Promise<T> {
+  const p = chain.then(fn);
+  chain = p.catch(() => undefined);
+  return p;
+}
+let pendingSync: Promise<void> | null = null;
 /** Set when this device was unlinked because the online copy was deleted elsewhere. */
 export let unlinkNotice = '';
 export function clearUnlinkNotice() { unlinkNotice = ''; }
@@ -166,9 +181,14 @@ async function stillLinked(link: LinkInfo) { return (await getLink())?.code === 
 
 /** Sends this device's changes and gets the other devices' changes. Safe to call often. */
 export function syncNow(): Promise<void> {
-  if (running) return running;
-  running = (async () => {
-    const link = await getLink();
+  if (pendingSync) return pendingSync;
+  pendingSync = serial(doSync).finally(() => { pendingSync = null; });
+  return pendingSync;
+}
+
+async function doSync(): Promise<void> {
+  {
+    let link = await getLink();
     if (!link || !syncAvailable()) return;
     if (useAppStore.getState().activeProfile !== link.profileId) return;
     busy = true; emit();
@@ -200,6 +220,13 @@ export function syncNow(): Promise<void> {
         if (applied.status === 'moved') return;
         if (applied.status === 'stale') continue; // The player changed something meanwhile: start again with it.
         if (!(await stillLinked(link))) return;
+        // Remember what was just applied with its real change times, before uploading. If the upload is refused
+        // (another device saved first) or the app closes, downloaded values are never mistaken for new local edits.
+        const dropped = new Set(applied.status === 'applied' ? applied.dropped : []);
+        const nextSeen: LinkInfo['seen'] = {};
+        for (const [u, r] of Object.entries(merged)) nextSeen[u] = { f: r.v === undefined ? '-' : fingerprint(r.v), t: r.t, ...(dropped.has(u) ? { keep: true } : {}) };
+        link = { ...link, seen: nextSeen };
+        await saveLink(link);
         let rev = remote.rev;
         if (fingerprint(merged) !== fingerprint(remote.units)) {
           const data = seal(key, JSON.stringify({ schema: BACKUP_SCHEMA, units: merged }), randomBytes(12));
@@ -209,32 +236,27 @@ export function syncNow(): Promise<void> {
           if (!res.ok) throw new Error(`The link store answered with an error (${res.status}). Try again later.`);
           rev = ((await res.json()) as { rev: number }).rev;
         }
-        const dropped = new Set(applied.status === 'applied' ? applied.dropped : []);
-        const nextSeen: LinkInfo['seen'] = {};
-        for (const [u, r] of Object.entries(merged)) nextSeen[u] = { f: r.v === undefined ? '-' : fingerprint(r.v), t: r.t, ...(dropped.has(u) ? { keep: true } : {}) };
         if (!(await stillLinked(link))) return;
-        await saveLink({ ...link, seen: nextSeen, rev, lastSync: new Date().toISOString(), lastError: undefined });
+        link = { ...link, rev, lastSync: new Date().toISOString(), lastError: undefined };
+        await saveLink(link);
         return;
       }
       throw new Error('Your data kept changing while syncing. Try Sync now again in a moment.');
     } catch (e) {
       const cur = await getLink();
-      if (cur && cur.code === link.code) await saveLink({ ...cur, lastError: e instanceof Error ? e.message : String(e) });
+      if (cur && link && cur.code === link.code) await saveLink({ ...cur, lastError: e instanceof Error ? e.message : String(e) });
       throw e;
     } finally {
       busy = false; emit();
     }
-  })().finally(() => { running = null; });
-  return running;
+  }
 }
 
-/** Waits for a sync that is already running, so linking and unlinking never overlap with one. */
-async function settle() { if (running) await running.catch(() => undefined); }
 
 /** Starts a new link from this device's data. Returns the code to enter on the other device. */
-export async function createLink(): Promise<string> {
+export function createLink(): Promise<string> { return serial(createLinkNow); }
+async function createLinkNow(): Promise<string> {
   if (!syncAvailable()) throw new Error('Linking is not available in this version.');
-  await settle();
   const code = newCode();
   unlinkNotice = '';
   // Settings still at their starting values count as oldest, so they never replace real data from a device linked later.
@@ -242,17 +264,17 @@ export async function createLink(): Promise<string> {
   const seen: LinkInfo['seen'] = {};
   for (const [u, v] of Object.entries(profileUnits(useAppStore.getState()))) if (u in defaults && fingerprint(defaults[u]) === fingerprint(v)) seen[u] = { f: fingerprint(v), t: 0 };
   await saveLink({ code, profileId: useAppStore.getState().activeProfile, seen, rev: 0 });
-  try { await syncNow(); } catch (e) { await saveLink(null); throw e; }
+  try { await doSync(); } catch (e) { await saveLink(null); throw e; }
   return code;
 }
 
 /** Joins a link made on another device. Where both devices have the same thing, the other device's copy is
  *  kept; anything only this device has is added. A recovery copy of this profile is saved first. */
-export async function joinLink(text: string): Promise<void> {
+export function joinLink(text: string): Promise<void> { return serial(() => joinLinkNow(text)); }
+async function joinLinkNow(text: string): Promise<void> {
   if (!syncAvailable()) throw new Error('Linking is not available in this version.');
   const code = normalizeCode(text);
   if (!code) throw new Error('That is not a whole link code. It has 25 letters and numbers, like ABCDE-FGHJK-MNPQR-STVWX-YZ012.');
-  await settle();
   const profileId = useAppStore.getState().activeProfile;
   const remote = await fetchRemote(code);
   if (!remote) throw new Error('No linked data was found for this code. Check the code, or link again from the other device.');
@@ -269,14 +291,14 @@ export async function joinLink(text: string): Promise<void> {
   const seen: LinkInfo['seen'] = {};
   for (const [u, v] of Object.entries(profileUnits(useAppStore.getState()))) seen[u] = { f: fingerprint(v), t: u in defaults && fingerprint(defaults[u]) === fingerprint(v) ? 0 : 1 };
   unlinkNotice = '';
-  await saveLink({ code, profileId, seen, rev: 0 });
-  try { await syncNow(); } catch (e) { await saveLink(null); throw e; }
+  await saveLink({ code, profileId, seen, rev: remote.rev });
+  try { await doSync(); } catch (e) { await saveLink(null); throw e; }
 }
 
 /** Stops syncing on this device. Its data stays. With `deleteOnline`, the scrambled copy in the link store is
  *  removed too, which also stops every other device linked with this code. */
-export async function unlink(deleteOnline: boolean): Promise<void> {
-  await settle();
+export function unlink(deleteOnline: boolean): Promise<void> { return serial(() => unlinkNow(deleteOnline)); }
+async function unlinkNow(deleteOnline: boolean): Promise<void> {
   const link = await getLink();
   if (!link) return;
   // Unlinked first, so no sync can start and upload the copy again while it is being deleted.

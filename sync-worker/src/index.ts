@@ -15,8 +15,10 @@ const cors = {
   'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Max-Age': '86400',
+  'Access-Control-Expose-Headers': 'X-Store-Time',
 };
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+/** Every answer carries the store's clock, so devices with a wrong clock can correct their change times. */
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Store-Time': String(Date.now()) } });
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {

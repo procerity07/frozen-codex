@@ -99,6 +99,19 @@ export function open(key: Uint8Array, data: string): string {
 
 // ---------------------------------------------------------------- merging
 
+/**
+ * The change time for an edit made now: this device's clock corrected by `offset` (the link store's clock minus
+ * this device's), and always later than every change already seen, so a device whose clock is set wrong can't
+ * make its edits look older or newer than they are by more than the correction leaves.
+ * Two edits to the same thing: the later change time wins; an exact tie goes to the larger fingerprint, so every
+ * device picks the same one.
+ */
+export function changeTime(localNow: number, offset: number, seen: Record<string, { t: number }>): number {
+  let max = 0;
+  for (const s of Object.values(seen)) if (s.t > max) max = s.t;
+  return Math.max(Math.round(localNow + offset), max + 1);
+}
+
 /** One piece of synced data, with the time it was last changed. No `v` means it was deleted. */
 export interface Unit { t: number; v?: unknown }
 export type Units = Record<string, Unit>;
@@ -127,13 +140,12 @@ export function splitUnits(data: Record<string, unknown>, keys: readonly string[
         for (const [id, item] of Object.entries(v as Record<string, unknown>)) out[`${k}/${id}`] = item;
       }
     } else if ((NESTED as readonly string[]).includes(k) && isMap(v)) {
-      const scalars: Record<string, unknown> = {};
       const maps: string[] = [];
       for (const [f, fv] of Object.entries(v)) {
         if (isMap(fv)) { maps.push(f); for (const [id, item] of Object.entries(fv)) out[`${k}.${f}/${id}`] = item; }
-        else scalars[f] = fv;
+        else if (fv !== undefined) out[`${k}.${f}`] = fv;
       }
-      out[k] = { ...scalars, _maps: maps.sort() };
+      out[k] = { _maps: maps.sort() };
     } else out[k] = v;
   }
   return out;
@@ -146,8 +158,11 @@ export function joinUnits(units: Record<string, unknown>, keys: readonly string[
   for (const k of keys) if ((BY_ITEM as readonly string[]).includes(k)) out[k] = k === 'hives' ? [] : {};
   const hives: { _order: number }[] = [];
   const nested: [string, string, string, unknown][] = [];
+  const scalarsNested: [string, string, unknown][] = [];
   for (const [u, v] of Object.entries(units)) {
     const slash = u.indexOf('/');
+    const dot0 = u.indexOf('.');
+    if (slash < 0 && dot0 > 0) { scalarsNested.push([u.slice(0, dot0), u.slice(dot0 + 1), v]); continue; }
     if (slash < 0) {
       if (!keys.includes(u)) continue;
       if ((NESTED as readonly string[]).includes(u) && isMap(v) && Array.isArray(v._maps)) {
@@ -164,6 +179,9 @@ export function joinUnits(units: Record<string, unknown>, keys: readonly string[
     if (!keys.includes(k)) continue;
     if (k === 'hives') hives.push(v as { _order: number });
     else (out[k] as Record<string, unknown>)[u.slice(slash + 1)] = v;
+  }
+  for (const [k, f, v] of scalarsNested) {
+    if (keys.includes(k) && isMap(out[k])) (out[k] as Record<string, unknown>)[f] = v;
   }
   for (const [k, f, id, v] of nested) {
     if (!keys.includes(k) || !isMap(out[k])) continue;

@@ -1,5 +1,5 @@
 /** Checks device linking: codes, keys, locking, and merging between two devices. */
-import { unitKey, codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '../src/lib/syncCore';
+import { changeTime, unitKey, codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '../src/lib/syncCore';
 
 let passed = 0;
 function ok(cond: unknown, msg: string) {
@@ -182,5 +182,42 @@ for (const d of [cphone, cpc]) {
   const c = d.data.citadel as { equipLevels: Record<string, number>; buildingLevels: Record<string, number> };
   ok(c.equipLevels['gear.1'] === 9 && c.buildingLevels.farm === 7, 'gear changed on the phone and a building changed on the computer are both kept');
 }
+
+// Citadel settings each sync on their own.
+const cs = splitUnits({ citadel: { from: 20, to: 25, levelSet: true, owned: {} } }, CK);
+ok('citadel.from' in cs && 'citadel.to' in cs && 'citadel.levelSet' in cs, 'citadel level, target and "level set" are separate units');
+const a1: CDev = { data: { citadel: { from: 20, to: 25, owned: {} } }, seen: {} };
+let s1 = csync(a1, {}, 10);
+const a2: CDev = { data: clone(a1.data), seen: clone(a1.seen) };
+a1.data.citadel.from = 21;
+a2.data.citadel.to = 30;
+s1 = csync(a1, s1, 20); s1 = csync(a2, s1, 21); s1 = csync(a1, s1, 22);
+ok(a1.data.citadel.from === 21 && a1.data.citadel.to === 30 && a2.data.citadel.from === 21 && a2.data.citadel.to === 30, 'level changed on one device and target on the other are both kept');
+// Data saved by the previous app version (whole citadel in one unit) still reads correctly.
+const oldFormat: Units = { citadel: { t: 5, v: { from: 18, to: 25, owned: { food: 2 }, equipLevels: { g: 3 } } } };
+const fromOld = joinUnits(liveValues(oldFormat), CK).citadel as Record<string, unknown>;
+ok(fromOld.from === 18 && fingerprint(fromOld.equipLevels) === fingerprint({ g: 3 }), 'a citadel saved by the previous version is read in full');
+const mixed = joinUnits(liveValues(mergeUnits(oldFormat, { 'citadel.from': { t: 9, v: 19 } })), CK).citadel as Record<string, unknown>;
+ok(mixed.from === 19 && fingerprint(mixed.owned) === fingerprint({ food: 2 }), 'a newer single setting from this version applies on top of old-format data');
+
+// Downloaded values are not re-stamped as local edits on the next try.
+const dl: CDev = { data: { citadel: { from: 1, to: 2, owned: {} } }, seen: {} };
+csync(dl, {}, 1);
+const remoteNewer: Units = { 'citadel.from': { t: 500, v: 150 }, citadel: { t: 1, v: { _maps: ['owned'] } } };
+csync(dl, remoteNewer, 600);
+const restamped = stampLocal(splitUnits(dl.data, CK), dl.seen, 700);
+ok(dl.data.citadel.from === 150 && restamped['citadel.from']!.t === 500, 'a value just downloaded keeps its original change time when the sync is retried');
+const third: Units = { ...remoteNewer, 'citadel.from': { t: 650, v: 160 } };
+const after = mergeUnits(third, Object.fromEntries(Object.entries(restamped).map(([u, r]) => [u, { t: r.t, v: splitUnits(dl.data, CK)[u] }])));
+ok(after['citadel.from']!.v === 160, 'a newer save from another device still wins after the retry');
+
+// Wrong device clocks.
+ok(changeTime(1_000, 0, {}) === 1_000, 'with a correct clock the change time is the time now');
+ok(changeTime(1_000, 5_000, {}) === 6_000, 'a clock running 5 s slow is corrected by the store time');
+ok(changeTime(9_000, -8_000, {}) === 1_000, 'a clock running 8 s fast is corrected by the store time');
+ok(changeTime(1_000, 0, { x: { t: 50_000 } }) === 50_001, 'a change is always later than every change already seen, even with a clock set in the past');
+const slowPhone = changeTime(1_000, 60_000, {});
+const pcNow = changeTime(61_000, 0, {});
+ok(Math.abs(slowPhone - pcNow) < 1, 'a phone a minute behind and a correct computer agree on the time once corrected');
 
 console.log(`Device link checks passed: ${passed}`);
