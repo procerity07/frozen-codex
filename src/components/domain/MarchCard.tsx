@@ -60,7 +60,7 @@ export function MarchCard({ heroes, roster, detail, onModeChange }: { heroes: He
             ? `Four ${troop} heroes plus one off-type: in Monster Dens only four same-type troop skills activate. Best fifth: a hybrid whose skill boosts ${troop}, otherwise an all-troop ATK hero (e.g. Sodoma, Freya, Tutanhet).`
             : `Five ${troop} heroes. Good while you are building up your heroes.`}
         </Text>
-        <Text style={[type.caption, { marginTop: space.sm }]}>Ranked by troop skill strength: enhancement (+3 = 200%, +5 = 500%) weighted by stars, so a 4★ +5 beats a 5★ +3 but a 5★ +4 beats a 2★ +5; then stars, then skills that boost {troop}, then level. In a hybrid formation the fifth hero is another troop type with a {troop} ATK skill (hybrid) or a Troop ATK skill; heroes that only boost their own type are never used.</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Ranked by troop skill strength: any 3★ or higher hero at +5 comes first, ahead of every hero below +5. After that, enhancement (+3 = 200%, +5 = 500%) weighted by stars, so a 5★ +4 beats a 2★ +5; then stars, then skills that boost {troop}, then level. In a hybrid formation the fifth hero is another troop type with a {troop} ATK skill (hybrid) or a Troop ATK skill; heroes that only boost their own type are never used.</Text>
         </>} />
       </Card>
       </CollapsibleSection>

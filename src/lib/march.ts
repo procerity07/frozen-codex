@@ -3,6 +3,7 @@
  *
  * Rules (from experienced players):
  * - Civil heroes never go in a march.
+ * - A 3★+ hero at +5 always comes before any hero below +5.
  * - Enhancement beats stars: the main troop skill is 100/120/150/200/300/500% of troop ATK from Hero0 to +5,
  *   so a +5 hero (500%) outranks a higher-star hero at +2 (150%).
  * - Beginner: five heroes of the chosen troop type.
@@ -63,7 +64,9 @@ function score(p: { entry: RosterEntry; mainPct: number; helps: Buff[] }, type: 
   // base stats, so the skill is weighted by star rarity: a 4★ +5 (500 x 0.8 = 400) beats a 5★ +3 (200), and a
   // 5★ +4 (300) beats a 2★ +5 (500 x 0.4 = 200). Stars break exact ties, then skills for the type, then level.
   const starWeight = ({ 2: 0.4, 3: 0.6, 4: 0.8, 5: 1, 6: 1.2 } as Record<number, number>)[p.entry.stars] ?? 1;
-  return p.mainPct * starWeight * 1_000_000 + p.entry.stars * 10_000 + buffs + p.entry.level / 100;
+  // A 3★ or higher hero at +5 always comes before any hero below +5 (whatever its stars).
+  const maxed = p.entry.enhancement >= 5 && p.entry.stars >= 3 ? 1e12 : 0;
+  return maxed + p.mainPct * starWeight * 1_000_000 + p.entry.stars * 10_000 + buffs + p.entry.level / 100;
 }
 
 export interface MarchPlan { type: MarchType; mode: MarchMode; picks: MarchPick[]; notes: string[] }

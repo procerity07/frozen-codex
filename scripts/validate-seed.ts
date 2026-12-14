@@ -386,6 +386,17 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   ok(sodomaVs[0]?.hero.name === 'Tania' && sodomaVs[1]?.hero.name === 'Sodoma', 'Cavalry ATK hero ranks above all-troop Sodoma at the same enhancement; Sodoma still used');
   const beg = recommendMarch(seed.heroes, r, 'Cavalry', 'beginner');
   ok(beg.picks.filter((p) => p.hero.unitType === 'Cavalry').length === 5, 'beginner march: five of the chosen type');
+  {
+    const cav = seed.heroes.filter((h) => h.unitType === 'Cavalry');
+    const five = cav.find((h) => h.rarity === 5)!;
+    const three = cav.filter((h) => h.rarity === 3).slice(0, 1);
+    const rr: Record<string, RosterEntry> = {};
+    for (const h of cav.filter((h) => h.id !== five.id && h.rarity !== 3).slice(0, 4)) rr[h.id] = { stars: Math.max(4, h.rarity), enhancement: 5, level: 200 } as RosterEntry;
+    rr[five.id] = { stars: 5, enhancement: 4, level: 310 } as RosterEntry;
+    for (const h of three) rr[h.id] = { stars: 3, enhancement: 5, level: 130 } as RosterEntry;
+    const m = recommendMarch(seed.heroes, rr, 'Cavalry', 'beginner');
+    ok(three.length === 1 && m.picks.some((p) => p.hero.id === three[0]!.id) && !m.picks.some((p) => p.hero.id === five.id), 'march: a 3★ +5 hero is picked before a 5★ +4 hero');
+  }
   const three = seed.heroes.find((h) => h.rarity === 3 && h.unitType === 'Archer')!;
   const five = seed.heroes.find((h) => h.rarity === 5 && h.unitType === 'Archer' && h.id !== H('Freya').id)!;
   const rank = recommendMarch(seed.heroes, { [three.id]: e(3, 100, 5), [five.id]: e(5, 100, 2) }, 'Archer', 'beginner').picks;
