@@ -60,7 +60,11 @@ export default function SearchScreen() {
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [results, sel, q, focused]);
-  useEffect(() => { if (sel >= 0 && sel < results.length) listRef.current?.scrollToIndex({ index: sel, viewPosition: 0.5, animated: true }); }, [sel]);
+  const retries = useRef<{ n: number; t?: ReturnType<typeof setTimeout> }>({ n: 0 });
+  const resultsLen = useRef(results.length);
+  resultsLen.current = results.length;
+  useEffect(() => () => { if (retries.current.t) clearTimeout(retries.current.t); retries.current = { n: 0 }; }, [results, focused]);
+  useEffect(() => { retries.current.n = 0; if (sel >= 0 && sel < results.length) listRef.current?.scrollToIndex({ index: sel, viewPosition: 0.5, animated: true }); }, [sel]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Search' }} />
@@ -71,8 +75,15 @@ export default function SearchScreen() {
         ref={listRef}
         onScrollToIndexFailed={(info) => {
           // Not measured yet: jump close to it, then try again once those rows are drawn.
+          // At most 3 tries, cancelled if the results change or the screen is left, and never past the end of the list.
+          if (retries.current.n >= 3 || info.index >= results.length) return;
+          retries.current.n++;
           listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
-          setTimeout(() => listRef.current?.scrollToIndex({ index: info.index, viewPosition: 0.5, animated: true }), 60);
+          if (retries.current.t) clearTimeout(retries.current.t);
+          retries.current.t = setTimeout(() => {
+            retries.current.t = undefined;
+            if (info.index < resultsLen.current) listRef.current?.scrollToIndex({ index: info.index, viewPosition: 0.5, animated: true });
+          }, 60);
         }}
         data={results}
         keyExtractor={(r, i) => `${r.kind}-${r.title}-${i}`}

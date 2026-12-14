@@ -3,8 +3,9 @@ import { HIVE_COLOR_HEX, MEMBER_COLOR, coordsOf, type Hive } from '@/lib/hive';
 
 const KIND_FILL: Record<string, string> = { fort: '#B45309', gate: '#7C3AED', gather: '#0EA5E9', warehouse: '#0EA5E9', hospital: '#0EA5E9', outpost: '#16A34A', blocked: '#475569' };
 
-/** Website only: draws the plan's pieces (no map art) as a clean PNG and downloads it. Returns false elsewhere. */
-export function downloadHiveImage(h: Hive): boolean {
+/** Website only: draws the plan's pieces (no map art) as a clean PNG and downloads it.
+ *  Resolves true once the download has started, false if the image couldn't be made (or not on the website). */
+export async function downloadHiveImage(h: Hive): Promise<boolean> {
   if (Platform.OS !== 'web' || typeof document === 'undefined' || !h.pieces.length) return false;
   const pad = 3;
   const c0 = Math.min(...h.pieces.map((p) => p.col)) - pad, r0 = Math.min(...h.pieces.map((p) => p.row)) - pad;
@@ -46,12 +47,15 @@ export function downloadHiveImage(h: Hive): boolean {
     document.body.appendChild(a); a.click(); a.remove();
     done?.();
   };
-  if (canvas.toBlob) {
-    canvas.toBlob((blob) => {
-      if (blob) { const url = URL.createObjectURL(blob); save(url, () => setTimeout(() => URL.revokeObjectURL(url), 10_000)); }
-      else { try { save(canvas.toDataURL('image/png')); } catch { window.alert('The map image could not be created. Try zooming the plan to a smaller area.'); } }
-    }, 'image/png');
-  } else save(canvas.toDataURL('image/png'));
+  const blob = canvas.toBlob ? await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png')) : null;
+  if (blob) {
+    const url = URL.createObjectURL(blob);
+    save(url, () => setTimeout(() => URL.revokeObjectURL(url), 10_000));
+    return true;
+  }
+  const data = canvas.toDataURL('image/png');
+  if (!data.startsWith('data:image/png')) return false;
+  save(data);
   return true;
   } catch {
     return false;

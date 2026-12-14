@@ -887,7 +887,7 @@ function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { ope
             {Platform.OS === 'web' ? (
               <Row style={{ flexWrap: 'wrap', marginTop: space.sm }}>
                 <View style={{ flex: 1, minWidth: 140 }}><Button variant="secondary" label="Print list" onPress={() => { if (!printRelocation(text)) Alert.alert('Could not print', 'Allow pop-ups for this site and try again.'); }} /></View>
-                <View style={{ flex: 1, minWidth: 140 }}><Button icon={Download} variant="secondary" label="Save map image" onPress={() => downloadHiveImage(hive)} /></View>
+                <View style={{ flex: 1, minWidth: 140 }}><Button icon={Download} variant="secondary" label="Save map image" onPress={async () => { if (!(await downloadHiveImage(hive))) Alert.alert('Unable to create map image', 'Your hive plan has not been changed. Try again, or use the relocation list instead.'); }} /></View>
               </Row>
             ) : null}
             <Text style={[type.caption, { marginTop: space.xs }]}>Anyone can view the plan without changing yours: share the plan code and they import it as their own copy.</Text>

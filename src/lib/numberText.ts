@@ -14,6 +14,7 @@ export function parseNumberText(text: string, opts: { decimal?: boolean; negativ
   const left = Math.max(0, frac.length - zeros);
   if (left && !opts.decimal) return null; // whole-number box: any fraction left over is refused, not rounded
   if (left > 6) return null; // more precision than any field needs
+  if (digits.replace(/^0+/, '').length > 15) return null; // a number can only hold about 15 digits exactly
   const n = Number(left ? `${digits.slice(0, digits.length - left) || '0'}.${digits.slice(digits.length - left)}` : digits);
   if (!Number.isFinite(n)) return null;
   if (left === 0 && !Number.isSafeInteger(n)) return null;
