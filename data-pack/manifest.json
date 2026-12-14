@@ -1,6 +1,6 @@
 {
-  "version": 193,
-  "publishedAt": "2026-12-14T15:58:30.958Z",
+  "version": 194,
+  "publishedAt": "2026-12-14T16:08:33.848Z",
   "packs": {
     "heroes": [
       {
@@ -16496,25 +16496,6 @@
         "records": [
           "gear",
           "ascend:gear"
-        ],
-        "added": "2026-12-14"
-      },
-      {
-        "id": "ascend-totem-4",
-        "category": "Totems",
-        "activity": "equipment",
-        "title": "Totem 4★ → 5★ ascension cost",
-        "status": "missing",
-        "priority": 2,
-        "detail": "The Spinel and Crystal needed to take a Totem piece from 4★ to 5★ are not recorded.",
-        "where": "Lord Info → Totem → tap a 4★ piece → Ascend.",
-        "capture": [
-          "The piece and its current stars",
-          "The Spinel and Crystal amounts needed"
-        ],
-        "records": [
-          "totem",
-          "ascend:totem"
         ],
         "added": "2026-12-14"
       },
