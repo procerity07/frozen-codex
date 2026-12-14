@@ -1,6 +1,6 @@
 {
-  "version": 195,
-  "publishedAt": "2026-12-14T16:10:29.006Z",
+  "version": 196,
+  "publishedAt": "2026-12-14T16:13:19.885Z",
   "packs": {
     "heroes": [
       {
@@ -16186,24 +16186,6 @@
         ],
         "records": [
           "vip"
-        ],
-        "added": "2026-12-14"
-      },
-      {
-        "id": "building-level-1-time",
-        "category": "Buildings",
-        "title": "Build time for new camps and buildings at Lv. 1",
-        "activity": "building",
-        "status": "missing",
-        "priority": 3,
-        "detail": "The Lv. 1 build time is missing for Medical Tent, Dragon Lair, the three troop camps, Vehicle Workshop and Wishing Pool.",
-        "where": "Build menu → pick one of those buildings, before placing it.",
-        "capture": [
-          "The building name",
-          "The build time and cost"
-        ],
-        "records": [
-          "buildings"
         ],
         "added": "2026-12-14"
       },

@@ -52,12 +52,6 @@ const fixed: CodexRequest[] = [
     records: ['vip'], added: ADDED,
   },
   {
-    id: 'building-level-1-time', category: 'Buildings', title: 'Build time for new camps and buildings at Lv. 1', activity: 'building', status: 'missing', priority: 3,
-    detail: 'The Lv. 1 build time is missing for Medical Tent, Dragon Lair, the three troop camps, Vehicle Workshop and Wishing Pool.',
-    where: 'Build menu → pick one of those buildings, before placing it.', capture: ['The building name', 'The build time and cost'],
-    records: ['buildings'], added: ADDED,
-  },
-  {
     id: 'training-cost-stacking', category: 'Training', title: 'How training cost reductions add up', activity: 'training', status: 'verify', priority: 3,
     detail: 'The Training calculator adds cost reductions together. The game might combine them differently.',
     where: 'A troop camp → Train, with a known cost-reduction bonus active.', capture: ['The troop tier and amount', 'The cost shown', 'Your training cost reduction (Lord Details)'],
