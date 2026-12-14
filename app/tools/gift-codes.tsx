@@ -64,7 +64,7 @@ export default function GiftCodeVault() {
       <Card>
         <Text style={type.caption}>Saved locally for the redemption form</Text>
         <Row style={{ marginTop: space.sm }}>
-          <Field label="Server" value={realm.server} onChangeText={(v) => setRealm({ server: v })} placeholder="e.g. 412" keyboardType="numeric" />
+          <Field label="Realm (server) #" value={realm.number || realm.server} onChangeText={(v) => setRealm({ number: v, server: v })} placeholder="e.g. 412" keyboardType="numeric" />
           <Field label="Lord name" value={realm.lordName} onChangeText={(v) => setRealm({ lordName: v })} placeholder="Your lord" autoCapitalize="none" />
         </Row>
         <Row style={{ marginTop: space.md }}>
@@ -111,7 +111,7 @@ export default function GiftCodeVault() {
         </View>
       </Card>
 
-      <BottomSheet visible={sheet} onClose={() => setSheet(false)} title="Redeem gift code" subtitle={`Server ${realm.server || '—'} · ${realm.lordName || 'set your lord name'} · paste the copied code`} heightRatio={0.92} scroll={false}>
+      <BottomSheet visible={sheet} onClose={() => setSheet(false)} title="Redeem gift code" subtitle={`Realm ${realm.number || realm.server || '—'} · ${realm.lordName || 'set your lord name'} · paste the copied code`} heightRatio={0.92} scroll={false}>
         <View style={{ flex: 1, minHeight: 420, marginHorizontal: space.md, borderRadius: radius.md, overflow: 'hidden', borderWidth: 1, borderColor: palette.border }}>
           <WebView source={{ uri: GIFT_CODE_URL }} onLoadEnd={() => setLoading(false)} style={{ flex: 1, backgroundColor: palette.bg }} />
           {loading ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={palette.cyan} /></View> : null}

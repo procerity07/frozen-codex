@@ -75,11 +75,10 @@ export default function SettingsScreen() {
       <CollapsibleSection title="Account" icon={User} subtitle="Realm, lord name, first-time setup" initiallyOpen={false}>
             <Card>
         <Row>
-          <Field label="Realm #" value={s.realm.number} onChangeText={(v) => s.setRealm({ number: v })} keyboardType="numeric" placeholder="412" />
+          <Field label="Realm (server) #" value={s.realm.number || s.realm.server} onChangeText={(v) => s.setRealm({ number: v, server: v })} keyboardType="numeric" placeholder="412" />
           <NumberField label="Realm age, weeks (optional)" value={s.realm.ageWeeks} onChange={(n) => s.setRealm({ ageWeeks: n })} max={1000} />
         </Row>
         <Row style={{ marginTop: space.sm }}>
-          <Field label="Server" value={s.realm.server} onChangeText={(v) => s.setRealm({ server: v })} />
           <Field label="Lord name" value={s.realm.lordName} onChangeText={(v) => s.setRealm({ lordName: v })} autoCapitalize="none" />
         </Row>
         <Text style={[type.caption, { marginTop: space.sm }]}>Realm age decides which Radiant / Ace Hero Choice Card the Event Points Calculator shows.</Text>

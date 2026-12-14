@@ -35,7 +35,7 @@ export function MyAccount({ onOpenBattle }: { onOpenBattle?: () => void }) {
     return { key: k, title: name, done: n > 0, ratio: n / EQUIP_TOTALS[k], status: n ? `${n} of ${EQUIP_TOTALS[k]} entered · lowest Lv. ${Math.min(...lv)}` : 'Not entered', go: () => router.push('/progression?view=Equipment' as never) };
   };
   const items: Item[] = [
-    { key: 'lord', title: 'Lord and realm', done: !!(s.realm.lordName || s.realm.number), status: [s.realm.lordName, s.realm.number ? `Realm #${s.realm.number}` : '', `${s.castles.length} castle${s.castles.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '), go: () => router.push('/tools/settings') },
+    { key: 'lord', title: 'Lord and realm', done: !!(s.realm.lordName || s.realm.number || s.realm.server), status: [s.realm.lordName, s.realm.number || s.realm.server ? `Realm #${s.realm.number || s.realm.server}` : '', `${s.castles.length} castle${s.castles.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '), go: () => router.push('/tools/settings') },
     { key: 'troop', title: 'Main troop type', done: s.troopFocus !== 'All', status: s.troopFocus === 'All' ? 'Not picked' : s.troopFocus, extra: (
       <Row gap={6} style={{ marginTop: 6 }}>
         {(['Infantry', 'Cavalry', 'Archer'] as TroopFocus[]).map((f) => (
