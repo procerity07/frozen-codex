@@ -1,6 +1,6 @@
 {
-  "version": 198,
-  "publishedAt": "2026-12-14T16:15:38.418Z",
+  "version": 199,
+  "publishedAt": "2026-12-14T16:18:31.275Z",
   "packs": {
     "heroes": [
       {
@@ -16473,44 +16473,6 @@
         "priority": 2,
         "detail": "The Spinel and Crystal needed to take a Holystone piece from 3★ to 4★ are not recorded.",
         "where": "Lord Info → Holystone → tap a 3★ piece → Ascend.",
-        "capture": [
-          "The piece and its current stars",
-          "The Spinel and Crystal amounts needed"
-        ],
-        "records": [
-          "holystone",
-          "ascend:holystone"
-        ],
-        "added": "2026-12-14"
-      },
-      {
-        "id": "ascend-holystone-6",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Holystone 6★ → 7★ ascension cost",
-        "status": "missing",
-        "priority": 2,
-        "detail": "The Spinel and Crystal needed to take a Holystone piece from 6★ to 7★ are not recorded.",
-        "where": "Lord Info → Holystone → tap a 6★ piece → Ascend.",
-        "capture": [
-          "The piece and its current stars",
-          "The Spinel and Crystal amounts needed"
-        ],
-        "records": [
-          "holystone",
-          "ascend:holystone"
-        ],
-        "added": "2026-12-14"
-      },
-      {
-        "id": "ascend-holystone-7",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Holystone 7★ → 8★ ascension cost",
-        "status": "missing",
-        "priority": 2,
-        "detail": "The Spinel and Crystal needed to take a Holystone piece from 7★ to 8★ are not recorded.",
-        "where": "Lord Info → Holystone → tap a 7★ piece → Ascend.",
         "capture": [
           "The piece and its current stars",
           "The Spinel and Crystal amounts needed"
