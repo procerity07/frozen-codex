@@ -19,7 +19,7 @@ export function GoalsCard() {
   const roster = useAppStore((s) => s.roster);
   const [heroes, setHeroes] = useState<Hero[]>([]);
   useEffect(() => { if (Object.keys(wish).length) listHeroes().then(setHeroes).catch(() => undefined); }, [Object.keys(wish).length]);
-  const rows: { key: string; icon: typeof Castle; color: string; title: string; detail: string; ratio: number; href: Href }[] = [];
+  const rows: { key: string; icon: typeof Castle; color: string; title: string; detail: string; ratio: number | null; href: Href }[] = [];
   if (c.levelSet && c.to > c.from) {
     const next = citadelLevels.find((l) => l.level === c.from + 1);
     const req = next?.requires ?? [];
@@ -43,9 +43,12 @@ export function GoalsCard() {
     if (!h) continue;
     const e = roster[id];
     const parts = [w.stars > h.rarity ? `${w.stars}★` : null, w.enhancement ? `+${w.enhancement}` : null].filter(Boolean).join(' ');
-    const ratio = !e ? 0 : (Math.min(1, e.stars / w.stars) + (w.enhancement ? Math.min(1, e.enhancement / w.enhancement) : 1)) / 2;
+    // Steps left instead of a percentage: a star promotion and an enhancement level aren't equal amounts of work.
+    const st = e ? Math.max(0, w.stars - e.stars) : 0, en = e ? Math.max(0, w.enhancement - e.enhancement) : 0;
+    const left = [st ? `${st} star promotion${st > 1 ? 's' : ''}` : null, en ? `${en} enhancement level${en > 1 ? 's' : ''}` : null].filter(Boolean).join(' and ');
+    const ratio = e && !st && !en ? 1 : null;
     rows.push({ key: `w-${id}`, icon: Star, color: palette.gold, title: `${h.name}${parts ? ` to ${parts}` : ''}`, href: `/hero/${id}` as Href,
-      detail: e ? `Now ${e.stars}★ +${e.enhancement}` : 'Not owned yet', ratio });
+      detail: !e ? 'Not owned yet' : `Now ${e.stars}★ +${e.enhancement} · ${left ? `Left: ${left}` : 'Goal reached'}`, ratio });
   }
   if (!rows.length) return null;
   return (
@@ -56,7 +59,7 @@ export function GoalsCard() {
           <Card style={{ marginTop: space.sm }}>
             <Row gap={space.sm}><Icon size={18} color={color} /><Text style={[type.heading, { flex: 1 }]}>{title}</Text></Row>
             <Text style={[type.caption, { marginTop: 2 }]}>{detail}</Text>
-            <View style={{ marginTop: space.xs }}><ProgressBar ratio={ratio} color={ratio >= 1 ? palette.success : color} /></View>
+            {ratio === null ? null : <View style={{ marginTop: space.xs }}><ProgressBar ratio={ratio} color={ratio >= 1 ? palette.success : color} /></View>}
           </Card>
         </Pressable>
       ))}
