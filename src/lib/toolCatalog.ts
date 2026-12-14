@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import { Bell, Columns2, BookOpen, Brain, Building2, Castle, Crown, Database, Dumbbell, Flag, Gift, Hourglass, LayoutGrid, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, TrendingUp, Users } from 'lucide-react-native';
+import { Bell, Columns2, BookOpen, Brain, Building2, Castle, Crown, Database, Dumbbell, Flag, Gift, Hourglass, LayoutGrid, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, TrendingUp, Users } from 'lucide-react-native';
 
 export interface Tool { label: string; sub: string; icon: LucideIcon; href: Href; keys?: string }
 /** Only tools that exist in the app; each opens its screen (or the right section of a tab). */
@@ -16,6 +16,7 @@ export const GROUPS: { title: string; tools: Tool[] }[] = [
     { label: 'Buildings', sub: 'Levels and what to build next', icon: Building2, href: '/tools/buildings', keys: 'upgrade' },
     { label: 'Equipment', sub: 'Gear, runes, totems and holystones', icon: TrendingUp, href: '/progression?view=Equipment', keys: 'gear rune totem essence' },
     { label: 'Items that expire', sub: 'Event currencies to spend or keep', icon: Hourglass, href: '/tools/item-expiry', keys: 'expiry currency resource save spend' },
+    { label: 'Where items score', sub: 'Which event days give points for an item', icon: Target, href: '/tools/item-scoring', keys: 'spend save score points item speedup diamond essence event' },
     { label: 'Troop training', sub: 'Cost and time to train troops', icon: Dumbbell, href: '/tools/training', keys: 'train troops soldiers resources speed' },
     { label: 'Scan equipment', sub: 'Read levels from screenshots', icon: ScanLine, href: '/tools/scan-equipment', keys: 'screenshot ocr' },
   ] },

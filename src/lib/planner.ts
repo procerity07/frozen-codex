@@ -40,7 +40,7 @@ export interface DoubleDipRow {
 
 /** Lines that describe what a player receives (rank prizes, phase chests), not what earns points.
  *  Left out of matching so a reward like Diamonds or Dragon items isn't read as a way to score. */
-const REWARD_LINE = /^(daily rank|total rank|rank|phases?|rewards?)\b/i;
+export const REWARD_LINE = /^(daily rank|total rank|rank|phases?|rewards?)\b/i;
 
 const dayText = (eventId: string, weekday: Weekday) => {
   const d = cycleDays.find((c) => c.eventId === eventId)?.days.find((x) => x.weekday === weekday);
