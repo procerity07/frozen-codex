@@ -18,7 +18,9 @@ export function PointsPlanner({ prefix }: { prefix: 'AL' | 'AR' }) {
   const reset = useAppStore((s) => s.resetBag);
   const keys = DAY_KEYS.filter((k) => k.startsWith(prefix));
   const [day, setDay] = useState<BagDayKey>(keys[0]!);
-  const [earned, setEarned] = useState(0);
+  const [earnedByDay, setEarnedByDay] = useState<Partial<Record<BagDayKey, number>>>({});
+  const earned = earnedByDay[day] ?? 0;
+  const setEarned = (n: number) => setEarnedByDay((m) => ({ ...m, [day]: n }));
 
   const result = useMemo(() => bagPoints(bagItems, inv, day), [inv, day]);
   const dayVerified = bagItems.filter((i) => i.points[day]).every((i) => i.verifiedDays?.includes(day));
@@ -50,13 +52,13 @@ export function PointsPlanner({ prefix }: { prefix: 'AL' | 'AR' }) {
             <Text style={type.caption}>Points from your bag</Text>
             <Text style={[type.numberLarge, { color: palette.cyan }]}>{fmtFull(result.total)}</Text>
           </View>
-          {isAL || isAR ? <ProgressRing ratio={progress.ratio} label={`${Math.round(progress.ratio * 100)}%`} sub={`Phase ${progress.reached.length}/6`} color={isAL ? palette.gold : palette.cyan} /> : null}
+          {isAL || isAR ? <ProgressRing ratio={progress.ratio} label={`${Math.round(progress.ratio * 100)}%`} sub={`Phase ${progress.reached.length}/${phases.length}`} color={isAL ? palette.gold : palette.cyan} /> : null}
         </Row>
         {isAL || isAR ? (
           <>
-            <View style={{ marginTop: space.md }}><NumberField label="Points already earned this cycle" value={earned} onChange={setEarned} /></View>
+            <View style={{ marginTop: space.md }}><NumberField label={`Points already earned on Day ${dayNo}`} value={earned} onChange={setEarned} /></View>
             <Text style={[type.bodySecondary, { marginTop: space.sm }]}>
-              {progress.next ? `${fmtFull(progress.remaining)} pts to Phase ${progress.next.phase}: ${progress.next.reward}` : 'All 6 phases reached.'}
+              {progress.next ? `${fmtFull(progress.remaining)} pts to Phase ${progress.next.phase}: ${progress.next.reward}` : `All ${phases.length} phases reached.`}
             </Text>
           </>
         ) : null}
@@ -73,7 +75,7 @@ export function PointsPlanner({ prefix }: { prefix: 'AL' | 'AR' }) {
               <Row key={i.id} style={{ justifyContent: 'space-between', marginTop: 6 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={type.body}>{i.label}</Text>
-                  <Text style={type.caption}>{fmtFull(per)} pts / {i.unit}{have ? ` · you have ${fmtFull(have)}` : ''}</Text>
+                  <Text style={type.caption}>{fmtFull(per)} pts / {i.unit} · {i.verifiedDays?.includes(day) ? 'in-game' : 'estimated'}{have ? ` · you have ${fmtFull(have)}` : ''}</Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
                   <Text style={[type.numberSmall, { color: palette.gold }]}>{fmtFull(n)}</Text>
