@@ -20,6 +20,7 @@ import { CycleWeekPicker } from '@/components/domain/CycleWeekPicker';
 import { TodayEvents } from '@/components/domain/TodayEvents';
 import { ExpiringSoon } from '@/components/domain/ExpiringSoon';
 import { GoalsCard } from '@/components/domain/GoalsCard';
+import { UpdateCastle } from '@/components/domain/UpdateCastle';
 import { ALL_TOOLS, DEFAULT_FAVOURITES, MAX_FAVOURITES, type Tool } from '@/lib/toolCatalog';
 import { TodayPlan } from '@/components/domain/TodayPlan';
 import { useDesktop } from '@/lib/layout';
@@ -80,6 +81,7 @@ export default function HomeScreen() {
       <GetStarted />
       <ExpiringSoon rows={rows} now={now} />
       <GoalsCard />
+      <UpdateCastle />
       <Row style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: space.md }}>
         <Text style={type.title}>Your daily briefing</Text>
         <Text style={[type.body, { color: palette.cyan }]}>{cycle} week</Text>
