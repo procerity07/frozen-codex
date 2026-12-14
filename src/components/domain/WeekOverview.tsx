@@ -8,7 +8,9 @@ import { palette, radius, space, type } from '@/theme';
 import { Badge, Card, Row, Screen, SectionHeader } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
-import { twoWeekCalendar } from '@/lib/schedule';
+import { twoWeekCalendar, royalArmsRaceDays } from '@/lib/schedule';
+import { keyFor } from '@/lib/eventPrep';
+import { bagItems } from '@/data/seed';
 import { formatDuration, utcWeekStart } from '@/lib/time';
 import { timeForWeek } from '@/lib/allianceTimes';
 
@@ -81,6 +83,10 @@ export function WeekOverview() {
       {thisWeek.map((d, i) => {
         const big = d.events.filter((e) => BIG.has(e.category) || e.category === 'Weekly');
         const past = i < todayIdx;
+        // Items from the points planner that score on this day of the week's Ace Lord / Arms Race (fixed schedule).
+        const key = keyFor(d.cycle === 'Ace Lord' ? 'AL' : 'AR', i + 1);
+        const scores = key ? [...new Set(bagItems.filter((x) => x.points[key]).map((x) => x.group))] : [];
+        const royal = royalArmsRaceDays(seedEvents).includes(DAY[i] as never);
         return (
           <View key={i} style={{ flexDirection: 'row', gap: space.sm, paddingVertical: 6, paddingHorizontal: space.sm, marginBottom: 4, borderRadius: radius.md, backgroundColor: i === todayIdx ? palette.surface : 'transparent', borderWidth: i === todayIdx ? 1 : 0, borderColor: palette.cyan, opacity: past ? 0.5 : 1 }}>
             <View style={{ width: 44 }}>
@@ -89,12 +95,16 @@ export function WeekOverview() {
             </View>
             <View style={{ flex: 1 }}>
               {d.themes[0] ? <Text style={type.body}><Text style={{ color: palette.gold }}>{d.themes[0].label.replace(/ · Day \d/, '')} D{i + 1}:</Text> {d.themes[0].theme}</Text> : null}
+              {scores.length ? <Text style={[type.caption, { color: palette.success }]}>Items that score: {scores.join(', ')}</Text> : null}
+              {royal ? <Text style={type.caption}>Royal Arms Race: each slot's theme is drawn at random</Text> : null}
               {big.length ? <Text style={type.caption} numberOfLines={2}>{big.slice(0, 4).map((e) => e.name.replace(' (Event)', '')).join(' · ')}{big.length > 4 ? ` · +${big.length - 4} more` : ''}</Text> : null}
             </View>
             {i === todayIdx ? <Badge label="Today" color={palette.cyan} /> : null}
           </View>
         );
       })}
+
+      <Pressable onPress={() => router.push('/tools/item-scoring')}><Text style={[type.caption, { color: palette.cyan, marginTop: 2 }]}>Look up where a specific item scores →</Text></Pressable>
 
       <SectionHeader title="Your alliance times" icon={Clock} />
       <Card>

@@ -6,7 +6,7 @@ import { cycleForDate, utcDayOfWeek } from './time';
 export interface PrepDay { key: BagDayKey; day: number; label: string; items: BagItem[]; isToday: boolean }
 export interface EventPrep { event: 'Ace Lord' | 'Arms Race'; eventId: string; today: PrepDay | null; later: PrepDay[]; holdBack: BagItem[] }
 
-const keyFor = (prefix: 'AL' | 'AR', day: number): BagDayKey | null => {
+export const keyFor = (prefix: 'AL' | 'AR', day: number): BagDayKey | null => {
   const k = (prefix === 'AR' && day >= 6 ? 'AR6' : `${prefix}${day}`) as BagDayKey;
   return k in bagDayLabels ? k : null;
 };
