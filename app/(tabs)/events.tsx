@@ -1,4 +1,6 @@
 import { WeekOverview } from '@/components/domain/WeekOverview';
+import { WeekGrid } from '@/components/domain/WeekGrid';
+import { useDesktop } from '@/lib/layout';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -52,9 +54,11 @@ function CalendarView() {
   const todayKey = now.toISOString().slice(0, 10);
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [showPast, setShowPast] = useState(false);
+  const desktop = useDesktop();
   return (
-    <Screen>
+    <Screen wide={desktop}>
       <Text style={[type.caption, { marginBottom: space.sm }]}>Times in UTC · your device is {localOffsetLabel(now)}</Text>
+      {desktop ? <WeekGrid days={days} todayKey={todayKey} /> : null}
       {days.some((d) => d.date.toISOString().slice(0, 10) < todayKey) ? (
         <Pressable onPress={() => setShowPast(!showPast)} style={{ paddingVertical: space.sm }}>
           <Text style={[type.caption, { color: palette.cyan }]}>{showPast ? 'Hide past days' : `Show past days (${days.filter((d) => d.date.toISOString().slice(0, 10) < todayKey).length})`}</Text>

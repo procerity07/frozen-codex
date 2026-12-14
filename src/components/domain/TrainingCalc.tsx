@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Split } from '@/components/layout/Split';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { listHeroes } from '@/db/repo';
 import { useDataVersion } from '@/store/useLiveData';
@@ -64,6 +65,7 @@ export function TrainingCalc() {
       </ChipRow>
       <Text style={type.caption}>{TROOP_TIERS[troop][tier - 1]} · {TIER_POWER[tier - 1]} power each · Camp Lv. {TIER_CAMP_LEVEL[tier - 1]}</Text>
 
+<Split left={<>
       <SectionHeader title="Cost of ONE troop (before bonuses)" subtitle="From the training screen in-game" />
       <Card>
         <Text style={[type.caption, { marginBottom: space.sm, color: palette.warning }]}>Enter the cost and time for 1 troop with no speed or cost boosts active, so they are not counted twice.</Text>
@@ -78,6 +80,7 @@ export function TrainingCalc() {
         <NumberField label="Troops to train" value={s.count ?? 0} onChange={(v) => set('count', v)} />
         <ChipRow>{AMOUNTS.map((a) => <Chip key={a} label={fmtFull(a)} active={s.count === a} onPress={() => set('count', a)} />)}</ChipRow>
       </Card>
+</>} right={<>
       <SectionHeader title="Result" />
       <Card>
         {!filled || !((s.count ?? 0) > 0) ? (
@@ -103,6 +106,7 @@ export function TrainingCalc() {
         <Text style={[type.heading, { marginTop: space.md, color: palette.success }]}>{!filled ? 'Enter the cost of one troop first' : Number.isFinite(canAfford) ? `${missing.length ? 'At most ' : ''}${fmtFull(canAfford)} ${TROOP_TIERS[troop][tier - 1]}` : missing.length ? 'Enter every resource cost to see how many you can afford' : 'No limit: with your cost cut, training uses no resources'}</Text>
         {filled && missing.length && Number.isFinite(canAfford) ? <Text style={[type.caption, { color: palette.warning }]}>Upper limit: {missing.map((k) => LABEL[k]).join(', ')} cost not entered.</Text> : null}
       </Card>
+</>} />
       {dm === 'essential' ? (
         <Card style={{ padding: space.md }}>
           <Text style={type.heading}>Boosts used in this result</Text>

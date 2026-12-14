@@ -4,7 +4,7 @@ import { TrainingCalc } from '@/components/domain/TrainingCalc';
 
 export default function TrainingScreen() {
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: 'Troop training' }} />
       <TrainingCalc />
     </Screen>

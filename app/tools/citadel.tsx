@@ -1,4 +1,5 @@
 import { Pressable, Switch, Text, View } from 'react-native';
+import { Split } from '@/components/layout/Split';
 import { Stack } from 'expo-router';
 import { SpeedupCalc } from '@/components/domain/UpgradeTools';
 import { CITADEL_MAX, buildingCosts, citadelLevels, heroes } from '@/data/seed';
@@ -58,10 +59,11 @@ export default function CitadelPlanner() {
   );
 
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: 'Citadel Planner' }} />
       <DetailView
         essential={<>
+<Split left={<>
       <Card>
         <Row style={{ gap: space.md }}>
           <Stepper label="Current Citadel" value={from} min={1} max={CITADEL_MAX} onChange={(n) => set({ from: n, to: Math.max(n + 1, c.to) })} />
@@ -90,6 +92,7 @@ export default function CitadelPlanner() {
 
       <NextUpgrades unsetHint='Level not set, so estimated. Set your levels in My Buildings.' />
 
+</>} right={<>
       <SectionHeader title={gaps.length ? 'What you need (known minimum)' : 'What you need'} subtitle={`Citadel ${from} → ${to}${withBuildings && steps.length ? ' plus buildings' : ''} · type what you own`} />
       {gaps.length ? <Text style={[type.caption, { color: palette.gold, marginBottom: space.sm }]}>{`No cost recorded yet for ${gaps.slice(0, 6).join(', ')}${gaps.length > 6 ? ` and ${gaps.length - 6} more` : ''}. Those levels are not counted, so the real cost is higher.`}</Text> : null}
       <Card style={{ paddingVertical: space.sm }}>
@@ -108,6 +111,7 @@ export default function CitadelPlanner() {
           </Row>
         ))}
       </Card>
+</>} />
 
         </>}
         advanced={<>

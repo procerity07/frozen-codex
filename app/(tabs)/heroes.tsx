@@ -8,6 +8,7 @@ import { bondGifts, bondGroups, bondLevels, curioStarCosts, heroCurios, heroes a
 import { elementColors, palette, rarityColors, space, troopColors, type } from '@/theme';
 import { AdvancedLink, ModeTabs, useDetailMode, DetailModeContext, Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ElementEmblem, EmptyState, Field, NumberField, Row, Screen, SectionHeader, Segmented, Stat, Table, TroopEmblem } from '@/components/ui';
 import { HeroCard } from '@/components/domain/HeroCard';
+import { useColumns, useDesktop } from '@/lib/layout';
 import { ElementWheel, TroopTriangle } from '@/components/domain/CounterVisualizers';
 import { useDataVersion } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
@@ -59,6 +60,8 @@ function Codex() {
     return () => { alive = false; clearTimeout(t); };
   }, [q, els, rars, units, dataVersion]);
 
+  const desktop = useDesktop();
+  const cols = useColumns(340);
   const sorted = useMemo(() => {
     const filtered = own === 'all' ? rows : rows.filter((h) => (own === 'owned') === !!roster[h.id]);
     return focus === 'All' ? filtered : [...filtered].sort((a, b) => Number(b.unitType === focus) - Number(a.unitType === focus));
@@ -66,6 +69,9 @@ function Codex() {
 
   return (
     <FlatList
+      key={`cols-${cols}`}
+      numColumns={cols}
+      columnWrapperStyle={cols > 1 ? { paddingHorizontal: space.lg, gap: space.sm } : undefined}
       data={sorted}
       keyExtractor={(h) => h.id}
       stickyHeaderIndices={[0]}
@@ -92,7 +98,7 @@ function Codex() {
             <Chip label="All troops" active={!units.some((u) => u === 'Infantry' || u === 'Cavalry' || u === 'Archer')} onPress={() => setUnits(units.filter((u) => u !== 'Infantry' && u !== 'Cavalry' && u !== 'Archer'))} />
             {(['Infantry', 'Cavalry', 'Archer'] as UnitType[]).map((u) => <Chip key={u} label={u} active={units.includes(u)} color={troopColors[u]} leading={<TroopEmblem type={u} size={16} />} onPress={() => setUnits(toggle(units, u))} />)}
           </ChipRow>
-          {showFilters ? (
+          {showFilters || desktop ? (
             <View style={{ marginHorizontal: space.lg, marginBottom: space.xs, padding: space.sm, borderRadius: 12, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface, gap: 4 }}>
               <Text style={type.caption}>Collection</Text>
               <ChipRow>
@@ -121,7 +127,7 @@ function Codex() {
         </View>
       }
       renderItem={({ item }) => (
-        <View style={{ paddingHorizontal: space.lg }}>
+        <View style={cols > 1 ? { flex: 1 / cols, maxWidth: `${100 / cols}%` as never } : { paddingHorizontal: space.lg }}>
           <HeroCard hero={item} focus={focus} owned={roster[item.id] ? clampEntry(item, roster[item.id]) : undefined} onPress={() => router.push(`/hero/${item.id}`)} />
         </View>
       )}
