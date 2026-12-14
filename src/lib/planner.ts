@@ -3,7 +3,7 @@ import type { GameEvent, Weekday } from '@/types/game';
 import { royalArmsRaceDays } from '@/lib/schedule';
 
 const TAGS: Record<string, string[]> = {
-  hero: ['hero', 'shard', 'bond', 'scroll'],
+  hero: ['hero', 'hero shard', 'omni', 'bond gift', 'recruit', 'timeless scroll'],
   build: ['build', 'construction', 'development'],
   research: ['research', 'development'],
   training: ['training', 'troops trained'],
@@ -38,9 +38,13 @@ export interface DoubleDipRow {
   advice: string;
 }
 
+/** Lines that describe what a player receives (rank prizes, phase chests), not what earns points.
+ *  Left out of matching so a reward like Diamonds or Dragon items isn't read as a way to score. */
+const REWARD_LINE = /^(daily rank|total rank|rank|phases?|rewards?)\b/i;
+
 const dayText = (eventId: string, weekday: Weekday) => {
   const d = cycleDays.find((c) => c.eventId === eventId)?.days.find((x) => x.weekday === weekday);
-  return d ? { theme: d.theme, full: `${d.theme} ${d.scoring.join(' ')}` } : { theme: '—', full: '' };
+  return d ? { theme: d.theme, full: `${d.theme} ${d.scoring.filter((l) => !REWARD_LINE.test(l.trim())).join(' ')}` } : { theme: '—', full: '' };
 };
 
 /** `events` is the current event list (live data, including downloaded updates). */
