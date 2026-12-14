@@ -37,7 +37,7 @@ const webColumn = {
   boxShadow: '0 0 60px rgba(0,0,0,0.6), 0 0 120px rgba(56,189,248,0.08)',
 } as unknown as object;
 
-const desktopMain = { flex: 1, minWidth: 0, maxWidth: 1320, backgroundColor: palette.bg, overflow: 'hidden', borderRightWidth: 1, borderColor: 'rgba(242,201,76,0.18)' } as unknown as object;
+const desktopMain = { flex: 1, minWidth: 0, backgroundColor: palette.bg, overflow: 'hidden', borderRightWidth: 1, borderColor: 'rgba(242,201,76,0.18)' } as unknown as object;
 
 /** Branding either side of the column on very wide screens (no longer shown: the sidebar replaced it). */
 function WebSidePanels() {

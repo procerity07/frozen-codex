@@ -6,7 +6,8 @@ import { useDesktop } from '@/lib/layout';
 import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
-import { Box, BoxSelect, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
+import { useIsFocused } from 'expo-router';
+import { Box, BoxSelect, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, PanelRightClose, PanelRightOpen, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, ModeTabs, NumberField, Row, Screen, SectionHeader, haptic, type DetailMode , useDetailMode, DetailModeContext } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -249,6 +250,10 @@ export default function HivePlanner() {
   const hive = hives.find((h) => h.id === activeId) ?? hives[0] ?? null;
   const { width } = useWindowDimensions();
   const desktop = useDesktop();
+  const isFocused = useIsFocused();
+  const focusedRef = useRef(true);
+  focusedRef.current = isFocused;
+  const [panelOpen, setPanelOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 1366);
   const [zoom, setZoom] = useState(1);
   // Where the last touch on the map began; read on press-in, when the browser can still measure it.
   const touch = useRef({ x: NaN, y: NaN });
@@ -279,7 +284,7 @@ export default function HivePlanner() {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable); };
     const onKey = (e: KeyboardEvent) => {
-      if (typing()) return;
+      if (typing() || !focusedRef.current || document.querySelector('[aria-modal="true"]')) return;
       if (e.key === 'Escape') keys.current.cancel();
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); keys.current.undo(); }
       else if (!e.ctrlKey && !e.metaKey && (e.key === '+' || e.key === '=')) keys.current.step(1.25);
@@ -287,10 +292,10 @@ export default function HivePlanner() {
     };
     const overMap = (t: EventTarget | null) => { const box = mapBox.current as unknown as HTMLElement | null; return !!box && t instanceof Node && box.contains(t); };
     // Mouse wheel over the map zooms (Ctrl+wheel anywhere too); elsewhere the page scrolls as normal.
-    const onWheel = (e: WheelEvent) => { if (!e.ctrlKey && !overMap(e.target)) return; e.preventDefault(); keys.current.step(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
+    const onWheel = (e: WheelEvent) => { if (!focusedRef.current || !overMap(e.target)) return; e.preventDefault(); keys.current.step(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
     // Click and drag the map with the mouse to move around it; a click without moving still places or opens a piece.
     const onDown = (e: MouseEvent) => {
-      if (e.button !== 0 || !overMap(e.target) || keys.current.busy()) return;
+      if (e.button !== 0 || !focusedRef.current || !overMap(e.target) || keys.current.busy()) return;
       mouse.current = { on: true, moved: false, px: e.pageX, py: e.pageY, sx: scrollPos.current.x, sy: scrollPos.current.y };
     };
     const onMove = (e: MouseEvent) => {
@@ -521,6 +526,7 @@ export default function HivePlanner() {
           {desktop ? <>
           {adv ? <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} /> : null}
           <IconPill icon={Share2} a11y="Share plan" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
+          <IconPill icon={panelOpen ? PanelRightClose : PanelRightOpen} label={panelOpen ? 'Hide members' : 'Members'} a11y={panelOpen ? 'Hide the members panel' : 'Show the members panel'} onPress={() => setPanelOpen(!panelOpen)} />
           </> : null}
         </Row>
         <Row style={{ marginTop: 4, justifyContent: 'space-between' }}>
@@ -764,7 +770,7 @@ export default function HivePlanner() {
         onDelete={deletePlan} />
       <ImportSheet open={panel === 'import'} onClose={() => setPanel('none')} onImport={(h) => { saveHive(h); setActiveId(h.id); }} />
     </View>
-    {desktop ? <DesktopMembersPanel hive={hive} waiting={waiting} onGoTo={goTo} onPlace={(p) => setMoving(p)} onOpenMembers={() => setPanel('members')} q={query} setQ={setQuery} /> : null}
+    {desktop && panelOpen ? <DesktopMembersPanel hive={hive} waiting={waiting} onGoTo={goTo} onPlace={(p) => setMoving(p)} onOpenMembers={() => setPanel('members')} q={query} setQ={setQuery} /> : null}
     </View>
     </DetailModeContext.Provider>
   );

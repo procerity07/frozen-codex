@@ -7,6 +7,7 @@ import type React from 'react';
 import { CommanderBar } from '@/components/domain/CommanderBar';
 import { palette } from '@/theme';
 import { AppTour } from '@/components/domain/AppTour';
+import { DesktopIntro } from '@/components/domain/DesktopIntro';
 import { useDesktop } from '@/lib/layout';
 
 /** Active tab gets a soft gold glow behind its icon. */
@@ -38,7 +39,7 @@ export default function TabLayout() {
         },
         tabBarItemStyle: { height: 52, paddingHorizontal: 0, minWidth: 0 },
         tabBarLabelStyle: { fontSize: 10, lineHeight: 14, fontWeight: '600', marginTop: 2, textAlign: 'center' },
-        sceneStyle: { backgroundColor: palette.bg, paddingBottom: 66 + insets.bottom + 14 },
+        sceneStyle: { backgroundColor: palette.bg, paddingBottom: desktop ? 0 : 66 + insets.bottom + 14 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><House color={color} size={size - 2} /></TabIcon> }} />
@@ -48,7 +49,7 @@ export default function TabLayout() {
       <Tabs.Screen name="tools" options={{ title: 'Tools', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><LayoutGrid color={color} size={size - 2} /></TabIcon> }} />
       <Tabs.Screen name="profile" options={{ title: 'My Castle', tabBarLabel: 'Castle', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Castle color={color} size={size - 2} /></TabIcon> }} />
     </Tabs>
-    {desktop ? null : <AppTour />}
+    {desktop ? <DesktopIntro /> : <AppTour />}
     </>
   );
 }

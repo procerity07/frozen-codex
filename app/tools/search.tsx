@@ -1,5 +1,6 @@
 import { useDataVersion, useEvents } from '@/store/useLiveData';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useIsFocused } from 'expo-router';
 import { listHeroes, listSophia } from '@/db/repo';
 import { loadShops } from '@/services/content';
 import { FlatList, Pressable, Text, View } from 'react-native';
@@ -41,9 +42,11 @@ export default function SearchScreen() {
   }, [version]);
   const results = useMemo(() => searchEverything(q, liveEvents, 40, { ...live, tools: TOOLS }), [q, liveEvents, live]);
   const [sel, setSel] = useState(-1);
+  const focused = useIsFocused();
+  const listRef = useRef<FlatList<(typeof results)[number]>>(null);
   useEffect(() => { setSel(-1); }, [q]);
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || !focused) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowDown') { e.preventDefault(); setSel((i) => Math.min(results.length - 1, i + 1)); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); setSel((i) => Math.max(0, i - 1)); }
@@ -52,7 +55,8 @@ export default function SearchScreen() {
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [results, sel, q]);
+  }, [results, sel, q, focused]);
+  useEffect(() => { if (sel >= 0 && sel < results.length) listRef.current?.scrollToIndex({ index: sel, viewPosition: 0.5, animated: true }); }, [sel]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Search' }} />
@@ -60,6 +64,8 @@ export default function SearchScreen() {
         <Field placeholder="Tool, hero, event, guide, item, Sophia question…" value={q} onChangeText={setQ} autoFocus autoCapitalize="none" />
       </View>
       <FlatList
+        ref={listRef}
+        onScrollToIndexFailed={() => undefined}
         data={results}
         keyExtractor={(r, i) => `${r.kind}-${r.title}-${i}`}
         keyboardShouldPersistTaps="handled"

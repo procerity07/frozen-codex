@@ -9,7 +9,8 @@ export function downloadHiveImage(h: Hive): boolean {
   const pad = 3;
   const c0 = Math.min(...h.pieces.map((p) => p.col)) - pad, r0 = Math.min(...h.pieces.map((p) => p.row)) - pad;
   const c1 = Math.max(...h.pieces.map((p) => p.col + p.size)) + pad, r1 = Math.max(...h.pieces.map((p) => p.row + p.size)) + pad;
-  const cell = Math.max(14, Math.min(40, Math.floor(1800 / Math.max(c1 - c0, r1 - r0))));
+  // Never larger than 1800px a side (about 13 MB of canvas memory) however spread out the plan is.
+  const cell = Math.min(40, 1800 / Math.max(1, c1 - c0, r1 - r0));
   const canvas = document.createElement('canvas');
   canvas.width = (c1 - c0) * cell; canvas.height = (r1 - r0) * cell + 40;
   const g = canvas.getContext('2d');
