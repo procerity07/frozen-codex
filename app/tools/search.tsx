@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { listHeroes, listSophia } from '@/db/repo';
 import { loadShops } from '@/services/content';
 import { FlatList, Pressable, Text, View } from 'react-native';
+import { Platform } from 'react-native';
 import { Stack, router, type Href } from 'expo-router';
 import { Field, haptic } from '@/components/ui';
 import { searchEverything, type ResultKind, type SearchSources } from '@/lib/globalSearch';
@@ -39,6 +40,19 @@ export default function SearchScreen() {
     return () => { on = false; };
   }, [version]);
   const results = useMemo(() => searchEverything(q, liveEvents, 40, { ...live, tools: TOOLS }), [q, liveEvents, live]);
+  const [sel, setSel] = useState(-1);
+  useEffect(() => { setSel(-1); }, [q]);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setSel((i) => Math.min(results.length - 1, i + 1)); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setSel((i) => Math.max(0, i - 1)); }
+      else if (e.key === 'Enter' && results.length) { const r = results[Math.max(0, sel)]; if (r) { remember(q); router.push(r.href as Href); } }
+      else if (e.key === 'Escape') { if (q) setQ(''); else if (router.canGoBack()) router.back(); }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [results, sel, q]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Search' }} />
@@ -61,8 +75,8 @@ export default function SearchScreen() {
             <Pressable onPress={() => { setRecent([]); AsyncStorage.removeItem(RECENT_KEY).catch(() => undefined); }} accessibilityRole="button" hitSlop={8}><Text style={[type.caption, { color: palette.cyan, marginTop: space.sm }]}>Clear recent searches</Text></Pressable>
           </View>
         ) : <Text style={[type.bodySecondary, { marginTop: space.lg }]}>{q.trim().length < 2 ? 'Type at least 2 letters. Tools, heroes, events, guides, shop items and Sophia answers.' : 'Nothing found.'}</Text>}
-        renderItem={({ item }) => (
-          <Pressable onPress={() => { haptic(); remember(q); router.push(item.href as Href); }} style={({ pressed }) => [{ paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: palette.border }, pressed && { opacity: 0.7 }]}>
+        renderItem={({ item, index }) => (
+          <Pressable onPress={() => { haptic(); remember(q); router.push(item.href as Href); }} style={({ pressed }) => [{ paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: palette.border }, index === sel && { backgroundColor: palette.surface }, pressed && { opacity: 0.7 }]}>
             <Text style={[type.caption, { color: KIND_COLOR[item.kind] }]}>{item.kind}</Text>
             <Text style={[type.body, { fontWeight: '600' }]} numberOfLines={1} noTranslate={item.kind === 'Hero' || item.kind === 'Curio'}>{item.title}</Text>
             <Text style={type.caption} numberOfLines={2}>{item.detail}</Text>

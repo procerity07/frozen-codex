@@ -1,4 +1,7 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
+import { useDesktop } from '@/lib/layout';
+import { BottomSheet } from '@/components/ui/BottomSheet';
+import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Clock, RotateCcw, Search } from 'lucide-react-native';
@@ -19,6 +22,9 @@ function CommanderBarImpl() {
   const setFocus = useAppStore((s) => s.setTroopFocus);
   const anchor = useAppStore((s) => s.aceLordAnchorWeek);
   const cycle = cycleForDate(now, anchor);
+  const desktop = useDesktop();
+  const [profOpen, setProfOpen] = useState(false);
+  const profName = useAppStore((s) => s.profiles.find((p) => p.id === s.activeProfile)?.name);
 
   return (
     <View style={[st.wrap, { paddingTop: insets.top + space.sm }]}>
@@ -33,6 +39,12 @@ function CommanderBarImpl() {
           <Text style={st.reset} accessibilityLabel="Time until daily reset">{formatDuration(msUntilUtcMidnight(now))}</Text>
           <Text style={st.utc}>reset</Text>
         </View>
+        {desktop && profName ? (
+          <Pressable onPress={() => setProfOpen(true)} accessibilityRole="button" accessibilityLabel={`Profile: ${profName}. Switch profile`} style={st.cycle}>
+            <Text style={[st.cycleText, { color: palette.text }]} numberOfLines={1}>{profName}</Text>
+          </Pressable>
+        ) : null}
+        <BottomSheet visible={profOpen} onClose={() => setProfOpen(false)} title="Profiles" heightRatio={0.6}><ProfileSwitcher /></BottomSheet>
         <Pressable onPress={() => { haptic(); router.push('/tools/search'); }} accessibilityRole="button" accessibilityLabel="Search everything" hitSlop={8} style={st.searchBtn}>
           <Search size={16} color={palette.cyan} />
         </Pressable>

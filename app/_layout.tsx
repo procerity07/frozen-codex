@@ -82,6 +82,13 @@ function RecentToolTracker() {
   return null;
 }
 
+if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('fc-focus-css')) {
+  const el = document.createElement('style');
+  el.id = 'fc-focus-css';
+  el.textContent = ':focus-visible{outline:2px solid #38BDF8 !important;outline-offset:2px;border-radius:6px}@media (hover:hover){[role=button]:hover,a:hover{filter:brightness(1.15)}[role=button],a{cursor:pointer}}';
+  document.head.appendChild(el);
+}
+
 export default function RootLayout() {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
