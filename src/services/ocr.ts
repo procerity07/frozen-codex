@@ -232,7 +232,10 @@ export async function scanEquipmentShot(kind: EquipKind, onProgress?: (msg: stri
     logScan(rec.diag);
     if (rec.code !== 'ok' && rec.code !== 'partial') return { ok: false, code: rec.code, reason: rec.message, diag: rec.diag };
     // Frame only assumed (no screen text read): never mark a value as certain.
-    const reads = withCrops(rec, crops, agreed).map((r) => (rec.diag.indicators.includes('assumed-frame') ? { ...r, sure: false } : r));
+    // Frame only assumed, or gear placed without its title (three identical rows: one row off looks just as
+    // convincing): never mark a value as certain.
+    const unsureAll = rec.diag.indicators.includes('assumed-frame') || (rec.diag.kind === 'gear' && !!rec.diag.anchorYs?.derived);
+    const reads = withCrops(rec, crops, agreed).map((r) => (unsureAll ? { ...r, sure: false } : r));
     const hit = reads.filter((r) => r.value !== null).length;
     if (!hit) return { ok: false, code: 'no-levels', reason: `No levels could be read for ${kind}. Check that the pieces are unlocked and fully visible, or enter them by hand.`, diag: rec.diag };
     const code = reads.every((r) => r.sure) ? 'ok' : 'partial';
@@ -290,18 +293,64 @@ export async function scanEquipmentShot(kind: EquipKind, onProgress?: (msg: stri
       }
       // Screen frame only partly found: the pieces read with certainty show where the frame really is.
       // Re-read the other pieces at the corrected spots (phones differ in the title-to-tabs gap).
+      // Title not read: the tab row alone does not say how tall the layout is (screens of other shapes squeeze it:
+      // 1.36 widths on 1080×2340, 1.24 on an iPhone 1179×2556, 1.05 on 1080×1920). Try each and keep the best.
+      const fa0 = rec.diag.anchorYs;
+      if (fa0?.derived && agreed.filter(Boolean).length < rec.rects.filter(Boolean).length) {
+        const W0 = img.naturalWidth; let bestN = agreed.filter(Boolean).length;
+        // Any screen shape: sweep every plausible layout height (0.9–1.6 widths) with the cheap game-font matcher,
+        // then read the two best candidates properly. Tablets, foldables and 16:9 phones all land somewhere in here.
+        const sweep: { span: number; score: number }[] = [];
+        for (let span = 0.9; span <= 1.6001; span += 0.03) {
+          const alt = slotRects(kind, { titleY: fa0.tabsY - span * W0, tabsY: fa0.tabsY }, W0);
+          let score = 0;
+          for (const r of alt) { const d = readPlusNumber(cropBits(img, r.x, r.y, r.w, r.h, 'label')); if (d.value !== null) score += d.sure ? 2 : 1; }
+          sweep.push({ span: Math.round(span * 100) / 100, score });
+        }
+        // Expected height from the screen shape (1080×1920 → about 1.05, 1080×2340 → about 1.3): used to break ties,
+        // because gear has three identical rows and a layout one row off can score as well as the right one.
+        const pred = Math.max(0.9, Math.min(1.6, 1.05 + (img.naturalHeight / W0 - 1.78) * 0.64));
+        const near = (x: number) => Math.abs(x - pred);
+        const spans = sweep.sort((a2, b2) => b2.score - a2.score || near(a2.span) - near(b2.span)).slice(0, 2).filter((c) => c.score > 0).map((c) => c.span);
+        for (const span of [...new Set([Math.round(pred * 100) / 100, ...spans, 1.24, 1.05])]) {
+          const alt = slotRects(kind, { titleY: fa0.tabsY - span * W0, tabsY: fa0.tabsY }, W0);
+          const res: { rd: Awaited<ReturnType<typeof readAt>>; ok: boolean }[] = [];
+          for (const r of alt) { let rd2 = await readAt(r); if (rd2.dm.value === null || rd2.tv !== rd2.dm.value) { const m = locateLabel(img, r); if (m !== r) rd2 = await readAt(m); } res.push({ rd: rd2, ok: rd2.dm.value !== null && rd2.tv === rd2.dm.value }); }
+          const n2 = res.filter((x) => x.ok).length;
+          // Labels read, less a penalty for a layout height that doesn't suit this screen shape.
+          const fit = (n: number, sp: number) => n - 3 * near(sp);
+          if (n2 > 0 && fit(n2, span) > fit(bestN, (fa0.tabsY - fa0.titleY) / W0)) {
+            bestN = n2; fa0.titleY = Math.round(fa0.tabsY - span * W0);
+            res.forEach((x, i) => { agreed[i] = x.ok; used[i] = x.rd.at; crops[i] = x.ok ? `+${x.rd.dm.value}` : x.rd.text; dbg[i] = { ocr: x.rd.tv, font: x.rd.dm.value, fontSure: x.rd.dm.sure, span }; });
+          }
+        }
+      }
       const fa = rec.diag.anchorYs;
-      if (fa?.derived && agreed.some(Boolean) && agreed.some((g, i) => !g && rec.rects[i])) {
+      if (fa && agreed.some(Boolean) && agreed.some((g, i) => !g && rec.rects[i])) {
+        // Fit where labels really are from the pieces read with certainty: y = a + b·t (t = 0 title, 1 tabs).
+        // With pieces at two or more heights both the start and the spacing are fitted (screens of other
+        // shapes squeeze the layout); with one height only the start is moved, and only if the frame was guessed.
         const H0 = 0.026 * img.naturalWidth;
-        const ys = agreed.flatMap((g, i) => { const u = used[i]; if (!g || !u) return []; const t = SLOT_SPOTS[kind][i]!.t; return [((u.y + H0) - t * fa.tabsY) / (1 - t)]; }).sort((p, q) => p - q);
-        const titleY = ys[Math.floor(ys.length / 2)]!;
-        const fixed = slotRects(kind, { titleY, tabsY: fa.tabsY }, img.naturalWidth);
-        for (const [i, g] of agreed.entries()) {
-          if (g || !fixed[i]) continue;
-          onProgress?.(`Checking piece ${i + 1} again…`);
-          let r2 = await readAt(fixed[i]!);
-          if (r2.dm.value === null || r2.tv !== r2.dm.value) { const m = locateLabel(img, fixed[i]!); if (m !== fixed[i]) r2 = await readAt(m); }
-          if (r2.dm.value !== null && r2.tv === r2.dm.value) { crops[i] = `+${r2.dm.value}`; agreed[i] = true; dbg[i] = { ocr: r2.tv, font: r2.dm.value, fontSure: r2.dm.sure, refit: true }; }
+        const pts = agreed.flatMap((g, i) => { const u = used[i]; return g && u ? [{ t: SLOT_SPOTS[kind][i]!.t, y: u.y + H0 }] : []; });
+        const ts = new Set(pts.map((q) => q.t));
+        let A0: number | null = null, B0: number | null = null;
+        if (ts.size >= 2) {
+          const mt = pts.reduce((m, q) => m + q.t, 0) / pts.length, my = pts.reduce((m, q) => m + q.y, 0) / pts.length;
+          const b = pts.reduce((m, q) => m + (q.t - mt) * (q.y - my), 0) / pts.reduce((m, q) => m + (q.t - mt) ** 2, 0);
+          if (b > 0) { B0 = b; A0 = my - b * mt; }
+        } else if (fa.derived) {
+          const ys = pts.map((q) => (q.y - q.t * fa.tabsY) / (1 - q.t)).sort((p, q) => p - q);
+          A0 = ys[Math.floor(ys.length / 2)]!; B0 = fa.tabsY - A0;
+        }
+        if (A0 !== null && B0 !== null) {
+          const fixed = slotRects(kind, { titleY: A0, tabsY: A0 + B0 }, img.naturalWidth);
+          for (const [i, g] of agreed.entries()) {
+            if (g || !fixed[i]) continue;
+            onProgress?.(`Checking piece ${i + 1} again…`);
+            let r2 = await readAt(fixed[i]!);
+            if (r2.dm.value === null || r2.tv !== r2.dm.value) { const m = locateLabel(img, fixed[i]!); if (m !== fixed[i]) r2 = await readAt(m); }
+            if (r2.dm.value !== null && r2.tv === r2.dm.value) { crops[i] = `+${r2.dm.value}`; agreed[i] = true; dbg[i] = { ocr: r2.tv, font: r2.dm.value, fontSure: r2.dm.sure, refit: true }; }
+          }
         }
       }
       rec.diag.pieces = dbg;
