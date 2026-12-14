@@ -50,6 +50,8 @@ const shade = (hex: string, f: number) => {
 const STONE = '#B4BCC6', DARK = '#1E293B';
 /** Map colour beyond the grass. */
 const BLANK = '#2A3441';
+/** Forest colour on the small overview map. */
+const FOREST_MINI = '#2F6B3A';
 /** An upright block on the diamond centred at (x, y): half-width w, height h; left face lit, right face shaded. */
 const box = (k: string, x: number, y: number, w: number, h: number, col: string) => (
   <Fragment key={k}>
@@ -337,6 +339,7 @@ export default function HivePlanner() {
   const mouse = useRef({ on: false, moved: false, px: 0, py: 0, sx: 0, sy: 0 });
   const mapActive = useRef(false);
   const mapBox = useRef<React.ComponentRef<typeof View>>(null);
+  const miniRef = useRef<React.ComponentRef<typeof View>>(null);
   const vScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const hScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollPos = useRef({ x: 0, y: 0 });
@@ -636,7 +639,8 @@ export default function HivePlanner() {
         )}
       </View>
 
-      <ScrollView ref={vScroll} style={{ flex: 1, marginTop: space.sm, overflow: 'hidden' }} contentContainerStyle={{ paddingBottom: space.xxl }} scrollEventThrottle={100}
+      <View style={{ flex: 1, marginTop: space.sm }}>
+      <ScrollView ref={vScroll} style={{ flex: 1, overflow: 'hidden' }} contentContainerStyle={{ paddingBottom: space.xxl }} scrollEventThrottle={100}
         onLayout={(e) => moveView({ h: e.nativeEvent.layout.height })} onScroll={(e) => { scrollPos.current.y = e.nativeEvent.contentOffset.y; moveView({ y: e.nativeEvent.contentOffset.y - MAP_PAD }); }}>
         <ScrollView ref={hScroll} horizontal style={{ overflow: 'hidden' }} contentContainerStyle={{ padding: space.md }} scrollEventThrottle={100}
           onLayout={(e) => moveView({ w: e.nativeEvent.layout.width })} onScroll={(e) => { scrollPos.current.x = e.nativeEvent.contentOffset.x; moveView({ x: e.nativeEvent.contentOffset.x - MAP_PAD }); }}>
@@ -651,8 +655,9 @@ export default function HivePlanner() {
                 {hall && !hive.dark ? (() => {
                   // Grass: from the forest's edge out GRASS_R steps on every side (GRASS_R / 2 tiles), same shape as the forest.
                   const g = GRASS_R / 2;
-                  return <Polygon points={quad(hc + ZONE.forest.from - g, hr + ZONE.forest.from - g, hc + ZONE.forest.to + 1 + g, hr + ZONE.forest.to + 1 + g)} fill={MAP.light.bg} />;
-                })() : <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : MAP.light.bg} />}
+                  // A clear line where the grass ends, so the edge of the map is obvious when you reach it.
+                  return <Polygon points={quad(hc + ZONE.forest.from - g, hr + ZONE.forest.from - g, hc + ZONE.forest.to + 1 + g, hr + ZONE.forest.to + 1 + g)} fill={MAP.light.bg} stroke="#334155" strokeWidth={4} />;
+                })() : <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : MAP.light.bg} stroke="#64748B" strokeWidth={4} />}
                 {lines.map((l, i) => <Polyline key={i} points={l.pts} stroke={hive.dark ? m.major : GRID.minor} strokeWidth={0.6} fill="none" />)}
                 {editing && !('piece' in editing) ? (() => {
                   // Outline of the tiles the new piece will cover (nudged inside the plan like the save does).
@@ -772,6 +777,35 @@ export default function HivePlanner() {
           </View>
         </ScrollView>
       </ScrollView>
+      {view.w > 0 ? (() => {
+        // Overview: the whole map with the forest, the hive and a box for the part on screen. Tap to jump there.
+        const MW = 180, k = MW / W, MH = H * k;
+        const pt = (c: number, r: number) => `${((c - r + hive.rows) * A * k).toFixed(1)},${(((c + r) * A) / 2 * k).toFixed(1)}`;
+        const q4 = (c0: number, r0: number, c1: number, r1: number) => `${pt(c0, r0)} ${pt(c1, r0)} ${pt(c1, r1)} ${pt(c0, r1)}`;
+        const vx = Math.max(0, view.x * k), vy = Math.max(0, view.y * k);
+        const vw = Math.min(MW - vx, Math.max(3, view.w * k)), vh = Math.min(MH - vy, Math.max(3, view.h * k));
+        return (
+          <Pressable ref={miniRef} accessibilityLabel="Map overview: tap to jump there" onPress={(e) => {
+              // Position inside the overview: measured from its box on the web (locationX can be relative to a child there).
+              const el = miniRef.current as unknown as { getBoundingClientRect?: () => DOMRect } | null;
+              const r0 = el?.getBoundingClientRect?.();
+              const lx = r0 ? e.nativeEvent.pageX - r0.left - 4 - window.scrollX : e.nativeEvent.locationX;
+              const ly = r0 ? e.nativeEvent.pageY - r0.top - 4 - window.scrollY : e.nativeEvent.locationY;
+              const mx = lx / k, my = ly / k;
+              hScroll.current?.scrollTo({ x: Math.max(0, mx - view.w / 2 + MAP_PAD), animated: false });
+              vScroll.current?.scrollTo({ y: Math.max(0, my - view.h / 2 + MAP_PAD), animated: false });
+            }}
+            style={{ position: 'absolute', right: space.sm, bottom: space.sm, width: MW + 8, height: MH + 8, padding: 4, borderRadius: radius.sm, backgroundColor: 'rgba(15,23,42,0.85)', borderWidth: 1, borderColor: 'rgba(148,163,184,0.5)' }}>
+            <Svg width={MW} height={MH} pointerEvents="none">
+              <Polygon points={q4(0, 0, hive.cols, hive.rows)} fill={hive.dark ? '#1E293B' : MAP.light.bg} stroke="#94A3B8" strokeWidth={1} />
+              {hall ? <Polygon points={q4(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={FOREST_MINI} /> : null}
+              {hive.pieces.length ? <Polygon points={q4(extent.c0, extent.r0, extent.c1, extent.r1)} fill="#FACC15" /> : null}
+              <Rect x={vx} y={vy} width={vw} height={vh} fill="rgba(56,189,248,0.15)" stroke="#38BDF8" strokeWidth={1.5} />
+            </Svg>
+          </Pressable>
+        );
+      })() : null}
+      </View>
 
       {editing ? (
         <PieceSheet hive={hive} editing={editing} waiting={waiting} onSizeChange={setPreviewSize} onClose={() => setEditing(null)}
