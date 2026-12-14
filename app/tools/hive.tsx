@@ -2,6 +2,7 @@ import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { relocationRows, relocationText } from '@/lib/hive';
 import { downloadHiveImage, printRelocation } from '@/lib/hiveImage';
+import { useDesktop } from '@/lib/layout';
 import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
@@ -247,6 +248,7 @@ export default function HivePlanner() {
   const [activeId, setActiveId] = useState<string | null>(hives[0]?.id ?? null);
   const hive = hives.find((h) => h.id === activeId) ?? hives[0] ?? null;
   const { width } = useWindowDimensions();
+  const desktop = useDesktop();
   const [zoom, setZoom] = useState(1);
   // Where the last touch on the map began; read on press-in, when the browser can still measure it.
   const touch = useRef({ x: NaN, y: NaN });
@@ -271,6 +273,23 @@ export default function HivePlanner() {
   const [panel, setPanel] = useState<'none' | 'settings' | 'members' | 'import'>('none');
   const [query, setQuery] = useState('');
   const [history, setHistory] = useState<Hive[]>([]);
+  // Desktop keyboard: Esc cancels, Ctrl/Cmd+Z undoes, + and - zoom, Ctrl+wheel zooms. Not while typing.
+  const keys = useRef({ undo: () => {}, step: (_f: number) => {}, cancel: () => {} });
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable); };
+    const onKey = (e: KeyboardEvent) => {
+      if (typing()) return;
+      if (e.key === 'Escape') keys.current.cancel();
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); keys.current.undo(); }
+      else if (!e.ctrlKey && !e.metaKey && (e.key === '+' || e.key === '=')) keys.current.step(1.25);
+      else if (!e.ctrlKey && !e.metaKey && (e.key === '-' || e.key === '_')) keys.current.step(1 / 1.25);
+    };
+    const onWheel = (e: WheelEvent) => { if (!e.ctrlKey) return; e.preventDefault(); keys.current.step(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => { document.removeEventListener('keydown', onKey); window.removeEventListener('wheel', onWheel); };
+  }, []);
   // Exact scroll offsets (map pixels) and the world tile to bring to the middle of the screen after the next render.
   // Hand tool: drag the map around freely; taps place nothing while it is on.
   const [hand, setHand] = useState(false);
@@ -360,6 +379,7 @@ export default function HivePlanner() {
   };
   // Zooming keeps the middle of the screen where it is.
   const step = (f: number) => { pendingCenter.current = centerTile(); setZoom((z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(z * f * 100) / 100))); };
+  keys.current = { undo, step, cancel: () => { setMoving(null); setArea(null); setEditing(null); } };
   const goTo = (x: number, y: number) => { const t = tileOf(hive, x, y); pendingCenter.current = t; setZoom((z) => Math.max(z, 0.5)); setPanel('none'); };
 
   const tapTile = (col: number, row: number) => {
@@ -445,7 +465,8 @@ export default function HivePlanner() {
 
   return (
     <DetailModeContext.Provider value={mode}>
-    <View style={{ flex: 1, backgroundColor: palette.bg }}>
+    <View style={{ flex: 1, flexDirection: desktop ? 'row' : 'column', backgroundColor: palette.bg }}>
+    <View style={{ flex: 1, minWidth: 0, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Hive Planner' }} />
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
         <ModeTabs mode={mode} onChange={(m) => { setMode(m); if (m === 'essential') { setHand(false); setArea(null); } }} />
@@ -716,6 +737,8 @@ export default function HivePlanner() {
         onDelete={deletePlan} />
       <ImportSheet open={panel === 'import'} onClose={() => setPanel('none')} onImport={(h) => { saveHive(h); setActiveId(h.id); }} />
     </View>
+    {desktop ? <DesktopMembersPanel hive={hive} waiting={waiting} onGoTo={goTo} onPlace={(p) => setMoving(p)} onOpenMembers={() => setPanel('members')} /> : null}
+    </View>
     </DetailModeContext.Provider>
   );
 }
@@ -941,6 +964,46 @@ function RealmOverview({ hive }: { hive: Hive }) {
       <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>
         Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Grass: from the forest's edge out 400 on every side. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: your hive (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Your hive shows in orange once you place something.'}
       </Text>
+    </View>
+  );
+}
+
+/** Desktop: members beside the map. Waiting names and pieces to place, and every placed castle's X:Y (click to jump there). */
+function DesktopMembersPanel({ hive, waiting, onGoTo, onPlace, onOpenMembers }: { hive: Hive; waiting: string[]; onGoTo: (x: number, y: number) => void; onPlace: (p: HivePiece) => void; onOpenMembers: () => void }) {
+  const [q, setQ] = useState('');
+  const rows = relocationRows(hive).filter((r) => !q.trim() || r.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const placed = hive.pieces.filter((p) => p.kind === 'member').length;
+  return (
+    <View style={{ width: 300, borderLeftWidth: 1, borderLeftColor: palette.border, backgroundColor: '#0A1020' }}>
+      <ScrollView contentContainerStyle={{ padding: space.md, gap: space.sm }}>
+        <Text style={[type.heading, { color: palette.gold }]}>Alliance members</Text>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Text style={[type.body, { color: palette.success }]}>{`${placed} placed`}</Text>
+          <Text style={[type.body, { color: waiting.length ? palette.gold : palette.textMuted }]}>{`${waiting.length} not placed`}</Text>
+        </Row>
+        <Button compact variant="secondary" label="Member list and instructions" onPress={onOpenMembers} />
+        {hive.stray?.length ? (
+          <View style={{ gap: 4 }}>
+            <Text style={type.caption}>Need a new spot</Text>
+            {hive.stray.map((p) => (
+              <Row key={p.id} style={{ justifyContent: 'space-between' }}>
+                <Text style={[type.bodySecondary, { flex: 1 }]} numberOfLines={1}>{p.kind === 'member' ? p.name : KIND_LABELS[p.kind]}</Text>
+                <Button compact variant="secondary" label="Place" onPress={() => onPlace(p)} />
+              </Row>
+            ))}
+          </View>
+        ) : null}
+        {waiting.length ? <Text style={type.caption} numberOfLines={6}>{`Not placed: ${waiting.join(', ')}. Click an empty tile to add one.`}</Text> : null}
+        <TextInput value={q} onChangeText={setQ} placeholder="Find a member" placeholderTextColor={palette.textMuted} style={[type.body, st.search, { paddingVertical: 8 }]} autoCapitalize="none" />
+        {rows.map((r, i) => (
+          <Pressable key={`${r.name}-${i}`} onPress={() => onGoTo(r.x, r.y)} accessibilityRole="button" accessibilityLabel={`Show ${r.name} on the map`}
+            style={({ hovered }: { hovered?: boolean }) => ({ flexDirection: 'row', paddingVertical: 6, paddingHorizontal: 4, borderRadius: 6, backgroundColor: hovered ? 'rgba(248,250,252,0.06)' : 'transparent' })}>
+            <Text style={[type.body, { flex: 1 }]} numberOfLines={1}>{r.name}</Text>
+            <Text style={type.numberSmall}>{`${r.x}:${r.y}`}</Text>
+          </Pressable>
+        ))}
+        <Text style={[type.caption, { marginTop: space.sm }]}>Keys: Esc cancels · Ctrl+Z undo · + / − zoom · Ctrl+scroll zoom</Text>
+      </ScrollView>
     </View>
   );
 }
