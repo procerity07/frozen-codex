@@ -83,3 +83,188 @@ export const SCAN_STEPS: ScanStep[] = [
   ...['I', 'II', 'III', 'IV', 'V'].map((g): ScanStep => ({ id: `totem.${g}`, kind: 'totem', group: `Set ${g}`, label: `Totem ${g}`, how: `Lord Info → TOTEM tab → tap ${g}.` })),
   ...['I', 'II', 'III', 'IV'].map((g): ScanStep => ({ id: `holystone.${g}`, kind: 'holystone', group: `Set ${g}`, label: `Holystone ${g}`, how: `Lord Info → HOLYSTONE tab → tap ${g}.` })),
 ];
+
+// ---------------------------------------------------------------------------------------------
+// Confidence-based recognition (replaces the old all-or-nothing "is this Lord Info?" check).
+// The title and tab row are helpful anchors but no longer required: a cropped screenshot, a
+// stylised title the text reader can't read, or another language can still be read from the
+// "+N" labels alone. Nothing here was measured on genuine Totem/Holystone screenshots yet;
+// the layout numbers in SLOT_SPOTS are the original estimates and are only used when both
+// anchors are found.
+// ---------------------------------------------------------------------------------------------
+
+export type ScanCode = 'ok' | 'partial' | 'wrong-category' | 'unreadable' | 'unsupported-layout' | 'no-levels';
+
+export interface ScanDiagnostics {
+  kind: EquipKind;
+  width: number;
+  height: number;
+  wordCount: number;
+  /** Interface hints found (names only, never the screenshot's text). */
+  indicators: string[];
+  plusLabels: number;
+  method: 'anchors' | 'labels' | 'none';
+  layoutGuess: EquipKind | 'three-in-a-row' | 'unknown';
+  confidence: number;
+  code: ScanCode;
+}
+
+export interface Recognition {
+  code: ScanCode;
+  /** 0–1. ≥0.75 high, ≥0.4 partial (review), below that the screenshot is not used. */
+  confidence: number;
+  method: 'anchors' | 'labels' | 'none';
+  /** Boxes for the close-up second read, one per piece (null when that piece wasn't located). */
+  rects: (Rect | null)[];
+  /** Readings from the whole-screen text (before the close-up read). */
+  reads: SlotRead[];
+  message: string;
+  diag: ScanDiagnostics;
+}
+
+const EXPECTED: Record<EquipKind, number> = { gear: 6, rune: 4, totem: 3, holystone: 3 };
+const KIND_LABEL: Record<EquipKind, string> = { gear: 'Gear', rune: 'Rune', totem: 'Totem', holystone: 'Holystone' };
+/** Piece names as the app lists them (equipFocus PIECES). Used only as weak hints. */
+const PIECE_WORDS: Record<EquipKind, RegExp> = {
+  gear: /^(weapon|shield|armou?r|helm|ring|boots?)$/i,
+  rune: /^(infantry|archer|cavalry)$/i,
+  totem: /^(bear|eagle|wolf)$/i,
+  holystone: /^(strength|eternal|life)$/i,
+};
+
+interface Plus { value: number; x: number; y: number; w: Word }
+
+function plusLabels(words: Word[]): Plus[] {
+  return words.flatMap((w) => {
+    const t = w.text.trim();
+    // A level label is short: "+16", "+ 9". Longer text ("+16% ATK") is a stat line, not a level.
+    if (!/^[+#]\s?\S{1,3}$/.test(t)) return [];
+    const v = parsePlus(t);
+    return v === null ? [] : [{ value: v, x: (w.bbox.x0 + w.bbox.x1) / 2, y: cy(w), w }];
+  });
+}
+
+/** Finds the biggest group of labels sharing (roughly) one row. */
+function bestRow(ps: Plus[], tol: number): Plus[] {
+  let best: Plus[] = [];
+  for (const p of ps) {
+    const row = ps.filter((q) => Math.abs(q.y - p.y) <= tol);
+    if (row.length > best.length) best = row;
+  }
+  return [...best].sort((a, b) => a.x - b.x);
+}
+
+function guessLayout(ps: Plus[], width: number): ScanDiagnostics['layoutGuess'] {
+  const left = ps.filter((p) => p.x < width * 0.3); const right = ps.filter((p) => p.x > width * 0.7);
+  if (left.length >= 2 && right.length >= 2 && left.length + right.length >= ps.length - 1) return 'gear';
+  const row = bestRow(ps, width * 0.06);
+  if (row.length >= 4) return 'rune';
+  if (row.length === 3) return 'three-in-a-row';
+  return 'unknown';
+}
+
+const rectAround = (p: Plus, width: number): Rect => ({ x: Math.max(0, p.w.bbox.x0 - 0.02 * width), y: p.y - (BOX_H / 2) * width, w: BOX_W * width, h: BOX_H * width });
+
+/** Places labels into piece order without the anchors (gear: two columns; others: one row, left to right). */
+function placeByLabels(kind: EquipKind, ps: Plus[], width: number): (Plus | null)[] {
+  const n = EXPECTED[kind];
+  if (kind === 'gear') {
+    const col = (f: (p: Plus) => boolean) => ps.filter(f).sort((a, b) => a.y - b.y).slice(0, 3);
+    const l = col((p) => p.x < width / 2); const r = col((p) => p.x >= width / 2);
+    // Only trust a column order when the column is complete; otherwise we can't tell which piece is missing.
+    const fill = (c: Plus[]) => (c.length === 3 ? c : [null, null, null]);
+    return [...fill(l), ...fill(r)];
+  }
+  const row = bestRow(ps, width * 0.06);
+  if (row.length === n) return row;
+  // Runes sit on a slight arc: the outer two are a little higher than the middle two.
+  if (kind === 'rune') { const wide = bestRow(ps, width * 0.09); if (wide.length === n) return wide; }
+  return Array(n).fill(null);
+}
+
+/**
+ * Decides how sure we are that the screenshot shows the chosen equipment tab, and locates each piece.
+ * `kind` (the step the player picked) is a hint, not taken on trust: a clearly different layout is reported.
+ */
+export function recognise(kind: EquipKind, words: Word[], width: number, height: number): Recognition {
+  const indicators: string[] = [];
+  const anchors = findAnchors(words, height);
+  const hasTitle = words.some((w) => /^LORD$|LORD\s*INFO/i.test(w.text.trim()));
+  const tabWords = words.filter((w) => /^(GEAR|RUNES?|TOTEMS?|HOLYSTONES?)$/i.test(w.text.trim()));
+  if (hasTitle) indicators.push('title');
+  if (tabWords.length >= 2) indicators.push('tab-row');
+  if (anchors) indicators.push('anchors');
+  const pieceHits = (Object.keys(PIECE_WORDS) as EquipKind[]).map((k) => ({ k, n: words.filter((w) => PIECE_WORDS[k].test(w.text.trim())).length }));
+  for (const h of pieceHits) if (h.n) indicators.push(`${h.k}-names:${h.n}`);
+  const ps = plusLabels(words);
+  const layoutGuess = guessLayout(ps, width);
+  const n = EXPECTED[kind];
+
+  const finish = (code: ScanCode, confidence: number, method: Recognition['method'], rects: (Rect | null)[], reads: SlotRead[], message: string): Recognition => ({
+    code, confidence: Math.round(confidence * 100) / 100, method, rects, reads, message,
+    diag: { kind, width, height, wordCount: words.length, indicators, plusLabels: ps.length, method, layoutGuess, confidence: Math.round(confidence * 100) / 100, code },
+  });
+
+  if (!words.length) return finish('unreadable', 0, 'none', Array(n).fill(null), Array(n).fill({ value: null, sure: false }),
+    'No text could be read from this image. It may be too small, blurred or heavily compressed. Try a fresh full-size screenshot (not a photo of the screen).');
+
+  // Contradictions: the layout or the names clearly belong to another tab.
+  const other = pieceHits.filter((h) => h.k !== kind && h.n >= 2).sort((a, b) => b.n - a.n)[0];
+  const own = pieceHits.find((h) => h.k === kind)!.n;
+  const layoutClash = (kind !== 'gear' && layoutGuess === 'gear') || (kind === 'gear' && (layoutGuess === 'rune' || layoutGuess === 'three-in-a-row')) || ((kind === 'totem' || kind === 'holystone') && layoutGuess === 'rune') || (kind === 'rune' && (layoutGuess === 'gear' || layoutGuess === 'three-in-a-row'));
+  if ((other && own === 0) || (layoutClash && own === 0 && ps.length >= 3)) {
+    const seen = other?.k ?? (layoutGuess === 'gear' || layoutGuess === 'rune' ? layoutGuess : null);
+    return finish('wrong-category', 0.1, 'none', Array(n).fill(null), Array(n).fill({ value: null, sure: false }),
+      `This looks like ${seen ? `the ${KIND_LABEL[seen]} tab` : 'a different tab'}, not ${KIND_LABEL[kind]}. Open the ${KIND_LABEL[kind].toUpperCase()} tab in Lord Info and try again, or add it to the ${seen ? KIND_LABEL[seen] : 'matching'} step instead.`);
+  }
+
+  // 1) Both anchors: use the measured positions, cross-checked with the labels.
+  if (anchors) {
+    const rects = slotRects(kind, anchors, width);
+    const reads = combineReads(rects, words, rects.map(() => null));
+    const hit = reads.filter((r) => r.value !== null).length;
+    const conf = Math.min(1, 0.55 + 0.1 * (hit / n) * 4 + (own ? 0.05 : 0));
+    if (hit > 0) return finish(conf >= 0.75 && hit === n ? 'ok' : 'partial', conf, 'anchors', rects, reads, hit === n ? '' : `Read ${hit} of ${n} pieces. Fill in the rest by hand or try a clearer screenshot.`);
+    // Anchors found but no labels in the expected spots: fall through to label placement.
+  }
+
+  // 2) No anchors (cropped, other language, stylised title not read): place the "+N" labels by layout.
+  if (!ps.length) {
+    const looksLikeGame = hasTitle || tabWords.length > 0 || own > 0;
+    return looksLikeGame
+      ? finish('no-levels', 0.3, 'none', Array(n).fill(null), Array(n).fill({ value: null, sure: false }),
+        `The screen was found but no "+N" levels could be read. Check that ${KIND_LABEL[kind]} pieces are unlocked and fully visible, then try again — or enter the levels by hand.`)
+      : finish('unsupported-layout', 0.05, 'none', Array(n).fill(null), Array(n).fill({ value: null, sure: false }),
+        `No equipment levels were found. This doesn't look like the ${KIND_LABEL[kind].toUpperCase()} tab of Lord Info. Open that tab and take a screenshot that shows the pieces and their "+N" levels.`);
+  }
+  const placed = placeByLabels(kind, ps, width);
+  const hit = placed.filter(Boolean).length;
+  if (!hit) {
+    return finish('unsupported-layout', 0.2, 'labels', Array(n).fill(null), Array(n).fill({ value: null, sure: false }),
+      `Found ${ps.length} level label${ps.length === 1 ? '' : 's'} but couldn't tell which ${KIND_LABEL[kind]} piece each belongs to (expected ${n}${kind === 'gear' ? ' in two columns' : ' side by side'}). Take the screenshot without cutting off any pieces, or enter the levels by hand.`);
+  }
+  // Label-only placement is never marked sure: the player reviews every value.
+  const conf = 0.4 + (hasTitle ? 0.1 : 0) + (tabWords.length >= 2 ? 0.1 : 0) + (own ? 0.05 : 0);
+  return finish('partial', Math.min(0.7, conf), 'labels', placed.map((p) => (p ? rectAround(p, width) : null)), placed.map((p) => ({ value: p ? p.value : null, sure: false })),
+    'Read without the usual screen markers (the title or tab row wasn’t found), so please check each value against your screenshot.');
+}
+
+/** Merges the close-up reads into a recognition's readings. Agreement makes a value sure only for the anchor method. */
+export function withCrops(rec: Recognition, crops: (string | null)[]): SlotRead[] {
+  return rec.reads.map((r, i) => {
+    const c = crops[i] ? parsePlus(crops[i]!) : null;
+    if (r.value !== null && c !== null) return { value: c, sure: rec.method === 'anchors' && c === r.value };
+    return { value: r.value ?? c, sure: false };
+  });
+}
+
+/** Same values as another step already holds → probably the same screenshot picked twice. */
+export function looksDuplicate(values: (number | null)[], others: (number | null)[][]): boolean {
+  const known = values.filter((v) => v !== null).length;
+  return known >= 2 && others.some((o) => o.length === values.length && o.every((v, i) => v === values[i]));
+}
+
+/** Which scanned values would replace a different level the player already has, without being confirmed. */
+export function risky(values: (number | null)[], sure: boolean[], existing: (number | undefined)[]): number[] {
+  return values.flatMap((v, i) => (v !== null && !sure[i] && existing[i] !== undefined && existing[i] !== v ? [i] : []));
+}

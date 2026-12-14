@@ -4,7 +4,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import type { Hero } from '@/types/game';
 import { matchNameWord, parseEnhStrip, parseLevelStrip } from '@/lib/heroScan';
 import { readEnhancement, readLevel, readOrangeStars, type Bits } from '@/lib/digitMatch';
-import { combineReads, findAnchors, slotRects, type EquipKind, type SlotRead } from '@/lib/equipScan';
+import { recognise, withCrops, type EquipKind, type Recognition, type ScanCode, type ScanDiagnostics, type SlotRead } from '@/lib/equipScan';
 
 interface NWord { text: string; x0: number; y0: number; x1: number; y1: number }
 interface OcrNative {
@@ -171,7 +171,14 @@ export async function scanScreenshots(heroes: Pick<Hero, 'id' | 'name'>[], onPro
   return { lines, cards };
 }
 
-export type EquipScanResult = { ok: true; reads: SlotRead[] } | { ok: false; reason: string };
+export type EquipScanResult =
+  | { ok: true; reads: SlotRead[]; code: ScanCode; confidence: number; message: string; fingerprint: string; diag: ScanDiagnostics }
+  | { ok: false; code: ScanCode | 'failed'; reason: string; diag?: ScanDiagnostics };
+
+/** Logs what the reader saw (hints, counts, scores) without the screenshot or its text. */
+function logScan(d: ScanDiagnostics | { kind: EquipKind; code: 'failed'; error: string }) {
+  if (typeof console !== 'undefined') console.info('[equip-scan]', JSON.stringify(d));
+}
 
 /**
  * Lets the player pick one Lord Info screenshot and reads the "+N" level of each piece on it.
@@ -181,37 +188,48 @@ export async function scanEquipmentShot(kind: EquipKind, onProgress?: (msg: stri
   const res = await DocumentPicker.getDocumentAsync({ type: 'image/*', multiple: false, copyToCacheDirectory: true });
   if (res.canceled || !res.assets.length) return null;
   const a = res.assets[0]!;
-  const notLordInfo: EquipScanResult = { ok: false, reason: 'This doesn’t look like a Lord Info screen. Open Lord Info in the game and take the screenshot without scrolling or cropping.' };
+  const fingerprint = `${a.name ?? ''}|${a.size ?? ''}`;
   onProgress?.('Reading the screenshot…');
-  if (Platform.OS !== 'web') {
-    if (!native?.recognizeLayout || !native.readCrop) return { ok: false, reason: 'Screenshot reading needs the latest app version.' };
-    const L = await native.recognizeLayout(a.uri);
-    const words = L.words.map((w) => ({ text: w.text, bbox: { x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 } }));
-    const anchors = findAnchors(words, L.height);
-    if (!anchors) return notLordInfo;
-    const rects = slotRects(kind, anchors, L.width);
-    const r = (n: number) => Math.round(n);
-    const crops: (string | null)[] = [];
-    for (const [i, b] of rects.entries()) { onProgress?.(`Reading piece ${i + 1} of ${rects.length}…`); crops.push(await native.readCrop(a.uri, r(b.x), r(b.y), r(b.w), r(b.h), true).catch(() => null)); }
-    return { ok: true, reads: combineReads(rects, words, crops) };
-  }
-  onProgress?.('Loading the text reader…');
-  const T = await loadTesseract();
-  const full = await T.createWorker('eng', 1, WORKER_OPTS);
-  const plus = await T.createWorker('eng', 1, WORKER_OPTS);
-  await plus.setParameters({ tessedit_char_whitelist: '+0123456789', tessedit_pageseg_mode: '7' });
+  const done = (rec: Recognition, crops: (string | null)[]): EquipScanResult => {
+    logScan(rec.diag);
+    if (rec.code !== 'ok' && rec.code !== 'partial') return { ok: false, code: rec.code, reason: rec.message, diag: rec.diag };
+    const reads = withCrops(rec, crops);
+    const hit = reads.filter((r) => r.value !== null).length;
+    if (!hit) return { ok: false, code: 'no-levels', reason: `No levels could be read for ${kind}. Check that the pieces are unlocked and fully visible, or enter them by hand.`, diag: rec.diag };
+    const code = rec.code === 'ok' && reads.every((r) => r.sure) ? 'ok' : 'partial';
+    return { ok: true, reads, code, confidence: rec.confidence, message: rec.message, fingerprint, diag: { ...rec.diag, code } };
+  };
   try {
-    const img = await loadImage(a.uri);
-    onProgress?.('Reading the screenshot…');
-    const r = await full.recognize(img.src, {}, { blocks: true, text: true });
-    const words = (r.data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
-    const anchors = findAnchors(words, img.naturalHeight);
-    if (!anchors) return notLordInfo;
-    const rects = slotRects(kind, anchors, img.naturalWidth);
-    const crops: (string | null)[] = [];
-    for (const [i, b] of rects.entries()) { onProgress?.(`Reading piece ${i + 1} of ${rects.length}…`); crops.push((await plus.recognize(cleanCrop(img, b.x, b.y, b.w, b.h, 'gold'))).data.text); }
-    return { ok: true, reads: combineReads(rects, words, crops) };
-  } finally {
-    await Promise.all([full.terminate(), plus.terminate()]);
+    if (Platform.OS !== 'web') {
+      if (!native?.recognizeLayout || !native.readCrop) return { ok: false, code: 'failed', reason: 'Screenshot reading needs the latest app version. Update the app, or enter the levels by hand.' };
+      const L = await native.recognizeLayout(a.uri);
+      const words = L.words.map((w) => ({ text: w.text, bbox: { x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 } }));
+      const rec = recognise(kind, words, L.width, L.height);
+      const r = (n: number) => Math.round(n);
+      const crops: (string | null)[] = [];
+      if (rec.code === 'ok' || rec.code === 'partial') for (const [i, b] of rec.rects.entries()) { onProgress?.(`Reading piece ${i + 1} of ${rec.rects.length}…`); crops.push(b ? await native.readCrop(a.uri, r(b.x), r(b.y), r(b.w), r(b.h), true).catch(() => null) : null); }
+      return done(rec, crops);
+    }
+    onProgress?.('Loading the text reader…');
+    const T = await loadTesseract();
+    const full = await T.createWorker('eng', 1, WORKER_OPTS);
+    const plus = await T.createWorker('eng', 1, WORKER_OPTS);
+    await plus.setParameters({ tessedit_char_whitelist: '+0123456789', tessedit_pageseg_mode: '7' });
+    try {
+      const img = await loadImage(a.uri);
+      onProgress?.('Reading the screenshot…');
+      const r = await full.recognize(img.src, {}, { blocks: true, text: true });
+      const words = (r.data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
+      const rec = recognise(kind, words, img.naturalWidth, img.naturalHeight);
+      const crops: (string | null)[] = [];
+      if (rec.code === 'ok' || rec.code === 'partial') for (const [i, b] of rec.rects.entries()) { onProgress?.(`Reading piece ${i + 1} of ${rec.rects.length}…`); crops.push(b ? (await plus.recognize(cleanCrop(img, b.x, b.y, b.w, b.h, 'gold'))).data.text : null); }
+      return done(rec, crops);
+    } finally {
+      await Promise.all([full.terminate(), plus.terminate()]);
+    }
+  } catch (e) {
+    const error = e instanceof Error ? e.message : String(e);
+    logScan({ kind, code: 'failed', error });
+    return { ok: false, code: 'failed', reason: `The screenshot couldn't be processed (${error}). Try again, pick a different image, or enter the levels by hand.` };
   }
 }

@@ -4,7 +4,7 @@ import { Stack, router } from 'expo-router';
 import { CheckCircle2, Circle, ScanText } from 'lucide-react-native';
 import { Button, Card, Chip, ChipRow, Screen, haptic } from '@/components/ui';
 import { PIECES, RUNE_NAMES, pieceKey } from '@/lib/equipFocus';
-import { SCAN_STEPS, SLOT_SPOTS, type EquipKind, type ScanStep } from '@/lib/equipScan';
+import { SCAN_STEPS, SLOT_SPOTS, looksDuplicate, risky, type EquipKind, type ScanStep } from '@/lib/equipScan';
 import { canScan, scanEquipmentShot } from '@/services/ocr';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, space, type } from '@/theme';
@@ -35,19 +35,22 @@ function ScreenDiagram({ kind }: { kind: EquipKind }) {
           {KINDS.map((k) => <Text key={k.kind} style={{ fontSize: 7, fontWeight: '700', color: k.kind === kind ? palette.cyan : palette.textMuted }}>{k.label.toUpperCase().replace(/S$/, '')}</Text>)}
         </View>
       </View>
-      <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>The app reads the gold +N numbers in the boxes. Keep the whole screen in the screenshot.</Text>
+      <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>The app reads the gold +N numbers in the boxes. A full screenshot works best; a cropped one is fine if every piece and its +N label is visible.</Text>
     </View>
   );
 }
 
-type Pending = Record<string, { values: (number | null)[]; sure: boolean[] }>;
+type Pending = Record<string, { values: (number | null)[]; sure: boolean[]; note?: string; warn?: string; fingerprint?: string; manual?: boolean }>;
+
+const KIND_TAB: Record<EquipKind, string> = { gear: 'GEAR', rune: 'RUNE', totem: 'TOTEM', holystone: 'HOLYSTONE' };
 
 export default function ScanEquipment() {
   const pieceLevels = useAppStore((s) => s.citadel.pieceLevels);
   const setCitadel = useAppStore((s) => s.setCitadel);
   const [diagram, setDiagram] = useState<EquipKind>('gear');
   const [pending, setPending] = useState<Pending>({});
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, { reason: string; code: string }>>({});
+  const [confirmReplace, setConfirmReplace] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
   const [saved, setSaved] = useState(0);
@@ -59,12 +62,18 @@ export default function ScanEquipment() {
     try {
       const r = await scanEquipmentShot(step.kind, setMsg);
       if (!r) return;
-      if (!r.ok) { setErrors((e) => ({ ...e, [step.id]: r.reason })); return; }
-      if (r.reads.every((x) => x.value === null)) { setErrors((e) => ({ ...e, [step.id]: `No levels found. Check that ${step.label} is the selected tab and that the pieces are unlocked.` })); return; }
+      if (!r.ok) { setErrors((e) => ({ ...e, [step.id]: { reason: r.reason, code: r.code } })); return; }
       haptic();
-      setPending((p) => ({ ...p, [step.id]: { values: r.reads.map((x) => x.value), sure: r.reads.map((x) => x.sure) } }));
+      const values = r.reads.map((x) => x.value);
+      const others = Object.entries(pending).filter(([id, o]) => id !== step.id && SCAN_STEPS.find((s) => s.id === id)?.kind === step.kind);
+      const dupe = others.find(([, o]) => o.fingerprint === r.fingerprint && r.fingerprint !== '|')?.[0]
+        ?? (looksDuplicate(values, others.map(([, o]) => o.values)) ? others.find(([, o]) => looksDuplicate(values, [o.values]))?.[0] : undefined);
+      const dupeLabel = dupe ? SCAN_STEPS.find((s) => s.id === dupe)?.label : null;
+      const warn = dupeLabel ? `Same ${dupe && pending[dupe]?.fingerprint === r.fingerprint ? 'screenshot' : 'levels'} as ${dupeLabel}. Make sure ${step.label} was the selected set when you took it.` : undefined;
+      setPending((p) => ({ ...p, [step.id]: { values, sure: r.reads.map((x) => x.sure), note: r.code === 'partial' ? r.message || 'Some values are uncertain: check the highlighted ones.' : undefined, warn, fingerprint: r.fingerprint } }));
+      setConfirmReplace(false);
     } catch (e) {
-      setErrors((er) => ({ ...er, [step.id]: e instanceof Error ? e.message : 'Could not read the screenshot.' }));
+      setErrors((er) => ({ ...er, [step.id]: { reason: e instanceof Error ? e.message : 'Could not read the screenshot.', code: 'failed' } }));
     } finally { setBusy(null); setMsg(''); }
   };
 
@@ -74,14 +83,25 @@ export default function ScanEquipment() {
     return { ...p, [id]: { values: v, sure: s } };
   });
 
-  const save = () => {
+  const manual = (step: ScanStep) => {
+    const n = items(step).length;
+    setErrors((e) => { const x = { ...e }; delete x[step.id]; return x; });
+    setPending((p) => ({ ...p, [step.id]: { values: items(step).map((it) => pieceLevels?.[pieceKey(step.kind, step.group, it)] ?? null).slice(0, n), sure: Array(n).fill(true), manual: true } }));
+  };
+
+  const existing = (step: ScanStep) => items(step).map((it) => pieceLevels?.[pieceKey(step.kind, step.group, it)]);
+  const riskyCount = SCAN_STEPS.reduce((a, step) => { const p = pending[step.id]; return p ? a + risky(p.values, p.sure, existing(step)).length : a; }, 0);
+
+  /** Saves the pending levels. Unchecked values never replace a different saved level unless `replace` is set. */
+  const save = (replace: boolean) => {
     const next = { ...pieceLevels };
     let n = 0;
     for (const step of SCAN_STEPS) {
       const p = pending[step.id]; if (!p) continue;
-      items(step).forEach((item, i) => { const v = p.values[i]; if (v !== null && v !== undefined) { next[pieceKey(step.kind, step.group, item)] = v; n++; } });
+      const skip = replace ? [] : risky(p.values, p.sure, existing(step));
+      items(step).forEach((item, i) => { const v = p.values[i]; if (v !== null && v !== undefined && !skip.includes(i)) { next[pieceKey(step.kind, step.group, item)] = v; n++; } });
     }
-    setCitadel({ pieceLevels: next }); haptic(); setPending({}); setSaved(n);
+    setCitadel({ pieceLevels: next }); haptic(); setPending({}); setSaved(n); setConfirmReplace(false);
   };
 
   const toSave = Object.values(pending).reduce((a, p) => a + p.values.filter((v) => v !== null).length, 0);
@@ -94,7 +114,7 @@ export default function ScanEquipment() {
         <Text style={type.heading}>How it works</Text>
         <Text style={[type.body, { marginTop: 4 }]}>1. In the game, tap your avatar (top left) to open Lord Info.</Text>
         <Text style={type.body}>2. For each line below, open that tab and take a screenshot.</Text>
-        <Text style={type.body}>3. Tap Add screenshot and pick it. Check the numbers, then Save.</Text>
+        <Text style={type.body}>3. Tap Add screenshot and pick it. Check any value marked “check” (or type it yourself), then Save.</Text>
         <Text style={[type.caption, { marginTop: 6 }]}>Skip any tab that's still locked in your game. Screenshots are read on your device and never uploaded. On the website the text reader downloads once (about 7 MB) from this site, then works from your browser's cache. Stars aren't read yet: set them with − / + on Upgrades.</Text>
         {!canScan() ? <Text style={[type.body, { marginTop: 6, color: palette.warning }]}>Screenshot reading isn't available on this device. Use the website or the latest app.</Text> : null}
       </Card>
@@ -117,12 +137,24 @@ export default function ScanEquipment() {
                   {p ? <CheckCircle2 size={18} color={palette.success} /> : <Circle size={18} color={palette.textMuted} />}
                   <View style={{ flex: 1 }}>
                     <Text style={type.body}>{step.label}</Text>
-                    <Text style={type.caption}>{p ? `Read: ${found} of ${p.values.length} pieces` : step.how}</Text>
+                    <Text style={type.caption}>{p ? (p.manual ? `Entered by hand: ${found} of ${p.values.length}` : `Read: ${found} of ${p.values.length} pieces`) : step.how}</Text>
                   </View>
                   {canScan() ? <Button compact icon={ScanText} label={busy === step.id ? 'Reading…' : p ? 'Redo' : 'Add screenshot'} disabled={!!busy} onPress={() => { void scan(step); }} /> : null}
                 </View>
                 {busy === step.id && msg ? <Text style={[type.caption, { marginTop: 4 }]}>{msg}</Text> : null}
-                {err ? <Text style={[type.caption, { marginTop: 4, color: palette.danger }]}>{err}</Text> : null}
+                {err ? (
+                  <View style={{ marginTop: 4 }}>
+                    <Text style={[type.caption, { color: palette.danger }]}>{err.reason}</Text>
+                    <View style={{ flexDirection: 'row', gap: space.sm, marginTop: 6, flexWrap: 'wrap' }}>
+                      {canScan() ? <Button compact label="Try another screenshot" disabled={!!busy} onPress={() => { void scan(step); }} /> : null}
+                      <Button compact label="Enter by hand" onPress={() => manual(step)} />
+                    </View>
+                    {err.code === 'unsupported-layout' || err.code === 'no-levels' ? <Text style={[type.caption, { marginTop: 4 }]}>{`Tip: open Lord Info → ${KIND_TAB[step.kind]} tab, pick ${step.group.replace('Set ', 'set ')}, and keep all the pieces and their +N labels in the picture. Cropping is fine.`}</Text> : null}
+                  </View>
+                ) : null}
+                {p?.note ? <Text style={[type.caption, { marginTop: 4, color: palette.warning }]}>{p.note}</Text> : null}
+                {p?.warn ? <Text style={[type.caption, { marginTop: 4, color: palette.warning }]}>{p.warn}</Text> : null}
+                {p?.manual ? <Text style={[type.caption, { marginTop: 4 }]}>Type the levels shown in the game. Leave a box empty if you don't know it.</Text> : null}
                 {p ? (
                   <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
                     {items(step).map((item, i) => {
@@ -132,7 +164,7 @@ export default function ScanEquipment() {
                           <Text style={[type.caption, { textAlign: 'center' }]} numberOfLines={1}>{pieceName(step.kind, item)}</Text>
                           <TextInput value={v === null ? '' : String(v)} onChangeText={(t) => edit(step.id, i, t)} keyboardType="number-pad" placeholder="–" placeholderTextColor={palette.textMuted} accessibilityLabel={`${step.label} ${pieceName(step.kind, item)} level`}
                             style={{ borderWidth: 1, borderColor: v !== null && !sure ? palette.warning : palette.border, borderRadius: 8, paddingVertical: 6, color: palette.text, backgroundColor: palette.surface, textAlign: 'center', fontWeight: '600' }} />
-                          {v !== null && !sure ? <Text style={{ fontSize: 12, color: palette.warning, textAlign: 'center' }}>check</Text> : null}
+                          {v !== null && !sure ? <Text style={{ fontSize: 12, color: palette.warning, textAlign: 'center' }}>check</Text> : v === null && !p.manual ? <Text style={{ fontSize: 12, color: palette.textMuted, textAlign: 'center' }}>not read</Text> : null}
                         </View>
                       );
                     })}
@@ -148,7 +180,17 @@ export default function ScanEquipment() {
         {toSave ? (
           <>
             <Text style={type.body}>{`${toSave} piece levels ready to save.${unsure ? ` ${unsure} marked "check": please compare them with your screenshot.` : ''}`}</Text>
-            <View style={{ marginTop: space.sm }}><Button label={`Save ${toSave} levels`} onPress={save} /></View>
+            {riskyCount ? (
+              <>
+                <Text style={[type.caption, { marginTop: 6, color: palette.warning }]}>{`${riskyCount} unchecked value${riskyCount === 1 ? '' : 's'} differ from levels you already saved. They'll be kept as they are unless you confirm them (tap the box and retype) or replace them below.`}</Text>
+                <View style={{ marginTop: space.sm, gap: space.sm }}>
+                  <Button label={`Save, keep my ${riskyCount} existing level${riskyCount === 1 ? '' : 's'}`} onPress={() => save(false)} />
+                  {confirmReplace
+                    ? <Button label={`Yes, replace ${riskyCount} with unchecked values`} onPress={() => save(true)} />
+                    : <Button label="Replace them too…" onPress={() => setConfirmReplace(true)} />}
+                </View>
+              </>
+            ) : <View style={{ marginTop: space.sm }}><Button label={`Save ${toSave} levels`} onPress={() => save(false)} /></View>}
           </>
         ) : saved ? (
           <>
