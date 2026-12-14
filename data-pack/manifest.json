@@ -1,6 +1,6 @@
 {
-  "version": 187,
-  "publishedAt": "2026-12-14T14:08:10.316Z",
+  "version": 188,
+  "publishedAt": "2026-12-14T14:21:48.145Z",
   "packs": {
     "heroes": [
       {
@@ -16059,6 +16059,7 @@
         "id": "citadel-35-requirements",
         "category": "Citadel",
         "title": "Confirm the Citadel Lv. 35 upgrade requirements",
+        "activity": "building",
         "status": "verify",
         "priority": 1,
         "detail": "The app lists Wall, Wishing Pool and Dragon Lair at Lv. 34. An earlier player table listed Posthouse instead of Dragon Lair.",
@@ -16083,6 +16084,7 @@
         "id": "citadel-41-45-requirements",
         "category": "Citadel",
         "title": "Confirm Citadel Lv. 41–45 requirements",
+        "activity": "building",
         "status": "verify",
         "priority": 2,
         "detail": "Requirements above Citadel 40 come from community sources and have not been seen in a screenshot.",
@@ -16109,6 +16111,7 @@
         "id": "hero-promotion-6-7",
         "category": "Heroes",
         "title": "Hero promotion from 6★ to 7★",
+        "activity": "hero",
         "status": "missing",
         "priority": 1,
         "detail": "The app knows what 5★ → 6★ needs (Lv. 310, +5, hero EXP and T6 books) but not the requirements for 7★.",
@@ -16130,6 +16133,7 @@
         "id": "hero-level-cap-2-star",
         "category": "Heroes",
         "title": "Level cap for 2★ heroes",
+        "activity": "hero",
         "status": "missing",
         "priority": 3,
         "detail": "The highest level a 2★ hero can reach is not recorded.",
@@ -16147,6 +16151,7 @@
         "id": "hero-bond-levels",
         "category": "Heroes",
         "title": "Bond EXP for levels 2 to 94",
+        "activity": "hero",
         "status": "verify",
         "priority": 2,
         "detail": "Bond Lv. 1 (1,000 EXP) and Lv. 95 (330,000 EXP) are known; the levels in between are estimated.",
@@ -16167,6 +16172,7 @@
         "id": "curio-ascension-unlocks",
         "category": "Heroes",
         "title": "What each Curio ascension step unlocks",
+        "activity": "hero",
         "status": "missing",
         "priority": 3,
         "detail": "Curio ascension costs are known; which star each step reaches and what it unlocks are not.",
@@ -16205,6 +16211,7 @@
         "id": "building-level-1-time",
         "category": "Buildings",
         "title": "Build time for new camps and buildings at Lv. 1",
+        "activity": "building",
         "status": "missing",
         "priority": 3,
         "detail": "The Lv. 1 build time is missing for Medical Tent, Dragon Lair, the three troop camps, Vehicle Workshop and Wishing Pool.",
@@ -16222,6 +16229,7 @@
         "id": "training-cost-stacking",
         "category": "Training",
         "title": "How training cost reductions add up",
+        "activity": "training",
         "status": "verify",
         "priority": 3,
         "detail": "The Training calculator adds cost reductions together. The game might combine them differently.",
@@ -16256,6 +16264,7 @@
       {
         "id": "scoring-al3",
         "category": "Events",
+        "activity": "event",
         "title": "Ace Lord D3 · Stamina/AP: confirm point values",
         "status": "verify",
         "priority": 1,
@@ -16276,6 +16285,7 @@
       {
         "id": "scoring-al4",
         "category": "Events",
+        "activity": "event",
         "title": "Ace Lord D4 · Training: confirm point values",
         "status": "verify",
         "priority": 1,
@@ -16296,6 +16306,7 @@
       {
         "id": "scoring-al5",
         "category": "Events",
+        "activity": "event",
         "title": "Ace Lord D5 · Draconic & Crest: confirm point values",
         "status": "verify",
         "priority": 1,
@@ -16316,6 +16327,7 @@
       {
         "id": "scoring-al6",
         "category": "Events",
+        "activity": "event",
         "title": "Ace Lord D6 · Essences: confirm point values",
         "status": "verify",
         "priority": 1,
@@ -16336,6 +16348,7 @@
       {
         "id": "scoring-al7",
         "category": "Events",
+        "activity": "event",
         "title": "Ace Lord D7 · All Speedups: confirm point values",
         "status": "verify",
         "priority": 1,
@@ -16356,6 +16369,7 @@
       {
         "id": "scoring-ar4",
         "category": "Events",
+        "activity": "event",
         "title": "Arms Race D4 · Dragon & Totem: confirm point values",
         "status": "verify",
         "priority": 1,
@@ -16376,6 +16390,7 @@
       {
         "id": "enhance-gear",
         "category": "Equipment",
+        "activity": "equipment",
         "title": "Gear Essence cost per Enhance level",
         "status": "verify",
         "priority": 1,
@@ -16398,6 +16413,7 @@
       {
         "id": "enhance-rune",
         "category": "Runes",
+        "activity": "equipment",
         "title": "Rune Essence cost per Enhance level",
         "status": "verify",
         "priority": 1,
@@ -16420,6 +16436,7 @@
       {
         "id": "enhance-totem",
         "category": "Totems",
+        "activity": "equipment",
         "title": "Totem Essence cost per Enhance level",
         "status": "verify",
         "priority": 1,
@@ -16442,6 +16459,7 @@
       {
         "id": "enhance-holystone",
         "category": "Equipment",
+        "activity": "equipment",
         "title": "Holystone Essence cost per Enhance level",
         "status": "verify",
         "priority": 1,
@@ -16464,6 +16482,7 @@
       {
         "id": "ascend-gear-2",
         "category": "Equipment",
+        "activity": "equipment",
         "title": "Gear 2★ → 3★ ascension cost",
         "status": "missing",
         "priority": 2,
@@ -16482,6 +16501,7 @@
       {
         "id": "ascend-gear-5",
         "category": "Equipment",
+        "activity": "equipment",
         "title": "Gear 5★ → 6★ ascension cost",
         "status": "missing",
         "priority": 2,
@@ -16500,6 +16520,7 @@
       {
         "id": "ascend-gear-7",
         "category": "Equipment",
+        "activity": "equipment",
         "title": "Gear 7★ → 8★ ascension cost",
         "status": "missing",
         "priority": 2,
@@ -16518,6 +16539,7 @@
       {
         "id": "ascend-rune-5",
         "category": "Runes",
+        "activity": "equipment",
         "title": "Rune 5★ → 6★ ascension cost",
         "status": "missing",
         "priority": 2,
@@ -16536,6 +16558,7 @@
       {
         "id": "ascend-rune-7",
         "category": "Runes",
+        "activity": "equipment",
         "title": "Rune 7★ → 8★ ascension cost",
         "status": "missing",
         "priority": 2,
@@ -16554,6 +16577,7 @@
       {
         "id": "ascend-totem-4",
         "category": "Totems",
+        "activity": "equipment",
         "title": "Totem 4★ → 5★ ascension cost",
         "status": "missing",
         "priority": 2,
@@ -16572,6 +16596,7 @@
       {
         "id": "ascend-totem-5",
         "category": "Totems",
+        "activity": "equipment",
         "title": "Totem 5★ → 6★ ascension cost",
         "status": "missing",
         "priority": 2,
@@ -16590,6 +16615,7 @@
       {
         "id": "ascend-totem-7",
         "category": "Totems",
+        "activity": "equipment",
         "title": "Totem 7★ → 8★ ascension cost",
         "status": "missing",
         "priority": 2,
@@ -16608,6 +16634,7 @@
       {
         "id": "ascend-holystone-3",
         "category": "Equipment",
+        "activity": "equipment",
         "title": "Holystone 3★ → 4★ ascension cost",
         "status": "missing",
         "priority": 2,
@@ -16626,6 +16653,7 @@
       {
         "id": "ascend-holystone-6",
         "category": "Equipment",
+        "activity": "equipment",
         "title": "Holystone 6★ → 7★ ascension cost",
         "status": "missing",
         "priority": 2,
@@ -16644,6 +16672,7 @@
       {
         "id": "ascend-holystone-7",
         "category": "Equipment",
+        "activity": "equipment",
         "title": "Holystone 7★ → 8★ ascension cost",
         "status": "missing",
         "priority": 2,

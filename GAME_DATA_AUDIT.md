@@ -63,3 +63,25 @@ so they can be added or closed without a new APK. Player submissions arrive in t
 2. Correct the data in `src/data/seed/` and mark the request `status: 'done'` with `completedOn` (it then appears under
    "Recently completed" for 90 days and stops being shown anywhere else). Use `status: 'review'` to pause a request.
 3. Run `npm run pack` and push: the data pack carries both the correction and the closed request.
+
+## Build the Codex: player bonuses and base values
+
+A screenshot can be genuine and still not show the base game value: civil heroes, gear, VIP, research, alliance tech,
+titles and temporary buffs can all change costs and times. `src/lib/modifiers.ts` keeps the rules.
+
+- **Known formulas** (`FORMULAS`). Only construction is verified: cost = round(base × (1 − total cost cut %)) − flat cut,
+  time = base ÷ (1 + total speed %), matched against an in-game Citadel 26→27 screen. Training cost cuts are *assumed* to
+  add up; research, healing, equipment, hero and event values have no known formula. Base values are only worked back
+  through a verified formula. Speed bonuses are not time cuts, and cost bonuses never touch time.
+- **Submissions** for requests whose value bonuses can change (`activity` on the request) ask "Could bonuses affect this
+  value?" (No known bonuses / Bonuses are active / I'm not sure) and suggest an optional bonus screenshot. The player's
+  recorded construction bonuses are only sent if they tick the box. "I'm not sure" is accepted and kept as observed evidence.
+- **Reviewing**: type each submission into a JSON list of `Evidence` records in `codex-evidence/` (git-ignored; never commit
+  player screenshots) and run `npm run codex:review -- codex-evidence/<file>.json`. It shows each observed value, the base
+  range it supports (a range when rounding allows several), whether submissions agree or conflict, and which can be
+  published. It never averages, never prefers the highest value, and never edits data.
+- **Classify** each as: confirmed base, confirmed modified, observed evidence, supporting evidence, needs modifier info,
+  needs verification, potentially outdated, or rejected (`ReviewStatus`). Only "confirmed base" values, or values derived
+  through a verified formula and then accepted, go into `src/data/seed`. Observed or modified values never replace base
+  data, and calculators only apply bonuses to base values (`personalise` refuses anything else), so nothing is cut twice.
+- A newly confirmed bonus rule goes in `FORMULAS` (separate from the costs), with the evidence in a comment.

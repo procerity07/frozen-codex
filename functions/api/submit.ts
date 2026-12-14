@@ -22,7 +22,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const version = String(form.get('version') ?? '').slice(0, 30);
   // Build the Codex context (only what is needed to check the request).
   const field = (k: string, n: number) => String(form.get(k) ?? '').slice(0, n).replace(/@(everyone|here)/g, '@\u200b$1');
-  const codex = [['Request', field('request', 80)], ['Record', field('record', 200)], ['Category', field('category', 40)], ['Data version', field('dataVersion', 12)], ['From', field('name', 40)]]
+  const codex = [['Request', field('request', 80)], ['Record', field('record', 200)], ['Category', field('category', 40)], ['Data version', field('dataVersion', 12)], ['Activity', field('activity', 20)], ['Bonuses', field('bonuses', 10)], ['Recorded bonuses (shared by player)', field('recordedBonuses', 200)], ['From', field('name', 40)]]
     .filter(([, v]) => v).map(([k, v]) => `**${k}:** ${v}`);
   const files = form.getAll('files').filter((f): f is File => typeof f !== 'string').slice(0, MAX_FILES);
   if (!note.trim() && !files.length) return json(400, { error: 'Add a screenshot or a note.' });

@@ -1,3 +1,4 @@
+import { applyCost } from '@/lib/modifiers';
 import type { BagDayKey, BagItem, CitadelLevel, CurioStarCost, PhaseReward, ResourceCost, BondLevel, BondGift } from '@/types/game';
 
 /* ------------------------------ Bag Hoard ------------------------------ */
@@ -85,7 +86,7 @@ export function planCitadel(all: CitadelLevel[], from: number, to: number, owned
     const base = l.cost[k] ?? 0;
     if (!base) continue;
     const flat = on('flatCut') ? Math.max(0, (b.flatCut as Record<string, number> | undefined)?.[k] ?? 0) : 0;
-    totals[k] += Math.max(0, Math.round(base * costMult) - flat);
+    totals[k] += applyCost(base, pct('costReductionPct'), flat);
   }
   const deficit = Object.fromEntries(RESOURCE_KEYS.map((k) => [k, Math.max(0, totals[k] - (owned[k] ?? 0))])) as Record<ResourceKey, number>;
   const baseSeconds = levels.reduce((s, l) => s + (l.baseSeconds ?? 0), 0);
@@ -139,7 +140,7 @@ export function planBuildings(
       for (const k of RESOURCE_KEYS) {
         const base = r.cost[k] ?? 0; if (!base) continue;
         const flat = on('flatCut') ? Math.max(0, (b.flatCut as Record<string, number> | undefined)?.[k] ?? 0) : 0;
-        cost[k] = Math.max(0, Math.round(base * costMult) - flat); totals[k] += cost[k];
+        cost[k] = applyCost(base, pct('costReductionPct'), flat); totals[k] += cost[k];
       }
       baseSeconds += r.seconds ?? 0;
       levels.push({ level: lv, cost, seconds: r.seconds === null ? null : r.seconds / speed });

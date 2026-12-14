@@ -34,6 +34,8 @@ export interface CodexRequest {
   completedOn?: string;
   /** Game version, realm progression or event variant it applies to, if any. */
   variant?: string;
+  /** What kind of activity the value belongs to; decides whether player bonuses could change it. */
+  activity?: import('@/lib/modifiers').ActivityKind;
   /** Advanced mode: the values that disagree, or the current estimate. */
   evidence?: string;
 }
@@ -99,8 +101,12 @@ export const snooze = (p: CodexPrefs, now: number): CodexPrefs => ({ ...p, snooz
 export const markSubmitted = (p: CodexPrefs, id: string, now: number): CodexPrefs => ({ ...p, submitted: { ...p.submitted, [id]: new Date(now).toISOString() } });
 
 /** Only what is needed to check the request. No profile, roster, codes or backup data. */
-export function submissionMeta(r: CodexRequest, dataVersion: number, appVersion: string, platform: string, now: number) {
+export function submissionMeta(r: CodexRequest, dataVersion: number, appVersion: string, platform: string, now: number, bonus?: { context: 'none' | 'active' | 'unsure'; recorded?: string }) {
   return {
+    ...(r.activity ? { activity: r.activity } : {}),
+    ...(bonus ? { bonuses: bonus.context } : {}),
+    // Recorded bonuses only when the player ticked the box, and only the ones that apply to this activity.
+    ...(bonus?.recorded ? { recordedBonuses: bonus.recorded.slice(0, 200) } : {}),
     page: `Build the Codex · ${r.id} · ${r.title}`.slice(0, 120),
     request: r.id,
     record: r.records.join(', ').slice(0, 200),

@@ -8,3 +8,4 @@ dist/
 *.keystore
 .env*
 .wrangler/
+codex-evidence/

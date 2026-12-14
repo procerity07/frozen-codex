@@ -28,7 +28,7 @@ const fromFile = async (f: File): Promise<Shot> => { const c = await stripWeb(f)
  * Send screenshots and a note to the app maker, no account needed. Reviewed before anything is added.
  * With a Build the Codex `request`, the request id, record, category and data version go with it, nothing else.
  */
-export function SendInfo({ page, onDone, request }: { page: string; onDone?: () => void; request?: CodexRequest }) {
+export function SendInfo({ page, onDone, request, bonus }: { page: string; onDone?: () => void; request?: CodexRequest; bonus?: { context: 'none' | 'active' | 'unsure'; recorded?: string } }) {
   const [files, setFiles] = useState<Shot[]>([]);
   const [note, setNote] = useState('');
   const [name, setName] = useState('');
@@ -71,7 +71,7 @@ export function SendInfo({ page, onDone, request }: { page: string; onDone?: () 
     try {
       const fd = new FormData();
       if (request) {
-        const meta = submissionMeta(request, Number((await getMeta('ota_version').catch(() => null)) ?? 0), CURRENT_VERSION, Platform.OS, Date.now());
+        const meta = submissionMeta(request, Number((await getMeta('ota_version').catch(() => null)) ?? 0), CURRENT_VERSION, Platform.OS, Date.now(), bonus);
         for (const [k, v] of Object.entries(meta)) fd.append(k, v);
         if (name.trim()) fd.append('name', name.trim().slice(0, 40));
       } else {

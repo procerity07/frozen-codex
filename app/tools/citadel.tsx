@@ -99,6 +99,12 @@ export default function CitadelPlanner() {
 </>} right={<>
       <SectionHeader title={gaps.length ? 'What you need (known minimum)' : 'What you need'} subtitle={`Citadel ${from} → ${to}${withBuildings && steps.length ? ' plus buildings' : ''} · type what you own`} />
       {gaps.length ? <Text style={[type.caption, { color: palette.gold, marginBottom: space.sm }]}>{`No cost recorded yet for ${gaps.slice(0, 6).join(', ')}${gaps.length > 6 ? ` and ${gaps.length - 6} more` : ''}. Those levels are not counted, so the real cost is higher.`}</Text> : null}
+      {(() => {
+        // Base costs come from game data; the table shows them with your recorded cuts. Shown in both modes.
+        const cut = !b.off?.costReductionPct && b.costReductionPct ? b.costReductionPct : 0;
+        const flatOn = !b.off?.flatCut && Object.values(b.flatCut ?? {}).some((v) => v);
+        return <Text style={[type.caption, { marginBottom: space.sm }]}>{cut || flatOn ? `Base game costs with your recorded cost cuts applied (${[cut ? `−${cut}%` : '', flatOn ? 'flat hero cuts' : ''].filter(Boolean).join(', ')}). ` : 'Base game costs, no cost cuts recorded. '}Bonuses you haven't recorded (temporary buffs, alliance, titles) can change the in-game amount.</Text>;
+      })()}
       <Card style={{ paddingVertical: space.sm }}>
         <Row style={{ paddingVertical: 6 }}>
           <Text style={[type.caption, { flex: 1.3 }]}>Item</Text>

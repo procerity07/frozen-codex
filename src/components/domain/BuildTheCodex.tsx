@@ -3,7 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Camera, ChevronRight, ScrollText } from 'lucide-react-native';
 import { palette, space, type } from '@/theme';
-import { Badge, BottomSheet, Button, Card, Row } from '@/components/ui';
+import { Badge, BottomSheet, Button, Card, Row, Segmented } from '@/components/ui';
+import { BONUS_HINT, mayHaveBonuses, type ModifierContext } from '@/lib/modifiers';
 import { useAppStore } from '@/store/useAppStore';
 import { useCodexRequests } from '@/services/content';
 import { contextual, dismiss, EMPTY_PREFS, homePick, markSubmitted, snooze, STATUS_LABEL, type CodexRequest, type CodexStatus, type ProfileHints } from '@/lib/codex';
@@ -39,7 +40,16 @@ export function useCodex() {
 export function CodexSubmitSheet({ request, onClose }: { request: CodexRequest | null; onClose: () => void }) {
   const { prefs, setPrefs } = useCodex();
   const advanced = useAppStore((s) => s.displayMode) === 'advanced';
+  const b = useAppStore((s) => s.citadel.bonuses);
+  const [ctx, setCtx] = useState<ModifierContext>('unsure');
+  const [share, setShare] = useState(false);
   if (!request) return null;
+  const bonusy = mayHaveBonuses(request.activity);
+  // Recorded construction bonuses, read on this device only. Sent only if the player ticks the box.
+  const speed = b.civilSpeedPct + b.builderGearPct + b.vipPct + b.institutePct;
+  const flat = Object.entries(b.flatCut ?? {}).filter(([, v]) => v).map(([k, v]) => `${k} −${v}`).join(', ');
+  const recorded = request.activity === 'building' && (b.costReductionPct || speed || flat)
+    ? [b.costReductionPct ? `cost −${b.costReductionPct}%` : '', flat ? `flat ${flat}` : '', speed ? `speed +${Math.round(speed * 10) / 10}%` : ''].filter(Boolean).join(', ') : '';
   return (
     <BottomSheet visible onClose={onClose} title="Build the Codex" subtitle={request.title}>
       <View style={{ gap: space.sm }}>
@@ -47,8 +57,22 @@ export function CodexSubmitSheet({ request, onClose }: { request: CodexRequest |
         <Text style={type.caption}>Open: {request.where}</Text>
         <Text style={[type.caption, { color: palette.text }]}>Please make sure your screenshot shows:</Text>
         {request.capture.map((c) => <Text key={c} style={type.caption}>• {c}</Text>)}
+        {bonusy ? <Text style={type.caption}>• {BONUS_HINT[request.activity!]}</Text> : null}
+        {bonusy ? (
+          <View style={{ gap: 4 }}>
+            <Text style={[type.caption, { color: palette.text }]}>Could bonuses affect this value?</Text>
+            <Segmented options={['none', 'active', 'unsure'] as const} value={ctx} onChange={setCtx} labels={{ none: 'No known bonuses', active: 'Bonuses are active', unsure: "I'm not sure" }} />
+            {ctx === 'active' ? <Text style={type.caption}>Add a screenshot of the bonus screen too, if you can. It's fine if you can't.</Text> : null}
+            {recorded ? (
+              <Pressable onPress={() => setShare(!share)} accessibilityRole="checkbox" accessibilityState={{ checked: share }}>
+                <Text style={type.caption}>Your recorded castle information suggests bonuses may apply to this screen ({recorded}). It may be incomplete or out of date.</Text>
+                <Text style={[type.caption, { color: palette.cyan }]}>{share ? '☑' : '☐'} Send these recorded bonuses with the screenshot</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
         {advanced && request.evidence ? <Text style={[type.caption, { color: palette.warning }]}>Current data: {request.evidence}</Text> : null}
-        <SendInfo page={request.title} request={request} onDone={() => setPrefs(markSubmitted(prefs, request.id, Date.now()))} />
+        <SendInfo page={request.title} request={request} bonus={bonusy ? { context: ctx, recorded: share ? recorded : undefined } : undefined} onDone={() => setPrefs(markSubmitted(prefs, request.id, Date.now()))} />
         <Text style={[type.caption, { color: palette.textMuted }]}>Sent screenshots go privately to the app maker and are never shown publicly. Nothing changes in the app until they've been checked.</Text>
       </View>
     </BottomSheet>
