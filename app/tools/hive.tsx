@@ -498,7 +498,7 @@ export default function HivePlanner() {
           <Chip label="+ New" onPress={create} />
           {adv ? <Chip label="Delete" leading={<Trash size={14} color={palette.danger} />} onPress={deletePlan} /> : null}
         </ChipRow>
-        <Row style={{ marginTop: space.xs }}>
+        {desktop ? null : <Row style={{ marginTop: space.xs }}>
           {desktop ? null : <View style={st.search}>
             <Search size={15} color={palette.textMuted} />
             <TextInput value={query} onChangeText={setQuery} placeholder="Find a member" placeholderTextColor={palette.textMuted} style={[type.body, { flex: 1, paddingVertical: 8 }]} autoCapitalize="none" />
@@ -506,7 +506,7 @@ export default function HivePlanner() {
           {desktop ? null : <IconPill icon={Users} label={`${waiting.length}`} a11y={`Members, ${waiting.length} not placed`} onPress={() => setPanel('members')} />}
           {adv ? <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} /> : null}
           <IconPill icon={Share2} a11y="Share plan" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
-        </Row>
+        </Row>}
         <Row style={{ marginTop: space.xs, alignItems: 'center', flexWrap: 'wrap', rowGap: space.xs }}>
           <IconPill icon={ZoomOut} a11y="Zoom out" onPress={() => step(1 / 1.25)} />
           <IconPill icon={ZoomIn} a11y="Zoom in" onPress={() => step(1.25)} />
@@ -518,6 +518,10 @@ export default function HivePlanner() {
           <IconPill icon={hive.dark ? Sun : Moon} a11y={hive.dark ? 'Light map' : 'Dark map'} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
           </> : null}
           <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
+          {desktop ? <>
+          {adv ? <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} /> : null}
+          <IconPill icon={Share2} a11y="Share plan" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
+          </> : null}
         </Row>
         <Row style={{ marginTop: 4, justifyContent: 'space-between' }}>
           <Text style={type.caption}>{Math.round(zoom * 100)}% zoom · {placed} castle{placed === 1 ? '' : 's'}</Text>
