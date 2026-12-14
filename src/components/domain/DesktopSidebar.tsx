@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Link, router, usePathname, type Href } from 'expo-router';
 import Constants from 'expo-constants';
@@ -16,6 +17,31 @@ const NAV: { label: string; icon: LucideIcon; href: Href; match: (p: string) => 
   { label: 'My Castle', icon: Castle, href: '/profile', match: (p) => p.startsWith('/profile') },
 ];
 
+/**
+ * One sidebar row: icon beside the label. The layout sits on an inner View because a Link with asChild drops a
+ * Pressable's style function on the web (rows then stacked the icon above the label).
+ */
+function NavItem({ label, Icon, href, on, small, compact }: { label: string; Icon: LucideIcon; href: Href; on: boolean; small: boolean; compact: boolean }) {
+  const [hover, setHover] = useState(false);
+  return (
+    // A real link (<a href>), so pages can be opened in a new tab and the address copied.
+    <Link href={href} asChild>
+      <Pressable accessibilityRole="link" accessibilityLabel={label} accessibilityState={{ selected: on }} onHoverIn={() => setHover(true)} onHoverOut={() => setHover(false)}>
+        <View style={{
+          flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: small ? 38 : 44,
+          paddingHorizontal: compact ? 0 : space.md, justifyContent: compact ? 'center' : 'flex-start', borderRadius: radius.md,
+          backgroundColor: on ? tint(palette.gold, 0.16) : hover ? tint(palette.text, 0.07) : 'transparent',
+          borderLeftWidth: compact ? 0 : 3, borderLeftColor: on ? palette.gold : 'transparent',
+        }}>
+          {/* Icon-only sidebar: the browser shows the page name when hovering. */}
+          <View ref={(n) => { if (n && compact) (n as unknown as HTMLElement).title = label; }}><Icon size={small ? 18 : 20} color={on ? palette.gold : hover ? palette.text : palette.textSecondary} /></View>
+          {compact ? null : <Text style={[type.body, { fontSize: small ? 15 : 16, color: on ? palette.gold : hover ? palette.text : small ? palette.textSecondary : palette.text, fontWeight: on ? '700' : '500' }]} numberOfLines={1}>{label}</Text>}
+        </View>
+      </Pressable>
+    </Link>
+  );
+}
+
 /** Website sidebar on wide screens: the same six sections as the bottom tabs, your favourite tools and settings.
  *  `compact` shows icons only. */
 export function DesktopSidebar({ compact }: { compact: boolean }) {
@@ -24,19 +50,11 @@ export function DesktopSidebar({ compact }: { compact: boolean }) {
   const favsSet = useAppStore((s) => s.favouritesSet);
   const favTools = (favsSet || favs.length ? favs : DEFAULT_FAVOURITES).map((l) => ALL_TOOLS.find((t) => t.label === l)).filter((t) => !!t);
   const item = (label: string, Icon: LucideIcon, href: Href, on: boolean, small = false) => (
-    // A real link (<a href>), so pages can be opened in a new tab and the address copied.
-    <Link key={label} href={href} asChild>
-    <Pressable accessibilityRole="link" accessibilityLabel={label} accessibilityState={{ selected: on }}
-      style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: small ? 7 : 10, paddingHorizontal: compact ? 0 : space.md, justifyContent: compact ? 'center' : 'flex-start', borderRadius: radius.sm, backgroundColor: on ? tint(palette.gold, 0.16) : hovered || pressed ? tint(palette.text, 0.06) : 'transparent' }]}>
-      {/* Icon-only sidebar: the browser shows the page name when hovering. */}
-      <View ref={(n) => { if (n && compact) (n as unknown as HTMLElement).title = label; }}><Icon size={small ? 15 : 18} color={on ? palette.gold : palette.textSecondary} /></View>
-      {compact ? null : <Text style={[small ? type.bodySecondary : type.body, on && { color: palette.gold, fontWeight: '700' }]} numberOfLines={1}>{label}</Text>}
-    </Pressable>
-    </Link>
+    <NavItem key={label} label={label} Icon={Icon} href={href} on={on} small={small} compact={compact} />
   );
   return (
-    <View style={{ width: compact ? 72 : 232, backgroundColor: '#0A1020', borderRightWidth: 1, borderRightColor: palette.border }}>
-      <ScrollView contentContainerStyle={{ padding: compact ? space.sm : space.md, gap: 2, minHeight: '100%' }}>
+    <View style={{ width: compact ? 72 : 248, backgroundColor: '#0A1020', borderRightWidth: 1, borderRightColor: palette.border }}>
+      <ScrollView contentContainerStyle={{ padding: compact ? space.sm : space.md, gap: 4, minHeight: '100%' }}>
         <Pressable onPress={() => router.navigate('/')} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.md, justifyContent: compact ? 'center' : 'flex-start' }}>
           <Image source={require('../../../assets/icon.png')} style={{ width: 36, height: 36, borderRadius: 8 }} accessibilityLabel="Frozen Codex" />
           {compact ? null : <View><Text style={[type.heading, { color: palette.gold }]}>Frozen Codex</Text><Text style={type.caption}>Command centre</Text></View>}
@@ -44,7 +62,7 @@ export function DesktopSidebar({ compact }: { compact: boolean }) {
         {NAV.map((n) => item(n.label, n.icon, n.href, n.match(path)))}
         {favTools.length ? (
           <View style={{ marginTop: space.md, paddingTop: space.md, borderTopWidth: 1, borderTopColor: palette.border, gap: 2 }}>
-            {compact ? null : <Text style={[type.caption, { marginBottom: 4, paddingHorizontal: space.md }]}>YOUR FAVOURITES</Text>}
+            {compact ? null : <Text style={[type.caption, { marginBottom: 6, paddingHorizontal: space.md, letterSpacing: 1, fontWeight: '700' }]}>YOUR FAVOURITES</Text>}
             {favTools.map((t) => item(t!.label, t!.icon, t!.href, path === String(t!.href).split('?')[0], true))}
           </View>
         ) : null}
