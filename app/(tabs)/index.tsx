@@ -18,6 +18,7 @@ import { UpdateBanner } from '@/components/domain/UpdateBanner';
 import { AutoWhatsNew, Dashboard } from '@/components/domain/Dashboard';
 import { CycleWeekPicker } from '@/components/domain/CycleWeekPicker';
 import { TodayEvents } from '@/components/domain/TodayEvents';
+import { ExpiringSoon } from '@/components/domain/ExpiringSoon';
 import { ALL_TOOLS, DEFAULT_FAVOURITES, MAX_FAVOURITES, type Tool } from '@/lib/toolCatalog';
 import { TodayPlan } from '@/components/domain/TodayPlan';
 import { useDesktop } from '@/lib/layout';
@@ -76,6 +77,7 @@ export default function HomeScreen() {
       <TodayPlan now={now} onChecklist={() => { haptic(); setOpen('tasks'); }}
         upgrade={steps[0] ? { title: steps[0].title, detail: steps[0].detail, onPress: () => { haptic(); setOpen('upgrade'); } } : { title: 'Set your levels for upgrade tips', detail: 'Citadel, buildings and gear', onPress: () => router.push('/tools/citadel') }} />
       <GetStarted />
+      <ExpiringSoon rows={rows} now={now} />
       <Row style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: space.md }}>
         <Text style={type.title}>Your daily briefing</Text>
         <Text style={[type.body, { color: palette.cyan }]}>{cycle} week</Text>
