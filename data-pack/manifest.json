@@ -1,6 +1,6 @@
 {
-  "version": 188,
-  "publishedAt": "2026-12-14T14:21:48.145Z",
+  "version": 189,
+  "publishedAt": "2026-12-14T15:47:30.216Z",
   "packs": {
     "heroes": [
       {
@@ -13574,7 +13574,7 @@
       {
         "id": "sq084",
         "category": "General",
-        "question": "What literary work is the Monkey King from?",
+        "question": "Which literary work is the Monkey King from?",
         "answer": "Journey to the West",
         "keywords": []
       },

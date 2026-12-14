@@ -91,7 +91,7 @@ const wikiRows: Row[] = [
   ['General', 'What is the smallest country in the world?', 'Vatican City'],
   ['Economy', 'What is the standard time used in-game?', 'UTC+0'],
   ['General', 'What is the unit to measure current intensity?', 'Ampere'],
-  ['General', 'What literary work is the Monkey King from?', 'Journey to the West'],
+  ['General', 'Which literary work is the Monkey King from?', 'Journey to the West'],
   ['General', 'What material do pencils have in them?', 'Carbon'],
   ['General', 'What mythology is Horus from?', 'Egyptian mythology'],
   ['General', 'What separates North America from Asia?', 'Bering Strait'],
