@@ -55,12 +55,13 @@ export const bondGroups: BondGroup[] = [
 /** Curio ascension: Weapon Forge Lv. 20 unlocks curios. */
 /**
  * Curio ascension (wiki Curio page): 500 Spinel; then 2,000 Spinel + 100 Crystal; 5,000 + 200; 10,000 + 500.
- * The wiki ties the first step to five stars; the exact star each later step reaches is inferred. Unlocks per step not verified.
+ * In-game Weapon Ascend screens (Dec 2026) confirm 4★→5★ 500 Spinel, 5★→6★ 2,000 + 100, 6★→7★ 5,000 + 200. Each step raises the
+ * Legion (passive) Troop ATK/DEF/HP; the hero's own ATK/DEF/HP does not change. 7★→8★ is from the wiki only.
  */
 export const curioStarCosts: CurioStarCost[] = [
-  { star: 5, spinel: 500, crystal: 0, unlocks: 'Not verified' },
-  { star: 6, spinel: 2000, crystal: 100, unlocks: 'Not verified' },
-  { star: 7, spinel: 5000, crystal: 200, unlocks: 'Not verified' },
+  { star: 5, spinel: 500, crystal: 0, unlocks: 'Higher Legion Troop ATK/DEF/HP (e.g. +1% → +6% at Enhance +1)' },
+  { star: 6, spinel: 2000, crystal: 100, unlocks: 'Higher Legion Troop ATK/DEF/HP (e.g. +13% → +23% at Enhance +10)' },
+  { star: 7, spinel: 5000, crystal: 200, unlocks: 'Higher Legion Troop ATK/DEF/HP (e.g. +26% → +41% at Enhance +12)' },
   { star: 8, spinel: 10000, crystal: 500, unlocks: 'Not verified' },
 ];
 

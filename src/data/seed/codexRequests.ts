@@ -40,9 +40,9 @@ const fixed: CodexRequest[] = [
     records: ['hero-bond'], match: { heroStarsMin: 4 }, added: ADDED,
   },
   {
-    id: 'curio-ascension-unlocks', category: 'Heroes', title: 'What each Curio ascension step unlocks', activity: 'hero', status: 'missing', priority: 3,
-    detail: 'Curio ascension costs are known; which star each step reaches and what it unlocks are not.',
-    where: 'Open a hero → Curio → Ascend → Attribute Preview.', capture: ['The current and next star', 'The Spinel and Crystal cost', 'What unlocks at the next star'],
+    id: 'curio-ascension-unlocks', category: 'Heroes', title: 'Curio 7★ → 8★ ascension', activity: 'hero', status: 'missing', priority: 3,
+    detail: 'Curio steps up to 7★ are confirmed in-game. The 7★ → 8★ cost (10,000 Spinel + 500 Crystal) is from the wiki only, and what it changes is not recorded.',
+    where: 'Open a hero → Curio → Ascend → Attribute Preview.', capture: ['A 7★ curio and the 8★ preview', 'The Spinel and Crystal cost', 'The Legion attributes before and after'],
     records: ['curio'], match: { heroStarsMin: 5 }, added: ADDED,
   },
   {
