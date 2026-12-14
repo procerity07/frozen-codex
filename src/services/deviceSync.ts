@@ -193,7 +193,7 @@ async function fetchRemote(code: string): Promise<Remote | null> {
 
 /** After an app update, the record of the last sync is converted to the current format (see upgradeSeen). */
 function normalizeSeen(link: LinkInfo, current: Record<string, unknown>, times: Record<string, number>, st: PersistedState): LinkInfo['seen'] {
-  return (link.proto ?? 1) >= SYNC_PROTOCOL ? link.seen : upgradeSeen(link.seen, current, times, { citadel: st.citadel });
+  return (link.proto ?? 1) >= SYNC_PROTOCOL ? link.seen : upgradeSeen(link.seen, current, times, { citadel: st.citadel, wishlist: st.wishlist, formations: st.formations, relocated: st.relocated });
   // upgradeSeen itself only changes records still in the old format.
 }
 

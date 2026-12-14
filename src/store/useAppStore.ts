@@ -300,7 +300,7 @@ export const useAppStore = create<AppState>()(
       saveReminder: (r) => set({ reminders: [...get().reminders.filter((x) => x.id !== r.id), r] }),
       removeReminder: (id) => set({ reminders: get().reminders.filter((x) => x.id !== id) }),
       saveHive: (h) => set({ hives: get().hives.some((x) => x.id === h.id) ? get().hives.map((x) => (x.id === h.id ? h : x)) : [...get().hives, h] }),
-      removeHive: (id) => set({ hives: get().hives.filter((x) => x.id !== id) }),
+      removeHive: (id) => { const r = { ...get().relocated }; delete r[id]; set({ hives: get().hives.filter((x) => x.id !== id), relocated: r }); },
       setAllianceTime: (eventId, at) => {
         const next = { ...get().allianceTimes };
         if (at) next[eventId] = at; else delete next[eventId];

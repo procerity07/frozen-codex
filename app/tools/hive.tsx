@@ -903,7 +903,7 @@ function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { ope
                     <Text style={type.heading}>Relocation checklist</Text>
                     <Text style={[type.numberSmall, { color: palette.success }]}>{done.size}/{rows.length}</Text>
                   </Row>
-                  <Text style={type.caption}>Tick each castle once it has moved. Saved on this device only; tap a row to copy its coordinates.</Text>
+                  <Text style={type.caption}>Tick each castle once it has moved. Ticks sync with your linked devices; tap a row to copy its coordinates.</Text>
                   {rows.map((r, i) => {
                     const k = keyOf(r); const on = done.has(k);
                     return (
