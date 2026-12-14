@@ -278,7 +278,7 @@ export default function HivePlanner() {
   const [panel, setPanel] = useState<'none' | 'settings' | 'members' | 'import'>('none');
   const [query, setQuery] = useState('');
   const [history, setHistory] = useState<Hive[]>([]);
-  // Desktop keyboard: Esc cancels, Ctrl/Cmd+Z undoes, + and - zoom, Ctrl+wheel zooms. Not while typing.
+  // Desktop keyboard: Esc cancels; Ctrl/Cmd+Z undo and +/- zoom only after the map was last clicked. Not while typing.
   const keys = useRef({ undo: () => {}, step: (_f: number) => {}, cancel: () => {}, busy: (): boolean => false });
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
@@ -286,15 +286,17 @@ export default function HivePlanner() {
     const onKey = (e: KeyboardEvent) => {
       if (typing() || !focusedRef.current || document.querySelector('[aria-modal="true"]')) return;
       if (e.key === 'Escape') keys.current.cancel();
+      else if (!mapActive.current) return;
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); keys.current.undo(); }
       else if (!e.ctrlKey && !e.metaKey && (e.key === '+' || e.key === '=')) keys.current.step(1.25);
       else if (!e.ctrlKey && !e.metaKey && (e.key === '-' || e.key === '_')) keys.current.step(1 / 1.25);
     };
     const overMap = (t: EventTarget | null) => { const box = mapBox.current as unknown as HTMLElement | null; return !!box && t instanceof Node && box.contains(t); };
-    // Mouse wheel over the map zooms (Ctrl+wheel anywhere too); elsewhere the page scrolls as normal.
-    const onWheel = (e: WheelEvent) => { if (!focusedRef.current || !overMap(e.target)) return; e.preventDefault(); keys.current.step(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
+    // Mouse wheel over the map zooms the map; Ctrl/Cmd+wheel is left to the browser's own page zoom.
+    const onWheel = (e: WheelEvent) => { if (e.ctrlKey || e.metaKey || !focusedRef.current || !overMap(e.target)) return; e.preventDefault(); keys.current.step(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
     // Click and drag the map with the mouse to move around it; a click without moving still places or opens a piece.
     const onDown = (e: MouseEvent) => {
+      mapActive.current = overMap(e.target);
       if (e.button !== 0 || !focusedRef.current || !overMap(e.target) || keys.current.busy()) return;
       mouse.current = { on: true, moved: false, px: e.pageX, py: e.pageY, sx: scrollPos.current.x, sy: scrollPos.current.y };
     };
@@ -327,6 +329,7 @@ export default function HivePlanner() {
   const [sel, setSel] = useState<{ a: { col: number; row: number }; b: { col: number; row: number } } | null>(null);
   const drag = useRef({ px: 0, py: 0, sx: 0, sy: 0 });
   const mouse = useRef({ on: false, moved: false, px: 0, py: 0, sx: 0, sy: 0 });
+  const mapActive = useRef(false);
   const mapBox = useRef<React.ComponentRef<typeof View>>(null);
   const vScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const hScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -1034,7 +1037,7 @@ function DesktopMembersPanel({ hive, waiting, onGoTo, onPlace, onOpenMembers, q,
             <Text style={type.numberSmall}>{`${r.x}:${r.y}`}</Text>
           </Pressable>
         ))}
-        <Text style={[type.caption, { marginTop: space.sm }]}>Drag the map to move around · scroll to zoom · click a castle or empty tile to edit · Esc cancels · Ctrl+Z undo</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Drag the map to move around · scroll to zoom · click a castle or empty tile to edit · after clicking the map: Ctrl+Z undo, + / − zoom · Esc cancels</Text>
       </ScrollView>
     </View>
   );

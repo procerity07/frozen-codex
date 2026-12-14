@@ -11,7 +11,7 @@ import { palette, radius, space, type } from '@/theme';
 /** Every tool in one place, grouped, with a filter box. */
 export default function ToolsHub() {
   const [q, setQ] = useState('');
-  const cols = useColumns(260);
+  const cols = useColumns(260, 1320);
   const favs = useAppStore((s) => s.favouriteTools);
   const toggleFav = useAppStore((s) => s.toggleFavouriteTool);
   const term = q.trim().toLowerCase();

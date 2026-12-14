@@ -1,6 +1,6 @@
 {
-  "version": 185,
-  "publishedAt": "2026-12-14T07:11:03.247Z",
+  "version": 186,
+  "publishedAt": "2026-12-14T10:19:59.255Z",
   "packs": {
     "heroes": [
       {
@@ -10324,7 +10324,7 @@
         ],
         "currencies": [],
         "tips": [
-          "Counts for 2 events: a window that matches the Ace Lord day theme scores in both events."
+          "Can count for 2 events: a window whose theme matches the Ace Lord day theme may score in both. Check each event before spending."
         ],
         "rewards": [
           "Lylia shards"

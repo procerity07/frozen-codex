@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowUpDown, Search, SlidersHorizontal } from 'lucide-react-native';
@@ -61,6 +61,9 @@ function Codex() {
   }, [q, els, rars, units, dataVersion]);
 
   const desktop = useDesktop();
+  // Filters start open on computers; the button still hides them.
+  const filtersInit = useRef(false);
+  useEffect(() => { if (desktop && !filtersInit.current) { filtersInit.current = true; setShowFilters(true); } }, [desktop]);
   const cols = useColumns(340);
   const sorted = useMemo(() => {
     const filtered = own === 'all' ? rows : rows.filter((h) => (own === 'owned') === !!roster[h.id]);
@@ -98,7 +101,7 @@ function Codex() {
             <Chip label="All troops" active={!units.some((u) => u === 'Infantry' || u === 'Cavalry' || u === 'Archer')} onPress={() => setUnits(units.filter((u) => u !== 'Infantry' && u !== 'Cavalry' && u !== 'Archer'))} />
             {(['Infantry', 'Cavalry', 'Archer'] as UnitType[]).map((u) => <Chip key={u} label={u} active={units.includes(u)} color={troopColors[u]} leading={<TroopEmblem type={u} size={16} />} onPress={() => setUnits(toggle(units, u))} />)}
           </ChipRow>
-          {showFilters || desktop ? (
+          {showFilters ? (
             <View style={{ marginHorizontal: space.lg, marginBottom: space.xs, padding: space.sm, borderRadius: 12, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface, gap: 4 }}>
               <Text style={type.caption}>Collection</Text>
               <ChipRow>

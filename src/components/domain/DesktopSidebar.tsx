@@ -1,5 +1,5 @@
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
-import { router, usePathname, type Href } from 'expo-router';
+import { Link, router, usePathname, type Href } from 'expo-router';
 import Constants from 'expo-constants';
 import { CalendarDays, Castle, Crown, Download, House, LayoutGrid, Settings, TrendingUp } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
@@ -24,11 +24,15 @@ export function DesktopSidebar({ compact }: { compact: boolean }) {
   const favsSet = useAppStore((s) => s.favouritesSet);
   const favTools = (favsSet || favs.length ? favs : DEFAULT_FAVOURITES).map((l) => ALL_TOOLS.find((t) => t.label === l)).filter((t) => !!t);
   const item = (label: string, Icon: LucideIcon, href: Href, on: boolean, small = false) => (
-    <Pressable key={label} onPress={() => router.navigate(href)} accessibilityRole="link" accessibilityLabel={label} accessibilityState={{ selected: on }}
+    // A real link (<a href>), so pages can be opened in a new tab and the address copied.
+    <Link key={label} href={href} asChild>
+    <Pressable accessibilityRole="link" accessibilityLabel={label} accessibilityState={{ selected: on }}
       style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: small ? 7 : 10, paddingHorizontal: compact ? 0 : space.md, justifyContent: compact ? 'center' : 'flex-start', borderRadius: radius.sm, backgroundColor: on ? tint(palette.gold, 0.16) : hovered || pressed ? tint(palette.text, 0.06) : 'transparent' }]}>
-      <Icon size={small ? 15 : 18} color={on ? palette.gold : palette.textSecondary} />
+      {/* Icon-only sidebar: the browser shows the page name when hovering. */}
+      <View ref={(n) => { if (n && compact) (n as unknown as HTMLElement).title = label; }}><Icon size={small ? 15 : 18} color={on ? palette.gold : palette.textSecondary} /></View>
       {compact ? null : <Text style={[small ? type.bodySecondary : type.body, on && { color: palette.gold, fontWeight: '700' }]} numberOfLines={1}>{label}</Text>}
     </Pressable>
+    </Link>
   );
   return (
     <View style={{ width: compact ? 72 : 232, backgroundColor: '#0A1020', borderRightWidth: 1, borderRightColor: palette.border }}>

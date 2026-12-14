@@ -23,7 +23,8 @@ const TAGS: Record<string, string[]> = {
 export function tagsFor(text: string): Set<string> {
   const t = text.toLowerCase();
   const out = new Set<string>();
-  for (const [tag, kws] of Object.entries(TAGS)) if (kws.some((k) => t.includes(k))) out.add(tag);
+  // Whole words only, so short keywords (e.g. 'ap') don't match inside other words.
+  for (const [tag, kws] of Object.entries(TAGS)) if (kws.some((k) => new RegExp(`\\b${k}s?\\b`).test(t))) out.add(tag);
   return out;
 }
 
@@ -32,6 +33,7 @@ export interface DoubleDipRow {
   aceLord: string;
   allianceDuel: string;
   royal: { utc: string; theme: string }[];
+  /** Categories both events mention. Keyword-based, so only a possible overlap, never confirmed. */
   shared: string[];
   advice: string;
 }
@@ -56,7 +58,7 @@ export function doubleDipPlan(events: GameEvent[]): DoubleDipRow[] {
     const shared = [...alTags].filter((t) => sideTags.has(t));
     const royalShared = royal.filter((r) => [...tagsFor(r.theme)].some((t) => alTags.has(t) || sideTags.has(t)));
     let advice: string;
-    if (shared.length) advice = `Counts for 2 events: ${shared.join(', ')} items score in both Ace Lord and ${sideTheme} today.`;
+    if (shared.length) advice = `Possible overlap: Ace Lord and ${sideTheme} both mention ${shared.join(', ')} today. Check the exact scoring in each event before spending.`;
     else if (side) advice = `Spend ${al.theme} items for Ace Lord; ${sideTheme} runs alongside today.`;
     else advice = `Spend ${al.theme} items for Ace Lord.`;
     if (royalShared.length) advice += ` May also count for Royal Arms Race if Royal Arms Race draws: ${royalShared.map((r) => `${r.theme} (${r.utc} UTC)`).join('; ')}.`;

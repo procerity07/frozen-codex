@@ -191,12 +191,12 @@ function PlannerSections() {
       <View style={{ marginTop: space.md }}><ModeTabs mode={mode} onChange={setMode} /></View>
       <SectionHeader title="Ace Lord week planner" subtitle="Daily theme, side events and Royal Arms Race" />
       {plan.map((d) => (
-        <Card key={d.weekday} style={{ padding: space.md }} accent={d.shared.length ? palette.success : undefined}>
+        <Card key={d.weekday} style={{ padding: space.md }} accent={d.shared.length ? palette.gold : undefined}>
           <Pressable accessibilityRole="button" onPress={() => setOpenDays({ ...openDays, [d.weekday]: !(openDays[d.weekday] ?? d.weekday.startsWith(todayWd)) })}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Text style={type.heading}>{d.weekday}</Text>
               <Row gap={8}>
-                {d.shared.length ? <Badge label="Counts for 2 events" color={palette.success} /> : null}
+                {d.shared.length ? <Badge label="Possible overlap" color={palette.gold} /> : null}
                 {(openDays[d.weekday] ?? d.weekday.startsWith(todayWd)) ? <ChevronDown size={18} color={palette.textSecondary} /> : <ChevronRight size={18} color={palette.textSecondary} />}
               </Row>
             </Row>

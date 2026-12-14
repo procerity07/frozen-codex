@@ -45,9 +45,13 @@ export default function SearchScreen() {
   const focused = useIsFocused();
   const listRef = useRef<FlatList<(typeof results)[number]>>(null);
   useEffect(() => { setSel(-1); }, [q]);
+  useEffect(() => { setSel((s) => Math.min(s, results.length - 1)); }, [results.length]);
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined' || !focused) return;
     const onKey = (e: KeyboardEvent) => {
+      // Only from the search box itself (or nothing focused), so buttons and links keep their own Enter/arrow keys.
+      const el = document.activeElement as HTMLElement | null;
+      if (el && el !== document.body && el.tagName !== 'INPUT') return;
       if (e.key === 'ArrowDown') { e.preventDefault(); setSel((i) => Math.min(results.length - 1, i + 1)); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); setSel((i) => Math.max(0, i - 1)); }
       else if (e.key === 'Enter' && results.length) { const r = results[Math.max(0, sel)]; if (r) { remember(q); router.push(r.href as Href); } }
@@ -65,7 +69,11 @@ export default function SearchScreen() {
       </View>
       <FlatList
         ref={listRef}
-        onScrollToIndexFailed={() => undefined}
+        onScrollToIndexFailed={(info) => {
+          // Not measured yet: jump close to it, then try again once those rows are drawn.
+          listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
+          setTimeout(() => listRef.current?.scrollToIndex({ index: info.index, viewPosition: 0.5, animated: true }), 60);
+        }}
         data={results}
         keyExtractor={(r, i) => `${r.kind}-${r.title}-${i}`}
         keyboardShouldPersistTaps="handled"

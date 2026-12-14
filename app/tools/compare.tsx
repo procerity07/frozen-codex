@@ -7,7 +7,7 @@ import { heroes as bundled } from '@/data/seed';
 import { Card, Field, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useDataVersion } from '@/store/useLiveData';
-import { levelCap, maxEnhancement, maxStars, shardsBetween } from '@/lib/roster';
+import { clampEntry, levelCap, maxEnhancement, maxStars, shardsBetween } from '@/lib/roster';
 import { palette, radius, space, type } from '@/theme';
 
 /** Two heroes side by side, as you own them now and at their limits. Facts only, no verdict. */
@@ -33,12 +33,12 @@ export default function CompareScreen() {
     { label: 'Element', v: (h) => h.element },
     { label: 'Role', v: (h) => h.combatRole ?? h.role ?? '—' },
     { label: 'Owned', v: (h) => (roster[h.id] ? 'Yes' : 'No') },
-    { label: 'Stars', v: (h) => { const e = roster[h.id]; return e ? `${e.stars}★ of ${maxStars(h)}★` : `max ${maxStars(h)}★`; } },
-    { label: 'Level', v: (h) => { const e = roster[h.id]; const cap = e ? levelCap(e.stars) : null; return e ? `${e.level}${cap ? ` of ${cap}` : ''}` : '—'; } },
-    { label: 'Enhancement', v: (h) => { const e = roster[h.id]; return e ? `+${e.enhancement} of +${maxEnhancement(e.stars)}` : `max +${maxEnhancement(maxStars(h))}`; } },
-    { label: 'Shards to max +', v: (h) => { const e = roster[h.id]; if (!e) return '—'; const n = shardsBetween(e.enhancement, maxEnhancement(e.stars)); return n ? n.toLocaleString() : 'At max'; } },
-    { label: 'Bond', v: (h) => { const e = roster[h.id]; return e ? String(e.bond) : '—'; } },
-    { label: '3★+ and at +5 (march rule)', v: (h) => { const e = roster[h.id]; return e ? (e.stars >= 3 && e.enhancement >= 5 ? 'Yes' : 'No') : '—'; } },
+    { label: 'Stars', v: (h) => { const e = roster[h.id] ? clampEntry(h, roster[h.id]) : undefined; return e ? `${e.stars}★ of ${maxStars(h)}★` : `max ${maxStars(h)}★`; } },
+    { label: 'Level', v: (h) => { const e = roster[h.id] ? clampEntry(h, roster[h.id]) : undefined; const cap = e ? levelCap(e.stars) : null; return e ? `${e.level}${cap ? ` of ${cap}` : ''}` : '—'; } },
+    { label: 'Enhancement', v: (h) => { const e = roster[h.id] ? clampEntry(h, roster[h.id]) : undefined; return e ? `+${e.enhancement} of +${maxEnhancement(e.stars)}` : `max +${maxEnhancement(maxStars(h))}`; } },
+    { label: 'Shards to current + cap', v: (h) => { const e = roster[h.id] ? clampEntry(h, roster[h.id]) : undefined; if (!e) return '—'; const n = shardsBetween(e.enhancement, maxEnhancement(e.stars)); return n ? n.toLocaleString() : 'At max'; } },
+    { label: 'Bond', v: (h) => { const e = roster[h.id] ? clampEntry(h, roster[h.id]) : undefined; return e ? String(e.bond) : '—'; } },
+    { label: '3★+ and at +5 (march rule)', v: (h) => { const e = roster[h.id] ? clampEntry(h, roster[h.id]) : undefined; return e ? (e.stars >= 3 && e.enhancement >= 5 ? 'Yes' : 'No') : '—'; } },
     { label: 'Base ATK / DEF / HP', v: (h) => (h.baseStats ? `${h.baseStats.atk} / ${h.baseStats.def} / ${h.baseStats.hp}` : 'Not recorded') },
     { label: 'Exclusive curio', v: (h) => h.exclusiveCurio ?? '—' },
     { label: 'March skills', v: (h) => h.marchSkills.map((s) => s.name).join(', ') || '—' },

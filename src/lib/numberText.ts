@@ -17,5 +17,7 @@ export function parseNumberText(text: string, opts: { decimal?: boolean; negativ
   const n = Number(left ? `${digits.slice(0, digits.length - left) || '0'}.${digits.slice(digits.length - left)}` : digits);
   if (!Number.isFinite(n)) return null;
   if (left === 0 && !Number.isSafeInteger(n)) return null;
+  // Decimals: refuse anything too big to keep its fractional digits exactly (no game value comes close).
+  if (left > 0 && Math.abs(n) >= 1e12) return null;
   return sign ? -n : n;
 }

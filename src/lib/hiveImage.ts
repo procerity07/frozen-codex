@@ -9,10 +9,12 @@ export function downloadHiveImage(h: Hive): boolean {
   const pad = 3;
   const c0 = Math.min(...h.pieces.map((p) => p.col)) - pad, r0 = Math.min(...h.pieces.map((p) => p.row)) - pad;
   const c1 = Math.max(...h.pieces.map((p) => p.col + p.size)) + pad, r1 = Math.max(...h.pieces.map((p) => p.row + p.size)) + pad;
-  // Never larger than 1800px a side (about 13 MB of canvas memory) however spread out the plan is.
-  const cell = Math.min(40, 1800 / Math.max(1, c1 - c0, r1 - r0));
+  // Never larger than 1800px a side, title included (about 13 MB of canvas memory), however spread out the plan is.
+  const HEAD = 40, MAX = 1800;
+  const cell = Math.min(40, MAX / Math.max(1, c1 - c0), (MAX - HEAD) / Math.max(1, r1 - r0));
   const canvas = document.createElement('canvas');
   canvas.width = (c1 - c0) * cell; canvas.height = (r1 - r0) * cell + 40;
+  try {
   const g = canvas.getContext('2d');
   if (!g) return false;
   g.fillStyle = '#0F172A'; g.fillRect(0, 0, canvas.width, canvas.height);
@@ -24,9 +26,10 @@ export function downloadHiveImage(h: Hive): boolean {
   for (const p of h.pieces) {
     const x = (p.col - c0) * cell, y = 40 + (p.row - r0) * cell, s = p.size * cell;
     g.fillStyle = p.kind === 'member' ? HIVE_COLOR_HEX[p.color ?? MEMBER_COLOR] : KIND_FILL[p.kind] ?? '#64748B';
-    g.fillRect(x + 1, y + 1, s - 2, s - 2);
+    const m = Math.min(1, s * 0.1);
+    g.fillRect(x + m, y + m, Math.max(0, s - 2 * m), Math.max(0, s - 2 * m));
     const label = p.kind === 'member' ? p.name ?? '' : p.kind === 'blocked' ? '' : p.kind[0]!.toUpperCase() + p.kind.slice(1);
-    if (label) {
+    if (label && s >= 28) { // too small to read below this, so leave the coloured square only
       const xy = coordsOf(h, p.col, p.row);
       g.fillStyle = '#0B1120'; g.textAlign = 'center';
       g.font = `bold ${Math.max(8, Math.floor(cell * 0.38))}px sans-serif`;
@@ -36,11 +39,23 @@ export function downloadHiveImage(h: Hive): boolean {
       g.textAlign = 'left';
     }
   }
-  const a = document.createElement('a');
-  a.href = canvas.toDataURL('image/png');
-  a.download = `${h.name.replace(/[^a-z0-9 _-]/gi, '').trim() || 'hive'}.png`;
-  document.body.appendChild(a); a.click(); a.remove();
+  const name = `${h.name.replace(/[^a-z0-9 _-]/gi, '').trim() || 'hive'}.png`;
+  const save = (href: string, done?: () => void) => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    done?.();
+  };
+  if (canvas.toBlob) {
+    canvas.toBlob((blob) => {
+      if (blob) { const url = URL.createObjectURL(blob); save(url, () => setTimeout(() => URL.revokeObjectURL(url), 10_000)); }
+      else { try { save(canvas.toDataURL('image/png')); } catch { window.alert('The map image could not be created. Try zooming the plan to a smaller area.'); } }
+    }, 'image/png');
+  } else save(canvas.toDataURL('image/png'));
   return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Website only: opens a print-friendly member list. */
