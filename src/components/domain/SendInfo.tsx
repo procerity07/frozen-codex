@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
+import { File as FsFile } from 'expo-file-system';
 import { ImagePlus, Send, X } from 'lucide-react-native';
 import { palette, radius, space, type } from '@/theme';
 import { Button, Field } from '@/components/ui';
@@ -80,7 +81,9 @@ export function SendInfo({ page, onDone, request, bonus }: { page: string; onDon
       fd.append('note', note.trim());
       for (const f of files) {
         if (f.file) fd.append('files', f.file);
-        else fd.append('files', { uri: f.uri, name: f.name, type: f.mimeType } as unknown as Blob);
+        // Phone app: Expo's fetch rejects React Native's { uri } file parts ("Unsupported FormDataPart
+        // implementation"); it accepts any part with a name, a type and bytes(), read from the picked file here.
+        else fd.append('files', { name: f.name, type: f.mimeType, bytes: () => new FsFile(f.uri).bytes() } as unknown as Blob);
       }
       const res = await fetch(ENDPOINT, { method: 'POST', body: fd });
       const body = (await res.json().catch(() => ({}))) as { error?: string };
