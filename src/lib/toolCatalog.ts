@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import { Bell, BookOpen, Brain, Building2, Castle, Crown, Database, Dumbbell, Flag, Gift, Hourglass, LayoutGrid, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, TrendingUp, Users } from 'lucide-react-native';
+import { Bell, Columns2, BookOpen, Brain, Building2, Castle, Crown, Database, Dumbbell, Flag, Gift, Hourglass, LayoutGrid, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, TrendingUp, Users } from 'lucide-react-native';
 
 export interface Tool { label: string; sub: string; icon: LucideIcon; href: Href; keys?: string }
 /** Only tools that exist in the app; each opens its screen (or the right section of a tab). */
@@ -21,6 +21,7 @@ export const GROUPS: { title: string; tools: Tool[] }[] = [
   ] },
   { title: 'Heroes & alliance', tools: [
     { label: 'My Heroes', sub: 'Add or update the heroes you own', icon: Crown, href: '/tools/roster-setup', keys: 'roster scan screenshot' },
+    { label: 'Compare heroes', sub: 'Two heroes side by side, as you own them', icon: Columns2, href: '/tools/compare', keys: 'compare versus vs hero which' },
     { label: 'March planner', sub: 'Recommended march from your heroes', icon: Flag, href: '/tools/march', keys: 'march team formation lineup battle' },
     { label: 'Alliance mail', sub: 'Ready-made Discord and in-game messages', icon: Mail, href: '/tools/alliance-mail', keys: 'mail message discord announcement' },
     { label: 'Hive Planner', sub: 'Plan your alliance hive', icon: LayoutGrid, href: '/tools/hive', keys: 'alliance map castles' },

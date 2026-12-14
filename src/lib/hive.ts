@@ -772,3 +772,24 @@ export function migrateHive(raw: unknown): Hive {
   }
   return out;
 }
+
+/** Where each placed piece is in the game, for messages to alliance members: members by name, then buildings. */
+export function relocationRows(h: Hive): { name: string; kind: PieceKind; x: number; y: number }[] {
+  const rows = h.pieces.filter((p) => p.kind !== 'blocked').map((p) => {
+    const c = coordsOf(h, p.col, p.row);
+    return { name: p.kind === 'member' ? p.name ?? 'Castle' : KIND_LABELS[p.kind], kind: p.kind, x: c.x, y: c.y };
+  });
+  return rows.sort((a, b) => (a.kind === 'member' ? 0 : 1) - (b.kind === 'member' ? 0 : 1) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+}
+
+/** Ready-to-paste relocation message for alliance chat or Discord. */
+export function relocationText(h: Hive): string {
+  const rows = relocationRows(h);
+  const members = rows.filter((r) => r.kind === 'member');
+  const buildings = rows.filter((r) => r.kind !== 'member');
+  return [
+    `${h.name}: where to move`,
+    ...members.map((r) => `${r.name} → X:${r.x} Y:${r.y}`),
+    ...(buildings.length ? ['', 'Alliance buildings', ...buildings.map((r) => `${r.name} → X:${r.x} Y:${r.y}`)] : []),
+  ].join('\n');
+}

@@ -1,5 +1,8 @@
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { relocationRows, relocationText } from '@/lib/hive';
+import { downloadHiveImage, printRelocation } from '@/lib/hiveImage';
+import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { Box, BoxSelect, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, ZoomIn, ZoomOut } from 'lucide-react-native';
@@ -810,6 +813,34 @@ function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { ope
         <View style={{ flex: 1 }}><Button label="Fill spots" variant="secondary" onPress={() => onFill({ ...hive, members: parseMembers(text) })} /></View>
       </Row>
       {waiting.length ? <Text style={[type.caption, { marginTop: space.md }]}>Not placed: {waiting.join(', ')}</Text> : null}
+      <SectionHeader title="Tell members where to go" subtitle="Tap a row to copy its X:Y" />
+      {(() => {
+        const rows = relocationRows(hive);
+        if (!rows.length) return <Text style={type.caption}>Place castles on the map first.</Text>;
+        const copy = (t: string, what: string) => { Clipboard.setStringAsync(t).then(() => Alert.alert('Copied', what)).catch(() => undefined); };
+        const text = relocationText(hive);
+        return (
+          <>
+            <Row style={{ flexWrap: 'wrap' }}>
+              <View style={{ flex: 1, minWidth: 140 }}><Button icon={Copy} variant="secondary" label="Copy instructions" onPress={() => copy(text, 'Paste it into alliance chat or Discord.')} /></View>
+              <View style={{ flex: 1, minWidth: 140 }}><Button icon={Share2} variant="secondary" label="Share" onPress={() => { Share.share({ message: text }).catch(() => undefined); }} /></View>
+            </Row>
+            {Platform.OS === 'web' ? (
+              <Row style={{ flexWrap: 'wrap', marginTop: space.sm }}>
+                <View style={{ flex: 1, minWidth: 140 }}><Button variant="secondary" label="Print list" onPress={() => { if (!printRelocation(text)) Alert.alert('Could not print', 'Allow pop-ups for this site and try again.'); }} /></View>
+                <View style={{ flex: 1, minWidth: 140 }}><Button icon={Download} variant="secondary" label="Save map image" onPress={() => downloadHiveImage(hive)} /></View>
+              </Row>
+            ) : null}
+            <Text style={[type.caption, { marginTop: space.xs }]}>Anyone can view the plan without changing yours: share the plan code and they import it as their own copy.</Text>
+            {rows.map((r, i) => (
+              <Pressable key={`${r.name}-${i}`} onPress={() => copy(`X:${r.x} Y:${r.y}`, `${r.name}: X:${r.x} Y:${r.y}`)} accessibilityRole="button" style={{ flexDirection: 'row', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: palette.border }}>
+                <Text style={[type.body, { flex: 1 }]} numberOfLines={1}>{r.name}</Text>
+                <Text style={type.numberSmall}>{`X:${r.x} Y:${r.y}`}</Text>
+              </Pressable>
+            ))}
+          </>
+        );
+      })()}
     </BottomSheet>
   );
 }

@@ -1,0 +1,54 @@
+import { Platform } from 'react-native';
+import { HIVE_COLOR_HEX, MEMBER_COLOR, coordsOf, type Hive } from '@/lib/hive';
+
+const KIND_FILL: Record<string, string> = { fort: '#B45309', gate: '#7C3AED', gather: '#0EA5E9', warehouse: '#0EA5E9', hospital: '#0EA5E9', outpost: '#16A34A', blocked: '#475569' };
+
+/** Website only: draws the plan's pieces (no map art) as a clean PNG and downloads it. Returns false elsewhere. */
+export function downloadHiveImage(h: Hive): boolean {
+  if (Platform.OS !== 'web' || typeof document === 'undefined' || !h.pieces.length) return false;
+  const pad = 3;
+  const c0 = Math.min(...h.pieces.map((p) => p.col)) - pad, r0 = Math.min(...h.pieces.map((p) => p.row)) - pad;
+  const c1 = Math.max(...h.pieces.map((p) => p.col + p.size)) + pad, r1 = Math.max(...h.pieces.map((p) => p.row + p.size)) + pad;
+  const cell = Math.max(14, Math.min(40, Math.floor(1800 / Math.max(c1 - c0, r1 - r0))));
+  const canvas = document.createElement('canvas');
+  canvas.width = (c1 - c0) * cell; canvas.height = (r1 - r0) * cell + 40;
+  const g = canvas.getContext('2d');
+  if (!g) return false;
+  g.fillStyle = '#0F172A'; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.strokeStyle = 'rgba(148,163,184,0.12)';
+  for (let c = 0; c <= c1 - c0; c++) { g.beginPath(); g.moveTo(c * cell, 40); g.lineTo(c * cell, canvas.height); g.stroke(); }
+  for (let r = 0; r <= r1 - r0; r++) { g.beginPath(); g.moveTo(0, 40 + r * cell); g.lineTo(canvas.width, 40 + r * cell); g.stroke(); }
+  g.fillStyle = '#F8FAFC'; g.font = 'bold 20px sans-serif'; g.textBaseline = 'middle';
+  g.fillText(h.name, 10, 20);
+  for (const p of h.pieces) {
+    const x = (p.col - c0) * cell, y = 40 + (p.row - r0) * cell, s = p.size * cell;
+    g.fillStyle = p.kind === 'member' ? HIVE_COLOR_HEX[p.color ?? MEMBER_COLOR] : KIND_FILL[p.kind] ?? '#64748B';
+    g.fillRect(x + 1, y + 1, s - 2, s - 2);
+    const label = p.kind === 'member' ? p.name ?? '' : p.kind === 'blocked' ? '' : p.kind[0]!.toUpperCase() + p.kind.slice(1);
+    if (label) {
+      const xy = coordsOf(h, p.col, p.row);
+      g.fillStyle = '#0B1120'; g.textAlign = 'center';
+      g.font = `bold ${Math.max(8, Math.floor(cell * 0.38))}px sans-serif`;
+      g.fillText(label.slice(0, 12), x + s / 2, y + s / 2 - cell * 0.22, s - 4);
+      g.font = `${Math.max(7, Math.floor(cell * 0.3))}px sans-serif`;
+      g.fillText(`${xy.x}:${xy.y}`, x + s / 2, y + s / 2 + cell * 0.28, s - 4);
+      g.textAlign = 'left';
+    }
+  }
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = `${h.name.replace(/[^a-z0-9 _-]/gi, '').trim() || 'hive'}.png`;
+  document.body.appendChild(a); a.click(); a.remove();
+  return true;
+}
+
+/** Website only: opens a print-friendly member list. */
+export function printRelocation(text: string): boolean {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
+  const w = window.open('', '_blank');
+  if (!w) return false;
+  const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Hive list</title><pre style="font:16px/1.6 sans-serif;white-space:pre-wrap;padding:24px">${esc(text)}</pre>`);
+  w.document.close(); w.focus(); w.print();
+  return true;
+}

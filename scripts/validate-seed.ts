@@ -13,7 +13,7 @@ import { packContent } from './pack-content';
 import { readFileSync as readPackFile } from 'node:fs';
 import { cycleForDate as tCycle, rotationWeek as tRotation, weekIndex as tWeekIndex } from '../src/lib/time';
 import { anchorFor, cleanAllianceTime, timeForWeek, upcomingStarts } from '../src/lib/allianceTimes';
-import { autoLayout, inForest, tileOf, zoneOf, coordsOf, exportCode, importCode, migrateHive, removeStray, clearMoved, MAX_OUTPOSTS, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
+import { autoLayout, inForest, tileOf, zoneOf, coordsOf, exportCode, importCode, migrateHive, removeStray, clearMoved, relocationText, relocationRows, MAX_OUTPOSTS, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
 import { nextOccurrence, weeklyTriggers, normalizeTime, describeDays } from '../src/lib/reminders';
 /* Validates seed integrity, runs the real migrations + seeder on SQLite, and exercises search + calculators. */
 import assert from 'node:assert/strict';
@@ -410,6 +410,16 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   ok(!!g && g.href.includes('guide=vip'), 'a guide result opens that guide');
   const shopHit = searchEverything(seed.shops[0]!.items[0]!.name, [], 40).find((r) => r.kind === 'Shop item');
   ok(!!shopHit && shopHit.href.includes(`shop=${seed.shops[0]!.id}`), 'a shop item result opens its shop');
+}
+
+// Hive relocation instructions
+{
+  const h0 = newHive('Reloc');
+  const h1 = putPiece(putPiece(h0, { kind: 'member', col: h0.ref.col + 40, row: h0.ref.row + 40, name: 'Zed' })!, { kind: 'member', col: h0.ref.col + 44, row: h0.ref.row + 40, name: 'amy' })!;
+  const rows = relocationRows(h1);
+  const c = coordsOf(h1, h0.ref.col + 40, h0.ref.row + 40);
+  ok(rows[0]!.name === 'amy' && rows[1]!.name === 'Zed' && rows[1]!.x === c.x && rows[1]!.y === c.y, 'relocation list: members by name with their in-game X:Y');
+  ok(relocationText(h1).includes(`Zed → X:${c.x} Y:${c.y}`), 'relocation message lists each member and where to move');
 }
 
 // Recommended march
