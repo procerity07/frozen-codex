@@ -213,7 +213,7 @@ export function stampLocal(current: Record<string, unknown>, seen: Record<string
   // A change gets the time the player made it (from the edit journal, by section) when known, else `now`;
   // always later than that unit's previous change, but never pushed past other devices' newer edits.
   const when = (u: string) => {
-    const e = editTimes[unitKey(u)];
+    const e = editTimes[u];
     return Math.max(e !== undefined && e <= now ? e : now, (seen[u]?.t ?? 0) + 1);
   };
   const next: Record<string, { f: string; t: number }> = {};
@@ -232,6 +232,7 @@ export const SYNC_PROTOCOL = 2;
 /** Converts units saved in an older format to the current one, keeping change times, so a newer value saved in
  *  the old format still beats an older value saved in the new one. */
 export function upgradeUnits(units: Units, protocol: number): Units {
+  units = stripViewPrefs(units);
   if (protocol >= SYNC_PROTOCOL) return units;
   const out: Units = {};
   const legacy: [string, Unit][] = [];
@@ -247,6 +248,36 @@ export function upgradeUnits(units: Units, protocol: number): Units {
     for (const [k, v] of Object.entries(exploded)) {
       if (k === u) out[k] = { t: r.t, v: { _maps: [...new Set([...(v as { _maps: string[] })._maps, ...maps])].sort() } };
       else put(k, { t: r.t, v });
+    }
+  }
+  return out;
+}
+
+/** Removes a hive plan's dark/2D view from synced units: older app versions sent it, but it belongs to each device. */
+export function stripViewPrefs(units: Units): Units {
+  let out: Units | null = null;
+  for (const [u, r] of Object.entries(units)) {
+    if (!u.startsWith('hives/') || !isMap(r.v) || !('dark' in r.v || 'flat' in r.v)) continue;
+    const { dark: _d, flat: _f, ...plan } = r.v as Record<string, unknown>;
+    (out ??= { ...units })[u] = { ...r, v: plan };
+  }
+  return out ?? units;
+}
+
+/** Brings the record of what was last synced into the current format after an upgrade, so values that were
+ *  only split into smaller units (not edited) aren't mistaken for new edits. Units with a recorded edit are left
+ *  for stampLocal to treat as edits. */
+export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: boolean }>, current: Record<string, unknown>, editTimes: Record<string, number>): Record<string, { f: string; t: number; keep?: boolean }> {
+  const out = { ...seen };
+  for (const n of NESTED) {
+    const old = seen[n];
+    // Only a record from the old format: the whole Citadel as one unit, nothing split out.
+    if (!old || Object.keys(seen).some((k) => k !== n && unitKey(k) === n)) continue;
+    for (const [u, v] of Object.entries(current)) {
+      if (u !== n && unitKey(u) !== n) continue;
+      if (u !== n && u in seen) continue;
+      if (u in editTimes) continue;
+      out[u] = { f: fingerprint(v), t: old.t };
     }
   }
   return out;

@@ -5,6 +5,12 @@ import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import { type PersistedState } from '@/store/useAppStore';
 import { heroes } from '@/data/seed';
+import { listHeroes } from '@/db/repo';
+
+/** Heroes the app knows now, including ones added by a data update, so restoring never drops them. */
+async function knownHeroes() {
+  try { const list = await listHeroes(); return list.length ? list : heroes; } catch { return heroes; }
+}
 import { BACKUP_SCHEMA, validateBackup, type BackupResult } from '@/lib/backupSchema';
 import { makeRosterFile, parseRosterFile, type RosterEntry } from '@/lib/roster';
 
@@ -44,18 +50,13 @@ export async function exportProfile(profile: PersistedState): Promise<string> {
   return file.uri;
 }
 
-/** Checks a parsed backup against the profile schema (types, ranges, nested fields) and upgrades older versions. */
-export function sanitizeProfile(raw: unknown): Partial<PersistedState> {
-  return validateBackup<PersistedState>(raw, heroes).data;
-}
-
 export async function importProfile(): Promise<BackupResult<PersistedState> | null> {
   const res = await DocumentPicker.getDocumentAsync({ type: 'application/json', copyToCacheDirectory: true });
   if (res.canceled || !res.assets[0]) return null;
   const text = await readPicked(res.assets[0]);
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch { throw new Error('This file is not valid JSON'); }
-  return validateBackup<PersistedState>(parsed, heroes);
+  return validateBackup<PersistedState>(parsed, await knownHeroes());
 }
 
 export async function exportRoster(roster: Record<string, RosterEntry>): Promise<void> {
@@ -75,7 +76,7 @@ export async function importRoster(): Promise<{ entries: Record<string, RosterEn
   const res = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'text/plain', '*/*'], copyToCacheDirectory: true });
   if (res.canceled || !res.assets[0]) return null;
   const text = await readPicked(res.assets[0]);
-  return parseRosterFile(JSON.parse(text), heroes);
+  return parseRosterFile(JSON.parse(text), await knownHeroes());
 }
 
 const OLD_RECOVERY_KEY = 'frozen-codex-recovery';
@@ -109,7 +110,7 @@ export async function loadRecovery(profileId: string): Promise<(Omit<RecoveryCop
     if (!raw) return null;
     const c = JSON.parse(raw) as RecoveryCopy;
     if (c.profileId !== profileId) return null;
-    return { ...c, data: validateBackup<PersistedState>({ app: 'frozen-codex', schema: BACKUP_SCHEMA, profile: c.data }, heroes).data };
+    return { ...c, data: validateBackup<PersistedState>({ app: 'frozen-codex', schema: BACKUP_SCHEMA, profile: c.data }, await knownHeroes()).data };
   } catch { return null; }
 }
 /** Copies whose profile was deleted on this device, so they can be brought back as a new profile. */

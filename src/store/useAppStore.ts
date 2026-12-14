@@ -117,6 +117,9 @@ export interface AppState {
   setSoulficeChoice: (heroId: string, c: AppState['soulficeChoice'][string]) => void;
   /** Adds a profile and returns its id. */
   addProfile: (name: string) => string;
+  /** Adds a new profile holding `data` (profile data only) and opens it, in one step. Null when there is no free
+   *  slot; no other profile is ever changed. */
+  restoreAsNewProfile: (name: string, data: Partial<PersistedState>) => string | null;
   renameProfile: (id: string, name: string) => void;
   removeProfile: (id: string) => void;
   switchProfile: (id: string) => void;
@@ -240,6 +243,15 @@ export const useAppStore = create<AppState>()(
         const id = `p${Date.now().toString(36)}`;
         set({ profiles: [...get().profiles, { id, name: name.trim() || `Profile ${get().profiles.length + 1}` }], profileData: { ...get().profileData, [id]: freshProfile() } });
         return id;
+      },
+      restoreAsNewProfile: (name, data) => {
+        const st = get();
+        if (st.profiles.length >= MAX_PROFILES) return null;
+        let id = `p${Date.now().toString(36)}`;
+        while (st.profiles.some((p) => p.id === id) || id in st.profileData) id += 'x';
+        set({ profiles: [...st.profiles, { id, name: name.trim() || `Profile ${st.profiles.length + 1}` }], profileData: { ...st.profileData, [id]: { ...freshProfile(), ...pickProfile(data) } } });
+        get().switchProfile(id);
+        return get().activeProfile === id ? id : null;
       },
       renameProfile: (id, name) => set({ profiles: get().profiles.map((p) => (p.id === id ? { ...p, name: name.trim() || p.name } : p)) }),
       switchProfile: (id) => {

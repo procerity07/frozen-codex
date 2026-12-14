@@ -244,10 +244,11 @@ export default function SettingsScreen() {
           <View style={{ marginTop: space.md }}>
             <Text style={[type.caption, { marginBottom: space.sm }]}>{`A copy of "${recovery.profileName}" was saved before the last import (${new Date(recovery.savedAt).toLocaleString()}).`}</Text>
             <Button variant="secondary" label="Undo last import" onPress={() => {
+              const pid = useAppStore.getState().activeProfile;
               Alert.alert('Undo last import?', `Puts "${recovery.profileName}" back the way it was before the import. Changes made since then are lost.`, [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'Undo import', style: 'destructive', onPress: () => {
-                  const pid = useAppStore.getState().activeProfile;
+                  if (useAppStore.getState().activeProfile !== pid) { Alert.alert('Nothing changed', 'You switched profile, so the copy was not restored.'); return; }
                   loadRecovery(pid).then((c) => {
                     if (!c) { Alert.alert('Nothing to undo', 'The saved copy could not be read.'); return; }
                     if (useAppStore.getState().activeProfile !== pid) { Alert.alert('Nothing changed', 'You switched profile, so the copy was not restored.'); return; }
@@ -267,9 +268,9 @@ export default function SettingsScreen() {
                 if (useAppStore.getState().profiles.length >= MAX_PROFILES) { Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the My Castle tab first.`); return; }
                 loadRecovery(o.profileId).then((c) => {
                   if (!c) { Alert.alert('Could not restore', 'The saved copy could not be read.'); return; }
-                  const st = useAppStore.getState();
-                  st.switchProfile(st.addProfile(o.profileName));
-                  useAppStore.getState().importState(withDeviceSettings(c.data));
+                  // Checked again after loading: one step that only ever adds a profile, never overwrites one.
+                  const id = useAppStore.getState().restoreAsNewProfile(o.profileName, c.data);
+                  if (!id) { Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the My Castle tab first. Nothing was changed.`); return; }
                   return clearRecovery(o.profileId).then(() => { setOrphans((l) => l.filter((x) => x.profileId !== o.profileId)); Alert.alert('Restored', `"${o.profileName}" was added as a new profile.`); });
                 }).catch(() => undefined);
               }} />

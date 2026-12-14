@@ -13,7 +13,7 @@ import { packContent } from './pack-content';
 import { readFileSync as readPackFile } from 'node:fs';
 import { cycleForDate as tCycle, rotationWeek as tRotation, weekIndex as tWeekIndex } from '../src/lib/time';
 import { anchorFor, cleanAllianceTime, timeForWeek, upcomingStarts } from '../src/lib/allianceTimes';
-import { autoLayout, inForest, tileOf, zoneOf, coordsOf, exportCode, importCode, migrateHive, removeStray, MAX_OUTPOSTS, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
+import { autoLayout, inForest, tileOf, zoneOf, coordsOf, exportCode, importCode, migrateHive, removeStray, clearMoved, MAX_OUTPOSTS, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
 import { nextOccurrence, weeklyTriggers, normalizeTime, describeDays } from '../src/lib/reminders';
 /* Validates seed integrity, runs the real migrations + seeder on SQLite, and exercises search + calculators. */
 import assert from 'node:assert/strict';
@@ -386,6 +386,19 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   ok((importCode(exportCode(m2), 'x').stray ?? []).length === 2, 'waiting pieces travel in hive share codes');
   const tiny = migrateHive({ cols: 4, rows: 4, pieces: [{ kind: 'blocked', col: 0, row: 0 }, { kind: 'warehouse', col: 0, row: 0 }], ref: { col: 0, row: 0, x: 0, y: 0 } });
   ok(tiny.pieces.length + (tiny.stray?.length ?? 0) === 2, 'old small plan: blocked tile and warehouse both survive');
+  const b1 = m1.pieces.find((p) => p.id === 'b1')!;
+  const rep = (m1.moved ?? []).find((m) => m.id === 'b1');
+  ok(!!rep && rep.from.col === hall.col + 31 && rep.from.row === hall.row + 40 && rep.to.col === b1.col && rep.to.row === b1.row, 'hive migration: a moved piece is reported with where it was and where it went');
+  ok((m1.moved ?? []).length === 1, 'hive migration: pieces that stayed put are not reported');
+  ok(JSON.stringify(m2.moved) === JSON.stringify(m1.moved), 'hive migration run again: the moves report is kept, not doubled');
+  ok(!clearMoved(m2).moved, 'the moves report can be dismissed');
+  const many = Array.from({ length: 400 }, (_, i) => ({ id: `s${i}`, kind: 'outpost', col: 1, row: 1, size: 2, reason: 'no free space nearby' }));
+  ok((migrateHive({ ...base, stray: many }).stray ?? []).length === 400, 'hive migration: a long waiting list is never cut short');
+  // An old fixed-size plan: its waiting pieces get the same tile conversion as its placed pieces.
+  const oldPlan = { cols: 10, rows: 10, ref: { col: 0, row: 0, x: 500, y: 500 }, pieces: [{ id: 'k1', kind: 'gather', col: 2, row: 2 }], stray: [{ id: 'k2', kind: 'gather', col: 2, row: 2, reason: 'no free space nearby' }] };
+  const conv = migrateHive(oldPlan);
+  const k1 = conv.pieces.find((p) => p.id === 'k1')!, k2 = conv.stray!.find((p) => p.id === 'k2')!;
+  ok(k1.col === k2.col && k1.row === k2.row, 'old plan: waiting pieces keep the same place on the world map as placed ones');
 }
 
 // Recommended march

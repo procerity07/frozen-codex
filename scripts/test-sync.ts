@@ -1,5 +1,5 @@
 /** Checks device linking: codes, keys, locking, and merging between two devices. */
-import { changeTime, unitKey, codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, SYNC_PROTOCOL, upgradeUnits, type Units } from '../src/lib/syncCore';
+import { changeTime, unitKey, codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, SYNC_PROTOCOL, upgradeUnits, upgradeSeen, stripViewPrefs, type Units } from '../src/lib/syncCore';
 
 let passed = 0;
 function ok(cond: unknown, msg: string) {
@@ -231,17 +231,61 @@ ok(upgradeUnits(current, SYNC_PROTOCOL) === current, 'data already in the curren
 
 // Offline edits keep the time they were made.
 const offlineSeen = { 'roster/a': { f: fingerprint(1), t: 1_000 } };
-const offline = stampLocal({ 'roster/a': 2 }, offlineSeen, 12_000 + 500, { roster: 9_000 });
+const offline = stampLocal({ 'roster/a': 2 }, offlineSeen, 12_000 + 500, { 'roster/a': 9_000 });
 ok(offline['roster/a']!.t === 9_000, 'an edit made offline at 9:00 is stamped 9:00, not when it was uploaded');
 const webEdit: Units = { 'roster/a': { t: 12_000, v: 3 } };
 ok(mergeUnits(webEdit, { 'roster/a': { t: offline['roster/a']!.t, v: 2 } })['roster/a']!.v === 3, 'a later edit on another device beats the earlier offline edit');
-ok(stampLocal({ 'roster/a': 2 }, offlineSeen, 5_000, { roster: 99_000 })['roster/a']!.t === 5_000, 'an edit time in the future is not trusted');
-ok(stampLocal({ 'roster/a': 2 }, offlineSeen, 5_000, { roster: 10 })['roster/a']!.t === 1_001, 'an edit is always later than the change it replaces');
+ok(stampLocal({ 'roster/a': 2 }, offlineSeen, 5_000, { 'roster/a': 99_000 })['roster/a']!.t === 5_000, 'an edit time in the future is not trusted');
+ok(stampLocal({ 'roster/a': 2 }, offlineSeen, 5_000, { 'roster/a': 10 })['roster/a']!.t === 1_001, 'an edit is always later than the change it replaces');
 
 // Hive dark/flat view settings stay on each device.
 const hv = splitUnits({ hives: [{ id: 'h1', name: 'A', dark: true, flat: true, pieces: [] }] }, ['hives']);
 ok(!JSON.stringify(hv).includes('dark') && !JSON.stringify(hv).includes('flat'), 'hive dark and flat views are not synced');
 const hv2 = splitUnits({ hives: [{ id: 'h1', name: 'A', pieces: [] }] }, ['hives']);
 ok(fingerprint(hv) === fingerprint(hv2), 'switching a hive view does not count as a change to sync');
+
+// Edit times are kept per item: editing hero B later doesn't make an earlier offline edit to hero A look newer.
+{
+  const seenAB = { 'roster/a': { f: fingerprint({ level: 100 }), t: 1_000 }, 'roster/b': { f: fingerprint({ level: 10 }), t: 1_000 } };
+  const androidNow = { 'roster/a': { level: 150 }, 'roster/b': { level: 20 } };
+  const journal = { 'roster/a': 9 * 3600_000, 'roster/b': 17 * 3600_000 };
+  const stamped = stampLocal(androidNow, seenAB, 18 * 3600_000, journal);
+  ok(stamped['roster/a']!.t === 9 * 3600_000 && stamped['roster/b']!.t === 17 * 3600_000, 'each hero keeps its own edit time');
+  const web: Units = { 'roster/a': { t: 12 * 3600_000, v: { level: 160 } }, 'roster/b': { t: 1_000, v: { level: 10 } } };
+  const local: Units = Object.fromEntries(Object.entries(stamped).map(([u, r]) => [u, { t: r.t, v: (androidNow as Record<string, unknown>)[u] }]));
+  const res = mergeUnits(web, local);
+  ok((res['roster/a']!.v as { level: number }).level === 160 && (res['roster/b']!.v as { level: number }).level === 20, 'reviewer scenario: hero A ends at 160 (web 12:00 beats offline 9:00), hero B at 20');
+  const del = stampLocal({ 'roster/b': { level: 20 } }, seenAB, 18 * 3600_000, { 'roster/a': 10 * 3600_000 });
+  ok(del['roster/a']!.f === '-' && del['roster/a']!.t === 10 * 3600_000, 'a deletion gets its own recorded time');
+}
+
+// After updating from the old format, Citadel settings that were only split up are not new edits.
+{
+  const oldSeen = { citadel: { f: 'old', t: 700 } };
+  const cur = { citadel: { _maps: ['owned'] }, 'citadel.from': 20, 'citadel.owned/food': 3 };
+  const up = upgradeSeen(oldSeen, cur, {});
+  const st2 = stampLocal(cur, up, 5_000, {});
+  ok(st2['citadel.from']!.t === 700 && st2['citadel.owned/food']!.t === 700, 'upgraded records keep the old change time instead of looking like new edits');
+  const edited = stampLocal(cur, upgradeSeen(oldSeen, cur, { 'citadel.from': 4_000 }), 5_000, { 'citadel.from': 4_000 });
+  ok(edited['citadel.from']!.t === 4_000, 'a real edit made after the update still counts');
+  const newSeen = { citadel: { f: 'p', t: 0 }, 'citadel.to': { f: 'x', t: 0 } };
+  ok(fingerprint(upgradeSeen(newSeen, cur, {})) === fingerprint(newSeen), 'a record already in the new format is left alone');
+}
+
+// Hive view settings sent by older versions are ignored.
+{
+  const legacy = { 'hives/h1': { t: 5, v: { id: 'h1', name: 'A', dark: true, flat: true, pieces: [] } } };
+  const cleaned = upgradeUnits(legacy, 1);
+  ok(!('dark' in (cleaned['hives/h1']!.v as object)) && !('flat' in (cleaned['hives/h1']!.v as object)), 'old synced hive plans lose their dark/flat view, so each device keeps its own');
+  ok(stripViewPrefs({ 'roster/a': { t: 1, v: 1 } })['roster/a']!.v === 1, 'other units are untouched');
+}
+
+// Deletions are forgotten by the corrected clock, not the device's own.
+{
+  const day = 86_400_000;
+  const tomb: Units = { 'roster/x': { t: 100 * day } };
+  ok('roster/x' in dropOldTombstones(tomb, 110 * day), 'a recent deletion is kept');
+  ok(!('roster/x' in dropOldTombstones(tomb, 100 * day + 91 * day)), 'a deletion older than 90 days is forgotten');
+}
 
 console.log(`Device link checks passed: ${passed}`);

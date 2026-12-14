@@ -11,7 +11,7 @@ import {
   CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
   applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, MAX_OUTPOSTS, outpostCount, WORLD_HALF, type Area, type LayoutWhat,
-  removeStray,
+  clearMoved, removeStray,
 } from '@/lib/hive';
 
 /** On-screen size of one map tile at 100% zoom. A castle is 2×2 tiles. */
@@ -518,6 +518,16 @@ export default function HivePlanner() {
                 layoutBetween({ col: Math.round(a.col), row: Math.round(a.row) }, { col: Math.round(b.col), row: Math.round(b.row) });
               }} />
             </View>
+          </View>
+        ) : null}
+        {hive.moved?.length && !moving ? (
+          <View style={[st.banner, { marginTop: 6, flexDirection: 'column', alignItems: 'stretch', gap: 6 }]}>
+            <Text style={type.body}>{`Plan updated: ${hive.moved.length} piece${hive.moved.length === 1 ? ' was' : 's were'} moved`}</Text>
+            <Text style={type.caption}>An app update changed the placement rules, so these went to the nearest free spot. Check they still suit your hive.</Text>
+            {hive.moved.map((m) => { const a = coordsOf(hive, m.from.col, m.from.row), b = coordsOf(hive, m.to.col, m.to.row); return (
+              <Text key={m.id} style={type.bodySecondary} numberOfLines={1}>{`${m.kind === 'member' ? m.name ?? 'Castle' : KIND_LABELS[m.kind]} · X:${a.x} Y:${a.y} → X:${b.x} Y:${b.y}`}</Text>
+            ); })}
+            <Button compact variant="secondary" label="OK" onPress={() => commit(clearMoved(hive))} />
           </View>
         ) : null}
         {hive.stray?.length && !moving ? (

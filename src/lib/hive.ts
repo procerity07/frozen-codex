@@ -10,6 +10,8 @@ export type HiveColor = 'gold' | 'red' | 'orange' | 'purple' | 'green' | 'blue' 
 export interface HivePiece { id: string; kind: PieceKind; col: number; row: number; size: number; name?: string; color?: HiveColor }
 
 export interface StrayPiece extends HivePiece { reason: string }
+/** A piece an app update moved to a new tile, so the player can check it. */
+export interface MovedPiece { id: string; kind: PieceKind; name?: string; from: { col: number; row: number }; to: { col: number; row: number } }
 
 export interface Hive {
   v: 2;
@@ -35,6 +37,8 @@ export interface Hive {
   /** Pieces an app update couldn't put back (the rules changed and there was no room). Kept, never deleted,
    *  until the player places or removes them. */
   stray?: StrayPiece[];
+  /** Pieces an app update moved, shown once so the player can check them; cleared when they tap OK. */
+  moved?: MovedPiece[];
   /** True for plans on the shared world grid (every plan since the world map); older plans are moved onto it on load. */
   world?: boolean;
 }
@@ -188,6 +192,8 @@ export function putPiece(h: Hive, p: Partial<HivePiece> & { kind: PieceKind; col
 }
 
 /** Removes a waiting piece for good (the player chose to). */
+/** Clears the list of pieces an update moved, once the player has seen it. */
+export const clearMoved = (h: Hive): Hive => { const { moved: _m, ...rest } = h; return rest; };
 export const removeStray = (h: Hive, id: string): Hive => ({ ...h, stray: (h.stray ?? []).filter((p) => p.id !== id) });
 
 export const removePiece = (h: Hive, id: string): Hive => ({ ...h, pieces: h.pieces.filter((p) => p.id !== id) });
@@ -282,6 +288,15 @@ function offsets(radius: number): [number, number][] {
 function placeOld(out: Hive, p: Partial<HivePiece> & { kind: PieceKind; col: number; row: number }): Hive {
   const direct = putPiece(out, p);
   if (direct) return direct;
+  const placed = placeMoved(out, p);
+  if (placed.pieces.length <= out.pieces.length) return placed; // dropped (no name) or kept aside
+  // Note where it went.
+  const np = placed.pieces[placed.pieces.length - 1]!;
+  const rec: MovedPiece = { id: np.id, kind: np.kind, ...(np.name ? { name: np.name } : {}), from: { col: p.col, row: p.row }, to: { col: np.col, row: np.row } };
+  return { ...placed, moved: [...(placed.moved ?? []).filter((m) => m.id !== np.id), rec] };
+}
+
+function placeMoved(out: Hive, p: Partial<HivePiece> & { kind: PieceKind; col: number; row: number }): Hive {
   if (p.kind === 'member' && !p.name?.trim()) return out; // A castle with no name holds nothing to keep.
   // Closest free spot first.
   const near = (radius: number, plan: Hive) => {
@@ -312,12 +327,25 @@ function placeOld(out: Hive, p: Partial<HivePiece> & { kind: PieceKind; col: num
 function readStray(raw: unknown): StrayPiece[] {
   if (!Array.isArray(raw)) return [];
   const out: StrayPiece[] = [];
-  for (const q of raw.slice(0, 300)) {
+  for (const q of raw) {
     if (typeof q !== 'object' || !q) continue;
     const r = q as Record<string, unknown>;
     if (!isKind(r.kind)) continue;
     const piece = cleanPiece({ id: typeof r.id === 'string' ? r.id : undefined, kind: r.kind, col: Number(r.col) || 0, row: Number(r.row) || 0, name: typeof r.name === 'string' ? r.name : undefined, color: isColor(r.color) ? r.color : undefined });
     out.push({ ...piece, reason: typeof r.reason === 'string' ? r.reason.slice(0, 60) : 'no free space nearby' });
+  }
+  return out;
+}
+
+function readMoved(raw: unknown): MovedPiece[] {
+  if (!Array.isArray(raw)) return [];
+  const tile = (v: unknown) => { const o = (typeof v === 'object' && v ? v : {}) as Record<string, unknown>; return { col: Number(o.col) || 0, row: Number(o.row) || 0 }; };
+  const out: MovedPiece[] = [];
+  for (const q of raw) {
+    if (typeof q !== 'object' || !q) continue;
+    const r = q as Record<string, unknown>;
+    if (typeof r.id !== 'string' || !isKind(r.kind)) continue;
+    out.push({ id: r.id, kind: r.kind, ...(typeof r.name === 'string' ? { name: r.name.slice(0, 40) } : {}), from: tile(r.from), to: tile(r.to) });
   }
   return out;
 }
@@ -328,7 +356,7 @@ function migratePlan(raw: unknown): Hive {
   const name = typeof h.name === 'string' && h.name.trim() ? h.name.trim().slice(0, 40) : 'Hive';
   const ref = (typeof h.ref === 'object' && h.ref ? h.ref : {}) as Record<string, unknown>;
   const members = Array.isArray(h.members) ? parseMembers(h.members.filter((m) => typeof m === 'string').join('\n')) : [];
-  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}), ...(h.flat === true ? { flat: true } : {}), ...(Array.isArray(h.stray) && h.stray.length ? { stray: readStray(h.stray) } : {}) };
+  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}), ...(h.flat === true ? { flat: true } : {}), ...(Array.isArray(h.stray) && h.stray.length ? { stray: readStray(h.stray) } : {}), ...(Array.isArray(h.moved) && h.moved.length ? { moved: readMoved(h.moved) } : {}) };
   const refXY = { x: clamp(Number(ref.x), 0, MAP_X.max), y: clamp(Number(ref.y), 0, MAP_Y.max) };
 
   if (Array.isArray(h.cells)) {
@@ -736,7 +764,8 @@ export function migrateHive(raw: unknown): Hive {
     const t = tileOf(world, g.x, g.y);
     return { col: Math.floor(t.col), row: Math.floor(t.row) };
   };
-  let out = world;
+  // Waiting pieces get the same conversion, so their saved tile means the same place on the world grid.
+  let out: Hive = { ...world, ...(old.stray?.length ? { stray: old.stray.map((s) => ({ ...s, ...place(s.col, s.row) })) } : {}), ...(old.moved?.length ? { moved: old.moved.map((m) => ({ ...m, from: place(m.from.col, m.from.row), to: place(m.to.col, m.to.row) })) } : {}) };
   for (const p of old.pieces) {
     const t = place(p.col, p.row);
     out = placeOld(out, { ...p, col: t.col, row: t.row });
