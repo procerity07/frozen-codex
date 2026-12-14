@@ -17,20 +17,20 @@ export function ExpiringSoon({ rows, now }: { rows: TodayRow[]; now: Date }) {
     return eventCurrencies.filter((c) => c.expires && c.eventId === r.ev.id).map((c) => ({ c, r, left }));
   });
   if (!soon.length) return null;
+  // One compact row per currency, kept short so Home stays light.
   return (
-    <View style={{ marginTop: space.md }}>
+    <Card accent={palette.gold} style={{ marginTop: space.md, paddingVertical: space.xs }}>
       {soon.map(({ c, r, left }) => (
-        <Pressable key={c.id} onPress={() => router.push(`/event/${r.ev.id}`)}>
-          <Card accent={palette.gold}>
-            <Row gap={space.sm}>
-              <Hourglass size={18} color={palette.gold} />
-              <Text style={[type.heading, { flex: 1 }]}>{c.name} expire soon</Text>
-            </Row>
-            <Text style={[type.bodySecondary, { marginTop: 4 }]}>{r.ev.name} ends in {formatDuration(left)}. Anything left of this currency disappears when it ends.</Text>
-            <Text style={[type.caption, { color: palette.cyan, marginTop: space.xs }]}>Open event →</Text>
-          </Card>
+        <Pressable key={c.id} onPress={() => router.push(`/event/${r.ev.id}`)} accessibilityRole="button" style={{ paddingVertical: space.sm }}>
+          <Row gap={space.sm}>
+            <Hourglass size={18} color={palette.gold} />
+            <View style={{ flex: 1 }}>
+              <Text style={type.heading}>{c.name} expire in {formatDuration(left)}</Text>
+              <Text style={type.caption}>Left over when {r.ev.name} ends is lost</Text>
+            </View>
+          </Row>
         </Pressable>
       ))}
-    </View>
+    </Card>
   );
 }

@@ -1,3 +1,4 @@
+import { useDesktop } from '@/lib/layout';
 import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Castle, Shield, Star } from 'lucide-react-native';
@@ -16,6 +17,8 @@ import { Card, ProgressBar, Row } from '@/components/ui';
 export function GoalsCard() {
   const c = useAppStore((s) => s.citadel);
   const wish = useAppStore((s) => s.wishlist);
+  const desktop = useDesktop();
+  const [all, setAll] = useState(false);
   const roster = useAppStore((s) => s.roster);
   const [heroes, setHeroes] = useState<Hero[]>([]);
   useEffect(() => { if (Object.keys(wish).length) listHeroes().then(setHeroes).catch(() => undefined); }, [Object.keys(wish).length]);
@@ -51,19 +54,24 @@ export function GoalsCard() {
       detail: !e ? 'Not owned yet' : `Now ${e.stars}★ +${e.enhancement} · ${left ? `Left: ${left}` : 'Goal reached'}`, ratio });
   }
   if (!rows.length) return null;
+  // Unfinished goals first; Home shows three unless expanded (desktop shows all).
+  const sorted = [...rows].sort((a, b) => Number((a.ratio ?? 0) >= 1) - Number((b.ratio ?? 0) >= 1));
+  const shown = all || desktop ? sorted : sorted.slice(0, 3);
   return (
     <View style={{ marginTop: space.md }}>
-      <Text style={type.title}>My goals</Text>
-      {rows.map(({ key, icon: Icon, color, title, detail, ratio, href }) => (
-        <Pressable key={key} onPress={() => router.push(href)}>
-          <Card style={{ marginTop: space.sm }}>
+      <Card>
+        <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={type.title}>My goals</Text>
+          {sorted.length > 3 && !desktop ? <Pressable onPress={() => setAll(!all)} accessibilityRole="button"><Text style={[type.body, { color: palette.cyan }]}>{all ? 'Show fewer' : `View all ${sorted.length}`}</Text></Pressable> : null}
+        </Row>
+        {shown.map(({ key, icon: Icon, color, title, detail, ratio, href }, i) => (
+          <Pressable key={key} onPress={() => router.push(href)} style={{ paddingVertical: space.sm, borderTopWidth: i ? 1 : 0, borderTopColor: palette.border }}>
             <Row gap={space.sm}><Icon size={18} color={color} /><Text style={[type.heading, { flex: 1 }]}>{title}</Text></Row>
             <Text style={[type.caption, { marginTop: 2 }]}>{detail}</Text>
             {ratio === null ? null : <View style={{ marginTop: space.xs }}><ProgressBar ratio={ratio} color={ratio >= 1 ? palette.success : color} /></View>}
-          </Card>
-        </Pressable>
-      ))}
-      <Text style={[type.caption, { marginTop: space.xs }]}>Targets come from the Citadel Planner and Equipment pages; update your levels there.</Text>
+          </Pressable>
+        ))}
+      </Card>
     </View>
   );
 }
