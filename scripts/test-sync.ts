@@ -261,12 +261,13 @@ ok(fingerprint(hv) === fingerprint(hv2), 'switching a hive view does not count a
 
 // After updating from the old format, Citadel settings that were only split up are not new edits.
 {
-  const oldSeen = { citadel: { f: 'old', t: 700 } };
+  const legacyCit = { from: 20, owned: { food: 3 } };
+  const oldSeen = { citadel: { f: fingerprint(legacyCit), t: 700 } };
   const cur = { citadel: { _maps: ['owned'] }, 'citadel.from': 20, 'citadel.owned/food': 3 };
-  const up = upgradeSeen(oldSeen, cur, {});
+  const up = upgradeSeen(oldSeen, cur, {}, { citadel: legacyCit });
   const st2 = stampLocal(cur, up, 5_000, {});
   ok(st2['citadel.from']!.t === 700 && st2['citadel.owned/food']!.t === 700, 'upgraded records keep the old change time instead of looking like new edits');
-  const edited = stampLocal(cur, upgradeSeen(oldSeen, cur, { 'citadel.from': 4_000 }), 5_000, { 'citadel.from': 4_000 });
+  const edited = stampLocal(cur, upgradeSeen(oldSeen, cur, { 'citadel.from': 4_000 }, { citadel: legacyCit }), 5_000, { 'citadel.from': 4_000 });
   ok(edited['citadel.from']!.t === 4_000, 'a real edit made after the update still counts');
   const newSeen = { citadel: { f: 'p', t: 0 }, 'citadel.to': { f: 'x', t: 0 } };
   ok(fingerprint(upgradeSeen(newSeen, cur, {})) === fingerprint(newSeen), 'a record already in the new format is left alone');
@@ -286,6 +287,34 @@ ok(fingerprint(hv) === fingerprint(hv2), 'switching a hive view does not count a
   const tomb: Units = { 'roster/x': { t: 100 * day } };
   ok('roster/x' in dropOldTombstones(tomb, 110 * day), 'a recent deletion is kept');
   ok(!('roster/x' in dropOldTombstones(tomb, 100 * day + 91 * day)), 'a deletion older than 90 days is forgotten');
+}
+
+// Updating the app with unsent Citadel changes (reviewer scenario 4.2).
+{
+  const day = 86_400_000;
+  const lastSynced = { from: 20, to: 30, owned: {} };
+  const oldSeen = { citadel: { f: fingerprint(lastSynced), t: 1 * day } };
+  const nowCit = { from: 21, to: 30, owned: {} }; // level 21 set offline before updating, not sent
+  const cur = splitUnits({ citadel: nowCit }, ['citadel']);
+  const up = upgradeSeen(oldSeen, cur, {}, { citadel: nowCit });
+  const stamped = stampLocal(cur, up, 10 * day, {});
+  const local: Units = Object.fromEntries(Object.entries(stamped).map(([u, r]) => [u, { t: r.t, v: cur[u] }]));
+  // The other device kept level 20 (from the old sync) and changed the target at day 5.
+  const remote = upgradeUnits({ citadel: { t: 1 * day, v: { from: 20, to: 30, owned: {} } } }, 1);
+  remote['citadel.to'] = { t: 5 * day, v: 35 };
+  const res = joinUnits(liveValues(mergeUnits(remote, local)), ['citadel']).citadel as { from: number; to: number };
+  ok(res.from === 21 && res.to === 35, 'unsent Citadel level from before the update is kept, and the other device\'s new target too');
+  // No unsent change: nothing counts as an edit.
+  const same = splitUnits({ citadel: lastSynced }, ['citadel']);
+  const st0 = stampLocal(same, upgradeSeen(oldSeen, same, {}, { citadel: lastSynced }), 10 * day, {});
+  ok(Object.values(st0).every((r) => r.t === 1 * day), 'with no unsent changes, updating changes no edit times');
+}
+
+// Hive moves report is per device.
+{
+  const a = splitUnits({ hives: [{ id: 'h1', name: 'A', pieces: [], moved: [{ id: 'x' }] }] }, ['hives']);
+  const b = splitUnits({ hives: [{ id: 'h1', name: 'A', pieces: [] }] }, ['hives']);
+  ok(fingerprint(a) === fingerprint(b), 'dismissing the moves report is not a change to sync');
 }
 
 console.log(`Device link checks passed: ${passed}`);

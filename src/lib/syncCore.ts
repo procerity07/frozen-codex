@@ -138,7 +138,7 @@ export function splitUnits(data: Record<string, unknown>, keys: readonly string[
         // How a plan is shown (dark background, 2D view) belongs to each device and isn't synced.
         v.forEach((h: { id?: unknown; dark?: unknown; flat?: unknown }, i: number) => {
           if (!h || typeof h.id !== 'string') return;
-          const { dark: _d, flat: _f, ...plan } = h;
+          const { dark: _d, flat: _f, moved: _m, ...plan } = h as typeof h & { moved?: unknown };
           out[`hives/${h.id}`] = { ...plan, _order: i };
         });
       } else if (v && typeof v === 'object') {
@@ -214,6 +214,8 @@ export function stampLocal(current: Record<string, unknown>, seen: Record<string
   // always later than that unit's previous change, but never pushed past other devices' newer edits.
   const when = (u: string) => {
     const e = editTimes[u];
+    // '~' marks a value that may have changed before an app update, at an unknown time (see upgradeSeen).
+    if (e === undefined && seen[u]?.f === '~') return seen[u]!.t + 1;
     return Math.max(e !== undefined && e <= now ? e : now, (seen[u]?.t ?? 0) + 1);
   };
   const next: Record<string, { f: string; t: number }> = {};
@@ -257,8 +259,8 @@ export function upgradeUnits(units: Units, protocol: number): Units {
 export function stripViewPrefs(units: Units): Units {
   let out: Units | null = null;
   for (const [u, r] of Object.entries(units)) {
-    if (!u.startsWith('hives/') || !isMap(r.v) || !('dark' in r.v || 'flat' in r.v)) continue;
-    const { dark: _d, flat: _f, ...plan } = r.v as Record<string, unknown>;
+    if (!u.startsWith('hives/') || !isMap(r.v) || !('dark' in r.v || 'flat' in r.v || 'moved' in r.v)) continue;
+    const { dark: _d, flat: _f, moved: _m, ...plan } = r.v as Record<string, unknown>;
     (out ??= { ...units })[u] = { ...r, v: plan };
   }
   return out ?? units;
@@ -267,7 +269,7 @@ export function stripViewPrefs(units: Units): Units {
 /** Brings the record of what was last synced into the current format after an upgrade, so values that were
  *  only split into smaller units (not edited) aren't mistaken for new edits. Units with a recorded edit are left
  *  for stampLocal to treat as edits. */
-export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: boolean }>, current: Record<string, unknown>, editTimes: Record<string, number>): Record<string, { f: string; t: number; keep?: boolean }> {
+export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: boolean }>, current: Record<string, unknown>, editTimes: Record<string, number>, legacy: Record<string, unknown> = {}): Record<string, { f: string; t: number; keep?: boolean }> {
   const out = { ...seen };
   for (const n of NESTED) {
     const old = seen[n];
@@ -277,7 +279,11 @@ export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: 
       if (u !== n && unitKey(u) !== n) continue;
       if (u !== n && u in seen) continue;
       if (u in editTimes) continue;
-      out[u] = { f: fingerprint(v), t: old.t };
+      // If the section changed since the last sync (an unsent edit made before the update), we can't tell which
+      // value changed: every value counts as changed just after the last sync, so it beats what was synced then
+      // but loses to anything another device changed since.
+      const unchanged = n in legacy && fingerprint(legacy[n]) === old.f;
+      out[u] = unchanged ? { f: fingerprint(v), t: old.t } : { f: '~', t: old.t };
     }
   }
   return out;

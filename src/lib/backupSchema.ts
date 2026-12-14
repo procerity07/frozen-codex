@@ -150,7 +150,15 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     const out: Record<string, RosterEntry> = {};
     for (const [hid, e] of Object.entries(raw)) {
       const hero = byId.get(hid);
-      if (!hero) { c.warn(`roster.${hid}: unknown hero, skipped`); continue; }
+      if (!hero) {
+        // A hero this version doesn't know yet (added by newer game data elsewhere) is kept, checked by its own
+        // stars, so it isn't lost; badly formed ids are refused.
+        if (!/^[a-z0-9][a-z0-9_-]{0,39}$/i.test(hid)) { c.warn(`roster.${hid}: not a hero id, skipped`); continue; }
+        const st = Math.round(Number((e as Partial<RosterEntry>).stars) || 2);
+        out[hid] = clampEntry({ rarity: (st >= 5 ? 5 : Math.max(2, Math.min(4, st))) as Hero['rarity'] }, e as Partial<RosterEntry>);
+        c.warn(`roster.${hid}: hero not in this version's data yet, kept as saved`);
+        continue;
+      }
       out[hid] = clampEntry(hero, e as Partial<RosterEntry>); // keeps stars, level, +N and bond in the game's limits
     }
     return out;

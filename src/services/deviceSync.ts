@@ -92,28 +92,43 @@ export const UPDATE_NEEDED = 'Your linked data was saved by a newer version of F
  *  the time it was finally sent. Tied to one link and profile; each entry has a sequence number so a sync only
  *  clears the edits it actually sent. */
 const EDITS_KEY = 'frozen-codex-edits';
-interface EditJournal { profileId: string; linkId: string; nextSeq: number; entries: Record<string, { t: number; seq: number }> }
+interface EditJournal { profileId: string; linkId: string; nextSeq: number; entries: Record<string, { t: number; seq: number }>; sections?: Record<string, number> }
 let edits: EditJournal | null = null;
 let editsLoaded = false;
 let editsDirty = false;
 let editsTimer: ReturnType<typeof setTimeout> | undefined;
-async function loadEdits() {
-  if (editsLoaded) return;
-  let saved: EditJournal | null = null;
-  try { const raw = await AsyncStorage.getItem(EDITS_KEY); const j = raw ? JSON.parse(raw) : null; if (j && typeof j.linkId === 'string' && j.entries) saved = j; } catch { saved = null; }
-  // Edits recorded while loading are newer than the saved ones and win.
-  if (saved && (!edits || (edits.profileId === saved.profileId && edits.linkId === saved.linkId))) {
-    edits = edits ? { ...saved, nextSeq: Math.max(saved.nextSeq, edits.nextSeq), entries: { ...saved.entries, ...edits.entries } } : saved;
-  }
-  editsLoaded = true;
-  if (editsDirty) flushEdits();
+let editsLoading: Promise<void> | null = null;
+/** Loads the saved journal once; syncing waits for this, so saved offline edit times are always used. */
+function loadEdits(): Promise<void> {
+  editsLoading ??= (async () => {
+    let saved: EditJournal | null = null;
+    try {
+      const raw = await AsyncStorage.getItem(EDITS_KEY);
+      const j = raw ? JSON.parse(raw) : null;
+      if (j && typeof j.linkId === 'string' && j.entries) saved = j;
+      else if (j && typeof j.profileId === 'string' && j.times && typeof j.times === 'object') {
+        // Journal from the previous version: times per section. Kept as section times for the current link.
+        const link = await getLink();
+        if (link && link.profileId === j.profileId) saved = { profileId: j.profileId, linkId: keysFromCode(link.code).id, nextSeq: 1, entries: {}, sections: j.times };
+      }
+    } catch { saved = null; }
+    // Edits recorded while loading are newer than the saved ones and win.
+    if (saved && (!edits || (edits.profileId === saved.profileId && edits.linkId === saved.linkId))) {
+      edits = edits ? { ...saved, nextSeq: Math.max(saved.nextSeq, edits.nextSeq), entries: { ...saved.entries, ...edits.entries } } : saved;
+    }
+    editsLoaded = true;
+    if (editsDirty || saved?.sections) flushEdits();
+  })();
+  return editsLoading;
 }
-/** Writes the journal now. A failed write is retried with the next edit or flush. */
-function flushEdits() {
+/** Journal writes run one after another, each writing the newest journal, so an older write never lands last. */
+let editsWrite: Promise<void> = Promise.resolve();
+function flushEdits(): Promise<void> {
   clearTimeout(editsTimer);
-  if (!editsLoaded) { editsDirty = true; return; }
+  if (!editsLoaded) { editsDirty = true; return editsWrite; }
   editsDirty = false;
-  AsyncStorage.setItem(EDITS_KEY, JSON.stringify(edits)).catch(() => { editsDirty = true; });
+  editsWrite = editsWrite.then(() => AsyncStorage.setItem(EDITS_KEY, JSON.stringify(edits))).catch(() => { editsDirty = true; });
+  return editsWrite;
 }
 function noteEdit(profileId: string, linkId: string, units: string[]) {
   if (!edits || edits.profileId !== profileId || edits.linkId !== linkId) edits = { profileId, linkId, nextSeq: edits?.nextSeq ?? 1, entries: {} };
@@ -121,18 +136,25 @@ function noteEdit(profileId: string, linkId: string, units: string[]) {
   for (const u of units) edits.entries[u] = { t, seq: edits.nextSeq++ };
   editsDirty = true;
   clearTimeout(editsTimer);
-  editsTimer = setTimeout(flushEdits, 150);
+  editsTimer = setTimeout(() => { flushEdits(); }, 150);
 }
 /** The journal for this link and profile: edit time per unit, and the highest sequence number so far. */
-function editSnapshot(profileId: string, linkId: string): { times: Record<string, number>; upTo: number } {
+function editSnapshot(profileId: string, linkId: string): { times: Record<string, number>; upTo: number; sections?: Record<string, number> } {
   if (!edits || edits.profileId !== profileId || edits.linkId !== linkId) return { times: {}, upTo: 0 };
-  return { times: Object.fromEntries(Object.entries(edits.entries).map(([u, e]) => [u, e.t])), upTo: edits.nextSeq - 1 };
+  return { times: Object.fromEntries(Object.entries(edits.entries).map(([u, e]) => [u, e.t])), upTo: edits.nextSeq - 1, sections: { ...(edits.sections ?? {}) } };
+}
+/** Edit times for these units: their own entry, else (journal from the previous version) their section's. */
+function unitTimes(units: string[], j: { times: Record<string, number>; sections?: Record<string, number> }): Record<string, number> {
+  const out = { ...j.times };
+  if (j.sections) for (const u of units) if (!(u in out) && unitKey(u) in j.sections) out[u] = j.sections[unitKey(u)]!;
+  return out;
 }
 /** Forgets edits that are now online: only those recorded up to `upTo`, the sequence number taken before the
  *  data was read. Edits made during the upload keep a higher number and stay for the next sync. */
 function clearEdits(profileId: string, linkId: string, upTo: number) {
   if (!edits || edits.profileId !== profileId || edits.linkId !== linkId) return;
   for (const [u, e] of Object.entries(edits.entries)) if (e.seq <= upTo) delete edits.entries[u];
+  delete edits.sections; // recorded before any sequence number, so always part of what was sent
   flushEdits();
 }
 
@@ -170,8 +192,8 @@ async function fetchRemote(code: string): Promise<Remote | null> {
 }
 
 /** After an app update, the record of the last sync is converted to the current format (see upgradeSeen). */
-function normalizeSeen(link: LinkInfo, current: Record<string, unknown>, times: Record<string, number>): LinkInfo['seen'] {
-  return (link.proto ?? 1) >= SYNC_PROTOCOL ? link.seen : upgradeSeen(link.seen, current, times);
+function normalizeSeen(link: LinkInfo, current: Record<string, unknown>, times: Record<string, number>, st: PersistedState): LinkInfo['seen'] {
+  return (link.proto ?? 1) >= SYNC_PROTOCOL ? link.seen : upgradeSeen(link.seen, current, times, { citadel: st.citadel });
   // upgradeSeen itself only changes records still in the old format.
 }
 
@@ -222,10 +244,10 @@ async function applyMerged(merged: Units, profileId: string, before: string): Pr
     const patch: Record<string, unknown> = {};
     for (const k of changed) if (k in checked) patch[k] = checked[k];
     // Each device keeps its own dark/2D view of a plan, read now so a change made during the sync is kept.
-    if (Array.isArray(patch.hives)) patch.hives = (patch.hives as { id: string; dark?: boolean; flat?: boolean }[]).map((h) => {
-      const { dark: _d, flat: _f, ...plan } = h;
+    if (Array.isArray(patch.hives)) patch.hives = (patch.hives as { id: string; dark?: boolean; flat?: boolean; moved?: unknown }[]).map((h) => {
+      const { dark: _d, flat: _f, moved: _m, ...plan } = h;
       const mine = st.hives.find((x) => x.id === h.id);
-      return { ...plan, ...(mine?.dark ? { dark: true } : {}), ...(mine?.flat ? { flat: true } : {}) };
+      return { ...plan, ...(mine?.dark ? { dark: true } : {}), ...(mine?.flat ? { flat: true } : {}), ...(mine?.moved ? { moved: mine.moved } : {}) };
     });
     applying = true;
     try { useAppStore.setState(patch as Partial<PersistedState>); } finally { applying = false; }
@@ -261,6 +283,7 @@ async function doSync(): Promise<void> {
   {
     let link = await getLink();
     if (!link || !syncAvailable()) return;
+    await loadEdits();
     if (useAppStore.getState().activeProfile !== link.profileId) return;
     busy = true; emit();
     try {
@@ -281,7 +304,8 @@ async function doSync(): Promise<void> {
         const before = fingerprint(current);
         const startedAt = storeNow();
         const journal = editSnapshot(link.profileId, id);
-        const seen = stampLocal(current, normalizeSeen(link, current, journal.times), startedAt, journal.times);
+        const times = unitTimes([...new Set([...Object.keys(current), ...Object.keys(link.seen)])], journal);
+        const seen = stampLocal(current, normalizeSeen(link, current, times, st), startedAt, times);
         const local: Units = {};
         for (const [u, s] of Object.entries(seen)) {
           if (u in current) local[u] = { t: s.t, v: current[u] };
@@ -397,7 +421,7 @@ export function startAutoSync(): void {
   started = true;
   loadEdits().catch(() => undefined);
   // Pending edit times are written as soon as the app goes to the background.
-  AppState.addEventListener('change', (s) => { if (s !== 'active' && editsDirty) flushEdits(); });
+  AppState.addEventListener('change', (s) => { if (s !== 'active' && editsDirty) flushEdits().catch(() => undefined); });
   const quiet = () => { syncNow().catch(() => undefined); };
   let timer: ReturnType<typeof setTimeout> | undefined;
   useAppStore.subscribe((now, prev) => {

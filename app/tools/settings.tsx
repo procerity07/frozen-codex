@@ -225,15 +225,27 @@ export default function SettingsScreen() {
               if (!res) return;
               const data = res.data;
               const fixed = res.warnings.length ? ` ${res.warnings.length} damaged or out-of-range value${res.warnings.length === 1 ? ' was' : 's were'} reset or skipped.` : '';
-              Alert.alert('Where should this backup go?', `Into a new profile keeps your current one. Replacing overwrites the profile you are using now.${fixed}`, [
+              // The profile this choice is for, checked again before anything is written.
+              const pid = useAppStore.getState().activeProfile;
+              const moved = () => Alert.alert('Import stopped', 'You switched profile, so nothing was changed. Open the profile you want and import again.');
+              Alert.alert('Where should this backup go?', `Into a new profile keeps your current one. Replacing overwrites the profile you are using now. This device's own settings stay as they are.${fixed}`, [
                 { text: 'Cancel', style: 'cancel' },
-                { text: 'New profile', onPress: () => { if (s.profiles.length >= MAX_PROFILES) { Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the My Castle tab first.`); return; } s.switchProfile(s.addProfile(String(data.realm?.lordName ?? ''))); useAppStore.getState().importState(data); } },
+                { text: 'New profile', onPress: () => {
+                  // One step that only ever adds a profile; at the limit nothing changes.
+                  const id = useAppStore.getState().restoreAsNewProfile(String(data.realm?.lordName ?? ''), data);
+                  if (!id) Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the My Castle tab first. Nothing was changed.`);
+                } },
                 { text: 'Replace this one', style: 'destructive', onPress: () => {
                   const st = useAppStore.getState();
-                  const name = st.profiles.find((p) => p.id === st.activeProfile)?.name ?? 'Profile';
-                  // Keep a copy of the profile first, so "Undo last import" can bring it back.
-                  saveRecovery(st.activeProfile, name, selectPersisted(st))
-                    .then(() => { useAppStore.getState().importState(data); setRecovery({ profileName: name, savedAt: new Date().toISOString() }); })
+                  if (st.activeProfile !== pid) { moved(); return; }
+                  const name = st.profiles.find((p) => p.id === pid)?.name ?? 'Profile';
+                  // Keep a copy of the profile first, so "Undo last import" can bring it back. If that fails, nothing is imported.
+                  saveRecovery(pid, name, selectPersisted(st))
+                    .then(() => {
+                      if (useAppStore.getState().activeProfile !== pid) { moved(); return; }
+                      useAppStore.getState().importState(withDeviceSettings(data));
+                      setRecovery({ profileName: name, savedAt: new Date().toISOString() });
+                    })
                     .catch(() => Alert.alert('Import stopped', 'Could not save a copy of your current profile first, so nothing was changed.'));
                 } },
               ]);

@@ -46,7 +46,7 @@ ok(d.alarmLeadMinutes === 1440, 'number clamped to range');
 ok(d.claimedCodes.length === 1, 'bad list items dropped');
 ok(d.roster[h5.id].stars === 7 && d.roster[h5.id].level >= 0 && d.roster[h5.id].enhancement === 0 && d.roster[h5.id].bond === 99, 'roster clamped to game limits');
 ok(d.roster[h3.id].stars === h3.rarity && d.roster[h3.id].bond === 0, 'low-star hero limits');
-ok(!('nobody' in d.roster), 'unknown hero dropped');
+ok('nobody' in d.roster, 'a hero this version does not know yet is kept, not dropped');
 ok(d.reminders.length === 0, 'bad reminders dropped');
 ok(d.citadel.from === 15 && d.citadel.owned.food === 0 && d.citadel.bonuses.civilSpeedPct === 0, 'citadel fixed');
 ok(!('a' in d.myStats) && d.myStats.b === 3 && !('a' in d.cooldowns), 'bad map values dropped');
