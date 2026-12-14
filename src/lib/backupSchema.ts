@@ -197,7 +197,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     curioChoice: rec(curio, 500),
     speedups: rec(count, 100),
     relocated: rec(arr(str(120), 200), 50),
-    wishlist: rec(obj({ stars: num(1, 6), enhancement: num(0, 8) }), 200),
+    wishlist: rec(obj({ stars: num(1, 7), enhancement: num(0, 8) }), 200),
     formations: rec(obj({ name: str(60), troop: str(20), heroIds: arr(str(80), 5), at: num(0, 1e14, false) }), 30),
     soulficeChoice: rec(soulfice, 500),
   } satisfies Record<string, Schema<unknown>>;

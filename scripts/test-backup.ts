@@ -117,5 +117,8 @@ console.log('Backup validation passed: all checks');
   if (!threw) fail('oversized code refused before decoding');
   const live = searchEverything('zzqtest', [], 40, { heroes: [{ id: 'zzqtest', name: 'Zzqtest', rarity: 5, element: 'Fire', unitType: 'Archer', title: '', role: '' } as never], shops: [], sophia: [] });
   if (!live.some((r) => r.kind === 'Hero' && r.title === 'Zzqtest')) fail('search uses current hero records');
+  { const r = v({ ...base, wishlist: { khaos: { stars: 7, enhancement: 8 } }, formations: { f1: { name: 'Archer march', troop: 'Archer', heroIds: ['khaos'], at: 1 } }, relocated: { h1: ['A@1:2'] } }) as any;
+    const w = (r.data ?? r).wishlist?.khaos; if (!w || w.stars !== 7 || w.enhancement !== 8) fail('7-star wish list target survives backup validation');
+    if (!(r.data ?? r).formations?.f1 || !(r.data ?? r).relocated?.h1?.length) fail('formations and relocation ticks survive backup validation'); }
   console.log('Number box, Citadel flag, size limit and search checks passed');
 }
