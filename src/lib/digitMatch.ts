@@ -6,7 +6,7 @@
 import templatesRaw from '@/data/digitTemplates.json';
 
 export interface Bits { w: number; h: number; bits: Uint8Array }
-interface Glyph { v: Float32Array; aspect: number; rh: number }
+interface Glyph { v: Float32Array; aspect: number; rh: number; x0?: number; x1?: number; h?: number }
 interface Template extends Glyph { ch: string }
 
 const GW = 12; const GH = 16;
@@ -61,7 +61,7 @@ export function glyphs(b: Bits): Glyph[] {
       const sx = g.x0 + Math.floor(((x + 0.5) * gw) / GW); const sy = g.y0 + Math.floor(((y + 0.5) * gh) / GH);
       v[y * GW + x] = set.has(sy * b.w + sx) ? 1 : 0;
     }
-    return { v, aspect: gw / gh, rh: gh / (bot - top + 1) };
+    return { v, aspect: gw / gh, rh: gh / (bot - top + 1), x0: g.x0, x1: g.x1, h: gh };
   });
 }
 
@@ -97,9 +97,16 @@ export function readEnhancement(b: Bits): DigitRead {
 
 /** "+N" equipment level (0–60): every digit after the plus sign, in the same game font as hero cards. */
 export function readPlusNumber(b: Bits): DigitRead {
-  const cls = glyphs(b).map((g) => classify(g, (ch) => ch !== 'L' && ch !== 'v'));
+  const gs = glyphs(b);
+  const cls = gs.map((g) => classify(g, (ch) => ch !== 'L' && ch !== 'v'));
   const plus = cls.findIndex((c) => c.ch === '+');
-  const digits = cls.slice(plus + 1).filter((c) => /\d/.test(c.ch)).slice(0, 2);
+  const idx = cls.map((c, i) => i).slice(plus + 1).filter((i) => /\d/.test(cls[i]!.ch)).slice(0, 2);
+  // A second digit must sit right beside the first and be as tall: artwork next to "+5" is not "+54".
+  if (idx.length === 2) {
+    const [a, c] = [gs[idx[0]!]!, gs[idx[1]!]!]; const wA = (a.h ?? 0) * 0.7;
+    if (idx[1] !== idx[0]! + 1 || (c.x0 ?? 0) - (a.x1 ?? 0) > wA * 0.9 || c.rh < a.rh * 0.8 || c.rh > a.rh * 1.25) idx.pop();
+  }
+  const digits = idx.map((i) => cls[i]!);
   const n = digits.length ? Number(digits.map((c) => c.ch).join('')) : null;
   const value = n !== null && n <= 60 ? n : null;
   return { value, sure: value !== null && plus >= 0 && isSure(digits) };

@@ -48,7 +48,8 @@ const letters = (t: string) => t.toUpperCase().replace(/[^A-Z]/g, '');
 export function findAnchors(words: Word[], height: number, width?: number): Anchors | null {
   const title = words.find((w) => /^LORD$/i.test(w.text.trim()) && cy(w) < height * 0.2)
     ?? words.find((w) => /LORD/i.test(w.text) && cy(w) < height * 0.2);
-  const tabs = words.filter((w) => TAB_RE.test(letters(w.text)) && !/SET$/.test(letters(w.text)) && cy(w) > height * 0.4);
+  // Main tabs are in capitals; "Training Gear" (a Gear sub-tab, Title Case) sits above them and must not count.
+  const tabs = words.filter((w) => TAB_RE.test(letters(w.text)) && !/SET$/.test(letters(w.text)) && !/^[A-Z][a-z]+$/.test(w.text.trim()) && cy(w) > height * 0.4);
   const tabsY = tabs.length ? tabs.map(cy).sort((a, b) => a - b)[Math.floor(tabs.length / 2)]! : null;
   const titleY = title ? cy(title) : null;
   if (titleY !== null && tabsY !== null) {
@@ -60,6 +61,17 @@ export function findAnchors(words: Word[], height: number, width?: number): Anch
   if (tabsY !== null) return { titleY: tabsY - SPAN_PER_WIDTH * width, tabsY, derived: true };
   if (titleY !== null) return { titleY, tabsY: titleY + SPAN_PER_WIDTH * width, derived: true };
   return null;
+}
+
+/**
+ * Last resort when no frame text was read (blurred or heavily compressed screenshot) but the image has a phone
+ * screen's shape: assume the tab row sits where it does on the screenshots measured (about 0.67–0.69 of the
+ * height). The nearby search and the re-fit from certain pieces correct the rest; every value stays "check".
+ */
+export function assumedAnchors(width: number, height: number): Anchors | null {
+  if (height / width < 1.9 || height / width > 2.4) return null;
+  const tabsY = height * 0.678;
+  return { titleY: tabsY - SPAN_PER_WIDTH * width, tabsY, derived: true };
 }
 
 export function slotRects(kind: EquipKind, a: Anchors, width: number): Rect[] {
@@ -129,6 +141,8 @@ export interface ScanDiagnostics {
   /** Title and tab-row heights found (pixels), and where the "+N" labels were seen (pixels). */
   anchorYs?: { titleY: number; tabsY: number; derived: boolean };
   labelSpots?: { x: number; y: number; v: number }[];
+  /** Tab-name words found (only the tab names) and their heights. */
+  tabSpots?: { t: string; y: number }[];
   method: 'anchors' | 'labels' | 'none';
   layoutGuess: EquipKind | 'three-in-a-row' | 'unknown';
   confidence: number;
@@ -192,8 +206,17 @@ function guessLayout(ps: Plus[], width: number): ScanDiagnostics['layoutGuess'] 
 }
 
 /** Labels that sit in the column of one of this kind's pieces: [spot index, label]. */
-function spotLabels(kind: EquipKind, ps: Plus[], width: number): [number, Plus][] {
-  return ps.flatMap((p) => { const i = SLOT_SPOTS[kind].findIndex((s) => Math.abs(p.w.bbox.x0 - s.x * width) < 0.05 * width); return i < 0 ? [] : [[i, p] as [number, Plus]]; });
+function spotLabels(kind: EquipKind, ps: Plus[], width: number, a?: Anchors): [number, Plus][] {
+  return ps.flatMap((p) => {
+    // Gear has three pieces per column: pick the one nearest in height (using the anchors found so far).
+    const cand = SLOT_SPOTS[kind].map((s, i) => ({ s, i })).filter(({ s }) => Math.abs(p.w.bbox.x0 - s.x * width) < 0.05 * width);
+    if (!cand.length) return [];
+    const dy = (s: SlotSpot) => (a ? Math.abs(a.titleY + s.t * (a.tabsY - a.titleY) - p.y) : 0);
+    const best = cand.sort((x, y) => dy(x.s) - dy(y.s))[0]!;
+    // Too far from every piece of that column: not one of this kind's labels.
+    if (a && dy(best.s) > 0.12 * width) return [];
+    return [[best.i, p] as [number, Plus]];
+  });
 }
 
 /**
@@ -201,7 +224,7 @@ function spotLabels(kind: EquipKind, ps: Plus[], width: number): [number, Plus][
  * iPhone 1179×2556). When "+N" labels are read in a piece's column, they show where the title must be: use them.
  */
 function fitAnchors(kind: EquipKind, a: Anchors, ps: Plus[], width: number): Anchors {
-  const implied = spotLabels(kind, ps, width).map(([i, p]) => { const t = SLOT_SPOTS[kind][i]!.t; return (p.y - t * a.tabsY) / (1 - t); })
+  const implied = spotLabels(kind, ps, width, a).map(([i, p]) => { const t = SLOT_SPOTS[kind][i]!.t; return (p.y - t * a.tabsY) / (1 - t); })
     .filter((y) => Math.abs(y - a.titleY) < 0.25 * width).sort((x, y) => x - y);
   if (!implied.length) return a;
   return { titleY: implied[Math.floor(implied.length / 2)]!, tabsY: a.tabsY, derived: a.derived };
@@ -241,13 +264,16 @@ export function recognise(kind: EquipKind, words: Word[], width: number, height:
   const pieceHits = (Object.keys(PIECE_WORDS) as EquipKind[]).map((k) => ({ k, n: words.filter((w) => PIECE_WORDS[k].test(w.text.trim())).length }));
   for (const h of pieceHits) if (h.n) indicators.push(`${h.k}-names:${h.n}`);
   const ps = plusLabels(words);
-  const anchors = found ? fitAnchors(kind, found, ps, width) : null;
+  // Only for a Lord Info screen (its name was read somewhere) whose frame text was not.
+  const guessed = !found && hasTitle ? assumedAnchors(width, height) : null;
+  const anchors = found ? fitAnchors(kind, found, ps, width) : guessed;
+  if (guessed) indicators.push('assumed-frame');
   const layoutGuess = guessLayout(ps, width);
   const n = EXPECTED[kind];
 
   const finish = (code: ScanCode, confidence: number, method: Recognition['method'], rects: (Rect | null)[], reads: SlotRead[], message: string): Recognition => ({
     code, confidence: Math.round(confidence * 100) / 100, method, rects, reads, message,
-    diag: { kind, width, height, wordCount: words.length, indicators, plusLabels: ps.length, anchorYs: anchors ? { titleY: Math.round(anchors.titleY), tabsY: Math.round(anchors.tabsY), derived: !!anchors.derived } : undefined, labelSpots: ps.map((p) => ({ x: Math.round(p.w.bbox.x0), y: Math.round(p.y), v: p.value })), method, layoutGuess, confidence: Math.round(confidence * 100) / 100, code },
+    diag: { kind, width, height, wordCount: words.length, indicators, plusLabels: ps.length, anchorYs: anchors ? { titleY: Math.round(anchors.titleY), tabsY: Math.round(anchors.tabsY), derived: !!anchors.derived } : undefined, tabSpots: tabWords.map((w) => ({ t: letters(w.text), y: Math.round(cy(w)) })), labelSpots: ps.map((p) => ({ x: Math.round(p.w.bbox.x0), y: Math.round(p.y), v: p.value })), method, layoutGuess, confidence: Math.round(confidence * 100) / 100, code },
   });
 
   if (!words.length) return finish('unreadable', 0, 'none', Array(n).fill(null), Array(n).fill({ value: null, sure: false }),
@@ -258,7 +284,7 @@ export function recognise(kind: EquipKind, words: Word[], width: number, height:
   const own = pieceHits.find((h) => h.k === kind)!.n;
   const layoutClash = (kind !== 'gear' && layoutGuess === 'gear') || (kind === 'gear' && (layoutGuess === 'rune' || layoutGuess === 'three-in-a-row')) || ((kind === 'totem' || kind === 'holystone') && layoutGuess === 'rune') || (kind === 'rune' && (layoutGuess === 'gear' || layoutGuess === 'three-in-a-row'));
   // Labels standing where this kind's pieces stand outweigh a layout guess (a stray "+N" can fake a 4-in-a-row).
-  const ownSpots = anchors ? new Set(spotLabels(kind, ps, width).filter(([i, p]) => Math.abs(p.y - (anchors.titleY + SLOT_SPOTS[kind][i]!.t * (anchors.tabsY - anchors.titleY))) < 0.04 * width).map(([i]) => i)).size : 0;
+  const ownSpots = anchors ? new Set(spotLabels(kind, ps, width, anchors).filter(([i, p]) => Math.abs(p.y - (anchors.titleY + SLOT_SPOTS[kind][i]!.t * (anchors.tabsY - anchors.titleY))) < 0.04 * width).map(([i]) => i)).size : 0;
   if ((other && own === 0) || (layoutClash && own === 0 && ps.length >= 3 && ownSpots < 2)) {
     const seen = other?.k ?? (layoutGuess === 'gear' || layoutGuess === 'rune' ? layoutGuess : null);
     return finish('wrong-category', 0.1, 'none', Array(n).fill(null), Array(n).fill({ value: null, sure: false }),
@@ -270,7 +296,7 @@ export function recognise(kind: EquipKind, words: Word[], width: number, height:
   if (anchors) {
     const rects = slotRects(kind, anchors, width);
     const reads = combineReads(rects, words, rects.map(() => null));
-    const conf = anchors.derived ? 0.65 : 0.85;
+    const conf = guessed ? 0.45 : anchors.derived ? 0.65 : 0.85;
     return finish(anchors.derived ? 'partial' : 'ok', conf + (own ? 0.05 : 0), 'anchors', rects, reads,
       anchors.derived ? 'Only part of the screen frame was recognised, so please check each value against your screenshot.' : '');
   }
@@ -307,7 +333,7 @@ export function withCrops(rec: Recognition, crops: (string | null)[], agreed: bo
     const clean = /^\+\s?\d{1,2}$/.test(raw);
     const closeUpSure = rec.method === 'anchors' && clean && (direct || !!agreed[i]);
     // The close-up readers disagreed with each other and with the whole-screen read: the whole-screen "+N" wins.
-    if (r.value !== null && c !== null && c !== r.value && agreed[i] === false) return { value: r.value, sure: false };
+    if (r.value !== null && c !== null && c !== r.value && agreed[i] === false && !(c >= 10 && String(c).startsWith(String(r.value)))) return { value: r.value, sure: false };
     if (r.value !== null && c !== null) return { value: c, sure: rec.method === 'anchors' && (c === r.value || (clean && !!agreed[i])) };
     if (c !== null) return { value: c, sure: closeUpSure };
     return { value: r.value, sure: false };

@@ -4,7 +4,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import type { Hero } from '@/types/game';
 import { matchNameWord, parseEnhStrip, parseLevelStrip } from '@/lib/heroScan';
 import { readEnhancement, readLevel, readOrangeStars, readPlusNumber, type Bits } from '@/lib/digitMatch';
-import { parsePlus, recognise, withCrops, type EquipKind, type Recognition, type ScanCode, type ScanDiagnostics, type SlotRead } from '@/lib/equipScan';
+import { SLOT_SPOTS, parsePlus, recognise, slotRects, withCrops, type EquipKind, type Recognition, type ScanCode, type ScanDiagnostics, type SlotRead } from '@/lib/equipScan';
 
 interface NWord { text: string; x0: number; y0: number; x1: number; y1: number }
 interface OcrNative {
@@ -49,6 +49,42 @@ const loadImage = (src: string) => new Promise<HTMLImageElement>((res, rej) => {
 
 const isOn = (r: number, g: number, b: number, mode: 'gold' | 'white' | 'orange' | 'label') => (mode === 'label' ? r > 185 && g > 115 && g < 230 && b < 150 && r - b > 85 : mode === 'orange' ? r > 215 && g > 60 && g < 140 && b < 90 : mode === 'gold' ? (r > 170 && g > 130 && b < 150) || (r > 200 && g > 200) : r > 185 && g > 185 && b > 185);
 
+/**
+ * Darker screenshots (night mode, lower brightness, some phones' colour handling) push the gold labels below the
+ * colour thresholds. Scale the crop so its brightest pixels reach full brightness again (at most ×1.8).
+ */
+function brighten(d: Uint8ClampedArray) {
+  const hist = new Uint32Array(256); const n = d.length / 4;
+  for (let i = 0; i < d.length; i += 4) hist[Math.max(d[i]!, d[i + 1]!, d[i + 2]!)]!++;
+  let seen = 0; let p = 255; for (; p > 0; p--) { seen += hist[p]!; if (seen >= n * 0.01) break; }
+  if (p >= 235 || p < 60) return;
+  const k = Math.min(1.8, 250 / p);
+  for (let i = 0; i < d.length; i += 4) { d[i] = d[i]! * k; d[i + 1] = d[i + 1]! * k; d[i + 2] = d[i + 2]! * k; }
+}
+
+/**
+ * Searches around an expected label box with the game-font matcher (cheap) and returns the nearest box where
+ * it reads a clean "+N". Phones differ slightly in layout, so the label is not always exactly where expected.
+ */
+function locateLabel(img: HTMLImageElement, b: { x: number; y: number; w: number; h: number }) {
+  const W = img.naturalWidth; const step = 0.01 * W;
+  const offs: [number, number][] = [];
+  for (let k = 0; k <= 8; k++) for (const dy of k ? [-k, k] : [0]) for (const dx of [0, -1.5, 1.5]) offs.push([dx * step, dy * step]);
+  for (const [dx, dy] of offs) {
+    const x = Math.max(0, b.x + dx); const y = Math.max(0, b.y + dy);
+    const r = readPlusNumber(cropBits(img, x, y, b.w, b.h, 'label'));
+    if (!r.sure || r.value === null) continue;
+    // Artwork can look like "+N" at one exact spot; a real label still reads the same a few pixels lower.
+    const again = readPlusNumber(cropBits(img, x, y + 0.4 * step, b.w, b.h, 'label'));
+    if (again.value !== r.value) continue;
+    // A two-digit label can be cut short by the tight box ("+10" → "+1"): try a slightly wider box.
+    const wide = readPlusNumber(cropBits(img, x, y, b.w + 0.035 * W, b.h, 'label'));
+    if (wide.sure && wide.value !== null && wide.value >= 10 && String(wide.value).startsWith(String(r.value))) return { x, y, w: b.w + 0.035 * W, h: b.h };
+    return { x, y, w: b.w, h: b.h };
+  }
+  return b;
+}
+
 /** Same crop at full size as on/off pixels, for the digit matcher. */
 function cropBits(img: HTMLImageElement, x: number, y: number, w: number, h: number, mode: 'gold' | 'white' | 'orange' | 'label'): Bits {
   const c = document.createElement('canvas');
@@ -56,6 +92,7 @@ function cropBits(img: HTMLImageElement, x: number, y: number, w: number, h: num
   const g = c.getContext('2d')!;
   g.drawImage(img, Math.round(x), Math.round(y), c.width, c.height, 0, 0, c.width, c.height);
   const d = g.getImageData(0, 0, c.width, c.height).data;
+  if (mode === 'label') brighten(d);
   const bits = new Uint8Array(c.width * c.height);
   for (let i = 0; i < bits.length; i++) bits[i] = isOn(d[i * 4]!, d[i * 4 + 1]!, d[i * 4 + 2]!, mode) ? 1 : 0;
   return { w: c.width, h: c.height, bits };
@@ -69,6 +106,7 @@ function cleanCrop(img: HTMLImageElement, x: number, y: number, w: number, h: nu
   g.imageSmoothingEnabled = true;
   g.drawImage(img, x, y, w, h, 0, 0, c.width, c.height);
   const d = g.getImageData(0, 0, c.width, c.height);
+  if (mode === 'label') brighten(d.data);
   for (let i = 0; i < d.data.length; i += 4) {
     const r = d.data[i]!; const gg = d.data[i + 1]!; const b = d.data[i + 2]!;
     const v = isOn(r, gg, b, mode) ? 0 : 255;
@@ -193,7 +231,8 @@ export async function scanEquipmentShot(kind: EquipKind, onProgress?: (msg: stri
   const done = (rec: Recognition, crops: (string | null)[], agreed: boolean[] = []): EquipScanResult => {
     logScan(rec.diag);
     if (rec.code !== 'ok' && rec.code !== 'partial') return { ok: false, code: rec.code, reason: rec.message, diag: rec.diag };
-    const reads = withCrops(rec, crops, agreed);
+    // Frame only assumed (no screen text read): never mark a value as certain.
+    const reads = withCrops(rec, crops, agreed).map((r) => (rec.diag.indicators.includes('assumed-frame') ? { ...r, sure: false } : r));
     const hit = reads.filter((r) => r.value !== null).length;
     if (!hit) return { ok: false, code: 'no-levels', reason: `No levels could be read for ${kind}. Check that the pieces are unlocked and fully visible, or enter them by hand.`, diag: rec.diag };
     const code = reads.every((r) => r.sure) ? 'ok' : 'partial';
@@ -227,14 +266,43 @@ export async function scanEquipmentShot(kind: EquipKind, onProgress?: (msg: stri
       const r = await full.recognize(img.src, {}, { blocks: true, text: true });
       const words = (r.data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
       const rec = recognise(kind, words, img.naturalWidth, img.naturalHeight);
-      const crops: (string | null)[] = []; const dbg: object[] = []; const agreed: boolean[] = [];
+      const crops: (string | null)[] = []; const dbg: object[] = []; const agreed: boolean[] = []; const used: ({ x: number; y: number; w: number; h: number } | null)[] = [];
+      const readAt = async (r: { x: number; y: number; w: number; h: number }) => {
+        const text = (await plus.recognize(cleanCrop(img, r.x, r.y, r.w, r.h, 'label'))).data.text.trim();
+        return { text, tv: parsePlus(text), dm: readPlusNumber(cropBits(img, r.x, r.y, r.w, r.h, 'label')), at: r };
+      };
       if (rec.code === 'ok' || rec.code === 'partial') for (const [i, b] of rec.rects.entries()) { onProgress?.(`Reading piece ${i + 1} of ${rec.rects.length}…`); if (!b) { crops.push(null); continue; }
-        const text = (await plus.recognize(cleanCrop(img, b.x, b.y, b.w, b.h, 'label'))).data.text.trim();
-        const dm = readPlusNumber(cropBits(img, b.x, b.y, b.w, b.h, 'label'));
-        dbg.push({ ocr: parsePlus(text), font: dm.value, fontSure: dm.sure });
-        agreed[i] = dm.value !== null && parsePlus(text) === dm.value;
+        // The expected spot first; only when the two readers disagree there, search nearby (layouts vary a little).
+        let rd = await readAt(b);
+        if (rd.dm.value === null || rd.tv !== rd.dm.value) {
+          const moved = locateLabel(img, b);
+          if (moved !== b) { const r2 = await readAt(moved); if (r2.dm.value !== null && r2.tv === r2.dm.value) rd = r2; else if (rd.tv === null && rd.dm.value === null) rd = r2; }
+        }
+        const { text, tv, dm } = rd; used[i] = rd.at;
+        dbg.push({ ocr: tv, font: dm.value, fontSure: dm.sure });
+        agreed[i] = dm.value !== null && tv === dm.value;
         // Two independent readers: the text reader and the game-font matcher. Agreement → a clean "+N".
-        crops.push(dm.value !== null && parsePlus(text) === dm.value ? `+${dm.value}` : dm.sure && parsePlus(text) === null ? `#${dm.value}` : text);
+        // A second digit is easily lost ("+10" read as "+1"); the longer reading that starts the same way wins.
+        const whole = rec.reads[i]?.value ?? null;
+        const extends_ = (v: number | null) => v !== null && v < 10 && dm.value !== null && String(dm.value).startsWith(String(v));
+        const longer = dm.value !== null && dm.value >= 10 && (dm.sure ? (tv === null || extends_(tv)) : extends_(tv) || (tv === null && extends_(whole)));
+        crops.push(dm.value !== null && tv === dm.value ? `+${dm.value}` : (dm.sure && tv === null) || longer ? `#${dm.value}` : text);
+      }
+      // Screen frame only partly found: the pieces read with certainty show where the frame really is.
+      // Re-read the other pieces at the corrected spots (phones differ in the title-to-tabs gap).
+      const fa = rec.diag.anchorYs;
+      if (fa?.derived && agreed.some(Boolean) && agreed.some((g, i) => !g && rec.rects[i])) {
+        const H0 = 0.026 * img.naturalWidth;
+        const ys = agreed.flatMap((g, i) => { const u = used[i]; if (!g || !u) return []; const t = SLOT_SPOTS[kind][i]!.t; return [((u.y + H0) - t * fa.tabsY) / (1 - t)]; }).sort((p, q) => p - q);
+        const titleY = ys[Math.floor(ys.length / 2)]!;
+        const fixed = slotRects(kind, { titleY, tabsY: fa.tabsY }, img.naturalWidth);
+        for (const [i, g] of agreed.entries()) {
+          if (g || !fixed[i]) continue;
+          onProgress?.(`Checking piece ${i + 1} again…`);
+          let r2 = await readAt(fixed[i]!);
+          if (r2.dm.value === null || r2.tv !== r2.dm.value) { const m = locateLabel(img, fixed[i]!); if (m !== fixed[i]) r2 = await readAt(m); }
+          if (r2.dm.value !== null && r2.tv === r2.dm.value) { crops[i] = `+${r2.dm.value}`; agreed[i] = true; dbg[i] = { ocr: r2.tv, font: r2.dm.value, fontSure: r2.dm.sure, refit: true }; }
+        }
       }
       rec.diag.pieces = dbg;
       return done(rec, crops, agreed);
