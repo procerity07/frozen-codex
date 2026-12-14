@@ -124,6 +124,8 @@ export function offMap(h: Hive): string | null {
   return out.length ? `Part of this plan is off the map: ${out.join(', ')}.` : null;
 }
 export const DEFAULT_OUTPOST_TILES = 10;
+/** The Alliance Fort's own territory, in tiles wide (in-game: 15×15, centred on the 3×3 Fort). */
+export const FORT_TERRITORY_TILES = 15;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(Number.isFinite(n) ? n : lo)));
 let seq = 0;
 export const pieceId = () => `p${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -244,11 +246,14 @@ export function findName(h: Hive, query: string): HivePiece[] {
   return q ? h.pieces.filter((p) => p.kind === 'member' && p.name?.toLowerCase().includes(q)) : [];
 }
 
-/** Tile ranges covered by each outpost's territory, clipped to the plan. */
+/** Tile ranges covered by each outpost's and the Fort's territory (the green outlines), clipped to the plan. */
 export function outpostAreas(h: Hive): { col0: number; row0: number; col1: number; row1: number }[] {
-  const span = Math.max(1, h.outpostTiles ?? DEFAULT_OUTPOST_TILES);
-  // The territory is centred on the outpost itself, which covers KIND_SIZE.outpost tiles.
-  const size = KIND_SIZE.outpost;
+  return [...territory(h, 'outpost', Math.max(1, h.outpostTiles ?? DEFAULT_OUTPOST_TILES)), ...territory(h, 'fort', FORT_TERRITORY_TILES)];
+}
+
+/** Tile ranges of one kind's territory: `span` tiles wide, centred on the piece, never into the forest. */
+function territory(h: Hive, kind: 'outpost' | 'fort', span: number): { col0: number; row0: number; col1: number; row1: number }[] {
+  const size = KIND_SIZE[kind];
   const before = Math.floor(Math.max(0, span - size) / 2);
   const after = Math.max(0, span - size) - before + size - 1;
   const real = !!h.world && !!(h.ref.x || h.ref.y);
@@ -256,7 +261,7 @@ export function outpostAreas(h: Hive): { col0: number; row0: number; col1: numbe
   const F = ZONE.forest;
   const fc0 = hall ? Math.round(hall.col) + F.from : 0, fc1 = hall ? Math.round(hall.col) + F.to : -1;
   const fr0 = hall ? Math.round(hall.row) + F.from : 0, fr1 = hall ? Math.round(hall.row) + F.to : -1;
-  return h.pieces.filter((p) => p.kind === 'outpost').map((p) => {
+  return h.pieces.filter((p) => p.kind === kind).map((p) => {
     const a = {
       col0: Math.max(0, p.col - before), row0: Math.max(0, p.row - before),
       col1: Math.min(h.cols - 1, p.col + after), row1: Math.min(h.rows - 1, p.row + after),
@@ -639,6 +644,13 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   const covered = new Set<number>();
   const cover = (col: number, row: number) => { for (let c = col - before; c <= col + after; c++) for (let r = row - before; r <= row + after; r++) covered.add(key(c, r)); };
   [...kept, ...out].filter((p) => p.kind === 'outpost').forEach((p) => cover(p.col, p.row));
+  // The Fort has its own 15×15 territory: castles inside it are covered without an outpost.
+  const fortTiles = new Set<number>();
+  for (const f of [...kept, ...out].filter((p) => p.kind === 'fort')) {
+    const fb = Math.floor((FORT_TERRITORY_TILES - f.size) / 2), fa = FORT_TERRITORY_TILES - f.size - fb + f.size - 1;
+    for (let c = f.col - fb; c <= f.col + fa; c++) for (let r = f.row - fb; r <= f.row + fa; r++) if (!fz(c, r)) fortTiles.add(key(c, r));
+  }
+  fortTiles.forEach((k) => covered.add(k));
   const inside = (s: { col: number; row: number }) => covered.has(key(s.col, s.row)) && covered.has(key(s.col + 1, s.row)) && covered.has(key(s.col, s.row + 1)) && covered.has(key(s.col + 1, s.row + 1));
   let outposts = 0;
   const have = [...kept, ...out].filter((p) => p.kind === 'outpost').length;
@@ -657,7 +669,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       if (!tiles.every((t) => free(t.col, t.row, 1))) continue;
       // Keep outposts off the first row of castles round the fort so the gap stays even.
       if (ring0 && tiles.some((t) => t.col >= ring0!.col - 2 && t.col < ring0!.col + 5 && t.row >= ring0!.row - 2 && t.row < ring0!.row + 5)) continue;
-      const cov = new Set<number>();
+      const cov = new Set<number>(fortTiles);
       for (const t of tiles) for (let c = t.col - before; c <= t.col + after; c++) for (let r = t.row - before; r <= t.row + after; r++) cov.add(key(c, r));
       // The fort and gate must sit inside the territory too.
       const covers = (q: HivePiece | null) => !q || [...Array(q.size * q.size)].every((_, i) => cov.has(key(q.col + (i % q.size), q.row + Math.floor(i / q.size))));
