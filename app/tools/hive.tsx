@@ -35,7 +35,7 @@ const MAP = {
 /** Shorter map labels so building names fit on a 2×2 piece; the edit sheet keeps the full name. */
 const SHORT_LABEL: Partial<Record<PieceKind, string>> = { warehouse: 'Warehouse', hospital: 'Hospital', gather: 'Gather' };
 /** Grid ink: translucent so it reads on the realm, forest and lake colours alike. */
-const GRID = { minor: 'rgba(10,30,15,0.10)', major: 'rgba(10,30,15,0.38)', cell: 'rgba(10,30,15,0.06)' };
+const GRID = { minor: 'rgba(10,30,15,0.26)', major: 'rgba(10,30,15,0.26)', cell: 'rgba(10,30,15,0.06)' };
 /** Zone colours picked to look like the in-game realm map: dark pine forest, deep blue lake. */
 const FOREST = '#2E6B3C';
 const HALL = '#1E4FA0';
@@ -624,7 +624,7 @@ export default function HivePlanner() {
                   const g = GRASS_R / 2;
                   return <Polygon points={quad(hc + ZONE.forest.from - g, hr + ZONE.forest.from - g, hc + ZONE.forest.to + 1 + g, hr + ZONE.forest.to + 1 + g)} fill={MAP.light.bg} />;
                 })() : <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : MAP.light.bg} />}
-                {lines.map((l, i) => <Polyline key={i} points={l.pts} stroke={hive.dark ? (l.major ? m.major : m.line) : (l.major ? GRID.major : GRID.minor)} strokeWidth={l.major ? 1.2 : 0.5} fill="none" />)}
+                {lines.map((l, i) => <Polyline key={i} points={l.pts} stroke={hive.dark ? m.major : GRID.minor} strokeWidth={0.6} fill="none" />)}
                 {editing && !('piece' in editing) ? (() => {
                   // Outline of the tiles the new piece will cover (nudged inside the plan like the save does).
                   const sz = previewSize, pc0 = Math.min(editing.col, hive.cols - sz), pr0 = Math.min(editing.row, hive.rows - sz);
