@@ -279,7 +279,7 @@ export default function HivePlanner() {
   const [query, setQuery] = useState('');
   const [history, setHistory] = useState<Hive[]>([]);
   // Desktop keyboard: Esc cancels; Ctrl/Cmd+Z undo and +/- zoom only after the map was last clicked. Not while typing.
-  const keys = useRef({ undo: () => {}, step: (_f: number) => {}, cancel: () => {}, busy: (): boolean => false });
+  const keys = useRef({ undo: () => {}, step: (_f: number, _at?: { x: number; y: number }) => {}, cancel: () => {}, busy: (): boolean => false });
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable); };
@@ -293,7 +293,13 @@ export default function HivePlanner() {
     };
     const overMap = (t: EventTarget | null) => { const box = mapBox.current as unknown as HTMLElement | null; return !!box && t instanceof Node && box.contains(t); };
     // Mouse wheel over the map zooms the map; Ctrl/Cmd+wheel is left to the browser's own page zoom.
-    const onWheel = (e: WheelEvent) => { if (e.ctrlKey || e.metaKey || !focusedRef.current || !overMap(e.target)) return; e.preventDefault(); keys.current.step(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
+    const onWheel = (e: WheelEvent) => { if (e.ctrlKey || e.metaKey || !focusedRef.current || !overMap(e.target)) return; e.preventDefault();
+      // Zoom on the point under the mouse, not the middle of the screen.
+      // Measure against the visible map window (the scroll view), not the whole map canvas inside it.
+      const port = (vScroll.current as unknown as { getScrollableNode?: () => HTMLElement } | null)?.getScrollableNode?.();
+      const hp = (hScroll.current as unknown as { getScrollableNode?: () => HTMLElement } | null)?.getScrollableNode?.();
+      const box = { left: (hp ?? port ?? (mapBox.current as unknown as HTMLElement)).getBoundingClientRect().left, top: (port ?? (mapBox.current as unknown as HTMLElement)).getBoundingClientRect().top };
+      keys.current.step(e.deltaY < 0 ? 1.15 : 1 / 1.15, { x: e.clientX - box.left, y: e.clientY - box.top }); };
     // Click and drag the map with the mouse to move around it; a click without moving still places or opens a piece.
     const onDown = (e: MouseEvent) => {
       mapActive.current = overMap(e.target);
@@ -334,21 +340,29 @@ export default function HivePlanner() {
   const vScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const hScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollPos = useRef({ x: 0, y: 0 });
-  const pendingCenter = useRef<{ col: number; row: number } | null>(null);
+  /** World tile to bring to a screen point (default: the middle) after the next zoom; `at` is that point in the map box. */
+  const pendingCenter = useRef<{ col: number; row: number; at?: { x: number; y: number } } | null>(null);
+  /** Where the map was last told to scroll: a quick run of zoom steps builds on this, not on a stale scroll event. */
+  const wanted = useRef<{ x: number; y: number; until: number } | null>(null);
+  const retry = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [opened, setOpened] = useState<string | null>(null);
   useEffect(() => {
     const t = pendingCenter.current;
     if (!t || !view.w || !view.h) return;
     const A0 = TILE * ISO * zoom;
     const rows = hive?.rows ?? 0;
-    const x = (t.col - t.row + rows) * A0 + MAP_PAD - view.w / 2;
-    const y = ((t.col + t.row) * A0) / 2 + MAP_PAD - view.h / 2;
+    const ax = t.at?.x ?? view.w / 2, ay = t.at?.y ?? view.h / 2;
+    const x = Math.max(0, (t.col - t.row + rows) * A0 + MAP_PAD - ax);
+    const y = Math.max(0, ((t.col + t.row) * A0) / 2 + MAP_PAD - ay);
     pendingCenter.current = null;
-    const go = () => { hScroll.current?.scrollTo({ x: Math.max(0, x), animated: false }); vScroll.current?.scrollTo({ y: Math.max(0, y), animated: false }); };
+    wanted.current = { x, y, until: Date.now() + 700 };
+    const go = () => { hScroll.current?.scrollTo({ x, y: 0, animated: false }); vScroll.current?.scrollTo({ y, animated: false }); };
     // Again once the bigger map has been laid out (the first try can be cut short while it is still growing).
-    go(); requestAnimationFrame(go); const t1 = setTimeout(go, 120), t2 = setTimeout(go, 400);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    // These retries belong to this zoom step and are only replaced by the next one, not cancelled by any redraw.
+    retry.current.forEach(clearTimeout);
+    go(); requestAnimationFrame(go); retry.current = [setTimeout(go, 60), setTimeout(go, 150), setTimeout(go, 400)];
   });
+  useEffect(() => () => retry.current.forEach(clearTimeout), []);
 
   const create = () => { const h = newHive(newId(), hives.length ? `Hive ${hives.length + 1}` : 'Main hive'); saveHive(h); setActiveId(h.id); };
 
@@ -403,13 +417,15 @@ export default function HivePlanner() {
   const used = HIVE_COLORS.filter((c) => hive.pieces.some((p) => p.color === c));
   const placed = hive.pieces.filter((p) => p.kind === 'member').length;
   /** World tile in the middle of the screen right now. */
-  const centerTile = () => {
-    const mx = scrollPos.current.x - MAP_PAD + view.w / 2, my = scrollPos.current.y - MAP_PAD + view.h / 2;
+  const centerTile = (at?: { x: number; y: number }) => {
+    // Mid-zoom (the map is still settling), use where it is heading rather than where the last scroll event left it.
+    const w = wanted.current && Date.now() < wanted.current.until ? wanted.current : scrollPos.current;
+    const mx = w.x - MAP_PAD + (at?.x ?? view.w / 2), my = w.y - MAP_PAD + (at?.y ?? view.h / 2);
     const u = mx / A - hive.rows, v = (2 * my) / A;
     return { col: (u + v) / 2, row: (v - u) / 2 };
   };
-  // Zooming keeps the middle of the screen where it is.
-  const step = (f: number) => { pendingCenter.current = centerTile(); setZoom((z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(z * f * 100) / 100))); };
+  // Zooming keeps the point being looked at (the mouse, or the middle of the screen) where it is.
+  const step = (f: number, at?: { x: number; y: number }) => { const nz = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(zoom * f * 100) / 100)); if (nz === zoom) return; pendingCenter.current = { ...centerTile(at), at }; setZoom((z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(z * f * 100) / 100))); };
   keys.current = { undo, step, cancel: () => { setMoving(null); setArea(null); setEditing(null); }, busy: () => hand || !!area };
   const goTo = (x: number, y: number) => { const t = tileOf(hive, x, y); pendingCenter.current = t; setZoom((z) => Math.max(z, 0.5)); setPanel('none'); };
 
