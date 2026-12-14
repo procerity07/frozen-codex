@@ -20,6 +20,7 @@ import { CycleWeekPicker } from '@/components/domain/CycleWeekPicker';
 import { TodayEvents } from '@/components/domain/TodayEvents';
 import { ALL_TOOLS, DEFAULT_FAVOURITES, MAX_FAVOURITES, type Tool } from '@/lib/toolCatalog';
 import { TodayPlan } from '@/components/domain/TodayPlan';
+import { useDesktop } from '@/lib/layout';
 import { ago, useRecentTools } from '@/store/useRecentTools';
 import { GetStarted } from '@/components/domain/GetStarted';
 import { NextSteps, useNextSteps } from '@/components/domain/NextSteps';
@@ -41,6 +42,7 @@ export default function HomeScreen() {
   const events = useEvents();
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };
   const [open, setOpen] = useState<Open>(null);
+  const desktop = useDesktop();
   const toggle = (k: Exclude<Open, null>) => { haptic(); setOpen((o) => (o === k ? null : k)); };
 
   const rows = useMemo(() => todayEventRows(events, now, anchors, s.allianceTimes), [events, now, s.aceLordAnchorWeek, s.rotationAnchorWeek, s.allianceTimes]);
@@ -65,9 +67,12 @@ export default function HomeScreen() {
   }, [favs, favsSet]);
 
   return (
-    <Screen scrollTop>
+    <Screen scrollTop wide>
       <UpdateBanner />
       <AutoWhatsNew />
+      {/* Desktop: priorities, briefing and upgrade plan on the left; checklist, tools and recent on the right. */}
+      <View style={desktop ? { flexDirection: 'row', gap: space.lg, alignItems: 'flex-start' } : undefined}>
+      <View style={desktop ? { flex: 3, minWidth: 0 } : undefined}>
       <TodayPlan now={now} onChecklist={() => { haptic(); setOpen('tasks'); }}
         upgrade={steps[0] ? { title: steps[0].title, detail: steps[0].detail, onPress: () => { haptic(); setOpen('upgrade'); } } : { title: 'Set your levels for upgrade tips', detail: 'Citadel, buildings and gear', onPress: () => router.push('/tools/citadel') }} />
       <GetStarted />
@@ -85,11 +90,11 @@ export default function HomeScreen() {
       </BriefCard>
       {open === 'events' ? <FadeView><TodayEvents now={now} /><EventPrepCard now={now} /></FadeView> : null}
 
-      <BriefCard icon={ListChecks} iconColor={palette.cyan} title="Daily tasks" right={<Text style={[type.heading, { color: tasksLeft ? palette.gold : palette.success }]}>{`${tasksDone}/${tasks.length}`}</Text>} open={open === 'tasks'} onPress={() => toggle('tasks')}>
+      {desktop ? null : <BriefCard icon={ListChecks} iconColor={palette.cyan} title="Daily tasks" right={<Text style={[type.heading, { color: tasksLeft ? palette.gold : palette.success }]}>{`${tasksDone}/${tasks.length}`}</Text>} open={open === 'tasks'} onPress={() => toggle('tasks')}>
         <ProgressBar ratio={tasks.length ? tasksDone / tasks.length : 0} color={tasksLeft ? palette.gold : palette.success} />
         <Text style={[type.bodySecondary, { marginTop: space.sm }]}>{tasksLeft ? `${tasksLeft} task${tasksLeft === 1 ? '' : 's'} remaining before reset` : 'All done for today'}</Text>
-      </BriefCard>
-      {open === 'tasks' ? <FadeView><DailyChecklist now={now} /></FadeView> : null}
+      </BriefCard>}
+      {!desktop && open === 'tasks' ? <FadeView><DailyChecklist now={now} /></FadeView> : null}
 
       <BriefCard icon={TrendingUp} iconColor={palette.success} title="Your next upgrade" open={open === 'upgrade'} onPress={() => toggle('upgrade')}>
         <Text style={type.bodySecondary}>{steps[0]?.title ?? 'Enter your Citadel, building and equipment levels to see your next upgrade.'}</Text>
@@ -97,6 +102,9 @@ export default function HomeScreen() {
         <Text style={[type.body, { color: palette.gold, marginTop: space.sm }]}>{open === 'upgrade' ? 'Hide upgrade plan' : 'View upgrade plan'} ›</Text>
       </BriefCard>
       {open === 'upgrade' ? <FadeView><NextSteps /></FadeView> : null}
+      </View>
+      <View style={desktop ? { flex: 2, minWidth: 0 } : undefined}>
+      {desktop ? <><SectionHeader title="Daily checklist" subtitle={`${tasksDone}/${tasks.length} done · resets 00:00 UTC`} /><DailyChecklist now={now} /></> : null}
 
       <SectionHeader title="Quick tools" subtitle={favsSet ? (favs.length ? undefined : "No tools starred. Star tools on the Tools tab to add them here") : "Star tools on the Tools tab to choose your own"} />
       <View style={st.grid}>
@@ -123,6 +131,8 @@ export default function HomeScreen() {
           ))}
         </Card>
       ) : null}
+      </View>
+      </View>
       <CollapsibleSection title="Realm info & reset timers" initiallyOpen={false}>
         <Dashboard now={now} />
         <Card>

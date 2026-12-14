@@ -1,3 +1,4 @@
+import { useColumns } from '@/lib/layout';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -10,12 +11,13 @@ import { palette, radius, space, type } from '@/theme';
 /** Every tool in one place, grouped, with a filter box. */
 export default function ToolsHub() {
   const [q, setQ] = useState('');
+  const cols = useColumns(260);
   const favs = useAppStore((s) => s.favouriteTools);
   const toggleFav = useAppStore((s) => s.toggleFavouriteTool);
   const term = q.trim().toLowerCase();
   const groups = GROUPS.map((g) => ({ ...g, tools: g.tools.filter((t) => !term || `${t.label} ${t.sub} ${t.keys ?? ''}`.toLowerCase().includes(term)) })).filter((g) => g.tools.length);
   return (
-    <Screen>
+    <Screen wide>
       <Text style={[type.title, { marginBottom: space.md }]}>Tools</Text>
       <Field placeholder="Find a tool…" value={q} onChangeText={setQ} autoCorrect={false} />
       <Text style={[type.caption, { marginTop: space.xs }]}>Tap the star on a tool to add it to Home's quick tools.</Text>
@@ -24,7 +26,7 @@ export default function ToolsHub() {
           <Text style={[type.caption, { color: palette.gold, fontSize: 14, marginBottom: space.sm }]}>{g.title}</Text>
           <View style={st.grid}>
             {g.tools.map((t) => (
-              <View key={t.label} style={st.cell}>
+              <View key={t.label} style={[st.cell, cols > 2 ? { width: `${100 / cols - 1.5}%` as never } : null]}>
                 <Pressable onPress={() => { haptic(); router.push(t.href); }} accessibilityRole="button" accessibilityLabel={`${t.label}. ${t.sub}`} style={({ pressed }) => [st.tile, pressed && { opacity: 0.75 }]}>
                   <t.icon size={22} color={palette.cyan} />
                   <Text style={[type.body, { fontWeight: '600', marginTop: space.sm, paddingRight: 20 }]}>{t.label}</Text>

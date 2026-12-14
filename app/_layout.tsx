@@ -20,13 +20,13 @@ import { refreshAlarms } from '@/services/notifications';
 import { autoSync, DEFAULT_MANIFEST_URL } from '@/db/ota';
 import { configureTranslation, protectTerms } from '@/i18n/autoTranslate';
 import { useRecentTools } from '@/store/useRecentTools';
+import { useWebLayout } from '@/lib/layout';
+import { DesktopSidebar } from '@/components/domain/DesktopSidebar';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
 // On a PC browser the app sits in a centred column over a themed backdrop instead of stretching edge to edge.
-const WIDE_WEB = Platform.OS === 'web' && typeof window !== 'undefined' && window.innerWidth > 820;
-const XWIDE_WEB = WIDE_WEB && window.innerWidth >= 1280;
 const webBackdrop = {
   backgroundColor: '#050912',
   backgroundImage: 'radial-gradient(ellipse at 50% -10%, rgba(242,201,76,0.14), transparent 55%), radial-gradient(ellipse at 15% 110%, rgba(56,189,248,0.12), transparent 50%), radial-gradient(ellipse at 85% 110%, rgba(168,85,247,0.10), transparent 50%)',
@@ -37,7 +37,9 @@ const webColumn = {
   boxShadow: '0 0 60px rgba(0,0,0,0.6), 0 0 120px rgba(56,189,248,0.08)',
 } as unknown as object;
 
-/** Branding either side of the column on very wide screens. */
+const desktopMain = { flex: 1, minWidth: 0, maxWidth: 1320, backgroundColor: palette.bg, overflow: 'hidden', borderRightWidth: 1, borderColor: 'rgba(242,201,76,0.18)' } as unknown as object;
+
+/** Branding either side of the column on very wide screens (no longer shown: the sidebar replaced it). */
 function WebSidePanels() {
   const side = { position: 'absolute', top: 0, bottom: 0, width: 'calc((100% - 760px) / 2)', alignItems: 'center', justifyContent: 'center', padding: 32 } as unknown as object;
   return (
@@ -153,10 +155,13 @@ export default function RootLayout() {
     boot();
   }, []);
 
+  // Website layout follows the window size live: centred column on mid widths, sidebar + wide workspace on desktops.
+  const layout = useWebLayout();
+  const desktop = layout === 'compact' || layout === 'wide';
   return (
-    <GestureHandlerRootView style={[{ flex: 1, backgroundColor: palette.bg }, WIDE_WEB ? webBackdrop : null]}>
-      {XWIDE_WEB ? <WebSidePanels /> : null}
-      <View style={WIDE_WEB ? webColumn : { flex: 1 }}>
+    <GestureHandlerRootView style={[{ flex: 1, backgroundColor: palette.bg }, layout !== 'phone' ? webBackdrop : null, desktop ? { flexDirection: 'row' } : null]}>
+      {desktop && state === 'ready' ? <DesktopSidebar compact={layout === 'compact'} /> : null}
+      <View style={layout === 'column' ? webColumn : desktop ? desktopMain : { flex: 1 }}>
       <SafeAreaProvider>
         <StatusBar style="light" />
         <RecentToolTracker />

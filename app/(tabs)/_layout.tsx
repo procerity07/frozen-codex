@@ -7,6 +7,7 @@ import type React from 'react';
 import { CommanderBar } from '@/components/domain/CommanderBar';
 import { palette } from '@/theme';
 import { AppTour } from '@/components/domain/AppTour';
+import { useDesktop } from '@/lib/layout';
 
 /** Active tab gets a soft gold glow behind its icon. */
 function TabIcon({ focused, children }: { focused: boolean; children: React.ReactNode }) {
@@ -20,6 +21,7 @@ function TabIcon({ focused, children }: { focused: boolean; children: React.Reac
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const onboarded = useAppStore((st) => st.onboarded);
+  const desktop = useDesktop();
   if (!onboarded) return <Redirect href="/onboarding" />;
   return (
     <>
@@ -29,7 +31,7 @@ export default function TabLayout() {
         tabBarActiveTintColor: palette.gold,
         tabBarInactiveTintColor: palette.textMuted,
         // Floating pill tab bar, raised off the bottom edge.
-        tabBarStyle: {
+        tabBarStyle: desktop ? { display: 'none' } : {
           position: 'absolute', left: 8, right: 8, bottom: insets.bottom + 10, height: 66, borderRadius: 33,
           backgroundColor: palette.surface, borderTopWidth: 1, borderWidth: 1, borderColor: palette.goldLine, borderTopColor: palette.goldLine,
           paddingTop: 6, paddingHorizontal: 10, paddingBottom: 8, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 12,
@@ -46,7 +48,7 @@ export default function TabLayout() {
       <Tabs.Screen name="tools" options={{ title: 'Tools', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><LayoutGrid color={color} size={size - 2} /></TabIcon> }} />
       <Tabs.Screen name="profile" options={{ title: 'My Castle', tabBarLabel: 'Castle', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Castle color={color} size={size - 2} /></TabIcon> }} />
     </Tabs>
-    <AppTour />
+    {desktop ? null : <AppTour />}
     </>
   );
 }
