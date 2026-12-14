@@ -1,6 +1,6 @@
 {
-  "version": 184,
-  "publishedAt": "2026-12-11T13:39:34.649Z",
+  "version": 185,
+  "publishedAt": "2026-12-14T07:11:03.247Z",
   "packs": {
     "heroes": [
       {
@@ -12850,6 +12850,12 @@
       }
     ],
     "giftCodes": [
+      {
+        "code": "SNOWY26",
+        "rewards": "Rewards",
+        "addedOn": "2026-12-14",
+        "status": "unknown"
+      },
       {
         "code": "PNC12DEC",
         "rewards": "Rewards",
