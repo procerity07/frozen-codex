@@ -4,6 +4,7 @@ import type { Hero } from '@/types/game';
 import { listHeroes } from '@/db/repo';
 import { Screen } from '@/components/ui';
 import { MarchCard } from '@/components/domain/MarchCard';
+import { SavedFormations } from '@/components/domain/SavedFormations';
 import { useAppStore } from '@/store/useAppStore';
 import { useDataVersion } from '@/store/useLiveData';
 
@@ -16,6 +17,7 @@ export default function MarchScreen() {
     <Screen>
       <Stack.Screen options={{ title: 'March planner' }} />
       <MarchCard heroes={heroes} roster={roster} />
+      <SavedFormations heroes={heroes} />
     </Screen>
   );
 }

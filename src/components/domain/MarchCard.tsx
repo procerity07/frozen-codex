@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Swords } from 'lucide-react-native';
+import { Save, Swords } from 'lucide-react-native';
 import { HeroPortrait } from './HeroPortrait';
-import { Card, Chip, Row, CollapsibleSection, DetailView, haptic, type DetailMode } from '@/components/ui';
+import { Button, Card, Chip, Row, CollapsibleSection, DetailView, haptic, type DetailMode } from '@/components/ui';
 import { MARCH_TYPES, recommendMarch, type MarchMode, type MarchType } from '@/lib/march';
 import type { RosterEntry } from '@/lib/roster';
 import { useAppStore } from '@/store/useAppStore';
@@ -17,6 +17,13 @@ export function MarchCard({ heroes, roster, detail, onModeChange }: { heroes: He
   const [troop, setTroop] = useState<MarchType>(MARCH_TYPES.includes(focus as MarchType) ? (focus as MarchType) : 'Cavalry');
   const [mode, setMode] = useState<MarchMode>('advanced');
   const plan = useMemo(() => recommendMarch(heroes, roster, troop, mode), [heroes, roster, troop, mode]);
+  const formations = useAppStore((s) => s.formations);
+  const saveFormation = useAppStore((s) => s.saveFormation);
+  const save = () => {
+    const n = Object.values(formations).filter((f) => f.troop === troop).length;
+    saveFormation(`f${Date.now()}`, { name: `${troop} march${n ? ` ${n + 1}` : ''}`, troop, heroIds: plan.picks.map((p) => p.hero.id) });
+    haptic();
+  };
 
   return (
     <>
@@ -53,6 +60,7 @@ export function MarchCard({ heroes, roster, detail, onModeChange }: { heroes: He
             ))}
           </View>
         )}
+        {plan.picks.length ? <View style={{ marginTop: space.sm }}><Button compact variant="secondary" icon={Save} label="Save this march" onPress={save} /></View> : null}
         {plan.notes.map((n) => <Text key={n} style={[type.caption, { marginTop: space.sm, color: palette.gold }]}>{n}</Text>)}
         </>} advanced={<>
         <Text style={[type.caption, { marginTop: space.xs }]}>

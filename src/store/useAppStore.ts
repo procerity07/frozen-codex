@@ -73,6 +73,10 @@ export interface AppState {
   soulficeChoice: Record<string, { quality: string; kind: string; enhancement: number; equipped?: boolean }>;
   /** Speedups the player owns, by size in minutes. */
   speedups: Record<string, number>;
+  /** Saved march lineups, by id. Hero ids only, so they follow the player's own roster. */
+  formations: Record<string, { name: string; troop: string; heroIds: string[]; at: number }>;
+  saveFormation: (id: string, f: { name: string; troop: string; heroIds: string[] }) => void;
+  removeFormation: (id: string) => void;
 
   setTroopFocus: (f: TroopFocus) => void;
   setRealm: (r: Partial<AppState['realm']>) => void;
@@ -165,6 +169,7 @@ export const defaultState: PersistedState = {
   myStats: {},
   curioChoice: {},
   speedups: {},
+  formations: {},
   soulficeChoice: {},
 };
 
@@ -199,6 +204,8 @@ export const useAppStore = create<AppState>()(
       setTranslateMode: (translateMode) => set({ translateMode }),
       setCurioChoice: (heroId, c) => set({ curioChoice: { ...get().curioChoice, [heroId]: c } }),
       setSoulficeChoice: (heroId, c) => set({ soulficeChoice: { ...get().soulficeChoice, [heroId]: c } }),
+      saveFormation: (id, f) => set({ formations: { ...get().formations, [id]: { ...f, at: Date.now() } } }),
+      removeFormation: (id) => { const n = { ...get().formations }; delete n[id]; set({ formations: n }); },
       setSpeedup: (m, qty) => set({ speedups: { ...get().speedups, [m]: Math.max(0, Math.floor(qty) || 0) } }),
       setMyStat: (key, value) => set({ myStats: { ...get().myStats, [key]: value } }),
       setRealm: (r) => set({ realm: { ...get().realm, ...r } }),
