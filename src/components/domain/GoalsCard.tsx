@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { Hero } from '@/types/game';
 import { listHeroes } from '@/db/repo';
 import { citadelLevels } from '@/data/seed';
+import { maxEnhancement } from '@/lib/roster';
 import { BUILDING_ID } from '@/lib/calculators';
 import { EQUIP_NAME, PIECES, pieceKey } from '@/lib/equipFocus';
 import { useAppStore } from '@/store/useAppStore';
@@ -36,7 +37,8 @@ export function GoalsCard() {
     const done = tracked.filter((k) => (c.pieceLevels![k] ?? 0) >= goal).length;
     rows.push({ key: kind, icon: Shield, color: palette.cyan, title: `${EQUIP_NAME[kind] ?? kind} to Lv. ${goal}`, href: '/progression?view=Equipment' as Href, detail: `${done} of ${tracked.length} recorded pieces at Lv. ${goal}`, ratio: done / tracked.length });
   }
-  for (const [id, w] of Object.entries(wish)) {
+  for (const [id, w0] of Object.entries(wish)) {
+    const w = { ...w0, enhancement: Math.min(w0.enhancement, maxEnhancement(w0.stars)) };
     const h = heroes.find((x) => x.id === id);
     if (!h) continue;
     const e = roster[id];
