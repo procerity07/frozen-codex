@@ -1,6 +1,6 @@
 {
-  "version": 189,
-  "publishedAt": "2026-12-14T15:47:30.216Z",
+  "version": 190,
+  "publishedAt": "2026-12-14T15:55:26.080Z",
   "packs": {
     "heroes": [
       {
@@ -13770,7 +13770,7 @@
       {
         "id": "sq112",
         "category": "Heroes",
-        "question": "Which hero can be obtained from Kingdom's Rise as reward?",
+        "question": "Which hero can be obtained from Kingdom's Rise as a reward?",
         "answer": "Edith",
         "keywords": []
       },

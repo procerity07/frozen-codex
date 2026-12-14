@@ -119,7 +119,7 @@ const wikiRows: Row[] = [
   ['Combat', 'Which element does Ice counter?', 'Fire'],
   ['Combat', 'Which element does Zeus control?', 'Lightning'],
   ['General', 'Which goddess does Atalanta serve?', 'Artemis'],
-  ['Heroes', 'Which hero can be obtained from Kingdom\'s Rise as reward?', 'Edith'],
+  ['Heroes', 'Which hero can be obtained from Kingdom\'s Rise as a reward?', 'Edith'],
   ['Heroes', 'Which hero can heal allies?', 'Tania'],
   ['Heroes', 'Which hero cannot reduce DEF for enemies?', 'Rodriguez'],
   ['General', 'Which is older, the Egyptian pyramids or the Great Sphinx of Giza?', 'Great Sphinx of Giza'],
