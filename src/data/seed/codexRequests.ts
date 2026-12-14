@@ -28,12 +28,6 @@ const fixed: CodexRequest[] = [
     records: ['citadel', 'citadel:41', 'citadel:42', 'citadel:43', 'citadel:44', 'citadel:45'], match: { citadelMin: 40 }, added: ADDED,
   },
   {
-    id: 'hero-promotion-6-7', category: 'Heroes', title: 'Hero promotion from 6★ to 7★', activity: 'hero', status: 'missing', priority: 1,
-    detail: 'The app knows what 5★ → 6★ needs (Lv. 310, +5, hero EXP and T6 books) but not the requirements for 7★.',
-    where: 'Open a 6★ hero → Promote (or Star up).', capture: ['The hero name and current stars', 'The level and enhancement needed', 'Every material and quantity'],
-    records: ['hero-promotion'], match: { heroStarsMin: 6 }, added: ADDED,
-  },
-  {
     id: 'hero-bond-levels', category: 'Heroes', title: 'Bond EXP for levels 2 to 94', activity: 'hero', status: 'verify', priority: 2,
     detail: 'Bond Lv. 1 (1,000 EXP) and Lv. 95 (330,000 EXP) are known; the levels in between are estimated.',
     where: 'Open a hero → Bond. Any level helps; note the level and the EXP bar.', capture: ['The bond level', 'The EXP needed for the next level (e.g. 1,250 / 4,000)'],

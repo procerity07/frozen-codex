@@ -1,6 +1,6 @@
 /** Hero upgrade costs and "what to upgrade next" suggestions, using only sourced cost data. */
 import type { Hero, TroopFocus } from '@/types/game';
-import { EVOLUTION_BOOKS, LEVEL_BRACKET_EXP, PROMOTION, SPECIALTY } from '@/data/seed/heroProgression';
+import { EVOLUTION_BOOKS, LEVEL_BRACKET_EXP, PROMOTION, PROMOTION_7, SPECIALTY } from '@/data/seed/heroProgression';
 import { bondLevels } from '@/data/seed/heroSystems';
 import { bondExpBetween } from '@/lib/calculators';
 import { clampEntry, enhancementLabel, levelCap, maxEnhancement, promotionStatus, shardsBetween, unlockLevelOf, type RosterEntry } from '@/lib/roster';
@@ -49,6 +49,7 @@ export function planHeroUpgrade(hero: Hero, cur: RosterEntry, target: Partial<Ro
   const military = hero.unitType !== 'Civil';
   const troopSkill = military && t.enhancement > cur.enhancement ? { from: mainSkillPct(cur.enhancement), to: mainSkillPct(t.enhancement) } : null;
   if (t.stars === 6 && cur.stars === 5) notes.push(`6★ promotion needs Lv. ${PROMOTION.level}, +${PROMOTION.enhancement}, ${PROMOTION.heroExp.toLocaleString('en-US')} Hero EXP and ${PROMOTION.t6Books.toLocaleString('en-US')} T6 books.`);
+  if (t.stars >= 7 && cur.stars <= 6) notes.push(`7★ promotion needs Lv. ${PROMOTION_7.level}, +${PROMOTION_7.enhancement}, ${PROMOTION_7.heroExp.toLocaleString('en-US')} Hero EXP and ${PROMOTION_7.t6Books.toLocaleString('en-US')} T6 books (same as 6★).`);
   if (t.enhancement >= SPECIALTY.enhancement && t.level >= SPECIALTY.level && !(cur.enhancement >= SPECIALTY.enhancement && cur.level >= SPECIALTY.level)) notes.push('Unlocks Hero Specialty (+8 and Lv. 350).');
   const cap = levelCap(t.stars);
   if (target.level && cap && target.level > cap) notes.push(`${t.stars}★ heroes cap at Lv. ${cap}.`);

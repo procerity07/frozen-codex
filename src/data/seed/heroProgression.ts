@@ -22,6 +22,8 @@ export const MAX_ENHANCEMENT = 8;
 
 /** 5★ → 6★ promotion. */
 export const PROMOTION = { fromStars: 5, toStars: 6, level: 310, enhancement: 5, heroExp: 500_000, t6Books: 2_000 } as const;
+/** 6★ → 7★ promotion (in-game Ascend screen, shown as 1 red star → 2 red stars): same requirements and cost as 5★ → 6★. Raises the passive Troop ATK/DEF/HP (e.g. +64% → +80%) and unlocks a hero skill. */
+export const PROMOTION_7 = { fromStars: 6, toStars: 7, level: 310, enhancement: 5, heroExp: 500_000, t6Books: 2_000 } as const;
 
 /** Evolution Books by level band (in-game tooltips, 29 Nov 2026). T6 ascends 5★ heroes to 6★. */
 export const EVOLUTION_BOOKS = [

@@ -1,6 +1,6 @@
 {
-  "version": 201,
-  "publishedAt": "2026-12-14T16:25:44.311Z",
+  "version": 202,
+  "publishedAt": "2026-12-14T16:56:58.935Z",
   "packs": {
     "heroes": [
       {
@@ -16104,28 +16104,6 @@
         ],
         "match": {
           "citadelMin": 40
-        },
-        "added": "2026-12-14"
-      },
-      {
-        "id": "hero-promotion-6-7",
-        "category": "Heroes",
-        "title": "Hero promotion from 6★ to 7★",
-        "activity": "hero",
-        "status": "missing",
-        "priority": 1,
-        "detail": "The app knows what 5★ → 6★ needs (Lv. 310, +5, hero EXP and T6 books) but not the requirements for 7★.",
-        "where": "Open a 6★ hero → Promote (or Star up).",
-        "capture": [
-          "The hero name and current stars",
-          "The level and enhancement needed",
-          "Every material and quantity"
-        ],
-        "records": [
-          "hero-promotion"
-        ],
-        "match": {
-          "heroStarsMin": 6
         },
         "added": "2026-12-14"
       },
