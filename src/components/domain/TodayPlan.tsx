@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { CalendarClock, ChevronRight, ClipboardCheck, Crown, Gift, Swords } from 'lucide-react-native';
+import { CalendarClock, ChevronRight, ClipboardCheck, Clock, Crown, Gift, Swords, TrendingUp } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { checklistTemplate } from '@/data/seed';
 import { useEvents, useGiftCodes } from '@/store/useLiveData';
@@ -15,7 +15,7 @@ import { Card, LiveDuration, ProgressBar, SectionHeader, haptic } from '@/compon
 interface Step { icon: LucideIcon; color: string; title: string; detail: string; href?: Href; onPress?: () => void; until?: number; done?: boolean; progress?: number }
 
 /** "What to do today": the day's actions in one list, each a tap away. */
-export function TodayPlan({ now, onChecklist }: { now: Date; onChecklist?: () => void }) {
+export function TodayPlan({ now, onChecklist, upgrade }: { now: Date; onChecklist?: () => void; upgrade?: { title: string; detail: string; onPress: () => void } }) {
   const s = useAppStore(useShallow((x) => ({ aceLordAnchorWeek: x.aceLordAnchorWeek, rotationAnchorWeek: x.rotationAnchorWeek, allianceTimes: x.allianceTimes, claimedCodes: x.claimedCodes, checklist: x.checklist })));
   const events = useEvents();
   const giftCodes = useGiftCodes();
@@ -34,6 +34,9 @@ export function TodayPlan({ now, onChecklist }: { now: Date; onChecklist?: () =>
   const next = todayEventRows(events, now, anchors, s.allianceTimes).find((r) => r.status === 'upcoming');
   if (next) steps.push({ icon: CalendarClock, color: palette.cyan, title: `${next.ev.name} starts in `, until: next.start.getTime(), detail: next.allianceTime ? "Your alliance's time" : 'Open for rules and rewards', href: `/event/${next.ev.id}` });
 
+  // Next upgrade from the player's own levels.
+  if (upgrade) steps.push({ icon: TrendingUp, color: palette.success, title: upgrade.title, detail: upgrade.detail, onPress: upgrade.onPress });
+
   // 4. Gift codes not redeemed yet.
   const open = giftCodes.filter((c) => c.status === 'active' && !s.claimedCodes.includes(c.code)).length;
   steps.push(open
@@ -49,11 +52,16 @@ export function TodayPlan({ now, onChecklist }: { now: Date; onChecklist?: () =>
 
   return (
     <>
-      <SectionHeader title="Today" subtitle="Your day, step by step" />
+      <SectionHeader title="Your priorities today" subtitle="What to do next, each a tap away" />
       <Card style={{ paddingVertical: space.xs }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm }}>
+          <Clock size={16} color={palette.cyan} />
+          <Text style={[type.body, { flex: 1 }]}>Daily reset</Text>
+          <LiveDuration style={[type.heading, { color: palette.cyan }]} until={Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)} />
+        </View>
         {steps.map((st, i) => (
           <Pressable key={st.title} onPress={() => { haptic(); if (st.onPress) st.onPress(); else if (st.href) router.push(st.href); }} accessibilityRole="button"
-            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, borderTopWidth: i ? 1 : 0, borderTopColor: palette.border, opacity: st.done ? 0.55 : 1 }, pressed && { opacity: 0.7 }]}>
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.border, opacity: st.done ? 0.55 : 1 }, pressed && { opacity: 0.7 }]}>
             <View style={{ width: 30, height: 30, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: tint(st.color, 0.14) }}>
               <st.icon size={16} color={st.color} />
             </View>

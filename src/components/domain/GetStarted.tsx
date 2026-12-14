@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { getLink, onLinkChange } from '@/services/deviceSync';
 import { router } from 'expo-router';
 import { CheckCircle2, Circle, ChevronRight } from 'lucide-react-native';
 import { Card, Row, haptic } from '@/components/ui';
@@ -12,12 +14,16 @@ function useSetupSteps() {
   const s = useAppStore(useShallow((x) => ({ troopFocus: x.troopFocus, citadel: x.citadel, roster: x.roster, setupHidden: x.setupHidden })));
   const c = s.citadel;
   const citadelSet = citadelIsSet(c);
+  const [linked, setLinked] = useState(false);
+  useEffect(() => { getLink().then((l) => setLinked(!!l)).catch(() => undefined); return onLinkChange((l) => setLinked(!!l)); }, []);
+  // Quick setup (asked on first run) shows here only if it was skipped; the rest is optional personalising.
   const steps = [
-    { done: s.troopFocus !== 'All', label: 'Pick your main troop type', hint: 'Tap Infantry, Cavalry or Archer at the top. The app then highlights what helps it.', go: null },
-    { done: citadelSet, label: 'Set your Citadel level and boosts', hint: 'Shows what your next Citadel level needs and costs.', go: '/tools/citadel' },
-    { done: Object.keys(c.buildingLevels ?? {}).length > 0, label: 'Enter your building levels', hint: 'Ticks off Citadel requirements and suggests what to build next.', go: '/tools/buildings' },
-    { done: Object.keys(c.pieceLevels ?? {}).length > 0, label: 'Enter your gear, runes and totems', hint: 'Growth › Equipment shows what reaching your goal costs.', go: '/progression?view=Equipment' },
-    { done: Object.keys(s.roster ?? {}).length > 0, label: 'Mark the heroes you own', hint: 'Heroes › My Heroes. Used for upgrade tips and march advice.', go: '/tools/roster-setup' },
+    { done: citadelSet, quick: true, label: 'Set your Citadel level', hint: 'Shows what your next Citadel level needs and costs.', go: '/tools/citadel' },
+    { done: s.troopFocus !== 'All', quick: true, label: 'Pick your main troop type', hint: 'Tap Infantry, Cavalry or Archer at the top. The app then highlights what helps it.', go: null },
+    { done: Object.keys(c.pieceLevels ?? {}).length > 0, quick: false, label: 'Scan equipment screenshots', hint: 'Fastest way to fill in gear, runes and totems: take screenshots in the game and let the app read them.', go: '/tools/scan-equipment' },
+    { done: Object.keys(c.buildingLevels ?? {}).length > 0, quick: false, label: 'Enter building levels', hint: 'Ticks off Citadel requirements and suggests what to build next.', go: '/tools/buildings' },
+    { done: Object.keys(s.roster ?? {}).length > 0, quick: false, label: 'Set up your hero roster', hint: 'Used for upgrade tips and march suggestions.', go: '/tools/roster-setup' },
+    { done: linked, quick: false, label: 'Link another device', hint: 'Keep this profile the same on your phone and computer. No account needed.', go: '/tools/settings' },
   ] as const;
   const left = steps.filter((x) => !x.done).length;
   return { steps, left, hidden: s.setupHidden };
@@ -35,11 +41,11 @@ export function GetStarted() {
   return (
     <Card accent={palette.cyan}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Text style={type.heading}>Get started</Text>
+        <Text style={type.heading}>{steps.some((x) => x.quick && !x.done) ? 'Finish setting up' : 'Personalise further'}</Text>
         <Text style={type.caption}>{`${steps.length - left} of ${steps.length} done`}</Text>
       </Row>
-      <Text style={[type.caption, { marginBottom: space.sm }]}>A few minutes here makes every page about your account.</Text>
-      {steps.map((x) => (
+      <Text style={[type.caption, { marginBottom: space.sm }]}>Optional. Each one makes more pages about your own castle.</Text>
+      {steps.filter((x) => !x.done || !x.quick).map((x) => (
         <Pressable key={x.label} disabled={!x.go} onPress={() => { haptic(); if (x.go) router.push(x.go as never); }} accessibilityRole={x.go ? 'button' : undefined}
           style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', paddingVertical: 6, opacity: x.done ? 0.55 : 1 }}>
           {x.done ? <CheckCircle2 size={18} color={palette.success} /> : <Circle size={18} color={palette.textMuted} />}

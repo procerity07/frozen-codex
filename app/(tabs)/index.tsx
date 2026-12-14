@@ -65,8 +65,10 @@ export default function HomeScreen() {
     <Screen scrollTop>
       <UpdateBanner />
       <AutoWhatsNew />
+      <TodayPlan now={now} onChecklist={() => { haptic(); setOpen('tasks'); }}
+        upgrade={steps[0] ? { title: steps[0].title, detail: steps[0].detail, onPress: () => { haptic(); setOpen('upgrade'); } } : { title: 'Set your levels for upgrade tips', detail: 'Citadel, buildings and gear', onPress: () => router.push('/tools/citadel') }} />
       <GetStarted />
-      <Row style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: space.sm }}>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: space.md }}>
         <Text style={type.title}>Your daily briefing</Text>
         <Text style={[type.body, { color: palette.cyan }]}>{cycle} week</Text>
       </Row>
@@ -78,7 +80,7 @@ export default function HomeScreen() {
           <Pill label={`${upcoming} upcoming`} color={palette.cyan} />
         </Row>
       </BriefCard>
-      {open === 'events' ? <FadeView><TodayPlan now={now} onChecklist={() => { haptic(); setOpen('tasks'); }} /><TodayEvents now={now} /><EventPrepCard now={now} /></FadeView> : null}
+      {open === 'events' ? <FadeView><TodayEvents now={now} /><EventPrepCard now={now} /></FadeView> : null}
 
       <BriefCard icon={ListChecks} iconColor={palette.cyan} title="Daily tasks" right={<Text style={[type.heading, { color: tasksLeft ? palette.gold : palette.success }]}>{`${tasksDone}/${tasks.length}`}</Text>} open={open === 'tasks'} onPress={() => toggle('tasks')}>
         <ProgressBar ratio={tasks.length ? tasksDone / tasks.length : 0} color={tasksLeft ? palette.gold : palette.success} />

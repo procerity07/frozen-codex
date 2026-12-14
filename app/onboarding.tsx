@@ -39,10 +39,24 @@ export default function Onboarding() {
       <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.lg }} keyboardShouldPersistTaps="handled">
         <View style={{ backgroundColor: palette.surface, borderRadius: 24, borderWidth: 1, borderColor: palette.border, padding: space.lg, width: '100%', maxWidth: 480, alignSelf: 'center' }}>
-          <Text style={{ color: palette.gold, fontSize: 28, fontWeight: '700' }} accessibilityRole="header">Make the Codex yours</Text>
-          <Text style={[type.bodySecondary, { marginTop: space.sm }]}>This personalises your recommendations. You can change these any time.</Text>
+          <Text style={{ color: palette.gold, fontSize: 28, fontWeight: '700' }} accessibilityRole="header">Set up your castle</Text>
+          <Text style={[type.bodySecondary, { marginTop: space.sm }]}>Start with the essentials. Add more details on Home whenever you want.</Text>
 
-          <Text style={[type.body, { fontWeight: '600', marginTop: space.lg }]}>What's your main troop type?</Text>
+          <Text style={[type.body, { fontWeight: '600', marginTop: space.lg }]}>What's your Citadel level?</Text>
+          <View style={{ marginTop: space.xs }}>
+            <Field value={citadelText} keyboardType="number-pad" placeholder="Enter your level" maxLength={2}
+              onChangeText={(t) => {
+                const clean = t.replace(/[^0-9]/g, '');
+                setCitadelText(clean);
+                const n = Number(clean);
+                if (clean && n >= 1) {
+                  const from = Math.min(CITADEL_MAX, n);
+                  s.setCitadel({ from, to: s.citadel.to > from ? Math.min(CITADEL_MAX, s.citadel.to) : Math.min(CITADEL_MAX, from + 1) });
+                }
+              }} />
+          </View>
+
+          <Text style={[type.body, { fontWeight: '600', marginTop: space.md }]}>What's your main troop type?</Text>
           <View style={{ marginTop: space.xs }}>
             {TROOPS.map((t) => {
               const on = s.troopFocus === t.value;
@@ -55,20 +69,6 @@ export default function Onboarding() {
                 </Pressable>
               );
             })}
-          </View>
-
-          <Text style={[type.body, { fontWeight: '600', marginTop: space.md }]}>What's your Citadel level?</Text>
-          <View style={{ marginTop: space.xs }}>
-            <Field value={citadelText} keyboardType="number-pad" placeholder="Enter your level" maxLength={2}
-              onChangeText={(t) => {
-                const clean = t.replace(/[^0-9]/g, '');
-                setCitadelText(clean);
-                const n = Number(clean);
-                if (clean && n >= 1) {
-                  const from = Math.min(CITADEL_MAX, n);
-                  s.setCitadel({ from, to: s.citadel.to > from ? Math.min(CITADEL_MAX, s.citadel.to) : Math.min(CITADEL_MAX, from + 1) });
-                }
-              }} />
           </View>
 
           <Text style={[type.body, { fontWeight: '600', marginTop: space.md }]}>How much detail do you want?</Text>
@@ -95,7 +95,7 @@ export default function Onboarding() {
           </View>
 
           <View style={{ marginTop: space.lg }}>
-            <Button variant="gold" label="Enter the Codex" onPress={finish} />
+            <Button variant="gold" label="Start using Frozen Codex" onPress={finish} />
           </View>
           <Pressable onPress={finish} accessibilityRole="button" hitSlop={8} style={{ marginTop: space.md, alignSelf: 'center' }}>
             <Text style={type.bodySecondary}>Skip and explore first</Text>
