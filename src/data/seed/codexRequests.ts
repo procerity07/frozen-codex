@@ -34,12 +34,6 @@ const fixed: CodexRequest[] = [
     records: ['hero-promotion'], match: { heroStarsMin: 6 }, added: ADDED,
   },
   {
-    id: 'hero-level-cap-2-star', category: 'Heroes', title: 'Level cap for 2★ heroes', activity: 'hero', status: 'missing', priority: 3,
-    detail: 'The highest level a 2★ hero can reach is not recorded.',
-    where: 'Open any 2★ hero at its maximum level → Level up.', capture: ['The hero stars', 'The level and the cap shown'],
-    records: ['hero-promotion'], added: ADDED,
-  },
-  {
     id: 'hero-bond-levels', category: 'Heroes', title: 'Bond EXP for levels 2 to 94', activity: 'hero', status: 'verify', priority: 2,
     detail: 'Bond Lv. 1 (1,000 EXP) and Lv. 95 (330,000 EXP) are known; the levels in between are estimated.',
     where: 'Open a hero → Bond. Any level helps; note the level and the EXP bar.', capture: ['The bond level', 'The EXP needed for the next level (e.g. 1,250 / 4,000)'],

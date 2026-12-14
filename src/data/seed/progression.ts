@@ -452,7 +452,7 @@ export const gloryBuildings: GloryBuilding[] = [
 
 /** Star promotion (Ascend) costs read from in-game Ascend screens. Key = star you promote FROM. Missing steps are not known yet. */
 export const ascendCosts: Record<string, { start: number; steps: Record<number, { spinel: number; crystal?: number }> }> = {
-  gear: { start: 2, steps: { 3: { spinel: 200 }, 4: { spinel: 1000 }, 6: { spinel: 3000, crystal: 250 } } },
+  gear: { start: 2, steps: { 3: { spinel: 200 }, 4: { spinel: 1000 }, 6: { spinel: 3000, crystal: 250 }, 7: { spinel: 5000, crystal: 1500 } } },
   rune: { start: 2, steps: { 2: { spinel: 5 }, 3: { spinel: 50 }, 4: { spinel: 200 }, 6: { spinel: 1000, crystal: 100 } } },
   totem: { start: 3, steps: { 3: { spinel: 60 }, 6: { spinel: 1000, crystal: 200 } } },
   holystone: { start: 3, steps: { 4: { spinel: 400 }, 5: { spinel: 500, crystal: 100 } } },
