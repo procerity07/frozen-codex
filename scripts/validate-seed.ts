@@ -503,6 +503,8 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
     const lay = autoLayout(w, { col0: hc + 5, row0: hc - 5 + (hr - hc), col1: hc + 45, row1: hr + 35 }, 'all');
     const inF = (p: { col: number; row: number; size: number }) => p.col - hc <= 20 && p.col + p.size - 1 - hc >= -20 && p.row - hr <= 20 && p.row + p.size - 1 - hr >= -20;
     ok(lay.ok && lay.hive.pieces.length > 10 && !lay.hive.pieces.some(inF), 'auto layout next to the forest keeps every piece out of it');
+    { let f = 0; for (const p of lay.hive.pieces.filter((q) => q.kind === 'outpost')) for (let c = p.col - 4; c <= p.col + 5; c++) for (let r = p.row - 4; r <= p.row + 5; r++) if (inForest(lay.hive, c, r, 1)) f++;
+      ok(f === 0 && lay.uncovered === 0, `auto layout beside the forest: outpost territory stays out of the forest and covers every castle (forest tiles ${f}, uncovered ${lay.uncovered})`); }
     const saved = JSON.parse(JSON.stringify(w)); saved.pieces = [{ id: 'old', kind: 'member', col: hc + 10, row: hr + 10, size: 2, name: 'Lost' }];
     const mv = migrateHive(saved).pieces.find((p) => p.name === 'Lost');
     ok(!!mv && !inF(mv), 'a castle saved in the forest moves out to the grass, not lost');

@@ -482,6 +482,23 @@ function gateStep(h: Hive, cx: number, cy: number): [number, number] {
  * Castles take names from the member list in order; spots beyond the list are named "Spot N" to rename later.
  * Never builds on the forest or lake; pieces outside the area are kept.
  */
+/** Every arrangement (with each square in turn on the gate) of 5 territory squares that touch side by side (all pentominoes, every turn and flip). */
+const PENTOMINOES: number[][][] = (() => {
+  const norm = (cells: number[][]) => { const mx = Math.min(...cells.map((c) => c[0]!)), my = Math.min(...cells.map((c) => c[1]!)); return cells.map(([x, y]) => [x! - mx, y! - my]).sort((p, q) => p[0]! - q[0]! || p[1]! - q[1]!); };
+  const seen = new Set<string>(); let shapes: number[][][] = [[[0, 0]]];
+  for (let n = 1; n < 5; n++) {
+    const next: number[][][] = [];
+    for (const sh of shapes) for (const [x, y] of sh) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const c = [x! + dx!, y! + dy!]; if (sh.some((q) => q[0] === c[0] && q[1] === c[1])) continue;
+      const ns = norm([...sh, c]); const k = JSON.stringify(ns); if (seen.has(k)) continue; seen.add(k); next.push(ns);
+    }
+    shapes = next;
+  }
+  // Centre each shape on its middle square so the gate sits inside.
+  // Every square of every shape in turn holds the gate.
+  return shapes.flatMap((sh) => sh.map((m) => sh.map(([x, y]) => [x! - m[0]!, y! - m[1]!])));
+})();
+
 export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?: number): LayoutResult {
   const a = { col0: Math.max(0, area.col0), row0: Math.max(0, area.row0), col1: Math.min(h.cols, area.col1), row1: Math.min(h.rows, area.row1) };
   const hasRef = !!(h.ref.x || h.ref.y);
@@ -516,6 +533,9 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
 
   const taken = new Set<number>();
   const key = (c: number, r: number) => c * 1000 + r;
+  // Forest square in plan tiles (same test as inForest, worked out once).
+  const fhall = h.world && (h.ref.x || h.ref.y) ? tileOf(h, CENTER.x, CENTER.y) : null;
+  const fz = (c: number, r: number) => !!fhall && c - Math.round(fhall.col) >= ZONE.forest.from && c - Math.round(fhall.col) <= ZONE.forest.to && r - Math.round(fhall.row) >= ZONE.forest.from && r - Math.round(fhall.row) <= ZONE.forest.to;
   const mark = (col: number, row: number, size: number) => { for (let c = col; c < col + size; c++) for (let r = row; r < row + size; r++) taken.add(key(c, r)); };
   kept.forEach((p) => mark(p.col, p.row, p.size));
   const ground = (c: number, r: number) => {
@@ -626,14 +646,10 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   if (what !== 'castles' && have === 0) {
     // Only 5 outposts are allowed, so plan their territory first: try compact shapes of whole territory squares
     // round the gate (lined up with the castle grid) and keep the one that holds the most castle spots nearby.
-    const shapes = [
-      [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0]], [[0, 0], [1, 0], [0, 1], [1, 1], [0, -1]],
-      [[0, 0], [1, 0], [0, 1], [1, 1], [2, 0]], [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]], [[0, 0], [-1, 0], [0, -1], [-1, -1], [1, 0]],
-      [[0, 0], [-1, 0], [0, -1], [-1, -1], [0, 1]], [[0, 0], [1, 0], [0, -1], [1, -1], [-1, 0]], [[0, 0], [-1, 0], [0, 1], [-1, 1], [0, -1]],
-    ];
+    const shapes = PENTOMINOES;
     // Room for a full 100 castles plus the gather, warehouse and hospital, all inside territory.
     const target = Math.min(MAX_MEMBERS + 3, MAX_OUTPOSTS * Math.floor(span / 2) ** 2);
-    let best: { tiles: { col: number; row: number }[]; n: number; d: number } | null = null;
+    let best: { tiles: { col: number; row: number }[]; n: number; f: number; d: number } | null = null;
     const gc = Math.floor(ax), gr = Math.floor(ay);
     for (const shape of shapes.slice(0, MAX_OUTPOSTS >= 5 ? shapes.length : 0)) for (let dy = 0; dy < span; dy++) for (let dx = 0; dx < span; dx++) {
       const ox = gc - dx, oy = gr - dy;
@@ -653,7 +669,10 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
         if (cov.has(key(sp.col, sp.row)) && cov.has(key(sp.col + 1, sp.row + 1)) && free(sp.col, sp.row, 2)) { n++; d += sp.d; }
       }
       tiles.forEach((t) => taken.delete(key(t.col, t.row)));
-      if (!best || n > best.n || (n === best.n && d < best.d)) best = { tiles, n, d };
+      // Territory that falls in the forest is wasted: once enough castles fit, prefer the shape with the least of it.
+      let f = 0; for (const k of cov) if (fz(Math.floor(k / 1000), k % 1000)) f++;
+      const nn = Math.min(n, target);
+      if (!best || nn > Math.min(best.n, target) || (nn === Math.min(best.n, target) && (f < best.f || (f === best.f && (n > best.n || (n === best.n && d < best.d)))))) best = { tiles, n, f, d };
     }
     if (best && best.n > 0) for (const t of best.tiles) { add('outpost', t.col, t.row); cover(t.col, t.row); outposts++; }
   }
@@ -690,6 +709,9 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
         let n = 0;
         for (const s of open) if (s.col >= c - before && s.col + 1 <= c + after && s.row >= r - before && s.row + 1 <= r + after) n++;
         if (onSpot) n -= 0.5;
+        // Territory in the forest is wasted: a little less score for each forest tile it would cover.
+        let f = 0; for (let cc = c - before; cc <= c + after; cc++) for (let rr = r - before; rr <= r + after; rr++) if (fz(cc, rr)) f++;
+        n -= f / (span * span);
         const d = Math.hypot(c - ax, r - ay);
         if (n > 0 && (!best || n > best.n || (n === best.n && d < best.d))) best = { col: c, row: r, n, d };
       }
