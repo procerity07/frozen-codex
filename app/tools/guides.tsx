@@ -1,3 +1,4 @@
+import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { listHeroes } from '@/db/repo';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -31,6 +32,7 @@ export default function GuidesScreen() {
         <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Guides: 'Guides', Shops: 'Shops', Items: 'Items explained' }} />
       </View>
       {view === 'Shops' ? <ShopAdvisor initial={params.shop} /> : view === 'Items' ? <ItemGuide /> : <GuideList initial={params.guide} />}
+      <CodexAsk records={view === 'Shops' ? ['shops'] : view === 'Guides' ? ['vip'] : []} />
     </View>
   );
 }

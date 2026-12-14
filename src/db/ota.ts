@@ -42,6 +42,8 @@ export async function applyManifest(manifest: DataManifest | ParsedManifest): Pr
     const put = (k: string, v: string) => db.runAsync('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', k, v);
     const shops = shopsToStore(manifest);
     if (shops) await put('ota_shops', JSON.stringify(shops));
+    // Requests replace the stored list only when every one in the pack is valid (like shops).
+    if (manifest.packs.codexRequests?.length && !('incomplete' in manifest && manifest.incomplete.includes('codexRequests'))) await put('ota_codex', JSON.stringify(manifest.packs.codexRequests));
     await put('ota_version', String(manifest.version));
     await put('ota_synced_at', new Date().toISOString());
   });

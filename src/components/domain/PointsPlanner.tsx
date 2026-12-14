@@ -1,3 +1,4 @@
+import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { RotateCcw } from 'lucide-react-native';
@@ -152,6 +153,7 @@ export function PointsPlanner({ prefix }: { prefix: 'AL' | 'AR' }) {
       ) : (
         <ConfidenceNote confidence="estimate" />
       )}
+      <CodexAsk records={[`bag:${day}`]} />
     </View>
   );
 }

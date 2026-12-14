@@ -79,7 +79,7 @@ export function MyAccount({ onOpenBattle }: { onOpenBattle?: () => void }) {
         </Pressable>
       ))}
       <Text style={[type.caption, { marginTop: space.sm }]}>Coming next: dragon level, VIP level, building Glory and research.</Text>
-      <Text onPress={() => router.push('/tools/data-gaps')} style={[type.caption, { marginTop: 4, color: palette.cyan }]}>Seen a number the app is missing? Help fill the gaps</Text>
+      <Text onPress={() => router.push('/tools/build-the-codex')} style={[type.caption, { marginTop: 4, color: palette.cyan }]}>Seen a number the app is missing? Build the Codex</Text>
     </Card>
   );
 }

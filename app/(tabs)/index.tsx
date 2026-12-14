@@ -1,3 +1,4 @@
+import { CodexHomeCard } from '@/components/domain/BuildTheCodex';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -81,6 +82,7 @@ export default function HomeScreen() {
       <GetStarted />
       <ExpiringSoon rows={rows} now={now} />
       <GoalsCard />
+      <CodexHomeCard />
       <UpdateCastle />
       <Row style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: space.md }}>
         <Text style={type.title}>Your daily briefing</Text>

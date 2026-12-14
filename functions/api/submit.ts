@@ -20,16 +20,20 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const page = String(form.get('page') ?? '').slice(0, 120);
   const note = String(form.get('note') ?? '').slice(0, 1500).replace(/@(everyone|here)/g, '@​$1');
   const version = String(form.get('version') ?? '').slice(0, 30);
+  // Build the Codex context (only what is needed to check the request).
+  const field = (k: string, n: number) => String(form.get(k) ?? '').slice(0, n).replace(/@(everyone|here)/g, '@\u200b$1');
+  const codex = [['Request', field('request', 80)], ['Record', field('record', 200)], ['Category', field('category', 40)], ['Data version', field('dataVersion', 12)], ['From', field('name', 40)]]
+    .filter(([, v]) => v).map(([k, v]) => `**${k}:** ${v}`);
   const files = form.getAll('files').filter((f): f is File => typeof f !== 'string').slice(0, MAX_FILES);
   if (!note.trim() && !files.length) return json(400, { error: 'Add a screenshot or a note.' });
   for (const f of files) {
     if (f.size > MAX_FILE) return json(413, { error: `${f.name} is too large (max 8 MB).` });
-    if (!/^image\//.test(f.type)) return json(415, { error: `${f.name} is not an image.` });
+    if (!/^image\/(png|jpe?g|webp)$/.test(f.type)) return json(415, { error: `${f.name} is not an image.` });
   }
   const out = new FormData();
   out.append('payload_json', JSON.stringify({
     username: 'Frozen Codex submissions',
-    content: [`**Page:** ${page || 'not given'}`, note ? `**Note:** ${note}` : '', version ? `App ${version}` : ''].filter(Boolean).join('\n'),
+    content: [`**Page:** ${page || 'not given'}`, ...codex, note ? `**Note:** ${note}` : '', version ? `App ${version}` : ''].filter(Boolean).join('\n').slice(0, 1990),
     allowed_mentions: { parse: [] },
   }));
   files.forEach((f, i) => out.append(`files[${i}]`, f, f.name || `screenshot-${i + 1}.jpg`));

@@ -1,0 +1,110 @@
+import { useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { router, type Href } from 'expo-router';
+import { Camera, ChevronRight, ScrollText } from 'lucide-react-native';
+import { palette, space, type } from '@/theme';
+import { Badge, BottomSheet, Button, Card, Row } from '@/components/ui';
+import { useAppStore } from '@/store/useAppStore';
+import { useCodexRequests } from '@/services/content';
+import { contextual, dismiss, EMPTY_PREFS, homePick, markSubmitted, snooze, STATUS_LABEL, type CodexRequest, type CodexStatus, type ProfileHints } from '@/lib/codex';
+import { SendInfo } from '@/components/domain/SendInfo';
+
+export const CODEX_HREF = '/tools/build-the-codex' as Href;
+export const STATUS_COLOR: Record<CodexStatus, string> = {
+  missing: palette.warning, verify: palette.warning, conflict: palette.danger, outdated: palette.warning, review: palette.cyan, done: palette.success,
+};
+
+/** What the active castle already holds, read only. */
+export function useProfileHints(): ProfileHints {
+  const citadel = useAppStore((s) => s.citadel);
+  const roster = useAppStore((s) => s.roster);
+  return useMemo(() => {
+    const eq = Object.values({ ...(citadel.equipLevels ?? {}), ...(citadel.pieceLevels ?? {}) }).filter((n) => typeof n === 'number');
+    return {
+      citadel: citadel.levelSet ? citadel.from : undefined,
+      heroStars: Object.fromEntries(Object.entries(roster).map(([id, e]) => [id, e.stars ?? 0])),
+      equipMax: eq.length ? Math.max(...eq) : undefined,
+    };
+  }, [citadel, roster]);
+}
+
+export function useCodex() {
+  const list = useCodexRequests();
+  const prefs = useAppStore((s) => s.codexPrefs) ?? EMPTY_PREFS;
+  const setPrefs = useAppStore((s) => s.setCodexPrefs);
+  return { list, prefs, setPrefs };
+}
+
+/** The sheet that sends screenshots for one request. */
+export function CodexSubmitSheet({ request, onClose }: { request: CodexRequest | null; onClose: () => void }) {
+  const { prefs, setPrefs } = useCodex();
+  const advanced = useAppStore((s) => s.displayMode) === 'advanced';
+  if (!request) return null;
+  return (
+    <BottomSheet visible onClose={onClose} title="Build the Codex" subtitle={request.title}>
+      <View style={{ gap: space.sm }}>
+        <Text style={type.bodySecondary}>{request.detail}</Text>
+        <Text style={type.caption}>Open: {request.where}</Text>
+        <Text style={[type.caption, { color: palette.text }]}>Please make sure your screenshot shows:</Text>
+        {request.capture.map((c) => <Text key={c} style={type.caption}>• {c}</Text>)}
+        {advanced && request.evidence ? <Text style={[type.caption, { color: palette.warning }]}>Current data: {request.evidence}</Text> : null}
+        <SendInfo page={request.title} request={request} onDone={() => setPrefs(markSubmitted(prefs, request.id, Date.now()))} />
+        <Text style={[type.caption, { color: palette.textMuted }]}>Sent screenshots go privately to the app maker and are never shown publicly. Nothing changes in the app until they've been checked.</Text>
+      </View>
+    </BottomSheet>
+  );
+}
+
+const HEADLINE: Partial<Record<CodexRequest['category'], string>> = {
+  Citadel: 'Help confirm this upgrade', Buildings: 'Help confirm this building', Heroes: "Help complete this hero's information", Events: 'Help verify this scoring rate',
+  Equipment: 'Can you confirm this upgrade cost?', Runes: 'Can you confirm this upgrade cost?', Totems: 'Can you confirm this upgrade cost?', Dragon: 'Help confirm dragon levels',
+};
+
+/** A compact request on a tool or reference screen. Renders nothing when no open request is about these records. */
+export function CodexAsk({ records }: { records: string[] }) {
+  const { list, prefs, setPrefs } = useCodex();
+  const advanced = useAppStore((s) => s.displayMode) === 'advanced';
+  const [open, setOpen] = useState(false);
+  const r = contextual(list, records, prefs, Date.now());
+  if (!r) return null;
+  return (
+    <Card accent={palette.warning} style={{ marginTop: space.md }}>
+      <Row gap={space.sm}>
+        <Camera size={16} color={palette.warning} />
+        <Text style={[type.heading, { flex: 1 }]}>{HEADLINE[r.category] ?? 'Help build the Codex'}</Text>
+        {advanced ? <Badge label={STATUS_LABEL[r.status]} color={STATUS_COLOR[r.status]} /> : null}
+      </Row>
+      <Text style={[type.bodySecondary, { marginTop: 4 }]}>{r.title}. {r.detail}</Text>
+      {advanced && r.evidence ? <Text style={[type.caption, { marginTop: 4 }]}>{r.evidence}</Text> : null}
+      <Row gap={space.md} style={{ marginTop: space.sm, alignItems: 'center' }}>
+        <Pressable onPress={() => setOpen(true)} accessibilityRole="button"><Text style={[type.body, { color: palette.cyan }]}>Contribute screenshot</Text></Pressable>
+        <Pressable onPress={() => setPrefs(dismiss(prefs, r.id, Date.now()))} accessibilityRole="button"><Text style={[type.caption, { color: palette.textMuted }]}>Not now</Text></Pressable>
+      </Row>
+      {open ? <CodexSubmitSheet request={r} onClose={() => setOpen(false)} /> : null}
+    </Card>
+  );
+}
+
+/** Home: at most one request matched to the active castle. Hidden when off, snoozed or nothing matches. */
+export function CodexHomeCard() {
+  const { list, prefs, setPrefs } = useCodex();
+  const hints = useProfileHints();
+  const [open, setOpen] = useState(false);
+  const r = homePick(list, hints, prefs, Date.now());
+  if (!r) return null;
+  const now = Date.now();
+  return (
+    <Card accent={palette.gold} style={{ marginTop: space.md }}>
+      <Row gap={space.sm}><ScrollText size={18} color={palette.gold} /><Text style={[type.heading, { flex: 1, color: palette.gold }]}>Help Build the Codex</Text></Row>
+      <Text style={[type.body, { marginTop: 4 }]}>You could help: {r.title}</Text>
+      <Text style={[type.caption, { marginTop: 2 }]}>Based on what you've recorded, you may be able to see this screen. One screenshot can help an entire alliance.</Text>
+      <View style={{ marginTop: space.sm }}><Button icon={Camera} label="Contribute screenshot" onPress={() => setOpen(true)} /></View>
+      <Row gap={space.md} style={{ marginTop: space.sm, flexWrap: 'wrap' }}>
+        <Pressable onPress={() => setPrefs(snooze(dismiss(prefs, r.id, now), now))} accessibilityRole="button"><Text style={[type.caption, { color: palette.textMuted }]}>Not now</Text></Pressable>
+        <Pressable onPress={() => setPrefs(dismiss(prefs, r.id, now, true))} accessibilityRole="button"><Text style={[type.caption, { color: palette.textMuted }]}>Don't ask again</Text></Pressable>
+        <Pressable onPress={() => router.push(CODEX_HREF)} accessibilityRole="link" style={{ marginLeft: 'auto' }}><Row gap={2}><Text style={[type.caption, { color: palette.cyan }]}>All requests</Text><ChevronRight size={12} color={palette.cyan} /></Row></Pressable>
+      </Row>
+      {open ? <CodexSubmitSheet request={r} onClose={() => setOpen(false)} /> : null}
+    </Card>
+  );
+}

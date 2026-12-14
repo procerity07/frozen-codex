@@ -1,3 +1,4 @@
+import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { useDataVersion } from '@/store/useLiveData';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
@@ -66,7 +67,7 @@ export default function SophiaLookup() {
             <View style={{ marginTop: 6 }}><Badge label={item.category} /></View>
           </Pressable>
         )}
-        ListEmptyComponent={<EmptyState title="No match" body="Try fewer or different words. Long-press any answer to copy it." />}
+        ListEmptyComponent={<><EmptyState title="No match" body="Try fewer or different words. Long-press any answer to copy it." /><CodexAsk records={['sophia']} /></>}
       />
     </View>
   );

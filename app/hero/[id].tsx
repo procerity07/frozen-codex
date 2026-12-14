@@ -1,3 +1,4 @@
+import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { InfoLines } from '@/components/domain/GameUI';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -249,6 +250,7 @@ export default function HeroDetail() {
         </>
       ) : null}
       </FadeView>) : null}
+      <CodexAsk records={[`hero:${hero.id}`, 'hero-bond', 'hero-promotion', 'curio']} />
       <ReportMistake subject={`Hero: ${hero.name}`} />
     </Screen>
     </DetailModeContext.Provider>

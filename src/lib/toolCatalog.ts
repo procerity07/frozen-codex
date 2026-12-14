@@ -33,7 +33,7 @@ export const GROUPS: { title: string; tools: Tool[] }[] = [
     { label: 'Game Guides', sub: 'How the game works', icon: BookOpen, href: '/tools/guides?view=Guides' as Href, keys: 'learn' },
     { label: 'Shops', sub: 'What each shop sells', icon: ShoppingCart, href: '/tools/guides?view=Shops' as Href, keys: 'buy store' },
     { label: 'Items explained', sub: 'What your items do', icon: Package, href: '/tools/guides?view=Items' as Href, keys: 'bag inventory' },
-    { label: 'Data gaps', sub: 'What is still unconfirmed', icon: Database, href: '/tools/data-gaps', keys: 'missing unverified' },
+    { label: 'Build the Codex', sub: 'Send screenshots of missing game data', icon: Database, href: '/tools/build-the-codex', keys: 'missing unverified data gaps contribute screenshot help verify' },
   ] },
   { title: 'App', tools: [
     { label: 'Settings', sub: 'Alerts, language, backup', icon: Settings, href: '/tools/settings', keys: 'backup import export language' },

@@ -1,3 +1,4 @@
+import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { Calculator } from 'lucide-react-native';
@@ -84,6 +85,7 @@ export default function MyBuildings() {
           {adv && r.next ? <Text style={[type.caption, { marginTop: 6, color: palette.textMuted }]}>{`Next Lv. ${r.next.level}${r.next.seconds != null ? ` · ${formatDurationShort(r.next.seconds)}` : ''} · ${costLine(r.next.cost)}`}</Text> : null}
         </Card>
       ))}
+      <CodexAsk records={['buildings', 'glory']} />
     </Screen>
     </DetailModeContext.Provider>
   );

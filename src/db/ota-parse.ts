@@ -2,6 +2,7 @@ import type {
   CivilSkill, DataManifest, GameEvent, GiftCode, Hero, HeroSkill, Match3Skill, Shop, ShopItem, SophiaQuestion,
 } from '@/types/game';
 import { normalizeHero } from '@/lib/heroData';
+import { CODEX_CATEGORIES, CODEX_STATUSES, type CodexRequest } from '@/lib/codex';
 
 /*
  * Runtime validation for the online data pack. The pack is untrusted input: every record is checked
@@ -196,7 +197,34 @@ export function validateShop(v: unknown): Shop {
   return out;
 }
 
-export type PackKind = 'heroes' | 'events' | 'giftCodes' | 'sophia' | 'shops';
+/** A Build the Codex request from the data pack. */
+export function validateCodexRequest(v: unknown): CodexRequest {
+  const o = obj(v, 'request');
+  const out: CodexRequest = {
+    id: id(o.id, 'id'),
+    category: oneOf(o.category, 'category', CODEX_CATEGORIES),
+    title: str(o.title, 'title', { min: 1, max: 160 }),
+    detail: str(o.detail, 'detail', { min: 1, max: 600 }),
+    status: oneOf(o.status, 'status', CODEX_STATUSES),
+    priority: oneOf(o.priority, 'priority', [1, 2, 3] as const),
+    where: str(o.where, 'where', { min: 1, max: 300 }),
+    capture: arr(o.capture, 'capture', (x, q) => str(x, q, { min: 1, max: 160 }), 12),
+    records: arr(o.records, 'records', (x, q) => str(x, q, { min: 1, max: 80 }), 40),
+    added: date(o.added, 'added'),
+  };
+  if (isObj(o.match)) {
+    const m = o.match; const n = (k: string) => opt(m[k], (x) => num(x, `match.${k}`, 0, 1000, true));
+    out.match = { citadelMin: n('citadelMin'), citadelMax: n('citadelMax'), heroStarsMin: n('heroStarsMin'), equipLevelMin: n('equipLevelMin'), heroOwned: opt(m.heroOwned, (x) => id(x, 'match.heroOwned')) };
+    for (const k of Object.keys(out.match) as (keyof NonNullable<CodexRequest['match']>)[]) if (out.match[k] === undefined) delete out.match[k];
+  }
+  const vd = opt(o.verifiedOn, (x) => date(x, 'verifiedOn')); if (vd) out.verifiedOn = vd;
+  const cd = opt(o.completedOn, (x) => date(x, 'completedOn')); if (cd) out.completedOn = cd;
+  const va = opt(o.variant, (x) => str(x, 'variant', { max: 160 })); if (va) out.variant = va;
+  const ev = opt(o.evidence, (x) => str(x, 'evidence', { max: 1000 })); if (ev) out.evidence = ev;
+  return out;
+}
+
+export type PackKind = 'heroes' | 'events' | 'giftCodes' | 'sophia' | 'shops' | 'codexRequests';
 export interface Rejected { pack: PackKind; index: number; key: string; reason: string }
 export interface ParsedManifest extends DataManifest {
   /** Records that failed validation and were left out. */
@@ -239,6 +267,7 @@ export function parseManifest(raw: unknown): ParsedManifest {
   const giftCodes = parsePack(p.giftCodes, 'giftCodes', validateGiftCode, (c) => c.code, rejected); if (giftCodes) packs.giftCodes = giftCodes;
   const sophia = parsePack(p.sophia, 'sophia', validateSophia, (q) => q.id, rejected); if (sophia) packs.sophia = sophia;
   const shops = parsePack(p.shops, 'shops', validateShop, (s) => s.id, rejected); if (shops) packs.shops = shops;
+  const codex = parsePack(p.codexRequests, 'codexRequests', validateCodexRequest, (r) => r.id, rejected); if (codex) packs.codexRequests = codex;
   return {
     version: raw.version,
     publishedAt: typeof raw.publishedAt === 'string' ? raw.publishedAt : '',

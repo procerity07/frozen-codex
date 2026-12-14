@@ -1,3 +1,4 @@
+import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -44,6 +45,7 @@ export default function ProgressionScreen() {
         </>
       )}
       {view === 'Dragon & Glory' && <DetailView essential={<DragonView focus={focus} part="essential" />} advanced={<><DragonView focus={focus} part="advanced" /><GloryView focus={focus} /></>} advancedLabel="Draconic Stones, Lair cost cuts and Building Glory" />}
+      <CodexAsk records={view === 'Equipment' ? ['gear', 'rune', 'totem', 'holystone'] : view === 'Dragon & Glory' ? ['dragon', 'glory'] : ['citadel', 'buildings']} />
     </Screen>
   );
 }
@@ -197,7 +199,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         {[2, 3, 4, 5, 6, 7].filter((f) => f >= base).map((f) => { const st = ascendCosts[kind]?.steps[f]; const mineN = keys.filter((k) => c.pieceStars?.[k] === f).length; return (
           <Text key={f} style={[type.body, { color: st ? palette.text : palette.textMuted }]}>{`${f}★ → ${f + 1}★: ${st ? `${st.spinel.toLocaleString()} Spinel${st.crystal ? ` + ${st.crystal} Crystal` : ''}` : 'not known yet'}${mineN ? `  · ${mineN} of yours` : ''}`}</Text>
         ); })}
-        <Chip label="Help fill the gaps" onPress={() => router.push('/tools/data-gaps')} />
+        <Chip label="Build the Codex" onPress={() => router.push('/tools/build-the-codex')} />
       </CollapsibleSection>
       {about ? <CollapsibleSection title="Data sources and assumptions" initiallyOpen={false}>{about}</CollapsibleSection> : null}
         </>}

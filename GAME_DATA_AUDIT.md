@@ -52,3 +52,14 @@ deliberately not included.
 The days are defined once, on the `royal-arms-race` entry in `src/data/seed/events.ts`. Everything else reads them
 through `royalArmsRaceDays()` / `royalArmsRaceNow()` in `src/lib/schedule.ts` (Home, Today, the planner, the calendar
 and alarms), with slot times and themes from `royalArmsRace` in `src/data/seed/cycles.ts`. Change the days there only.
+
+## Build the Codex: reviewing screenshots
+
+Open requests live in `src/data/seed/codexRequests.ts` and are published in the online data pack (`codexRequests`),
+so they can be added or closed without a new APK. Player submissions arrive in the private Discord channel used by
+"Send info", with the request id, record, category and data version above the screenshots.
+
+1. Check the screenshot against the request. Reject anything unclear; nothing is changed automatically.
+2. Correct the data in `src/data/seed/` and mark the request `status: 'done'` with `completedOn` (it then appears under
+   "Recently completed" for 90 days and stops being shown anywhere else). Use `status: 'review'` to pause a request.
+3. Run `npm run pack` and push: the data pack carries both the correction and the closed request.

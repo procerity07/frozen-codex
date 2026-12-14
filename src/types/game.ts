@@ -495,5 +495,7 @@ export interface DataManifest {
     sophia?: SophiaQuestion[];
     /** Shop advisor data; replaces the bundled shops when present. */
     shops?: Shop[];
+    /** Build the Codex requests; replace the bundled list when present. */
+    codexRequests?: import('@/lib/codex').CodexRequest[];
   };
 }

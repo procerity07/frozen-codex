@@ -1,6 +1,6 @@
 {
-  "version": 186,
-  "publishedAt": "2026-12-14T10:19:59.255Z",
+  "version": 187,
+  "publishedAt": "2026-12-14T14:08:10.316Z",
   "packs": {
     "heroes": [
       {
@@ -16052,6 +16052,806 @@
             "requires": "VIP 13"
           }
         ]
+      }
+    ],
+    "codexRequests": [
+      {
+        "id": "citadel-35-requirements",
+        "category": "Citadel",
+        "title": "Confirm the Citadel Lv. 35 upgrade requirements",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The app lists Wall, Wishing Pool and Dragon Lair at Lv. 34. An earlier player table listed Posthouse instead of Dragon Lair.",
+        "evidence": "Wiki: Wall, Dragon Lair, Wishing Pool. Earlier table: Wall, Wishing Pool, Posthouse.",
+        "where": "Tap the Citadel → Upgrade, while at Citadel Lv. 34.",
+        "capture": [
+          "The Citadel level (34 → 35)",
+          "Every required building and its level",
+          "The resource and item costs"
+        ],
+        "records": [
+          "citadel",
+          "citadel:35"
+        ],
+        "match": {
+          "citadelMin": 34,
+          "citadelMax": 34
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "citadel-41-45-requirements",
+        "category": "Citadel",
+        "title": "Confirm Citadel Lv. 41–45 requirements",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Requirements above Citadel 40 come from community sources and have not been seen in a screenshot.",
+        "where": "Tap the Citadel → Upgrade, at Citadel Lv. 40 or higher.",
+        "capture": [
+          "The current and next Citadel level",
+          "Every required building and its level",
+          "The resource and item costs"
+        ],
+        "records": [
+          "citadel",
+          "citadel:41",
+          "citadel:42",
+          "citadel:43",
+          "citadel:44",
+          "citadel:45"
+        ],
+        "match": {
+          "citadelMin": 40
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "hero-promotion-6-7",
+        "category": "Heroes",
+        "title": "Hero promotion from 6★ to 7★",
+        "status": "missing",
+        "priority": 1,
+        "detail": "The app knows what 5★ → 6★ needs (Lv. 310, +5, hero EXP and T6 books) but not the requirements for 7★.",
+        "where": "Open a 6★ hero → Promote (or Star up).",
+        "capture": [
+          "The hero name and current stars",
+          "The level and enhancement needed",
+          "Every material and quantity"
+        ],
+        "records": [
+          "hero-promotion"
+        ],
+        "match": {
+          "heroStarsMin": 6
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "hero-level-cap-2-star",
+        "category": "Heroes",
+        "title": "Level cap for 2★ heroes",
+        "status": "missing",
+        "priority": 3,
+        "detail": "The highest level a 2★ hero can reach is not recorded.",
+        "where": "Open any 2★ hero at its maximum level → Level up.",
+        "capture": [
+          "The hero stars",
+          "The level and the cap shown"
+        ],
+        "records": [
+          "hero-promotion"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "hero-bond-levels",
+        "category": "Heroes",
+        "title": "Bond EXP for levels 2 to 94",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Bond Lv. 1 (1,000 EXP) and Lv. 95 (330,000 EXP) are known; the levels in between are estimated.",
+        "where": "Open a hero → Bond. Any level helps; note the level and the EXP bar.",
+        "capture": [
+          "The bond level",
+          "The EXP needed for the next level (e.g. 1,250 / 4,000)"
+        ],
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "curio-ascension-unlocks",
+        "category": "Heroes",
+        "title": "What each Curio ascension step unlocks",
+        "status": "missing",
+        "priority": 3,
+        "detail": "Curio ascension costs are known; which star each step reaches and what it unlocks are not.",
+        "where": "Open a hero → Curio → Ascend → Attribute Preview.",
+        "capture": [
+          "The current and next star",
+          "The Spinel and Crystal cost",
+          "What unlocks at the next star"
+        ],
+        "records": [
+          "curio"
+        ],
+        "match": {
+          "heroStarsMin": 5
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "vip-16-plus",
+        "category": "VIP",
+        "title": "VIP 16 and above privileges",
+        "status": "missing",
+        "priority": 3,
+        "detail": "The app lists VIP 1–15 from in-game screens. Higher VIP levels, if the game has them, are not recorded.",
+        "where": "VIP → swipe to VIP 16 or higher.",
+        "capture": [
+          "The VIP level",
+          "The full list of privileges at that level"
+        ],
+        "records": [
+          "vip"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "building-level-1-time",
+        "category": "Buildings",
+        "title": "Build time for new camps and buildings at Lv. 1",
+        "status": "missing",
+        "priority": 3,
+        "detail": "The Lv. 1 build time is missing for Medical Tent, Dragon Lair, the three troop camps, Vehicle Workshop and Wishing Pool.",
+        "where": "Build menu → pick one of those buildings, before placing it.",
+        "capture": [
+          "The building name",
+          "The build time and cost"
+        ],
+        "records": [
+          "buildings"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "training-cost-stacking",
+        "category": "Training",
+        "title": "How training cost reductions add up",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The Training calculator adds cost reductions together. The game might combine them differently.",
+        "where": "A troop camp → Train, with a known cost-reduction bonus active.",
+        "capture": [
+          "The troop tier and amount",
+          "The cost shown",
+          "Your training cost reduction (Lord Details)"
+        ],
+        "records": [
+          "training"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "sophia-new-questions",
+        "category": "Sophia's Test",
+        "title": "Sophia's Test questions the app doesn't know",
+        "status": "missing",
+        "priority": 3,
+        "detail": "If a question isn't found by the search, a screenshot of it (and the right answer, if you know it) lets everyone find it.",
+        "where": "Sophia's Test, on a question the app's search can't find.",
+        "capture": [
+          "The full question",
+          "All answer options"
+        ],
+        "records": [
+          "sophia"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "scoring-al3",
+        "category": "Events",
+        "title": "Ace Lord D3 · Stamina/AP: confirm point values",
+        "status": "verify",
+        "priority": 1,
+        "detail": "Points per item are estimated for: Action Points (per point).",
+        "evidence": "Action Points (per point): 400 per AP",
+        "where": "Ace Lord event → Day 3 → tap the (i) or points table.",
+        "capture": [
+          "The day and its theme",
+          "Each item with its points"
+        ],
+        "records": [
+          "bag-points",
+          "bag:AL3",
+          "event:ace-lord"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "scoring-al4",
+        "category": "Events",
+        "title": "Ace Lord D4 · Training: confirm point values",
+        "status": "verify",
+        "priority": 1,
+        "detail": "Points per item are estimated for: Training Speedup, Universal Speedup.",
+        "evidence": "Training Speedup: 30 per minute · Universal Speedup: 30 per minute",
+        "where": "Ace Lord event → Day 4 → tap the (i) or points table.",
+        "capture": [
+          "The day and its theme",
+          "Each item with its points"
+        ],
+        "records": [
+          "bag-points",
+          "bag:AL4",
+          "event:ace-lord"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "scoring-al5",
+        "category": "Events",
+        "title": "Ace Lord D5 · Draconic & Crest: confirm point values",
+        "status": "verify",
+        "priority": 1,
+        "detail": "Points per item are estimated for: Draconic Holy Water, Refinement Crest.",
+        "evidence": "Draconic Holy Water: 100 per water · Refinement Crest: 1200 per crest",
+        "where": "Ace Lord event → Day 5 → tap the (i) or points table.",
+        "capture": [
+          "The day and its theme",
+          "Each item with its points"
+        ],
+        "records": [
+          "bag-points",
+          "bag:AL5",
+          "event:ace-lord"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "scoring-al6",
+        "category": "Events",
+        "title": "Ace Lord D6 · Essences: confirm point values",
+        "status": "verify",
+        "priority": 1,
+        "detail": "Points per item are estimated for: Gear Essence, Gear Energy Spinel, Gear Energy Crystal, Rune Essence, Rune Spinel, Rune Crystal, Totem Essence, Holystone Essence, Arcane Core (Runic/Totemic).",
+        "evidence": "Gear Essence: 100 per essence · Gear Energy Spinel: 1000 per spinel · Gear Energy Crystal: 5000 per crystal · Rune Essence: 100 per essence · Rune Spinel: 1000 per spinel · Rune Crystal: 5000 per crystal · Totem Essence: 100 per essence · Holystone Essence: 100 per essence · Arcane Core (Runic/Totemic): 50000 per core",
+        "where": "Ace Lord event → Day 6 → tap the (i) or points table.",
+        "capture": [
+          "The day and its theme",
+          "Each item with its points"
+        ],
+        "records": [
+          "bag-points",
+          "bag:AL6",
+          "event:ace-lord"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "scoring-al7",
+        "category": "Events",
+        "title": "Ace Lord D7 · All Speedups: confirm point values",
+        "status": "verify",
+        "priority": 1,
+        "detail": "Points per item are estimated for: Training Speedup, Universal Speedup.",
+        "evidence": "Training Speedup: 15 per minute · Universal Speedup: 15 per minute",
+        "where": "Ace Lord event → Day 7 → tap the (i) or points table.",
+        "capture": [
+          "The day and its theme",
+          "Each item with its points"
+        ],
+        "records": [
+          "bag-points",
+          "bag:AL7",
+          "event:ace-lord"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "scoring-ar4",
+        "category": "Events",
+        "title": "Arms Race D4 · Dragon & Totem: confirm point values",
+        "status": "verify",
+        "priority": 1,
+        "detail": "Points per item are estimated for: Dragon EXP.",
+        "evidence": "Dragon EXP: 15 per 100 EXP",
+        "where": "Arms Race event → Day 4 → tap the (i) or points table.",
+        "capture": [
+          "The day and its theme",
+          "Each item with its points"
+        ],
+        "records": [
+          "bag-points",
+          "bag:AR4",
+          "event:arms-race"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "enhance-gear",
+        "category": "Equipment",
+        "title": "Gear Essence cost per Enhance level",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The Essence needed for each Gear Enhance level is estimated. Any level you can see helps.",
+        "where": "Lord Info → Gear → tap a piece → Enhance.",
+        "capture": [
+          "The current and next Enhance level",
+          "The Essence needed",
+          "Any other material and quantity"
+        ],
+        "records": [
+          "gear",
+          "enhance:gear"
+        ],
+        "match": {
+          "equipLevelMin": 1
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "enhance-rune",
+        "category": "Runes",
+        "title": "Rune Essence cost per Enhance level",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The Essence needed for each Rune Enhance level is estimated. Any level you can see helps.",
+        "where": "Lord Info → Rune → tap a piece → Enhance.",
+        "capture": [
+          "The current and next Enhance level",
+          "The Essence needed",
+          "Any other material and quantity"
+        ],
+        "records": [
+          "rune",
+          "enhance:rune"
+        ],
+        "match": {
+          "equipLevelMin": 1
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "enhance-totem",
+        "category": "Totems",
+        "title": "Totem Essence cost per Enhance level",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The Essence needed for each Totem Enhance level is estimated. Any level you can see helps.",
+        "where": "Lord Info → Totem → tap a piece → Enhance.",
+        "capture": [
+          "The current and next Enhance level",
+          "The Essence needed",
+          "Any other material and quantity"
+        ],
+        "records": [
+          "totem",
+          "enhance:totem"
+        ],
+        "match": {
+          "equipLevelMin": 1
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "enhance-holystone",
+        "category": "Equipment",
+        "title": "Holystone Essence cost per Enhance level",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The Essence needed for each Holystone Enhance level is estimated. Any level you can see helps.",
+        "where": "Lord Info → Holystone → tap a piece → Enhance.",
+        "capture": [
+          "The current and next Enhance level",
+          "The Essence needed",
+          "Any other material and quantity"
+        ],
+        "records": [
+          "holystone",
+          "enhance:holystone"
+        ],
+        "match": {
+          "equipLevelMin": 1
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "ascend-gear-2",
+        "category": "Equipment",
+        "title": "Gear 2★ → 3★ ascension cost",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The Spinel and Crystal needed to take a Gear piece from 2★ to 3★ are not recorded.",
+        "where": "Lord Info → Gear → tap a 2★ piece → Ascend.",
+        "capture": [
+          "The piece and its current stars",
+          "The Spinel and Crystal amounts needed"
+        ],
+        "records": [
+          "gear",
+          "ascend:gear"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "ascend-gear-5",
+        "category": "Equipment",
+        "title": "Gear 5★ → 6★ ascension cost",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The Spinel and Crystal needed to take a Gear piece from 5★ to 6★ are not recorded.",
+        "where": "Lord Info → Gear → tap a 5★ piece → Ascend.",
+        "capture": [
+          "The piece and its current stars",
+          "The Spinel and Crystal amounts needed"
+        ],
+        "records": [
+          "gear",
+          "ascend:gear"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "ascend-gear-7",
+        "category": "Equipment",
+        "title": "Gear 7★ → 8★ ascension cost",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The Spinel and Crystal needed to take a Gear piece from 7★ to 8★ are not recorded.",
+        "where": "Lord Info → Gear → tap a 7★ piece → Ascend.",
+        "capture": [
+          "The piece and its current stars",
+          "The Spinel and Crystal amounts needed"
+        ],
+        "records": [
+          "gear",
+          "ascend:gear"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "ascend-rune-5",
+        "category": "Runes",
+        "title": "Rune 5★ → 6★ ascension cost",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The Spinel and Crystal needed to take a Rune piece from 5★ to 6★ are not recorded.",
+        "where": "Lord Info → Rune → tap a 5★ piece → Ascend.",
+        "capture": [
+          "The piece and its current stars",
+          "The Spinel and Crystal amounts needed"
+        ],
+        "records": [
+          "rune",
+          "ascend:rune"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "ascend-rune-7",
+        "category": "Runes",
+        "title": "Rune 7★ → 8★ ascension cost",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The Spinel and Crystal needed to take a Rune piece from 7★ to 8★ are not recorded.",
+        "where": "Lord Info → Rune → tap a 7★ piece → Ascend.",
+        "capture": [
+          "The piece and its current stars",
+          "The Spinel and Crystal amounts needed"
+        ],
+        "records": [
+          "rune",
+          "ascend:rune"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "ascend-totem-4",
+        "category": "Totems",
+        "title": "Totem 4★ → 5★ ascension cost",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The Spinel and Crystal needed to take a Totem piece from 4★ to 5★ are not recorded.",
+        "where": "Lord Info → Totem → tap a 4★ piece → Ascend.",
+        "capture": [
+          "The piece and its current stars",
+          "The Spinel and Crystal amounts needed"
+        ],
+        "records": [
+          "totem",
+          "ascend:totem"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "ascend-totem-5",
+        "category": "Totems",
+        "title": "Totem 5★ → 6★ ascension cost",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The Spinel and Crystal needed to take a Totem piece from 5★ to 6★ are not recorded.",
+        "where": "Lord Info → Totem → tap a 5★ piece → Ascend.",
+        "capture": [
+          "The piece and its current stars",
+          "The Spinel and Crystal amounts needed"
+        ],
+        "records": [
+          "totem",
+          "ascend:totem"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "ascend-totem-7",
+        "category": "Totems",
+        "title": "Totem 7★ → 8★ ascension cost",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The Spinel and Crystal needed to take a Totem piece from 7★ to 8★ are not recorded.",
+        "where": "Lord Info → Totem → tap a 7★ piece → Ascend.",
+        "capture": [
+          "The piece and its current stars",
+          "The Spinel and Crystal amounts needed"
+        ],
+        "records": [
+          "totem",
+          "ascend:totem"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "ascend-holystone-3",
+        "category": "Equipment",
+        "title": "Holystone 3★ → 4★ ascension cost",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The Spinel and Crystal needed to take a Holystone piece from 3★ to 4★ are not recorded.",
+        "where": "Lord Info → Holystone → tap a 3★ piece → Ascend.",
+        "capture": [
+          "The piece and its current stars",
+          "The Spinel and Crystal amounts needed"
+        ],
+        "records": [
+          "holystone",
+          "ascend:holystone"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "ascend-holystone-6",
+        "category": "Equipment",
+        "title": "Holystone 6★ → 7★ ascension cost",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The Spinel and Crystal needed to take a Holystone piece from 6★ to 7★ are not recorded.",
+        "where": "Lord Info → Holystone → tap a 6★ piece → Ascend.",
+        "capture": [
+          "The piece and its current stars",
+          "The Spinel and Crystal amounts needed"
+        ],
+        "records": [
+          "holystone",
+          "ascend:holystone"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "ascend-holystone-7",
+        "category": "Equipment",
+        "title": "Holystone 7★ → 8★ ascension cost",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The Spinel and Crystal needed to take a Holystone piece from 7★ to 8★ are not recorded.",
+        "where": "Lord Info → Holystone → tap a 7★ piece → Ascend.",
+        "capture": [
+          "The piece and its current stars",
+          "The Spinel and Crystal amounts needed"
+        ],
+        "records": [
+          "holystone",
+          "ascend:holystone"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "bond-group-tidal-court",
+        "category": "Heroes",
+        "title": "Tidal Court bond group members and bonuses",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The Tidal Court members or bonuses have not been confirmed in-game.",
+        "where": "Hero → Bond → Bond group.",
+        "capture": [
+          "The group name",
+          "Every member",
+          "The bonus at each level"
+        ],
+        "records": [
+          "hero-bond",
+          "hero:neptune",
+          "hero:kaira",
+          "hero:sea-goddess",
+          "hero:kaios"
+        ],
+        "match": {
+          "heroOwned": "neptune"
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "bond-group-lucky-hearts",
+        "category": "Heroes",
+        "title": "Lucky Hearts bond group members and bonuses",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The Lucky Hearts members or bonuses have not been confirmed in-game.",
+        "where": "Hero → Bond → Bond group.",
+        "capture": [
+          "The group name",
+          "Every member",
+          "The bonus at each level"
+        ],
+        "records": [
+          "hero-bond",
+          "hero:basilong",
+          "hero:edmund",
+          "hero:aurora",
+          "hero:freya",
+          "hero:eric"
+        ],
+        "match": {
+          "heroOwned": "basilong"
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "dragon-exp-levels",
+        "category": "Dragon",
+        "title": "Dragon EXP for Lv. 49, 55, 56, 57, 58, 59",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The EXP needed to reach these dragon levels is not recorded.",
+        "where": "Dragon's Lair → Dragon → Level up, at one of those levels.",
+        "capture": [
+          "The dragon level",
+          "The EXP bar (current / needed)"
+        ],
+        "records": [
+          "dragon"
+        ],
+        "added": "2026-12-14"
+      },
+      {
+        "id": "glory-citadel",
+        "category": "Buildings",
+        "title": "Citadel: which stat Glory raises",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The app shows \"Troop ATK, DEF and HP\" for Citadel Glory, which has not been confirmed.",
+        "where": "Tap Citadel → Glory.",
+        "capture": [
+          "The building name",
+          "The stat and value Glory raises"
+        ],
+        "records": [
+          "buildings",
+          "glory"
+        ],
+        "match": {
+          "citadelMin": 30
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "glory-vehicle-workshop",
+        "category": "Buildings",
+        "title": "Vehicle Workshop: which stat Glory raises",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The app shows \"Troop ATK, DEF and HP\" for Vehicle Workshop Glory, which has not been confirmed.",
+        "where": "Tap Vehicle Workshop → Glory.",
+        "capture": [
+          "The building name",
+          "The stat and value Glory raises"
+        ],
+        "records": [
+          "buildings",
+          "glory"
+        ],
+        "match": {
+          "citadelMin": 30
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "glory-war-hall",
+        "category": "Buildings",
+        "title": "War Hall: which stat Glory raises",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The app shows \"Troop ATK\" for War Hall Glory, which has not been confirmed.",
+        "where": "Tap War Hall → Glory.",
+        "capture": [
+          "The building name",
+          "The stat and value Glory raises"
+        ],
+        "records": [
+          "buildings",
+          "glory"
+        ],
+        "match": {
+          "citadelMin": 30
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "glory-lookout",
+        "category": "Buildings",
+        "title": "Lookout: which stat Glory raises",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The app shows \"Troop DEF\" for Lookout Glory, which has not been confirmed.",
+        "where": "Tap Lookout → Glory.",
+        "capture": [
+          "The building name",
+          "The stat and value Glory raises"
+        ],
+        "records": [
+          "buildings",
+          "glory"
+        ],
+        "match": {
+          "citadelMin": 30
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "glory-wishing-pool",
+        "category": "Buildings",
+        "title": "Wishing Pool: which stat Glory raises",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The app shows \"Troop HP\" for Wishing Pool Glory, which has not been confirmed.",
+        "where": "Tap Wishing Pool → Glory.",
+        "capture": [
+          "The building name",
+          "The stat and value Glory raises"
+        ],
+        "records": [
+          "buildings",
+          "glory"
+        ],
+        "match": {
+          "citadelMin": 30
+        },
+        "added": "2026-12-14"
+      },
+      {
+        "id": "glory-medical-tent",
+        "category": "Buildings",
+        "title": "Medical Tent: which stat Glory raises",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The app shows \"Not known\" for Medical Tent Glory, which has not been confirmed.",
+        "where": "Tap Medical Tent → Glory.",
+        "capture": [
+          "The building name",
+          "The stat and value Glory raises"
+        ],
+        "records": [
+          "buildings",
+          "glory"
+        ],
+        "match": {
+          "citadelMin": 30
+        },
+        "added": "2026-12-14"
       }
     ]
   }

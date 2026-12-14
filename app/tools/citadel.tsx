@@ -1,3 +1,4 @@
+import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { Split } from '@/components/layout/Split';
 import { Stack } from 'expo-router';
@@ -212,6 +213,7 @@ export default function CitadelPlanner() {
         </>}
       />
       <ConfidenceNote confidence="community" />
+      <CodexAsk records={['citadel', 'vip']} />
     </Screen>
   );
 }
