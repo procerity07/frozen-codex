@@ -9,6 +9,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { civilBonuses } from '@/lib/roster';
 import { fmt, fmtFull, planBuildings, planCitadel, RESOURCE_KEYS, type ResourceKey } from '@/lib/calculators';
 import { NextUpgrades } from '@/components/domain/NextUpgrades';
+import { CitadelRoad } from '@/components/domain/CitadelRoad';
 import { formatDurationShort } from '@/lib/time';
 
 const LABEL: Record<ResourceKey, string> = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Iron', ancientTome: 'Ancient Tome', astronomyTome: 'Astronomy Tome', gloryCodex: 'Glory Codex', goldStatue: 'Gold Statue', silverStatue: 'Silver Statue', apocalypseCodex: 'Apocalypse Codex' };
@@ -89,6 +90,8 @@ export default function CitadelPlanner() {
           <Switch value={withBuildings} onValueChange={() => set({ skipBuildings: withBuildings })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
         </Row>
       </Card>
+
+      <View style={{ marginTop: space.md }}><CitadelRoad from={from} levels={c.buildingLevels} /></View>
 
       <NextUpgrades unsetHint='Level not set, so estimated. Set your levels in My Buildings.' />
 

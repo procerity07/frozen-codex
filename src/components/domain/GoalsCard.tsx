@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Castle, Shield } from 'lucide-react-native';
 import { citadelLevels } from '@/data/seed';
+import { BUILDING_ID } from '@/lib/calculators';
 import { EQUIP_NAME, PIECES, pieceKey } from '@/lib/equipFocus';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, space, type } from '@/theme';
@@ -14,7 +15,7 @@ export function GoalsCard() {
   if (c.levelSet && c.to > c.from) {
     const next = citadelLevels.find((l) => l.level === c.from + 1);
     const req = next?.requires ?? [];
-    const met = req.filter((r) => (c.buildingLevels?.[r.building] ?? 0) >= r.level).length;
+    const met = req.filter((r) => (c.buildingLevels?.[BUILDING_ID[r.building] ?? ''] ?? 0) >= r.level).length;
     rows.push({
       key: 'citadel', icon: Castle, color: palette.gold, title: `Reach Citadel ${c.to}`, href: '/tools/citadel',
       detail: req.length ? `Citadel ${c.from} now · ${met} of ${req.length} building requirements met for Citadel ${c.from + 1}` : `Citadel ${c.from} now`,
