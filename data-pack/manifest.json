@@ -1,6 +1,6 @@
 {
-  "version": 200,
-  "publishedAt": "2026-12-14T16:23:01.147Z",
+  "version": 201,
+  "publishedAt": "2026-12-14T16:25:44.311Z",
   "packs": {
     "heroes": [
       {
@@ -16461,25 +16461,6 @@
         "records": [
           "gear",
           "ascend:gear"
-        ],
-        "added": "2026-12-14"
-      },
-      {
-        "id": "ascend-holystone-3",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Holystone 3★ → 4★ ascension cost",
-        "status": "missing",
-        "priority": 2,
-        "detail": "The Spinel and Crystal needed to take a Holystone piece from 3★ to 4★ are not recorded.",
-        "where": "Lord Info → Holystone → tap a 3★ piece → Ascend.",
-        "capture": [
-          "The piece and its current stars",
-          "The Spinel and Crystal amounts needed"
-        ],
-        "records": [
-          "holystone",
-          "ascend:holystone"
         ],
         "added": "2026-12-14"
       },
