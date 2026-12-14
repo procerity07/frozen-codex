@@ -28,6 +28,16 @@ export function PointsPlanner({ prefix }: { prefix: 'AL' | 'AR' }) {
   const dayNo = Number(day.slice(2));
   const phases = isAL ? aceLordDayPhases[dayNo] ?? aceLordPhases : armsRaceDayPhases[dayNo] ?? armsRacePhases;
   const progress = phaseProgress(earned + result.total, phases);
+  // Reverse: from points already earned, how many of one item reach a chosen phase.
+  const [targetPhase, setTargetPhase] = useState<number | null>(null);
+  const target = phases.find((p) => p.phase === targetPhase) ?? phases.find((p) => p.points > earned) ?? null;
+  const need = target ? Math.max(0, target.points - earned) : 0;
+  const reverse = bagItems.filter((i) => i.points[day]).map((i) => {
+    const per = i.points[day]!;
+    const n = Math.ceil(need / per);
+    const have = inv[i.id] ?? 0;
+    return { i, per, n, have };
+  });
 
   return (
     <View>
@@ -51,6 +61,29 @@ export function PointsPlanner({ prefix }: { prefix: 'AL' | 'AR' }) {
           </>
         ) : null}
       </Card>
+
+      {(isAL || isAR) && target ? (
+        <>
+          <SectionHeader title="Items needed for a phase" />
+          <Card>
+            <Text style={type.caption}>Uses "Points already earned" above. Pick a phase to see how many of each item reach it on its own.</Text>
+            <ChipRow>{phases.map((p) => <Chip key={p.phase} label={`Phase ${p.phase}`} active={p.phase === target.phase} onPress={() => setTargetPhase(p.phase)} color={isAL ? palette.gold : palette.cyan} />)}</ChipRow>
+            <Text style={[type.bodySecondary, { marginTop: space.xs }]}>{need ? `${fmtFull(need)} pts to Phase ${target.phase} (${fmt(target.points)})` : `Phase ${target.phase} already reached.`}</Text>
+            {need ? reverse.map(({ i, per, n, have }) => (
+              <Row key={i.id} style={{ justifyContent: 'space-between', marginTop: 6 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={type.body}>{i.label}</Text>
+                  <Text style={type.caption}>{fmtFull(per)} pts / {i.unit}{have ? ` · you have ${fmtFull(have)}` : ''}</Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={[type.numberSmall, { color: palette.gold }]}>{fmtFull(n)}</Text>
+                  {have ? <Text style={[type.caption, { color: have >= n ? palette.success : palette.textMuted }]}>{have >= n ? `${fmtFull(have - n)} left over` : `${fmtFull(n - have)} short`}</Text> : null}
+                </View>
+              </Row>
+            )) : null}
+          </Card>
+        </>
+      ) : null}
 
       {isAL || isAR ? (
         <>
