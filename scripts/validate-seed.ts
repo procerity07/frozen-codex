@@ -3,6 +3,7 @@ import { formatDuration as fmtDur } from '../src/lib/time';
 import { skillsCheckedInGame } from '../src/lib/heroData';
 import { normalizeLegend, outpostAreas } from '../src/lib/hive';
 import { recommendMarch } from '../src/lib/march';
+import { ascendCosts } from '../src/data/seed/progression';
 import { isRuleLine } from '../src/lib/eventSections';
 import { combineReads, findAnchors, parsePlus, slotRects, SCAN_STEPS } from '../src/lib/equipScan';
 import { todayEventRows, nextRun } from '../src/lib/todayEvents';
@@ -62,6 +63,7 @@ for (const c of seed.cycleDays) ok(eventIds.has(c.eventId), `cycle days unknown 
 for (const b of seed.bagItems) for (const k of Object.keys(b.points)) ok(k in seed.bagDayLabels, `bag item ${b.id} unknown day ${k}`);
 ok(seed.citadelLevels.length === 45, 'citadel must have 45 levels');
 ok(seed.gloryBuildings.length === 14 && !seed.gloryBuildings.some((g) => g.building === 'Medical Tent'), 'glory buildings must be the 14 in the in-game Glory Level list');
+ok(ascendCosts.holystone!.start === 3 && Object.keys(ascendCosts.holystone!.steps).every((k) => Number(k) >= 3), 'holystones start at 3★ (no 2★ holystones in-game)');
 ok(seed.shops.length === 13, 'shops must be 13');
 for (const s of seed.shops) ok(new Set(s.items.map((x) => x.name)).size === s.items.length, `${s.id}: item names must be unique`);
 ok(seed.bondLevels.length === 95 && seed.bondLevels[0]!.expToNext === 1000 && seed.bondLevels[94]!.expToNext === 330000 && seed.bondLevels[0]!.title === 'Stranger' && seed.bondLevels[79]!.title === 'Confidant', 'bond levels match wiki endpoints');
