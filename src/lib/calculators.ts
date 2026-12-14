@@ -58,8 +58,25 @@ export interface BuildBonuses {
   civilSpeedPct: number; builderGearPct: number; vipPct: number; institutePct: number; costReductionPct: number;
   /** Flat amount taken off each upgrade's cost (e.g. William, Chloe), per resource. */
   flatCut?: Partial<Record<'food' | 'wood' | 'stone' | 'iron', number>>;
+  /** Cost cut per resource (Lord Details lists food, wood, stone and iron separately). Overrides costReductionPct for that resource. */
+  costPctBy?: Partial<Record<'food' | 'wood' | 'stone' | 'iron', number>>;
   /** Boosts switched off are ignored without losing their value. */
   off?: Partial<Record<'civilSpeedPct' | 'builderGearPct' | 'vipPct' | 'institutePct' | 'costReductionPct' | 'flatCut', boolean>>;
+}
+
+/** Total construction speed % from the boosts that are switched on (they add together). */
+export function buildSpeedPct(b: BuildBonuses): number {
+  const on = (k: keyof NonNullable<BuildBonuses['off']>) => !b.off?.[k];
+  return (['civilSpeedPct', 'builderGearPct', 'vipPct', 'institutePct'] as const).reduce((t, k) => t + (on(k) ? Math.max(0, Number.isFinite(b[k]) ? b[k] : 0) : 0), 0);
+}
+/** One resource's construction cost after the cuts that are switched on (verified formula, see modifiers.ts). */
+export function buildCostOf(base: number, k: string, b: BuildBonuses): number {
+  if (!base) return 0;
+  const cutOn = !b.off?.costReductionPct;
+  const byRes = (b.costPctBy as Record<string, number> | undefined)?.[k];
+  const pct = cutOn ? Math.max(0, (byRes ?? b.costReductionPct) || 0) : 0;
+  const flat = !b.off?.flatCut ? Math.max(0, (b.flatCut as Record<string, number> | undefined)?.[k] ?? 0) : 0;
+  return applyCost(base, pct, flat);
 }
 
 export interface CitadelPlan {
@@ -78,20 +95,12 @@ export interface CitadelPlan {
 
 export function planCitadel(all: CitadelLevel[], from: number, to: number, owned: Partial<Record<ResourceKey, number>>, b: BuildBonuses): CitadelPlan {
   const levels = all.filter((l) => l.level > from && l.level <= to);
-  const on = (k: keyof NonNullable<BuildBonuses['off']>) => !b.off?.[k];
-  const pct = (k: 'civilSpeedPct' | 'builderGearPct' | 'vipPct' | 'institutePct' | 'costReductionPct') => (on(k) ? Math.max(0, b[k] || 0) : 0);
-  const costMult = Math.max(0, 1 - Math.min(100, pct('costReductionPct')) / 100);
   const totals = Object.fromEntries(RESOURCE_KEYS.map((k) => [k, 0])) as Record<ResourceKey, number>;
-  for (const l of levels) for (const k of RESOURCE_KEYS) {
-    const base = l.cost[k] ?? 0;
-    if (!base) continue;
-    const flat = on('flatCut') ? Math.max(0, (b.flatCut as Record<string, number> | undefined)?.[k] ?? 0) : 0;
-    totals[k] += applyCost(base, pct('costReductionPct'), flat);
-  }
+  for (const l of levels) for (const k of RESOURCE_KEYS) totals[k] += buildCostOf(l.cost[k] ?? 0, k, b);
   const deficit = Object.fromEntries(RESOURCE_KEYS.map((k) => [k, Math.max(0, totals[k] - (owned[k] ?? 0))])) as Record<ResourceKey, number>;
   const baseSeconds = levels.reduce((s, l) => s + (l.baseSeconds ?? 0), 0);
   const unknownTimeLevels = levels.filter((l) => l.baseSeconds === null).map((l) => l.level);
-  const speed = 1 + (pct('civilSpeedPct') + pct('builderGearPct') + pct('vipPct') + pct('institutePct')) / 100;
+  const speed = 1 + buildSpeedPct(b) / 100;
   const have = new Set(levels.map((l) => l.level));
   const missingLevels: number[] = [];
   for (let n = Math.floor(from) + 1; n <= to; n++) if (!have.has(n)) missingLevels.push(n);
@@ -122,10 +131,7 @@ export function planBuildings(
     if (l.level <= from) had.set(id, Math.max(had.get(id) ?? 0, r.level));
     else if (l.level <= to && r.level > (need.get(id)?.level ?? 0)) need.set(id, { name: r.building, level: r.level });
   }
-  const on = (k: keyof NonNullable<BuildBonuses['off']>) => !b.off?.[k];
-  const pct = (k: 'civilSpeedPct' | 'builderGearPct' | 'vipPct' | 'institutePct' | 'costReductionPct') => (on(k) ? Math.max(0, b[k] || 0) : 0);
-  const costMult = Math.max(0, 1 - Math.min(100, pct('costReductionPct')) / 100);
-  const speed = 1 + (pct('civilSpeedPct') + pct('builderGearPct') + pct('vipPct') + pct('institutePct')) / 100;
+  const speed = 1 + buildSpeedPct(b) / 100;
   const out: BuildingStep[] = [];
   for (const [id, n] of need) {
     const start = current?.[id] ?? Math.max(had.get(id) ?? 0, from - 1);
@@ -139,8 +145,7 @@ export function planBuildings(
       const cost: Record<string, number> = {};
       for (const k of RESOURCE_KEYS) {
         const base = r.cost[k] ?? 0; if (!base) continue;
-        const flat = on('flatCut') ? Math.max(0, (b.flatCut as Record<string, number> | undefined)?.[k] ?? 0) : 0;
-        cost[k] = applyCost(base, pct('costReductionPct'), flat); totals[k] += cost[k];
+        cost[k] = buildCostOf(base, k, b); totals[k] += cost[k];
       }
       baseSeconds += r.seconds ?? 0;
       levels.push({ level: lv, cost, seconds: r.seconds === null ? null : r.seconds / speed });
@@ -236,8 +241,8 @@ export function recommendUpgrades(
     if (!level.has(id)) { const c = current?.[id]; if (c === undefined) assumed.add(id); level.set(id, c ?? had.get(id) ?? citadel); }
     return level.get(id)!;
   };
-  const speed = 1 + ((b.civilSpeedPct || 0) + (b.builderGearPct || 0) + (b.vipPct || 0) + (b.institutePct || 0)) / 100;
-  const mult = Math.max(0, 1 - Math.min(90, b.costReductionPct || 0) / 100);
+  // Same switches, per-resource cuts and flat cuts as the Citadel Planner.
+  const speed = 1 + buildSpeedPct(b) / 100;
   const left: Record<string, number> = { ...owned } as Record<string, number>;
   const out: UpgradeTip[] = []; const seen = new Set<string>();
   const raise = (id: string, to: number, reason: string, depth = 0) => {
@@ -250,7 +255,7 @@ export function recommendUpgrades(
         if (qid && qid !== 'citadel' && lv(qid) < q.level) raise(qid, q.level, `Needed for ${names[id] ?? id} Lv. ${next}${/not checked/.test(row?.requires ?? '') ? ' (likely; not checked in-game)' : ''}`, depth + 1);
       }
       const cost: Record<string, number> = {};
-      for (const [k, v] of Object.entries(row?.cost ?? {})) cost[k] = Math.round(v * mult);
+      for (const [k, v] of Object.entries(row?.cost ?? {})) cost[k] = buildCostOf(v, k, b);
       const affordable = Object.entries(cost).every(([k, v]) => (left[k] ?? 0) >= v);
       if (affordable) for (const [k, v] of Object.entries(cost)) left[k] = (left[k] ?? 0) - v;
       out.push({ id, name: names[id] ?? id, from: next - 1, level: next, reason, cost, seconds: row?.seconds == null ? null : row.seconds / speed, assumed: assumed.has(id), affordable });
@@ -259,7 +264,7 @@ export function recommendUpgrades(
   };
   for (const r of target.requires) { const id = BUILDING_ID[r.building]; if (id) raise(id, r.level, `Needed for Citadel Lv. ${target.level}`); }
   const cc: Record<string, number> = {};
-  for (const [k, v] of Object.entries(target.cost as unknown as Record<string, number>)) if (v) cc[k] = Math.round(v * mult);
+  for (const [k, v] of Object.entries(target.cost as unknown as Record<string, number>)) if (v) cc[k] = buildCostOf(v, k, b);
   out.push({ id: 'citadel', name: 'Citadel', from: citadel, level: target.level, reason: 'Your next Citadel level', cost: cc, seconds: target.baseSeconds == null ? null : target.baseSeconds / speed, assumed: false, affordable: Object.entries(cc).every(([k, v]) => (left[k] ?? 0) >= v) });
   // Consecutive levels of one building become one step.
   const merged: UpgradeTip[] = [];

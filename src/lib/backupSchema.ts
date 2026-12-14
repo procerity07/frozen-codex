@@ -13,6 +13,7 @@ import type { BuildBonuses } from '@/lib/calculators';
 import type { AppState, CurioChoice } from '@/store/useAppStore';
 
 /** Backup file format version written by this app. Bump it and add a step to MIGRATIONS when the format changes. */
+import { BONUS_CATEGORIES, COST_RESOURCES, type BonusPreset, type BonusSettings, type CustomBonus } from '@/lib/bonuses';
 export const BACKUP_SCHEMA = 1;
 
 type Ctx = { path: string; warn: (msg: string) => void };
@@ -124,8 +125,9 @@ const allianceTime: Schema<AllianceTime> = (v, c) => {
 const bonuses = obj<BuildBonuses>({
   civilSpeedPct: pct, builderGearPct: pct, vipPct: pct, institutePct: pct, costReductionPct: num(0, 100, false),
   flatCut: obj({ food: count, wood: count, stone: count, iron: count }, undefined, ['food', 'wood', 'stone', 'iron']),
+  costPctBy: obj({ food: num(0, 100, false), wood: num(0, 100, false), stone: num(0, 100, false), iron: num(0, 100, false) }, undefined, ['food', 'wood', 'stone', 'iron']),
   off: rec(bool, 10),
-}, { civilSpeedPct: 0, builderGearPct: 0, vipPct: 0, institutePct: 0, costReductionPct: 0 }, ['flatCut', 'off']);
+}, { civilSpeedPct: 0, builderGearPct: 0, vipPct: 0, institutePct: 0, costReductionPct: 0 }, ['flatCut', 'costPctBy', 'off']);
 const levels = rec(num(0, 1000));
 const citadel = obj<AppState['citadel']>({
   from: num(1, 100), to: num(1, 100), owned: rec(count, 50), bonuses: bonuses as Schema<BuildBonuses>,
@@ -198,6 +200,11 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     speedups: rec(count, 100),
     relocated: rec(arr(str(120), 200), 50),
     wishlist: rec(obj({ stars: num(1, 7), enhancement: num(0, 8) }), 200),
+    bonusSettings: obj<BonusSettings>({
+      includeRecorded: bool,
+      custom: arr(obj<CustomBonus>({ id: str(40), label: str(60), category: oneOf(BONUS_CATEGORIES), value: num(0, 2000, false), resource: oneOf(COST_RESOURCES), enabled: bool, expiresAt: num(0, 1e14) }, undefined, ['resource', 'expiresAt']), 50),
+      presets: arr(obj<BonusPreset>({ id: str(40), name: str(40), includeRecorded: bool, bonuses: arr(obj<BonusPreset['bonuses'][number]>({ label: str(60), category: oneOf(BONUS_CATEGORIES), value: num(0, 2000, false), resource: oneOf(COST_RESOURCES), enabled: bool, hours: num(1, 24 * 365) }, undefined, ['resource', 'hours']), 50) }), 20),
+    }, { includeRecorded: false, custom: [], presets: [] }),
     codexPrefs: obj({ off: bool, snoozeUntil: num(0, 1e14), dismissed: rec(num(-1, 1e14), 500), submitted: rec(str(40), 500) }, { off: false, snoozeUntil: 0, dismissed: {}, submitted: {} }),
     formations: rec(obj({ name: str(60), troop: str(20), heroIds: arr(str(80), 5), at: num(0, 1e14, false) }), 30),
     soulficeChoice: rec(soulfice, 500),

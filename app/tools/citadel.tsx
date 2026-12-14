@@ -1,3 +1,4 @@
+import { BonusPanel, useEffectiveBuild } from '@/components/domain/BonusPanel';
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { Split } from '@/components/layout/Split';
@@ -21,10 +22,11 @@ export default function CitadelPlanner() {
   const from = Math.min(Math.max(1, c.from || 1), CITADEL_MAX);
   const atMax = from >= CITADEL_MAX;
   const to = atMax ? CITADEL_MAX : Math.min(Math.max(from + 1, c.to || 0), CITADEL_MAX);
-  const plan = planCitadel(citadelLevels, from, to, c.owned, c.bonuses);
+  const eff = useEffectiveBuild();
+  const plan = planCitadel(citadelLevels, from, to, c.owned, eff.bonuses);
   const b = c.bonuses;
   const withBuildings = !c.skipBuildings;
-  const steps = planBuildings(citadelLevels, from, to, c.buildingLevels, buildingCosts, b);
+  const steps = planBuildings(citadelLevels, from, to, c.buildingLevels, buildingCosts, eff.bonuses);
   const grand = Object.fromEntries(RESOURCE_KEYS.map((k) => [k, plan.totals[k] + (withBuildings ? steps.reduce((t, x) => t + x.totals[k], 0) : 0)])) as Record<ResourceKey, number>;
   // Levels with no recorded cost are left out, so the totals are then a known minimum rather than the full cost.
   const gaps = [...plan.missingLevels.map((n) => `Citadel ${n}`), ...(withBuildings ? steps.flatMap((x) => x.missing.map((n) => `${x.name} ${n}`)) : [])];
@@ -44,7 +46,7 @@ export default function CitadelPlanner() {
     if (m) heroFlat[m[1]!.toLowerCase() as keyof typeof heroFlat] += Math.abs(x.value);
   }
   const hasHeroFlat = Object.values(heroFlat).some(Boolean);
-  const setB = (k: 'civilSpeedPct' | 'builderGearPct' | 'vipPct' | 'institutePct' | 'costReductionPct', v: number) => set({ bonuses: { ...b, [k]: v } });
+  const setB = (k: 'civilSpeedPct' | 'builderGearPct' | 'vipPct' | 'institutePct' | 'costReductionPct', v: number) => set({ bonuses: { ...b, [k]: v, ...(k === 'costReductionPct' ? { costPctBy: undefined } : {}) } }); // one typed cut replaces per-resource ones
   const flat = b.flatCut ?? {};
   const setFlat = (k: keyof typeof heroFlat, v: number) => set({ bonuses: { ...b, flatCut: { ...flat, [k]: v } } });
   const isOn = (k: keyof NonNullable<typeof b.off>) => !b.off?.[k];
@@ -99,12 +101,9 @@ export default function CitadelPlanner() {
 </>} right={<>
       <SectionHeader title={gaps.length ? 'What you need (known minimum)' : 'What you need'} subtitle={`Citadel ${from} → ${to}${withBuildings && steps.length ? ' plus buildings' : ''} · type what you own`} />
       {gaps.length ? <Text style={[type.caption, { color: palette.gold, marginBottom: space.sm }]}>{`No cost recorded yet for ${gaps.slice(0, 6).join(', ')}${gaps.length > 6 ? ` and ${gaps.length - 6} more` : ''}. Those levels are not counted, so the real cost is higher.`}</Text> : null}
-      {(() => {
-        // Base costs come from game data; the table shows them with your recorded cuts. Shown in both modes.
-        const cut = !b.off?.costReductionPct && b.costReductionPct ? b.costReductionPct : 0;
-        const flatOn = !b.off?.flatCut && Object.values(b.flatCut ?? {}).some((v) => v);
-        return <Text style={[type.caption, { marginBottom: space.sm }]}>{cut || flatOn ? `Base game costs with your recorded cost cuts applied (${[cut ? `−${cut}%` : '', flatOn ? 'flat hero cuts' : ''].filter(Boolean).join(', ')}). ` : 'Base game costs, no cost cuts recorded. '}Bonuses you haven't recorded (temporary buffs, alliance, titles) can change the in-game amount.</Text>;
-      })()}
+      <Text style={[type.caption, { marginBottom: space.xs }]}>Base game costs with the bonuses below applied. Bonuses you haven't entered (alliance, titles, buffs) can change the in-game amount.</Text>
+      <BonusPanel r={eff.speed} extra={eff.cost} />
+      <View style={{ height: space.sm }} />
       <Card style={{ paddingVertical: space.sm }}>
         <Row style={{ paddingVertical: 6 }}>
           <Text style={[type.caption, { flex: 1.3 }]}>Item</Text>
@@ -162,7 +161,7 @@ export default function CitadelPlanner() {
 
       <SpeedupCalc needSeconds={plan.netSeconds} label={`Citadel ${from} → ${to}`} />
 
-      <CollapsibleSection title="Boosts" subtitle={`Build speed +${Math.round((plan.speed - 1) * 100)}%${isOn('costReductionPct') && b.costReductionPct ? ` · cost −${b.costReductionPct}%` : ''} · switch each on or off`}>
+      <CollapsibleSection title="Boosts" subtitle={`Build speed +${Math.round(eff.speed.total * 10) / 10}%${Math.max(0, ...Object.values(eff.cost.byResource ?? {})) ? ` · cost −${Math.max(0, ...Object.values(eff.cost.byResource ?? {}))}%` : ''} · switch each on or off`}>
 
       <Card>
         <Text style={type.heading}>Build speed</Text>
@@ -178,6 +177,7 @@ export default function CitadelPlanner() {
 
         <Text style={[type.heading, { marginTop: space.lg }]}>Cheaper upgrades</Text>
         {boost('costReductionPct', 'Cost reduction', "Percentage cuts, e.g. Dragon's Lair or events")}
+        {b.costPctBy ? <Text style={[type.caption, { marginTop: 4 }]}>{`Per-resource cuts from My overall stats: ${Object.entries(b.costPctBy).map(([k, v]) => `${k} −${v ?? 0}%`).join(', ')}. Typing a cost reduction above replaces them.`}</Text> : null}
         <Row style={{ marginTop: space.md, justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ flex: 1 }}>
             <Text style={type.body}>Flat cut per upgrade</Text>

@@ -1,3 +1,4 @@
+import { EMPTY_BONUS_SETTINGS, type BonusSettings } from '@/lib/bonuses';
 import { EMPTY_PREFS, type CodexPrefs } from '@/lib/codex';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
@@ -85,6 +86,9 @@ export interface AppState {
   wishlist: Record<string, { stars: number; enhancement: number }>;
   /** Build the Codex: dismissed, snoozed and sent requests. Device-only, never synced. */
   codexPrefs: CodexPrefs;
+  /** Custom/temporary bonuses and presets for calculators. Device-only: never synced or part of the game profile. */
+  bonusSettings: BonusSettings;
+  setBonusSettings: (b: BonusSettings) => void;
   setCodexPrefs: (p: CodexPrefs) => void;
   setWish: (heroId: string, w: { stars: number; enhancement: number } | null) => void;
 
@@ -183,6 +187,7 @@ export const defaultState: PersistedState = {
   wishlist: {},
   relocated: {},
   codexPrefs: EMPTY_PREFS,
+  bonusSettings: EMPTY_BONUS_SETTINGS,
   soulficeChoice: {},
 };
 
@@ -194,7 +199,7 @@ export const PROFILE_META = ['profiles', 'activeProfile', 'profileData'] as cons
 /** Shared by every profile on this device: app settings, alerts and reminders (phone alarms can't belong to one profile). */
 /** Most tools Home has room for (one more tile is "All tools"). Starring is capped at the same number. */
 export const MAX_FAVOURITES = 7;
-export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs'] as const;
+export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings'] as const;
 /** Everything that belongs to one game account. */
 export const PROFILE_KEYS = (Object.keys(defaultState) as (keyof PersistedState)[])
   .filter((k) => !(PROFILE_META as readonly string[]).includes(k) && !(DEVICE_KEYS as readonly string[]).includes(k));
@@ -221,6 +226,7 @@ export const useAppStore = create<AppState>()(
       toggleRelocated: (hiveId, key) => { const cur = get().relocated[hiveId] ?? []; const next = key === null ? [] : cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key]; set({ relocated: { ...get().relocated, [hiveId]: next } }); },
       setWish: (heroId, w) => { const n = { ...get().wishlist }; if (w) n[heroId] = w; else delete n[heroId]; set({ wishlist: n }); },
       setCodexPrefs: (p) => set({ codexPrefs: p }),
+      setBonusSettings: (b) => set({ bonusSettings: b }),
       removeFormation: (id) => { const n = { ...get().formations }; delete n[id]; set({ formations: n }); },
       setSpeedup: (m, qty) => set({ speedups: { ...get().speedups, [m]: Math.max(0, Math.floor(qty) || 0) } }),
       setMyStat: (key, value) => set({ myStats: { ...get().myStats, [key]: value } }),

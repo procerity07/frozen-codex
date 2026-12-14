@@ -85,3 +85,31 @@ titles and temporary buffs can all change costs and times. `src/lib/modifiers.ts
   through a verified formula and then accepted, go into `src/data/seed`. Observed or modified values never replace base
   data, and calculators only apply bonuses to base values (`personalise` refuses anything else), so nothing is cut twice.
 - A newly confirmed bonus rule goes in `FORMULAS` (separate from the costs), with the evidence in a comment.
+
+## Personal bonuses in calculators (`src/lib/bonuses.ts`)
+
+Calculators share one bonus system. Sources, kept apart and labelled in the app:
+- **Recorded**: Lord Details totals from My Castle › My overall stats (`myStats`). Used only when the player switches
+  "Use recorded totals" on. They already include heroes, VIP, research, gear and buffs active when copied, so they
+  **replace** the matching values typed into a calculator (no double counting). A total not recorded is shown as unknown,
+  never as zero.
+- **Entered in calculator**: e.g. the Citadel Planner's civil/gear/VIP/institute fields, the Training speed field.
+- **Custom / temporary**: added on the My bonuses page; temporary ones end on their own and are ignored once expired.
+  Presets save a set of them. All of this is device-only (`bonusSettings` in `DEVICE_KEYS`): never synced, never part of
+  the castle profile, never publishable.
+
+Formula status (shown next to every result): construction speed adds and divides time (verified); construction cost
+cuts are verified for one cut, several cuts assumed to add; training, research and healing are assumed; gathering is
+recorded only (no calculator). Speed is always applied as base ÷ (1 + total %), never as a percentage taken off.
+
+Fixed during the audit: "Use in planner" applied the *food* construction cost % to every resource (Lord Details lists
+food, wood, stone and iron separately; now `costPctBy`), and the "Your next upgrade" list ignored flat hero cuts and the
+on/off switches. Both now use the same `buildCostOf` / `buildSpeedPct` as the Citadel Planner.
+
+Number provenance (`Provenance` in `modifiers.ts`): verified game data and values derived with a verified formula and
+accepted are the only ones `canPublish` allows. Screenshot-read (OCR), player-entered and temporary calculator values
+are for personal calculations only.
+
+The website's send function formats Discord messages with `src/lib/submitFormat.ts` (tested in
+`scripts/test-bonuses.ts`). It is deployed by Cloudflare Pages on every push to `main`; check the "Cloudflare Pages"
+check on the commit for the deployed version.

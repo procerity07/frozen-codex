@@ -1,3 +1,4 @@
+import { BonusPanel, useResolved } from '@/components/domain/BonusPanel';
 import { useEffect, useState } from 'react';
 import { Split } from '@/components/layout/Split';
 import { Pressable, Switch, Text, View } from 'react-native';
@@ -43,8 +44,12 @@ export function TrainingCalc() {
 
   const costDown = (s.costDown ?? 0) > 0;
   // Cost reductions are added together (assumed; the in-game stacking rule is not verified).
-  const totalCut = Math.min(100, (s.costCutPct ?? 0) + (costDown ? COST_DOWN_PCT : 0));
-  const r = trainingCost({ count: s.count ?? 0, perTroop: per, speedPct: s.speedPct ?? 0, costCutPct: totalCut, capacity: s.capacity ?? 0 }, tier);
+  // Shared bonuses: the typed values, recorded Lord Details training speed (if chosen) and custom/temporary bonuses.
+  const speedR = useResolved('trainSpeed', [{ label: 'Training speed you entered', value: s.speedPct ?? 0, origin: 'planner' }]);
+  const cutR = useResolved('trainCost', [{ label: 'Cost cut you entered', value: s.costCutPct ?? 0, origin: 'planner' }, ...(costDown ? [{ label: 'Cost Down talent', value: COST_DOWN_PCT, origin: 'planner' as const }] : [])]);
+  const totalCut = Math.min(100, cutR.total);
+  const speedPct = speedR.total;
+  const r = trainingCost({ count: s.count ?? 0, perTroop: per, speedPct, costCutPct: totalCut, capacity: s.capacity ?? 0 }, tier);
   const canAfford = affordable({ food: s.haveFood, wood: s.haveWood, stone: s.haveStone, iron: s.haveIron }, per, totalCut);
   // Costs never typed in are unknown, not free: results then show a known minimum. A cost typed as 0 counts.
   const missing = RESOURCES.filter((k) => saved.trainingCosts?.[costKey(k)] === undefined);
@@ -110,18 +115,20 @@ export function TrainingCalc() {
       {dm === 'essential' ? (
         <Card style={{ padding: space.md }}>
           <Text style={type.heading}>Boosts used in this result</Text>
-          <Row style={{ justifyContent: 'space-between', marginTop: 4 }}><Text style={type.bodySecondary}>Training speed bonus</Text><Text style={type.number}>{`+${s.speedPct ?? 0}%`}</Text></Row>
+          <Row style={{ justifyContent: 'space-between', marginTop: 4 }}><Text style={type.bodySecondary}>Training speed bonus</Text><Text style={type.number}>{`+${speedPct}%`}</Text></Row>
           <Row style={{ justifyContent: 'space-between' }}><Text style={type.bodySecondary}>Resource cost cut</Text><Text style={type.number}>{`−${totalCut}%${costDown ? ' (with Cost Down)' : ''}`}</Text></Row>
           {s.capacity ? <Row style={{ justifyContent: 'space-between' }}><Text style={type.bodySecondary}>Batch size</Text><Text style={type.number}>{fmtFull(s.capacity)}</Text></Row> : null}
           <Row style={{ justifyContent: 'space-between', marginTop: space.sm }}>
-            <Text style={[type.caption, { color: s.speedPct || totalCut ? palette.success : palette.textMuted, flex: 1 }]}>{s.speedPct || totalCut ? 'Using your saved boosts. Check temporary talents are still on in-game.' : 'No boosts saved.'}</Text>
+            <Text style={[type.caption, { color: speedPct || totalCut ? palette.success : palette.textMuted, flex: 1 }]}>{s.speedPct || totalCut ? 'Using your saved boosts. Check temporary talents are still on in-game.' : 'No boosts saved.'}</Text>
             <Pressable accessibilityRole="button" onPress={() => setDm('advanced')} hitSlop={8}><Text style={[type.body, { color: palette.cyan }]}>Edit boosts</Text></Pressable>
           </Row>
         </Card>
       ) : null}
+      <BonusPanel r={speedR} extra={cutR} />
       </>}
       advanced={<>
       <SectionHeader title="Your bonuses" subtitle="Speed, cost cuts and batch size. Saved values count in both views." />
+      <BonusPanel r={speedR} extra={cutR} />
       <Card>
         <Row>
           <NumberField label="Training speed bonus" value={s.speedPct ?? 0} onChange={(v) => set('speedPct', v)} max={10000} decimal suffix="%" />

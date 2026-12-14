@@ -164,7 +164,9 @@ export function MyStatsCard() {
     bonuses: {
       ...citadel.bonuses,
       civilSpeedPct: v('buildSpeed'), builderGearPct: 0, vipPct: 0, institutePct: 0,
-      costReductionPct: v('buildCostPct'),
+      // Lord Details lists a separate % per resource; the food one was used for every resource before.
+      costReductionPct: 0,
+      costPctBy: { food: v('buildCostPct'), wood: v('buildWoodPct'), stone: v('buildStonePct'), iron: v('buildIronPct') },
       flatCut: { food: v('buildFood'), wood: v('buildWood'), stone: v('buildStone'), iron: v('buildIron') },
       off: {},
     },

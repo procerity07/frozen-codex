@@ -139,3 +139,11 @@ export function personalise(value: { amount: number; class: ValueClass }, cutPct
   if (value.class !== 'base' && value.class !== 'derived') return null;
   return { base: value.amount, estimate: applyCost(value.amount, cutPct, flat), note: 'Uses your recorded bonuses. Bonuses you haven\'t recorded (temporary buffs, alliance, titles) may change the in-game amount.' };
 }
+
+/** Where a number came from. Only the first two may ever be published as game data. */
+export type Provenance = 'verified' | 'derived-accepted' | 'ocr-player' | 'manual-player' | 'temporary-assumption' | 'unverified';
+export const PROVENANCE_LABEL: Record<Provenance, string> = {
+  verified: 'Verified game data', 'derived-accepted': 'Worked out with a verified formula and accepted', 'ocr-player': 'Read from your screenshot',
+  'manual-player': 'Entered by you', 'temporary-assumption': 'Temporary calculator value', unverified: 'Unverified',
+};
+export const canPublish = (p: Provenance) => p === 'verified' || p === 'derived-accepted';

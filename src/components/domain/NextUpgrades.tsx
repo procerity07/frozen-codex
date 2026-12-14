@@ -1,3 +1,4 @@
+import { useEffectiveBuild } from '@/components/domain/BonusPanel';
 import { Text, View } from 'react-native';
 import { citadelLevels, buildingCosts, CITADEL_MAX } from '@/data/seed';
 import { palette, space, type } from '@/theme';
@@ -15,9 +16,10 @@ export const costLine = (cost: Record<string, number>) => RESOURCE_KEYS.filter((
 /** The next upgrades to reach the next Citadel level, prerequisites first. */
 export function NextUpgrades({ unsetHint }: { unsetHint: string }) {
   const c = useAppStore((s) => s.citadel);
+  const eff = useEffectiveBuild().bonuses;
   const from = Math.min(Math.max(1, c.from || 1), CITADEL_MAX);
   if (from >= CITADEL_MAX) return null;
-  const tips = recommendUpgrades(citadelLevels, from, c.buildingLevels, buildingCosts, c.owned, c.bonuses, BUILDING_NAME);
+  const tips = recommendUpgrades(citadelLevels, from, c.buildingLevels, buildingCosts, c.owned, eff, BUILDING_NAME);
   if (!tips.length) return null;
   return (<>
     <SectionHeader title="Recommended next upgrades" subtitle={`In order, to reach Citadel ${from + 1}. Prerequisites come first.`} />

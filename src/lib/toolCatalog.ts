@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import { Bell, Columns2, BookOpen, Brain, Building2, Castle, Crown, Database, Dumbbell, Flag, Gift, Hourglass, LayoutGrid, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, TrendingUp, Users } from 'lucide-react-native';
+import { Bell, Gauge, Columns2, BookOpen, Brain, Building2, Castle, Crown, Database, Dumbbell, Flag, Gift, Hourglass, LayoutGrid, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, TrendingUp, Users } from 'lucide-react-native';
 
 export interface Tool { label: string; sub: string; icon: LucideIcon; href: Href; keys?: string }
 /** Only tools that exist in the app; each opens its screen (or the right section of a tab). */
@@ -36,6 +36,7 @@ export const GROUPS: { title: string; tools: Tool[] }[] = [
     { label: 'Build the Codex', sub: 'Send screenshots of missing game data', icon: Database, href: '/tools/build-the-codex', keys: 'missing unverified data gaps contribute screenshot help verify' },
   ] },
   { title: 'App', tools: [
+    { label: 'My bonuses', sub: 'Buffs and speed bonuses for calculators', icon: Gauge, href: '/tools/bonuses', keys: 'bonus buff speed temporary preset research healing training construction time' },
     { label: 'Settings', sub: 'Alerts, language, backup', icon: Settings, href: '/tools/settings', keys: 'backup import export language' },
     { label: 'My Castle', sub: 'Your account and stats', icon: Shield, href: '/profile' as Href, keys: 'account castle profile' },
   ] },

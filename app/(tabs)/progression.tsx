@@ -1,3 +1,4 @@
+import { BonusPanel, useEffectiveBuild } from '@/components/domain/BonusPanel';
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
@@ -264,14 +265,15 @@ function MyProgressCard() {
   const c = useAppStore((s) => s.citadel);
   const levels = c.buildingLevels ?? {};
   const next = citadelLevels.find((l) => l.level === c.from + 1);
-  const plan = useMemo(() => (next ? planCitadel(citadelLevels, c.from, c.from + 1, c.owned, c.bonuses) : null), [c, next]);
+  const eff = useEffectiveBuild().bonuses;
+  const plan = useMemo(() => (next ? planCitadel(citadelLevels, c.from, c.from + 1, c.owned, eff) : null), [c, next, eff]);
   const short = plan ? (Object.entries(plan.deficit) as [string, number][]).filter(([, v]) => v > 0) : [];
   const haveOwned = Object.values(c.owned).some((v) => (v ?? 0) > 0);
   // Readiness for Citadel from → goal, as a plain status: buildings met, and resources only if the player entered
   // what they own. No combined percentage: plenty of one resource must never hide a shortage of another.
   const ready = useMemo(() => {
     if (c.to <= c.from) return null;
-    const p = planCitadel(citadelLevels, c.from, c.to, c.owned, c.bonuses);
+    const p = planCitadel(citadelLevels, c.from, c.to, c.owned, eff);
     const missing = (Object.entries(p.deficit) as [string, number][]).filter(([, v]) => v > 0);
     const req = new Map<string, number>();
     for (const l of citadelLevels) if (l.level > c.from && l.level <= c.to) for (const r of l.requires) { const id = BUILDING_ID[r.building]; if (id) req.set(id, Math.max(req.get(id) ?? 0, r.level)); }
@@ -280,7 +282,7 @@ function MyProgressCard() {
     const bldOk = met === req.size;
     const status = (!bldOk && known) || (haveOwned && missing.length) ? 'not' : bldOk && known && haveOwned ? 'ready' : 'unknown';
     return { status, met, total: req.size, missing };
-  }, [c, levels, haveOwned]);
+  }, [c, levels, haveOwned, eff]);
   const isSet = citadelIsSet(c);
   return (
     <Card accent={palette.success}>
@@ -337,18 +339,16 @@ function MyProgressCard() {
 
 /** Cost and time of one level after the player's boosts (same maths as the Citadel Planner). */
 function useBoosted() {
-  const c = useAppStore((s) => s.citadel);
+  const eff = useEffectiveBuild();
   const [mode, setMode] = useState<'mine' | 'base'>('mine');
   const boosted = (l: CitadelLevel) => {
     if (mode === 'base') return { cost: l.cost as unknown as Record<string, number>, seconds: l.baseSeconds };
-    const p = planCitadel([l], l.level - 1, l.level, {}, c.bonuses);
+    const p = planCitadel([l], l.level - 1, l.level, {}, eff.bonuses);
     return { cost: p.totals as Record<string, number>, seconds: l.baseSeconds === null ? null : p.netSeconds };
   };
-  const p = planCitadel([], 0, 0, {}, c.bonuses);
-  const on = (k: 'costReductionPct') => !c.bonuses.off?.[k];
-  const speedPct = Math.round((p.speed - 1) * 1000) / 10;
-  const cut = on('costReductionPct') ? c.bonuses.costReductionPct || 0 : 0;
-  const flat = !c.bonuses.off?.flatCut && Object.values(c.bonuses.flatCut ?? {}).some(Boolean);
+  const speedPct = Math.round(eff.speed.total * 10) / 10;
+  const cut = Math.max(0, ...Object.values(eff.cost.byResource ?? {}));
+  const flat = Object.values(eff.flat).some(Boolean);
   const toggle = (
     <Row style={{ alignItems: 'center', marginTop: space.md, flexWrap: 'wrap' }}>
       <Chip label="With my boosts" active={mode === 'mine'} onPress={() => setMode('mine')} />
