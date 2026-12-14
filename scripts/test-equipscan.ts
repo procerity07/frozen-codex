@@ -41,6 +41,17 @@ t('gear and runes still read (no regression)', () => {
   const ru = recognise('rune', screen('rune', 900, 2000, [7, 8, 9, 10]), 900, 2000);
   assert.equal(ru.code, 'ok'); assert.deepEqual(ru.reads.map((x) => x.value), [7, 8, 9, 10]);
 });
+t('iPhone 1179×2556 layout (shorter title-to-tabs gap) places the boxes on the labels', () => {
+  // Measured on a player's iPhone Totem I and Holystone II screenshots (positions only): title 236, tabs 1703.
+  const W = 1179, H = 2556; const tabs = [w('GEAR', 70, 1703, 1.3), w('RUNE', 300, 1703, 1.3), w('TOTEM', 530, 1703, 1.3)];
+  // Totem: title not read, only the Wolf "+16" seen by the whole-screen reader.
+  const tot = recognise('totem', [...tabs, w('+16', 844, 1029, 1.3)], W, H);
+  const totRects = slotRects('totem', { titleY: 236, tabsY: 1703 }, W);
+  tot.rects.forEach((r, i) => assert.ok(r && Math.abs(r.y - totRects[i]!.y) < 0.02 * W, `totem box ${i}`));
+  // Holystone: a stray "+3" made four labels in a row; it must not be called the Rune tab.
+  const hs = recognise('holystone', [w('LORD', 200, 236, 1.3), ...tabs, w('+5', 223, 817, 1.3), w('+6', 510, 872, 1.3), w('+5', 796, 817, 1.3), w('+3', 973, 848, 1.3)], W, H);
+  assert.equal(hs.method, 'anchors'); assert.deepEqual(hs.reads.map((x) => x.value), [5, 6, 5]);
+});
 t('the reported bug: no readable "LORD INFO" title no longer rejects the screenshot (tab row is enough)', () => {
   const words = screen('totem', 900, 2000, [12, 13, 14], { title: false });
   const r = recognise('totem', words, 900, 2000);

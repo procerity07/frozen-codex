@@ -126,6 +126,9 @@ export interface ScanDiagnostics {
   /** Interface hints found (names only, never the screenshot's text). */
   indicators: string[];
   plusLabels: number;
+  /** Title and tab-row heights found (pixels), and where the "+N" labels were seen (pixels). */
+  anchorYs?: { titleY: number; tabsY: number; derived: boolean };
+  labelSpots?: { x: number; y: number; v: number }[];
   method: 'anchors' | 'labels' | 'none';
   layoutGuess: EquipKind | 'three-in-a-row' | 'unknown';
   confidence: number;
@@ -188,6 +191,22 @@ function guessLayout(ps: Plus[], width: number): ScanDiagnostics['layoutGuess'] 
   return 'unknown';
 }
 
+/** Labels that sit in the column of one of this kind's pieces: [spot index, label]. */
+function spotLabels(kind: EquipKind, ps: Plus[], width: number): [number, Plus][] {
+  return ps.flatMap((p) => { const i = SLOT_SPOTS[kind].findIndex((s) => Math.abs(p.w.bbox.x0 - s.x * width) < 0.05 * width); return i < 0 ? [] : [[i, p] as [number, Plus]]; });
+}
+
+/**
+ * The title-to-tabs gap differs between phones (1.36 widths on the Android screenshots measured, 1.24 on an
+ * iPhone 1179×2556). When "+N" labels are read in a piece's column, they show where the title must be: use them.
+ */
+function fitAnchors(kind: EquipKind, a: Anchors, ps: Plus[], width: number): Anchors {
+  const implied = spotLabels(kind, ps, width).map(([i, p]) => { const t = SLOT_SPOTS[kind][i]!.t; return (p.y - t * a.tabsY) / (1 - t); })
+    .filter((y) => Math.abs(y - a.titleY) < 0.25 * width).sort((x, y) => x - y);
+  if (!implied.length) return a;
+  return { titleY: implied[Math.floor(implied.length / 2)]!, tabsY: a.tabsY, derived: a.derived };
+}
+
 const rectAround = (p: Plus, width: number): Rect => ({ x: Math.max(0, p.w.bbox.x0 - 0.02 * width), y: p.y - (BOX_H / 2) * width, w: BOX_W * width, h: BOX_H * width });
 
 /** Places labels into piece order without the anchors (gear: two columns; others: one row, left to right). */
@@ -213,21 +232,22 @@ function placeByLabels(kind: EquipKind, ps: Plus[], width: number): (Plus | null
  */
 export function recognise(kind: EquipKind, words: Word[], width: number, height: number): Recognition {
   const indicators: string[] = [];
-  const anchors = findAnchors(words, height, width);
+  const found = findAnchors(words, height, width);
   const hasTitle = words.some((w) => /^LORD$|LORD\s*INFO/i.test(w.text.trim()));
   const tabWords = words.filter((w) => TAB_RE.test(letters(w.text)) && !/SET$/.test(letters(w.text)));
   if (hasTitle) indicators.push('title');
   if (tabWords.length) indicators.push('tab-row');
-  if (anchors) indicators.push('anchors');
+  if (found) indicators.push('anchors');
   const pieceHits = (Object.keys(PIECE_WORDS) as EquipKind[]).map((k) => ({ k, n: words.filter((w) => PIECE_WORDS[k].test(w.text.trim())).length }));
   for (const h of pieceHits) if (h.n) indicators.push(`${h.k}-names:${h.n}`);
   const ps = plusLabels(words);
+  const anchors = found ? fitAnchors(kind, found, ps, width) : null;
   const layoutGuess = guessLayout(ps, width);
   const n = EXPECTED[kind];
 
   const finish = (code: ScanCode, confidence: number, method: Recognition['method'], rects: (Rect | null)[], reads: SlotRead[], message: string): Recognition => ({
     code, confidence: Math.round(confidence * 100) / 100, method, rects, reads, message,
-    diag: { kind, width, height, wordCount: words.length, indicators, plusLabels: ps.length, method, layoutGuess, confidence: Math.round(confidence * 100) / 100, code },
+    diag: { kind, width, height, wordCount: words.length, indicators, plusLabels: ps.length, anchorYs: anchors ? { titleY: Math.round(anchors.titleY), tabsY: Math.round(anchors.tabsY), derived: !!anchors.derived } : undefined, labelSpots: ps.map((p) => ({ x: Math.round(p.w.bbox.x0), y: Math.round(p.y), v: p.value })), method, layoutGuess, confidence: Math.round(confidence * 100) / 100, code },
   });
 
   if (!words.length) return finish('unreadable', 0, 'none', Array(n).fill(null), Array(n).fill({ value: null, sure: false }),
@@ -237,7 +257,9 @@ export function recognise(kind: EquipKind, words: Word[], width: number, height:
   const other = pieceHits.filter((h) => h.k !== kind && h.n >= 2).sort((a, b) => b.n - a.n)[0];
   const own = pieceHits.find((h) => h.k === kind)!.n;
   const layoutClash = (kind !== 'gear' && layoutGuess === 'gear') || (kind === 'gear' && (layoutGuess === 'rune' || layoutGuess === 'three-in-a-row')) || ((kind === 'totem' || kind === 'holystone') && layoutGuess === 'rune') || (kind === 'rune' && (layoutGuess === 'gear' || layoutGuess === 'three-in-a-row'));
-  if ((other && own === 0) || (layoutClash && own === 0 && ps.length >= 3)) {
+  // Labels standing where this kind's pieces stand outweigh a layout guess (a stray "+N" can fake a 4-in-a-row).
+  const ownSpots = anchors ? new Set(spotLabels(kind, ps, width).filter(([i, p]) => Math.abs(p.y - (anchors.titleY + SLOT_SPOTS[kind][i]!.t * (anchors.tabsY - anchors.titleY))) < 0.04 * width).map(([i]) => i)).size : 0;
+  if ((other && own === 0) || (layoutClash && own === 0 && ps.length >= 3 && ownSpots < 2)) {
     const seen = other?.k ?? (layoutGuess === 'gear' || layoutGuess === 'rune' ? layoutGuess : null);
     return finish('wrong-category', 0.1, 'none', Array(n).fill(null), Array(n).fill({ value: null, sure: false }),
       `This looks like ${seen ? `the ${KIND_LABEL[seen]} tab` : 'a different tab'}, not ${KIND_LABEL[kind]}. Open the ${KIND_LABEL[kind].toUpperCase()} tab in Lord Info and try again, or add it to the ${seen ? KIND_LABEL[seen] : 'matching'} step instead.`);
@@ -284,6 +306,8 @@ export function withCrops(rec: Recognition, crops: (string | null)[], agreed: bo
     // A close-up that reads exactly "+N" on a fully recognised screen is trusted; anything else is "check".
     const clean = /^\+\s?\d{1,2}$/.test(raw);
     const closeUpSure = rec.method === 'anchors' && clean && (direct || !!agreed[i]);
+    // The close-up readers disagreed with each other and with the whole-screen read: the whole-screen "+N" wins.
+    if (r.value !== null && c !== null && c !== r.value && agreed[i] === false) return { value: r.value, sure: false };
     if (r.value !== null && c !== null) return { value: c, sure: rec.method === 'anchors' && (c === r.value || (clean && !!agreed[i])) };
     if (c !== null) return { value: c, sure: closeUpSure };
     return { value: r.value, sure: false };
