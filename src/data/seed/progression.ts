@@ -454,6 +454,6 @@ export const gloryBuildings: GloryBuilding[] = [
 export const ascendCosts: Record<string, { start: number; steps: Record<number, { spinel: number; crystal?: number }> }> = {
   gear: { start: 2, steps: { 3: { spinel: 200 }, 4: { spinel: 1000 }, 6: { spinel: 3000, crystal: 250 }, 7: { spinel: 5000, crystal: 1500 } } },
   rune: { start: 2, steps: { 2: { spinel: 5 }, 3: { spinel: 50 }, 4: { spinel: 200 }, 5: { spinel: 400, crystal: 80 }, 6: { spinel: 1000, crystal: 100 }, 7: { spinel: 2200, crystal: 600 } } },
-  totem: { start: 3, steps: { 3: { spinel: 60 }, 4: { spinel: 300 }, 6: { spinel: 1000, crystal: 200 } } },
+  totem: { start: 3, steps: { 3: { spinel: 60 }, 4: { spinel: 300 }, 5: { spinel: 500, crystal: 100 }, 6: { spinel: 1000, crystal: 200 }, 7: { spinel: 2000, crystal: 800 } } },
   holystone: { start: 3, steps: { 4: { spinel: 400 }, 5: { spinel: 500, crystal: 100 } } },
 };

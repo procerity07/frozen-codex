@@ -1,6 +1,6 @@
 {
-  "version": 194,
-  "publishedAt": "2026-12-14T16:08:33.848Z",
+  "version": 195,
+  "publishedAt": "2026-12-14T16:10:29.006Z",
   "packs": {
     "heroes": [
       {
@@ -16496,44 +16496,6 @@
         "records": [
           "gear",
           "ascend:gear"
-        ],
-        "added": "2026-12-14"
-      },
-      {
-        "id": "ascend-totem-5",
-        "category": "Totems",
-        "activity": "equipment",
-        "title": "Totem 5★ → 6★ ascension cost",
-        "status": "missing",
-        "priority": 2,
-        "detail": "The Spinel and Crystal needed to take a Totem piece from 5★ to 6★ are not recorded.",
-        "where": "Lord Info → Totem → tap a 5★ piece → Ascend.",
-        "capture": [
-          "The piece and its current stars",
-          "The Spinel and Crystal amounts needed"
-        ],
-        "records": [
-          "totem",
-          "ascend:totem"
-        ],
-        "added": "2026-12-14"
-      },
-      {
-        "id": "ascend-totem-7",
-        "category": "Totems",
-        "activity": "equipment",
-        "title": "Totem 7★ → 8★ ascension cost",
-        "status": "missing",
-        "priority": 2,
-        "detail": "The Spinel and Crystal needed to take a Totem piece from 7★ to 8★ are not recorded.",
-        "where": "Lord Info → Totem → tap a 7★ piece → Ascend.",
-        "capture": [
-          "The piece and its current stars",
-          "The Spinel and Crystal amounts needed"
-        ],
-        "records": [
-          "totem",
-          "ascend:totem"
         ],
         "added": "2026-12-14"
       },
