@@ -431,7 +431,8 @@ export const dragonExpItems = [
   { name: 'Dragon Shard', exp: 500 },
 ];
 
-// Wiki Glory Level + Infantry/Cavalry/Archer pages: unlocks at building Lv. 15, raised with Marks of Glory.
+// Wiki Glory Level + Infantry/Cavalry/Archer pages: unlocks at building Lv. 15, raised with Marks of Glory, max Glory Lv. 60.
+// In-game Glory Level list (Dec 2026): these 14 buildings, Citadel first and Wishing Pool last; Medical Tent has no Glory Level.
 export const gloryBuildings: GloryBuilding[] = [
   { building: 'Infantry Camp', stat: 'Infantry ATK', focus: 'Infantry', verified: true },
   { building: 'Institute', stat: 'Infantry DEF', focus: 'Infantry', verified: true },
@@ -443,11 +444,10 @@ export const gloryBuildings: GloryBuilding[] = [
   { building: 'Warehouse', stat: 'Archer DEF', focus: 'Archer', verified: true },
   { building: 'Embassy', stat: 'Archer HP', focus: 'Archer', verified: true },
   { building: 'Citadel', stat: 'Troop ATK, DEF and HP', focus: 'All', verified: false },
-  { building: 'Vehicle Workshop', stat: 'Troop ATK, DEF and HP', focus: 'All', verified: false },
+  { building: 'Vehicle Workshop', stat: 'Troop ATK, DEF and HP', focus: 'All', verified: true },
   { building: 'War Hall', stat: 'Troop ATK', focus: 'All', verified: false },
-  { building: 'Lookout', stat: 'Troop DEF', focus: 'All', verified: false },
-  { building: 'Wishing Pool', stat: 'Troop HP', focus: 'All', verified: false },
-  { building: 'Medical Tent', stat: 'Not known', focus: 'All', verified: false },
+  { building: 'Lookout', stat: 'Troop DEF', focus: 'All', verified: true },
+  { building: 'Wishing Pool', stat: 'Troop HP', focus: 'All', verified: true },
 ];
 
 /** Star promotion (Ascend) costs read from in-game Ascend screens. Key = star you promote FROM. Missing steps are not known yet. */

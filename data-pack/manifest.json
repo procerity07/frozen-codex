@@ -1,6 +1,6 @@
 {
-  "version": 197,
-  "publishedAt": "2026-12-14T16:15:06.500Z",
+  "version": 198,
+  "publishedAt": "2026-12-14T16:15:38.418Z",
   "packs": {
     "heroes": [
       {
@@ -16611,27 +16611,6 @@
         "added": "2026-12-14"
       },
       {
-        "id": "glory-vehicle-workshop",
-        "category": "Buildings",
-        "title": "Vehicle Workshop: which stat Glory raises",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The app shows \"Troop ATK, DEF and HP\" for Vehicle Workshop Glory, which has not been confirmed.",
-        "where": "Tap Vehicle Workshop → Glory.",
-        "capture": [
-          "The building name",
-          "The stat and value Glory raises"
-        ],
-        "records": [
-          "buildings",
-          "glory"
-        ],
-        "match": {
-          "citadelMin": 30
-        },
-        "added": "2026-12-14"
-      },
-      {
         "id": "glory-war-hall",
         "category": "Buildings",
         "title": "War Hall: which stat Glory raises",
@@ -16639,69 +16618,6 @@
         "priority": 3,
         "detail": "The app shows \"Troop ATK\" for War Hall Glory, which has not been confirmed.",
         "where": "Tap War Hall → Glory.",
-        "capture": [
-          "The building name",
-          "The stat and value Glory raises"
-        ],
-        "records": [
-          "buildings",
-          "glory"
-        ],
-        "match": {
-          "citadelMin": 30
-        },
-        "added": "2026-12-14"
-      },
-      {
-        "id": "glory-lookout",
-        "category": "Buildings",
-        "title": "Lookout: which stat Glory raises",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The app shows \"Troop DEF\" for Lookout Glory, which has not been confirmed.",
-        "where": "Tap Lookout → Glory.",
-        "capture": [
-          "The building name",
-          "The stat and value Glory raises"
-        ],
-        "records": [
-          "buildings",
-          "glory"
-        ],
-        "match": {
-          "citadelMin": 30
-        },
-        "added": "2026-12-14"
-      },
-      {
-        "id": "glory-wishing-pool",
-        "category": "Buildings",
-        "title": "Wishing Pool: which stat Glory raises",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The app shows \"Troop HP\" for Wishing Pool Glory, which has not been confirmed.",
-        "where": "Tap Wishing Pool → Glory.",
-        "capture": [
-          "The building name",
-          "The stat and value Glory raises"
-        ],
-        "records": [
-          "buildings",
-          "glory"
-        ],
-        "match": {
-          "citadelMin": 30
-        },
-        "added": "2026-12-14"
-      },
-      {
-        "id": "glory-medical-tent",
-        "category": "Buildings",
-        "title": "Medical Tent: which stat Glory raises",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The app shows \"Not known\" for Medical Tent Glory, which has not been confirmed.",
-        "where": "Tap Medical Tent → Glory.",
         "capture": [
           "The building name",
           "The stat and value Glory raises"
