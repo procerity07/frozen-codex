@@ -13,7 +13,7 @@ import { packContent } from './pack-content';
 import { readFileSync as readPackFile } from 'node:fs';
 import { cycleForDate as tCycle, rotationWeek as tRotation, weekIndex as tWeekIndex } from '../src/lib/time';
 import { anchorFor, cleanAllianceTime, timeForWeek, upcomingStarts } from '../src/lib/allianceTimes';
-import { autoLayout, inForest, tileOf, zoneOf, coordsOf, exportCode, importCode, migrateHive, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
+import { autoLayout, inForest, tileOf, zoneOf, coordsOf, exportCode, importCode, migrateHive, removeStray, MAX_OUTPOSTS, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
 import { nextOccurrence, weeklyTriggers, normalizeTime, describeDays } from '../src/lib/reminders';
 /* Validates seed integrity, runs the real migrations + seeder on SQLite, and exercises search + calculators. */
 import assert from 'node:assert/strict';
@@ -363,6 +363,29 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
 {
   const missing = seed.events.filter((e) => e.rules.length && !e.rules.some(isRuleLine)).map((e) => e.name);
   ok(!missing.length, `every event has a Rules tab${missing.length ? ': missing ' + missing.join(', ') : ''}`);
+}
+
+// Hive migration never drops pieces
+{
+  const base = newHive('Stray test');
+  const hall = base.ref;
+  const outs = Array.from({ length: MAX_OUTPOSTS + 2 }, (_, i) => ({ id: `o${i}`, kind: 'outpost', col: hall.col + 30 + i * 3, row: hall.row + 30, size: 2 }));
+  const raw = { ...base, pieces: [...outs, { id: 'w1', kind: 'warehouse', col: hall.col + 30, row: hall.row + 40, size: 2 }, { id: 'b1', kind: 'blocked', col: hall.col + 31, row: hall.row + 40, size: 1 }] };
+  const m1 = migrateHive(raw);
+  const total = (h: { pieces: unknown[]; stray?: unknown[] }) => h.pieces.length + (h.stray?.length ?? 0);
+  ok(total(m1) === raw.pieces.length, 'hive migration: every piece is either placed or kept aside');
+  ok((m1.stray ?? []).length === 2 && m1.stray!.every((p) => p.kind === 'outpost' && /outposts fit/.test(p.reason)), 'hive migration: outposts over the limit are kept aside with the reason');
+  ok(m1.pieces.some((p) => p.id === 'w1') && m1.pieces.some((p) => p.id === 'b1'), 'hive migration: a warehouse overlapping a blocked tile is moved next to it, not lost');
+  const m2 = migrateHive(JSON.parse(JSON.stringify(m1)));
+  ok(total(m2) === total(m1) && (m2.stray ?? []).length === 2 && JSON.stringify(m2.pieces.map((p) => [p.id, p.col, p.row]).sort()) === JSON.stringify(m1.pieces.map((p) => [p.id, p.col, p.row]).sort()), 'hive migration run again: nothing moves, nothing duplicates');
+  const s0 = m2.stray![0]!;
+  const freed = { ...m2, pieces: m2.pieces.filter((p) => p.id !== 'o0') };
+  const placed = putPiece(freed, { ...s0, col: hall.col - 40, row: hall.row - 40 });
+  ok(!!placed && placed.pieces.some((p) => p.id === s0.id) && !placed.stray!.some((p) => p.id === s0.id), 'placing a waiting piece moves it from the waiting list onto the map');
+  ok(removeStray(m2, s0.id).stray!.length === 1, 'a waiting piece can be removed by the player');
+  ok((importCode(exportCode(m2), 'x').stray ?? []).length === 2, 'waiting pieces travel in hive share codes');
+  const tiny = migrateHive({ cols: 4, rows: 4, pieces: [{ kind: 'blocked', col: 0, row: 0 }, { kind: 'warehouse', col: 0, row: 0 }], ref: { col: 0, row: 0, x: 0, y: 0 } });
+  ok(tiny.pieces.length + (tiny.stray?.length ?? 0) === 2, 'old small plan: blocked tile and warehouse both survive');
 }
 
 // Recommended march

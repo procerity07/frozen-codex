@@ -11,6 +11,7 @@ import {
   CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
   applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, MAX_OUTPOSTS, outpostCount, WORLD_HALF, type Area, type LayoutWhat,
+  removeStray,
 } from '@/lib/hive';
 
 /** On-screen size of one map tile at 100% zoom. A castle is 2×2 tiles. */
@@ -517,6 +518,19 @@ export default function HivePlanner() {
                 layoutBetween({ col: Math.round(a.col), row: Math.round(a.row) }, { col: Math.round(b.col), row: Math.round(b.row) });
               }} />
             </View>
+          </View>
+        ) : null}
+        {hive.stray?.length && !moving ? (
+          <View style={[st.banner, { marginTop: 6, flexDirection: 'column', alignItems: 'stretch', gap: 6 }]}>
+            <Text style={type.body}>{`${hive.stray.length} piece${hive.stray.length === 1 ? '' : 's'} need${hive.stray.length === 1 ? 's' : ''} a new spot`}</Text>
+            <Text style={type.caption}>An app update changed the placement rules and there was no room for these where they were. Nothing was deleted: tap Place, then tap the map.</Text>
+            {hive.stray.map((p) => (
+              <Row key={p.id} style={{ justifyContent: 'space-between', gap: 8 }}>
+                <Text style={[type.bodySecondary, { flex: 1 }]} numberOfLines={1}>{`${p.kind === 'member' ? p.name : KIND_LABELS[p.kind]} · ${p.reason}`}</Text>
+                <Button compact variant="secondary" label="Place" onPress={() => setMoving(p)} />
+                <Button compact variant="ghost" label="Remove" onPress={() => Alert.alert('Remove this piece?', `${p.kind === 'member' ? p.name : KIND_LABELS[p.kind]} will be taken off this plan.`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => commit(removeStray(hive, p.id)) }])} />
+              </Row>
+            ))}
           </View>
         ) : null}
         {moving ? (

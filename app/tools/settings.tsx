@@ -6,12 +6,12 @@ import { Bell, Database, Download, Languages, RefreshCw, Smartphone, Sparkles, U
 import { palette, space, type } from '@/theme';
 import { TranslateCard } from '@/components/domain/TranslateCard';
 import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, Field, NumberField, Row, Screen, SectionHeader, Stat } from '@/components/ui';
-import { MAX_PROFILES, selectPersisted, useAppStore } from '@/store/useAppStore';
+import { DEVICE_KEYS, MAX_PROFILES, PROFILE_KEYS, selectPersisted, useAppStore, type PersistedState } from '@/store/useAppStore';
 import { dbStats, getMeta } from '@/db/repo';
 import { checkForUpdates, DEFAULT_MANIFEST_URL, type SyncResult } from '@/db/ota';
 import { clearContentCache } from '@/services/content';
 import { useLiveData } from '@/store/useLiveData';
-import { clearRecovery, exportProfile, exportRoster, importProfile, importRoster, loadRecovery, saveRecovery } from '@/services/backup';
+import { clearRecovery, exportProfile, exportRoster, importProfile, importRoster, loadRecovery, orphanRecoveries, saveRecovery } from '@/services/backup';
 import { ensurePermission, refreshAlarms, scheduleDailyReset } from '@/services/notifications';
 import { SmartReminders } from '@/components/domain/SmartReminders';
 import { SEED_VERSION } from '@/data/seed';
@@ -24,10 +24,25 @@ import { syncAvailable } from '@/services/deviceSync';
 
 const LEADS = [5, 10, 15, 30, 60];
 
+/** Only the profile's own data from a saved copy; this device's settings stay as they are now. */
+function withDeviceSettings(data: Partial<PersistedState>): Partial<PersistedState> {
+  const cur = selectPersisted(useAppStore.getState()) as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const k of PROFILE_KEYS) if (k in data) out[k] = (data as Record<string, unknown>)[k];
+  for (const k of DEVICE_KEYS) out[k] = cur[k];
+  return out as Partial<PersistedState>;
+}
+
 export default function SettingsScreen() {
   const s = useAppStore();
   const [recovery, setRecovery] = useState<{ profileName: string; savedAt: string } | null>(null);
-  useEffect(() => { loadRecovery().then((c) => setRecovery(c ? { profileName: c.profileName, savedAt: c.savedAt } : null)).catch(() => undefined); }, []);
+  const [orphans, setOrphans] = useState<{ profileId: string; profileName: string; savedAt: string }[]>([]);
+  const profileIds = s.profiles.map((p) => p.id).join(',');
+  useEffect(() => {
+    setRecovery(null);
+    loadRecovery(s.activeProfile).then((c) => setRecovery(c ? { profileName: c.profileName, savedAt: c.savedAt } : null)).catch(() => undefined);
+    orphanRecoveries(profileIds.split(',')).then(setOrphans).catch(() => undefined);
+  }, [s.activeProfile, profileIds]);
   const [stats, setStats] = useState<{ heroes: number; events: number; sophia: number; codes: number } | null>(null);
   const [otaVersion, setOtaVersion] = useState<string | null>(null);
   const [syncedAt, setSyncedAt] = useState<string | null>(null);
@@ -232,18 +247,41 @@ export default function SettingsScreen() {
               Alert.alert('Undo last import?', `Puts "${recovery.profileName}" back the way it was before the import. Changes made since then are lost.`, [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'Undo import', style: 'destructive', onPress: () => {
-                  loadRecovery().then((c) => {
+                  const pid = useAppStore.getState().activeProfile;
+                  loadRecovery(pid).then((c) => {
                     if (!c) { Alert.alert('Nothing to undo', 'The saved copy could not be read.'); return; }
-                    const st = useAppStore.getState();
-                    if (st.profiles.some((p) => p.id === c.profileId) && st.activeProfile !== c.profileId) st.switchProfile(c.profileId);
-                    useAppStore.getState().importState(c.data);
-                    return clearRecovery().then(() => { setRecovery(null); Alert.alert('Import undone', `"${c.profileName}" is back as it was.`); });
+                    if (useAppStore.getState().activeProfile !== pid) { Alert.alert('Nothing changed', 'You switched profile, so the copy was not restored.'); return; }
+                    useAppStore.getState().importState(withDeviceSettings(c.data));
+                    return clearRecovery(pid).then(() => { setRecovery(null); Alert.alert('Import undone', `"${c.profileName}" is back as it was.`); });
                   }).catch(() => undefined);
                 } },
               ]);
             }} />
           </View>
         ) : null}
+        {orphans.map((o) => (
+          <View key={o.profileId} style={{ marginTop: space.md }}>
+            <Text style={[type.caption, { marginBottom: space.sm }]}>{`A saved copy of the deleted profile "${o.profileName}" (${new Date(o.savedAt).toLocaleString()}) can be brought back as a new profile. No other profile is changed.`}</Text>
+            <View style={{ flexDirection: 'row', gap: space.sm }}>
+              <Button variant="secondary" label="Restore as new profile" onPress={() => {
+                if (useAppStore.getState().profiles.length >= MAX_PROFILES) { Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the My Castle tab first.`); return; }
+                loadRecovery(o.profileId).then((c) => {
+                  if (!c) { Alert.alert('Could not restore', 'The saved copy could not be read.'); return; }
+                  const st = useAppStore.getState();
+                  st.switchProfile(st.addProfile(o.profileName));
+                  useAppStore.getState().importState(withDeviceSettings(c.data));
+                  return clearRecovery(o.profileId).then(() => { setOrphans((l) => l.filter((x) => x.profileId !== o.profileId)); Alert.alert('Restored', `"${o.profileName}" was added as a new profile.`); });
+                }).catch(() => undefined);
+              }} />
+              <Button variant="secondary" label="Discard" onPress={() => {
+                Alert.alert('Discard this copy?', `The saved copy of "${o.profileName}" will be deleted.`, [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Discard', style: 'destructive', onPress: () => { clearRecovery(o.profileId).then(() => setOrphans((l) => l.filter((x) => x.profileId !== o.profileId))).catch(() => undefined); } },
+                ]);
+              }} />
+            </View>
+          </View>
+        ))}
       </Card>
       <Card>
         <Text style={type.body}>My Heroes</Text>

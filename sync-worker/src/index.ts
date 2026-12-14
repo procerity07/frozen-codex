@@ -50,17 +50,21 @@ export default {
       let parsed: unknown;
       try { parsed = JSON.parse(text); } catch { return json({ error: 'bad json' }, 400); }
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return json({ error: 'bad body' }, 400);
-      const body = parsed as { rev?: unknown; data?: unknown };
+      const body = parsed as { rev?: unknown; data?: unknown; proto?: unknown };
       const rev = body.rev;
       if (typeof rev !== 'number' || !Number.isSafeInteger(rev) || rev < 0 || typeof body.data !== 'string' || !body.data) return json({ error: 'bad body' }, 400);
+      const proto = body.proto === undefined ? 1 : body.proto;
+      if (typeof proto !== 'number' || !Number.isSafeInteger(proto) || proto < 1 || proto > 1000) return json({ error: 'bad body' }, 400);
       const now = Date.now();
-      // Only writes on top of the version the device last saw, so two devices never overwrite each other.
+      // Only writes on top of the version the device last saw, so two devices never overwrite each other, and
+      // never from an app older than the one that last saved (it could not read the newer format correctly).
       const res = rev === 0
-        ? await env.DB.prepare('INSERT OR IGNORE INTO boxes (id, rev, data, updated) VALUES (?, 1, ?, ?)').bind(id, body.data, now).run()
-        : await env.DB.prepare('UPDATE boxes SET rev = rev + 1, data = ?, updated = ? WHERE id = ? AND rev = ?').bind(body.data, now, id, rev).run();
+        ? await env.DB.prepare('INSERT OR IGNORE INTO boxes (id, rev, data, updated, proto) VALUES (?, 1, ?, ?, ?)').bind(id, body.data, now, proto).run()
+        : await env.DB.prepare('UPDATE boxes SET rev = rev + 1, data = ?, updated = ?, proto = ? WHERE id = ? AND rev = ? AND proto <= ?').bind(body.data, now, proto, id, rev, proto).run();
       if (res.meta.changes === 1) return json({ rev: rev + 1 });
-      const row = await env.DB.prepare('SELECT rev, data FROM boxes WHERE id = ?').bind(id).first<{ rev: number; data: string }>();
-      return json(row ?? { rev: 0 }, 409);
+      const row = await env.DB.prepare('SELECT rev, data, proto FROM boxes WHERE id = ?').bind(id).first<{ rev: number; data: string; proto: number }>();
+      if (row && row.proto > proto) return json({ error: 'update the app', proto: row.proto }, 426);
+      return json(row ? { rev: row.rev, data: row.data } : { rev: 0 }, 409);
     }
     return json({ error: 'method' }, 405);
   },

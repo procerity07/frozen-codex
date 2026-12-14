@@ -8,7 +8,7 @@ import { uuid } from 'expo-modules-core';
 import { AppState, Platform } from 'react-native';
 import { heroes } from '@/data/seed';
 import { BACKUP_SCHEMA, validateBackup } from '@/lib/backupSchema';
-import { changeTime, unitKey, codeFromBytes, dropOldTombstones, fingerprint, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '@/lib/syncCore';
+import { SYNC_PROTOCOL, upgradeUnits, unitKey, codeFromBytes, dropOldTombstones, fingerprint, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '@/lib/syncCore';
 import { saveRecovery } from '@/services/backup';
 import { listHeroes } from '@/db/repo';
 import { defaultState, PROFILE_KEYS, selectPersisted, useAppStore, type PersistedState } from '@/store/useAppStore';
@@ -25,6 +25,8 @@ export interface LinkInfo {
   /** Fingerprint and change time of each unit at the last sync. */
   seen: Record<string, { f: string; t: number; keep?: boolean }>;
   rev: number;
+  /** Last known difference between the link store's clock and this device's. */
+  offset?: number;
   lastSync?: string;
   lastError?: string;
 }
@@ -41,6 +43,7 @@ export async function getLink(): Promise<LinkInfo | null> {
   try {
     const raw = await AsyncStorage.getItem(LINK_KEY);
     cached = raw ? (JSON.parse(raw) as LinkInfo) : null;
+    if (cached?.offset && !clockOffset) clockOffset = cached.offset;
   } catch { cached = null; }
   return cached;
 }
@@ -76,8 +79,39 @@ function noteServerTime(serverNow: unknown, sentAt: number) {
   clockOffset = serverNow - (sentAt + Date.now()) / 2;
 }
 
-/** Change time for this device's edits: store time, never going backwards. */
-function clock(seen: LinkInfo['seen']): number { return changeTime(Date.now(), clockOffset, seen); }
+/** Now, by the link store's clock (as far as this device knows it). */
+function storeNow(): number { return Math.round(Date.now() + clockOffset); }
+
+export const UPDATE_NEEDED = 'Your linked data was saved by a newer version of Frozen Codex. Your data here is safe: close and reopen the app to update it, then syncing carries on. You can keep using the app meanwhile.';
+
+// ---------------------------------------------------------------- edit journal
+/** When each section of the linked profile was last changed on this device, by the store's clock. Kept across
+ *  restarts, so a change made offline keeps the time it was made, not the time it was finally sent. */
+const EDITS_KEY = 'frozen-codex-edits';
+let edits: { profileId: string; times: Record<string, number> } | null = null;
+let editsTimer: ReturnType<typeof setTimeout> | undefined;
+async function loadEdits() {
+  if (edits) return;
+  try { const raw = await AsyncStorage.getItem(EDITS_KEY); edits = raw ? JSON.parse(raw) : null; } catch { edits = null; }
+}
+function saveEditsSoon() {
+  clearTimeout(editsTimer);
+  editsTimer = setTimeout(() => { AsyncStorage.setItem(EDITS_KEY, JSON.stringify(edits)).catch(() => undefined); }, 500);
+}
+function noteEdit(profileId: string, keys: string[]) {
+  if (!edits || edits.profileId !== profileId) edits = { profileId, times: {} };
+  const t = storeNow();
+  for (const k of keys) edits.times[k] = t;
+  saveEditsSoon();
+}
+function editTimes(profileId: string): Record<string, number> { return edits?.profileId === profileId ? { ...edits.times } : {}; }
+/** Forgets edits that are now online; edits made after `upTo` (during the upload) stay for the next sync. */
+async function clearEdits(profileId: string, upTo: number) {
+  if (!edits || edits.profileId !== profileId) return;
+  for (const [k, t] of Object.entries(edits.times)) if (t <= upTo) delete edits.times[k];
+  clearTimeout(editsTimer);
+  await AsyncStorage.setItem(EDITS_KEY, JSON.stringify(edits)).catch(() => undefined);
+}
 
 interface Remote { rev: number; units: Units }
 
@@ -96,11 +130,12 @@ async function request(method: string, id: string, body?: unknown): Promise<Resp
 
 function readRemote(key: Uint8Array, body: { rev?: number; data?: string }): Remote {
   if (!body.data) return { rev: body.rev ?? 0, units: {} };
-  let parsed: { schema?: number; units?: Units };
+  let parsed: { protocol?: number; schema?: number; units?: Units };
   try { parsed = JSON.parse(open(key, body.data)); }
   catch (e) { throw new Error(e instanceof Error && e.message.includes('newer') ? e.message : 'The linked data could not be unlocked. The link code may be wrong.'); }
-  if ((parsed.schema ?? 0) > BACKUP_SCHEMA) throw new Error('Another linked device has a newer version of the app. Update this app to keep syncing.');
-  return { rev: body.rev ?? 0, units: parsed.units ?? {} };
+  const protocol = typeof parsed.protocol === 'number' ? parsed.protocol : 1;
+  if ((parsed.schema ?? 0) > BACKUP_SCHEMA || protocol > SYNC_PROTOCOL) throw new Error(UPDATE_NEEDED);
+  return { rev: body.rev ?? 0, units: upgradeUnits(parsed.units ?? {}, protocol) };
 }
 
 async function fetchRemote(code: string): Promise<Remote | null> {
@@ -116,7 +151,7 @@ function profileUnits(st: PersistedState): Record<string, unknown> {
 }
 
 let applying = false;
-let lastRecovery = 0;
+const lastRecovery = new Map<string, number>();
 
 /** Heroes the app knows now, including ones added by a data update (falls back to the bundled list). */
 async function knownHeroes() {
@@ -140,13 +175,19 @@ async function applyMerged(merged: Units, profileId: string, before: string): Pr
   }
   let checked: Record<string, unknown> = {};
   if (changed.size) {
-    const candidate = { ...selectPersisted(st0), ...joinUnits(wanted, PROFILE_KEYS) };
+    const joined = joinUnits(wanted, PROFILE_KEYS);
+    // Each device keeps its own dark/2D view of a plan.
+    if (Array.isArray(joined.hives)) joined.hives = (joined.hives as { id: string }[]).map((h) => {
+      const mine = st0.hives.find((x) => x.id === h.id);
+      return { ...h, ...(mine?.dark ? { dark: true } : {}), ...(mine?.flat ? { flat: true } : {}) };
+    });
+    const candidate = { ...selectPersisted(st0), ...joined };
     checked = validateBackup<PersistedState>({ app: 'frozen-codex', schema: BACKUP_SCHEMA, profile: candidate }, known).data as Record<string, unknown>;
-    if (Date.now() - lastRecovery > 30 * 60_000) {
+    if (Date.now() - (lastRecovery.get(profileId) ?? 0) > 30 * 60_000) {
       if (useAppStore.getState().activeProfile !== profileId) return { status: 'moved' };
       const name = st0.profiles.find((p) => p.id === profileId)?.name ?? '';
       await saveRecovery(profileId, name, selectPersisted(st0));
-      lastRecovery = Date.now();
+      lastRecovery.set(profileId, Date.now());
     }
   }
   // Checked again right before writing, with nothing awaited in between.
@@ -195,17 +236,7 @@ async function doSync(): Promise<void> {
     try {
       const { id, key } = keysFromCode(link.code);
       for (let attempt = 0; attempt < 6; attempt++) {
-        const st = useAppStore.getState();
-        if (st.activeProfile !== link.profileId) return;
-        const current = profileUnits(st);
-        const before = fingerprint(current);
-        const seen = stampLocal(current, link.seen, clock(link.seen));
-        const local: Units = {};
-        for (const [u, s] of Object.entries(seen)) {
-          if (u in current) local[u] = { t: s.t, v: current[u] };
-          // Kept units this device can't show aren't deletions: leave the online copy alone.
-          else if (!link.seen[u]?.keep) local[u] = { t: s.t };
-        }
+        // Fetch first: the answer corrects this device's clock before any change is given a time.
         const found = await fetchRemote(link.code);
         if (!(await stillLinked(link))) return;
         if (!found && link.rev > 0) {
@@ -213,6 +244,18 @@ async function doSync(): Promise<void> {
           unlinkNotice = 'The online copy was deleted from another device, so this device was unlinked. Your data is still here.';
           await saveLink(null);
           return;
+        }
+        const st = useAppStore.getState();
+        if (st.activeProfile !== link.profileId) return;
+        const current = profileUnits(st);
+        const before = fingerprint(current);
+        const startedAt = storeNow();
+        const seen = stampLocal(current, link.seen, startedAt, editTimes(link.profileId));
+        const local: Units = {};
+        for (const [u, s] of Object.entries(seen)) {
+          if (u in current) local[u] = { t: s.t, v: current[u] };
+          // Kept units this device can't show aren't deletions: leave the online copy alone.
+          else if (!link.seen[u]?.keep) local[u] = { t: s.t };
         }
         const remote = found ?? { rev: 0, units: {} };
         const merged = dropOldTombstones(mergeUnits(remote.units, local), Date.now());
@@ -229,16 +272,18 @@ async function doSync(): Promise<void> {
         await saveLink(link);
         let rev = remote.rev;
         if (fingerprint(merged) !== fingerprint(remote.units)) {
-          const data = seal(key, JSON.stringify({ schema: BACKUP_SCHEMA, units: merged }), randomBytes(12));
-          const res = await request('PUT', id, { rev: remote.rev, data });
+          const data = seal(key, JSON.stringify({ protocol: SYNC_PROTOCOL, schema: BACKUP_SCHEMA, units: merged }), randomBytes(12));
+          const res = await request('PUT', id, { rev: remote.rev, data, proto: SYNC_PROTOCOL });
+          if (res.status === 426) throw new Error(UPDATE_NEEDED);
           if (res.status === 409) continue; // Another device saved first: merge again on top of it.
           if (res.status === 413) throw new Error('Your data is too big to sync (over 1 MB). Delete some old hive plans and try again.');
           if (!res.ok) throw new Error(`The link store answered with an error (${res.status}). Try again later.`);
           rev = ((await res.json()) as { rev: number }).rev;
         }
         if (!(await stillLinked(link))) return;
-        link = { ...link, rev, lastSync: new Date().toISOString(), lastError: undefined };
+        link = { ...link, rev, offset: clockOffset, lastSync: new Date().toISOString(), lastError: undefined };
         await saveLink(link);
+        await clearEdits(link.profileId, startedAt);
         return;
       }
       throw new Error('Your data kept changing while syncing. Try Sync now again in a moment.');
@@ -283,7 +328,7 @@ async function joinLinkNow(text: string): Promise<void> {
   const st = useAppStore.getState();
   const name = st.profiles.find((p) => p.id === st.activeProfile)?.name ?? '';
   await saveRecovery(st.activeProfile, name, selectPersisted(st));
-  lastRecovery = Date.now();
+  lastRecovery.set(st.activeProfile, Date.now());
   if (useAppStore.getState().activeProfile !== profileId) throw moved();
   // This device's copies count as older than anything already linked (time 1), and settings still at their
   // starting values as oldest of all (time 0), so they never replace real data from the other device.
@@ -320,8 +365,14 @@ export function startAutoSync(): void {
   started = true;
   const quiet = () => { syncNow().catch(() => undefined); };
   let timer: ReturnType<typeof setTimeout> | undefined;
-  useAppStore.subscribe(() => {
+  loadEdits().catch(() => undefined);
+  useAppStore.subscribe((now, prev) => {
     if (applying || !cached) return;
+    // Only real edits to the linked profile; switching profile isn't an edit.
+    if (now.activeProfile !== prev.activeProfile || now.activeProfile !== cached.profileId) return;
+    const changed = PROFILE_KEYS.filter((k) => now[k] !== prev[k]);
+    if (!changed.length) return;
+    noteEdit(cached.profileId, changed);
     clearTimeout(timer);
     timer = setTimeout(quiet, 3000);
   });

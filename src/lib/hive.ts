@@ -9,6 +9,8 @@ export type HiveColor = 'gold' | 'red' | 'orange' | 'purple' | 'green' | 'blue' 
 
 export interface HivePiece { id: string; kind: PieceKind; col: number; row: number; size: number; name?: string; color?: HiveColor }
 
+export interface StrayPiece extends HivePiece { reason: string }
+
 export interface Hive {
   v: 2;
   id: string;
@@ -30,6 +32,9 @@ export interface Hive {
   dark?: boolean;
   /** Flat 2D view (coloured tiles with names) instead of 3D buildings. Kept on this phone only. */
   flat?: boolean;
+  /** Pieces an app update couldn't put back (the rules changed and there was no room). Kept, never deleted,
+   *  until the player places or removes them. */
+  stray?: StrayPiece[];
   /** True for plans on the shared world grid (every plan since the world map); older plans are moved onto it on load. */
   world?: boolean;
 }
@@ -178,8 +183,12 @@ export function putPiece(h: Hive, p: Partial<HivePiece> & { kind: PieceKind; col
   if (piece.kind === 'outpost' && !h.pieces.some((x) => x.id === piece.id) && outpostCount(h) >= MAX_OUTPOSTS) return null;
   if (piece.kind === 'member' && !piece.name) return null;
   if (!canPlace(h, piece.col, piece.row, piece.size, piece.id)) return null;
-  return { ...h, pieces: [...h.pieces.filter((x) => x.id !== piece.id), piece] };
+  const stray = h.stray?.filter((x) => x.id !== piece.id);
+  return { ...h, pieces: [...h.pieces.filter((x) => x.id !== piece.id), piece], ...(stray ? { stray } : {}) };
 }
+
+/** Removes a waiting piece for good (the player chose to). */
+export const removeStray = (h: Hive, id: string): Hive => ({ ...h, stray: (h.stray ?? []).filter((p) => p.id !== id) });
 
 export const removePiece = (h: Hive, id: string): Hive => ({ ...h, pieces: h.pieces.filter((p) => p.id !== id) });
 
@@ -258,29 +267,57 @@ export function normalizeLegend(raw: unknown): Record<HiveColor, string> {
  * Places a piece from an older plan. The Fort grew from 2×2 to 3×3, so an old Fort that no longer
  * fits is nudged up/left by a tile, or the plan grows by one tile, instead of being lost.
  */
+const offsetCache = new Map<number, [number, number][]>();
+function offsets(radius: number): [number, number][] {
+  let list = offsetCache.get(radius);
+  if (!list) {
+    list = [];
+    for (let dc = -radius; dc <= radius; dc++) for (let dr = -radius; dr <= radius; dr++) if (dc || dr) list.push([dc, dr]);
+    list.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+    offsetCache.set(radius, list);
+  }
+  return list;
+}
+
 function placeOld(out: Hive, p: Partial<HivePiece> & { kind: PieceKind; col: number; row: number }): Hive {
   const direct = putPiece(out, p);
   if (direct) return direct;
-  // A piece saved inside the forest (allowed before) moves out to the nearest open ground instead of being lost.
-  if (inForest(out, p.col, p.row, KIND_SIZE[p.kind])) {
-    for (let d = 1; d <= 50; d++) {
-      for (let dc = -d; dc <= d; dc++) for (const dr of [-d, d]) { const n = putPiece(out, { ...p, col: p.col + dc, row: p.row + dr }); if (n) return n; }
-      for (let dr = -d + 1; dr < d; dr++) for (const dc of [-d, d]) { const n = putPiece(out, { ...p, col: p.col + dc, row: p.row + dr }); if (n) return n; }
-    }
-    return out;
-  }
-  if (p.kind !== 'fort' && p.kind !== 'gate' && p.kind !== 'outpost') return out;
-  // It grew (Fort/Gate to 3×3, outpost to 2×2): try the nearest free spot (closest first); if there is none, make the plan a tile bigger and try again.
-  const tries: [number, number][] = [];
-  for (let dc = -6; dc <= 6; dc++) for (let dr = -6; dr <= 6; dr++) tries.push([dc, dr]);
-  tries.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+  if (p.kind === 'member' && !p.name?.trim()) return out; // A castle with no name holds nothing to keep.
+  // Closest free spot first.
+  const near = (radius: number, plan: Hive) => {
+    for (const [dc, dr] of offsets(radius)) { const n = putPiece(plan, { ...p, col: p.col + dc, row: p.row + dr }); if (n) return n; }
+    return null;
+  };
+  const forest = inForest(out, p.col, p.row, KIND_SIZE[p.kind]);
+  // A piece saved inside the forest (allowed before) moves out to the nearest open ground.
+  if (forest) { const n = near(50, out); if (n) return n; }
+  // Anything else that no longer fits (it grew, or a neighbour grew into it) goes to the nearest free spot; if
+  // there is none, the plan grows a tile at a time (small plans only).
   let plan = out;
   for (let grow = 0; grow < 4; grow++) {
-    for (const [dc, dr] of tries) {
-      const n = putPiece(plan, { ...p, col: p.col + dc, row: p.row + dr });
-      if (n) return n;
-    }
+    const n = near(6, plan);
+    if (n) return n;
+    if (out.world) break;
     plan = { ...plan, cols: Math.max(plan.cols, Math.min(MAX_SIDE, plan.cols + 1)), rows: Math.max(plan.rows, Math.min(MAX_SIDE, plan.rows + 1)) };
+  }
+  // Still no room: keep it aside for the player to place, never drop it.
+  const piece = cleanPiece(p);
+  const reason = piece.kind === 'member' && !piece.name ? 'no name'
+    : piece.kind === 'outpost' && outpostCount(out) >= MAX_OUTPOSTS ? `only ${MAX_OUTPOSTS} outposts fit`
+    : forest ? 'was in the forest' : 'no free space nearby';
+  return { ...out, stray: [...(out.stray ?? []).filter((x) => x.id !== piece.id), { ...piece, reason }] };
+}
+
+/** Waiting pieces from a saved plan, checked. */
+function readStray(raw: unknown): StrayPiece[] {
+  if (!Array.isArray(raw)) return [];
+  const out: StrayPiece[] = [];
+  for (const q of raw.slice(0, 300)) {
+    if (typeof q !== 'object' || !q) continue;
+    const r = q as Record<string, unknown>;
+    if (!isKind(r.kind)) continue;
+    const piece = cleanPiece({ id: typeof r.id === 'string' ? r.id : undefined, kind: r.kind, col: Number(r.col) || 0, row: Number(r.row) || 0, name: typeof r.name === 'string' ? r.name : undefined, color: isColor(r.color) ? r.color : undefined });
+    out.push({ ...piece, reason: typeof r.reason === 'string' ? r.reason.slice(0, 60) : 'no free space nearby' });
   }
   return out;
 }
@@ -291,7 +328,7 @@ function migratePlan(raw: unknown): Hive {
   const name = typeof h.name === 'string' && h.name.trim() ? h.name.trim().slice(0, 40) : 'Hive';
   const ref = (typeof h.ref === 'object' && h.ref ? h.ref : {}) as Record<string, unknown>;
   const members = Array.isArray(h.members) ? parseMembers(h.members.filter((m) => typeof m === 'string').join('\n')) : [];
-  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}), ...(h.flat === true ? { flat: true } : {}) };
+  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}), ...(h.flat === true ? { flat: true } : {}), ...(Array.isArray(h.stray) && h.stray.length ? { stray: readStray(h.stray) } : {}) };
   const refXY = { x: clamp(Number(ref.x), 0, MAP_X.max), y: clamp(Number(ref.y), 0, MAP_Y.max) };
 
   if (Array.isArray(h.cells)) {
@@ -335,7 +372,9 @@ const FROM_CODE = Object.fromEntries(Object.entries(CODE).map(([k, v]) => [v, k]
 /** Text code to share a plan in chat; paste it into Import on another phone. */
 export function exportCode(h: Hive): string {
   const p = h.pieces.map((x) => [CODE[x.kind], x.col, x.row, x.name ?? '', x.color ?? '']);
-  return PREFIX2 + JSON.stringify({ n: h.name, c: h.cols, r: h.rows, p, ref: h.ref, yd: h.yDown, l: h.members, lg: h.legend, ot: h.outpostTiles ?? DEFAULT_OUTPOST_TILES, ...(h.world ? { w: 1 } : {}) });
+  return PREFIX2 + JSON.stringify({ n: h.name, c: h.cols, r: h.rows, p, ref: h.ref, yd: h.yDown, l: h.members, lg: h.legend, ot: h.outpostTiles ?? DEFAULT_OUTPOST_TILES, ...(h.world ? { w: 1 } : {}),
+    // Pieces waiting for a new spot travel with the plan too.
+    ...(h.stray?.length ? { s: h.stray.map((x) => [CODE[x.kind], x.col, x.row, x.name ?? '', x.color ?? '', x.reason]) } : {}) });
 }
 
 /** Reads a shared code (tile codes and first-version square codes). Throws a readable error when invalid. */
@@ -362,7 +401,11 @@ export function importCode(text: string, id: string): Hive {
     const a = Array.isArray(x) ? x : [];
     return { kind: FROM_CODE[String(a[0])], col: Number(a[1]), row: Number(a[2]), name: typeof a[3] === 'string' ? a[3] : undefined, color: a[4] || undefined };
   });
-  return migrateHive({ id, name: raw.n, cols: raw.c, rows: raw.r, pieces, ref: raw.ref, yDown: raw.yd, members: raw.l, legend: raw.lg, outpostTiles: raw.ot, world: raw.w === 1 });
+  const stray = (Array.isArray(raw.s) ? raw.s : []).map((x) => {
+    const a = Array.isArray(x) ? x : [];
+    return { kind: FROM_CODE[String(a[0])], col: Number(a[1]), row: Number(a[2]), name: typeof a[3] === 'string' ? a[3] : undefined, color: a[4] || undefined, reason: a[5] };
+  });
+  return migrateHive({ id, name: raw.n, cols: raw.c, rows: raw.r, pieces, ref: raw.ref, yDown: raw.yd, members: raw.l, legend: raw.lg, outpostTiles: raw.ot, world: raw.w === 1, ...(stray.length ? { stray } : {}) });
 }
 
 /** Alliances hold at most 100 members. */

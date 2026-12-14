@@ -135,7 +135,12 @@ export function splitUnits(data: Record<string, unknown>, keys: readonly string[
     if ((BY_ITEM as readonly string[]).includes(k)) {
       if (k === 'hives') {
         if (!Array.isArray(v)) continue;
-        v.forEach((h: { id?: unknown }, i: number) => { if (h && typeof h.id === 'string') out[`hives/${h.id}`] = { ...h, _order: i }; });
+        // How a plan is shown (dark background, 2D view) belongs to each device and isn't synced.
+        v.forEach((h: { id?: unknown; dark?: unknown; flat?: unknown }, i: number) => {
+          if (!h || typeof h.id !== 'string') return;
+          const { dark: _d, flat: _f, ...plan } = h;
+          out[`hives/${h.id}`] = { ...plan, _order: i };
+        });
       } else if (v && typeof v === 'object') {
         for (const [id, item] of Object.entries(v as Record<string, unknown>)) out[`${k}/${id}`] = item;
       }
@@ -204,14 +209,47 @@ export function fingerprint(v: unknown): string {
  * Marks what changed on this device since the last sync.
  * `seen` holds each unit's fingerprint and time from the last sync. Returns the new record.
  */
-export function stampLocal(current: Record<string, unknown>, seen: Record<string, { f: string; t: number }>, now: number): Record<string, { f: string; t: number }> {
+export function stampLocal(current: Record<string, unknown>, seen: Record<string, { f: string; t: number }>, now: number, editTimes: Record<string, number> = {}): Record<string, { f: string; t: number }> {
+  // A change gets the time the player made it (from the edit journal, by section) when known, else `now`;
+  // always later than that unit's previous change, but never pushed past other devices' newer edits.
+  const when = (u: string) => {
+    const e = editTimes[unitKey(u)];
+    return Math.max(e !== undefined && e <= now ? e : now, (seen[u]?.t ?? 0) + 1);
+  };
   const next: Record<string, { f: string; t: number }> = {};
   for (const [u, v] of Object.entries(current)) {
     const f = fingerprint(v);
-    next[u] = seen[u]?.f === f ? seen[u] : { f, t: now };
+    next[u] = seen[u]?.f === f ? seen[u]! : { f, t: when(u) };
   }
-  for (const [u, s] of Object.entries(seen)) if (!(u in current)) next[u] = s.f === '-' ? s : { f: '-', t: now };
+  for (const [u, s] of Object.entries(seen)) if (!(u in current)) next[u] = s.f === '-' ? s : { f: '-', t: when(u) };
   return next;
+}
+
+/** Version of the synced data format. 1 = whole Citadel in one unit (app 2.0.0-2.0.2); 2 = Citadel split into
+ *  single settings and entries. Older data is converted on reading, keeping each value's change time. */
+export const SYNC_PROTOCOL = 2;
+
+/** Converts units saved in an older format to the current one, keeping change times, so a newer value saved in
+ *  the old format still beats an older value saved in the new one. */
+export function upgradeUnits(units: Units, protocol: number): Units {
+  if (protocol >= SYNC_PROTOCOL) return units;
+  const out: Units = {};
+  const legacy: [string, Unit][] = [];
+  for (const [u, r] of Object.entries(units)) {
+    if ((NESTED as readonly string[]).includes(u) && isMap(r.v)) legacy.push([u, r]); else out[u] = r;
+  }
+  // Old Citadel unit: every setting and entry becomes its own unit with the old unit's change time. Where the
+  // new format already holds the same value, the newer change time wins.
+  const put = (k: string, r: Unit) => { if (!out[k] || r.t > out[k]!.t) out[k] = r; };
+  for (const [u, r] of legacy) {
+    const maps = Array.isArray((r.v as { _maps?: unknown })._maps) ? (r.v as { _maps: string[] })._maps : [];
+    const exploded = splitUnits({ [u]: { ...(r.v as Record<string, unknown>), _maps: undefined } }, [u]);
+    for (const [k, v] of Object.entries(exploded)) {
+      if (k === u) out[k] = { t: r.t, v: { _maps: [...new Set([...(v as { _maps: string[] })._maps, ...maps])].sort() } };
+      else put(k, { t: r.t, v });
+    }
+  }
+  return out;
 }
 
 /** The newest version of every unit from both sides. Ties go to the larger fingerprint so every device picks the same one. */

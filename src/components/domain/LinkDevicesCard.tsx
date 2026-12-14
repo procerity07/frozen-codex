@@ -72,6 +72,7 @@ export function LinkDevicesCard() {
       <Text style={[type.caption, { marginTop: space.xs }]}>{`Profile "${linkedName}" syncs with your other linked devices. Changes are sent a few seconds after you make them and fetched when the app opens.`}</Text>
       {otherProfile ? <Text style={[type.caption, { marginTop: space.xs, color: palette.gold }]}>{`You are using a different profile now. Syncing is paused until you switch back to "${linkedName}".`}</Text> : null}
       {link.lastSync ? <Text style={[type.caption, { marginTop: space.xs }]}>{`Last synced ${new Date(link.lastSync).toLocaleString()}`}</Text> : null}
+      <Text style={[type.caption, { marginTop: space.sm }]}>How linking works: changes to different heroes, buildings and gear on different devices are combined. If the same thing was changed on two devices, the change made most recently is normally kept, using the time it was made, even if it was made offline. A device with a badly wrong clock can still win, so check your data after linking. Deleted items are remembered for 90 days so an older device can't bring them back; a device offline for longer than that may restore them. Linked data unused for a year is removed from the store. You can keep using the app offline or without linking.</Text>
       {link.lastError ? <Text style={[type.caption, { marginTop: space.xs, color: palette.danger }]}>{link.lastError}</Text> : null}
 
       {showCode ? (

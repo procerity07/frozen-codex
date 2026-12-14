@@ -1,5 +1,5 @@
 /** Checks device linking: codes, keys, locking, and merging between two devices. */
-import { changeTime, unitKey, codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '../src/lib/syncCore';
+import { changeTime, unitKey, codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, SYNC_PROTOCOL, upgradeUnits, type Units } from '../src/lib/syncCore';
 
 let passed = 0;
 function ok(cond: unknown, msg: string) {
@@ -219,5 +219,29 @@ ok(changeTime(1_000, 0, { x: { t: 50_000 } }) === 50_001, 'a change is always la
 const slowPhone = changeTime(1_000, 60_000, {});
 const pcNow = changeTime(61_000, 0, {});
 ok(Math.abs(slowPhone - pcNow) < 1, 'a phone a minute behind and a correct computer agree on the time once corrected');
+
+// Data saved by the previous format (protocol 1) mixed with the current one.
+const legacyNewer = upgradeUnits({ citadel: { t: 900, v: { from: 30, to: 31, owned: { food: 5 } } }, 'citadel.from': { t: 100, v: 12 } }, 1);
+ok(legacyNewer['citadel.from']!.v === 30 && legacyNewer['citadel.from']!.t === 900, 'a newer value saved in the old format beats an older single setting');
+ok((legacyNewer['citadel.owned/food'] as { v: unknown }).v === 5, 'old-format map entries become their own entries with their change time');
+const legacyOlder = upgradeUnits({ citadel: { t: 50, v: { from: 30, to: 31, owned: {} } }, 'citadel.from': { t: 100, v: 12 } }, 1);
+ok(legacyOlder['citadel.from']!.v === 12 && legacyOlder['citadel.to']!.v === 31, 'an older old-format value does not replace a newer single setting, other settings still arrive');
+const current = { 'citadel.from': { t: 5, v: 1 } };
+ok(upgradeUnits(current, SYNC_PROTOCOL) === current, 'data already in the current format is left alone');
+
+// Offline edits keep the time they were made.
+const offlineSeen = { 'roster/a': { f: fingerprint(1), t: 1_000 } };
+const offline = stampLocal({ 'roster/a': 2 }, offlineSeen, 12_000 + 500, { roster: 9_000 });
+ok(offline['roster/a']!.t === 9_000, 'an edit made offline at 9:00 is stamped 9:00, not when it was uploaded');
+const webEdit: Units = { 'roster/a': { t: 12_000, v: 3 } };
+ok(mergeUnits(webEdit, { 'roster/a': { t: offline['roster/a']!.t, v: 2 } })['roster/a']!.v === 3, 'a later edit on another device beats the earlier offline edit');
+ok(stampLocal({ 'roster/a': 2 }, offlineSeen, 5_000, { roster: 99_000 })['roster/a']!.t === 5_000, 'an edit time in the future is not trusted');
+ok(stampLocal({ 'roster/a': 2 }, offlineSeen, 5_000, { roster: 10 })['roster/a']!.t === 1_001, 'an edit is always later than the change it replaces');
+
+// Hive dark/flat view settings stay on each device.
+const hv = splitUnits({ hives: [{ id: 'h1', name: 'A', dark: true, flat: true, pieces: [] }] }, ['hives']);
+ok(!JSON.stringify(hv).includes('dark') && !JSON.stringify(hv).includes('flat'), 'hive dark and flat views are not synced');
+const hv2 = splitUnits({ hives: [{ id: 'h1', name: 'A', pieces: [] }] }, ['hives']);
+ok(fingerprint(hv) === fingerprint(hv2), 'switching a hive view does not count as a change to sync');
 
 console.log(`Device link checks passed: ${passed}`);

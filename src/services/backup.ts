@@ -78,21 +78,52 @@ export async function importRoster(): Promise<{ entries: Record<string, RosterEn
   return parseRosterFile(JSON.parse(text), heroes);
 }
 
-const RECOVERY_KEY = 'frozen-codex-recovery';
+const OLD_RECOVERY_KEY = 'frozen-codex-recovery';
+export const recoveryKey = (profileId: string) => `frozen-codex-recovery:${profileId}`;
 export interface RecoveryCopy { profileId: string; profileName: string; savedAt: string; data: PersistedState }
 
-/** Saves the profile as it is now, just before an import replaces it, so the import can be undone. */
-export async function saveRecovery(profileId: string, profileName: string, data: PersistedState): Promise<void> {
-  const copy: RecoveryCopy = { profileId, profileName, savedAt: new Date().toISOString(), data };
-  await AsyncStorage.setItem(RECOVERY_KEY, JSON.stringify(copy));
-}
-/** The copy saved before the last import, checked like any backup; null when there is none. */
-export async function loadRecovery(): Promise<(Omit<RecoveryCopy, 'data'> & { data: Partial<PersistedState> }) | null> {
+/** Moves the old single shared copy (from before 2.0) to its own profile's key, once. */
+async function migrateOldRecovery(): Promise<void> {
   try {
-    const raw = await AsyncStorage.getItem(RECOVERY_KEY);
+    const raw = await AsyncStorage.getItem(OLD_RECOVERY_KEY);
+    if (!raw) return;
+    const c = JSON.parse(raw) as RecoveryCopy;
+    if (c && typeof c.profileId === 'string' && c.profileId && !(await AsyncStorage.getItem(recoveryKey(c.profileId)))) {
+      await AsyncStorage.setItem(recoveryKey(c.profileId), raw);
+    }
+    await AsyncStorage.removeItem(OLD_RECOVERY_KEY);
+  } catch { /* leave the old copy where it is */ }
+}
+
+/** Saves this profile as it is now, before an import or link replaces it. Each profile keeps its own copy. */
+export async function saveRecovery(profileId: string, profileName: string, data: PersistedState): Promise<void> {
+  await migrateOldRecovery();
+  const copy: RecoveryCopy = { profileId, profileName, savedAt: new Date().toISOString(), data };
+  await AsyncStorage.setItem(recoveryKey(profileId), JSON.stringify(copy));
+}
+/** This profile's saved copy, checked like any backup; null when there is none. */
+export async function loadRecovery(profileId: string): Promise<(Omit<RecoveryCopy, 'data'> & { data: Partial<PersistedState> }) | null> {
+  try {
+    await migrateOldRecovery();
+    const raw = await AsyncStorage.getItem(recoveryKey(profileId));
     if (!raw) return null;
     const c = JSON.parse(raw) as RecoveryCopy;
+    if (c.profileId !== profileId) return null;
     return { ...c, data: validateBackup<PersistedState>({ app: 'frozen-codex', schema: BACKUP_SCHEMA, profile: c.data }, heroes).data };
   } catch { return null; }
 }
-export const clearRecovery = () => AsyncStorage.removeItem(RECOVERY_KEY);
+/** Copies whose profile was deleted on this device, so they can be brought back as a new profile. */
+export async function orphanRecoveries(liveIds: string[]): Promise<{ profileId: string; profileName: string; savedAt: string }[]> {
+  try {
+    await migrateOldRecovery();
+    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('frozen-codex-recovery:'));
+    const out: { profileId: string; profileName: string; savedAt: string }[] = [];
+    for (const k of keys) {
+      const id = k.slice('frozen-codex-recovery:'.length);
+      if (liveIds.includes(id)) continue;
+      try { const c = JSON.parse((await AsyncStorage.getItem(k)) ?? 'null') as RecoveryCopy | null; if (c) out.push({ profileId: id, profileName: c.profileName, savedAt: c.savedAt }); } catch { /* skip */ }
+    }
+    return out;
+  } catch { return []; }
+}
+export const clearRecovery = (profileId: string) => AsyncStorage.removeItem(recoveryKey(profileId));
