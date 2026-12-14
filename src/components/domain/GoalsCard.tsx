@@ -1,0 +1,47 @@
+import { Pressable, Text, View } from 'react-native';
+import { router, type Href } from 'expo-router';
+import { Castle, Shield } from 'lucide-react-native';
+import { citadelLevels } from '@/data/seed';
+import { EQUIP_NAME, PIECES, pieceKey } from '@/lib/equipFocus';
+import { useAppStore } from '@/store/useAppStore';
+import { palette, space, type } from '@/theme';
+import { Card, ProgressBar, Row } from '@/components/ui';
+
+/** Home: progress toward the targets already set in the Citadel Planner and Equipment pages. Hidden until one is set. */
+export function GoalsCard() {
+  const c = useAppStore((s) => s.citadel);
+  const rows: { key: string; icon: typeof Castle; color: string; title: string; detail: string; ratio: number; href: Href }[] = [];
+  if (c.levelSet && c.to > c.from) {
+    const next = citadelLevels.find((l) => l.level === c.from + 1);
+    const req = next?.requires ?? [];
+    const met = req.filter((r) => (c.buildingLevels?.[r.building] ?? 0) >= r.level).length;
+    rows.push({
+      key: 'citadel', icon: Castle, color: palette.gold, title: `Reach Citadel ${c.to}`, href: '/tools/citadel',
+      detail: req.length ? `Citadel ${c.from} now · ${met} of ${req.length} building requirements met for Citadel ${c.from + 1}` : `Citadel ${c.from} now`,
+      ratio: req.length ? met / req.length : 0,
+    });
+  }
+  for (const [kind, goal] of Object.entries(c.equipGoals ?? {})) {
+    const keys = (PIECES[kind] ?? []).flatMap((g) => g.items.map((i) => pieceKey(kind, g.group, i)));
+    const tracked = keys.filter((k) => c.pieceLevels?.[k] !== undefined);
+    if (!tracked.length) continue;
+    const done = tracked.filter((k) => (c.pieceLevels![k] ?? 0) >= goal).length;
+    rows.push({ key: kind, icon: Shield, color: palette.cyan, title: `${EQUIP_NAME[kind] ?? kind} to Lv. ${goal}`, href: '/progression?view=Equipment' as Href, detail: `${done} of ${tracked.length} recorded pieces at Lv. ${goal}`, ratio: done / tracked.length });
+  }
+  if (!rows.length) return null;
+  return (
+    <View style={{ marginTop: space.md }}>
+      <Text style={type.title}>My goals</Text>
+      {rows.map(({ key, icon: Icon, color, title, detail, ratio, href }) => (
+        <Pressable key={key} onPress={() => router.push(href)}>
+          <Card style={{ marginTop: space.sm }}>
+            <Row gap={space.sm}><Icon size={18} color={color} /><Text style={[type.heading, { flex: 1 }]}>{title}</Text></Row>
+            <Text style={[type.caption, { marginTop: 2 }]}>{detail}</Text>
+            <View style={{ marginTop: space.xs }}><ProgressBar ratio={ratio} color={ratio >= 1 ? palette.success : color} /></View>
+          </Card>
+        </Pressable>
+      ))}
+      <Text style={[type.caption, { marginTop: space.xs }]}>Targets come from the Citadel Planner and Equipment pages; update your levels there.</Text>
+    </View>
+  );
+}
