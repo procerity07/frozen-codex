@@ -1,14 +1,25 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Share, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import * as Updates from 'expo-updates';
 import { Copy, Link2, RefreshCw, Share2, Unlink } from 'lucide-react-native';
 import { palette, space, type } from '@/theme';
 import { Badge, Button, Card, Field, Row } from '@/components/ui';
 import { formatCode } from '@/lib/syncCore';
-import { clearUnlinkNotice, createLink, getLink, joinLink, onLinkChange, syncAvailable, syncNow, unlink, unlinkNotice, type LinkInfo } from '@/services/deviceSync';
+import { clearUnlinkNotice, createLink, getLink, joinLink, onLinkChange, syncAvailable, syncNow, unlink, unlinkNotice, UPDATE_NEEDED, type LinkInfo } from '@/services/deviceSync';
 import { useAppStore } from '@/store/useAppStore';
 
 /** Settings card: link this profile with other devices (phone, computer) using a code. No account. */
+/** Downloads the newest app code and restarts into it; on the web, reloads the page. */
+async function updateNow(): Promise<void> {
+  if (Platform.OS === 'web') { (globalThis as { location?: { reload: () => void } }).location?.reload(); return; }
+  if (!Updates.isEnabled) throw new Error('Updates are not available in this build. Install the newest version from the Frozen Codex releases page.');
+  const check = await Updates.checkForUpdateAsync();
+  if (!check.isAvailable) throw new Error('No newer version is ready yet. If this keeps happening, install the newest version from the Frozen Codex releases page.');
+  await Updates.fetchUpdateAsync();
+  await Updates.reloadAsync();
+}
+
 export function LinkDevicesCard() {
   const [link, setLink] = useState<LinkInfo | null>(null);
   const [busy, setBusy] = useState(false);
@@ -74,6 +85,7 @@ export function LinkDevicesCard() {
       {link.lastSync ? <Text style={[type.caption, { marginTop: space.xs }]}>{`Last synced ${new Date(link.lastSync).toLocaleString()}`}</Text> : null}
       <Text style={[type.caption, { marginTop: space.sm }]}>How linking works: changes to different heroes, buildings and gear on different devices are combined. If the same thing was changed on two devices, the change made most recently is normally kept, using the time it was made, even if it was made offline. A device with a badly wrong clock can still win, so check your data after linking. Deleted items are remembered for 90 days so an older device can't bring them back; a device offline for longer than that may restore them. Linked data unused for a year is removed from the store. You can keep using the app offline or without linking.</Text>
       {link.lastError ? <Text style={[type.caption, { marginTop: space.xs, color: palette.danger }]}>{link.lastError}</Text> : null}
+      {link.lastError === UPDATE_NEEDED ? <View style={{ marginTop: space.sm }}><Button variant="secondary" label="Update now" disabled={working} onPress={() => run(updateNow, '')} /></View> : null}
 
       {showCode ? (
         <View style={{ marginTop: space.md, padding: space.md, borderRadius: 12, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}>

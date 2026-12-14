@@ -24,6 +24,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Run all checks (the site is not published if any fail)
+        run: npm run verify
       - name: Export web build
         env:
           CI: '1'
