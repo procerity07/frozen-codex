@@ -137,7 +137,7 @@ export const guides: Guide[] = [
     ],
   },
   {
-    id: 'vip', title: 'VIP Privileges (VIP 1–15)', summary: 'What each VIP level unlocks, from in-game screens. Values are the total at that level.',
+    id: 'vip', title: 'VIP Privileges (VIP 1–15)', summary: 'What each VIP level unlocks, from in-game screens. Values are the total at that level. VIP 15 is the highest level (player-confirmed).',
     sections: [
       { heading: 'Milestones', points: [
         'VIP 5: Auto-Battle and Auto Next Stage in Mesdi Portal.',
@@ -160,7 +160,7 @@ export const guides: Guide[] = [
         'VIP 12: 5 Talent pages · 4 lineups · 3 avatar slots.',
         'VIP 13: 6 Talent pages (max).',
         'VIP 14: 5 lineups (max).',
-        'VIP 15: 4 avatar slots.',
+        'VIP 15: 4 avatar slots. This is the highest VIP level.',
       ] },
       { heading: 'By level', points: [
         'Free build speedup: VIP 2 1 min · 3 2 min · 4 4 min · 5 6 min · 6 9 min · 7 12 min · 8 16 min · 9 20 min · 10 25 min · 11+ 30 min.',

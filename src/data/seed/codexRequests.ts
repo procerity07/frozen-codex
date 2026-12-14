@@ -46,12 +46,6 @@ const fixed: CodexRequest[] = [
     records: ['curio'], match: { heroStarsMin: 5 }, added: ADDED,
   },
   {
-    id: 'vip-16-plus', category: 'VIP', title: 'VIP 16 and above privileges', status: 'missing', priority: 3,
-    detail: 'The app lists VIP 1–15 from in-game screens. Higher VIP levels, if the game has them, are not recorded.',
-    where: 'VIP → swipe to VIP 16 or higher.', capture: ['The VIP level', 'The full list of privileges at that level'],
-    records: ['vip'], added: ADDED,
-  },
-  {
     id: 'training-cost-stacking', category: 'Training', title: 'How training cost reductions add up', activity: 'training', status: 'verify', priority: 3,
     detail: 'The Training calculator adds cost reductions together. The game might combine them differently.',
     where: 'A troop camp → Train, with a known cost-reduction bonus active.', capture: ['The troop tier and amount', 'The cost shown', 'Your training cost reduction (Lord Details)'],

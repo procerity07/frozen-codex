@@ -1,6 +1,6 @@
 {
-  "version": 196,
-  "publishedAt": "2026-12-14T16:13:19.885Z",
+  "version": 197,
+  "publishedAt": "2026-12-14T16:15:06.500Z",
   "packs": {
     "heroes": [
       {
@@ -16170,23 +16170,6 @@
         "match": {
           "heroStarsMin": 5
         },
-        "added": "2026-12-14"
-      },
-      {
-        "id": "vip-16-plus",
-        "category": "VIP",
-        "title": "VIP 16 and above privileges",
-        "status": "missing",
-        "priority": 3,
-        "detail": "The app lists VIP 1–15 from in-game screens. Higher VIP levels, if the game has them, are not recorded.",
-        "where": "VIP → swipe to VIP 16 or higher.",
-        "capture": [
-          "The VIP level",
-          "The full list of privileges at that level"
-        ],
-        "records": [
-          "vip"
-        ],
         "added": "2026-12-14"
       },
       {
