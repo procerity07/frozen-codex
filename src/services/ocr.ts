@@ -3,8 +3,8 @@ import { requireOptionalNativeModule } from 'expo';
 import * as DocumentPicker from 'expo-document-picker';
 import type { Hero } from '@/types/game';
 import { matchNameWord, parseEnhStrip, parseLevelStrip } from '@/lib/heroScan';
-import { readEnhancement, readLevel, readOrangeStars, type Bits } from '@/lib/digitMatch';
-import { recognise, withCrops, type EquipKind, type Recognition, type ScanCode, type ScanDiagnostics, type SlotRead } from '@/lib/equipScan';
+import { readEnhancement, readLevel, readOrangeStars, readPlusNumber, type Bits } from '@/lib/digitMatch';
+import { parsePlus, recognise, withCrops, type EquipKind, type Recognition, type ScanCode, type ScanDiagnostics, type SlotRead } from '@/lib/equipScan';
 
 interface NWord { text: string; x0: number; y0: number; x1: number; y1: number }
 interface OcrNative {
@@ -47,10 +47,10 @@ export interface ScanResult { lines: string[]; cards: CardRead[] }
 
 const loadImage = (src: string) => new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not open the screenshot')); i.src = src; });
 
-const isOn = (r: number, g: number, b: number, mode: 'gold' | 'white' | 'orange') => (mode === 'orange' ? r > 215 && g > 60 && g < 140 && b < 90 : mode === 'gold' ? (r > 170 && g > 130 && b < 150) || (r > 200 && g > 200) : r > 185 && g > 185 && b > 185);
+const isOn = (r: number, g: number, b: number, mode: 'gold' | 'white' | 'orange' | 'label') => (mode === 'label' ? r > 185 && g > 115 && g < 230 && b < 150 && r - b > 85 : mode === 'orange' ? r > 215 && g > 60 && g < 140 && b < 90 : mode === 'gold' ? (r > 170 && g > 130 && b < 150) || (r > 200 && g > 200) : r > 185 && g > 185 && b > 185);
 
 /** Same crop at full size as on/off pixels, for the digit matcher. */
-function cropBits(img: HTMLImageElement, x: number, y: number, w: number, h: number, mode: 'gold' | 'white' | 'orange'): Bits {
+function cropBits(img: HTMLImageElement, x: number, y: number, w: number, h: number, mode: 'gold' | 'white' | 'orange' | 'label'): Bits {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
   const g = c.getContext('2d')!;
@@ -62,7 +62,7 @@ function cropBits(img: HTMLImageElement, x: number, y: number, w: number, h: num
 }
 
 /** Crops part of the image, scales it up and keeps only bright text (white or gold), as black on white. */
-function cleanCrop(img: HTMLImageElement, x: number, y: number, w: number, h: number, mode: 'gold' | 'white'): HTMLCanvasElement {
+function cleanCrop(img: HTMLImageElement, x: number, y: number, w: number, h: number, mode: 'gold' | 'white' | 'label'): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w * 3)); c.height = Math.max(1, Math.round(h * 3));
   const g = c.getContext('2d')!;
@@ -190,14 +190,20 @@ export async function scanEquipmentShot(kind: EquipKind, onProgress?: (msg: stri
   const a = res.assets[0]!;
   const fingerprint = `${a.name ?? ''}|${a.size ?? ''}`;
   onProgress?.('Reading the screenshot…');
-  const done = (rec: Recognition, crops: (string | null)[]): EquipScanResult => {
+  const done = (rec: Recognition, crops: (string | null)[], agreed: boolean[] = []): EquipScanResult => {
     logScan(rec.diag);
     if (rec.code !== 'ok' && rec.code !== 'partial') return { ok: false, code: rec.code, reason: rec.message, diag: rec.diag };
-    const reads = withCrops(rec, crops);
+    const reads = withCrops(rec, crops, agreed);
     const hit = reads.filter((r) => r.value !== null).length;
     if (!hit) return { ok: false, code: 'no-levels', reason: `No levels could be read for ${kind}. Check that the pieces are unlocked and fully visible, or enter them by hand.`, diag: rec.diag };
-    const code = rec.code === 'ok' && reads.every((r) => r.sure) ? 'ok' : 'partial';
-    return { ok: true, reads, code, confidence: rec.confidence, message: rec.message, fingerprint, diag: { ...rec.diag, code } };
+    const code = reads.every((r) => r.sure) ? 'ok' : 'partial';
+    const unsure = reads.filter((r) => r.value !== null && !r.sure).length; const missing = reads.length - hit;
+    const message = code === 'ok' ? '' : [
+      unsure ? `${unsure} value${unsure === 1 ? '' : 's'} marked “check”: compare with your screenshot.` : '',
+      missing ? `${missing} piece${missing === 1 ? '' : 's'} not read: type ${missing === 1 ? 'it' : 'them'} in or try a clearer screenshot.` : '',
+      rec.method === 'labels' ? rec.message : '',
+    ].filter(Boolean).join(' ');
+    return { ok: true, reads, code, confidence: rec.confidence, message, fingerprint, diag: { ...rec.diag, code } };
   };
   try {
     if (Platform.OS !== 'web') {
@@ -221,9 +227,17 @@ export async function scanEquipmentShot(kind: EquipKind, onProgress?: (msg: stri
       const r = await full.recognize(img.src, {}, { blocks: true, text: true });
       const words = (r.data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
       const rec = recognise(kind, words, img.naturalWidth, img.naturalHeight);
-      const crops: (string | null)[] = [];
-      if (rec.code === 'ok' || rec.code === 'partial') for (const [i, b] of rec.rects.entries()) { onProgress?.(`Reading piece ${i + 1} of ${rec.rects.length}…`); crops.push(b ? (await plus.recognize(cleanCrop(img, b.x, b.y, b.w, b.h, 'gold'))).data.text : null); }
-      return done(rec, crops);
+      const crops: (string | null)[] = []; const dbg: object[] = []; const agreed: boolean[] = [];
+      if (rec.code === 'ok' || rec.code === 'partial') for (const [i, b] of rec.rects.entries()) { onProgress?.(`Reading piece ${i + 1} of ${rec.rects.length}…`); if (!b) { crops.push(null); continue; }
+        const text = (await plus.recognize(cleanCrop(img, b.x, b.y, b.w, b.h, 'label'))).data.text.trim();
+        const dm = readPlusNumber(cropBits(img, b.x, b.y, b.w, b.h, 'label'));
+        dbg.push({ ocr: parsePlus(text), font: dm.value, fontSure: dm.sure });
+        agreed[i] = dm.value !== null && parsePlus(text) === dm.value;
+        // Two independent readers: the text reader and the game-font matcher. Agreement → a clean "+N".
+        crops.push(dm.value !== null && parsePlus(text) === dm.value ? `+${dm.value}` : dm.sure && parsePlus(text) === null ? `#${dm.value}` : text);
+      }
+      rec.diag.pieces = dbg;
+      return done(rec, crops, agreed);
     } finally {
       await Promise.all([full.terminate(), plus.terminate()]);
     }

@@ -2,7 +2,8 @@
  * Reading equipment levels from Lord Info screenshots.
  * Positions are measured between two steady anchors on the screen: the "LORD INFO" title (top) and the
  * GEAR / RUNE / TOTEM / HOLYSTONE tab row (bottom), so phones with other screen shapes still line up.
- * x is a share of the screenshot width; t is 0 at the title and 1 at the tab row.
+ * x is a share of the screenshot width; t is 0 at the title and 1 at the tab row. Checked against genuine
+ * 1080×2340 screenshots of Gear, Rune set 1, Totem I and Holystone I (December 2026).
  */
 export type EquipKind = 'gear' | 'rune' | 'totem' | 'holystone';
 
@@ -17,7 +18,7 @@ export const SLOT_SPOTS: Record<EquipKind, SlotSpot[]> = {
   // Bear, Eagle, Wolf.
   totem: [{ x: 0.14, t: 0.535 }, { x: 0.43, t: 0.546 }, { x: 0.715, t: 0.535 }],
   // Strength, Eternal, Life.
-  holystone: [{ x: 0.18, t: 0.404 }, { x: 0.43, t: 0.439 }, { x: 0.69, t: 0.404 }],
+  holystone: [{ x: 0.18, t: 0.404 }, { x: 0.43, t: 0.439 }, { x: 0.675, t: 0.404 }],
 };
 
 /** Size of the box read around each label, as a share of the screenshot width. */
@@ -25,26 +26,48 @@ const BOX_W = 0.15;
 const BOX_H = 0.065;
 
 export interface Word { text: string; bbox: { x0: number; y0: number; x1: number; y1: number } }
-export interface Anchors { titleY: number; tabsY: number }
+export interface Anchors { titleY: number; tabsY: number; /** One anchor was worked out from the other. */ derived?: boolean }
 export interface Rect { x: number; y: number; w: number; h: number }
 
 const cy = (w: Word) => (w.bbox.y0 + w.bbox.y1) / 2;
 
-/** Finds the title and tab row. Returns null when the screenshot is not a Lord Info screen. */
-export function findAnchors(words: Word[], height: number): Anchors | null {
+/**
+ * Distance from the title to the tab row, in screenshot widths. Measured on genuine Lord Info screenshots
+ * (923×2000 and 1080×2340: 1.361 and 1.360); the game scales its layout with the screen width.
+ */
+export const SPAN_PER_WIDTH = 1.36;
+
+/** Tab names, tolerant of reader slips seen on real screenshots ("|HOLYSTONE|", "oLvstond]", "coMmBATSET"). */
+const TAB_RE = /GEAR|RUNE|TOTEM|HOLYST|L[VY]STON|DRAGON/;
+const letters = (t: string) => t.toUpperCase().replace(/[^A-Z]/g, '');
+
+/**
+ * Finds the title and the GEAR / RUNE / TOTEM / HOLYSTONE tab row. Either one is enough: the other is worked
+ * out from the screen width. Returns null when neither is found.
+ */
+export function findAnchors(words: Word[], height: number, width?: number): Anchors | null {
   const title = words.find((w) => /^LORD$/i.test(w.text.trim()) && cy(w) < height * 0.2)
-    ?? words.find((w) => /LORD\s*INFO/i.test(w.text) && cy(w) < height * 0.2);
-  const tabs = words.filter((w) => /^(GEAR|RUNE|TOTEM|HOLYSTONE)$/i.test(w.text.trim()) && cy(w) > height * 0.4);
-  if (!title || tabs.length < 2) return null;
-  const tabsY = tabs.map(cy).sort((a, b) => a - b)[Math.floor(tabs.length / 2)]!;
-  return { titleY: cy(title), tabsY };
+    ?? words.find((w) => /LORD/i.test(w.text) && cy(w) < height * 0.2);
+  const tabs = words.filter((w) => TAB_RE.test(letters(w.text)) && !/SET$/.test(letters(w.text)) && cy(w) > height * 0.4);
+  const tabsY = tabs.length ? tabs.map(cy).sort((a, b) => a - b)[Math.floor(tabs.length / 2)]! : null;
+  const titleY = title ? cy(title) : null;
+  if (titleY !== null && tabsY !== null) {
+    // Both found: keep them unless the gap is clearly wrong for this width (a misread word), then trust the tabs.
+    if (!width || Math.abs((tabsY - titleY) / width - SPAN_PER_WIDTH) < 0.2) return { titleY, tabsY, derived: false };
+    return { titleY: tabsY - SPAN_PER_WIDTH * width, tabsY, derived: true };
+  }
+  if (!width) return null;
+  if (tabsY !== null) return { titleY: tabsY - SPAN_PER_WIDTH * width, tabsY, derived: true };
+  if (titleY !== null) return { titleY, tabsY: titleY + SPAN_PER_WIDTH * width, derived: true };
+  return null;
 }
 
 export function slotRects(kind: EquipKind, a: Anchors, width: number): Rect[] {
   const span = a.tabsY - a.titleY;
   return SLOT_SPOTS[kind].map((s) => {
     const y = a.titleY + s.t * span;
-    return { x: Math.max(0, (s.x - 0.02) * width), y: y - (BOX_H / 2) * width, w: BOX_W * width, h: BOX_H * width };
+    // Tight box around the label only (measured on real screenshots), so the artwork beside it stays out.
+    return { x: Math.max(0, (s.x - 0.012) * width), y: y - 0.026 * width, w: 0.105 * width, h: 0.052 * width };
   });
 }
 
@@ -107,6 +130,8 @@ export interface ScanDiagnostics {
   layoutGuess: EquipKind | 'three-in-a-row' | 'unknown';
   confidence: number;
   code: ScanCode;
+  /** Per-piece reader results (numbers only), filled in by the scanner. */
+  pieces?: object[];
 }
 
 export interface Recognition {
@@ -188,11 +213,11 @@ function placeByLabels(kind: EquipKind, ps: Plus[], width: number): (Plus | null
  */
 export function recognise(kind: EquipKind, words: Word[], width: number, height: number): Recognition {
   const indicators: string[] = [];
-  const anchors = findAnchors(words, height);
+  const anchors = findAnchors(words, height, width);
   const hasTitle = words.some((w) => /^LORD$|LORD\s*INFO/i.test(w.text.trim()));
-  const tabWords = words.filter((w) => /^(GEAR|RUNES?|TOTEMS?|HOLYSTONES?)$/i.test(w.text.trim()));
+  const tabWords = words.filter((w) => TAB_RE.test(letters(w.text)) && !/SET$/.test(letters(w.text)));
   if (hasTitle) indicators.push('title');
-  if (tabWords.length >= 2) indicators.push('tab-row');
+  if (tabWords.length) indicators.push('tab-row');
   if (anchors) indicators.push('anchors');
   const pieceHits = (Object.keys(PIECE_WORDS) as EquipKind[]).map((k) => ({ k, n: words.filter((w) => PIECE_WORDS[k].test(w.text.trim())).length }));
   for (const h of pieceHits) if (h.n) indicators.push(`${h.k}-names:${h.n}`);
@@ -218,14 +243,14 @@ export function recognise(kind: EquipKind, words: Word[], width: number, height:
       `This looks like ${seen ? `the ${KIND_LABEL[seen]} tab` : 'a different tab'}, not ${KIND_LABEL[kind]}. Open the ${KIND_LABEL[kind].toUpperCase()} tab in Lord Info and try again, or add it to the ${seen ? KIND_LABEL[seen] : 'matching'} step instead.`);
   }
 
-  // 1) Both anchors: use the measured positions, cross-checked with the labels.
+  // 1) Title and/or tab row found: use the measured positions. The whole-screen reader rarely reads the "+N"
+  //    labels over the artwork, so the close-up read of each box (withCrops) does most of the work.
   if (anchors) {
     const rects = slotRects(kind, anchors, width);
     const reads = combineReads(rects, words, rects.map(() => null));
-    const hit = reads.filter((r) => r.value !== null).length;
-    const conf = Math.min(1, 0.55 + 0.1 * (hit / n) * 4 + (own ? 0.05 : 0));
-    if (hit > 0) return finish(conf >= 0.75 && hit === n ? 'ok' : 'partial', conf, 'anchors', rects, reads, hit === n ? '' : `Read ${hit} of ${n} pieces. Fill in the rest by hand or try a clearer screenshot.`);
-    // Anchors found but no labels in the expected spots: fall through to label placement.
+    const conf = anchors.derived ? 0.65 : 0.85;
+    return finish(anchors.derived ? 'partial' : 'ok', conf + (own ? 0.05 : 0), 'anchors', rects, reads,
+      anchors.derived ? 'Only part of the screen frame was recognised, so please check each value against your screenshot.' : '');
   }
 
   // 2) No anchors (cropped, other language, stylised title not read): place the "+N" labels by layout.
@@ -250,11 +275,18 @@ export function recognise(kind: EquipKind, words: Word[], width: number, height:
 }
 
 /** Merges the close-up reads into a recognition's readings. Agreement makes a value sure only for the anchor method. */
-export function withCrops(rec: Recognition, crops: (string | null)[]): SlotRead[] {
+/** `agreed[i]`: two independent readers (text reader + game-font matcher) gave the same value for piece i. */
+export function withCrops(rec: Recognition, crops: (string | null)[], agreed: boolean[] = []): SlotRead[] {
+  const direct = rec.method === 'anchors' && rec.code === 'ok';
   return rec.reads.map((r, i) => {
-    const c = crops[i] ? parsePlus(crops[i]!) : null;
-    if (r.value !== null && c !== null) return { value: c, sure: rec.method === 'anchors' && c === r.value };
-    return { value: r.value ?? c, sure: false };
+    const raw = crops[i]?.trim() ?? '';
+    const c = raw ? parsePlus(raw) : null;
+    // A close-up that reads exactly "+N" on a fully recognised screen is trusted; anything else is "check".
+    const clean = /^\+\s?\d{1,2}$/.test(raw);
+    const closeUpSure = rec.method === 'anchors' && clean && (direct || !!agreed[i]);
+    if (r.value !== null && c !== null) return { value: c, sure: rec.method === 'anchors' && (c === r.value || (clean && !!agreed[i])) };
+    if (c !== null) return { value: c, sure: closeUpSure };
+    return { value: r.value, sure: false };
   });
 }
 

@@ -95,6 +95,16 @@ export function readEnhancement(b: Bits): DigitRead {
   return { value, sure: value !== null && isSure(digits.slice(0, 1)) };
 }
 
+/** "+N" equipment level (0–60): every digit after the plus sign, in the same game font as hero cards. */
+export function readPlusNumber(b: Bits): DigitRead {
+  const cls = glyphs(b).map((g) => classify(g, (ch) => ch !== 'L' && ch !== 'v'));
+  const plus = cls.findIndex((c) => c.ch === '+');
+  const digits = cls.slice(plus + 1).filter((c) => /\d/.test(c.ch)).slice(0, 2);
+  const n = digits.length ? Number(digits.map((c) => c.ch).join('')) : null;
+  const value = n !== null && n <= 60 ? n : null;
+  return { value, sure: value !== null && plus >= 0 && isSure(digits) };
+}
+
 export function readLevel(b: Bits): DigitRead {
   const cls = glyphs(b).map((g) => classify(g, (ch) => ch !== '+'));
   // Digits after the "Lv" letters.
