@@ -274,7 +274,7 @@ export default function HivePlanner() {
   const [query, setQuery] = useState('');
   const [history, setHistory] = useState<Hive[]>([]);
   // Desktop keyboard: Esc cancels, Ctrl/Cmd+Z undoes, + and - zoom, Ctrl+wheel zooms. Not while typing.
-  const keys = useRef({ undo: () => {}, step: (_f: number) => {}, cancel: () => {} });
+  const keys = useRef({ undo: () => {}, step: (_f: number) => {}, cancel: () => {}, busy: (): boolean => false });
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable); };
@@ -285,10 +285,31 @@ export default function HivePlanner() {
       else if (!e.ctrlKey && !e.metaKey && (e.key === '+' || e.key === '=')) keys.current.step(1.25);
       else if (!e.ctrlKey && !e.metaKey && (e.key === '-' || e.key === '_')) keys.current.step(1 / 1.25);
     };
-    const onWheel = (e: WheelEvent) => { if (!e.ctrlKey) return; e.preventDefault(); keys.current.step(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
+    const overMap = (t: EventTarget | null) => { const box = mapBox.current as unknown as HTMLElement | null; return !!box && t instanceof Node && box.contains(t); };
+    // Mouse wheel over the map zooms (Ctrl+wheel anywhere too); elsewhere the page scrolls as normal.
+    const onWheel = (e: WheelEvent) => { if (!e.ctrlKey && !overMap(e.target)) return; e.preventDefault(); keys.current.step(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
+    // Click and drag the map with the mouse to move around it; a click without moving still places or opens a piece.
+    const onDown = (e: MouseEvent) => {
+      if (e.button !== 0 || !overMap(e.target) || keys.current.busy()) return;
+      mouse.current = { on: true, moved: false, px: e.pageX, py: e.pageY, sx: scrollPos.current.x, sy: scrollPos.current.y };
+    };
+    const onMove = (e: MouseEvent) => {
+      const d = mouse.current; if (!d.on) return;
+      if (!d.moved && Math.abs(e.pageX - d.px) + Math.abs(e.pageY - d.py) < 6) return;
+      d.moved = true;
+      hScroll.current?.scrollTo({ x: Math.max(0, d.sx - (e.pageX - d.px)), animated: false });
+      vScroll.current?.scrollTo({ y: Math.max(0, d.sy - (e.pageY - d.py)), animated: false });
+    };
+    const onUp = () => { mouse.current.on = false; if (mouse.current.moved) setTimeout(() => { mouse.current.moved = false; }, 0); };
     document.addEventListener('keydown', onKey);
     window.addEventListener('wheel', onWheel, { passive: false });
-    return () => { document.removeEventListener('keydown', onKey); window.removeEventListener('wheel', onWheel); };
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => {
+      document.removeEventListener('keydown', onKey); window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('mousedown', onDown); window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp);
+    };
   }, []);
   // Exact scroll offsets (map pixels) and the world tile to bring to the middle of the screen after the next render.
   // Hand tool: drag the map around freely; taps place nothing while it is on.
@@ -300,6 +321,8 @@ export default function HivePlanner() {
   const [typeCorners, setTypeCorners] = useState(false);
   const [sel, setSel] = useState<{ a: { col: number; row: number }; b: { col: number; row: number } } | null>(null);
   const drag = useRef({ px: 0, py: 0, sx: 0, sy: 0 });
+  const mouse = useRef({ on: false, moved: false, px: 0, py: 0, sx: 0, sy: 0 });
+  const mapBox = useRef<React.ComponentRef<typeof View>>(null);
   const vScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const hScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollPos = useRef({ x: 0, y: 0 });
@@ -379,7 +402,7 @@ export default function HivePlanner() {
   };
   // Zooming keeps the middle of the screen where it is.
   const step = (f: number) => { pendingCenter.current = centerTile(); setZoom((z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(z * f * 100) / 100))); };
-  keys.current = { undo, step, cancel: () => { setMoving(null); setArea(null); setEditing(null); } };
+  keys.current = { undo, step, cancel: () => { setMoving(null); setArea(null); setEditing(null); }, busy: () => hand || !!area };
   const goTo = (x: number, y: number) => { const t = tileOf(hive, x, y); pendingCenter.current = t; setZoom((z) => Math.max(z, 0.5)); setPanel('none'); };
 
   const tapTile = (col: number, row: number) => {
@@ -476,11 +499,11 @@ export default function HivePlanner() {
           {adv ? <Chip label="Delete" leading={<Trash size={14} color={palette.danger} />} onPress={deletePlan} /> : null}
         </ChipRow>
         <Row style={{ marginTop: space.xs }}>
-          <View style={st.search}>
+          {desktop ? null : <View style={st.search}>
             <Search size={15} color={palette.textMuted} />
             <TextInput value={query} onChangeText={setQuery} placeholder="Find a member" placeholderTextColor={palette.textMuted} style={[type.body, { flex: 1, paddingVertical: 8 }]} autoCapitalize="none" />
-          </View>
-          <IconPill icon={Users} label={`${waiting.length}`} a11y={`Members, ${waiting.length} not placed`} onPress={() => setPanel('members')} />
+          </View>}
+          {desktop ? null : <IconPill icon={Users} label={`${waiting.length}`} a11y={`Members, ${waiting.length} not placed`} onPress={() => setPanel('members')} />}
           {adv ? <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} /> : null}
           <IconPill icon={Share2} a11y="Share plan" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
         </Row>
@@ -590,9 +613,9 @@ export default function HivePlanner() {
           onLayout={(e) => moveView({ w: e.nativeEvent.layout.width })} onScroll={(e) => { scrollPos.current.x = e.nativeEvent.contentOffset.x; moveView({ x: e.nativeEvent.contentOffset.x - MAP_PAD }); }}>
           <View style={{ backgroundColor: hall && !hive.dark ? BLANK : m.bg, borderRadius: radius.sm, padding: 6 }}>
           {/* Clipped so the map drawing can never spill over the page on phone browsers. */}
-          <View style={{ width: W, height: H, overflow: 'hidden' }}>
+          <View ref={mapBox} style={[{ width: W, height: H, overflow: 'hidden' }, desktop && ({ cursor: 'grab' } as object)]}>
             <Pressable style={StyleSheet.absoluteFill} onPressIn={(e) => { touch.current = { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }; }}
-              onPress={() => { const t = tileAtPoint(touch.current.x, touch.current.y); if (Number.isFinite(t.col) && Number.isFinite(t.row)) tapTile(t.col, t.row); }}>
+              onPress={() => { if (mouse.current.moved) return; const t = tileAtPoint(touch.current.x, touch.current.y); if (Number.isFinite(t.col) && Number.isFinite(t.row)) tapTile(t.col, t.row); }}>
               {/* Only the on-screen window of the map is one SVG (with the same coordinates via viewBox): a single
                   map-sized SVG gets tens of thousands of pixels wide zoomed in, and phone browsers then draw it wrong. */}
               <Svg width={vis.x1 - vis.x0} height={vis.y1 - vis.y0} viewBox={`${vis.x0} ${vis.y0} ${vis.x1 - vis.x0} ${vis.y1 - vis.y0}`} pointerEvents="none" style={{ position: 'absolute', left: vis.x0, top: vis.y0 }}>
@@ -737,7 +760,7 @@ export default function HivePlanner() {
         onDelete={deletePlan} />
       <ImportSheet open={panel === 'import'} onClose={() => setPanel('none')} onImport={(h) => { saveHive(h); setActiveId(h.id); }} />
     </View>
-    {desktop ? <DesktopMembersPanel hive={hive} waiting={waiting} onGoTo={goTo} onPlace={(p) => setMoving(p)} onOpenMembers={() => setPanel('members')} /> : null}
+    {desktop ? <DesktopMembersPanel hive={hive} waiting={waiting} onGoTo={goTo} onPlace={(p) => setMoving(p)} onOpenMembers={() => setPanel('members')} q={query} setQ={setQuery} /> : null}
     </View>
     </DetailModeContext.Provider>
   );
@@ -969,8 +992,7 @@ function RealmOverview({ hive }: { hive: Hive }) {
 }
 
 /** Desktop: members beside the map. Waiting names and pieces to place, and every placed castle's X:Y (click to jump there). */
-function DesktopMembersPanel({ hive, waiting, onGoTo, onPlace, onOpenMembers }: { hive: Hive; waiting: string[]; onGoTo: (x: number, y: number) => void; onPlace: (p: HivePiece) => void; onOpenMembers: () => void }) {
-  const [q, setQ] = useState('');
+function DesktopMembersPanel({ hive, waiting, onGoTo, onPlace, onOpenMembers, q, setQ }: { hive: Hive; waiting: string[]; onGoTo: (x: number, y: number) => void; onPlace: (p: HivePiece) => void; onOpenMembers: () => void; q: string; setQ: (v: string) => void }) {
   const rows = relocationRows(hive).filter((r) => !q.trim() || r.name.toLowerCase().includes(q.trim().toLowerCase()));
   const placed = hive.pieces.filter((p) => p.kind === 'member').length;
   return (
@@ -1002,7 +1024,7 @@ function DesktopMembersPanel({ hive, waiting, onGoTo, onPlace, onOpenMembers }: 
             <Text style={type.numberSmall}>{`${r.x}:${r.y}`}</Text>
           </Pressable>
         ))}
-        <Text style={[type.caption, { marginTop: space.sm }]}>Keys: Esc cancels · Ctrl+Z undo · + / − zoom · Ctrl+scroll zoom</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Drag the map to move around · scroll to zoom · click a castle or empty tile to edit · Esc cancels · Ctrl+Z undo</Text>
       </ScrollView>
     </View>
   );
