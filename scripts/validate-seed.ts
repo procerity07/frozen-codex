@@ -508,6 +508,13 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
     ok(!!mv && !inF(mv), 'a castle saved in the forest moves out to the grass, not lost');
     let agree = true; for (let c = hc - 30; c <= hc + 30; c++) for (let r = hr - 30; r <= hr + 30; r++) { const g = coordsOf(w, c, r); if (inForest(w, c, r, 1) !== (zoneOf(g.x, g.y) !== 'Outer realm')) agree = false; }
     ok(agree, 'forest tiles match the in-game forest edges tile for tile');
+    // Outposts right beside the forest, on each side and at a corner: the green territory stops at the forest edge.
+    let clean = true;
+    for (const [c, r] of [[hc + 21, hr], [hc - 23, hr], [hc, hr + 21], [hc, hr - 23], [hc + 21, hr + 21]] as [number, number][]) {
+      const wo = putPiece(w, { kind: 'outpost', col: c, row: r }); if (!wo) { clean = false; continue; }
+      for (const a of outpostAreas(wo)) for (let x = a.col0; x <= a.col1; x++) for (let y = a.row0; y <= a.row1; y++) if (inForest(wo, x, y, 1)) clean = false;
+    }
+    ok(clean, 'outpost territory never reaches into the forest');
   }
   const hp = h;
   const op = outpostAreas(putPiece(hp, { kind: 'outpost', col: 16, row: 16 })!)[0]!;

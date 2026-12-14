@@ -251,10 +251,26 @@ export function outpostAreas(h: Hive): { col0: number; row0: number; col1: numbe
   const size = KIND_SIZE.outpost;
   const before = Math.floor(Math.max(0, span - size) / 2);
   const after = Math.max(0, span - size) - before + size - 1;
-  return h.pieces.filter((p) => p.kind === 'outpost').map((p) => ({
-    col0: Math.max(0, p.col - before), row0: Math.max(0, p.row - before),
-    col1: Math.min(h.cols - 1, p.col + after), row1: Math.min(h.rows - 1, p.row + after),
-  }));
+  const real = !!h.world && !!(h.ref.x || h.ref.y);
+  const hall = real ? tileOf(h, CENTER.x, CENTER.y) : null;
+  const F = ZONE.forest;
+  const fc0 = hall ? Math.round(hall.col) + F.from : 0, fc1 = hall ? Math.round(hall.col) + F.to : -1;
+  const fr0 = hall ? Math.round(hall.row) + F.from : 0, fr1 = hall ? Math.round(hall.row) + F.to : -1;
+  return h.pieces.filter((p) => p.kind === 'outpost').map((p) => {
+    const a = {
+      col0: Math.max(0, p.col - before), row0: Math.max(0, p.row - before),
+      col1: Math.min(h.cols - 1, p.col + after), row1: Math.min(h.rows - 1, p.row + after),
+    };
+    // The territory never reaches into the forest: cut it back at the forest edge, on the side the outpost faces.
+    if (!hall || a.col1 < fc0 || a.col0 > fc1 || a.row1 < fr0 || a.row0 > fr1) return a;
+    const cuts: typeof a[] = [];
+    if (p.col > fc1) cuts.push({ ...a, col0: fc1 + 1 });
+    if (p.col + size - 1 < fc0) cuts.push({ ...a, col1: fc0 - 1 });
+    if (p.row > fr1) cuts.push({ ...a, row0: fr1 + 1 });
+    if (p.row + size - 1 < fr0) cuts.push({ ...a, row1: fr0 - 1 });
+    const area = (r: typeof a) => (r.col1 - r.col0 + 1) * (r.row1 - r.row0 + 1);
+    return cuts.sort((x, y) => area(y) - area(x))[0] ?? a;
+  });
 }
 
 /** Fills in any missing colour labels (older plans and imports). */
