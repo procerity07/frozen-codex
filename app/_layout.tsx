@@ -2,7 +2,7 @@ import '@/lib/webAlert';
 import { useEffect, useState } from 'react';
 import { startAutoSync } from '@/services/deviceSync';
 import { ActivityIndicator, AppState, Image, Platform, Text, UIManager, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, router, usePathname } from 'expo-router';
 import * as Font from 'expo-font';
 import { Cinzel_700Bold } from '@expo-google-fonts/cinzel/700Bold';
 import { StatusBar } from 'expo-status-bar';
@@ -19,6 +19,7 @@ import { reloadLiveData, useLiveData } from '@/store/useLiveData';
 import { refreshAlarms } from '@/services/notifications';
 import { autoSync, DEFAULT_MANIFEST_URL } from '@/db/ota';
 import { configureTranslation, protectTerms } from '@/i18n/autoTranslate';
+import { useRecentTools } from '@/store/useRecentTools';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
@@ -64,6 +65,20 @@ function WebSidePanels() {
 }
 
 const ALARM_REFRESH_EVERY_MS = 24 * 60 * 60 * 1000;
+
+/** Notes each tool screen opened, for "Continue where you left off" on Home. */
+function RecentToolTracker() {
+  const path = usePathname();
+  useEffect(() => { useRecentTools.getState().note(path); }, [path]);
+  // Website: Ctrl+K (Cmd+K on Mac) opens search from anywhere.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const onKey = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); router.push('/tools/search'); } };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+  return null;
+}
 
 export default function RootLayout() {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -144,6 +159,7 @@ export default function RootLayout() {
       <View style={WIDE_WEB ? webColumn : { flex: 1 }}>
       <SafeAreaProvider>
         <StatusBar style="light" />
+        <RecentToolTracker />
         {state === 'ready' ? (
           <Stack
             screenOptions={{

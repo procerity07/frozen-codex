@@ -20,6 +20,7 @@ import { CycleWeekPicker } from '@/components/domain/CycleWeekPicker';
 import { TodayEvents } from '@/components/domain/TodayEvents';
 import { ALL_TOOLS, DEFAULT_FAVOURITES, MAX_FAVOURITES, type Tool } from '@/lib/toolCatalog';
 import { TodayPlan } from '@/components/domain/TodayPlan';
+import { ago, useRecentTools } from '@/store/useRecentTools';
 import { GetStarted } from '@/components/domain/GetStarted';
 import { NextSteps, useNextSteps } from '@/components/domain/NextSteps';
 import { EventPrepCard } from '@/components/domain/EventPrepCard';
@@ -54,6 +55,8 @@ export default function HomeScreen() {
   const cycle = cycleForDate(now, s.aceLordAnchorWeek);
   const themes = todayThemes(now, anchors, events);
   const rar = royalArmsRaceNow(now, events);
+  const recentList = useRecentTools((x) => x.list);
+  const recent = useMemo(() => recentList.map((r) => ({ t: ALL_TOOLS.find((t) => t.label === r.label), at: r.at })).filter((r): r is { t: Tool; at: number } => !!r.t).slice(0, 3), [recentList]);
   const favs = useAppStore((x) => x.favouriteTools);
   const favsSet = useAppStore((x) => x.favouritesSet);
   const quickTools = useMemo(() => {
@@ -105,6 +108,21 @@ export default function HomeScreen() {
         ))}
       </View>
 
+      {recent.length ? (
+        <Card style={{ marginTop: space.sm, paddingVertical: space.xs }}>
+          <Text style={[type.caption, { paddingTop: space.sm }]}>Continue where you left off</Text>
+          {recent.map(({ t, at }) => (
+            <Pressable key={t.label} onPress={() => { haptic(); router.push(t.href); }} accessibilityRole="button" style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm }, pressed && { opacity: 0.7 }]}>
+              <t.icon size={16} color={palette.cyan} />
+              <View style={{ flex: 1 }}>
+                <Text style={type.body}>{t.label}</Text>
+                <Text style={type.caption}>{ago(at, now.getTime())}</Text>
+              </View>
+              <ChevronRight size={16} color={palette.textMuted} />
+            </Pressable>
+          ))}
+        </Card>
+      ) : null}
       <CollapsibleSection title="Realm info & reset timers" initiallyOpen={false}>
         <Dashboard now={now} />
         <Card>

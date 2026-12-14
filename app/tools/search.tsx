@@ -7,12 +7,27 @@ import { Stack, router, type Href } from 'expo-router';
 import { Field, haptic } from '@/components/ui';
 import { searchEverything, type ResultKind, type SearchSources } from '@/lib/globalSearch';
 import { palette, space, type } from '@/theme';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ALL_TOOLS } from '@/lib/toolCatalog';
 
-const KIND_COLOR: Record<ResultKind, string> = { Hero: palette.gold, Event: palette.cyan, Curio: '#A855F7', Guide: palette.success, 'Shop item': palette.textSecondary, "Sophia's Test": palette.cyan };
+const TOOLS = ALL_TOOLS.filter((t) => t.label !== 'Search').map((t) => ({ label: t.label, sub: t.sub, href: String(t.href), keys: t.keys }));
+/** Recent searches, kept on this device only. */
+const RECENT_KEY = 'frozen-codex-recent-searches';
+
+const KIND_COLOR: Record<ResultKind, string> = { Tool: palette.gold, Hero: palette.gold, Event: palette.cyan, Curio: '#A855F7', Guide: palette.success, 'Shop item': palette.textSecondary, "Sophia's Test": palette.cyan };
 
 /** Search heroes, events, curios, guides, shop items and Sophia's Test answers in one place. */
 export default function SearchScreen() {
   const [q, setQ] = useState('');
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => { AsyncStorage.getItem(RECENT_KEY).then((r) => { try { const a = JSON.parse(r ?? '[]'); if (Array.isArray(a)) setRecent(a.filter((x) => typeof x === 'string').slice(0, 6)); } catch { /* none */ } }).catch(() => undefined); }, []);
+  const remember = (text: string) => {
+    const t = text.trim();
+    if (t.length < 2) return;
+    const next = [t, ...recent.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 6);
+    setRecent(next);
+    AsyncStorage.setItem(RECENT_KEY, JSON.stringify(next)).catch(() => undefined);
+  };
   const liveEvents = useEvents();
   // Heroes, shops and Sophia's answers come from the same current records as their own screens.
   const [live, setLive] = useState<SearchSources>({});
@@ -23,21 +38,31 @@ export default function SearchScreen() {
       .then(([heroes, shops, sophia]) => { if (on) setLive({ heroes: heroes?.length ? heroes : undefined, shops, sophia: sophia?.length ? sophia : undefined }); });
     return () => { on = false; };
   }, [version]);
-  const results = useMemo(() => searchEverything(q, liveEvents, 40, live), [q, liveEvents, live]);
+  const results = useMemo(() => searchEverything(q, liveEvents, 40, { ...live, tools: TOOLS }), [q, liveEvents, live]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Search' }} />
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm, height: 56 }}>
-        <Field placeholder="Hero, event, curio, item, Sophia question…" value={q} onChangeText={setQ} autoFocus autoCapitalize="none" />
+        <Field placeholder="Tool, hero, event, guide, item, Sophia question…" value={q} onChangeText={setQ} autoFocus autoCapitalize="none" />
       </View>
       <FlatList
         data={results}
         keyExtractor={(r, i) => `${r.kind}-${r.title}-${i}`}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: 60 }}
-        ListEmptyComponent={<Text style={[type.bodySecondary, { marginTop: space.lg }]}>{q.trim().length < 2 ? 'Type at least 2 letters.' : 'Nothing found.'}</Text>}
+        ListEmptyComponent={q.trim().length < 2 && recent.length ? (
+          <View style={{ marginTop: space.md }}>
+            <Text style={type.caption}>Recent searches</Text>
+            {recent.map((r) => (
+              <Pressable key={r} onPress={() => setQ(r)} accessibilityRole="button" style={{ paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: palette.border }}>
+                <Text style={type.body}>{r}</Text>
+              </Pressable>
+            ))}
+            <Pressable onPress={() => { setRecent([]); AsyncStorage.removeItem(RECENT_KEY).catch(() => undefined); }} accessibilityRole="button" hitSlop={8}><Text style={[type.caption, { color: palette.cyan, marginTop: space.sm }]}>Clear recent searches</Text></Pressable>
+          </View>
+        ) : <Text style={[type.bodySecondary, { marginTop: space.lg }]}>{q.trim().length < 2 ? 'Type at least 2 letters. Tools, heroes, events, guides, shop items and Sophia answers.' : 'Nothing found.'}</Text>}
         renderItem={({ item }) => (
-          <Pressable onPress={() => { haptic(); router.push(item.href as Href); }} style={({ pressed }) => [{ paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: palette.border }, pressed && { opacity: 0.7 }]}>
+          <Pressable onPress={() => { haptic(); remember(q); router.push(item.href as Href); }} style={({ pressed }) => [{ paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: palette.border }, pressed && { opacity: 0.7 }]}>
             <Text style={[type.caption, { color: KIND_COLOR[item.kind] }]}>{item.kind}</Text>
             <Text style={[type.body, { fontWeight: '600' }]} numberOfLines={1} noTranslate={item.kind === 'Hero' || item.kind === 'Curio'}>{item.title}</Text>
             <Text style={type.caption} numberOfLines={2}>{item.detail}</Text>

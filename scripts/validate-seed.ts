@@ -401,6 +401,17 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   ok(k1.col === k2.col && k1.row === k2.row, 'old plan: waiting pieces keep the same place on the world map as placed ones');
 }
 
+// Search: tools, short forms, typos and exact links
+{
+  const tools = [{ label: 'Equipment', sub: 'Gear, runes, totems and holystones', href: '/progression?view=Equipment', keys: 'gear rune totem essence' }];
+  ok(searchEverything('essence', [], 40, { tools }).some((r) => r.kind === 'Tool'), 'search finds tools by their keywords');
+  ok(searchEverything('equipmnet', [], 40, { tools }).some((r) => r.title === 'Equipment'), 'search allows a small typo');
+  const g = searchEverything('VIP Privileges', [], 40).find((r) => r.kind === 'Guide');
+  ok(!!g && g.href.includes('guide=vip'), 'a guide result opens that guide');
+  const shopHit = searchEverything(seed.shops[0]!.items[0]!.name, [], 40).find((r) => r.kind === 'Shop item');
+  ok(!!shopHit && shopHit.href.includes(`shop=${seed.shops[0]!.id}`), 'a shop item result opens its shop');
+}
+
 // Recommended march
 {
   const H = (n: string) => seed.heroes.find((h) => h.name === n)!;

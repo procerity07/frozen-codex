@@ -2,10 +2,24 @@
 import type { GameEvent, Hero, Shop, SophiaQuestion } from '@/types/game';
 import { guides, heroCurios, heroes, shops, sophiaQuestions } from '@/data/seed';
 
-export type ResultKind = 'Hero' | 'Event' | 'Curio' | 'Guide' | 'Shop item' | "Sophia's Test";
+export type ResultKind = 'Tool' | 'Hero' | 'Event' | 'Curio' | 'Guide' | 'Shop item' | "Sophia's Test";
 export interface SearchResult { kind: ResultKind; title: string; detail: string; href: string; score: number }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+/** Common short forms players type, searched as the full words too. */
+const ALIASES: Record<string, string> = { rss: 'resources', res: 'resources', xp: 'experience', exp: 'experience', gear: 'equipment', speedup: 'speed', speedups: 'speed', hq: 'citadel', vip: 'vip', calc: 'calculator', calculator: 'planner' };
+
+/** True when a and b differ by at most one letter (added, removed, changed or two swapped). */
+function nearly(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (a.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) // one letter changed
+    || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) // one letter added or missing
+    || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)); // two letters swapped
+}
 
 function score(q: string, title: string, body: string): number {
   const t = norm(title), b = norm(body);
@@ -13,13 +27,17 @@ function score(q: string, title: string, body: string): number {
   if (t.startsWith(q)) return 80;
   if (t.includes(q)) return 60;
   const words = q.split(/\s+/).filter(Boolean);
-  if (words.length && words.every((w) => t.includes(w) || b.includes(w))) return words.every((w) => t.includes(w)) ? 50 : 30;
+  const has = (w: string, s: string) => s.includes(w) || (ALIASES[w] !== undefined && s.includes(ALIASES[w]!));
+  if (words.length && words.every((w) => has(w, t) || has(w, b))) return words.every((w) => has(w, t)) ? 50 : 30;
+  // Small typos: every word is within one letter of a word in the title.
+  const tw = t.split(/[^a-z0-9]+/).filter(Boolean);
+  if (words.length && words.every((w) => tw.some((x) => nearly(w, x)))) return 20;
   return 0;
 }
 
 /** Current records for the parts that can be updated without an app update. Anything not passed falls back to
  *  the bundled data. Curios and guides only ship with the app. */
-export interface SearchSources { heroes?: Pick<Hero, 'id' | 'name' | 'rarity' | 'element' | 'unitType' | 'title' | 'role'>[]; shops?: Shop[]; sophia?: SophiaQuestion[] }
+export interface SearchSources { tools?: { label: string; sub: string; href: string; keys?: string }[]; heroes?: Pick<Hero, 'id' | 'name' | 'rarity' | 'element' | 'unitType' | 'title' | 'role'>[]; shops?: Shop[]; sophia?: SophiaQuestion[] }
 
 /** `events` is the current event list (live data, including downloaded updates). */
 export function searchEverything(query: string, events: GameEvent[], limit = 40, live: SearchSources = {}): SearchResult[] {
@@ -30,12 +48,13 @@ export function searchEverything(query: string, events: GameEvent[], limit = 40,
   if (q.length < 2) return [];
   const out: SearchResult[] = [];
   const add = (r: Omit<SearchResult, 'score'>, body: string) => { const s = score(q, r.title, body); if (s) out.push({ ...r, score: s }); };
+  for (const t of live.tools ?? []) add({ kind: 'Tool', title: t.label, detail: t.sub, href: t.href }, `${t.sub} ${t.keys ?? ''}`);
   for (const h of heroList) add({ kind: 'Hero', title: h.name, detail: `${h.rarity}★ ${h.element} ${h.unitType}`, href: `/hero/${h.id}` }, `${h.title} ${h.role}`);
   for (const e of events) add({ kind: 'Event', title: e.name, detail: e.cadence, href: `/event/${e.id}` }, `${e.summary} ${e.category}`);
   for (const c of heroCurios) add({ kind: 'Curio', title: c.name, detail: `${c.heroName}'s curio`, href: heroList.some((h) => h.id === c.heroId) ? `/hero/${c.heroId}` : '/heroes' }, `${c.heroName} ${c.exclusive.map((a) => a.name).join(' ')}`);
-  for (const g of guides) add({ kind: 'Guide', title: g.title, detail: g.summary, href: '/tools/guides?view=Guides' }, g.sections.map((s) => `${s.heading} ${s.points.join(' ')}`).join(' '));
-  for (const sh of shopList) for (const it of sh.items) add({ kind: 'Shop item', title: it.name, detail: `${sh.name} · ${it.price}`, href: '/tools/guides?view=Shops' }, sh.name);
+  for (const g of guides) add({ kind: 'Guide', title: g.title, detail: g.summary, href: `/tools/guides?view=Guides&guide=${encodeURIComponent(g.id)}` }, g.sections.map((s) => `${s.heading} ${s.points.join(' ')}`).join(' '));
+  for (const sh of shopList) for (const it of sh.items) add({ kind: 'Shop item', title: it.name, detail: `${sh.name} · ${it.price}`, href: `/tools/guides?view=Shops&shop=${encodeURIComponent(sh.id)}` }, sh.name);
   for (const s of sophiaList) add({ kind: "Sophia's Test", title: s.answer, detail: s.question, href: `/tools/sophia?q=${encodeURIComponent(query.trim())}` }, `${s.question} ${s.keywords.join(' ')}`);
-  const kindRank: Record<ResultKind, number> = { Hero: 0, Event: 1, Curio: 2, Guide: 3, 'Shop item': 4, "Sophia's Test": 5 };
+  const kindRank: Record<ResultKind, number> = { Tool: -1, Hero: 0, Event: 1, Curio: 2, Guide: 3, 'Shop item': 4, "Sophia's Test": 5 };
   return out.sort((a, b) => b.score - a.score || kindRank[a.kind] - kindRank[b.kind] || a.title.localeCompare(b.title)).slice(0, limit);
 }

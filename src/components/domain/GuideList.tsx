@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BookOpen, ChevronRight, Coins, Flame, Lightbulb, Shield, Sparkles, Swords, X } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
@@ -49,8 +49,9 @@ function GuidePage({ id, onBack }: { id: string; onBack: () => void }) {
   );
 }
 
-export function GuideList() {
-  const [open, setOpen] = useState<string | null>(null);
+export function GuideList({ initial }: { initial?: string } = {}) {
+  const [open, setOpen] = useState<string | null>(initial && guides.some((g) => g.id === initial) ? initial : null);
+  useEffect(() => { if (initial && guides.some((g) => g.id === initial)) setOpen(initial); }, [initial]);
   if (open) return <GuidePage id={open} onBack={() => setOpen(null)} />;
   const listed = new Set(GROUPS.flatMap((g) => g.ids));
   const extra = guides.filter((g) => g.id !== 'bag-items' && !listed.has(g.id)).map((g) => g.id);

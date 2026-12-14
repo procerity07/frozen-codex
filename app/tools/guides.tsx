@@ -21,7 +21,7 @@ const GROUPS: { v: Verdict; title: string; sub: string }[] = [
 export default function GuidesScreen() {
   const [view, setView] = useState<(typeof VIEWS)[number]>('Guides');
   // ?view= opens a section directly (used by the Tools hub).
-  const params = useLocalSearchParams<{ view?: string }>();
+  const params = useLocalSearchParams<{ view?: string; guide?: string; shop?: string }>();
   useEffect(() => { if (params.view && (VIEWS as readonly string[]).includes(params.view)) setView(params.view as (typeof VIEWS)[number]); }, [params.view]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
@@ -29,15 +29,16 @@ export default function GuidesScreen() {
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md }}>
         <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Guides: 'Guides', Shops: 'Shops', Items: 'Items explained' }} />
       </View>
-      {view === 'Shops' ? <ShopAdvisor /> : view === 'Items' ? <ItemGuide /> : <GuideList />}
+      {view === 'Shops' ? <ShopAdvisor initial={params.shop} /> : view === 'Items' ? <ItemGuide /> : <GuideList initial={params.guide} />}
     </View>
   );
 }
 
-function ShopAdvisor() {
+function ShopAdvisor({ initial }: { initial?: string }) {
   const [profile, setProfile] = useState<'f2p' | 'spender'>('f2p');
   const shops = useShops();
-  const [shopId, setShopId] = useState(shops[0]!.id);
+  const [shopId, setShopId] = useState(initial && shops.some((x) => x.id === initial) ? initial : shops[0]!.id);
+  useEffect(() => { if (initial && shops.some((x) => x.id === initial)) setShopId(initial); }, [initial]);
   const shop = shops.find((s) => s.id === shopId) ?? shops[0]!;
   const sorted = [...shop.items].sort((a, b) => ORDER.indexOf(a[profile]) - ORDER.indexOf(b[profile]));
   // Essential: every item in three groups (buy first open, the other two folded) with price and limit.
