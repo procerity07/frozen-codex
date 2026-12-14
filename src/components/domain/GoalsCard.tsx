@@ -1,6 +1,9 @@
 import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { Castle, Shield } from 'lucide-react-native';
+import { Castle, Shield, Star } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
+import type { Hero } from '@/types/game';
+import { listHeroes } from '@/db/repo';
 import { citadelLevels } from '@/data/seed';
 import { BUILDING_ID } from '@/lib/calculators';
 import { EQUIP_NAME, PIECES, pieceKey } from '@/lib/equipFocus';
@@ -11,6 +14,10 @@ import { Card, ProgressBar, Row } from '@/components/ui';
 /** Home: progress toward the targets already set in the Citadel Planner and Equipment pages. Hidden until one is set. */
 export function GoalsCard() {
   const c = useAppStore((s) => s.citadel);
+  const wish = useAppStore((s) => s.wishlist);
+  const roster = useAppStore((s) => s.roster);
+  const [heroes, setHeroes] = useState<Hero[]>([]);
+  useEffect(() => { if (Object.keys(wish).length) listHeroes().then(setHeroes).catch(() => undefined); }, [Object.keys(wish).length]);
   const rows: { key: string; icon: typeof Castle; color: string; title: string; detail: string; ratio: number; href: Href }[] = [];
   if (c.levelSet && c.to > c.from) {
     const next = citadelLevels.find((l) => l.level === c.from + 1);
@@ -28,6 +35,15 @@ export function GoalsCard() {
     if (!tracked.length) continue;
     const done = tracked.filter((k) => (c.pieceLevels![k] ?? 0) >= goal).length;
     rows.push({ key: kind, icon: Shield, color: palette.cyan, title: `${EQUIP_NAME[kind] ?? kind} to Lv. ${goal}`, href: '/progression?view=Equipment' as Href, detail: `${done} of ${tracked.length} recorded pieces at Lv. ${goal}`, ratio: done / tracked.length });
+  }
+  for (const [id, w] of Object.entries(wish)) {
+    const h = heroes.find((x) => x.id === id);
+    if (!h) continue;
+    const e = roster[id];
+    const parts = [w.stars > h.rarity ? `${w.stars}★` : null, w.enhancement ? `+${w.enhancement}` : null].filter(Boolean).join(' ');
+    const ratio = !e ? 0 : (Math.min(1, e.stars / w.stars) + (w.enhancement ? Math.min(1, e.enhancement / w.enhancement) : 1)) / 2;
+    rows.push({ key: `w-${id}`, icon: Star, color: palette.gold, title: `${h.name}${parts ? ` to ${parts}` : ''}`, href: `/hero/${id}` as Href,
+      detail: e ? `Now ${e.stars}★ +${e.enhancement}` : 'Not owned yet', ratio });
   }
   if (!rows.length) return null;
   return (

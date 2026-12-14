@@ -1,3 +1,4 @@
+import { listHeroes } from '@/db/repo';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ItemGuide } from '@/components/domain/ItemGuide';
@@ -34,6 +35,13 @@ export default function GuidesScreen() {
   );
 }
 
+function useWishNames(): string[] {
+  const wish = useAppStore((st) => st.wishlist);
+  const [names, setNames] = useState<string[]>([]);
+  useEffect(() => { const ids = Object.keys(wish); if (!ids.length) { setNames([]); return; } listHeroes().then((hs) => setNames(hs.filter((h) => ids.includes(h.id)).map((h) => h.name.toLowerCase()))).catch(() => undefined); }, [wish]);
+  return names;
+}
+
 function ShopAdvisor({ initial }: { initial?: string }) {
   const [profile, setProfile] = useState<'f2p' | 'spender'>('f2p');
   const shops = useShops();
@@ -45,8 +53,20 @@ function ShopAdvisor({ initial }: { initial?: string }) {
   // Advanced: every item with the reasoning behind each rating.
   const [mode, setMode] = useDetailMode();
   const adv = mode === 'advanced';
+  const wishNames = useWishNames();
+  const goals = useAppStore((st) => st.citadel);
+  const focus = useAppStore((st) => st.troopFocus);
+  const tagFor = (name: string): string | null => {
+    const n = name.toLowerCase();
+    if (wishNames.some((w) => n.includes(w))) return 'Wish list hero';
+    if (Object.keys(goals.equipGoals ?? {}).length && /essence|spinel|crystal|arcane core/.test(n)) return 'Equipment goal';
+    if (goals.levelSet && goals.to > goals.from && /construction|building speedup|general speedup|speedup/.test(n) && !/train|research|heal/.test(n)) return 'Citadel goal';
+    if (focus && focus !== 'All' && n.includes(String(focus).toLowerCase())) return `${focus} focus`;
+    return null;
+  };
   const itemCard = (i: (typeof sorted)[number], why: boolean) => {
     const v = i[profile];
+    const tag = tagFor(i.name);
     return (
       <Card key={i.name} style={{ padding: space.md }} accent={verdictColors[v]}>
         <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -54,6 +74,7 @@ function ShopAdvisor({ initial }: { initial?: string }) {
             <Text style={type.heading}>{i.name}</Text>
             <Text style={type.numberSmall}>{i.price}{i.limit ? (/no limit/i.test(i.limit) ? ' · No limit' : ` · Limit: ${i.limit}`) : ''}</Text>
             {i.requires ? <Text style={[type.caption, { color: palette.warning }]}>Requires {i.requires}</Text> : null}
+            {tag ? <Text style={[type.caption, { color: palette.cyan }]}>Matches your {tag}</Text> : null}
           </View>
           <Badge label={v} color={verdictColors[v]} />
         </Row>

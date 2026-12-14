@@ -17,6 +17,7 @@ import { Badge, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, 
 import { combatRoleLabel, isFieldVerified, skillsCheckedInGame } from '@/lib/heroData';
 import { GameTabs } from '@/components/domain/GameUI';
 import { MyHeroCard } from '@/components/domain/MyHeroCard';
+import { WishCard } from '@/components/domain/WishCard';
 import { SkillValues } from '@/components/domain/SkillValues';
 import { cleanSourceNotes, withoutTierSentence } from '@/lib/text';
 import { gridFromTiers, parseTierText, type TierGrid } from '@/lib/tiers';
@@ -116,6 +117,7 @@ export default function HeroDetail() {
         value={tab} onChange={setTab} />
       {tab === 'mine' ? (<FadeView key="mine">
       <MyHeroCard hero={hero} />
+      <WishCard hero={hero} />
       {entry && !adv ? (
         <Card style={{ padding: space.md }}>
           <Text style={type.heading}>Extras</Text>
