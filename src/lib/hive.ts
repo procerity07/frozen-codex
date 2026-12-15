@@ -665,6 +665,11 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const forestTerr = (sl: { col: number; row: number }) => { for (let c = sl.col - before; c <= sl.col + after; c++) for (let r = sl.row - before; r <= sl.row + after; r++) if (fz(c, r)) return true; return false; };
     const inCore = (sl: { u: number; v: number }) => sl.u + 1 >= G.u - 4 && sl.u <= G.u + 6 && sl.v + 1 >= G.v - 4 && sl.v <= G.v + 6;
     const byGate = (sl: { u: number; v: number }) => [0, 1].some((i) => [0, 1].some((j) => besideSq(sl.u + i, sl.v + j, G)));
+    const cu = (G.u + F.u) / 2 + 1, cv = G.v + 1;
+    const nearC = (sl: { u: number; v: number }) => Math.max(Math.abs(sl.u + 0.5 - cu) / 1.5, sl.v * 0.8) + (sl.v > cv + 2 ? 4 : 0); // from the forest edge up, centred on the gate and fort
+    // Order: the ring round the gate, the rest of the gate's clear zone, the forest rows, then outwards from the
+    // gate and fort. Small hives stay a compact block; a full hive takes nearly every spot anyway.
+    const tier = (sl: { u: number; v: number }) => (byGate(sl) ? 0 : inCore(sl) ? 1 : sl.v < 2 && Math.abs(sl.u + 1 - cu) <= 8 ? 2 : 3);
     const inCov = (set: Set<number>, sl: { col: number; row: number }) => [0, 1].every((i) => [0, 1].every((j) => set.has(key(sl.col + i, sl.row + j))));
     const rowOf = (sl: { u: number; v: number }) => Math.floor(sl.v / 2);
     const frontOrder = (p: { u: number; v: number }, q: { u: number; v: number }) => rowOf(p) - rowOf(q) || p.u - q.u;
@@ -697,9 +702,10 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       // A gap in the front rows (along the forest, round the gate) counts three times as much as one further back.
       // Castles round the gate and along the front are always placed; the rest go in the front-most spots.
       const free2 = slots.filter((x) => !ops.some((o) => o.col === x.col && o.row === x.row));
-      const fixed = free2.filter((x) => x.v < 4 || inCore(x));
-      const others = free2.filter((x) => !(x.v < 4 || inCore(x)));
-      let n = 0; for (const sl of [...fixed, ...others.slice(0, Math.max(0, want + 3 - fixed.length))]) if (inCov(t, sl)) n += fixed.includes(sl) ? 3 : 1;
+      // Same choice as the castles below: gate ring, gate zone, forest rows, then outwards.
+      const sel = free2.filter((sl) => inCov(t, sl) || inCore(sl) || tier(sl) === 2).sort((p, q) => tier(p) - tier(q) || nearC(p) - nearC(q)).slice(0, want + 3);
+      let n = 0; for (const sl of sel) n += inCov(t, sl) ? (tier(sl) <= 2 ? 3 : 1) : -6;
+      for (const sl of slots) if (inCore(sl) && !sel.includes(sl) && !ops.some((o) => o.col === sl.col && o.row === sl.row)) n -= 2; // gaps by the gate
       let f = 0; for (const k of t) if (fz(Math.floor(k / 1000), k % 1000)) f++;
       return n * 1000 - f;
     };
@@ -747,11 +753,6 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     // Castles round the gate and along the front are always filled (no holes there), inside territory or not.
     const must = open.filter((sl) => inCore(sl) || sl.v < 4);
     // Small hives: the ring round the gate first, then the spots closest to the gate and fort, so the hive stays compact.
-    const cu = (G.u + F.u) / 2 + 1, cv = G.v + 1;
-    const nearC = (sl: { u: number; v: number }) => Math.max(Math.abs(sl.u + 0.5 - cu) / 1.5, sl.v * 0.8) + (sl.v > cv + 2 ? 4 : 0); // from the forest edge up, centred on the gate and fort
-    // Order: the ring round the gate, the rest of the gate's clear zone, the forest rows, then outwards from the
-    // gate and fort. Small hives stay a compact block; a full hive takes nearly every spot anyway.
-    const tier = (sl: { u: number; v: number }) => (byGate(sl) ? 0 : inCore(sl) ? 1 : sl.v < 2 && Math.abs(sl.u + 1 - cu) <= 8 ? 2 : 3);
     const pick0 = open.filter((sl) => inCov(cov, sl) || inCore(sl) || tier(sl) === 2).sort((p, q) => tier(p) - tier(q) || nearC(p) - nearC(q)).slice(0, want + 3);
     const backFirst = pick0.filter((sl) => !byGate(sl)).sort((p, q) => q.v - p.v || Math.abs(p.u + 1 - U / 2) - Math.abs(q.u + 1 - U / 2)); // back row, middle first: the buildings stay together
     // Keep the three buildings side by side: the first back spot, then the spots nearest to it.
