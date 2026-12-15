@@ -510,6 +510,7 @@ export default function HivePlanner() {
         layoutWhat !== 'buildings' ? `${res.castles} castle${res.castles === 1 ? '' : 's'} in list order, row by row from the forest (or gate) side${res.castles > waiting.length ? ' (spots past your list are named "Spot 1", "Spot 2"… to rename or fill later)' : ''}.` : '',
         res.uncovered ? `${res.uncovered} castle${res.uncovered === 1 ? ' is' : 's are'} outside outpost territory. You can have at most ${MAX_OUTPOSTS} outposts, so try a more compact area or move castles closer together.` : '',
         res.short ? `${res.short} did not fit.` : '',
+        layoutWhat !== 'buildings' && res.room ? `Room inside green for ${Math.min(res.room, MAX_MEMBERS)} castle${res.room === 1 ? '' : 's'} with these outposts, so the alliance can grow.` : '',
         'Anything already in the area is replaced (Undo brings it back).',
       ].filter(Boolean).join(' ');
       Alert.alert('Lay out here?', parts, [{ text: 'Cancel', style: 'cancel' }, { text: 'Lay out', onPress: () => commit(res.hive) }]);

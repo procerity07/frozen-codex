@@ -492,7 +492,7 @@ const SPOT_RE = /^Spot (\d+)$/;
 /** A rectangle of plan tiles, inclusive of col0/row0 and exclusive of col1/row1. */
 export type Area = { col0: number; row0: number; col1: number; row1: number };
 export type LayoutWhat = 'all' | 'buildings' | 'castles';
-export type LayoutResult = { hive: Hive; castles: number; outposts: number; uncovered: number; short: number; ok: boolean };
+export type LayoutResult = { hive: Hive; castles: number; outposts: number; uncovered: number; short: number; ok: boolean; /** Castles that fit inside green in this layout, counting free spots (room to grow). */ room?: number };
 
 /** Which way the gate should face: towards the Hall of Might when coordinates are set, otherwise the front of the screen. */
 function gateStep(h: Hive, cx: number, cy: number): [number, number] {
@@ -754,7 +754,11 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       let f = 0; for (const k of t) if (fz(Math.floor(k / 1000), k % 1000)) f++;
       // Tie-break: outposts that add nothing stay close to the hive instead of wandering off.
       let far = 0; for (const o of ops) { const x = o as unknown as { u?: number; v?: number }; if (x.u !== undefined && x.v !== undefined) far += Math.abs(x.u + 1 - cu) + Math.abs(x.v + 1 - cv); }
-      return n * 1000 - f - far;
+      // Outposts not side by side, and as many spare castle spots inside green as possible (room to grow).
+      let adj = 0; const oo = ops as unknown as { u?: number; v?: number }[];
+      for (let i = 0; i < oo.length; i++) for (let j = i + 1; j < oo.length; j++) { const p = oo[i]!, q = oo[j]!; if (p.u !== undefined && q.u !== undefined && Math.max(Math.abs(p.u - q.u), Math.abs(p.v! - q.v!)) <= 2) adj++; }
+      let room = 0; for (const sl of free2) if (inCov(t, sl)) room++;
+      return n * 1000 - adj * 4000 + room * 10 - f - far;
     };
     // Always look for the full set of outposts: the greedy pass can stop early on a small hive.
     const nOut = want > 0 ? Math.max(placed.length, MAX_OUTPOSTS - keptOut.length) : placed.length;
@@ -892,7 +896,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
         if (ok) for (let i = 0; i < out.length; i++) out[i] = { ...out[i]!, col: out[i]!.col - aw[0] * sh, row: out[i]!.row - aw[1] * sh };
       }
     }
-    return { hive: { ...h, pieces: [...kept, ...out] }, castles: castleSlots.length, outposts, uncovered: castleSlots.filter((sl) => !inCov(cov, sl)).length, short: want - castleSlots.length, ok: true };
+    const room = castleSlots.filter((sl) => inCov(cov, sl)).length + slots.filter((sl) => !used.has(sl) && !bSlots.includes(sl) && !castleSlots.includes(sl) && inCov(cov, sl)).length;
+    return { room, hive: { ...h, pieces: [...kept, ...out] }, castles: castleSlots.length, outposts, uncovered: castleSlots.filter((sl) => !inCov(cov, sl)).length, short: want - castleSlots.length, ok: true };
   }
 
   let cx = (a.col0 + a.col1) / 2, cy = (a.row0 + a.row1) / 2;
