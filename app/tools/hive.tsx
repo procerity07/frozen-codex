@@ -6,7 +6,7 @@ import { downloadHiveImage, printRelocation } from '@/lib/hiveImage';
 import { useDesktop } from '@/lib/layout';
 import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
-import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { useIsFocused } from 'expo-router';
 import { Box, BoxSelect, Flag, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, PanelRightClose, PanelRightOpen, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
@@ -413,6 +413,30 @@ export default function HivePlanner() {
   const H = W / 2;
   const P = (c: number, r: number) => `${(c - r + hive.rows) * A},${(c + r) * A / 2}`;
   const quad = (c0: number, r0: number, c1: number, r1: number) => `${P(c0, r0)} ${P(c1, r0)} ${P(c1, r1)} ${P(c0, r1)}`;
+  // Other alliances: every box under one name drawn as one shape (one fill, outline only on the outside edge),
+  // so overlapping or touching boxes merge seamlessly.
+  const otherShapes = useMemo(() => {
+    const byName = new Map<string, Set<number>>();
+    const K = 100000;
+    for (const o of hive.others ?? []) {
+      const set = byName.get(o.name) ?? new Set<number>(); byName.set(o.name, set);
+      for (let c = o.col0; c < o.col1; c++) for (let r = o.row0; r < o.row1; r++) set.add(c * K + r);
+    }
+    return [...byName.entries()].map(([name, set]) => {
+      let fill = '', edge = '';
+      const has = (c: number, r: number) => set.has(c * K + r);
+      for (const k of set) {
+        const c = Math.floor(k / K), r = k % K;
+        fill += `M${P(c, r)}L${P(c + 1, r)}L${P(c + 1, r + 1)}L${P(c, r + 1)}Z`;
+        if (!has(c, r - 1)) edge += `M${P(c, r)}L${P(c + 1, r)}`;
+        if (!has(c + 1, r)) edge += `M${P(c + 1, r)}L${P(c + 1, r + 1)}`;
+        if (!has(c, r + 1)) edge += `M${P(c, r + 1)}L${P(c + 1, r + 1)}`;
+        if (!has(c - 1, r)) edge += `M${P(c, r)}L${P(c, r + 1)}`;
+      }
+      return { name, fill, edge };
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hive.others, A, hive.rows]);
   // A piece's footprint pulled in a little on every side, so neighbouring castles show a strip of grass between them.
   const GAP = 0.09;
   const pieceQuad = (p: { col: number; row: number; size: number }) => quad(p.col + GAP, p.row + GAP, p.col + p.size - GAP, p.row + p.size - GAP);
@@ -718,7 +742,10 @@ export default function HivePlanner() {
                   </>;
                 })() : null}
                 {sel ? <Polygon points={quad(Math.min(sel.a.col, sel.b.col), Math.min(sel.a.row, sel.b.row), Math.max(sel.a.col, sel.b.col) + 1, Math.max(sel.a.row, sel.b.row) + 1)} fill={palette.cyan} fillOpacity={0.2} stroke={palette.cyan} strokeWidth={2} /> : null}
-                {(hive.others ?? []).map((o) => <Polygon key={o.id} points={quad(o.col0, o.row0, o.col1, o.row1)} fill="#8B5E3C" fillOpacity={0.3} stroke="#5C3A1E" strokeWidth={2} strokeDasharray="8 5" />)}
+                {otherShapes.map((g) => <G key={`os${g.name}`}>
+                  <Path d={g.fill} fill="#8B5E3C" fillOpacity={0.3} />
+                  <Path d={g.edge} stroke="#5C3A1E" strokeWidth={2} strokeDasharray="8 5" fill="none" />
+                </G>)}
                 {pendingOther ? <Polygon points={quad(pendingOther.col0, pendingOther.row0, pendingOther.col1, pendingOther.row1)} fill="#8B5E3C" fillOpacity={0.45} stroke="#5C3A1E" strokeWidth={2} /> : null}
                 {area && area !== 'start' ? <Polygon points={quad(area.col, area.row, area.col + 1, area.row + 1)} fill={palette.cyan} fillOpacity={0.5} stroke={palette.cyan} strokeWidth={2} /> : null}
                 {outpostAreas(hive).map((a, i) => <Polygon key={`o${i}`} points={quad(a.col0, a.row0, a.col1 + 1, a.row1 + 1)} fill={palette.success} fillOpacity={0.1} stroke={palette.success} strokeWidth={2} />)}
