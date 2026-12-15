@@ -689,7 +689,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const slots = tiled.map((sl) => ({ ...sl, ...rect(sl.u, sl.v, 2) })).filter((sl) => free(sl.col, sl.row, 2));
     // A castle spot that shares an edge with the gate (any side).
     // Outposts never sit where their green territory would reach into the forest.
-    const forestTerr = (sl: { col: number; row: number }) => { for (let c = sl.col - before; c <= sl.col + after; c++) for (let r = sl.row - before; r <= sl.row + after; r++) if (fz(c, r)) return true; return false; };
+    // Outposts may sit where their territory would reach the forest: the green just stops at the forest edge.
+    const forestTerr = (_sl: { col: number; row: number }) => false;
     const inCore = (sl: { u: number; v: number }) => sl.u + 1 >= G.u - 4 && sl.u <= G.u + 6 && sl.v + 1 >= G.v - 4 && sl.v <= G.v + 6;
     const byGate = (sl: { u: number; v: number }) => [0, 1].some((i) => [0, 1].some((j) => besideSq(sl.u + i, sl.v + j, G)));
     const cu = (G.u + F.u) / 2 + 1, cv = G.v + 1;
@@ -708,7 +709,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       if (need.every((sl) => inCov(cov, sl))) break;
       let best: { sl: typeof slots[number]; g: number; d: number } | null = null;
       for (const sl of slots) {
-        if (used.has(sl) || byGate(sl) || forestTerr(sl)) continue; // never beside the gate, never green in the forest
+        if (used.has(sl) || byGate(sl) || forestTerr(sl)) continue; // never beside the gate
         const t = new Set(cov); coverAt(t, sl.col, sl.row);
         let g = 0; for (const x of need) if (x !== sl && !inCov(cov, x) && inCov(t, x)) g++;
         let f = 0; for (let c = sl.col - before; c <= sl.col + after; c++) for (let r = sl.row - before; r <= sl.row + after; r++) if (fz(c, r)) f++;
