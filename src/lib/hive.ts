@@ -598,29 +598,26 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     // 3×3 pieces in a grid of 2×2 castles always leave a few spare tiles, so the castle spots come from a small
     // search that puts them where they matter least: never along the front (forest) row or beside the gate.
     const mid = U / 2 - 2; // gate and fort centred across the block
-    const G = { u: mid, v: 4 }, F = { u: mid, v: 9 };
+    const G = { u: mid, v: 8 }, F = { u: mid, v: 13 };
     const inSq = (u: number, v: number, q: { u: number; v: number }) => u >= q.u && u < q.u + 3 && v >= q.v && v < q.v + 3;
     const besideSq = (u: number, v: number, q: { u: number; v: number }) => !inSq(u, v, q) && ((u >= q.u && u < q.u + 3 && (v === q.v - 1 || v === q.v + 3)) || (v >= q.v && v < q.v + 3 && (u === q.u - 1 || u === q.u + 3)));
-    // Castles round the gate in a pinwheel (each side's pair reaches one tile past a corner), the only way 2×2
-    // castles can close in a 3×3 gate on every side.
-    const PINWHEEL: [number, number][] = ([[0, 2], [2, 2], [3, 4], [3, 6], [-1, 7], [1, 7], [-2, 3], [-2, 5]] as [number, number][]).map(([u, v]) => [G.u + u, v]);
+    // A fixed pattern of castles from the forest edge up past the fort: every tile within 2 castles (4 tiles) of
+    // the gate is filled (2×2 castles round a 3×3 gate always leave some spare tiles; these sit further out).
+    const PINWHEEL: [number, number][] = ([[-6,-8],[-4,-8],[-2,-8],[0,-8],[2,-8],[4,-8],[6,-8],[8,-8],[-6,-6],[0,-6],[2,-6],[4,-6],[6,-6],[8,-6],[-4,-5],[-2,-5],[-6,-4],[0,-4],[2,-4],[4,-4],[6,-4],[8,-4],[-4,-3],[-2,-3],[-6,-2],[0,-2],[2,-2],[4,-2],[6,-2],[8,-2],[-4,-1],[-2,-1],[-6,0],[3,0],[5,0],[7,0],[-4,1],[-2,1],[-7,2],[3,2],[5,2],[7,2],[-5,3],[-3,3],[-1,3],[1,3],[3,4],[5,4],[7,4],[-6,5],[-4,5],[-2,5],[3,6],[5,6],[7,6],[-6,7],[-4,7],[-2,7]] as [number, number][]).map(([u, v]) => [G.u + u, G.v + v]);
     const slotsFor = (D: number) => {
       const occ = new Uint8Array(U * D);
       for (let u = 0; u < U; u++) for (let v = 0; v < D; v++) if (inSq(u, v, G) || inSq(u, v, F)) occ[v * U + u] = 1;
       const put = (k: number, on: 0 | 1) => { occ[k] = occ[k + 1] = occ[k + U] = occ[k + U + 1] = on; };
       for (const [u, v] of PINWHEEL) put(v * U + u, 1);
-      // Defence lane: a straight open line, 1 tile wide and 10 long, running front to back near one side (away
-      // from the gate), which keeps the castles round it tidy.
-      // Enemy circles in alliance defence events then appear in it, where everyone can reach them.
-      // Defence square: open tiles round the fort (like hand-drawn defence plans), where enemy circles appear.
-      // A 4×4 square holding the 3×3 fort, so it fits the castle grid with no stray gaps elsewhere.
-      if (opts.lane) for (let v = F.v - 1; v < F.v + 9; v++) occ[v * U + U - 1] = 1;
       // Cost of leaving a tile spare: on the outer side / back edge 1, beside the fort 2, elsewhere 10;
       // never in the front (forest) row or beside the gate. The cheapest complete tiling wins.
-      const cost = (u: number, v: number) => (v === 0 || besideSq(u, v, G) ? Infinity : u === 0 || u === U - 1 || v === D - 1 ? 1 : besideSq(u, v, F) ? 2 : 10);
+      // No spare tile may touch the gate or the castles that close it in (not even corner to corner).
+      // Nothing may be left empty within 2 castles (4 tiles) of the gate.
+      const nearGate = (u: number, v: number) => u >= G.u - 4 && u <= G.u + 6 && v >= G.v - 4 && v <= G.v + 6;
+      const cost = (u: number, v: number) => (v === 0 || nearGate(u, v) ? Infinity : u === 0 || u === U - 1 || v === D - 1 ? 1 : besideSq(u, v, F) ? 2 : 10);
       let best = Infinity, bestSol: number[] | null = null, steps = 0; const cur: number[] = [];
       const rec = (i: number, c: number) => {
-        if (++steps > 150000) return;
+        if (++steps > 400000) return;
         while (i < U * D && occ[i]) i++;
         if (c >= best) return;
         if (i >= U * D) { best = c; bestSol = [...cur]; return; }
@@ -664,6 +661,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     // A castle spot that shares an edge with the gate (any side).
     // Outposts never sit where their green territory would reach into the forest.
     const forestTerr = (sl: { col: number; row: number }) => { for (let c = sl.col - before; c <= sl.col + after; c++) for (let r = sl.row - before; r <= sl.row + after; r++) if (fz(c, r)) return true; return false; };
+    const inCore = (sl: { u: number; v: number }) => sl.u + 1 >= G.u - 4 && sl.u <= G.u + 6 && sl.v + 1 >= G.v - 4 && sl.v <= G.v + 6;
     const byGate = (sl: { u: number; v: number }) => [0, 1].some((i) => [0, 1].some((j) => besideSq(sl.u + i, sl.v + j, G)));
     const inCov = (set: Set<number>, sl: { col: number; row: number }) => [0, 1].every((i) => [0, 1].every((j) => set.has(key(sl.col + i, sl.row + j))));
     const rowOf = (sl: { u: number; v: number }) => Math.floor(sl.v / 2);
@@ -697,8 +695,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       // A gap in the front rows (along the forest, round the gate) counts three times as much as one further back.
       // Castles round the gate and along the front are always placed; the rest go in the front-most spots.
       const free2 = slots.filter((x) => !ops.some((o) => o.col === x.col && o.row === x.row));
-      const fixed = free2.filter((x) => x.v < 4 || byGate(x));
-      const others = free2.filter((x) => !(x.v < 4 || byGate(x)));
+      const fixed = free2.filter((x) => x.v < 4 || inCore(x));
+      const others = free2.filter((x) => !(x.v < 4 || inCore(x)));
       let n = 0; for (const sl of [...fixed, ...others.slice(0, Math.max(0, want + 3 - fixed.length))]) if (inCov(t, sl)) n += fixed.includes(sl) ? 3 : 1;
       let f = 0; for (const k of t) if (fz(Math.floor(k / 1000), k % 1000)) f++;
       return n * 1000 - f;
@@ -745,9 +743,9 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     // Fill the front-most spots with castles and the three buildings together, then hand the buildings the
     // back-most of those spots: no hole is left along the front, and the buildings sit at the back.
     // Castles round the gate and along the front are always filled (no holes there), inside territory or not.
-    const must = open.filter((sl) => (byGate(sl) || sl.v < 4) && inCov(cov, sl));
+    const must = open.filter((sl) => inCore(sl) || sl.v < 4);
     const pick0 = [...must, ...inside.filter((sl) => !must.includes(sl))].slice(0, want + 3);
-    const backFirst = pick0.filter((sl) => !byGate(sl)).sort((p, q) => q.v - p.v || Math.abs(p.u + 1 - U / 2) - Math.abs(q.u + 1 - U / 2)); // back row, middle first: the buildings stay together
+    const backFirst = pick0.filter((sl) => !inCore(sl)).sort((p, q) => q.v - p.v || Math.abs(p.u + 1 - U / 2) - Math.abs(q.u + 1 - U / 2)); // back row, middle first: the buildings stay together
     const forBuildings = backFirst.slice(0, Math.max(0, pick0.length - want));
     const pick = pick0.filter((sl) => !forBuildings.includes(sl));
     const extra = outside.filter((sl) => !must.includes(sl)).slice(0, want - pick.length);

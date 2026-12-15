@@ -50,7 +50,6 @@ export const hivePlannerGuide: Guide = {
         'The hive is a solid block: two rows of castles along the front, then the Gate, one row of castles, then the Fort near the middle. The Gate never touches the Fort or an outpost: it is closed in by castles on every side, and those go to the first (strongest) names on your list. The Fort\'s 15×15 territory and the outposts\' together cover the block.',
         'The Gate faces the forest (or south-east), and after the castles round the Gate, your list fills the block row by row from the front, along the forest edge first.',
         'Castles run along the forest edge with no gaps and are never placed in the forest.',
-        'For Alliance Defence, turn on Defence lane (an open line, 1 tile wide and 10 long, down the far side beside the last line of castles). Enemy circles then appear in those gaps, where they are easy to reach.',
         'Pieces are placed in this order of importance: Fort, Gate, outposts, member castles, then the Gather, Warehouse and Hospital together at the back.',
         'Up to 5 outposts are placed to cover room for 100 members, even if you have fewer, counting the Fort\'s own 15×15 territory. Every building and castle stays inside the territory, and outposts are placed so their territory stays out of the forest.',
       ] },
