@@ -746,7 +746,13 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     // back-most of those spots: no hole is left along the front, and the buildings sit at the back.
     // Castles round the gate and along the front are always filled (no holes there), inside territory or not.
     const must = open.filter((sl) => inCore(sl) || sl.v < 4);
-    const pick0 = [...must, ...inside.filter((sl) => !must.includes(sl))].slice(0, want + 3);
+    // Small hives: the ring round the gate first, then the spots closest to the gate and fort, so the hive stays compact.
+    const cu = (G.u + F.u) / 2 + 1, cv = G.v + 1;
+    const nearC = (sl: { u: number; v: number }) => Math.max(Math.abs(sl.u + 0.5 - cu) / 1.5, sl.v * 0.8) + (sl.v > cv + 2 ? 4 : 0); // from the forest edge up, centred on the gate and fort
+    const byNear = (p: { u: number; v: number }, q: { u: number; v: number }) => (byGate(q) ? 1 : 0) - (byGate(p) ? 1 : 0) || nearC(p) - nearC(q);
+    const pick0 = must.length + 0 > want + 3
+      ? [...open].filter((sl) => inCov(cov, sl)).sort(byNear).slice(0, want + 3)
+      : [...must, ...inside.filter((sl) => !must.includes(sl))].slice(0, want + 3);
     const backFirst = pick0.filter((sl) => !inCore(sl)).sort((p, q) => q.v - p.v || Math.abs(p.u + 1 - U / 2) - Math.abs(q.u + 1 - U / 2)); // back row, middle first: the buildings stay together
     // Keep the three buildings side by side: the first back spot, then the spots nearest to it.
     const b0 = backFirst[0];
