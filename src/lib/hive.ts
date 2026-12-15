@@ -459,7 +459,7 @@ export function importCode(text: string, id: string): Hive {
 
 /** Alliances hold at most 100 members. */
 export const MAX_MEMBERS = 100;
-/** Name given to an unnamed castle spot; the number is its place in the list order (1 = next to the gate). */
+/** Name given to an unnamed castle spot; the number is its place in the list order (1 = front row, by the forest). */
 export const spotName = (n: number) => `Spot ${n}`;
 const SPOT_RE = /^Spot (\d+)$/;
 
@@ -576,6 +576,143 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   };
   const fail = (): LayoutResult => ({ hive: h, castles: 0, outposts: 0, uncovered: 0, short: want, ok: false });
 
+  if (what === 'all') { const b = blockLayout(); if (b) return b; }
+
+  /**
+   * Full hive as a block, like a hand-drawn alliance plan (front = the forest, or the Hall side):
+   * two castle rows along the front, then the gate with the fort right behind it, castles packed round both,
+   * then the remaining rows. Placed in order of importance: fort, gate, outposts,
+   * member castles, then gather / warehouse / hospital in the back corner. Castles are numbered row by row from the front.
+   */
+  function blockLayout(): LayoutResult | null {
+    const gs = gateStep(h, (a.col0 + a.col1) / 2, (a.row0 + a.row1) / 2);
+    const aw: [number, number] = [-gs[0], -gs[1]]; // away from the front
+    const pp: [number, number] = [-aw[1], aw[0]]; // along the front
+    const proj = (c: number, r: number, v: [number, number]) => c * v[0] + r * v[1];
+    const U = 24;
+    // Front rows (v 0–3) and back rows (v 10+) run the full width; between them the gate (front) and fort sit
+    // in one 3-wide column with castles packed round both, so neither has an empty tile beside it.
+    // The odd tile column this leaves is on the far side edge (u 23), away from the gate. The fort ends up near
+    // the middle, so its own territory and the outposts' together cover the block.
+    const slotsFor = (D: number) => {
+      const sl: { u: number; v: number }[] = [];
+      for (const v of [0, 2]) for (let u = 0; u < U; u += 2) sl.push({ u, v });
+      for (const v of [4, 6, 8]) for (const u of [0, 2, 4, 6, 8, 13, 15, 17, 19, 21]) sl.push({ u, v });
+      for (let v = 10; v + 2 <= D; v += 2) for (let u = 0; u < U; u += 2) sl.push({ u, v });
+      return sl;
+    };
+    let D = 14;
+    while (D < 40 && slotsFor(D).length < want + MAX_OUTPOSTS + 3) D += 2;
+    const midC = (a.col0 + a.col1) / 2, midR = (a.row0 + a.row1) / 2;
+    const areaV0 = Math.min(proj(a.col0, a.row0, aw), proj(a.col1 - 1, a.row1 - 1, aw));
+    let v0 = Math.round(proj(midC, midR, aw) - D / 2);
+    if (hasRef) {
+      const edge = proj(hc, hr, aw) + ZONE.forest.to + 1; // first grass tile beyond the forest on this side
+      if (proj(midC, midR, aw) - edge < D + 15) v0 = Math.max(edge, areaV0);
+    }
+    const u0 = Math.round(proj(midC, midR, pp) - U / 2);
+    // Local (u along the front, v away from it) to plan tiles; a piece's top-left tile is the smaller corner.
+    const tileAt = (u: number, v: number) => ({ col: aw[0] * (v0 + v) + pp[0] * (u0 + u), row: aw[1] * (v0 + v) + pp[1] * (u0 + u) });
+    const rect = (u: number, v: number, size: number) => { const p = tileAt(u, v), q = tileAt(u + size - 1, v + size - 1); return { col: Math.min(p.col, q.col), row: Math.min(p.row, q.row) }; };
+    const fr = rect(10, 7, 3), gr = rect(10, 4, 3);
+    if (!free(fr.col, fr.row, 3) || !free(gr.col, gr.row, 3)) return null;
+    const fortP = add('fort', fr.col, fr.row);
+    add('gate', gr.col, gr.row);
+
+    const span = Math.max(1, h.outpostTiles ?? DEFAULT_OUTPOST_TILES);
+    const before = Math.floor((span - 1) / 2), after = span - 1 - before;
+    const cov = new Set<number>();
+    const fb = Math.floor((FORT_TERRITORY_TILES - 3) / 2);
+    for (let c = fortP.col - fb; c < fortP.col - fb + FORT_TERRITORY_TILES; c++) for (let r = fortP.row - fb; r < fortP.row - fb + FORT_TERRITORY_TILES; r++) if (!fz(c, r)) cov.add(key(c, r));
+    const keptOut = kept.filter((p) => p.kind === 'outpost');
+    const coverAt = (set: Set<number>, col: number, row: number) => { for (let c = col - before; c <= col + after; c++) for (let r = row - before; r <= row + after; r++) set.add(key(c, r)); };
+    keptOut.forEach((p) => coverAt(cov, p.col, p.row));
+    const slots = slotsFor(D).map((sl) => ({ ...sl, ...rect(sl.u, sl.v, 2) })).filter((sl) => free(sl.col, sl.row, 2));
+    const inCov = (set: Set<number>, sl: { col: number; row: number }) => [0, 1].every((i) => [0, 1].every((j) => set.has(key(sl.col + i, sl.row + j))));
+    const rowOf = (sl: { u: number; v: number }) => Math.floor(sl.v / 2);
+    const frontOrder = (p: { u: number; v: number }, q: { u: number; v: number }) => rowOf(p) - rowOf(q) || p.u - q.u;
+    slots.sort(frontOrder);
+    // Outposts: each on the slot that brings the most of the castles still needed into territory.
+    let outposts = 0; const used = new Set<typeof slots[number]>();
+    for (let n = keptOut.length; n < MAX_OUTPOSTS; n++) {
+      const need = slots.filter((sl) => !used.has(sl)).slice(0, want + (MAX_OUTPOSTS - n));
+      if (need.every((sl) => inCov(cov, sl))) break;
+      let best: { sl: typeof slots[number]; g: number; d: number } | null = null;
+      for (const sl of slots) {
+        if (used.has(sl)) continue;
+        const t = new Set(cov); coverAt(t, sl.col, sl.row);
+        let g = 0; for (const x of need) if (x !== sl && !inCov(cov, x) && inCov(t, x)) g++;
+        let f = 0; for (let c = sl.col - before; c <= sl.col + after; c++) for (let r = sl.row - before; r <= sl.row + after; r++) if (fz(c, r)) f++;
+        const sc = g - f / (span * span); const d = Math.abs(sl.u + 1 - U / 2) + sl.v * 0.1;
+        if (sc > 0 && (!best || sc > best.g || (sc === best.g && d < best.d))) best = { sl, g: sc, d };
+      }
+      if (!best) break;
+      used.add(best.sl); add('outpost', best.sl.col, best.sl.row); coverAt(cov, best.sl.col, best.sl.row); outposts++;
+    }
+    // Then improve: move one outpost at a time to any slot that brings more castle slots (and the buildings) into territory.
+    const placed = out.filter((p) => p.kind === 'outpost');
+    const baseCov = new Set<number>();
+    for (let c = fortP.col - fb; c < fortP.col - fb + FORT_TERRITORY_TILES; c++) for (let r = fortP.row - fb; r < fortP.row - fb + FORT_TERRITORY_TILES; r++) if (!fz(c, r)) baseCov.add(key(c, r));
+    keptOut.forEach((p) => coverAt(baseCov, p.col, p.row));
+    const evalSet = (ops: { col: number; row: number }[]) => {
+      const t = new Set(baseCov); ops.forEach((o) => coverAt(t, o.col, o.row));
+      // The castles go in the front-most slots, so count those (plus room for the three buildings).
+      // A gap in the front rows (along the forest, round the gate) counts three times as much as one further back.
+      let n = 0; for (const sl of slots.filter((x) => !ops.some((o) => o.col === x.col && o.row === x.row)).slice(0, want + 3)) if (inCov(t, sl)) n += sl.v < 4 ? 3 : 1;
+      let f = 0; for (const k of t) if (fz(Math.floor(k / 1000), k % 1000)) f++;
+      return n * 1000 - f;
+    };
+    if (placed.length) {
+      const climb = (start: typeof slots) => {
+        let c = start; let sc0 = evalSet(c);
+        for (let pass = 0; pass < 4; pass++) {
+          let better = false;
+          for (let i = 0; i < c.length; i++) for (const sl of slots) {
+            if (c.includes(sl)) continue;
+            const trial = c.map((x, j) => (j === i ? sl : x)); const sc = evalSet(trial);
+            if (sc > sc0) { c = trial; sc0 = sc; better = true; }
+          }
+          if (!better) break;
+        }
+        return { c, sc: sc0 };
+      };
+      // Start from the greedy pick and from a few spread-out patterns (corners round the fort, front and back),
+      // and keep the best: one start alone can get stuck leaving a front-row gap.
+      const vMax = Math.max(...slots.map((x) => x.v));
+      const nearest = (fu: number, fv: number) => slots.reduce((m, x) => (Math.hypot(x.u - fu * U, x.v - fv * vMax) < Math.hypot(m.u - fu * U, m.v - fv * vMax) ? x : m));
+      const seeds = [
+        placed.map((p) => slots.find((sl) => sl.col === p.col && sl.row === p.row)!).filter(Boolean),
+        [[0.15, 0.1], [0.85, 0.1], [0.15, 0.85], [0.85, 0.85], [0.5, 1]],
+        [[0.1, 0.25], [0.9, 0.25], [0.1, 0.9], [0.9, 0.9], [0.5, 0]],
+        [[0.5, 0], [0.1, 0.5], [0.9, 0.5], [0.3, 1], [0.7, 1]],
+        [[0.15, 0.15], [0.85, 0.15], [0.15, 0.8], [0.5, 0.85], [0.85, 0.8]],
+        [[0.2, 0], [0.8, 0], [0.2, 0.75], [0.5, 0.95], [0.8, 0.75]],
+        [[0.25, 0.1], [0.75, 0.1], [0.1, 0.7], [0.5, 0.75], [0.9, 0.7]],
+      ].map((sd) => (Array.isArray(sd[0]) ? [...new Set((sd as number[][]).slice(0, placed.length).map(([fu, fv]) => nearest(fu!, fv!)))] : (sd as typeof slots)))
+        .filter((sd) => sd.length === placed.length);
+      let cur = seeds[0]!; let score = -Infinity;
+      for (const sd of seeds) { const r = climb(sd); if (r.sc > score) { score = r.sc; cur = r.c; } }
+      // Apply the improved outpost spots.
+      for (const p of placed) { out.splice(out.indexOf(p), 1); for (let c = 0; c < 2; c++) for (let r = 0; r < 2; r++) taken.delete(key(p.col + c, p.row + r)); }
+      used.clear(); cov.clear(); baseCov.forEach((k) => cov.add(k));
+      for (const sl of cur) { used.add(sl); add('outpost', sl.col, sl.row); coverAt(cov, sl.col, sl.row); }
+    }
+    // Member castles next, row by row from the front, inside territory first.
+    const open = slots.filter((sl) => !used.has(sl));
+    const inside = open.filter((sl) => inCov(cov, sl)), outside = open.filter((sl) => !inCov(cov, sl));
+    const pick = inside.slice(0, want); const extra = outside.slice(0, want - pick.length);
+    const castleSlots = [...pick, ...extra].sort(frontOrder);
+    castleSlots.forEach((sl, i) => { used.add(sl); add('member', sl.col, sl.row, names[i] ?? spotName(keptMembers.length + i + 1)); });
+    // Gather, warehouse and hospital last: the back corner of the block, inside territory where possible.
+    const rest = slots.filter((sl) => !used.has(sl)).sort((p, q) => (inCov(cov, q) ? 1 : 0) - (inCov(cov, p) ? 1 : 0) || frontOrder(p, q)); // right after the castles, so any spare slots end up at the back corner
+    for (const kind of ['gather', 'warehouse', 'hospital'] as const) {
+      const sl = rest.shift();
+      if (sl) add(kind, sl.col, sl.row);
+      else { const s2 = near(2, fortP.col + 1.5 + aw[0] * D, fortP.row + 1.5 + aw[1] * D, false); if (s2) add(kind, s2.col, s2.row); }
+    }
+    return { hive: { ...h, pieces: [...kept, ...out] }, castles: castleSlots.length, outposts, uncovered: extra.length, short: want - castleSlots.length, ok: true };
+  }
+
   let cx = (a.col0 + a.col1) / 2, cy = (a.row0 + a.row1) / 2;
   let fort = kept.find((p) => p.kind === 'fort') ?? null;
   let gate = kept.find((p) => p.kind === 'gate') ?? null;
@@ -583,9 +720,12 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   if (what !== 'castles' && hasRef) {
     // If the area reaches the forest, build the hive against it: move the fort toward the forest so the outer
     // castles (about 11 tiles out for a full hive) sit right on the edge, with the gather side away from it.
-    const reachOut = Math.ceil(Math.sqrt(Math.min(MAX_MEMBERS, Math.max(want, 1)) * 4) / 2) + 1;
+    // Like a hand-drawn hive plan: two rows of castles along the forest, then the gate, one row, then the fort
+    // (9 tiles from the forest to the fort). Smaller hives sit a little closer.
+    const reachOut = want >= 40 ? 10 : Math.ceil(Math.sqrt(Math.max(want, 1) * 4) / 2) + 1;
     const g = forestGap(Math.round(cx - 1.5), Math.round(cy - 1.5), 3);
-    const room = Math.max(0, g - reachOut);
+    // Positive: move toward the forest; negative: back away from it (only when the area reaches the forest).
+    const room = g < 30 ? g - reachOut : 0;
     const nx = cx + step[0] * room, ny = cy + step[1] * room;
     if (nx >= a.col0 && nx <= a.col1 && ny >= a.row0 && ny <= a.row1) { cx = nx; cy = ny; }
     else { cx = Math.min(a.col1 - 2, Math.max(a.col0 + 2, nx)); cy = Math.min(a.row1 - 2, Math.max(a.row0 + 2, ny)); }
@@ -608,7 +748,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
 
   // The hive is built round the fort (a little toward the gate), like the reference template; names still go
   // nearest the gate first.
-  const mx = fort && gate ? (fort.col + 1.5) * 0.7 + (gate.col + 1.5) * 0.3 : ax, my = fort && gate ? (fort.row + 1.5) * 0.7 + (gate.row + 1.5) * 0.3 : ay;
+  const mx = fort ? fort.col + 1.5 : ax, my = fort ? fort.row + 1.5 : ay;
   // Castle spots: free 2×2 squares on the bold grid, nearest the gate first.
   const spots: { col: number; row: number; d: number }[] = [];
   for (let r = a.row0; r + 2 <= a.row1; r++) for (let c = a.col0; c + 2 <= a.col1; c++) {
@@ -623,7 +763,10 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const contact = contactWith(fort) + contactWith(gate);
     const onEdge = forestGap(c, r, 2) === 1;
     if (!gridOk(c, r) && !contact && !onEdge) continue;
-    spots.push({ col: c, row: r, d: contact ? -contact - (gridOk(c, r) ? 0.5 : 0) : Math.hypot(c + 1 - mx, r + 1 - my) });
+    // Square block round the fort (like a hand-drawn hive plan): rows parallel to the forest, no rounded corners.
+    const sq = Math.max(Math.abs(c + 1 - mx), Math.abs(r + 1 - my)) + 0.01 * Math.hypot(c + 1 - mx, r + 1 - my);
+    // Off-grid spots on the forest edge only fill in where the grid itself leaves a gap there.
+    spots.push({ col: c, row: r, d: contact ? -contact - (gridOk(c, r) ? 0.5 : 0) : sq + (gridOk(c, r) ? 0 : 50) });
   }
   spots.sort((p, q) => p.d - q.d);
   const firstFree = (n: number, ok: (s: { col: number; row: number }) => boolean = () => true) => {
@@ -666,7 +809,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     for (const shape of shapes.slice(0, MAX_OUTPOSTS >= 5 ? shapes.length : 0)) for (let dy = 0; dy < span; dy++) for (let dx = 0; dx < span; dx++) {
       const ox = gc - dx, oy = gr - dy;
       const tiles = shape.map(([u, v]) => ({ col: ox + u! * span + before, row: oy + v! * span + before }));
-      if (!tiles.every((t) => free(t.col, t.row, 1))) continue;
+      if (!tiles.every((t) => free(t.col, t.row, KIND_SIZE.outpost))) continue;
       // Keep outposts off the first row of castles round the fort so the gap stays even.
       if (ring0 && tiles.some((t) => t.col >= ring0!.col - 2 && t.col < ring0!.col + 5 && t.row >= ring0!.row - 2 && t.row < ring0!.row + 5)) continue;
       const cov = new Set<number>(fortTiles);
@@ -715,7 +858,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       const minC = Math.min(...open.map((s) => s.col)) - after, maxC = Math.max(...open.map((s) => s.col)) + 1 + before;
       const minR = Math.min(...open.map((s) => s.row)) - after, maxR = Math.max(...open.map((s) => s.row)) + 1 + before;
       for (let r = Math.max(a.row0, minR); r <= Math.min(a.row1 - 1, maxR); r++) for (let c = Math.max(a.col0, minC); c <= Math.min(a.col1 - 1, maxC); c++) {
-        if (!free(c, r, 1)) continue;
+        if (!free(c, r, KIND_SIZE.outpost)) continue;
         // An outpost on a castle spot costs that spot, so prefer gaps.
         const onSpot = need.some((s) => c >= s.col && c < s.col + 2 && r >= s.row && r < s.row + 2);
         let n = 0;
@@ -758,8 +901,11 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     pick.forEach((s) => mark(s.col, s.row, 2));
     const extra = pick.length < want ? firstFree(want - pick.length) : [];
     uncovered = anyOutpost ? extra.length : 0;
-    const byGate = (q: { col: number; row: number }) => Math.hypot(q.col + 1 - ax, q.row + 1 - ay);
-    pick.sort((p, q) => byGate(p) - byGate(q)); extra.sort((p, q) => byGate(p) - byGate(q));
+    // Numbered in rows from the front (the forest, or the gate side): row by row outwards, left to right in each row.
+    const front = (q: { col: number; row: number }) => -((q.col + 1) * step[0] + (q.row + 1) * step[1]);
+    const along = (q: { col: number; row: number }) => (q.col + 1) * step[1] - (q.row + 1) * step[0];
+    const order = (p: { col: number; row: number }, q: { col: number; row: number }) => Math.round(front(p) / 2) - Math.round(front(q) / 2) || along(p) - along(q);
+    pick.sort(order); extra.sort(order);
     [...pick, ...extra].forEach((s, i) => add('member', s.col, s.row, names[i] ?? spotName(keptMembers.length + i + 1)));
     castles = pick.length + extra.length;
   }

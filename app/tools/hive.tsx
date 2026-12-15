@@ -450,7 +450,7 @@ export default function HivePlanner() {
       if (!res.ok) { Alert.alert('Area too small', 'There is no open ground for the fort there. Pick a bigger area, away from the forest.'); return; }
       const parts = [
         layoutWhat !== 'castles' ? `Fort with castles right round it, a row of castles then the gate facing ${hasRef ? 'the Hall of Might' : 'the front'}, gather with warehouse and hospital, and ${res.outposts} outpost${res.outposts === 1 ? '' : 's'}.` : '',
-        layoutWhat !== 'buildings' ? `${res.castles} castle${res.castles === 1 ? '' : 's'} in list order from the gate outwards${res.castles > waiting.length ? ' (spots past your list are named "Spot 1", "Spot 2"… to rename or fill later)' : ''}.` : '',
+        layoutWhat !== 'buildings' ? `${res.castles} castle${res.castles === 1 ? '' : 's'} in list order, row by row from the forest (or gate) side${res.castles > waiting.length ? ' (spots past your list are named "Spot 1", "Spot 2"… to rename or fill later)' : ''}.` : '',
         res.uncovered ? `${res.uncovered} castle${res.uncovered === 1 ? ' is' : 's are'} outside outpost territory. You can have at most ${MAX_OUTPOSTS} outposts, so try a more compact area or move castles closer together.` : '',
         res.short ? `${res.short} did not fit.` : '',
         'Anything already in the area is replaced (Undo brings it back).',

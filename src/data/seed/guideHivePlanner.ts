@@ -47,10 +47,10 @@ export const hivePlannerGuide: Guide = {
       { h: 'The rules it follows' },
       { ul: [
         'The Fort (3×3) has castles packed right round it, with no gap.',
-        'One row of castles sits between the Fort and the Gate, and the Gate is closed in by castles on every side.',
-        'The Gate always faces south-east, and your list goes from the gate outwards: strongest first, weakest at the back.',
+        'The hive is a solid block: two rows of castles along the front, then the Gate with the Fort right behind it, both closed in by castles with no empty tiles beside them. The Fort sits near the middle, so its 15×15 territory and the outposts\' together cover the block.',
+        'The Gate faces the forest (or south-east), and your list fills the block row by row from the front: the first names go along the forest edge, the last at the back.',
         'Castles run along the forest edge with no gaps and are never placed in the forest.',
-        'The Gather, Warehouse and Hospital sit together, away from the forest edge.',
+        'Pieces are placed in this order of importance: Fort, Gate, outposts, member castles, then the Gather, Warehouse and Hospital together at the back.',
         'Up to 5 outposts are placed to cover room for 100 members, even if you have fewer, counting the Fort\'s own 15×15 territory. Every building and castle stays inside the territory, and outposts are placed so their territory stays out of the forest.',
       ] },
       { p: 'Castles past the end of your list are named "Spot 1", "Spot 2" and so on. Add names to your list and tap Fill spots to fill them in order. Anything already in the area is replaced, and Undo brings it back.' },
