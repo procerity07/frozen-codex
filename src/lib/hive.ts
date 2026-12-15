@@ -682,9 +682,9 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const before = Math.floor((span - 1) / 2), after = span - 1 - before;
     const cov = new Set<number>();
     const fb = Math.floor((FORT_TERRITORY_TILES - 3) / 2);
-    for (let c = fortP.col - fb; c < fortP.col - fb + FORT_TERRITORY_TILES; c++) for (let r = fortP.row - fb; r < fortP.row - fb + FORT_TERRITORY_TILES; r++) if (!fz(c, r)) cov.add(key(c, r));
+    for (let c = fortP.col - fb; c < fortP.col - fb + FORT_TERRITORY_TILES; c++) for (let r = fortP.row - fb; r < fortP.row - fb + FORT_TERRITORY_TILES; r++) if (!fz(c, r) && !otherAt(h, c, r)) cov.add(key(c, r));
     const keptOut = kept.filter((p) => p.kind === 'outpost');
-    const coverAt = (set: Set<number>, col: number, row: number) => { for (let c = col - before; c <= col + after; c++) for (let r = row - before; r <= row + after; r++) set.add(key(c, r)); };
+    const coverAt = (set: Set<number>, col: number, row: number) => { for (let c = col - before; c <= col + after; c++) for (let r = row - before; r <= row + after; r++) if (!otherAt(h, c, r)) set.add(key(c, r)); }; // green stops at other alliances
     keptOut.forEach((p) => coverAt(cov, p.col, p.row));
     const slots = tiled.map((sl) => ({ ...sl, ...rect(sl.u, sl.v, 2) })).filter((sl) => free(sl.col, sl.row, 2));
     // A castle spot that shares an edge with the gate (any side).
@@ -721,7 +721,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     // Then improve: move one outpost at a time to any slot that brings more castle slots (and the buildings) into territory.
     const placed = out.filter((p) => p.kind === 'outpost');
     const baseCov = new Set<number>();
-    for (let c = fortP.col - fb; c < fortP.col - fb + FORT_TERRITORY_TILES; c++) for (let r = fortP.row - fb; r < fortP.row - fb + FORT_TERRITORY_TILES; r++) if (!fz(c, r)) baseCov.add(key(c, r));
+    for (let c = fortP.col - fb; c < fortP.col - fb + FORT_TERRITORY_TILES; c++) for (let r = fortP.row - fb; r < fortP.row - fb + FORT_TERRITORY_TILES; r++) if (!fz(c, r) && !otherAt(h, c, r)) baseCov.add(key(c, r));
     keptOut.forEach((p) => coverAt(baseCov, p.col, p.row));
     const evalSet = (ops: { col: number; row: number }[]) => {
       const t = new Set(baseCov); ops.forEach((o) => coverAt(t, o.col, o.row));

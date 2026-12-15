@@ -413,6 +413,23 @@ export default function HivePlanner() {
   const H = W / 2;
   const P = (c: number, r: number) => `${(c - r + hive.rows) * A},${(c + r) * A / 2}`;
   const quad = (c0: number, r0: number, c1: number, r1: number) => `${P(c0, r0)} ${P(c1, r0)} ${P(c1, r1)} ${P(c0, r1)}`;
+  // Green territory stops at another alliance's ground: a plain box when nothing cuts it, else traced tile by tile.
+  const greenShapes = useMemo(() => outpostAreas(hive).map((a) => {
+    const cut = (hive.others ?? []).some((o) => o.col0 <= a.col1 && o.col1 > a.col0 && o.row0 <= a.row1 && o.row1 > a.row0);
+    if (!cut) return { rect: quad(a.col0, a.row0, a.col1 + 1, a.row1 + 1), fill: '', edge: '' };
+    const inA = (c: number, r: number) => c >= a.col0 && c <= a.col1 && r >= a.row0 && r <= a.row1 && !otherAt(hive, c, r);
+    let fill = '', edge = '';
+    for (let c = a.col0; c <= a.col1; c++) for (let r = a.row0; r <= a.row1; r++) {
+      if (!inA(c, r)) continue;
+      fill += `M${P(c, r)}L${P(c + 1, r)}L${P(c + 1, r + 1)}L${P(c, r + 1)}Z`;
+      if (!inA(c, r - 1)) edge += `M${P(c, r)}L${P(c + 1, r)}`;
+      if (!inA(c + 1, r)) edge += `M${P(c + 1, r)}L${P(c + 1, r + 1)}`;
+      if (!inA(c, r + 1)) edge += `M${P(c, r + 1)}L${P(c + 1, r + 1)}`;
+      if (!inA(c - 1, r)) edge += `M${P(c, r)}L${P(c, r + 1)}`;
+    }
+    return { rect: '', fill, edge };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [hive.pieces, hive.others, hive.outpostTiles, A, hive.rows]);
   // Other alliances: every box under one name drawn as one shape (one fill, outline only on the outside edge),
   // so overlapping or touching boxes merge seamlessly.
   const otherShapes = useMemo(() => {
@@ -748,7 +765,9 @@ export default function HivePlanner() {
                 </G>)}
                 {pendingOther ? <Polygon points={quad(pendingOther.col0, pendingOther.row0, pendingOther.col1, pendingOther.row1)} fill="#8B5E3C" fillOpacity={0.45} stroke="#5C3A1E" strokeWidth={2} /> : null}
                 {area && area !== 'start' ? <Polygon points={quad(area.col, area.row, area.col + 1, area.row + 1)} fill={palette.cyan} fillOpacity={0.5} stroke={palette.cyan} strokeWidth={2} /> : null}
-                {outpostAreas(hive).map((a, i) => <Polygon key={`o${i}`} points={quad(a.col0, a.row0, a.col1 + 1, a.row1 + 1)} fill={palette.success} fillOpacity={0.1} stroke={palette.success} strokeWidth={2} />)}
+                {greenShapes.map((g, i) => g.rect
+                  ? <Polygon key={`o${i}`} points={g.rect} fill={palette.success} fillOpacity={0.1} stroke={palette.success} strokeWidth={2} />
+                  : <G key={`o${i}`}><Path d={g.fill} fill={palette.success} fillOpacity={0.1} /><Path d={g.edge} stroke={palette.success} strokeWidth={2} fill="none" /></G>)}
                 {hive.pieces.map((p) => {
                   const fill = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? m.member : KIND_FILL[p.kind];
                   const isRef = hive.ref.col === p.col && hive.ref.row === p.row;
