@@ -749,17 +749,17 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     // Small hives: the ring round the gate first, then the spots closest to the gate and fort, so the hive stays compact.
     const cu = (G.u + F.u) / 2 + 1, cv = G.v + 1;
     const nearC = (sl: { u: number; v: number }) => Math.max(Math.abs(sl.u + 0.5 - cu) / 1.5, sl.v * 0.8) + (sl.v > cv + 2 ? 4 : 0); // from the forest edge up, centred on the gate and fort
-    const byNear = (p: { u: number; v: number }, q: { u: number; v: number }) => (byGate(q) ? 1 : 0) - (byGate(p) ? 1 : 0) || nearC(p) - nearC(q);
-    const pick0 = must.length + 0 > want + 3
-      ? [...open].filter((sl) => inCov(cov, sl)).sort(byNear).slice(0, want + 3)
-      : [...must, ...inside.filter((sl) => !must.includes(sl))].slice(0, want + 3);
-    const backFirst = pick0.filter((sl) => !inCore(sl)).sort((p, q) => q.v - p.v || Math.abs(p.u + 1 - U / 2) - Math.abs(q.u + 1 - U / 2)); // back row, middle first: the buildings stay together
+    // Order: the ring round the gate, the rest of the gate's clear zone, the forest rows, then outwards from the
+    // gate and fort. Small hives stay a compact block; a full hive takes nearly every spot anyway.
+    const tier = (sl: { u: number; v: number }) => (byGate(sl) ? 0 : inCore(sl) ? 1 : sl.v < 2 && Math.abs(sl.u + 1 - cu) <= 8 ? 2 : 3);
+    const pick0 = open.filter((sl) => inCov(cov, sl) || inCore(sl) || tier(sl) === 2).sort((p, q) => tier(p) - tier(q) || nearC(p) - nearC(q)).slice(0, want + 3);
+    const backFirst = pick0.filter((sl) => !byGate(sl)).sort((p, q) => q.v - p.v || Math.abs(p.u + 1 - U / 2) - Math.abs(q.u + 1 - U / 2)); // back row, middle first: the buildings stay together
     // Keep the three buildings side by side: the first back spot, then the spots nearest to it.
     const b0 = backFirst[0];
-    const backNear = b0 ? [b0, ...backFirst.slice(1).filter((sl) => sl.v >= b0.v - 2).sort((p, q) => (Math.abs(p.v - b0.v) * 10 + Math.abs(p.u - b0.u)) - (Math.abs(q.v - b0.v) * 10 + Math.abs(q.u - b0.u))), ...backFirst.slice(1).filter((sl) => sl.v < b0.v - 2)] : backFirst;
+    const backNear = b0 ? [b0, ...backFirst.slice(1).filter((sl) => sl.v >= b0.v - 2).sort((p, q) => (Math.abs(p.v - b0.v) * 1.5 + Math.abs(p.u - b0.u)) - (Math.abs(q.v - b0.v) * 1.5 + Math.abs(q.u - b0.u))), ...backFirst.slice(1).filter((sl) => sl.v < b0.v - 2)] : backFirst;
     const forBuildings = backNear.slice(0, Math.max(0, pick0.length - want));
     const pick = pick0.filter((sl) => !forBuildings.includes(sl));
-    const extra = outside.filter((sl) => !must.includes(sl)).slice(0, want - pick.length);
+    const extra = outside.filter((sl) => !must.includes(sl)).slice(0, Math.max(0, want - pick.length));
     // The first (strongest) names go right round the gate, on every side; then row by row from the front.
     const castleSlots = [...pick, ...extra].sort((p, q) => (byGate(q) ? 1 : 0) - (byGate(p) ? 1 : 0) || frontOrder(p, q));
     // Buildings never in the front rows: swap any such spot with the back-most castle.
