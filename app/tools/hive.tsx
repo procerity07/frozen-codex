@@ -8,7 +8,7 @@ import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text
 import { Stack } from 'expo-router';
 import Svg, { Circle, G, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { useIsFocused } from 'expo-router';
-import { Box, BoxSelect, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, PanelRightClose, PanelRightOpen, ZoomIn, ZoomOut } from 'lucide-react-native';
+import { Box, BoxSelect, Flag, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, PanelRightClose, PanelRightOpen, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, ModeTabs, NumberField, Row, Screen, SectionHeader, haptic, type DetailMode , useDetailMode, DetailModeContext } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -17,7 +17,7 @@ import {
   CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
   applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, MAX_OUTPOSTS, outpostCount, WORLD_HALF, type Area, type LayoutWhat,
-  clearMoved, removeStray,
+  clearMoved, removeStray, otherAt,
 } from '@/lib/hive';
 
 /** On-screen size of one map tile at 100% zoom. A castle is 2×2 tiles. */
@@ -336,6 +336,10 @@ export default function HivePlanner() {
   const adv = mode === 'advanced';
   // Area mode: typed corners are optional (off = pick on the map); a drag on the map marks the whole area at once.
   const [typeCorners, setTypeCorners] = useState(false);
+  // What the picked area is for: a hive layout, or marking ground another alliance holds.
+  const [areaFor, setAreaFor] = useState<'layout' | 'other'>('layout');
+  const [pendingOther, setPendingOther] = useState<Area | null>(null);
+  const [otherName, setOtherName] = useState('');
   const [sel, setSel] = useState<{ a: { col: number; row: number }; b: { col: number; row: number } } | null>(null);
   const drag = useRef({ px: 0, py: 0, sx: 0, sy: 0 });
   const mouse = useRef({ on: false, moved: false, px: 0, py: 0, sx: 0, sy: 0 });
@@ -439,6 +443,15 @@ export default function HivePlanner() {
     haptic();
     if (area === 'start') { setArea({ col, row }); return; }
     if (area) { layoutBetween(area, { col, row }); return; }
+    const o = !moving && !pieceAt(hive, col, row) ? otherAt(hive, col, row) : null;
+    if (o) {
+      Alert.alert(o.name, 'Another alliance holds this ground. Nothing of yours is placed here, and auto layout keeps clear of it.', [
+        { text: 'Keep', style: 'cancel' },
+        { text: 'Remove this piece', style: 'destructive', onPress: () => commit({ ...hive, others: (hive.others ?? []).filter((x) => x.id !== o.id) }) },
+        ...((hive.others ?? []).filter((x) => x.name === o.name).length > 1 ? [{ text: `Remove all of ${o.name}`, style: 'destructive' as const, onPress: () => commit({ ...hive, others: (hive.others ?? []).filter((x) => x.name !== o.name) }) }] : []),
+      ]);
+      return;
+    }
     tapPiece(col, row);
   };
 
@@ -447,6 +460,7 @@ export default function HivePlanner() {
     {
       const box: Area = { col0: Math.max(0, Math.min(p.col, q.col)), row0: Math.max(0, Math.min(p.row, q.row)), col1: Math.min(hive.cols, Math.max(p.col, q.col) + 1), row1: Math.min(hive.rows, Math.max(p.row, q.row) + 1) };
       setArea(null);
+      if (areaFor === 'other') { setPendingOther(box); return; }
       const res = autoLayout(hive, box, layoutWhat, undefined, defOpts);
       if (!res.ok) { Alert.alert('Area too small', 'There is no open ground for the fort there. Pick a bigger area, away from the forest.'); return; }
       const parts = [
@@ -544,7 +558,8 @@ export default function HivePlanner() {
           <IconPill icon={hive.flat ? Box : LayoutGrid} label={hive.flat ? '3D' : '2D'} a11y={hive.flat ? 'Show 3D buildings' : 'Show flat 2D map with names'} onPress={() => saveHive({ ...hive, flat: !hive.flat })} />
           {adv ? <>
           <IconPill icon={Hand} a11y={hand ? 'Stop dragging the map' : 'Drag the map'} active={hand} onPress={() => setHand(!hand)} />
-          <IconPill icon={BoxSelect} a11y="Choose an area for the hive" active={!!area} onPress={() => setArea(area ? null : 'start')} />
+          <IconPill icon={BoxSelect} a11y="Choose an area for the hive" active={!!area && areaFor === 'layout'} onPress={() => { setAreaFor('layout'); setArea(area && areaFor === 'layout' ? null : 'start'); }} />
+          <IconPill icon={Flag} a11y="Mark another alliance's hive" active={!!area && areaFor === 'other'} onPress={() => { setAreaFor('other'); setArea(area && areaFor === 'other' ? null : 'start'); }} />
           <IconPill icon={hive.dark ? Sun : Moon} a11y={hive.dark ? 'Light map' : 'Dark map'} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
           </> : null}
           <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
@@ -571,10 +586,28 @@ export default function HivePlanner() {
             <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Dark green: forest ({ZONE_R.hall + 2}–{ZONE_R.forest} from the Hall)</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Lake around the Hall of Might</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: SPIRE }]} /><Text style={type.caption}>Hall and spires</Text></Row>
+            {hive.others?.length ? <Row gap={4}><View style={[st.dot, { backgroundColor: '#8B5E3C' }]} /><Text style={type.caption}>Brown: other alliances' hives</Text></Row> : null}
           </Row>
         ) : null}
         {offMap(hive) ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>{offMap(hive)} Check the coordinates in Plan settings.</Text> : null}
-        {area ? (
+        {pendingOther ? (
+          <View style={{ marginTop: space.xs }}>
+            <Text style={type.caption}>Name of the alliance holding this area (optional)</Text>
+            <TextInput value={otherName} onChangeText={setOtherName} placeholder="Other alliance" placeholderTextColor={palette.textMuted} maxLength={30} style={[type.body, st.otherInput]} />
+            <Row style={{ marginTop: space.xs }}>
+              <View style={{ flex: 1 }}><Button label="Mark area" onPress={() => {
+                const b = pendingOther; setPendingOther(null);
+                const ours = hive.pieces.filter((p) => p.col < b.col1 && p.col + p.size > b.col0 && p.row < b.row1 && p.row + p.size > b.row0).length;
+                commit({ ...hive, others: [...(hive.others ?? []), { id: `o${Date.now().toString(36)}`, name: otherName.trim() || 'Other alliance', ...b }] });
+                setArea('start'); // keep marking: irregular hives are built from several boxes under one name
+                if (ours) Alert.alert('Area marked', `${ours} of your pieces ${ours === 1 ? 'is' : 'are'} inside it. They stay where they are: move them if they need to go.`);
+              }} /></View>
+              <View style={{ flex: 1 }}><Button label="Cancel" variant="secondary" onPress={() => setPendingOther(null)} /></View>
+            </Row>
+            <Text style={[type.caption, { marginTop: 4 }]}>Hives are rarely neat boxes: after this one, keep dragging to add more pieces (even single squares) under the same name. Tap the flag button when done.</Text>
+          </View>
+        ) : null}
+        {area && areaFor === 'layout' ? (
           <ChipRow>
             {([['all', 'Buildings + castles'], ['buildings', 'Alliance buildings only'], ['castles', 'Castles only']] as const).map(([k, label]) => (
               <Chip key={k} label={label} active={layoutWhat === k} onPress={() => setLayoutWhat(k)} />
@@ -633,7 +666,8 @@ export default function HivePlanner() {
           </Row>
         ) : !area && !query && !showKey ? null : (
           <Text style={[type.caption, { marginTop: 4 }]}>
-            {area === 'start' ? `Choose area: drag across the map from one corner to the other, or tap one corner then the opposite one${typeCorners ? ', or type the north-west and south-east X:Y above' : '. To type X:Y instead, turn on Type X:Y corners'}. Use the hand button to move the map, and the dashed-box button again to cancel.`
+            {area === 'start' && areaFor === 'other' ? 'Mark another alliance\'s hive: drag across ground they hold, or tap one corner then the opposite one. Add as many pieces as you need for an uneven shape (a single tap-tap marks one square). Your pieces and auto layout keep clear of it. Tap the flag button when done.'
+              : area === 'start' ? `Choose area: drag across the map from one corner to the other, or tap one corner then the opposite one${typeCorners ? ', or type the north-west and south-east X:Y above' : '. To type X:Y instead, turn on Type X:Y corners'}. Use the hand button to move the map, and the dashed-box button again to cancel.`
               : area ? 'Now tap the opposite corner.'
               : query
               ? (hits.length ? hits.map((p) => { const c = coordsOf(hive, p.col, p.row); return `${p.name} X:${c.x} Y:${c.y}`; }).join(' · ') : 'No member with that name')
@@ -684,6 +718,8 @@ export default function HivePlanner() {
                   </>;
                 })() : null}
                 {sel ? <Polygon points={quad(Math.min(sel.a.col, sel.b.col), Math.min(sel.a.row, sel.b.row), Math.max(sel.a.col, sel.b.col) + 1, Math.max(sel.a.row, sel.b.row) + 1)} fill={palette.cyan} fillOpacity={0.2} stroke={palette.cyan} strokeWidth={2} /> : null}
+                {(hive.others ?? []).map((o) => <Polygon key={o.id} points={quad(o.col0, o.row0, o.col1, o.row1)} fill="#8B5E3C" fillOpacity={0.3} stroke="#5C3A1E" strokeWidth={2} strokeDasharray="8 5" />)}
+                {pendingOther ? <Polygon points={quad(pendingOther.col0, pendingOther.row0, pendingOther.col1, pendingOther.row1)} fill="#8B5E3C" fillOpacity={0.45} stroke="#5C3A1E" strokeWidth={2} /> : null}
                 {area && area !== 'start' ? <Polygon points={quad(area.col, area.row, area.col + 1, area.row + 1)} fill={palette.cyan} fillOpacity={0.5} stroke={palette.cyan} strokeWidth={2} /> : null}
                 {outpostAreas(hive).map((a, i) => <Polygon key={`o${i}`} points={quad(a.col0, a.row0, a.col1 + 1, a.row1 + 1)} fill={palette.success} fillOpacity={0.1} stroke={palette.success} strokeWidth={2} />)}
                 {hive.pieces.map((p) => {
@@ -760,6 +796,14 @@ export default function HivePlanner() {
                   else layoutBetween(s0.a, s0.b);
                 }} />
             ) : null}
+            {zoom >= 0.2 ? (hive.others ?? []).filter((o, i, all) => !all.some((q, j) => j !== i && q.name === o.name && ((q.col1 - q.col0) * (q.row1 - q.row0) > (o.col1 - o.col0) * (o.row1 - o.row0) || ((q.col1 - q.col0) * (q.row1 - q.row0) === (o.col1 - o.col0) * (o.row1 - o.row0) && j < i)))).map((o) => {
+              const [cx, cy] = P((o.col0 + o.col1) / 2, (o.row0 + o.row1) / 2).split(',').map(Number) as [number, number];
+              return (
+                <View key={`ot${o.id}`} pointerEvents="none" style={{ position: 'absolute', left: cx - 90, top: cy - 12, width: 180, alignItems: 'center' }}>
+                  <Text numberOfLines={1} style={{ color: '#fff', backgroundColor: 'rgba(92,58,30,0.9)', paddingHorizontal: 6, borderRadius: 4, fontSize: 12, fontWeight: '700' }}>{o.name}</Text>
+                </View>
+              );
+            }) : null}
             {zoom >= 0.4 ? hive.pieces.filter((p) => p.size > 1).map((p) => {
               const [cx, cy] = P(p.col + p.size / 2, p.row + p.size / 2).split(',').map(Number) as [number, number];
               // 2D: larger tags centred on the tile (the full diamond width is free); 3D: tags at the foot of the building.
@@ -1051,6 +1095,7 @@ const st = StyleSheet.create({
   dot: { width: 10, height: 10, borderRadius: 5 },
   swatch: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 6, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.border },
   swatchOn: { borderColor: palette.cyan, backgroundColor: palette.cyanDim },
+  otherInput: { borderWidth: 1, borderColor: palette.border, borderRadius: radius.md, padding: space.sm, marginTop: 4, color: palette.text },
   textarea: { minHeight: 140, borderWidth: 1, borderColor: palette.border, borderRadius: radius.md, padding: space.sm, marginVertical: space.sm, textAlignVertical: 'top' },
   legendInput: { flex: 1, borderWidth: 1, borderColor: palette.border, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 6 },
 });

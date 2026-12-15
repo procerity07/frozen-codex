@@ -53,6 +53,7 @@ export const hivePlannerGuide: Guide = {
         'Pieces are placed in this order of importance: Fort, Gate, outposts, member castles, then the Gather, Warehouse and Hospital together at the back.',
         'Up to 5 outposts are placed to cover room for 100 members, even if you have fewer, counting the Fort\'s own 15×15 territory. Every building and castle stays inside the territory, and outposts are placed so their territory stays out of the forest.',
       ] },
+      { p: 'Other alliances: in Advanced, tap the flag button and drag across ground another alliance holds (or tap two corners), then give it their name. It shows in brown on the map. Nothing of yours can be placed there, and auto layout keeps clear of it. Tap inside a brown area to remove it.' },
       { p: 'Castles past the end of your list are named "Spot 1", "Spot 2" and so on. Add names to your list and tap Fill spots to fill them in order. Anything already in the area is replaced, and Undo brings it back.' },
     ] },
     { heading: 'Placing and Moving by Hand', points: [], blocks: [

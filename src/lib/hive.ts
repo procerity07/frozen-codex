@@ -13,6 +13,9 @@ export interface StrayPiece extends HivePiece { reason: string }
 /** A piece an app update moved to a new tile, so the player can check it. */
 export interface MovedPiece { id: string; kind: PieceKind; name?: string; from: { col: number; row: number }; to: { col: number; row: number } }
 
+/** A rectangle of plan tiles held by another alliance (col1/row1 exclusive). */
+export interface OtherArea { id: string; name: string; col0: number; row0: number; col1: number; row1: number }
+
 export interface Hive {
   v: 2;
   id: string;
@@ -39,6 +42,8 @@ export interface Hive {
   stray?: StrayPiece[];
   /** Pieces an app update moved, shown once so the player can check them; cleared when they tap OK. */
   moved?: MovedPiece[];
+  /** Ground held by other alliances' hives: shown on the map, and nothing of ours is placed there. */
+  others?: OtherArea[];
   /** True for plans on the shared world grid (every plan since the world map); older plans are moved onto it on load. */
   world?: boolean;
 }
@@ -162,9 +167,15 @@ export function inForest(h: Hive, col: number, row: number, size: number): boole
 
 /** True when a piece of `size` fits at col/row inside the plan without overlapping others (except `ignoreId`)
  *  and without touching the forest or lake. */
+/** The other alliance's area covering this tile, if any. */
+export const otherAt = (h: Hive, col: number, row: number) => (h.others ?? []).find((o) => col >= o.col0 && col < o.col1 && row >= o.row0 && row < o.row1) ?? null;
+/** True when a size×size piece at col/row overlaps another alliance's area. */
+export const inOther = (h: Hive, col: number, row: number, size: number) => (h.others ?? []).some((o) => col < o.col1 && col + size > o.col0 && row < o.row1 && row + size > o.row0);
+
 export function canPlace(h: Hive, col: number, row: number, size: number, ignoreId?: string): boolean {
   if (col < 0 || row < 0 || col + size > h.cols || row + size > h.rows) return false;
   if (inForest(h, col, row, size)) return false;
+  if (inOther(h, col, row, size)) return false;
   // On the world grid, the grass reaches past the realm's east and west edges: nothing can go there.
   if (h.world && !(onMap(h, col, row) && onMap(h, col + size - 1, row) && onMap(h, col, row + size - 1) && onMap(h, col + size - 1, row + size - 1))) return false;
   return !h.pieces.some((p) => p.id !== ignoreId && p.col < col + size && col < p.col + p.size && p.row < row + size && row < p.row + p.size);
@@ -371,13 +382,26 @@ function readMoved(raw: unknown): MovedPiece[] {
   return out;
 }
 
+function readOthers(raw: unknown[]): OtherArea[] {
+  const out: OtherArea[] = [];
+  for (const x of raw.slice(0, 50)) {
+    const o = (typeof x === 'object' && x ? x : {}) as Record<string, unknown>;
+    const n = [o.col0, o.row0, o.col1, o.row1].map(Number);
+    if (n.some((v) => !Number.isFinite(v))) continue;
+    const [c0, r0, c1, r1] = n as [number, number, number, number];
+    if (c1 <= c0 || r1 <= r0) continue;
+    out.push({ id: typeof o.id === 'string' ? o.id : pieceId(), name: typeof o.name === 'string' && o.name.trim() ? o.name.trim().slice(0, 30) : 'Other alliance', col0: Math.round(c0), row0: Math.round(r0), col1: Math.round(c1), row1: Math.round(r1) });
+  }
+  return out;
+}
+
 function migratePlan(raw: unknown): Hive {
   const h = (typeof raw === 'object' && raw ? raw : {}) as Record<string, unknown>;
   const id = typeof h.id === 'string' ? h.id : pieceId();
   const name = typeof h.name === 'string' && h.name.trim() ? h.name.trim().slice(0, 40) : 'Hive';
   const ref = (typeof h.ref === 'object' && h.ref ? h.ref : {}) as Record<string, unknown>;
   const members = Array.isArray(h.members) ? parseMembers(h.members.filter((m) => typeof m === 'string').join('\n')) : [];
-  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}), ...(h.flat === true ? { flat: true } : {}), ...(Array.isArray(h.stray) && h.stray.length ? { stray: readStray(h.stray) } : {}), ...(Array.isArray(h.moved) && h.moved.length ? { moved: readMoved(h.moved) } : {}) };
+  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}), ...(h.flat === true ? { flat: true } : {}), ...(Array.isArray(h.stray) && h.stray.length ? { stray: readStray(h.stray) } : {}), ...(Array.isArray(h.moved) && h.moved.length ? { moved: readMoved(h.moved) } : {}), ...(Array.isArray(h.others) && h.others.length ? { others: readOthers(h.others) } : {}) };
   const refXY = { x: clamp(Number(ref.x), 0, MAP_X.max), y: clamp(Number(ref.y), 0, MAP_Y.max) };
 
   if (Array.isArray(h.cells)) {
@@ -423,7 +447,8 @@ export function exportCode(h: Hive): string {
   const p = h.pieces.map((x) => [CODE[x.kind], x.col, x.row, x.name ?? '', x.color ?? '']);
   return PREFIX2 + JSON.stringify({ n: h.name, c: h.cols, r: h.rows, p, ref: h.ref, yd: h.yDown, l: h.members, lg: h.legend, ot: h.outpostTiles ?? DEFAULT_OUTPOST_TILES, ...(h.world ? { w: 1 } : {}),
     // Pieces waiting for a new spot travel with the plan too.
-    ...(h.stray?.length ? { s: h.stray.map((x) => [CODE[x.kind], x.col, x.row, x.name ?? '', x.color ?? '', x.reason]) } : {}) });
+    ...(h.stray?.length ? { s: h.stray.map((x) => [CODE[x.kind], x.col, x.row, x.name ?? '', x.color ?? '', x.reason]) } : {}),
+    ...(h.others?.length ? { o: h.others.map((x) => [x.name, x.col0, x.row0, x.col1, x.row1]) } : {}) });
 }
 
 /** Reads a shared code (tile codes and first-version square codes). Throws a readable error when invalid. */
@@ -454,7 +479,8 @@ export function importCode(text: string, id: string): Hive {
     const a = Array.isArray(x) ? x : [];
     return { kind: FROM_CODE[String(a[0])], col: Number(a[1]), row: Number(a[2]), name: typeof a[3] === 'string' ? a[3] : undefined, color: a[4] || undefined, reason: a[5] };
   });
-  return migrateHive({ id, name: raw.n, cols: raw.c, rows: raw.r, pieces, ref: raw.ref, yDown: raw.yd, members: raw.l, legend: raw.lg, outpostTiles: raw.ot, world: raw.w === 1, ...(stray.length ? { stray } : {}) });
+  return migrateHive({ id, name: raw.n, cols: raw.c, rows: raw.r, pieces, ref: raw.ref, yDown: raw.yd, members: raw.l, legend: raw.lg, outpostTiles: raw.ot, world: raw.w === 1, ...(stray.length ? { stray } : {}),
+    others: (Array.isArray(raw.o) ? raw.o : []).map((x) => { const a = Array.isArray(x) ? x : []; return { name: a[0], col0: a[1], row0: a[2], col1: a[3], row1: a[4] }; }) });
 }
 
 /** Alliances hold at most 100 members. */
@@ -549,6 +575,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   kept.forEach((p) => mark(p.col, p.row, p.size));
   const ground = (c: number, r: number) => {
     if (h.world && !onMap(h, c, r)) return false;
+    if (otherAt(h, c, r)) return false; // another alliance's hive
     if (!hasRef) return true;
     const u = c - hc, v = r - hr;
     return !(u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to);
@@ -1008,7 +1035,9 @@ export function migrateHive(raw: unknown): Hive {
   const h = (typeof raw === 'object' && raw ? raw : {}) as Record<string, unknown>;
   if (h.world === true) {
     const plan = migratePlan({ ...h, cols: MAX_SIDE, rows: MAX_SIDE, pieces: [], ref: { col: 0, row: 0, x: 0, y: 0 } });
-    let out: Hive = { ...plan, cols: WORLD, rows: WORLD, ref: { ...WORLD_REF }, yDown: h.yDown !== false, pieces: [], world: true };
+    // Other alliances' areas are put back after the pieces, so marking an area never moves anything of ours.
+    const { others, ...planNoOthers } = plan;
+    let out: Hive = { ...planNoOthers, cols: WORLD, rows: WORLD, ref: { ...WORLD_REF }, yDown: h.yDown !== false, pieces: [], world: true };
     const list = (Array.isArray(h.pieces) ? h.pieces : []).map((p) => (typeof p === 'object' && p ? p : {}) as Record<string, unknown>);
     const big = (k: unknown) => (k === 'fort' || k === 'gate' ? 2 : k === 'outpost' ? 1 : 0);
     list.sort((a, b) => big(a.kind) - big(b.kind));
@@ -1016,7 +1045,7 @@ export function migrateHive(raw: unknown): Hive {
       if (!isKind(q.kind)) continue;
       out = placeOld(out, { id: typeof q.id === 'string' ? q.id : undefined, kind: q.kind, col: Number(q.col), row: Number(q.row), name: typeof q.name === 'string' ? q.name : undefined, color: isColor(q.color) ? q.color : undefined });
     }
-    return out;
+    return others?.length ? { ...out, others } : out;
   }
   const old = migratePlan(raw);
   const world: Hive = { ...old, cols: WORLD, rows: WORLD, ref: { ...WORLD_REF }, pieces: [], world: true };
