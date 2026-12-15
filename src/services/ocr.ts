@@ -153,8 +153,8 @@ async function readCards(words: TWord[], imgW: number, heroes: Pick<Hero, 'id' |
     // The text reader turns the game's italic "+1" into "7", so its "7 means 1" guess is ignored when the font matcher itself saw a 7.
     if (!enhSure) { const t = parseEnhStrip(await io.enhText(ex, top, 0.28 * colW, h16)); if (t !== null && !(enh === 7 && t === 1)) { enhSure = t === enh; enh = t; } }
     if (!levelSure) { const t = parseLevelStrip(await io.levelText(lx, top, 0.43 * colW, h16)); if (t !== null) { levelSure = t === lvl; lvl = t; } }
-    // Stars sit just under the name, centred in the card.
-    const stars = io.orange ? readOrangeStars(await io.orange(col * colW + 0.2 * colW, w.bbox.y1, 0.6 * colW, 0.2 * colW), colW) : null;
+    // Stars sit just under the name, centred in the card. The strip is generous because the two text readers (website and app) box the name a little differently; only orange stars count.
+    const stars = io.orange ? readOrangeStars(await io.orange(col * colW + 0.15 * colW, Math.max(0, w.bbox.y1 - 0.04 * colW), 0.7 * colW, 0.3 * colW), colW) : null;
     cards.push({ heroId: h!.id, enhancement: enh, level: lvl, stars, enhSure, levelSure });
   }
 }

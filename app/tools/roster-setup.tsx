@@ -1,10 +1,10 @@
 import { memo, useMemo, useState } from 'react';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Check, ClipboardPaste, Copy, ScanText, Wand2 } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { heroes as allHeroes } from '@/data/seed';
-import { BottomSheet, Button, Chip, ChipRow, Field, haptic } from '@/components/ui';
+import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, haptic } from '@/components/ui';
 import { parseHeroScan, type ScanMatch } from '@/lib/heroScan';
 import { loadAccountCode, makeAccountCode } from '@/lib/shareAll';
 import { canScan, scanScreenshots } from '@/services/ocr';
@@ -49,27 +49,9 @@ const Row = memo(function Row({ hero, entry, onSet, onRemove }: { hero: Hero; en
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm, marginLeft: 32, alignItems: 'flex-end' }}>
           <Mini label="Stars" value={`${e.stars}★`} onMinus={() => upd({ stars: e.stars - 1 })} onPlus={() => upd({ stars: Math.min(maxStars(hero), e.stars + 1) })} />
           <Mini label="Enh." value={enhancementLabel(e.enhancement)} onMinus={() => upd({ enhancement: e.enhancement - 1 })} onPlus={() => upd({ enhancement: Math.min(maxEnhancement(e.stars), e.enhancement + 1) })} />
-          <View style={{ alignItems: 'center' }}>
-            <Text style={[type.caption, { fontSize: 11 }]}>Level</Text>
-            <TextInput
-              defaultValue={e.level ? String(e.level) : ''}
-              onEndEditing={(ev) => upd({ level: Number(ev.nativeEvent.text.replace(/\D/g, '')) || 0 })}
-              onBlur={(ev) => { const t = (ev as unknown as { target?: { value?: string } }).target?.value; if (typeof t === 'string') upd({ level: Number(t.replace(/\D/g, '')) || 0 }); }}
-              keyboardType="number-pad" placeholder="0" placeholderTextColor={palette.textMuted}
-              style={{ width: 64, height: 30, borderWidth: 1, borderColor: palette.border, borderRadius: radius.sm, color: palette.text, textAlign: 'center', minWidth: 0 }}
-            />
-          </View>
+          <NumberField label="Level" width={64} value={e.level ?? 0} min={0} max={400} onChange={(v) => upd({ level: v })} />
           {hasBonds(hero) ? (
-            <View style={{ alignItems: 'center' }}>
-              <Text style={[type.caption, { fontSize: 11 }]}>Bond</Text>
-              <TextInput
-                defaultValue={e.bond ? String(e.bond) : ''}
-                onEndEditing={(ev) => upd({ bond: Number(ev.nativeEvent.text.replace(/\D/g, '')) || 0 })}
-                onBlur={(ev) => { const t = (ev as unknown as { target?: { value?: string } }).target?.value; if (typeof t === 'string') upd({ bond: Number(t.replace(/\D/g, '')) || 0 }); }}
-                keyboardType="number-pad" placeholder="0" placeholderTextColor={palette.textMuted}
-                style={{ width: 56, height: 36, paddingVertical: 0, paddingHorizontal: 2, fontSize: 15, includeFontPadding: false, textAlignVertical: 'center', borderWidth: 1, borderColor: palette.border, borderRadius: radius.sm, color: palette.text, textAlign: 'center', minWidth: 0 }}
-              />
-            </View>
+            <NumberField label="Bond" width={56} value={e.bond ?? 0} min={0} max={99} onChange={(v) => upd({ bond: v })} />
           ) : null}
         </View>
       ) : null}
@@ -202,16 +184,10 @@ export default function RosterSetup() {
                   {roster[m.heroId] ? `Now ${roster[m.heroId]!.stars}★ · ${enhancementLabel(roster[m.heroId]!.enhancement)} · Lv ${roster[m.heroId]!.level}${m.stars !== null ? ` → ${m.stars}★` : ''}` : `New${m.stars !== null ? ` · ${m.stars}★` : ''}`}
                 </Text>
               </View>
+              <Mini label="Stars" value={(m.stars ?? roster[m.heroId]?.stars) ? `${m.stars ?? roster[m.heroId]!.stars}★` : '?'} onMinus={() => set({ stars: Math.max(1, (m.stars ?? roster[m.heroId]?.stars ?? 6) - 1) })} onPlus={() => set({ stars: Math.min(7, (m.stars ?? roster[m.heroId]?.stars ?? 4) + 1) })} />
               <View style={m.enhSure === false ? { borderWidth: 2, borderColor: palette.gold, borderRadius: radius.sm } : undefined}><Mini label="Enh." value={m.enhancement === null ? '?' : `+${m.enhancement}`} onMinus={() => set({ enhancement: Math.max(0, (m.enhancement ?? 1) - 1), enhSure: true })} onPlus={() => set({ enhancement: Math.min(8, (m.enhancement ?? -1) + 1), enhSure: true })} /></View>
-              <View style={{ alignItems: 'center' }}>
-                <Text style={[type.caption, { fontSize: 11 }]}>Level</Text>
-                <TextInput
-                  defaultValue={m.level === null ? '' : String(m.level)}
-                  onEndEditing={(ev) => set({ level: Number(ev.nativeEvent.text.replace(/\D/g, '')) || null, levelSure: true })}
-                  onBlur={(ev) => { const t = (ev as unknown as { target?: { value?: string } }).target?.value; if (typeof t === 'string') set({ level: Number(t.replace(/\D/g, '')) || null }); }}
-                  keyboardType="number-pad" placeholder="?" placeholderTextColor={palette.textMuted}
-                  style={{ width: 52, height: 30, borderWidth: m.levelSure === false ? 2 : 1, borderColor: m.levelSure === false ? palette.gold : palette.border, borderRadius: radius.sm, color: palette.text, textAlign: 'center', minWidth: 0 }}
-                />
+              <View style={m.levelSure === false ? { borderWidth: 2, borderColor: palette.gold, borderRadius: radius.sm, padding: 2 } : undefined}>
+                <NumberField label="Level" width={64} value={m.level ?? 0} min={0} max={400} onChange={(v) => set({ level: v || null, levelSure: true })} />
               </View>
             </View>
           );
