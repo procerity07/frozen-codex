@@ -55,7 +55,13 @@ export function findAnchors(words: Word[], height: number, width?: number): Anch
   if (titleY !== null && tabsY !== null) {
     // Both found: keep them unless the gap is clearly wrong for this width (a misread word), then trust the tabs.
     // Shorter screens (e.g. 16:9, 587×1047) squeeze the gap to about 1.05 widths, so allow 0.9–1.6.
-    if (!width || ((tabsY - titleY) / width > 0.9 && (tabsY - titleY) / width < 1.6)) return { titleY, tabsY, derived: false };
+    if (!width || ((tabsY - titleY) / width > 0.9 && (tabsY - titleY) / width < 1.6)) {
+      // The pieces sit centred between title and tabs at a fixed size (in widths): extra height on taller or
+      // shorter screens goes to the background. Express that as anchors 1.36 widths apart around the middle.
+      if (!width) return { titleY, tabsY, derived: false };
+      const mid = (titleY + tabsY) / 2;
+      return { titleY: mid - (SPAN_PER_WIDTH / 2) * width, tabsY: mid + (SPAN_PER_WIDTH / 2) * width, derived: false };
+    }
     return { titleY: tabsY - SPAN_PER_WIDTH * width, tabsY, derived: true };
   }
   if (!width) return null;
