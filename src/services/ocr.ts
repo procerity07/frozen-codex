@@ -12,6 +12,9 @@ interface OcrNative {
   recognizeLayout?(uri: string): Promise<{ width: number; height: number; words: NWord[]; lines: string[] }>;
   cropBits?(uri: string, x: number, y: number, w: number, h: number, gold: boolean): Promise<{ w: number; h: number; bits: string }>;
   readCrop?(uri: string, x: number, y: number, w: number, h: number, gold: boolean): Promise<string>;
+  labelBits?(uri: string, x: number, y: number, w: number, h: number): Promise<{ w: number; h: number; bits: string }>;
+  orangeBits?(uri: string, x: number, y: number, w: number, h: number): Promise<{ w: number; h: number; bits: string }>;
+  readLabel?(uri: string, x: number, y: number, w: number, h: number): Promise<string>;
 }
 const native = Platform.OS === 'android' ? requireOptionalNativeModule<OcrNative>('MlTranslate') : null;
 
@@ -66,19 +69,23 @@ function brighten(d: Uint8ClampedArray) {
  * Searches around an expected label box with the game-font matcher (cheap) and returns the nearest box where
  * it reads a clean "+N". Phones differ slightly in layout, so the label is not always exactly where expected.
  */
-function locateLabel(img: HTMLImageElement, b: { x: number; y: number; w: number; h: number }) {
-  const W = img.naturalWidth; const step = 0.01 * W;
+type Box = { x: number; y: number; w: number; h: number };
+/** Equipment-label readers, the same steps on the website (canvas + Tesseract) and in the app (ML Kit). */
+interface LabelIO { W: number; H: number; bits(r: Box): Promise<Bits>; text(r: Box): Promise<string> }
+
+async function locateLabel(io: LabelIO, b: Box): Promise<Box> {
+  const W = io.W; const step = 0.01 * W;
   const offs: [number, number][] = [];
   for (let k = 0; k <= 8; k++) for (const dy of k ? [-k, k] : [0]) for (const dx of [0, -1.5, 1.5]) offs.push([dx * step, dy * step]);
   for (const [dx, dy] of offs) {
     const x = Math.max(0, b.x + dx); const y = Math.max(0, b.y + dy);
-    const r = readPlusNumber(cropBits(img, x, y, b.w, b.h, 'label'));
+    const r = readPlusNumber(await io.bits({ x, y, w: b.w, h: b.h }));
     if (!r.sure || r.value === null) continue;
     // Artwork can look like "+N" at one exact spot; a real label still reads the same a few pixels lower.
-    const again = readPlusNumber(cropBits(img, x, y + 0.4 * step, b.w, b.h, 'label'));
+    const again = readPlusNumber(await io.bits({ x, y: y + 0.4 * step, w: b.w, h: b.h }));
     if (again.value !== r.value) continue;
     // A two-digit label can be cut short by the tight box ("+10" → "+1"): try a slightly wider box.
-    const wide = readPlusNumber(cropBits(img, x, y, b.w + 0.035 * W, b.h, 'label'));
+    const wide = readPlusNumber(await io.bits({ x, y, w: b.w + 0.035 * W, h: b.h }));
     if (wide.sure && wide.value !== null && wide.value >= 10 && String(wide.value).startsWith(String(r.value))) return { x, y, w: b.w + 0.035 * W, h: b.h };
     return { x, y, w: b.w, h: b.h };
   }
@@ -120,7 +127,7 @@ interface CardIO {
   bits(x: number, y: number, w: number, h: number, gold: boolean): Promise<Bits>;
   enhText(x: number, y: number, w: number, h: number): Promise<string>;
   levelText(x: number, y: number, w: number, h: number): Promise<string>;
-  /** Orange pixels (the 6★/7★ stars); not available in the phone app yet. */
+  /** Orange pixels (the 6★/7★ stars). */
   orange?(x: number, y: number, w: number, h: number): Promise<Bits>;
 }
 
@@ -178,6 +185,7 @@ export async function scanScreenshots(heroes: Pick<Hero, 'id' | 'name'>[], onPro
         bits: async (x, y, w, h, gold) => { const b = await native.cropBits!(a.uri, r(x), r(y), r(w), r(h), gold); return { w: b.w, h: b.h, bits: Uint8Array.from(b.bits, (c) => (c === '1' ? 1 : 0)) }; },
         enhText: (x, y, w, h) => native.readCrop!(a.uri, r(x), r(y), r(w), r(h), true),
         levelText: (x, y, w, h) => native.readCrop!(a.uri, r(x), r(y), r(w), r(h), false),
+        orange: native.orangeBits ? async (x, y, w, h) => { const b = await native.orangeBits!(a.uri, r(x), r(y), r(w), r(h)); return { w: b.w, h: b.h, bits: Uint8Array.from(b.bits, (c) => (c === '1' ? 1 : 0)) }; } : undefined,
       });
     }
     return { lines, cards };
@@ -207,6 +215,95 @@ export async function scanScreenshots(heroes: Pick<Hero, 'id' | 'name'>[], onPro
     await Promise.all([full.terminate(), plus.terminate(), lv.terminate()]);
   }
   return { lines, cards };
+}
+
+/** Reads each piece's "+N" (two readers must agree), searching nearby and refitting the frame when needed. */
+async function readPieces(kind: EquipKind, rec: Recognition, io: LabelIO, onProgress?: (msg: string) => void) {
+  const crops: (string | null)[] = []; const dbg: object[] = []; const agreed: boolean[] = []; const used: ({ x: number; y: number; w: number; h: number } | null)[] = [];
+  const readAt = async (r: Box) => {
+    const text = (await io.text(r).catch(() => '')).trim();
+    return { text, tv: parsePlus(text), dm: readPlusNumber(await io.bits(r)), at: r };
+  };
+  if (rec.code === 'ok' || rec.code === 'partial') for (const [i, b] of rec.rects.entries()) { onProgress?.(`Reading piece ${i + 1} of ${rec.rects.length}…`); if (!b) { crops.push(null); continue; }
+    // The expected spot first; only when the two readers disagree there, search nearby (layouts vary a little).
+    let rd = await readAt(b);
+    if (rd.dm.value === null || rd.tv !== rd.dm.value) {
+      const moved = await locateLabel(io, b);
+      if (moved !== b) { const r2 = await readAt(moved); if (r2.dm.value !== null && r2.tv === r2.dm.value) rd = r2; else if (rd.tv === null && rd.dm.value === null) rd = r2; }
+    }
+    const { text, tv, dm } = rd; used[i] = rd.at;
+    dbg.push({ ocr: tv, font: dm.value, fontSure: dm.sure });
+    agreed[i] = dm.value !== null && tv === dm.value;
+    // Two independent readers: the text reader and the game-font matcher. Agreement → a clean "+N".
+    // A second digit is easily lost ("+10" read as "+1"); the longer reading that starts the same way wins.
+    const whole = rec.reads[i]?.value ?? null;
+    const extends_ = (v: number | null) => v !== null && v < 10 && dm.value !== null && String(dm.value).startsWith(String(v));
+    const longer = dm.value !== null && dm.value >= 10 && (dm.sure ? (tv === null || extends_(tv)) : extends_(tv) || (tv === null && extends_(whole)));
+    crops.push(dm.value !== null && tv === dm.value ? `+${dm.value}` : (dm.sure && tv === null) || longer ? `#${dm.value}` : text);
+  }
+  // Screen frame only partly found: the pieces read with certainty show where the frame really is.
+  // Re-read the other pieces at the corrected spots (phones differ in the title-to-tabs gap).
+  // Title not read: the tab row alone does not say how tall the layout is (screens of other shapes squeeze it:
+  // 1.36 widths on 1080×2340, 1.24 on an iPhone 1179×2556, 1.05 on 1080×1920). Try each and keep the best.
+  const fa0 = rec.diag.anchorYs;
+  if (fa0?.derived && agreed.filter(Boolean).length < rec.rects.filter(Boolean).length) {
+    const W0 = io.W; let bestN = agreed.filter(Boolean).length;
+    // Any screen shape: sweep every plausible layout height (0.9–1.6 widths) with the cheap game-font matcher,
+    // then read the two best candidates properly. Tablets, foldables and 16:9 phones all land somewhere in here.
+    const sweep: { span: number; score: number }[] = [];
+    for (let span = 0.9; span <= 1.6001; span += 0.03) {
+      const alt = slotRects(kind, { titleY: fa0.tabsY - span * W0, tabsY: fa0.tabsY }, W0);
+      let score = 0;
+      for (const r of alt) { const d = readPlusNumber(await io.bits(r)); if (d.value !== null) score += d.sure ? 2 : 1; }
+      sweep.push({ span: Math.round(span * 100) / 100, score });
+    }
+    // Expected height from the screen shape (1080×1920 → about 1.05, 1080×2340 → about 1.3): used to break ties,
+    // because gear has three identical rows and a layout one row off can score as well as the right one.
+    const pred = Math.max(0.9, Math.min(1.6, 1.05 + (io.H / W0 - 1.78) * 0.64));
+    const near = (x: number) => Math.abs(x - pred);
+    const spans = sweep.sort((a2, b2) => b2.score - a2.score || near(a2.span) - near(b2.span)).slice(0, 2).filter((c) => c.score > 0).map((c) => c.span);
+    for (const span of [...new Set([Math.round(pred * 100) / 100, ...spans, 1.24, 1.05])]) {
+      const alt = slotRects(kind, { titleY: fa0.tabsY - span * W0, tabsY: fa0.tabsY }, W0);
+      const res: { rd: Awaited<ReturnType<typeof readAt>>; ok: boolean }[] = [];
+      for (const r of alt) { let rd2 = await readAt(r); if (rd2.dm.value === null || rd2.tv !== rd2.dm.value) { const m = await locateLabel(io, r); if (m !== r) rd2 = await readAt(m); } res.push({ rd: rd2, ok: rd2.dm.value !== null && rd2.tv === rd2.dm.value }); }
+      const n2 = res.filter((x) => x.ok).length;
+      // Labels read, less a penalty for a layout height that doesn't suit this screen shape.
+      const fit = (n: number, sp: number) => n - 3 * near(sp);
+      if (n2 > 0 && fit(n2, span) > fit(bestN, (fa0.tabsY - fa0.titleY) / W0)) {
+        bestN = n2; fa0.titleY = Math.round(fa0.tabsY - span * W0);
+        res.forEach((x, i) => { agreed[i] = x.ok; used[i] = x.rd.at; crops[i] = x.ok ? `+${x.rd.dm.value}` : x.rd.text; dbg[i] = { ocr: x.rd.tv, font: x.rd.dm.value, fontSure: x.rd.dm.sure, span }; });
+      }
+    }
+  }
+  const fa = rec.diag.anchorYs;
+  if (fa && agreed.some(Boolean) && agreed.some((g, i) => !g && rec.rects[i])) {
+    // Fit where labels really are from the pieces read with certainty: y = a + b·t (t = 0 title, 1 tabs).
+    // With pieces at two or more heights both the start and the spacing are fitted (screens of other
+    // shapes squeeze the layout); with one height only the start is moved, and only if the frame was guessed.
+    const H0 = 0.026 * io.W;
+    const pts = agreed.flatMap((g, i) => { const u = used[i]; return g && u ? [{ t: SLOT_SPOTS[kind][i]!.t, y: u.y + H0 }] : []; });
+    const ts = new Set(pts.map((q) => q.t));
+    let A0: number | null = null, B0: number | null = null;
+    if (ts.size >= 2) {
+      const mt = pts.reduce((m, q) => m + q.t, 0) / pts.length, my = pts.reduce((m, q) => m + q.y, 0) / pts.length;
+      const b = pts.reduce((m, q) => m + (q.t - mt) * (q.y - my), 0) / pts.reduce((m, q) => m + (q.t - mt) ** 2, 0);
+      if (b > 0) { B0 = b; A0 = my - b * mt; }
+    } else if (fa.derived) {
+      const ys = pts.map((q) => (q.y - q.t * fa.tabsY) / (1 - q.t)).sort((p, q) => p - q);
+      A0 = ys[Math.floor(ys.length / 2)]!; B0 = fa.tabsY - A0;
+    }
+    if (A0 !== null && B0 !== null) {
+      const fixed = slotRects(kind, { titleY: A0, tabsY: A0 + B0 }, io.W);
+      for (const [i, g] of agreed.entries()) {
+        if (g || !fixed[i]) continue;
+        onProgress?.(`Checking piece ${i + 1} again…`);
+        let r2 = await readAt(fixed[i]!);
+        if (r2.dm.value === null || r2.tv !== r2.dm.value) { const m = await locateLabel(io, fixed[i]!); if (m !== fixed[i]) r2 = await readAt(m); }
+        if (r2.dm.value !== null && r2.tv === r2.dm.value) { crops[i] = `+${r2.dm.value}`; agreed[i] = true; dbg[i] = { ocr: r2.tv, font: r2.dm.value, fontSure: r2.dm.sure, refit: true }; }
+      }
+    }
+  }
+  return { crops, agreed, dbg };
 }
 
 export type EquipScanResult =
@@ -254,6 +351,16 @@ export async function scanEquipmentShot(kind: EquipKind, onProgress?: (msg: stri
       const words = L.words.map((w) => ({ text: w.text, bbox: { x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 } }));
       const rec = recognise(kind, words, L.width, L.height);
       const r = (n: number) => Math.round(n);
+      if (native.labelBits && native.readLabel) {
+        const io: LabelIO = { W: L.width, H: L.height,
+          bits: async (b) => { const x = await native.labelBits!(a.uri, r(b.x), r(b.y), r(b.w), r(b.h)); return { w: x.w, h: x.h, bits: Uint8Array.from(x.bits, (c) => (c === '1' ? 1 : 0)) }; },
+          text: (b) => native.readLabel!(a.uri, r(b.x), r(b.y), r(b.w), r(b.h)) };
+        if (rec.code !== 'ok' && rec.code !== 'partial') return done(rec, []);
+        const { crops, agreed, dbg } = await readPieces(kind, rec, io, onProgress);
+        rec.diag.pieces = dbg;
+        return done(rec, crops, agreed);
+      }
+      // Older app builds without the label readers.
       const crops: (string | null)[] = [];
       if (rec.code === 'ok' || rec.code === 'partial') for (const [i, b] of rec.rects.entries()) { onProgress?.(`Reading piece ${i + 1} of ${rec.rects.length}…`); crops.push(b ? await native.readCrop(a.uri, r(b.x), r(b.y), r(b.w), r(b.h), true).catch(() => null) : null); }
       return done(rec, crops);
@@ -269,90 +376,8 @@ export async function scanEquipmentShot(kind: EquipKind, onProgress?: (msg: stri
       const r = await full.recognize(img.src, {}, { blocks: true, text: true });
       const words = (r.data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
       const rec = recognise(kind, words, img.naturalWidth, img.naturalHeight);
-      const crops: (string | null)[] = []; const dbg: object[] = []; const agreed: boolean[] = []; const used: ({ x: number; y: number; w: number; h: number } | null)[] = [];
-      const readAt = async (r: { x: number; y: number; w: number; h: number }) => {
-        const text = (await plus.recognize(cleanCrop(img, r.x, r.y, r.w, r.h, 'label'))).data.text.trim();
-        return { text, tv: parsePlus(text), dm: readPlusNumber(cropBits(img, r.x, r.y, r.w, r.h, 'label')), at: r };
-      };
-      if (rec.code === 'ok' || rec.code === 'partial') for (const [i, b] of rec.rects.entries()) { onProgress?.(`Reading piece ${i + 1} of ${rec.rects.length}…`); if (!b) { crops.push(null); continue; }
-        // The expected spot first; only when the two readers disagree there, search nearby (layouts vary a little).
-        let rd = await readAt(b);
-        if (rd.dm.value === null || rd.tv !== rd.dm.value) {
-          const moved = locateLabel(img, b);
-          if (moved !== b) { const r2 = await readAt(moved); if (r2.dm.value !== null && r2.tv === r2.dm.value) rd = r2; else if (rd.tv === null && rd.dm.value === null) rd = r2; }
-        }
-        const { text, tv, dm } = rd; used[i] = rd.at;
-        dbg.push({ ocr: tv, font: dm.value, fontSure: dm.sure });
-        agreed[i] = dm.value !== null && tv === dm.value;
-        // Two independent readers: the text reader and the game-font matcher. Agreement → a clean "+N".
-        // A second digit is easily lost ("+10" read as "+1"); the longer reading that starts the same way wins.
-        const whole = rec.reads[i]?.value ?? null;
-        const extends_ = (v: number | null) => v !== null && v < 10 && dm.value !== null && String(dm.value).startsWith(String(v));
-        const longer = dm.value !== null && dm.value >= 10 && (dm.sure ? (tv === null || extends_(tv)) : extends_(tv) || (tv === null && extends_(whole)));
-        crops.push(dm.value !== null && tv === dm.value ? `+${dm.value}` : (dm.sure && tv === null) || longer ? `#${dm.value}` : text);
-      }
-      // Screen frame only partly found: the pieces read with certainty show where the frame really is.
-      // Re-read the other pieces at the corrected spots (phones differ in the title-to-tabs gap).
-      // Title not read: the tab row alone does not say how tall the layout is (screens of other shapes squeeze it:
-      // 1.36 widths on 1080×2340, 1.24 on an iPhone 1179×2556, 1.05 on 1080×1920). Try each and keep the best.
-      const fa0 = rec.diag.anchorYs;
-      if (fa0?.derived && agreed.filter(Boolean).length < rec.rects.filter(Boolean).length) {
-        const W0 = img.naturalWidth; let bestN = agreed.filter(Boolean).length;
-        // Any screen shape: sweep every plausible layout height (0.9–1.6 widths) with the cheap game-font matcher,
-        // then read the two best candidates properly. Tablets, foldables and 16:9 phones all land somewhere in here.
-        const sweep: { span: number; score: number }[] = [];
-        for (let span = 0.9; span <= 1.6001; span += 0.03) {
-          const alt = slotRects(kind, { titleY: fa0.tabsY - span * W0, tabsY: fa0.tabsY }, W0);
-          let score = 0;
-          for (const r of alt) { const d = readPlusNumber(cropBits(img, r.x, r.y, r.w, r.h, 'label')); if (d.value !== null) score += d.sure ? 2 : 1; }
-          sweep.push({ span: Math.round(span * 100) / 100, score });
-        }
-        // Expected height from the screen shape (1080×1920 → about 1.05, 1080×2340 → about 1.3): used to break ties,
-        // because gear has three identical rows and a layout one row off can score as well as the right one.
-        const pred = Math.max(0.9, Math.min(1.6, 1.05 + (img.naturalHeight / W0 - 1.78) * 0.64));
-        const near = (x: number) => Math.abs(x - pred);
-        const spans = sweep.sort((a2, b2) => b2.score - a2.score || near(a2.span) - near(b2.span)).slice(0, 2).filter((c) => c.score > 0).map((c) => c.span);
-        for (const span of [...new Set([Math.round(pred * 100) / 100, ...spans, 1.24, 1.05])]) {
-          const alt = slotRects(kind, { titleY: fa0.tabsY - span * W0, tabsY: fa0.tabsY }, W0);
-          const res: { rd: Awaited<ReturnType<typeof readAt>>; ok: boolean }[] = [];
-          for (const r of alt) { let rd2 = await readAt(r); if (rd2.dm.value === null || rd2.tv !== rd2.dm.value) { const m = locateLabel(img, r); if (m !== r) rd2 = await readAt(m); } res.push({ rd: rd2, ok: rd2.dm.value !== null && rd2.tv === rd2.dm.value }); }
-          const n2 = res.filter((x) => x.ok).length;
-          // Labels read, less a penalty for a layout height that doesn't suit this screen shape.
-          const fit = (n: number, sp: number) => n - 3 * near(sp);
-          if (n2 > 0 && fit(n2, span) > fit(bestN, (fa0.tabsY - fa0.titleY) / W0)) {
-            bestN = n2; fa0.titleY = Math.round(fa0.tabsY - span * W0);
-            res.forEach((x, i) => { agreed[i] = x.ok; used[i] = x.rd.at; crops[i] = x.ok ? `+${x.rd.dm.value}` : x.rd.text; dbg[i] = { ocr: x.rd.tv, font: x.rd.dm.value, fontSure: x.rd.dm.sure, span }; });
-          }
-        }
-      }
-      const fa = rec.diag.anchorYs;
-      if (fa && agreed.some(Boolean) && agreed.some((g, i) => !g && rec.rects[i])) {
-        // Fit where labels really are from the pieces read with certainty: y = a + b·t (t = 0 title, 1 tabs).
-        // With pieces at two or more heights both the start and the spacing are fitted (screens of other
-        // shapes squeeze the layout); with one height only the start is moved, and only if the frame was guessed.
-        const H0 = 0.026 * img.naturalWidth;
-        const pts = agreed.flatMap((g, i) => { const u = used[i]; return g && u ? [{ t: SLOT_SPOTS[kind][i]!.t, y: u.y + H0 }] : []; });
-        const ts = new Set(pts.map((q) => q.t));
-        let A0: number | null = null, B0: number | null = null;
-        if (ts.size >= 2) {
-          const mt = pts.reduce((m, q) => m + q.t, 0) / pts.length, my = pts.reduce((m, q) => m + q.y, 0) / pts.length;
-          const b = pts.reduce((m, q) => m + (q.t - mt) * (q.y - my), 0) / pts.reduce((m, q) => m + (q.t - mt) ** 2, 0);
-          if (b > 0) { B0 = b; A0 = my - b * mt; }
-        } else if (fa.derived) {
-          const ys = pts.map((q) => (q.y - q.t * fa.tabsY) / (1 - q.t)).sort((p, q) => p - q);
-          A0 = ys[Math.floor(ys.length / 2)]!; B0 = fa.tabsY - A0;
-        }
-        if (A0 !== null && B0 !== null) {
-          const fixed = slotRects(kind, { titleY: A0, tabsY: A0 + B0 }, img.naturalWidth);
-          for (const [i, g] of agreed.entries()) {
-            if (g || !fixed[i]) continue;
-            onProgress?.(`Checking piece ${i + 1} again…`);
-            let r2 = await readAt(fixed[i]!);
-            if (r2.dm.value === null || r2.tv !== r2.dm.value) { const m = locateLabel(img, fixed[i]!); if (m !== fixed[i]) r2 = await readAt(m); }
-            if (r2.dm.value !== null && r2.tv === r2.dm.value) { crops[i] = `+${r2.dm.value}`; agreed[i] = true; dbg[i] = { ocr: r2.tv, font: r2.dm.value, fontSure: r2.dm.sure, refit: true }; }
-          }
-        }
-      }
+      const io: LabelIO = { W: img.naturalWidth, H: img.naturalHeight, bits: async (r) => cropBits(img, r.x, r.y, r.w, r.h, 'label'), text: async (r) => (await plus.recognize(cleanCrop(img, r.x, r.y, r.w, r.h, 'label'))).data.text.trim() };
+      const { crops, agreed, dbg } = await readPieces(kind, rec, io, onProgress);
       rec.diag.pieces = dbg;
       return done(rec, crops, agreed);
     } finally {

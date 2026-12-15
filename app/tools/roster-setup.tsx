@@ -67,7 +67,7 @@ const Row = memo(function Row({ hero, entry, onSet, onRemove }: { hero: Hero; en
                 onEndEditing={(ev) => upd({ bond: Number(ev.nativeEvent.text.replace(/\D/g, '')) || 0 })}
                 onBlur={(ev) => { const t = (ev as unknown as { target?: { value?: string } }).target?.value; if (typeof t === 'string') upd({ bond: Number(t.replace(/\D/g, '')) || 0 }); }}
                 keyboardType="number-pad" placeholder="0" placeholderTextColor={palette.textMuted}
-                style={{ width: 52, height: 30, borderWidth: 1, borderColor: palette.border, borderRadius: radius.sm, color: palette.text, textAlign: 'center', minWidth: 0 }}
+                style={{ width: 56, height: 36, paddingVertical: 0, paddingHorizontal: 2, fontSize: 15, includeFontPadding: false, textAlignVertical: 'center', borderWidth: 1, borderColor: palette.border, borderRadius: radius.sm, color: palette.text, textAlign: 'center', minWidth: 0 }}
               />
             </View>
           ) : null}
@@ -190,7 +190,7 @@ export default function RosterSetup() {
         keyboardShouldPersistTaps="handled"
         initialNumToRender={20}
       />
-      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Only the heroes ticked here change; every other hero you own stays as it is. Gold boxes were hard to read, so check those. A ? keeps your current value. On the website, orange stars are read as 6★ and 7★.">
+      <BottomSheet visible={!!scan} onClose={() => setScan(null)} title={`Found ${scan?.length ?? 0} heroes`} subtitle="Only the heroes ticked here change; every other hero you own stays as it is. Gold boxes were hard to read, so check those. A ? keeps your current value. Orange stars are read as 6★ and 7★.">
         {(scan ?? []).map((m, i) => {
           const set = (p: Partial<ScanMatch>) => setScan(scan!.map((x, j) => (j === i ? { ...x, ...p } : x)));
           return (

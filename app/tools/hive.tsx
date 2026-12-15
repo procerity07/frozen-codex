@@ -1,4 +1,5 @@
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { HiveSnapshot, type HiveSnapshotHandle } from '@/components/domain/HiveSnapshot';
 import * as Clipboard from 'expo-clipboard';
 import { relocationRows, relocationText } from '@/lib/hive';
 import { downloadHiveImage, printRelocation } from '@/lib/hiveImage';
@@ -789,8 +790,8 @@ export default function HivePlanner() {
               // Position inside the overview: measured from its box on the web (locationX can be relative to a child there).
               const el = miniRef.current as unknown as { getBoundingClientRect?: () => DOMRect } | null;
               const r0 = el?.getBoundingClientRect?.();
-              const lx = r0 ? e.nativeEvent.pageX - r0.left - 4 - window.scrollX : e.nativeEvent.locationX;
-              const ly = r0 ? e.nativeEvent.pageY - r0.top - 4 - window.scrollY : e.nativeEvent.locationY;
+              const lx = r0 ? e.nativeEvent.pageX - r0.left - 4 - window.scrollX : e.nativeEvent.locationX - 4;
+              const ly = r0 ? e.nativeEvent.pageY - r0.top - 4 - window.scrollY : e.nativeEvent.locationY - 4;
               const mx = lx / k, my = ly / k;
               hScroll.current?.scrollTo({ x: Math.max(0, mx - view.w / 2 + MAP_PAD), animated: false });
               vScroll.current?.scrollTo({ y: Math.max(0, my - view.h / 2 + MAP_PAD), animated: false });
@@ -908,6 +909,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
 function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { open: boolean; hive: Hive; onClose: () => void; onSave: (h: Hive) => void; onTemplate: (h: Hive) => void; onFill: (h: Hive) => void }) {
   const relocated = useAppStore((st) => st.relocated);
   const toggleRelocated = useAppStore((st) => st.toggleRelocated);
+  const snapRef = useRef<HiveSnapshotHandle>(null);
   const [text, setText] = useState(hive.members.join('\n'));
   const waiting = unplaced(hive);
   return (
@@ -936,12 +938,11 @@ function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { ope
               <View style={{ flex: 1, minWidth: 140 }}><Button icon={Copy} variant="secondary" label="Copy instructions" onPress={() => copy(text, 'Paste it into alliance chat or Discord.')} /></View>
               <View style={{ flex: 1, minWidth: 140 }}><Button icon={Share2} variant="secondary" label="Share" onPress={() => { Share.share({ message: text }).catch(() => undefined); }} /></View>
             </Row>
-            {Platform.OS === 'web' ? (
-              <Row style={{ flexWrap: 'wrap', marginTop: space.sm }}>
-                <View style={{ flex: 1, minWidth: 140 }}><Button variant="secondary" label="Print list" onPress={() => { if (!printRelocation(text)) Alert.alert('Could not print', 'Allow pop-ups for this site and try again.'); }} /></View>
-                <View style={{ flex: 1, minWidth: 140 }}><Button icon={Download} variant="secondary" label="Save map image" onPress={async () => { if (!(await downloadHiveImage(hive))) Alert.alert('Unable to create map image', 'Your hive plan has not been changed. Try again, or use the relocation list instead.'); }} /></View>
-              </Row>
-            ) : null}
+            <Row style={{ flexWrap: 'wrap', marginTop: space.sm }}>
+                {Platform.OS === 'web' ? <View style={{ flex: 1, minWidth: 140 }}><Button variant="secondary" label="Print list" onPress={() => { if (!printRelocation(text)) Alert.alert('Could not print', 'Allow pop-ups for this site and try again.'); }} /></View> : null}
+                <View style={{ flex: 1, minWidth: 140 }}><Button icon={Download} variant="secondary" label={Platform.OS === 'web' ? "Save map image" : "Share map image"} onPress={async () => { if (!(Platform.OS === 'web' ? await downloadHiveImage(hive) : await snapRef.current?.share())) Alert.alert('Unable to create map image', 'Your hive plan has not been changed. Try again, or use the relocation list instead.'); }} /></View>
+            </Row>
+            {Platform.OS !== 'web' ? <HiveSnapshot ref={snapRef} hive={hive} /> : null}
             <Text style={[type.caption, { marginTop: space.xs }]}>Anyone can view the plan without changing yours: share the plan code and they import it as their own copy.</Text>
             {(() => {
               const keyOf = (r: (typeof rows)[number]) => `${r.name}@${r.x}:${r.y}`;

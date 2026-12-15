@@ -3,18 +3,28 @@ import { HIVE_COLOR_HEX, MEMBER_COLOR, coordsOf, type Hive } from '@/lib/hive';
 
 const KIND_FILL: Record<string, string> = { fort: '#B45309', gate: '#7C3AED', gather: '#0EA5E9', warehouse: '#0EA5E9', hospital: '#0EA5E9', outpost: '#16A34A', blocked: '#475569' };
 
-/** Website only: draws the plan's pieces (no map art) as a clean PNG and downloads it.
- *  Resolves true once the download has started, false if the image couldn't be made (or not on the website). */
-export async function downloadHiveImage(h: Hive): Promise<boolean> {
-  if (Platform.OS !== 'web' || typeof document === 'undefined' || !h.pieces.length) return false;
+type Piece = Hive['pieces'][number];
+export const pieceFill = (p: Piece) => (p.kind === 'member' ? HIVE_COLOR_HEX[p.color ?? MEMBER_COLOR] : KIND_FILL[p.kind] ?? '#64748B');
+export const pieceLabel = (p: Piece) => (p.kind === 'member' ? p.name ?? '' : p.kind === 'blocked' ? '' : p.kind[0]!.toUpperCase() + p.kind.slice(1));
+
+/** Size and grid of the map image (shared by the website PNG and the phone app's share image). */
+export function hiveImageLayout(h: Hive) {
   const pad = 3;
   const c0 = Math.min(...h.pieces.map((p) => p.col)) - pad, r0 = Math.min(...h.pieces.map((p) => p.row)) - pad;
   const c1 = Math.max(...h.pieces.map((p) => p.col + p.size)) + pad, r1 = Math.max(...h.pieces.map((p) => p.row + p.size)) + pad;
-  // Never larger than 1800px a side, title included (about 13 MB of canvas memory), however spread out the plan is.
-  const HEAD = 40, MAX = 1800;
-  const cell = Math.min(40, MAX / Math.max(1, c1 - c0), (MAX - HEAD) / Math.max(1, r1 - r0));
+  // Never larger than 1800px a side, title included, however spread out the plan is.
+  const head = 40, MAX = 1800;
+  const cell = Math.min(40, MAX / Math.max(1, c1 - c0), (MAX - head) / Math.max(1, r1 - r0));
+  return { c0, r0, cols: c1 - c0, rows: r1 - r0, cell, head, width: (c1 - c0) * cell, height: (r1 - r0) * cell + head };
+}
+
+/** Website: draws the plan's pieces (no map art) as a clean PNG and downloads it.
+ *  Resolves true once the download has started, false if the image couldn't be made (or not on the website). */
+export async function downloadHiveImage(h: Hive): Promise<boolean> {
+  if (Platform.OS !== 'web' || typeof document === 'undefined' || !h.pieces.length) return false;
+  const { c0, r0, cols, rows, cell } = hiveImageLayout(h); const c1 = c0 + cols, r1 = r0 + rows;
   const canvas = document.createElement('canvas');
-  canvas.width = (c1 - c0) * cell; canvas.height = (r1 - r0) * cell + 40;
+  canvas.width = cols * cell; canvas.height = rows * cell + 40;
   try {
   const g = canvas.getContext('2d');
   if (!g) return false;
@@ -26,10 +36,10 @@ export async function downloadHiveImage(h: Hive): Promise<boolean> {
   g.fillText(h.name, 10, 20);
   for (const p of h.pieces) {
     const x = (p.col - c0) * cell, y = 40 + (p.row - r0) * cell, s = p.size * cell;
-    g.fillStyle = p.kind === 'member' ? HIVE_COLOR_HEX[p.color ?? MEMBER_COLOR] : KIND_FILL[p.kind] ?? '#64748B';
+    g.fillStyle = pieceFill(p);
     const m = Math.min(1, s * 0.1);
     g.fillRect(x + m, y + m, Math.max(0, s - 2 * m), Math.max(0, s - 2 * m));
-    const label = p.kind === 'member' ? p.name ?? '' : p.kind === 'blocked' ? '' : p.kind[0]!.toUpperCase() + p.kind.slice(1);
+    const label = pieceLabel(p);
     if (label && s >= 28) { // too small to read below this, so leave the coloured square only
       const xy = coordsOf(h, p.col, p.row);
       g.fillStyle = '#0B1120'; g.textAlign = 'center';

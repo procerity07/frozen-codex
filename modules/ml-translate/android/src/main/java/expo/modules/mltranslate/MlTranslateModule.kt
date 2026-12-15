@@ -40,6 +40,20 @@ class MlTranslateModule : Module() {
     return if (gold) (r > 170 && g > 130 && b < 150) || (r > 200 && g > 200) else r > 185 && g > 185 && b > 185
   }
 
+  /** "+N" equipment labels: brighten darker screenshots (at most x1.8), then keep only the gold of the label. */
+  private fun labelOn(px: IntArray): BooleanArray {
+    val hist = IntArray(256)
+    for (p in px) hist[maxOf((p shr 16) and 0xFF, (p shr 8) and 0xFF, p and 0xFF)]++
+    var seen = 0; var top = 255
+    while (top > 0) { seen += hist[top]; if (seen >= px.size * 0.01) break; top-- }
+    val k = if (top >= 235 || top < 60) 1.0 else minOf(1.8, 250.0 / top)
+    return BooleanArray(px.size) { i ->
+      val p = px[i]
+      val r = minOf(255.0, ((p shr 16) and 0xFF) * k); val g = minOf(255.0, ((p shr 8) and 0xFF) * k); val b = minOf(255.0, (p and 0xFF) * k)
+      r > 185 && g > 115 && g < 230 && b < 150 && r - b > 85
+    }
+  }
+
   private fun crop(bmp: Bitmap, x: Int, y: Int, w: Int, h: Int): Bitmap {
     val cx = x.coerceIn(0, bmp.width - 1); val cy = y.coerceIn(0, bmp.height - 1)
     return Bitmap.createBitmap(bmp, cx, cy, w.coerceAtMost(bmp.width - cx).coerceAtLeast(1), h.coerceAtMost(bmp.height - cy).coerceAtLeast(1))
@@ -151,6 +165,42 @@ class MlTranslateModule : Module() {
         val big = Bitmap.createScaledBitmap(c, c.width * 3, c.height * 3, true)
         val px = IntArray(big.width * big.height); big.getPixels(px, 0, big.width, 0, 0, big.width, big.height)
         for (i in px.indices) px[i] = if (isOn(px[i], gold)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
+        val out = Bitmap.createBitmap(px, big.width, big.height, Bitmap.Config.ARGB_8888)
+        TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(InputImage.fromBitmap(out, 0))
+          .addOnSuccessListener { r -> promise.resolve(r.text) }
+          .addOnFailureListener { e -> promise.reject("ERR_OCR", e.message ?: "Could not read", e) }
+      } catch (e: Exception) { promise.reject("ERR_CROP", e.message ?: "Could not crop", e) }
+    }
+
+    /** Orange pixels (the 6★/7★ stars), same colour test as the website reader. */
+    AsyncFunction("orangeBits") { uri: String, x: Int, y: Int, w: Int, h: Int, promise: Promise ->
+      try {
+        val c = crop(bitmapFor(uri), x, y, w, h)
+        val px = IntArray(c.width * c.height); c.getPixels(px, 0, c.width, 0, 0, c.width, c.height)
+        val sb = StringBuilder(px.size)
+        for (p in px) { val r = (p shr 16) and 0xFF; val g = (p shr 8) and 0xFF; val b = p and 0xFF; sb.append(if (r > 215 && g > 60 && g < 140 && b < 90) '1' else '0') }
+        promise.resolve(mapOf("w" to c.width, "h" to c.height, "bits" to sb.toString()))
+      } catch (e: Exception) { promise.reject("ERR_CROP", e.message ?: "Could not crop", e) }
+    }
+
+    /** Same as cropBits, with the equipment-label colour test (matches the website reader). */
+    AsyncFunction("labelBits") { uri: String, x: Int, y: Int, w: Int, h: Int, promise: Promise ->
+      try {
+        val c = crop(bitmapFor(uri), x, y, w, h)
+        val px = IntArray(c.width * c.height); c.getPixels(px, 0, c.width, 0, 0, c.width, c.height)
+        val on = labelOn(px); val sb = StringBuilder(px.size); for (o in on) sb.append(if (o) '1' else '0')
+        promise.resolve(mapOf("w" to c.width, "h" to c.height, "bits" to sb.toString()))
+      } catch (e: Exception) { promise.reject("ERR_CROP", e.message ?: "Could not crop", e) }
+    }
+
+    /** Text read of one equipment label crop: scaled up 3x, label colour only, black on white. */
+    AsyncFunction("readLabel") { uri: String, x: Int, y: Int, w: Int, h: Int, promise: Promise ->
+      try {
+        val c = crop(bitmapFor(uri), x, y, w, h)
+        val big = Bitmap.createScaledBitmap(c, c.width * 3, c.height * 3, true)
+        val px = IntArray(big.width * big.height); big.getPixels(px, 0, big.width, 0, 0, big.width, big.height)
+        val on = labelOn(px)
+        for (i in px.indices) px[i] = if (on[i]) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
         val out = Bitmap.createBitmap(px, big.width, big.height, Bitmap.Config.ARGB_8888)
         TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(InputImage.fromBitmap(out, 0))
           .addOnSuccessListener { r -> promise.resolve(r.text) }
