@@ -504,7 +504,11 @@ const PENTOMINOES: number[][][] = (() => {
   return shapes.flatMap((sh) => sh.map((m) => sh.map(([x, y]) => [x! - m[0]!, y! - m[1]!])));
 })();
 
-export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?: number): LayoutResult {
+/** Width of the auto-layout block along the front, in tiles. */
+let BLOCK_W = 24;
+export const setBlockWidth = (w: number) => { BLOCK_W = w; };
+
+export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?: number, opts: { lane?: boolean } = {}): LayoutResult {
   const a = { col0: Math.max(0, area.col0), row0: Math.max(0, area.row0), col1: Math.min(h.cols, area.col1), row1: Math.min(h.rows, area.row1) };
   const hasRef = !!(h.ref.x || h.ref.y);
   const hall = hasRef ? tileOf(h, CENTER.x, CENTER.y) : { col: 0, row: 0 };
@@ -589,27 +593,34 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const aw: [number, number] = [-gs[0], -gs[1]]; // away from the front
     const pp: [number, number] = [-aw[1], aw[0]]; // along the front
     const proj = (c: number, r: number, v: [number, number]) => c * v[0] + r * v[1];
-    const U = 24;
+    const U = BLOCK_W;
     // Gate at u 10–12, v 4–6 (two castle rows in front of it); one castle row; the fort at u 10–12, v 9–11.
     // 3×3 pieces in a grid of 2×2 castles always leave a few spare tiles, so the castle spots come from a small
     // search that puts them where they matter least: never along the front (forest) row or beside the gate.
-    const G = { u: 10, v: 4 }, F = { u: 10, v: 9 };
+    const mid = U / 2 - 2; // gate and fort centred across the block
+    const G = { u: mid, v: 4 }, F = { u: mid, v: 9 };
     const inSq = (u: number, v: number, q: { u: number; v: number }) => u >= q.u && u < q.u + 3 && v >= q.v && v < q.v + 3;
     const besideSq = (u: number, v: number, q: { u: number; v: number }) => !inSq(u, v, q) && ((u >= q.u && u < q.u + 3 && (v === q.v - 1 || v === q.v + 3)) || (v >= q.v && v < q.v + 3 && (u === q.u - 1 || u === q.u + 3)));
     // Castles round the gate in a pinwheel (each side's pair reaches one tile past a corner), the only way 2×2
     // castles can close in a 3×3 gate on every side.
-    const PINWHEEL: [number, number][] = [[10, 2], [12, 2], [13, 4], [13, 6], [9, 7], [11, 7], [8, 3], [8, 5]];
+    const PINWHEEL: [number, number][] = ([[0, 2], [2, 2], [3, 4], [3, 6], [-1, 7], [1, 7], [-2, 3], [-2, 5]] as [number, number][]).map(([u, v]) => [G.u + u, v]);
     const slotsFor = (D: number) => {
       const occ = new Uint8Array(U * D);
       for (let u = 0; u < U; u++) for (let v = 0; v < D; v++) if (inSq(u, v, G) || inSq(u, v, F)) occ[v * U + u] = 1;
       const put = (k: number, on: 0 | 1) => { occ[k] = occ[k + 1] = occ[k + U] = occ[k + U + 1] = on; };
       for (const [u, v] of PINWHEEL) put(v * U + u, 1);
+      // Defence lane: a straight open line, 1 tile wide and 10 long, running front to back near one side (away
+      // from the gate), which keeps the castles round it tidy.
+      // Enemy circles in alliance defence events then appear in it, where everyone can reach them.
+      // Defence square: open tiles round the fort (like hand-drawn defence plans), where enemy circles appear.
+      // A 4×4 square holding the 3×3 fort, so it fits the castle grid with no stray gaps elsewhere.
+      if (opts.lane) for (let v = F.v - 1; v < F.v + 9; v++) occ[v * U + U - 1] = 1;
       // Cost of leaving a tile spare: on the outer side / back edge 1, beside the fort 2, elsewhere 10;
       // never in the front (forest) row or beside the gate. The cheapest complete tiling wins.
       const cost = (u: number, v: number) => (v === 0 || besideSq(u, v, G) ? Infinity : u === 0 || u === U - 1 || v === D - 1 ? 1 : besideSq(u, v, F) ? 2 : 10);
       let best = Infinity, bestSol: number[] | null = null, steps = 0; const cur: number[] = [];
       const rec = (i: number, c: number) => {
-        if (++steps > 40000) return;
+        if (++steps > 150000) return;
         while (i < U * D && occ[i]) i++;
         if (c >= best) return;
         if (i >= U * D) { best = c; bestSol = [...cur]; return; }
@@ -684,14 +695,18 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       const t = new Set(baseCov); ops.forEach((o) => coverAt(t, o.col, o.row));
       // The castles go in the front-most slots, so count those (plus room for the three buildings).
       // A gap in the front rows (along the forest, round the gate) counts three times as much as one further back.
-      let n = 0; for (const sl of slots.filter((x) => !ops.some((o) => o.col === x.col && o.row === x.row)).slice(0, want + 3)) if (inCov(t, sl)) n += sl.v < 4 ? 3 : 1;
+      // Castles round the gate and along the front are always placed; the rest go in the front-most spots.
+      const free2 = slots.filter((x) => !ops.some((o) => o.col === x.col && o.row === x.row));
+      const fixed = free2.filter((x) => x.v < 4 || byGate(x));
+      const others = free2.filter((x) => !(x.v < 4 || byGate(x)));
+      let n = 0; for (const sl of [...fixed, ...others.slice(0, Math.max(0, want + 3 - fixed.length))]) if (inCov(t, sl)) n += fixed.includes(sl) ? 3 : 1;
       let f = 0; for (const k of t) if (fz(Math.floor(k / 1000), k % 1000)) f++;
       return n * 1000 - f;
     };
     if (placed.length) {
       const climb = (start: typeof slots) => {
         let c = start; let sc0 = evalSet(c);
-        for (let pass = 0; pass < 4; pass++) {
+        for (let pass = 0; pass < 8; pass++) {
           let better = false;
           for (let i = 0; i < c.length; i++) for (const sl of slots) {
             if (c.includes(sl) || byGate(sl) || forestTerr(sl)) continue;
@@ -727,19 +742,34 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const open = slots.filter((sl) => !used.has(sl));
     const inside = open.filter((sl) => inCov(cov, sl)), outside = open.filter((sl) => !inCov(cov, sl));
     const ring = open.filter(byGate);
-    const pick = [...ring.filter((sl) => inCov(cov, sl)), ...inside.filter((sl) => !byGate(sl))].slice(0, want);
-    const extra = [...ring.filter((sl) => !inCov(cov, sl)), ...outside.filter((sl) => !byGate(sl))].slice(0, want - pick.length);
+    // Fill the front-most spots with castles and the three buildings together, then hand the buildings the
+    // back-most of those spots: no hole is left along the front, and the buildings sit at the back.
+    // Castles round the gate and along the front are always filled (no holes there), inside territory or not.
+    const must = open.filter((sl) => (byGate(sl) || sl.v < 4) && inCov(cov, sl));
+    const pick0 = [...must, ...inside.filter((sl) => !must.includes(sl))].slice(0, want + 3);
+    const backFirst = pick0.filter((sl) => !byGate(sl)).sort((p, q) => q.v - p.v || Math.abs(p.u + 1 - U / 2) - Math.abs(q.u + 1 - U / 2)); // back row, middle first: the buildings stay together
+    const forBuildings = backFirst.slice(0, Math.max(0, pick0.length - want));
+    const pick = pick0.filter((sl) => !forBuildings.includes(sl));
+    const extra = outside.filter((sl) => !must.includes(sl)).slice(0, want - pick.length);
     // The first (strongest) names go right round the gate, on every side; then row by row from the front.
     const castleSlots = [...pick, ...extra].sort((p, q) => (byGate(q) ? 1 : 0) - (byGate(p) ? 1 : 0) || frontOrder(p, q));
+    // Buildings never in the front rows: swap any such spot with the back-most castle.
+    const bSlots = [...[...forBuildings].sort((p, q) => q.v - p.v), ...slots.filter((sl) => !castleSlots.includes(sl) && !forBuildings.includes(sl) && !used.has(sl)).sort((p, q) => (inCov(cov, q) ? 1 : 0) - (inCov(cov, p) ? 1 : 0) || q.v - p.v)].slice(0, 3);
+    for (const [k, b] of bSlots.entries()) {
+      if (b.v >= 4) continue;
+      const j = castleSlots.reduce((m, c, i) => (!byGate(c) && c.v >= 4 && (m < 0 || c.v > castleSlots[m]!.v) ? i : m), -1);
+      if (j >= 0) { const c = castleSlots[j]!; castleSlots[j] = b; bSlots[k] = c; }
+    }
+    castleSlots.sort((p, q) => (byGate(q) ? 1 : 0) - (byGate(p) ? 1 : 0) || frontOrder(p, q));
     castleSlots.forEach((sl, i) => { used.add(sl); add('member', sl.col, sl.row, names[i] ?? spotName(keptMembers.length + i + 1)); });
     // Gather, warehouse and hospital last: the back corner of the block, inside territory where possible.
-    const rest = slots.filter((sl) => !used.has(sl)).sort((p, q) => (inCov(cov, q) ? 1 : 0) - (inCov(cov, p) ? 1 : 0) || frontOrder(p, q)); // right after the castles, so any spare slots end up at the back corner
+    const rest = bSlots.filter((sl) => !used.has(sl));
     for (const kind of ['gather', 'warehouse', 'hospital'] as const) {
       const sl = rest.shift();
       if (sl) add(kind, sl.col, sl.row);
       else { const s2 = near(2, fortP.col + 1.5 + aw[0] * D, fortP.row + 1.5 + aw[1] * D, false); if (s2) add(kind, s2.col, s2.row); }
     }
-    return { hive: { ...h, pieces: [...kept, ...out] }, castles: castleSlots.length, outposts, uncovered: extra.length, short: want - castleSlots.length, ok: true };
+    return { hive: { ...h, pieces: [...kept, ...out] }, castles: castleSlots.length, outposts, uncovered: castleSlots.filter((sl) => !inCov(cov, sl)).length, short: want - castleSlots.length, ok: true };
   }
 
   let cx = (a.col0 + a.col1) / 2, cy = (a.row0 + a.row1) / 2;
@@ -954,9 +984,9 @@ export function fillSpots(h: Hive): { hive: Hive; filled: number } {
 }
 
 /** Builds a full hive in a 36×36-tile area centred on a world tile (usually the middle of the screen). */
-export function applyTemplate(h: Hive, center: { col: number; row: number }): LayoutResult {
+export function applyTemplate(h: Hive, center: { col: number; row: number }, opts: { lane?: boolean } = {}): LayoutResult {
   const half = 18;
-  return autoLayout(h, { col0: Math.round(center.col) - half, row0: Math.round(center.row) - half, col1: Math.round(center.col) + half, row1: Math.round(center.row) + half }, 'all');
+  return autoLayout(h, { col0: Math.round(center.col) - half, row0: Math.round(center.row) - half, col1: Math.round(center.col) + half, row1: Math.round(center.row) + half }, 'all', undefined, opts);
 }
 
 /**

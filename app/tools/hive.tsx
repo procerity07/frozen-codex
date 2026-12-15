@@ -264,6 +264,8 @@ export default function HivePlanner() {
   const [area, setArea] = useState<null | 'start' | { col: number; row: number }>(null);
   const [corners, setCorners] = useState({ nwx: 0, nwy: 0, sex: 0, sey: 0 });
   const [layoutWhat, setLayoutWhat] = useState<LayoutWhat>('all');
+  const [defence, setDefence] = useState<'none' | 'lane'>('none');
+  const defOpts = { lane: defence === 'lane' };
   // Colour key and help text fold away so the map gets most of a phone screen.
   const [showKey, setShowKey] = useState(false);
   // Visible part of the map in map pixels; scroll offsets are snapped to 150px steps so scrolling only re-draws trees now and then.
@@ -446,10 +448,10 @@ export default function HivePlanner() {
     {
       const box: Area = { col0: Math.max(0, Math.min(p.col, q.col)), row0: Math.max(0, Math.min(p.row, q.row)), col1: Math.min(hive.cols, Math.max(p.col, q.col) + 1), row1: Math.min(hive.rows, Math.max(p.row, q.row) + 1) };
       setArea(null);
-      const res = autoLayout(hive, box, layoutWhat);
+      const res = autoLayout(hive, box, layoutWhat, undefined, defOpts);
       if (!res.ok) { Alert.alert('Area too small', 'There is no open ground for the fort there. Pick a bigger area, away from the forest.'); return; }
       const parts = [
-        layoutWhat !== 'castles' ? `Fort with castles right round it, a row of castles then the gate facing ${hasRef ? 'the Hall of Might' : 'the front'}, gather with warehouse and hospital, and ${res.outposts} outpost${res.outposts === 1 ? '' : 's'}.` : '',
+        layoutWhat !== 'castles' ? `Gate facing ${hasRef ? 'the forest' : 'the front'} with castles on every side, a row of castles, then the fort${defence === 'lane' ? ', with an open 10-tile defence lane down the outer side for enemy circles' : ''}; gather with warehouse and hospital, and ${res.outposts} outpost${res.outposts === 1 ? '' : 's'}.` : '',
         layoutWhat !== 'buildings' ? `${res.castles} castle${res.castles === 1 ? '' : 's'} in list order, row by row from the forest (or gate) side${res.castles > waiting.length ? ' (spots past your list are named "Spot 1", "Spot 2"… to rename or fill later)' : ''}.` : '',
         res.uncovered ? `${res.uncovered} castle${res.uncovered === 1 ? ' is' : 's are'} outside outpost territory. You can have at most ${MAX_OUTPOSTS} outposts, so try a more compact area or move castles closer together.` : '',
         res.short ? `${res.short} did not fit.` : '',
@@ -578,6 +580,10 @@ export default function HivePlanner() {
             {([['all', 'Buildings + castles'], ['buildings', 'Alliance buildings only'], ['castles', 'Castles only']] as const).map(([k, label]) => (
               <Chip key={k} label={label} active={layoutWhat === k} onPress={() => setLayoutWhat(k)} />
             ))}
+            {layoutWhat === 'all' ? <>
+              {/* Alliance defence: open tiles where enemy circles appear, so they are easy to reach. */}
+              <Chip label="Defence lane" active={defence === 'lane'} onPress={() => setDefence(defence === 'lane' ? 'none' : 'lane')} />
+            </> : null}
             {area === 'start' ? <Chip label="Type X:Y corners" active={typeCorners} onPress={() => setTypeCorners(!typeCorners)} /> : null}
           </ChipRow>
         ) : null}
@@ -817,7 +823,7 @@ export default function HivePlanner() {
       <MembersSheet open={panel === 'members'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
         onTemplate={(h) => Alert.alert('Build a full hive?', 'This lays out a full hive around the middle of the screen (anything already there is replaced) and places your members in list order. Undo brings the old layout back.', [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Build', onPress: () => { const r = applyTemplate(h, centerTile()); if (r.ok) commit(r.hive); else Alert.alert('No room here', 'Scroll to open grass, away from the forest, and try again.'); setPanel('none'); } },
+          { text: 'Build', onPress: () => { const r = applyTemplate(h, centerTile(), defOpts); if (r.ok) commit(r.hive); else Alert.alert('No room here', 'Scroll to open grass, away from the forest, and try again.'); setPanel('none'); } },
         ])}
         onFill={(h) => { const r = fillSpots(h); if (!r.filled) { Alert.alert('Nothing to fill', 'There are no "Spot" castles left, or every name on your list is already placed.'); return; } commit(r.hive); setPanel('none'); }} />
       <SettingsSheet open={panel === 'settings'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
