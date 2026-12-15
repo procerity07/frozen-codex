@@ -598,13 +598,15 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     // 3×3 pieces in a grid of 2×2 castles always leave a few spare tiles, so the castle spots come from a small
     // search that puts them where they matter least: never along the front (forest) row or beside the gate.
     const mid = U / 2 - 2; // gate and fort centred across the block
-    const G = { u: mid, v: 8 }, F = { u: mid, v: 13 };
+    const G = { u: mid + 1, v: 8 }, F = { u: mid - 4, v: 8 }; // fort level with the gate, one castle column to its side
     const inSq = (u: number, v: number, q: { u: number; v: number }) => u >= q.u && u < q.u + 3 && v >= q.v && v < q.v + 3;
     const besideSq = (u: number, v: number, q: { u: number; v: number }) => !inSq(u, v, q) && ((u >= q.u && u < q.u + 3 && (v === q.v - 1 || v === q.v + 3)) || (v >= q.v && v < q.v + 3 && (u === q.u - 1 || u === q.u + 3)));
-    // A fixed pattern of castles from the forest edge up past the fort: every tile within 2 castles (4 tiles) of
-    // the gate is filled (2×2 castles round a 3×3 gate always leave some spare tiles; these sit further out).
-    const PINWHEEL: [number, number][] = ([[-6,-8],[-4,-8],[-2,-8],[0,-8],[2,-8],[4,-8],[6,-8],[8,-8],[-6,-6],[0,-6],[2,-6],[4,-6],[6,-6],[8,-6],[-4,-5],[-2,-5],[-6,-4],[0,-4],[2,-4],[4,-4],[6,-4],[8,-4],[-4,-3],[-2,-3],[-6,-2],[0,-2],[2,-2],[4,-2],[6,-2],[8,-2],[-4,-1],[-2,-1],[-6,0],[3,0],[5,0],[7,0],[-4,1],[-2,1],[-7,2],[3,2],[5,2],[7,2],[-5,3],[-3,3],[-1,3],[1,3],[3,4],[5,4],[7,4],[-6,5],[-4,5],[-2,5],[3,6],[5,6],[7,6],[-6,7],[-4,7],[-2,7]] as [number, number][]).map(([u, v]) => [G.u + u, G.v + v]);
+    // A fixed, solver-found pattern of 110 castle spots: every tile within 2 castles of the gate is filled, the fort
+    // sits level with the gate one castle column to its side, and the few spare tiles are on the outer edges
+    // (plus 2 inside, well away from the gate, fort and forest).
+    const PINWHEEL: [number, number][] = ([[-11,-8],[-11,0],[-11,2],[-11,4],[-11,6],[-11,8],[-11,10],[-10,-6],[-10,-4],[-10,-2],[-9,-8],[-9,0],[-9,2],[-9,4],[-9,6],[-9,8],[-9,10],[-8,-6],[-8,-4],[-8,-2],[-7,-8],[-7,0],[-7,2],[-7,4],[-7,6],[-7,8],[-7,10],[-6,-6],[-6,-4],[-6,-2],[-5,-8],[-5,3],[-5,5],[-5,7],[-5,9],[-4,-6],[-4,-4],[-4,-2],[-3,-8],[-3,3],[-3,5],[-3,7],[-3,9],[-2,-5],[-2,-3],[-2,-1],[-2,1],[-1,-8],[-1,3],[-1,5],[-1,7],[-1,9],[0,-6],[0,-4],[0,-2],[1,-8],[1,3],[1,5],[1,7],[1,9],[2,-6],[2,-4],[2,-2],[3,-8],[3,0],[3,2],[3,4],[3,6],[3,8],[3,10],[4,-6],[4,-4],[4,-2],[5,-8],[5,0],[5,2],[5,4],[5,6],[5,8],[5,10],[6,-6],[6,-4],[6,-2],[7,-8],[7,0],[7,2],[7,4],[7,6],[7,8],[7,10],[8,-6],[8,-4],[8,-2],[9,-8],[9,0],[9,2],[9,4],[9,6],[9,8],[9,10],[10,-6],[10,-4],[10,-2],[11,-8],[11,0],[11,2],[11,4],[11,6],[11,8],[11,10]] as [number, number][]).map(([u, v]) => [G.u + u, G.v + v]);
     const slotsFor = (D: number) => {
+      if (D < 20) return null; // the fixed pattern is 20 tiles deep
       const occ = new Uint8Array(U * D);
       for (let u = 0; u < U; u++) for (let v = 0; v < D; v++) if (inSq(u, v, G) || inSq(u, v, F)) occ[v * U + u] = 1;
       const put = (k: number, on: 0 | 1) => { occ[k] = occ[k + 1] = occ[k + U] = occ[k + U + 1] = on; };
