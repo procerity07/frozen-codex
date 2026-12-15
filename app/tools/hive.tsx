@@ -264,6 +264,7 @@ export default function HivePlanner() {
   const [area, setArea] = useState<null | 'start' | { col: number; row: number }>(null);
   const [corners, setCorners] = useState({ nwx: 0, nwy: 0, sex: 0, sey: 0 });
   const [layoutWhat, setLayoutWhat] = useState<LayoutWhat>('all');
+  const [memberCount, setMemberCount] = useState(0); // 0: go by the member list (or 100 numbered spots without one)
   const defOpts = {};
   // Colour key and help text fold away so the map gets most of a phone screen.
   const [showKey, setShowKey] = useState(false);
@@ -502,7 +503,7 @@ export default function HivePlanner() {
       const box: Area = { col0: Math.max(0, Math.min(p.col, q.col)), row0: Math.max(0, Math.min(p.row, q.row)), col1: Math.min(hive.cols, Math.max(p.col, q.col) + 1), row1: Math.min(hive.rows, Math.max(p.row, q.row) + 1) };
       setArea(null);
       if (areaFor === 'other') { setPendingOther(box); return; }
-      const res = autoLayout(hive, box, layoutWhat, undefined, defOpts);
+      const res = autoLayout(hive, box, layoutWhat, memberCount > 0 ? memberCount : undefined, defOpts);
       if (!res.ok) { Alert.alert('Area too small', 'There is no open ground for the fort there. Pick a bigger area, away from the forest.'); return; }
       const parts = [
         layoutWhat !== 'castles' ? `Gate facing ${hasRef ? 'the forest' : 'the front'} with castles on every side, a row of castles, then the fort; gather with warehouse and hospital, and ${res.outposts} outpost${res.outposts === 1 ? '' : 's'}.` : '',
@@ -655,6 +656,14 @@ export default function HivePlanner() {
             ))}
             {area === 'start' ? <Chip label="Type X:Y corners" active={typeCorners} onPress={() => setTypeCorners(!typeCorners)} /> : null}
           </ChipRow>
+        ) : null}
+        {area && areaFor === 'layout' && layoutWhat !== 'buildings' ? (
+          <View>
+            <Row>
+              <NumberField label="Members in your alliance" value={memberCount || (hive.members.length || 100)} onChange={(v) => setMemberCount(Math.max(0, Math.min(MAX_MEMBERS, v || 0)))} min={1} max={MAX_MEMBERS} />
+            </Row>
+            <Text style={[type.caption, { marginTop: 4 }]}>The layout makes room for this many castles and only places the outposts it needs to cover them.</Text>
+          </View>
         ) : null}
         {area === 'start' && typeCorners ? (
           <View>
