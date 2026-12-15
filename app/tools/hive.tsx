@@ -519,7 +519,8 @@ export default function HivePlanner() {
     <View style={{ flex: 1, flexDirection: desktop ? 'row' : 'column', backgroundColor: palette.bg }}>
     <View style={{ flex: 1, minWidth: 0, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Hive Planner' }} />
-      <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
+      {/* Scrolls when space is short (keyboard open), so the box being typed in stays above the keyboard. */}
+      <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: space.sm }} keyboardShouldPersistTaps="handled">
         <ModeTabs mode={mode} onChange={(m) => { setMode(m); if (m === 'essential') { setHand(false); setArea(null); } }} />
         <ChipRow>
           {hives.map((h) => <Chip key={h.id} label={h.name} active={h.id === hive.id} onPress={() => setActiveId(h.id)} />)}
@@ -638,7 +639,7 @@ export default function HivePlanner() {
               : `Drag to move around the map. Tap an empty tile to place a castle; tap a castle to edit or move it.${adv ? ' The dashed-box button lays out a whole hive in an area you pick.' : ' Advanced adds automatic hive layout, a drag tool and plan settings.'}`}
           </Text>
         )}
-      </View>
+      </ScrollView>
 
       <View style={{ flex: 1, marginTop: space.sm }}>
       <ScrollView ref={vScroll} style={{ flex: 1, overflow: 'hidden' }} contentContainerStyle={{ paddingBottom: space.xxl }} scrollEventThrottle={100}

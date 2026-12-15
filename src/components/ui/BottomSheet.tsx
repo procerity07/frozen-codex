@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react';
+import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
@@ -20,10 +21,11 @@ export function BottomSheet({ visible, onClose, title, subtitle, children, heigh
     else y.setValue(height);
   }, [visible, height, y]);
 
+  const keyboard = useKeyboardInset();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Pressable style={st.scrim} onPress={onClose} accessibilityLabel="Close" />
-      <Animated.View style={[st.sheet, desktop ? st.dialog : null, scroll ? { maxHeight: height * heightRatio } : { height: height * heightRatio }, { paddingBottom: insets.bottom + space.md, transform: [{ translateY: y }] }]}>
+      <Animated.View style={[st.sheet, desktop ? st.dialog : null, scroll ? { maxHeight: height * heightRatio } : { height: height * heightRatio }, { paddingBottom: (keyboard ? 0 : insets.bottom) + space.md, bottom: keyboard, transform: [{ translateY: y }] }, keyboard && scroll ? { maxHeight: Math.min(height * heightRatio, height - keyboard - insets.top - 24) } : null]}>
         {desktop ? null : <View style={st.grabber} />}
         <View style={st.header}>
           <View style={{ flex: 1 }}>
