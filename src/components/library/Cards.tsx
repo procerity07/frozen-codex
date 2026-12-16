@@ -105,7 +105,7 @@ export function BookmarkButton({ on, onPress, size = 18 }: { on: boolean; onPres
 }
 
 /** Small factual labels: series part, audience, playstyle and Updated. */
-export function EntryBadges({ e, updated }: { e: LibEntry; updated?: boolean }) {
+export function EntryBadges({ e, updated, center }: { e: LibEntry; updated?: boolean; center?: boolean }) {
   const items: { label: string; color: string }[] = [];
   if (updated) items.push({ label: 'Updated', color: palette.success });
   if (e.series && e.part) items.push({ label: `Part ${e.part} of ${e.series.parts.length}`, color: palette.gold });
@@ -113,7 +113,7 @@ export function EntryBadges({ e, updated }: { e: LibEntry; updated?: boolean }) 
   if (e.meta.playstyle) items.push({ label: PLAYSTYLE_LABELS[e.meta.playstyle] ?? e.meta.playstyle, color: palette.cyan });
   if (!items.length) return null;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4, justifyContent: center ? 'center' : 'flex-start' }}>
       {items.map((b) => <Text key={b.label} style={{ fontSize: 11, lineHeight: 15, fontWeight: '700', color: b.color, borderWidth: 1, borderColor: tint(b.color, 0.5), borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 }}>{b.label}</Text>)}
     </View>
   );
@@ -131,11 +131,13 @@ export const GuideCard = memo(function GuideCard({ e, bookmarked, progress, upda
       </Pressable>
       <View style={{ position: 'absolute', bottom: 12, right: 6 }}><BookmarkButton on={bookmarked} onPress={onBookmark} size={16} /></View>
       </View>
-      <Text onPress={() => go(GUIDE_HREF(e.guide.id))} style={[type.body, { fontWeight: '700', marginTop: 6, lineHeight: 19 }]} numberOfLines={3}>{e.guide.title}</Text>
+      <View style={{ alignItems: 'center', paddingHorizontal: 4 }}>
+      <Text onPress={() => go(GUIDE_HREF(e.guide.id))} style={[type.body, { fontWeight: '700', marginTop: 8, lineHeight: 19, textAlign: 'center' }]} numberOfLines={3}>{e.guide.title}</Text>
       <AuthorLink a={e.author} />
-      <Text style={[type.caption, { fontSize: 12, color: palette.textMuted }]} numberOfLines={1}>{e.topics[0]?.title} · {e.minutes} min</Text>
-      <EntryBadges e={e} updated={updated} />
-      {why ? <Text style={[type.caption, { fontSize: 12, color: palette.cyan, marginTop: 2 }]}>{why}</Text> : null}
+      <Text style={[type.caption, { fontSize: 12, color: palette.textMuted, textAlign: 'center' }]} numberOfLines={1}>{e.topics[0]?.title} · {e.minutes} min</Text>
+      <EntryBadges e={e} updated={updated} center />
+      {why ? <Text style={[type.caption, { fontSize: 12, color: palette.cyan, marginTop: 2, textAlign: 'center' }]}>{why}</Text> : null}
+      </View>
       {footer}
     </View>
   );
