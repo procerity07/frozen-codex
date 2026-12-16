@@ -29,6 +29,9 @@ import { lichAttackGuide } from './guideLichAttack';
 import { scorchingFrontGuide } from './guideScorchingFront';
 import { infernalGateGuide } from './guideInfernalGate';
 import { roadOfBraveryGuide } from './guideRoadOfBravery';
+import { showdownOptimizationGuide } from './guideShowdownOptimization';
+import { showdownNoHoardingGuide } from './guideShowdownNoHoarding';
+import { teamBuildingGuide } from './guideTeamBuilding';
 import { hivePlannerGuide } from './guideHivePlanner';
 import type { ChecklistTemplateItem, Guide } from '@/types/game';
 
@@ -498,6 +501,9 @@ export const guides: Guide[] = [
   scorchingFrontGuide,
   infernalGateGuide,
   roadOfBraveryGuide,
+  showdownOptimizationGuide,
+  showdownNoHoardingGuide,
+  teamBuildingGuide,
   hivePlannerGuide,
 ];
 
