@@ -363,6 +363,7 @@ export const ESSENCE_POINTS_NOTE = 'Amounts are 1★ Essence. The in-game Enhanc
 export const runeInGame = [
   'In-game (2★ Strength Rune): +1 → +2 takes 0.4% → 0.8% (power 1,000 → 6,000); +2 → +3 takes 0.8% → 1.1% (power 6,000 → 11,000).',
   'In-game (5★ Accuracy Rune): +14 → +15 takes 27.7% → 31.6% (power 315,000 → 375,000).',
+  'In-game (7★ Strength Rune): +15 → +16 takes 57.1% → 61.7% (power 494,000 → 564,000); +16 → +17 takes 61.7% → 66.2% (power 566,000 → 646,000).',
   'In-game (7★ Charge Rune): +17 → +18 takes 66.2% → 71.4% (power 645,000 → 755,000).',
   'In-game 6★ → 7★ ascension (Charge Rune +17): 1,000 Spinel and 100 Crystal; power 604,000 → 644,000; each stat +52.2% → +66.2%; unlocks Modification. Enhance level is kept.',
   'In-game 7★ → 8★ ascension (Charge Rune +17): 2,200 Spinel and 600 Crystal; power 645,000 → 727,000; each stat +66.2% → +96.2%. Enhance level is kept.',
@@ -393,6 +394,7 @@ export const totemSets: TotemSet[] = [
 export const totemEnergyTiers = [
   'In-game (6★ Eagle Totem): +14 → +15 takes 46.8% → 51.5% (power 499,000 → 569,000); +15 → +16 takes 51.5% → 57% (power 569,000 → 649,000).',
   'In-game (6★ Wolf Totem): +16 → +17 takes 57% → 62.4% (power 649,000 → 759,000).',
+  'In-game (7★ Bear Totem): +16 → +17 takes 72% → 77.4% (power 702,000 → 812,000); +17 → +18 needs 80,500 on the bar and takes 77.4% → 83.7% (power 815,000 → 935,000).',
   'In-game 6★ → 7★ ascension (Wolf Totem +16): 1,000 Spinel and 200 Crystal; power 649,000 → 702,000; each stat +57% → +72%; unlocks Modification. Enhance level is kept.',
   'Per-level bonus: +1% at level 1 rising to +100% at level 10 (power requirement 1,000 to 200,000).',
   'Enhancement example: Lv. 16 at max stars = 57%; Lv. 35 at max stars = 347%.',
@@ -409,13 +411,17 @@ export const holystoneSets: HolystoneSet[] = [
 /** Wiki Holystone page: Strength, Eternal and Life types; modification levels 1–10. */
 export const holystoneNotes = [
   'Not verified: the holystone Essence amounts in this table are a rough estimate, not read from the game. Send in-game Enhance screens to replace it.',
-  'In-game Enhance bar: +1 → +2 needs 1,000; +2 → +3 1,000; +3 → +4 2,000; +4 → +5 2,000; +6 → +7 5,000; +7 → +8 6,000; +9 → +10 11,000; +10 → +11 14,000; +12 → +13 23,000. That is 100, 100, 200, 200, 500, 600, 1,100, 1,400 and 2,300 Essence: each 1★ Holystone Essence adds 10 (100 Essence filled +2 → +3).',
+  'In-game Enhance bar: +1 → +2 needs 1,000; +2 → +3 1,000; +3 → +4 2,000; +4 → +5 2,000; +6 → +7 5,000; +7 → +8 6,000; +9 → +10 11,000; +10 → +11 14,000; +11 → +12 17,000; +12 → +13 23,000; +14 → +15 41,000. Each 1★ Holystone Essence adds 10 (100 Essence filled +2 → +3), so that is 100, 100, 200, 200, 500, 600, 1,100, 1,400, 1,700, 2,300 and 4,100 Essence.',
   'In-game (3★ Life Holystone): +1 → +2 takes Troop ATK and HP 1.5% → 2% and each troop HP 3% → 4% (power 13,000 → 23,000).',
   'In-game (3★ Life Holystone): +2 → +3 takes Troop ATK and HP 2% → 2.5% and each troop HP 4% → 5% (power 23,000 → 33,000); +3 → +4 to 3% and 6% (power 43,000); +4 → +5 to 3.5% and 7% (power 63,000).',
   'In-game (4★ Strength Holystone): +6 → +7 takes Troop DEF and HP 6% → 6.5% and each troop ATK 12% → 13% (power 92,000 → 122,000).',
   'In-game (4★ Eternal Holystone): +7 → +8 takes Troop ATK and DEF 6.5% → 7.5% and each troop DEF 13% → 15% (power 122,000 → 142,000).',
   'In-game (5★ Eternal Holystone): +9 → +10 takes Troop ATK and DEF 12.5% → 13.5% and each troop DEF 25% → 27% (power 250,000 → 290,000).',
   'In-game (5★ Life Holystone): +10 → +11 takes Troop ATK and HP 13.5% → 14.5% and each troop HP 27% → 29% (power 290,000 → 340,000).',
+  'In-game (4★ Strength Holystone): +10 → +11 takes Troop DEF and HP 9.5% → 10.5% and each troop ATK 19% → 21% (power 212,000 → 262,000).',
+  'In-game (5★ Eternal Holystone): +11 → +12 takes Troop ATK and DEF 14.5% → 16% and each troop DEF 29% → 32% (power 340,000 → 380,000).',
+  'In-game (6★ Eternal Holystone): +12 → +13 takes Troop ATK and DEF 21% → 22.5% and each troop DEF 42% → 45% (power 484,000 → 544,000).',
+  'In-game (7★ Life Holystone): +14 → +15 takes Troop ATK and HP 30% → 32% and each troop HP 60% → 64% (power 692,000 → 772,000).',
   'In-game (5★ Strength Holystone): +12 → +13 takes Troop DEF and HP 16% → 17.5% and each troop ATK 32% → 35% (power 380,000 → 440,000).',
   'In-game 5★ → 6★ ascension (Strength Holystone +12): 500 Spinel and 100 Crystal; power 380,000 → 484,000; Troop DEF and HP +16% → +21%, Infantry, Archer and Cavalry ATK +32% → +42%. Enhance level is kept.',
   'Types: Strength, Eternal and Life, each boosting different troop and unit stats.',

@@ -19,6 +19,8 @@ const IMAGES: Record<string, number> = {
   'greenhouse/fig7': require('../../../assets/guides/greenhouse/fig7.jpg'),
   'greenhouse/fig8': require('../../../assets/guides/greenhouse/fig8.jpg'),
   'greenhouse/fig9': require('../../../assets/guides/greenhouse/fig9.jpg'),
+  'mapappearance/pic1': require('../../../assets/guides/mapappearance/pic1.jpg'),
+  'mapappearance/pic2': require('../../../assets/guides/mapappearance/pic2.jpg'),
   'showdown/pic1': require('../../../assets/guides/showdown/pic1.jpg'),
   'showdown/pic2': require('../../../assets/guides/showdown/pic2.jpg'),
   'showdown/pic3': require('../../../assets/guides/showdown/pic3.jpg'),

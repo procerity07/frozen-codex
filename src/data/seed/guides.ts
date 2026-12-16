@@ -3,6 +3,8 @@ import { greenhouseGuide } from './guideGreenhouse';
 import { iceboundGuide } from './guideIcebound';
 import { eventPagesGuide } from './guideEventPages';
 import { showdownGuide } from './guideShowdown';
+import { mapAppearanceGuide } from './guideMapAppearance';
+import { speedupsGuide } from './guideSpeedups';
 import { hivePlannerGuide } from './guideHivePlanner';
 import type { ChecklistTemplateItem, Guide } from '@/types/game';
 
@@ -446,6 +448,8 @@ export const guides: Guide[] = [
   iceboundGuide,
   eventPagesGuide,
   showdownGuide,
+  mapAppearanceGuide,
+  speedupsGuide,
   hivePlannerGuide,
 ];
 
