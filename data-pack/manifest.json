@@ -1,6 +1,6 @@
 {
-  "version": 204,
-  "publishedAt": "2026-12-16T14:52:15.938Z",
+  "version": 205,
+  "publishedAt": "2026-12-16T22:39:56.340Z",
   "packs": {
     "heroes": [
       {
@@ -16413,25 +16413,6 @@
         "priority": 2,
         "detail": "The Spinel and Crystal needed to take a Gear piece from 2★ to 3★ are not recorded.",
         "where": "Lord Info → Gear → tap a 2★ piece → Ascend.",
-        "capture": [
-          "The piece and its current stars",
-          "The Spinel and Crystal amounts needed"
-        ],
-        "records": [
-          "gear",
-          "ascend:gear"
-        ],
-        "added": "2026-12-14"
-      },
-      {
-        "id": "ascend-gear-5",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Gear 5★ → 6★ ascension cost",
-        "status": "missing",
-        "priority": 2,
-        "detail": "The Spinel and Crystal needed to take a Gear piece from 5★ to 6★ are not recorded.",
-        "where": "Lord Info → Gear → tap a 5★ piece → Ascend.",
         "capture": [
           "The piece and its current stars",
           "The Spinel and Crystal amounts needed"
