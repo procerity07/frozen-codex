@@ -1,0 +1,63 @@
+import type { Guide } from '@/types/game';
+
+/** Community guide by Bestsmoky, reproduced with credit. Text follows the original document. */
+export const medicalTentGuide: Guide = {
+  id: "medical-tent-bestsmoky",
+  title: "Medical Tent",
+  summary: "How to Empty Your Medical Tent Efficiently · By Bestsmoky",
+  doc: {
+    kicker: "Combat Player Guide",
+    subtitle: "How to Empty Your Medical Tent Efficiently",
+    tagline: "Small healing batches with Alliance Helps, and healing during Oblivion War. Written by Bestsmoky",
+    author: 'Bestsmoky',
+    updated: '16 December 2026',
+    footer: 'Community guide written by Bestsmoky, reproduced with credit.',
+  },
+  sections: [
+    { heading: "How to Empty Your Medical Tent Efficiently", points: [], blocks: [
+      { p: "After a big fight, one of the most annoying things in Puzzles & Chaos is looking at a Medical Tent packed with wounded troops and realizing it will take forever to heal everything." },
+      { p: "There is a better way to clear it." },
+      { p: "Instead of putting your entire Medical Tent into the healing queue at once, you can heal your troops in smaller batches and repeatedly collect Alliance Helps. This allows your alliance members to reduce the healing timer throughout the process and can empty the tent much faster." },
+      { p: "There is also an even better time to do this: Oblivion War." },
+      { p: "If you can wait until Oblivion War and occupy the temples that provide healing bonuses, you can significantly improve your healing speed. This doesn't just save time—it can also make it cheaper to empty the Sanctuary with diamonds if you need to finish the remaining wounded instantly." },
+    ] },
+    { heading: "1. Don't Queue the Entire Medical Tent", points: [], blocks: [
+      { p: "The first mistake is simply selecting the entire Medical Tent and putting everything into the healing queue." },
+      { p: "It looks convenient, but you're missing opportunities to collect Alliance Helps." },
+      { p: "Instead, heal your troops in small batches." },
+      { p: "The exact number of troops will depend on your healing speed and troop tier, so don't worry about hitting an exact troop count." },
+      { p: "The goal is to create a short healing timer." },
+      { p: "When the alliance is active you can make the timer 30 minutes." },
+      { p: "If you will be gone for a while you can make it longer." },
+      { p: "Once that batch is healing, ask your alliance for help." },
+      { p: "Alliance members can use Alliance Helps to reduce the healing time." },
+      { p: "After the timer is reduced, you can start another batch and repeat the process." },
+      { h: "The basic cycle:" },
+      { p: "Heal ~2 hours → Collect Alliance Helps → Finish/reduce timer → Start next batch → Repeat" },
+      { p: "This gives you multiple opportunities to use Alliance Helps instead of having one enormous healing timer sitting in the queue." },
+      { img: "medicaltent/pic1", caption: "*Picture showing a small batch healing and alliance helps", aspect: 900 / 646 },
+    ] },
+    { heading: "2. Wait for Oblivion War If You Can", points: [], blocks: [
+      { p: "If you have troops in the sanctuary use this strategy:" },
+      { h: "Wait for Oblivion War." },
+      { p: "During Oblivion War, your alliance can fight over the temples on the battlefield." },
+      { p: "Occupying temples provide increased healing speed." },
+      { p: "If you are planning to empty a large Medical Tent or sanctuary, try to take advantage of this healing bonus before you start burning through your healing resources." },
+      { p: "This is especially useful if you have a massive amount of wounded troops from an earlier fight in CoL." },
+      { h: "Best timing:" },
+      { p: "Large Medical Tent → Wait for Oblivion War → Occupy healing-speed temples → Start healing" },
+      { p: "You're effectively getting more healing done during the same amount of time." },
+      { h: "How to occupy both oblivion temples?" },
+      { p: "Add these lines into your standard NAP agreement." },
+      { p: "Team A occupies BOTH temples for 10 minutes between 30 to 20 minutes left" },
+      { p: "Team B occupies BOTH temples for 10 minutes between 20 to 10 minutes left" },
+      { p: "Then you will have your FFA with 10 minutes left." },
+    ] },
+    { heading: "Additional Tips", points: [], blocks: [
+      { p: "Alliance skill can speed healing" },
+      { p: "Use the instant heal" },
+      { h: "Final Word:" },
+      { p: "If your alliance is active, heal in small batches" },
+    ] },
+  ],
+};

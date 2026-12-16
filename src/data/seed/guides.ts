@@ -10,6 +10,14 @@ import { luckySpinsGuide } from './guideLuckySpins';
 import { shadowExpeditionGuide } from './guideShadowExpedition';
 import { wonderHouseGuide } from './guideWonderHouse';
 import { abyssShopGuide } from './guideAbyssShop';
+import { astrologyGuide } from './guideAstrology';
+import { talentPagesGuide } from './guideTalentPages';
+import { convoyGuide } from './guideConvoy';
+import { migrationGuide } from './guideMigration';
+import { holystoneGuide } from './guideHolystone';
+import { medicalTentGuide } from './guideMedicalTent';
+import { heroSkinsGuide } from './guideHeroSkins';
+import { allianceShopGuide } from './guideAllianceShop';
 import { hivePlannerGuide } from './guideHivePlanner';
 import type { ChecklistTemplateItem, Guide } from '@/types/game';
 
@@ -460,6 +468,14 @@ export const guides: Guide[] = [
   shadowExpeditionGuide,
   wonderHouseGuide,
   abyssShopGuide,
+  astrologyGuide,
+  talentPagesGuide,
+  convoyGuide,
+  migrationGuide,
+  holystoneGuide,
+  medicalTentGuide,
+  heroSkinsGuide,
+  allianceShopGuide,
   hivePlannerGuide,
 ];
 
