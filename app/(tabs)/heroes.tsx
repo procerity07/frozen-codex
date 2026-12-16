@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowUpDown, Search, SlidersHorizontal } from 'lucide-react-native';
+import { ArrowUpDown, Heart, Images, LayoutGrid, Search, SlidersHorizontal } from 'lucide-react-native';
+import { ArtViewer } from '@/components/heroes/ArtViewer';
+import { ArtTile, CollectionStats, hasEnhancedArt } from '@/components/heroes/CollectionParts';
+import { collectionLabel } from '@/lib/heroArt';
+import { DEFAULT_ART_PREFS } from '@/lib/artPrefs';
 import type { Element, Hero, Rarity, UnitType } from '@/types/game';
 import { listHeroes } from '@/db/repo';
 import { bondGifts, bondGroups, bondLevels, curioStarCosts, heroCurios, heroes as seedHeroes, troopTriangle } from '@/data/seed';
@@ -47,7 +51,14 @@ function Codex() {
   const roster = useAppStore((s) => s.roster);
   const [own, setOwn] = useState<'all' | 'owned' | 'missing'>('all');
   const [showFilters, setShowFilters] = useState(false);
-  const extraCount = els.length + rars.length + (own === 'all' ? 0 : 1) + units.filter((u) => u === 'All-round' || u === 'Civil').length;
+  const favs = useAppStore((s) => s.favouriteHeroes ?? []);
+  const artPrefs = { ...DEFAULT_ART_PREFS, ...useAppStore((s) => s.artPrefs) };
+  const setArtPrefs = useAppStore((s) => s.setArtPrefs);
+  const [favOnly, setFavOnly] = useState(false);
+  const [viewer, setViewer] = useState<{ start?: string; showcase?: boolean } | null>(null);
+  const [allList, setAllList] = useState<Hero[]>([]);
+  const artMode = artPrefs.gallery === 'art';
+  const extraCount = (favOnly ? 1 : 0) + (artPrefs.enhancedOnly ? 1 : 0) + els.length + rars.length + (own === 'all' ? 0 : 1) + units.filter((u) => u === 'All-round' || u === 'Civil').length;
 
   const dataVersion = useDataVersion();
   useEffect(() => {
@@ -59,22 +70,31 @@ function Codex() {
     }, 120);
     return () => { alive = false; clearTimeout(t); };
   }, [q, els, rars, units, dataVersion]);
+  useEffect(() => { listHeroes({}).then(setAllList).catch(() => setAllList([])); }, [dataVersion]);
 
   const desktop = useDesktop();
   // Filters start open on computers; the button still hides them.
   const filtersInit = useRef(false);
   useEffect(() => { if (desktop && !filtersInit.current) { filtersInit.current = true; setShowFilters(true); } }, [desktop]);
-  const cols = useColumns(340);
+  const listCols = useColumns(340);
+  const artCols = useColumns(170);
+  const cols = artMode ? Math.max(2, artCols) : listCols;
   const sorted = useMemo(() => {
-    const filtered = own === 'all' ? rows : rows.filter((h) => (own === 'owned') === !!roster[h.id]);
+    let filtered = own === 'all' ? rows : rows.filter((h) => (own === 'owned') === !!roster[h.id]);
+    if (favOnly) filtered = filtered.filter((h) => favs.includes(h.id));
+    if (artPrefs.enhancedOnly) filtered = filtered.filter((h) => hasEnhancedArt(h.id));
     return focus === 'All' ? filtered : [...filtered].sort((a, b) => Number(b.unitType === focus) - Number(a.unitType === focus));
-  }, [rows, focus, own, roster]);
+  }, [rows, focus, own, roster, favOnly, favs, artPrefs.enhancedOnly]);
+  const label = collectionLabel({ query: q, units, elements: els, rarities: rars, own, favourites: favOnly, enhancedOnly: artPrefs.enhancedOnly });
+  const openViewer = (start?: string, showcase?: boolean) => setViewer({ start: start ?? sorted[0]?.id, showcase });
 
   return (
+    <>
     <FlatList
-      key={`cols-${cols}`}
+      key={`${artMode ? 'art' : 'std'}-${cols}`}
       numColumns={cols}
       columnWrapperStyle={cols > 1 ? { paddingHorizontal: space.lg, gap: space.sm } : undefined}
+      initialNumToRender={artMode ? 12 : 10}
       data={sorted}
       keyExtractor={(h) => h.id}
       stickyHeaderIndices={[0]}
@@ -107,6 +127,8 @@ function Codex() {
               <ChipRow>
                 <Chip label="Owned" active={own === 'owned'} color={palette.success} onPress={() => setOwn(own === 'owned' ? 'all' : 'owned')} />
                 <Chip label="Missing" active={own === 'missing'} onPress={() => setOwn(own === 'missing' ? 'all' : 'missing')} />
+                <Chip label="Favourites" active={favOnly} color="#F07A8A" leading={<Heart size={14} color="#F07A8A" />} onPress={() => setFavOnly(!favOnly)} />
+                <Chip label="Enhanced artwork only" active={artPrefs.enhancedOnly} color={palette.gold} onPress={() => setArtPrefs({ enhancedOnly: !artPrefs.enhancedOnly })} />
               </ChipRow>
               <Text style={type.caption}>Element</Text>
               <ChipRow>
@@ -120,7 +142,26 @@ function Codex() {
               <ChipRow>
                 {(['All-round', 'Civil'] as UnitType[]).map((u) => <Chip key={u} label={u} active={units.includes(u)} color={troopColors[u]} leading={<TroopEmblem type={u} size={16} />} onPress={() => setUnits(toggle(units, u))} />)}
               </ChipRow>
-              {extraCount ? <Chip label="Clear filters" onPress={() => { setEls([]); setRars([]); setOwn('all'); setUnits(units.filter((u) => u !== 'All-round' && u !== 'Civil')); }} /> : null}
+              {extraCount ? <Chip label="Clear filters" onPress={() => { setEls([]); setRars([]); setOwn('all'); setFavOnly(false); setArtPrefs({ enhancedOnly: false }); setUnits(units.filter((u) => u !== 'All-round' && u !== 'Civil')); }} /> : null}
+            </View>
+          ) : null}
+          <Row style={{ paddingHorizontal: space.lg, marginBottom: space.xs, flexWrap: 'wrap', gap: space.xs }}>
+            <View accessibilityRole="radiogroup" accessibilityLabel="Gallery style" style={{ flexDirection: 'row', gap: 4 }}>
+              <Chip label="Standard Hero Gallery" active={!artMode} leading={<LayoutGrid size={14} color={!artMode ? palette.cyan : palette.textMuted} />} onPress={() => setArtPrefs({ gallery: 'standard' })} />
+              <Chip label="Artwork Collection" active={artMode} color={palette.gold} leading={<Images size={14} color={artMode ? palette.gold : palette.textMuted} />} onPress={() => setArtPrefs({ gallery: 'art' })} />
+            </View>
+            <View style={{ flex: 1 }} />
+            <Button variant="secondary" label="The Codex Collection" onPress={() => openViewer()} disabled={!sorted.length} />
+          </Row>
+          {artMode ? (
+            <View style={{ paddingHorizontal: space.lg }}>
+              <CollapsibleSection title="Collection summary" initiallyOpen={false}>
+                <CollectionStats all={allList} favs={favs} roster={roster} />
+                <Row style={{ marginTop: space.xs, flexWrap: 'wrap', gap: space.xs }}>
+                  <Chip label={artPrefs.names ? 'Hide names' : 'Show names'} onPress={() => setArtPrefs({ names: !artPrefs.names })} />
+                  <Chip label="Start Showcase Mode" color={palette.gold} onPress={() => openViewer(undefined, true)} />
+                </Row>
+              </CollapsibleSection>
             </View>
           ) : null}
           <Row style={{ paddingHorizontal: space.lg }}>
@@ -131,11 +172,14 @@ function Codex() {
       }
       renderItem={({ item }) => (
         <View style={cols > 1 ? { flex: 1 / cols, maxWidth: `${100 / cols}%` as never } : { paddingHorizontal: space.lg }}>
-          <HeroCard hero={item} focus={focus} owned={roster[item.id] ? clampEntry(item, roster[item.id]) : undefined} onPress={() => router.push(`/hero/${item.id}`)} />
+          {artMode ? <ArtTile hero={item} fav={favs.includes(item.id)} names={artPrefs.names} onPress={() => openViewer(item.id)} /> :
+          <HeroCard hero={item} focus={focus} owned={roster[item.id] ? clampEntry(item, roster[item.id]) : undefined} onPress={() => router.push(`/hero/${item.id}`)} />}
         </View>
       )}
-      ListEmptyComponent={<EmptyState title="No heroes match" body="Clear a filter or try a shorter search." />}
+      ListEmptyComponent={favOnly && !favs.length ? <EmptyState title="No favourite heroes yet" body="Open The Codex Collection and tap the heart under an illustration. Favourites are separate from the heroes you own." /> : <EmptyState title="No heroes match" body="Clear a filter or try a shorter search." />}
     />
+    <ArtViewer open={!!viewer} heroes={sorted} contextLabel={label} allHeroes={allList} startId={viewer?.start} startShowcase={viewer?.showcase} onClose={() => setViewer(null)} />
+    </>
   );
 }
 

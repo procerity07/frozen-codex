@@ -12,6 +12,7 @@ import { weekIndex } from '@/lib/time';
 import type { BuildBonuses, ResourceKey } from '@/lib/calculators';
 import type { CurioQuality } from '@/types/game';
 import { DEFAULT_LAYOUT, move, normaliseLayout, type HomeLayout } from '@/lib/homeLayout';
+import { DEFAULT_ART_PREFS, type ArtPrefs } from '@/lib/artPrefs';
 import type { EventMotion } from '@/lib/sceneMotion';
 import { DEFAULT_ARMOURY_PREFS, EMPTY_PLANS, type ArmouryInventory, type ArmouryPlans, type ArmouryPrefs } from '@/lib/armoury';
 import { DEFAULT_LIBRARY_PREFS, EMPTY_LIBRARY, withLibraryDefaults, type LibraryPrefs, type LibraryState } from '@/lib/library';
@@ -120,6 +121,12 @@ export interface AppState {
   restoreFocus: () => void;
   /** Home layout and goal pins (per profile). */
   homeLayout: HomeLayout;
+  /** Favourite heroes (per profile). Independent of ownership: any hero can be a favourite. */
+  favouriteHeroes: string[];
+  toggleFavouriteHero: (id: string) => void;
+  /** The Codex Collection presentation on this device. */
+  artPrefs: ArtPrefs;
+  setArtPrefs: (p: Partial<ArtPrefs>) => void;
   setHomeLayout: (p: Partial<HomeLayout>) => void;
   moveFavouriteTool: (label: string, by: -1 | 1) => void;
   setKingdomMotion: (m: EventMotion) => void;
@@ -232,6 +239,8 @@ export const defaultState: PersistedState = {
   kingdomMotion: 'auto' as EventMotion,
   homeFocus: {} as Record<string, { s: 'done' | 'dismissed'; exp: number }>,
   homeLayout: DEFAULT_LAYOUT,
+  favouriteHeroes: [] as string[],
+  artPrefs: DEFAULT_ART_PREFS,
 };
 
 /** Profile bookkeeping: never part of a backup or share code. */
@@ -242,7 +251,7 @@ export const PROFILE_META = ['profiles', 'activeProfile', 'profileData'] as cons
 /** Shared by every profile on this device: app settings, alerts and reminders (phone alarms can't belong to one profile). */
 /** Most tools Home has room for (one more tile is "All tools"). Starring is capped at the same number. */
 export const MAX_FAVOURITES = 7;
-export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs', 'armouryPrefs', 'eventMotion', 'kingdomMotion'] as const;
+export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs', 'armouryPrefs', 'eventMotion', 'kingdomMotion', 'artPrefs'] as const;
 /** Everything that belongs to one game account. */
 export const PROFILE_KEYS = (Object.keys(defaultState) as (keyof PersistedState)[])
   .filter((k) => !(PROFILE_META as readonly string[]).includes(k) && !(DEVICE_KEYS as readonly string[]).includes(k));
@@ -285,6 +294,8 @@ export const useAppStore = create<AppState>()(
       },
       restoreFocus: () => set({ homeFocus: Object.fromEntries(Object.entries(get().homeFocus ?? {}).filter(([, v]) => v.s === 'done' && v.exp > Date.now())) }),
       setHomeLayout: (p) => set({ homeLayout: normaliseLayout({ ...normaliseLayout(get().homeLayout), ...p }) }),
+      toggleFavouriteHero: (id) => { const f = get().favouriteHeroes ?? []; set({ favouriteHeroes: f.includes(id) ? f.filter((x) => x !== id) : [...f, id] }); },
+      setArtPrefs: (p) => set({ artPrefs: { ...DEFAULT_ART_PREFS, ...get().artPrefs, ...p } }),
       moveFavouriteTool: (label, by) => set({ favouritesSet: true, favouriteTools: move(get().favouriteTools, label, by) }),
       setArmouryPrefs: (p) => set({ armouryPrefs: { ...DEFAULT_ARMOURY_PREFS, ...get().armouryPrefs, ...p } }),
       removeFormation: (id) => { const n = { ...get().formations }; delete n[id]; set({ formations: n }); },

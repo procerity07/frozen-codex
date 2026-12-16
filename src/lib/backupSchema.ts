@@ -5,6 +5,7 @@
  * into the app's saved state. Pure (no React Native imports) so scripts/test-backup.ts can run it.
  */
 import { DEFAULT_LAYOUT, type HomeLayout } from '@/lib/homeLayout';
+import { DEFAULT_ART_PREFS } from '@/lib/artPrefs';
 import type { Hero } from '@/types/game';
 import { clampEntry, type RosterEntry } from '@/lib/roster';
 import { migrateHive, type Hive } from '@/lib/hive';
@@ -242,6 +243,8 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     eventMotion: oneOf(['auto', 'on', 'off'] as const),
     kingdomMotion: oneOf(['auto', 'on', 'off'] as const),
     homeFocus: rec(obj({ s: oneOf(['done', 'dismissed'] as const), exp: num(0, 1e14) }), 500, 200),
+    favouriteHeroes: arr(str(80), 500),
+    artPrefs: obj({ gallery: oneOf(['standard', 'art'] as const), names: bool, interval: num(5, 20), shuffle: bool, enhancedOnly: bool, thumbs: bool }, DEFAULT_ART_PREFS),
     homeLayout: obj<HomeLayout>({ order: arr(str(20), 20), hidden: arr(str(20), 20), collapsed: arr(str(20), 20), compactShortcuts: bool, primaryGoal: str(120), pinnedGoals: arr(str(120), 3), hiddenTasks: arr(str(80), 100) }, DEFAULT_LAYOUT),
   } satisfies Record<string, Schema<unknown>>;
 }

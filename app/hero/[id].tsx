@@ -25,7 +25,7 @@ import { gridFromTiers, parseTierText, type TierGrid } from '@/lib/tiers';
 import { clampEntry, type RosterEntry } from '@/lib/roster';
 import { useDataVersion } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
-import { HeroPortrait } from '@/components/domain/HeroPortrait';
+import { ProfileArt } from '@/components/heroes/CollectionParts';
 
 const ROLE_COLORS: Record<CombatRole, string> = { Damage: palette.danger, Support: palette.cyan, Healer: palette.success };
 
@@ -97,7 +97,7 @@ export default function HeroDetail() {
       <Stack.Screen options={{ title: hero.name }} />
       <Card style={{ borderColor: tint(rc, 0.5) }}>
         <Row gap={space.md}>
-          <HeroPortrait hero={hero} size={72} />
+          <ProfileArt hero={hero} />
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={type.title}>{hero.name}</Text>
             {hero.title ? <Text style={type.bodySecondary}>{hero.title}</Text> : null}
