@@ -136,12 +136,18 @@ const GROUPS: { title: string; power?: boolean; items: StatItem[] }[] = [
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 3 });
 
 function StatInput({ value, onChange }: { value: number; onChange: (n: number) => void }) {
-  const [text, setText] = useState(value ? String(value) : '');
+  const [text, setText] = useState(value ? fmt(value) : '');
   return (
     <TextInput
       value={text}
-      onChangeText={(t) => { const c = t.replace(/[^0-9.]/g, ''); setText(c); onChange(Number(c) || 0); }}
-      keyboardType="decimal-pad"
+      onChangeText={(t) => {
+        // Accept the value as the game shows it, e.g. "-3,100,000" or "-5%". Costs are stored without the sign.
+        const kept = t.replace(/[^0-9.,%\-\s]/g, '');
+        setText(kept);
+        onChange(Math.abs(Number(kept.replace(/[^0-9.]/g, ''))) || 0);
+      }}
+      onBlur={() => { const n = Number(text.replace(/[^0-9.]/g, '')); setText(n ? fmt(n) : ''); }}
+      keyboardType="numbers-and-punctuation"
       placeholder="0"
       placeholderTextColor={palette.textMuted}
       selectionColor={palette.cyan}
@@ -209,7 +215,7 @@ export function MyStatsCard() {
               <Button compact variant={editing ? undefined : 'ghost'} label={editing ? 'Done' : 'Edit'} onPress={() => setEditing(!editing)} />
               {!editing && (v('buildSpeed') || v('buildCostPct')) ? <Button compact variant="ghost" label="Use in Citadel Planner" onPress={useInPlanner} /> : null}
             </Row>
-            {editing ? <Text style={[type.caption, { marginTop: space.xs }]}>Type numbers without the minus sign; the minus is added for costs. Leave anything you don't need at 0.</Text> : null}
+            {editing ? <Text style={[type.caption, { marginTop: space.xs }]}>Type numbers as the game shows them; commas and a minus sign are fine (costs always count as reductions). Leave anything you don't need at 0.</Text> : null}
           </>
         )}
       </Card>
