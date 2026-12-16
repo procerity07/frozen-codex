@@ -408,8 +408,9 @@ export const holystoneSets: HolystoneSet[] = [
 /** Wiki Holystone page: Strength, Eternal and Life types; modification levels 1–10. */
 export const holystoneNotes = [
   'Not verified: the holystone Essence amounts in this table are a rough estimate, not read from the game. Send in-game Enhance screens to replace it.',
-  'In-game Enhance bar: +1 → +2 needs 1,000; +6 → +7 5,000; +7 → +8 6,000; +9 → +10 11,000; +10 → +11 14,000; +12 → +13 23,000. That is 100, 500, 600, 1,100, 1,400 and 2,300 Essence if, as for gear, runes and totems, each 1★ Essence adds 10.',
+  'In-game Enhance bar: +1 → +2 needs 1,000; +2 → +3 1,000; +3 → +4 2,000; +4 → +5 2,000; +6 → +7 5,000; +7 → +8 6,000; +9 → +10 11,000; +10 → +11 14,000; +12 → +13 23,000. That is 100, 100, 200, 200, 500, 600, 1,100, 1,400 and 2,300 Essence: each 1★ Holystone Essence adds 10 (100 Essence filled +2 → +3).',
   'In-game (3★ Life Holystone): +1 → +2 takes Troop ATK and HP 1.5% → 2% and each troop HP 3% → 4% (power 13,000 → 23,000).',
+  'In-game (3★ Life Holystone): +2 → +3 takes Troop ATK and HP 2% → 2.5% and each troop HP 4% → 5% (power 23,000 → 33,000); +3 → +4 to 3% and 6% (power 43,000); +4 → +5 to 3.5% and 7% (power 63,000).',
   'In-game (4★ Strength Holystone): +6 → +7 takes Troop DEF and HP 6% → 6.5% and each troop ATK 12% → 13% (power 92,000 → 122,000).',
   'In-game (4★ Eternal Holystone): +7 → +8 takes Troop ATK and DEF 6.5% → 7.5% and each troop DEF 13% → 15% (power 122,000 → 142,000).',
   'In-game (5★ Eternal Holystone): +9 → +10 takes Troop ATK and DEF 12.5% → 13.5% and each troop DEF 25% → 27% (power 250,000 → 290,000).',
