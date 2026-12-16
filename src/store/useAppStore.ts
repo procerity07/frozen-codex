@@ -11,6 +11,7 @@ import type { AllianceTime } from '@/lib/allianceTimes';
 import { weekIndex } from '@/lib/time';
 import type { BuildBonuses, ResourceKey } from '@/lib/calculators';
 import type { CurioQuality } from '@/types/game';
+import { DEFAULT_ARMOURY_PREFS, EMPTY_PLANS, type ArmouryInventory, type ArmouryPlans, type ArmouryPrefs } from '@/lib/armoury';
 import { DEFAULT_LIBRARY_PREFS, EMPTY_LIBRARY, withLibraryDefaults, type LibraryPrefs, type LibraryState } from '@/lib/library';
 
 export interface CurioChoice { kind: 'exclusive' | 'light'; quality: CurioQuality; stars: number; enhancement: number; /** Owned and equipped on this hero (needs hero Lv. 211+). */ equipped?: boolean }
@@ -97,6 +98,15 @@ export interface AppState {
   /** Applies a change from lib/libraryOps to this profile's library. */
   updateLibrary: (op: (l: LibraryState) => LibraryState) => void;
   setLibraryPrefs: (p: Partial<LibraryPrefs>) => void;
+  /** The Royal Armoury: named equipment plans for this profile. Plans never change recorded levels. */
+  armouryPlans: ArmouryPlans;
+  /** Equipment materials the player typed in for this profile. A missing material is unknown; 0 is a confirmed zero. */
+  armouryInventory: ArmouryInventory;
+  /** Armoury display choices for this device (last section, visual or quick edit, number style). */
+  armouryPrefs: ArmouryPrefs;
+  updateArmouryPlans: (op: (p: ArmouryPlans) => ArmouryPlans) => void;
+  updateArmouryInventory: (op: (i: ArmouryInventory) => ArmouryInventory) => void;
+  setArmouryPrefs: (p: Partial<ArmouryPrefs>) => void;
   setCodexPrefs: (p: CodexPrefs) => void;
   setWish: (heroId: string, w: { stars: number; enhancement: number } | null) => void;
 
@@ -199,6 +209,9 @@ export const defaultState: PersistedState = {
   soulficeChoice: {},
   library: EMPTY_LIBRARY,
   libraryPrefs: DEFAULT_LIBRARY_PREFS,
+  armouryPlans: EMPTY_PLANS,
+  armouryInventory: {},
+  armouryPrefs: DEFAULT_ARMOURY_PREFS,
 };
 
 /** Profile bookkeeping: never part of a backup or share code. */
@@ -209,7 +222,7 @@ export const PROFILE_META = ['profiles', 'activeProfile', 'profileData'] as cons
 /** Shared by every profile on this device: app settings, alerts and reminders (phone alarms can't belong to one profile). */
 /** Most tools Home has room for (one more tile is "All tools"). Starring is capped at the same number. */
 export const MAX_FAVOURITES = 7;
-export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs'] as const;
+export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs', 'armouryPrefs'] as const;
 /** Everything that belongs to one game account. */
 export const PROFILE_KEYS = (Object.keys(defaultState) as (keyof PersistedState)[])
   .filter((k) => !(PROFILE_META as readonly string[]).includes(k) && !(DEVICE_KEYS as readonly string[]).includes(k));
@@ -239,6 +252,9 @@ export const useAppStore = create<AppState>()(
       setBonusSettings: (b) => set({ bonusSettings: b }),
       updateLibrary: (op) => set({ library: op(withLibraryDefaults(get().library)) }),
       setLibraryPrefs: (p) => set({ libraryPrefs: { ...DEFAULT_LIBRARY_PREFS, ...get().libraryPrefs, ...p } }),
+      updateArmouryPlans: (op) => set({ armouryPlans: op({ ...EMPTY_PLANS, ...get().armouryPlans }) }),
+      updateArmouryInventory: (op) => set({ armouryInventory: op({ ...get().armouryInventory }) }),
+      setArmouryPrefs: (p) => set({ armouryPrefs: { ...DEFAULT_ARMOURY_PREFS, ...get().armouryPrefs, ...p } }),
       removeFormation: (id) => { const n = { ...get().formations }; delete n[id]; set({ formations: n }); },
       setSpeedup: (m, qty) => set({ speedups: { ...get().speedups, [m]: Math.max(0, Math.floor(qty) || 0) } }),
       setMyStat: (key, value) => set({ myStats: { ...get().myStats, [key]: value } }),

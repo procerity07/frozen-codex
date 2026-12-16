@@ -23,6 +23,10 @@ export const palette = {
   danger: '#EF4444',
   dangerDim: 'rgba(239, 68, 68, 0.14)',
   warning: '#FACC15',
+  /** The Royal Armoury accent. */
+  amethyst: '#A78BFA',
+  amethystDim: 'rgba(167, 139, 250, 0.14)',
+  amethystLine: 'rgba(167, 139, 250, 0.45)',
 } as const;
 
 export const elementColors = {

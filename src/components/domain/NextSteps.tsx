@@ -39,7 +39,7 @@ export function useNextSteps(): Step[] {
       if (!pick) continue;
       const row = upgradeTable(kind as 'gear').find((r) => r.level === pick.lv + 1);
       const cost = row?.essence ? ` · about ${row.essence.toLocaleString()} ${ESSENCE[kind]}` : '';
-      steps.push({ key: `e.${kind}`, title: `Enhance your ${pick.name} to +${pick.lv + 1}`, detail: `${why}${cost}`, go: () => router.push('/progression?view=Equipment' as never) });
+      steps.push({ key: `e.${kind}`, title: `Enhance your ${pick.name} to +${pick.lv + 1}`, detail: `${why}${cost}`, go: () => router.push(`/progression?view=Equipment&armoury=${kind}` as never) });
     }
   }
 

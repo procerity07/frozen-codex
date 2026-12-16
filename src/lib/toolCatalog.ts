@@ -14,7 +14,7 @@ export const GROUPS: { title: string; tools: Tool[] }[] = [
   { title: 'Planning & calculators', tools: [
     { label: 'Citadel Planner', sub: 'What your next level needs', icon: Castle, href: '/tools/citadel', keys: 'upgrade resources cost' },
     { label: 'Buildings', sub: 'Levels and what to build next', icon: Building2, href: '/tools/buildings', keys: 'upgrade' },
-    { label: 'Equipment', sub: 'Gear, runes, totems and holystones', icon: TrendingUp, href: '/progression?view=Equipment', keys: 'gear rune totem essence' },
+    { label: 'Equipment', sub: 'The Royal Armoury: gear, runes, totems and holystones', icon: TrendingUp, href: '/progression?view=Equipment', keys: 'gear rune totem holystone essence royal armoury upgrade planner materials inventory' },
     { label: 'Items that expire', sub: 'Event currencies to spend or keep', icon: Hourglass, href: '/tools/item-expiry', keys: 'expiry currency resource save spend' },
     { label: 'Where items score', sub: 'Which event days give points for an item', icon: Target, href: '/tools/item-scoring', keys: 'spend save score points item speedup diamond essence event' },
     { label: 'Troop training', sub: 'Cost and time to train troops', icon: Dumbbell, href: '/tools/training', keys: 'train troops soldiers resources speed' },

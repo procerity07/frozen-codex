@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { CheckCircle2, Circle, ScanText } from 'lucide-react-native';
 import { Button, Card, Chip, ChipRow, Screen, haptic } from '@/components/ui';
 import { PIECES, RUNE_NAMES, pieceKey } from '@/lib/equipFocus';
@@ -47,7 +47,9 @@ const KIND_TAB: Record<EquipKind, string> = { gear: 'GEAR', rune: 'RUNE', totem:
 export default function ScanEquipment() {
   const pieceLevels = useAppStore((s) => s.citadel.pieceLevels);
   const setCitadel = useAppStore((s) => s.setCitadel);
-  const [diagram, setDiagram] = useState<EquipKind>('gear');
+  const { kind: askedKind } = useLocalSearchParams<{ kind?: string }>();
+  const startKind = KINDS.some((k) => k.kind === askedKind) ? (askedKind as EquipKind) : undefined;
+  const [diagram, setDiagram] = useState<EquipKind>(startKind ?? 'gear');
   const [pending, setPending] = useState<Pending>({});
   const [errors, setErrors] = useState<Record<string, { reason: string; code: string }>>({});
   const [confirmReplace, setConfirmReplace] = useState(false);
@@ -115,7 +117,7 @@ export default function ScanEquipment() {
         <Text style={[type.body, { marginTop: 4 }]}>1. In the game, tap your avatar (top left) to open Lord Info.</Text>
         <Text style={type.body}>2. For each line below, open that tab and take a screenshot.</Text>
         <Text style={type.body}>3. Tap Add screenshot and pick it. Check any value marked “check” (or type it yourself), then Save.</Text>
-        <Text style={[type.caption, { marginTop: 6 }]}>Skip any tab that's still locked in your game. Screenshots are read on your device and never uploaded. On the website the text reader downloads once (about 7 MB) from this site, then works from your browser's cache. Stars aren't read yet: set them with − / + on Upgrades.</Text>
+        <Text style={[type.caption, { marginTop: 6 }]}>Skip any tab that's still locked in your game. Screenshots are read on your device and never uploaded. On the website the text reader downloads once (about 7 MB) from this site, then works from your browser's cache. Stars aren't read yet: set them with − / + in the Royal Armoury.</Text>
         {!canScan() ? <Text style={[type.body, { marginTop: 6, color: palette.warning }]}>Screenshot reading isn't available on this device. Use the website or the latest app.</Text> : null}
       </Card>
 
@@ -195,7 +197,7 @@ export default function ScanEquipment() {
         ) : saved ? (
           <>
             <Text style={[type.body, { color: palette.success }]}>{`Saved ${saved} levels.`}</Text>
-            <Pressable onPress={() => router.push('/progression?view=Equipment' as never)}><Text style={[type.body, { color: palette.cyan, marginTop: 4 }]}>See them on Upgrades</Text></Pressable>
+            <Pressable onPress={() => router.push(`/progression?view=Equipment&armoury=${startKind ?? 'overview'}` as never)}><Text style={[type.body, { color: palette.cyan, marginTop: 4 }]}>See them in the Royal Armoury</Text></Pressable>
           </>
         ) : (
           <Text style={type.caption}>Scan at least one screen above, then save here. Levels you've typed yourself are only replaced for the pieces you scan.</Text>

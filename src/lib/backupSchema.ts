@@ -11,6 +11,7 @@ import { cleanAllianceTime, type AllianceTime } from '@/lib/allianceTimes';
 import type { Reminder } from '@/lib/reminders';
 import type { BuildBonuses } from '@/lib/calculators';
 import type { AppState, CurioChoice } from '@/store/useAppStore';
+import { ARMOURY_SECTIONS, MATERIALS, PLAN_LIMITS, STAR_TOP, type ArmouryInventory, type ArmouryPlan, type ArmouryPlans, type ArmouryPrefs, type PlanTarget } from '@/lib/armoury';
 import { APPRECIATIONS, LIBRARY_LIMITS as LL, type LibraryPrefs, type LibraryState } from '@/lib/library';
 
 /** Backup file format version written by this app. Bump it and add a step to MIGRATIONS when the format changes. */
@@ -156,6 +157,15 @@ const library = obj<LibraryState>({
   thanks: rec(arr(oneOf(APPRECIATIONS.map((a) => a.id)), 4), 1000),
   dismissed: rec(num(0, 1e14), LL.dismissed),
 }, { bookmarks: {}, progress: {}, sections: {}, authors: {}, collections: {}, notes: {}, thanks: {}, dismissed: {} });
+/** Armoury plans keep only targets (piece key -> level/stars); unknown piece keys from a newer version are kept by the key pattern. */
+const armouryPlans = obj<ArmouryPlans>({
+  plans: arr(obj<ArmouryPlan>({ id: str(40), name: str(PLAN_LIMITS.name), created: num(0, 1e14), updated: num(0, 1e14), archived: bool, note: str(PLAN_LIMITS.note),
+    targets: rec(obj<PlanTarget>({ lv: num(0, 200), st: num(0, STAR_TOP) }, undefined, ['lv', 'st']), 100) }, undefined, ['archived', 'note']), PLAN_LIMITS.plans),
+  active: str(40),
+}, { plans: [] }, ['active']);
+const armouryInventory: Schema<ArmouryInventory> = rec(obj({ n: num(0, 1e12), t: num(0, 1e14) }), MATERIALS.length + 20) as Schema<ArmouryInventory>;
+const armouryPrefs = obj<ArmouryPrefs>({ section: oneOf(ARMOURY_SECTIONS), view: oneOf(['visual', 'quick'] as const), compact: bool, relevantOnly: bool, hideInventory: bool },
+  { section: 'overview', view: 'visual', compact: true, relevantOnly: false, hideInventory: false });
 const libraryPrefs = obj<LibraryPrefs>({ view: oneOf(['shelf', 'list'] as const), textScale: num(0.8, 1.6, false) }, { view: 'shelf', textScale: 1 });
 
 /** Profile fields and their schemas. Keys not listed here are never restored. */
@@ -225,6 +235,9 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     soulficeChoice: rec(soulfice, 500),
     library,
     libraryPrefs,
+    armouryPlans,
+    armouryInventory,
+    armouryPrefs,
   } satisfies Record<string, Schema<unknown>>;
 }
 

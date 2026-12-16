@@ -1,5 +1,6 @@
 import { BonusPanel, useEffectiveBuild } from '@/components/domain/BonusPanel';
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
+import { RoyalArmoury } from '@/components/armoury/Armoury';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -26,25 +27,17 @@ type View_ = (typeof VIEWS)[number];
 const relevant = (focus: TroopFocus, f: TroopFocus | string) => focus === 'All' || f === focus || f === 'All';
 
 export default function ProgressionScreen() {
-  const params = useLocalSearchParams<{ view?: string }>();
+  const params = useLocalSearchParams<{ view?: string; armoury?: string }>();
   const [view, setView] = useState<View_>('Citadel & Buildings');
   useEffect(() => { if (params.view && (VIEWS as readonly string[]).includes(params.view)) setView(params.view as View_); }, [params.view]);
   const focus = useAppStore((s) => s.troopFocus);
   return (
     <Screen scrollTop sticky={<View style={{ backgroundColor: palette.bg }}><ChipRow>{VIEWS.map((v) => <Chip key={v} label={v} active={v === view} onPress={() => setView(v)} />)}</ChipRow></View>}>
-      {focus !== 'All' ? (
+      {focus !== 'All' && view !== 'Equipment' ? (
         <Row style={{ marginTop: space.xs }}><TroopEmblem type={focus} size={16} /><Text style={type.caption}>Highlighting upgrades for {focus} mains</Text></Row>
       ) : null}
       {view === 'Citadel & Buildings' && <DetailView essential={<MyProgressCard />} advanced={<CitadelView />} advancedLabel="Citadel levels, building costs and what each building does" />}
-      {view === 'Equipment' && (
-        <>
-          <Text style={[type.caption, { marginTop: space.sm }]}>Open a section and follow the three steps: enter your equipment, choose a target level, see what it needs.</Text>
-          <EquipSection title="Gear" icon={Shield} kind="gear"><GearView focus={focus} /></EquipSection>
-          <EquipSection title="Runes" icon={Gem} kind="rune"><RunesView focus={focus} /></EquipSection>
-          <EquipSection title="Totems" icon={Feather} kind="totem"><TotemsView focus={focus} /></EquipSection>
-          <EquipSection title="Holystones" icon={Sparkles} kind="holystone"><HolystonesView /></EquipSection>
-        </>
-      )}
+      {view === 'Equipment' && <RoyalArmoury initial={params.armoury} detailed={(k) => (k === 'gear' ? <GearView focus={focus} /> : k === 'rune' ? <RunesView focus={focus} /> : k === 'totem' ? <TotemsView focus={focus} /> : <HolystonesView />)} />}
       {view === 'Dragon & Glory' && <DetailView essential={<DragonView focus={focus} part="essential" />} advanced={<><DragonView focus={focus} part="advanced" /><GloryView focus={focus} /></>} advancedLabel="Draconic Stones, Lair cost cuts and Building Glory" />}
       <CodexAsk records={view === 'Equipment' ? ['gear', 'rune', 'totem', 'holystone'] : view === 'Dragon & Glory' ? ['dragon', 'glory'] : ['citadel', 'buildings']} />
     </Screen>
@@ -240,25 +233,6 @@ function gapCost(rows: UpgradeCostRow[], have: number[], goal: number) {
   return t;
 }
 
-
-function EquipSection({ title, icon, kind, children }: { title: string; icon: typeof Shield; kind: string; children: ReactNode }) {
-  return <CollapsibleSection title={title} icon={icon} subtitle={useEquipLine(kind)} initiallyOpen={false}>{children}</CollapsibleSection>;
-}
-
-/** Collapsed-section subtitle: lowest level → goal and what the gap costs (for your troop type when one is picked). */
-function useEquipLine(kind: string) {
-  const c = useAppStore((s) => s.citadel);
-  const focus = useAppStore((s) => s.troopFocus);
-  const rows = upgradeTable(kind as 'gear');
-  const max = rows.length ? rows[rows.length - 1]!.level : 0;
-  const have = trackedLevels(kind, c.pieceLevels);
-  if (!have.length) return 'Tap to enter your levels';
-  const low = Math.min(...have);
-  const goal = Math.max(low, Math.min(max, c.equipGoals?.[kind] ?? max));
-  if (low >= goal) return `Lowest Lv. ${low} · goal Lv. ${goal} reached`;
-  const mine = focus !== 'All' && kind !== 'holystone' ? trackedFor(kind, c.pieceLevels, focus) : have;
-  return `Lowest Lv. ${low} → ${goal} · ${fmt(gapCost(rows, mine, goal).essence)} Essence${mine !== have ? ` (${focus})` : ''}`;
-}
 
 /** Your Citadel level, the next upgrade's requirements and what you're short of (uses the Citadel Planner inputs). */
 function MyProgressCard() {
