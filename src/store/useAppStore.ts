@@ -111,6 +111,9 @@ export interface AppState {
   /** Event header animation on this device: 'auto' follows the system reduced-motion setting. */
   eventMotion: EventMotion;
   setEventMotion: (m: EventMotion) => void;
+  /** Home banner animation on this device: 'auto' follows reduced motion and data saver. */
+  kingdomMotion: EventMotion;
+  setKingdomMotion: (m: EventMotion) => void;
   setCodexPrefs: (p: CodexPrefs) => void;
   setWish: (heroId: string, w: { stars: number; enhancement: number } | null) => void;
 
@@ -217,6 +220,7 @@ export const defaultState: PersistedState = {
   armouryInventory: {},
   armouryPrefs: DEFAULT_ARMOURY_PREFS,
   eventMotion: 'auto' as EventMotion,
+  kingdomMotion: 'auto' as EventMotion,
 };
 
 /** Profile bookkeeping: never part of a backup or share code. */
@@ -227,7 +231,7 @@ export const PROFILE_META = ['profiles', 'activeProfile', 'profileData'] as cons
 /** Shared by every profile on this device: app settings, alerts and reminders (phone alarms can't belong to one profile). */
 /** Most tools Home has room for (one more tile is "All tools"). Starring is capped at the same number. */
 export const MAX_FAVOURITES = 7;
-export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs', 'armouryPrefs', 'eventMotion'] as const;
+export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs', 'armouryPrefs', 'eventMotion', 'kingdomMotion'] as const;
 /** Everything that belongs to one game account. */
 export const PROFILE_KEYS = (Object.keys(defaultState) as (keyof PersistedState)[])
   .filter((k) => !(PROFILE_META as readonly string[]).includes(k) && !(DEVICE_KEYS as readonly string[]).includes(k));
@@ -260,6 +264,7 @@ export const useAppStore = create<AppState>()(
       updateArmouryPlans: (op) => set({ armouryPlans: op({ ...EMPTY_PLANS, ...get().armouryPlans }) }),
       updateArmouryInventory: (op) => set({ armouryInventory: op({ ...get().armouryInventory }) }),
       setEventMotion: (eventMotion) => set({ eventMotion }),
+      setKingdomMotion: (kingdomMotion) => set({ kingdomMotion }),
       setArmouryPrefs: (p) => set({ armouryPrefs: { ...DEFAULT_ARMOURY_PREFS, ...get().armouryPrefs, ...p } }),
       removeFormation: (id) => { const n = { ...get().formations }; delete n[id]; set({ formations: n }); },
       setSpeedup: (m, qty) => set({ speedups: { ...get().speedups, [m]: Math.max(0, Math.floor(qty) || 0) } }),

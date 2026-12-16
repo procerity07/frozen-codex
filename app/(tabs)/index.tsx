@@ -29,6 +29,7 @@ import { ago, useRecentTools } from '@/store/useRecentTools';
 import { GetStarted } from '@/components/domain/GetStarted';
 import { NextSteps, useNextSteps } from '@/components/domain/NextSteps';
 import { EventPrepCard } from '@/components/domain/EventPrepCard';
+import { KingdomBanner } from '@/components/home/KingdomBanner';
 
 
 const SHORT: Record<string, string> = { 'Gift Codes': 'Codes', "Sophia's Test": 'Sophia', 'Hive Planner': 'Hive' };
@@ -74,6 +75,7 @@ export default function HomeScreen() {
     <Screen scrollTop wide>
       <UpdateBanner />
       <AutoWhatsNew />
+      <KingdomBanner />
       {/* Desktop: priorities, briefing and upgrade plan on the left; checklist, tools and recent on the right. */}
       <View style={desktop ? { flexDirection: 'row', gap: space.lg, alignItems: 'flex-start' } : undefined}>
       <View style={desktop ? { flex: 3, minWidth: 0 } : undefined}>
