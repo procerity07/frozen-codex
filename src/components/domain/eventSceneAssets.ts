@@ -1,0 +1,48 @@
+/** Static asset modules for each scene stem. Posters load on demand; videos are only referenced, never preloaded. */
+import type { SceneStem } from '@/lib/eventScenes';
+
+export const SCENE_POSTERS: Record<SceneStem, number> = {
+  'ace-lord': require('../../../assets/events/ace-lord.jpg'),
+  'alliance-showdown': require('../../../assets/events/alliance-showdown.jpg'),
+  'arms-race': require('../../../assets/events/arms-race.jpg'),
+  'astrology': require('../../../assets/events/astrology.jpg'),
+  'citadel': require('../../../assets/events/citadel.jpg'),
+  'dragon': require('../../../assets/events/dragon.jpg'),
+  'expedition': require('../../../assets/events/expedition.jpg'),
+  'feast': require('../../../assets/events/feast.jpg'),
+  'gathering': require('../../../assets/events/gathering.jpg'),
+  'holystones': require('../../../assets/events/holystones.jpg'),
+  'icebound-court': require('../../../assets/events/icebound-court.jpg'),
+  'infernal-gate': require('../../../assets/events/infernal-gate.jpg'),
+  'lich-attack': require('../../../assets/events/lich-attack.jpg'),
+  'oblivion-war': require('../../../assets/events/oblivion-war.jpg'),
+  'potions': require('../../../assets/events/potions.jpg'),
+  'royal-arms-race': require('../../../assets/events/royal-arms-race.jpg'),
+  'scorching-front': require('../../../assets/events/scorching-front.jpg'),
+  'shadow-expedition': require('../../../assets/events/shadow-expedition.jpg'),
+  'treasure': require('../../../assets/events/treasure.jpg'),
+  'winter-market': require('../../../assets/events/winter-market.jpg'),
+};
+
+export const SCENE_VIDEOS: Record<SceneStem, number> = {
+  'ace-lord': require('../../../assets/events/ace-lord.mp4'),
+  'alliance-showdown': require('../../../assets/events/alliance-showdown.mp4'),
+  'arms-race': require('../../../assets/events/arms-race.mp4'),
+  'astrology': require('../../../assets/events/astrology.mp4'),
+  'citadel': require('../../../assets/events/citadel.mp4'),
+  'dragon': require('../../../assets/events/dragon.mp4'),
+  'expedition': require('../../../assets/events/expedition.mp4'),
+  'feast': require('../../../assets/events/feast.mp4'),
+  'gathering': require('../../../assets/events/gathering.mp4'),
+  'holystones': require('../../../assets/events/holystones.mp4'),
+  'icebound-court': require('../../../assets/events/icebound-court.mp4'),
+  'infernal-gate': require('../../../assets/events/infernal-gate.mp4'),
+  'lich-attack': require('../../../assets/events/lich-attack.mp4'),
+  'oblivion-war': require('../../../assets/events/oblivion-war.mp4'),
+  'potions': require('../../../assets/events/potions.mp4'),
+  'royal-arms-race': require('../../../assets/events/royal-arms-race.mp4'),
+  'scorching-front': require('../../../assets/events/scorching-front.mp4'),
+  'shadow-expedition': require('../../../assets/events/shadow-expedition.mp4'),
+  'treasure': require('../../../assets/events/treasure.mp4'),
+  'winter-market': require('../../../assets/events/winter-market.mp4'),
+};

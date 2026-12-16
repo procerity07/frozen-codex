@@ -11,6 +11,7 @@ import { searchEverything, type ResultKind, type SearchSources } from '@/lib/glo
 import { palette, space, type } from '@/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ALL_TOOLS } from '@/lib/toolCatalog';
+import { EventPoster } from '@/components/domain/EventPoster';
 
 const TOOLS = ALL_TOOLS.filter((t) => t.label !== 'Search').map((t) => ({ label: t.label, sub: t.sub, href: String(t.href), keys: t.keys }));
 /** Recent searches, kept on this device only. */
@@ -102,9 +103,14 @@ export default function SearchScreen() {
         ) : <Text style={[type.bodySecondary, { marginTop: space.lg }]}>{q.trim().length < 2 ? 'Type at least 2 letters. Tools, heroes, events, guides, authors, shop items and Sophia answers.' : 'Nothing found.'}</Text>}
         renderItem={({ item, index }) => (
           <Pressable onPress={() => { haptic(); remember(q); router.push(item.href as Href); }} style={({ pressed }) => [{ paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: palette.border }, index === sel && { backgroundColor: palette.surface }, pressed && { opacity: 0.7 }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            {item.kind === 'Event' ? <EventPoster eventId={item.href.slice('/event/'.length)} width={56} /> : null}
+            <View style={{ flex: 1 }}>
             <Text style={[type.caption, { color: KIND_COLOR[item.kind] }]}>{item.kind}</Text>
             <Text style={[type.body, { fontWeight: '600' }]} numberOfLines={1} noTranslate={item.kind === 'Hero' || item.kind === 'Curio'}>{item.title}</Text>
             <Text style={type.caption} numberOfLines={2}>{item.detail}</Text>
+            </View>
+            </View>
           </Pressable>
         )}
       />

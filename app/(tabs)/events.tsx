@@ -1,5 +1,6 @@
 import { WeekOverview } from '@/components/domain/WeekOverview';
 import { WeekGrid } from '@/components/domain/WeekGrid';
+import { EventPoster } from '@/components/domain/EventPoster';
 import { useDesktop } from '@/lib/layout';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -162,6 +163,7 @@ function Registry() {
       renderItem={({ item: e }) => (
         <View style={{ paddingHorizontal: space.lg }}>
           <Pressable onPress={() => router.push(`/event/${e.id}`)} style={({ pressed }) => [st.row, pressed && { opacity: 0.8 }]}>
+            <EventPoster eventId={e.id} width={64} />
             <View style={{ flex: 1, gap: 2 }}>
               <Row gap={6}><Text style={[type.heading, { flexShrink: 1 }]} numberOfLines={1}>{e.name}</Text>{isLive(e) ? <Badge label="Live" color={palette.success} /> : null}</Row>
               <Text style={type.caption} numberOfLines={1}>{e.cadence}</Text>

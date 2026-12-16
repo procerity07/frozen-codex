@@ -1,3 +1,4 @@
+import { EventPoster } from './EventPoster';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -41,6 +42,7 @@ export function TodayEvents({ now }: { now: Date }) {
           <Pressable key={r.ev.id} onPress={() => { haptic(); router.push(`/event/${r.ev.id}`); }}
             style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, borderTopWidth: i ? 1 : 0, borderTopColor: palette.border, opacity: r.status === 'ended' ? 0.5 : 1 }, pressed && { opacity: 0.7 }]}>
             <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: CAT_COLOR[r.ev.category] }} />
+            <EventPoster eventId={r.ev.id} width={56} />
             <View style={{ flex: 1 }}>
               <Text style={[type.body, { fontWeight: '600' }]} numberOfLines={1}>{r.ev.name}</Text>
               {r.status === 'live' ? <Pulse>{label(r.status, r.start, r.end, [type.caption, { color: palette.success }])}</Pulse> : label(r.status, r.start, r.end, [type.caption, { color: palette.textSecondary }])}

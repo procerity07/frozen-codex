@@ -238,6 +238,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     armouryPlans,
     armouryInventory,
     armouryPrefs,
+    eventMotion: oneOf(['auto', 'on', 'off'] as const),
   } satisfies Record<string, Schema<unknown>>;
 }
 

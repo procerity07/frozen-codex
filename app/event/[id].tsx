@@ -23,6 +23,7 @@ import { AceLordView } from '@/components/domain/AceLordView';
 import { PointsPlanner } from '@/components/domain/PointsPlanner';
 import { BattleFacts, ColCalc, hasBattleFacts, RePoints } from '@/components/domain/BattleTools';
 import { EventHeader } from '@/components/domain/EventHeader';
+import { useDesktop } from '@/lib/layout';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { GameTabs, InfoLines, PointRows } from '@/components/domain/GameUI';
 import { FadeView } from '@/components/ui';
@@ -51,6 +52,7 @@ export default function EventDetail() {
   const aceAnchor = useAppStore((s) => s.aceLordAnchorWeek);
   const rotAnchor = useAppStore((s) => s.rotationAnchorWeek);
   const dataVersion = useDataVersion();
+  const desktop = useDesktop();
   useEffect(() => { getEvent(String(id)).then(setEv).catch(() => setEv(null)); }, [id, dataVersion]);
 
   if (ev === undefined) return <Screen><Stack.Screen options={{ title: '' }} /></Screen>;
@@ -174,16 +176,26 @@ export default function EventDetail() {
     <Screen stickyHeaderIndices={isAce ? undefined : [1]} scrollTop>
       <View>
       <Stack.Screen options={{ title: ev.name }} />
-      {isAce ? <><AceLordView /><RealmCards kind="ace-lord" /></> : (
+      {isAce ? <><EventHeader ev={ev} sceneOnly /><AceLordView /><RealmCards kind="ace-lord" /></> : (
         <EventHeader ev={ev} alarmOn={alarmOn} onAlarm={() => { toggle().catch(() => undefined); }}
           alarmLabel={alarmOn ? 'Alarm on, tap to cancel' : `Alarm ${lead} min before`}
           canAlarm={ev.days.length > 0 && !(isAllianceTimed(ev.id) && !allianceTime)} />
       )}
+      <View style={desktop ? { flexDirection: 'row', gap: space.lg, alignItems: 'flex-start' } : undefined}>
+      <View style={desktop ? { flex: 1, minWidth: 0 } : undefined}>
       {isAllianceTimed(ev.id) ? <AllianceTimeCard ev={ev} /> : null}
       {ev.id === 'arms-race' ? <RealmCards kind="arms-race" /> : null}
       <View style={{ marginTop: space.sm }}><ModeTabs mode={mode} onChange={setMode} /></View>
       {guide}
       {!adv && !isAce ? <ConfidenceNote confidence={ev.confidence} /> : null}
+      </View>
+      {desktop ? (
+        <View style={{ width: 340, marginTop: space.sm }}>
+          <RelatedGuides eventId={ev.id} title="Guides in The Codex Library" />
+          <CodexAsk records={[`event:${ev.id}`]} />
+        </View>
+      ) : null}
+      </View>
       </View>
       {isAce ? <View /> : adv ? <View style={{ backgroundColor: palette.bg, paddingTop: 4, paddingBottom: 2 }}><GameTabs tabs={tabs} value={tab} onChange={setTab} /></View> : (
         <Pressable accessibilityRole="button" onPress={() => setMode('advanced')} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: 4 }}>
@@ -263,8 +275,8 @@ export default function EventDetail() {
       ) : null}
       {isAce && adv && plain.length ? <CollapsibleSection title="Rules" icon={ScrollText} subtitle="How the event works"><InfoLines lines={plain} panel={false} /></CollapsibleSection> : null}
       {isAce && adv ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" initiallyOpen={false}>{infoCard}</CollapsibleSection> : null}
-      <RelatedGuides eventId={ev.id} title="Guides in The Codex Library" />
-      <CodexAsk records={[`event:${ev.id}`]} />
+      {desktop ? null : <RelatedGuides eventId={ev.id} title="Guides in The Codex Library" />}
+      {desktop ? null : <CodexAsk records={[`event:${ev.id}`]} />}
       <ReportMistake subject={`Event: ${ev.name}`} />
       </View>
     </Screen>
