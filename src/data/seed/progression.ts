@@ -358,6 +358,18 @@ export const runeSets: RuneSet[] = [
   { name: 'Troop', focus: 'All', stats: ['Troop ATK', 'Troop DEF', 'Troop HP', 'About one third of the single-type value at the same tier'] },
 ];
 
+/** Essence tables count 1★ Essence items; the in-game Enhance bar counts points, 10 per 1★ Essence (item counts checked on rune and totem screens; gear, rune and totem bars all show 10× the table, Dec 2026). */
+export const ESSENCE_POINTS_NOTE = 'Amounts are 1★ Essence. The in-game Enhance bar counts points, and each 1★ Essence adds 10, so the bar shows 10× these numbers.';
+export const runeInGame = [
+  'In-game (2★ Strength Rune): +1 → +2 takes 0.4% → 0.8% (power 1,000 → 6,000); +2 → +3 takes 0.8% → 1.1% (power 6,000 → 11,000).',
+  'In-game (5★ Accuracy Rune): +14 → +15 takes 27.7% → 31.6% (power 315,000 → 375,000).',
+];
+export const gearInGame = [
+  'In-game 2★ → 3★ ascension (Broadsword +3 → Champion Lance +3): 30 Spinel; power 23,000 → 40,000; each of its three stats +3% → +6%. Enhance level is kept.',
+  'In-game (2★ Leather Helmet): +1 → +2 takes 1% → 2% (power 3,000 → 13,000).',
+  'In-game (4★ Compound Plate Armor): +7 → +8 takes 22.5% → 25.5% (power 235,000 → 285,000).',
+  'In-game (5★ Purgatory Brand): +12 → +13 takes 71% → 80% (power 767,000 → 877,000).',
+];
 export const runeExtras = [
   { name: 'Unlock', detail: 'Runes unlock at Weapon Forge Lv. 8; Troop Runes at Lv. 15.' },
   { name: 'Scaling example', detail: 'Single-type stat: 0.4% at enhancing Lv. 1 (2 stars) up to 455% at Lv. 40 (max ascension); Troop runes reach 151.7%.' },
@@ -374,6 +386,7 @@ export const totemSets: TotemSet[] = [
 ];
 
 export const totemEnergyTiers = [
+  'In-game (6★ Eagle Totem): +14 → +15 takes 46.8% → 51.5% (power 499,000 → 569,000); +15 → +16 takes 51.5% → 57% (power 569,000 → 649,000).',
   'Per-level bonus: +1% at level 1 rising to +100% at level 10 (power requirement 1,000 to 200,000).',
   'Enhancement example: Lv. 16 at max stars = 57%; Lv. 35 at max stars = 347%.',
   'Energy Stone modification tiers: not verified.',
@@ -452,7 +465,7 @@ export const gloryBuildings: GloryBuilding[] = [
 
 /** Star promotion (Ascend) costs read from in-game Ascend screens. Key = star you promote FROM. Missing steps are not known yet. */
 export const ascendCosts: Record<string, { start: number; steps: Record<number, { spinel: number; crystal?: number }> }> = {
-  gear: { start: 2, steps: { 3: { spinel: 200 }, 4: { spinel: 1000 }, 6: { spinel: 3000, crystal: 250 }, 7: { spinel: 5000, crystal: 1500 } } },
+  gear: { start: 2, steps: { 2: { spinel: 30 }, 3: { spinel: 200 }, 4: { spinel: 1000 }, 6: { spinel: 3000, crystal: 250 }, 7: { spinel: 5000, crystal: 1500 } } },
   rune: { start: 2, steps: { 2: { spinel: 5 }, 3: { spinel: 50 }, 4: { spinel: 200 }, 5: { spinel: 400, crystal: 80 }, 6: { spinel: 1000, crystal: 100 }, 7: { spinel: 2200, crystal: 600 } } },
   totem: { start: 3, steps: { 3: { spinel: 60 }, 4: { spinel: 300 }, 5: { spinel: 500, crystal: 100 }, 6: { spinel: 1000, crystal: 200 }, 7: { spinel: 2000, crystal: 800 } } },
   holystone: { start: 3, steps: { 3: { spinel: 100 }, 4: { spinel: 400 }, 5: { spinel: 500, crystal: 100 }, 6: { spinel: 1000, crystal: 300 }, 7: { spinel: 5000, crystal: 1500 } } },

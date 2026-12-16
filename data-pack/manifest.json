@@ -1,6 +1,6 @@
 {
-  "version": 202,
-  "publishedAt": "2026-12-14T16:56:58.935Z",
+  "version": 203,
+  "publishedAt": "2026-12-16T14:48:57.211Z",
   "packs": {
     "heroes": [
       {
@@ -16402,25 +16402,6 @@
         "match": {
           "equipLevelMin": 1
         },
-        "added": "2026-12-14"
-      },
-      {
-        "id": "ascend-gear-2",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Gear 2★ → 3★ ascension cost",
-        "status": "missing",
-        "priority": 2,
-        "detail": "The Spinel and Crystal needed to take a Gear piece from 2★ to 3★ are not recorded.",
-        "where": "Lord Info → Gear → tap a 2★ piece → Ascend.",
-        "capture": [
-          "The piece and its current stars",
-          "The Spinel and Crystal amounts needed"
-        ],
-        "records": [
-          "gear",
-          "ascend:gear"
-        ],
         "added": "2026-12-14"
       },
       {

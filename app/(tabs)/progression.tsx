@@ -8,7 +8,7 @@ import { PIECES, RUNE_NAMES, SLOTS, TOTEM_TROOP, forTroop, pickFocus, pieceKey }
 import { Castle, Calculator, Feather, Gem, Pencil, ScanLine, Shield, Sparkles } from 'lucide-react-native';
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
 import {
-  buildings, CITADEL_MAX, citadelEffects, citadelLevels, dragonExpItems, dragonLair, draconicStones, gearSlots, gearStages, gloryBuildings, holystoneNotes, holystoneSets, runeExtras, runeSets,
+  buildings, CITADEL_MAX, citadelEffects, citadelLevels, dragonExpItems, dragonLair, draconicStones, gearSlots, gearStages, gloryBuildings, holystoneNotes, holystoneSets, runeExtras, runeSets, ESSENCE_POINTS_NOTE, runeInGame, gearInGame,
   totemEnergyTiers, totemSets, upgradeTable, buildingCosts,
 } from '@/data/seed';
 import type { CitadelLevel } from '@/types/game';
@@ -435,6 +435,8 @@ function GearView({ focus }: { focus: TroopFocus }) {
           { key: 'd', title: 'DEF / HP', render: (r) => r.defense, color: (r) => (r.defense === focus ? troopColors[focus as Exclude<TroopFocus, 'All'>] : undefined) },
         ]} />
         <Text style={[type.caption, { marginTop: space.sm }]}>Each slot helps two troop types, so each type has 4 slots that help it. Gear comes from the Alliance shop, VIP levels and packs.</Text>
+        <Text style={[type.caption, { marginTop: 4 }]}>{ESSENCE_POINTS_NOTE}</Text>
+        {gearInGame.map((t) => <Text key={t} style={[type.caption, { marginTop: 4 }]}>{t}</Text>)}
         {gearStages.map((g) => <Text key={g.name} style={[type.caption, { marginTop: 4 }]}><Text style={{ fontWeight: '700', color: palette.text }}>{g.name}</Text>{` (${g.material}): ${g.description}`}</Text>)}
       </>
     )} />
@@ -448,6 +450,8 @@ function RunesView({ focus }: { focus: TroopFocus }) {
       <>
         {runeSets.map((r) => <Text key={r.name} style={[type.body, { marginBottom: 2, opacity: relevant(focus, r.focus) ? 1 : 0.5 }]}>{`${r.name} rune → ${r.focus === 'All' ? 'every troop type' : r.focus}`}</Text>)}
         <Text style={[type.caption, { marginTop: space.sm }]}>6 sets of 4 runes. Unlocks at Weapon Forge Lv. 8; Troop runes at Lv. 15.</Text>
+        <Text style={[type.caption, { marginTop: 4 }]}>{ESSENCE_POINTS_NOTE}</Text>
+        {runeInGame.map((t) => <Text key={t} style={[type.caption, { marginTop: 4 }]}>{t}</Text>)}
       </>
     )} />
   );
@@ -460,6 +464,7 @@ function TotemsView(_: { focus: TroopFocus }) {
       <>
         <Text style={type.body}>Bear → Infantry · Eagle → Archer · Wolf → Cavalry</Text>
         <Text style={[type.caption, { marginTop: 4 }]}>{`Sets unlock at Weapon Forge Lv. ${totemSets.map((t) => t.forgeLevel).join(', ')} (Sets ${totemSets.map((t) => t.set).join(', ')}).`}</Text>
+        <Text style={[type.caption, { marginTop: 4 }]}>{ESSENCE_POINTS_NOTE}</Text>
         {totemEnergyTiers.map((t) => <Text key={t} style={[type.caption, { marginTop: 4 }]}>{t}</Text>)}
       </>
     )} />
