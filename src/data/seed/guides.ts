@@ -5,6 +5,11 @@ import { eventPagesGuide } from './guideEventPages';
 import { showdownGuide } from './guideShowdown';
 import { mapAppearanceGuide } from './guideMapAppearance';
 import { speedupsGuide } from './guideSpeedups';
+import { farmAccountGuide } from './guideFarmAccount';
+import { luckySpinsGuide } from './guideLuckySpins';
+import { shadowExpeditionGuide } from './guideShadowExpedition';
+import { wonderHouseGuide } from './guideWonderHouse';
+import { abyssShopGuide } from './guideAbyssShop';
 import { hivePlannerGuide } from './guideHivePlanner';
 import type { ChecklistTemplateItem, Guide } from '@/types/game';
 
@@ -450,6 +455,11 @@ export const guides: Guide[] = [
   showdownGuide,
   mapAppearanceGuide,
   speedupsGuide,
+  farmAccountGuide,
+  luckySpinsGuide,
+  shadowExpeditionGuide,
+  wonderHouseGuide,
+  abyssShopGuide,
   hivePlannerGuide,
 ];
 
