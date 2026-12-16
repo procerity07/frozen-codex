@@ -563,7 +563,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   // What gets cleared: everything in the area, or only castles ('castles' keeps the buildings already there).
   // An alliance has one fort, gate, gather, warehouse and hospital: a new layout with buildings moves them here.
   const single = new Set<PieceKind>(['fort', 'gate', 'gather', 'warehouse', 'hospital']);
-  const kept = h.pieces.filter((p) => (what === 'castles' ? !touches(p) || p.kind !== 'member' : !touches(p) && !single.has(p.kind)));
+  // Tiles the player marked blocked are never cleared or built on (Clear area or the eraser removes them).
+  const kept = h.pieces.filter((p) => p.kind === 'blocked' || (what === 'castles' ? !touches(p) || p.kind !== 'member' : !touches(p) && !single.has(p.kind)));
   const keptMembers = kept.filter((p) => p.kind === 'member');
   const keptNames = new Set(keptMembers.filter((p) => p.name).map((p) => p.name!.toLowerCase()));
   const room = Math.max(0, MAX_MEMBERS - keptMembers.length);
@@ -718,8 +719,9 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       let best: { sl: typeof slots[number]; g: number; d: number } | null = null;
       for (const sl of slots) {
         if (used.has(sl) || byGate(sl) || forestTerr(sl) || !inCov(cov, sl)) continue; // never beside the gate; only inside green
-        const t = new Set(cov); coverAt(t, sl.col, sl.row);
-        let g = 0; for (const x of need) if (x !== sl && !inCov(cov, x) && inCov(t, x)) g++;
+        // Green with this outpost added, tested tile by tile without copying the set.
+        const inT = (c: number, r: number) => cov.has(key(c, r)) || (c >= sl.col - before && c <= sl.col + after && r >= sl.row - before && r <= sl.row + after && !otherAt(h, c, r));
+        let g = 0; for (const x of need) if (x !== sl && !inCov(cov, x) && inT(x.col, x.row) && inT(x.col + 1, x.row) && inT(x.col, x.row + 1) && inT(x.col + 1, x.row + 1)) g++;
         let f = 0; for (let c = sl.col - before; c <= sl.col + after; c++) for (let r = sl.row - before; r <= sl.row + after; r++) if (fz(c, r)) f++;
         const sc = g - f / (span * span); const d = Math.abs(sl.u + 1 - U / 2) + sl.v * 0.1;
         if (sc > 0 && (!best || sc > best.g || (sc === best.g && d < best.d))) best = { sl, g: sc, d };
@@ -739,25 +741,59 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       for (let grew = true; grew && left.length; ) { grew = false; for (let i = 0; i < left.length; i++) if (inCov(t, left[i]!)) { coverAt(t, left[i]!.col, left[i]!.row); left.splice(i--, 1); grew = true; } }
       return left.length === 0;
     };
+    // Scoring a set of outposts is the slow part of a layout, and the search below asks about the same sets again
+    // and again: per-spot facts are worked out once, and each set's score is remembered.
+    const tierOf = new Map(slots.map((sl) => [sl, tier(sl)])), coreOf = new Set(slots.filter(inCore));
+    const prefOrder = [...slots].sort((p, q) => tierOf.get(p)! - tierOf.get(q)! || nearC(p) - nearC(q)); // same order the castles take
+    const fzBase = [...baseCov].filter((k) => fz(Math.floor(k / 1000), k % 1000)).length;
+    const scoreMemo = new Map<number | string, number>(); const slotIx = new Map(slots.map((sl, i) => [sl.col * 1000 + sl.row, i]));
     const evalSet = (ops: { col: number; row: number }[]) => {
-      if (!chained(ops)) return -Infinity;
-      const t = new Set(baseCov); ops.forEach((o) => coverAt(t, o.col, o.row));
+      const ix = ops.map((o) => slotIx.get(o.col * 1000 + o.row) ?? -1).sort((a, b) => a - b);
+      let id: number | string = 0; // up to five spots (of fewer than 1023) fit exactly in one number
+      if (ix.length <= 5 && ix.every((x) => x >= 0 && x < 1023)) for (const x of ix) id = id * 1024 + x + 1; else id = ops.map((o) => o.col * 1000 + o.row).sort((a, b) => a - b).join();
+      const hit = scoreMemo.get(id); if (hit !== undefined) return hit;
+      const sc = scoreSet(ops); scoreMemo.set(id, sc); return sc;
+    };
+    // Tiles numbered once, so a set's green is a stamp per tile instead of a copied set.
+    const dIx = new Map<number, number>(); const dense = (k: number) => { let x = dIx.get(k); if (x === undefined) { x = dIx.size; dIx.set(k, x); } return x; };
+    baseCov.forEach((k) => dense(k));
+    const coverD = new Map<object, number[]>(), tilesD = new Map<object, number[]>();
+    for (const sl of slots) {
+      const cl: number[] = []; for (let c = sl.col - before; c <= sl.col + after; c++) for (let r = sl.row - before; r <= sl.row + after; r++) if (!otherAt(h, c, r)) cl.push(dense(key(c, r)));
+      coverD.set(sl, cl); tilesD.set(sl, [dense(key(sl.col, sl.row)), dense(key(sl.col + 1, sl.row)), dense(key(sl.col, sl.row + 1)), dense(key(sl.col + 1, sl.row + 1))]);
+    }
+    const isBase = new Uint8Array(dIx.size), fzD = new Uint8Array(dIx.size), stamp = new Int32Array(dIx.size); let gen = 0;
+    baseCov.forEach((k) => { isBase[dIx.get(k)!] = 1; });
+    dIx.forEach((x, k) => { if (fz(Math.floor(k / 1000), k % 1000)) fzD[x] = 1; });
+    const scoreSet = (ops: { col: number; row: number }[]) => {
+      // Chained (each outpost inside green already there) while stamping the green each one adds.
+      gen++; let f = fzBase; const left = [...ops];
+      const inT = (sl: object) => tilesD.get(sl)!.every((x) => isBase[x] || stamp[x] === gen);
+      for (let grew = true; grew && left.length; ) {
+        grew = false;
+        for (let i = 0; i < left.length; i++) {
+          const o = left[i]!; if (!tilesD.has(o) || !inT(o)) continue;
+          for (const x of coverD.get(o)!) if (!isBase[x] && stamp[x] !== gen) { stamp[x] = gen; if (fzD[x]) f++; }
+          left.splice(i--, 1); grew = true;
+        }
+      }
+      if (left.length) return -Infinity;
+      const opAt = new Set(ops.map((o) => o.col * 1000 + o.row)); const isOp = (x: { col: number; row: number }) => opAt.has(x.col * 1000 + x.row);
       // The castles go in the front-most slots, so count those (plus room for the three buildings).
       // A gap in the front rows (along the forest, round the gate) counts three times as much as one further back.
       // Castles round the gate and along the front are always placed; the rest go in the front-most spots.
-      const free2 = slots.filter((x) => !ops.some((o) => o.col === x.col && o.row === x.row));
       // Same choice as the castles below: gate ring, gate zone, forest rows, then outwards.
-      const sel = free2.filter((sl) => inCov(t, sl) || inCore(sl) || tier(sl) === 2).sort((p, q) => tier(p) - tier(q) || nearC(p) - nearC(q)).slice(0, want + 3);
-      let n = 0; for (const sl of sel) n += inCov(t, sl) ? (tier(sl) <= 2 ? 3 : 1) : -6;
-      for (const sl of slots) if (inCore(sl) && !sel.includes(sl) && !ops.some((o) => o.col === sl.col && o.row === sl.row)) n -= 2; // gaps by the gate
+      const sel = new Set<typeof slots[number]>();
+      for (const sl of prefOrder) { if (sel.size >= want + 3) break; if (!isOp(sl) && (inT(sl) || coreOf.has(sl) || tierOf.get(sl) === 2)) sel.add(sl); }
+      let n = 0; for (const sl of sel) n += inT(sl) ? (tierOf.get(sl)! <= 2 ? 3 : 1) : -6;
+      for (const sl of coreOf) if (!sel.has(sl) && !isOp(sl)) n -= 2; // gaps by the gate
       if (byForest) for (const o of ops) if (((o as unknown as { v?: number }).v ?? 99) < 2) n -= 2; // castles, not outposts, along the forest
-      let f = 0; for (const k of t) if (fz(Math.floor(k / 1000), k % 1000)) f++;
       // Tie-break: outposts that add nothing stay close to the hive instead of wandering off.
       let far = 0; for (const o of ops) { const x = o as unknown as { u?: number; v?: number }; if (x.u !== undefined && x.v !== undefined) far += Math.abs(x.u + 1 - cu) + Math.abs(x.v + 1 - cv); }
       // Outposts not side by side, and as many spare castle spots inside green as possible (room to grow).
       let adj = 0; const oo = ops as unknown as { u?: number; v?: number }[];
       for (let i = 0; i < oo.length; i++) for (let j = i + 1; j < oo.length; j++) { const p = oo[i]!, q = oo[j]!; if (p.u !== undefined && q.u !== undefined && Math.max(Math.abs(p.u - q.u), Math.abs(p.v! - q.v!)) <= 2) adj++; }
-      let room = 0; for (const sl of free2) if (inCov(t, sl)) room++;
+      let room = 0; for (const sl of slots) if (!isOp(sl) && inT(sl)) room++;
       return n * 1000 - adj * 4000 + room * 10 - f - far;
     };
     // Always look for the full set of outposts: the greedy pass can stop early on a small hive.

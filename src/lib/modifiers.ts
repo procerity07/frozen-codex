@@ -84,6 +84,8 @@ export function deriveBase(e: Pick<Evidence, 'activity' | 'observed' | 'context'
     const pct = sum(e.modifiers, 'costPct', e.observed.resource); const flat = sum(e.modifiers, 'costFlat', e.observed.resource);
     if (pct >= 100) return { reason: 'A 100% cut leaves nothing to work back from.' };
     const m = 1 - pct / 100; const shown = v + flat;
+    // A shown cost of 0 with a flat cut only says the cut covered it: any base up to this one fits.
+    if (v === 0 && flat > 0) return { reason: `Shown as 0 after a flat cut of ${flat}: any base from 0 to ${Math.ceil((flat + 0.5) / m - 1e-9) - 1} fits, so it is kept as observed evidence.` };
     // round(base × m) = shown  ⇔  shown − 0.5 ≤ base × m < shown + 0.5
     const min = Math.ceil((shown - 0.5) / m - 1e-9); const max = Math.ceil((shown + 0.5) / m - 1e-9) - 1;
     return min <= max ? { range: { min, max } } : { reason: 'No whole base value fits; the bonuses may be wrong.' };

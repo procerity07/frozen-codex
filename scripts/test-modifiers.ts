@@ -25,6 +25,12 @@ t('incomplete or unconfirmed modifiers: no base', () => {
   assert.ok('reason' in deriveBase(ev('x', 900_000, { modifiers: [] })));
   assert.ok('reason' in deriveBase(ev('y', 900_000, { modifiers: [pct(10, 'hero', false)] })));
 });
+t('a cost shown as 0 after a flat cut gives no exact base', () => {
+  assert.equal(applyCost(60, 0, 100), 0);
+  const flat = { source: 'event', kind: 'costFlat' as const, value: 100, confirmed: true };
+  const r = deriveBase(ev('z', 0, { modifiers: [flat] }));
+  assert.ok('reason' in r && /0 to 100/.test(r.reason));
+});
 t('several bonuses add up (verified for buildings), flat after percentage', () => {
   // 1,000,000 × (1 − 0.05 − 0.10) = 850,000, then −20,000 flat = 830,000
   assert.equal(applyCost(1_000_000, 15, 20_000), 830_000);

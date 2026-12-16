@@ -4,7 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import { relocationRows, relocationText } from '@/lib/hive';
 import { downloadHiveImage, printRelocation } from '@/lib/hiveImage';
 import { useDesktop } from '@/lib/layout';
-import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import Svg, { Circle, G, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { useIsFocused } from 'expo-router';
@@ -264,6 +264,7 @@ export default function HivePlanner() {
   const [area, setArea] = useState<null | 'start' | { col: number; row: number }>(null);
   const [corners, setCorners] = useState({ nwx: 0, nwy: 0, sex: 0, sey: 0 });
   const [layoutWhat, setLayoutWhat] = useState<LayoutWhat>('all');
+  const [busy, setBusy] = useState(false); // working out an auto layout
   const [memberCount, setMemberCount] = useState(0); // 0: go by the member list (or 100 numbered spots without one)
   const defOpts = {};
   // Colour key and help text fold away so the map gets most of a phone screen.
@@ -503,17 +504,22 @@ export default function HivePlanner() {
       const box: Area = { col0: Math.max(0, Math.min(p.col, q.col)), row0: Math.max(0, Math.min(p.row, q.row)), col1: Math.min(hive.cols, Math.max(p.col, q.col) + 1), row1: Math.min(hive.rows, Math.max(p.row, q.row) + 1) };
       setArea(null);
       if (areaFor === 'other') { setPendingOther(box); return; }
-      const res = autoLayout(hive, box, layoutWhat, memberCount > 0 ? memberCount : undefined, defOpts);
-      if (!res.ok) { Alert.alert('Area too small', 'There is no open ground for the fort there. Pick a bigger area, away from the forest.'); return; }
-      const parts = [
-        layoutWhat !== 'castles' ? `Gate facing ${hasRef ? 'the forest' : 'the front'} with castles on every side, a row of castles, then the fort; gather with warehouse and hospital, and ${res.outposts} outpost${res.outposts === 1 ? '' : 's'}.` : '',
-        layoutWhat !== 'buildings' ? `${res.castles} castle${res.castles === 1 ? '' : 's'} in list order, row by row from the forest (or gate) side${res.castles > waiting.length ? ' (spots past your list are named "Spot 1", "Spot 2"… to rename or fill later)' : ''}.` : '',
-        res.uncovered ? `${res.uncovered} castle${res.uncovered === 1 ? ' is' : 's are'} outside outpost territory. You can have at most ${MAX_OUTPOSTS} outposts, so try a more compact area or move castles closer together.` : '',
-        res.short ? `${res.short} did not fit.` : '',
-        layoutWhat !== 'buildings' && res.room ? `Room inside green for ${Math.min(res.room, MAX_MEMBERS)} castle${res.room === 1 ? '' : 's'} with these outposts, so the alliance can grow.` : '',
-        'Anything already in the area is replaced (Undo brings it back).',
-      ].filter(Boolean).join(' ');
-      Alert.alert('Lay out here?', parts, [{ text: 'Cancel', style: 'cancel' }, { text: 'Lay out', onPress: () => commit(res.hive) }]);
+      // A full layout can take a moment on a phone: show that it is working, then work it out.
+      setBusy(true);
+      setTimeout(() => {
+        let res: ReturnType<typeof autoLayout>;
+        try { res = autoLayout(hive, box, layoutWhat, memberCount > 0 ? memberCount : undefined, defOpts); } finally { setBusy(false); }
+        if (!res.ok) { Alert.alert('Area too small', 'There is no open ground for the fort there. Pick a bigger area, away from the forest.'); return; }
+        const parts = [
+          layoutWhat !== 'castles' ? `Gate facing ${hasRef ? 'the forest' : 'the front'} with castles on every side, a row of castles, then the fort; gather with warehouse and hospital, and ${res.outposts} outpost${res.outposts === 1 ? '' : 's'}.` : '',
+          layoutWhat !== 'buildings' ? `${res.castles} castle${res.castles === 1 ? '' : 's'} in list order, row by row from the forest (or gate) side${res.castles > waiting.length ? ' (spots past your list are named "Spot 1", "Spot 2"… to rename or fill later)' : ''}.` : '',
+          res.uncovered ? `${res.uncovered} castle${res.uncovered === 1 ? ' is' : 's are'} outside outpost territory. You can have at most ${MAX_OUTPOSTS} outposts, so try a more compact area or move castles closer together.` : '',
+          res.short ? `${res.short} did not fit.` : '',
+          layoutWhat !== 'buildings' && res.room ? `Room inside green for ${Math.min(res.room, MAX_MEMBERS)} castle${res.room === 1 ? '' : 's'} with these outposts, so the alliance can grow.` : '',
+          'Anything already in the area is replaced, except tiles you marked blocked (Undo brings it back).',
+        ].filter(Boolean).join(' ');
+        Alert.alert('Lay out here?', parts, [{ text: 'Cancel', style: 'cancel' }, { text: 'Lay out', onPress: () => commit(res.hive) }]);
+      }, 30);
     }
   };
 
@@ -915,10 +921,18 @@ export default function HivePlanner() {
           onSave={(h) => { commit(h); setEditing(null); }}
           onMove={(p) => { setEditing(null); setMoving(p); }} />
       ) : null}
+      {busy ? (
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.35)' }}>
+          <View style={{ backgroundColor: palette.surface, padding: space.lg, borderRadius: 12, alignItems: 'center', gap: space.sm }}>
+            <ActivityIndicator color={palette.cyan} />
+            <Text style={[type.body, { color: palette.text }]}>Working out the layout…</Text>
+          </View>
+        </View>
+      ) : null}
       <MembersSheet open={panel === 'members'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
         onTemplate={(h) => Alert.alert('Build a full hive?', 'This lays out a full hive around the middle of the screen (anything already there is replaced) and places your members in list order. Undo brings the old layout back.', [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Build', onPress: () => { const r = applyTemplate(h, centerTile(), defOpts); if (r.ok) commit(r.hive); else Alert.alert('No room here', 'Scroll to open grass, away from the forest, and try again.'); setPanel('none'); } },
+          { text: 'Build', onPress: () => { setPanel('none'); setBusy(true); setTimeout(() => { let r: ReturnType<typeof applyTemplate>; try { r = applyTemplate(h, centerTile(), defOpts); } finally { setBusy(false); } if (r.ok) commit(r.hive); else Alert.alert('No room here', 'Scroll to open grass, away from the forest, and try again.'); }, 30); } },
         ])}
         onFill={(h) => { const r = fillSpots(h); if (!r.filled) { Alert.alert('Nothing to fill', 'There are no "Spot" castles left, or every name on your list is already placed.'); return; } commit(r.hive); setPanel('none'); }} />
       <SettingsSheet open={panel === 'settings'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
