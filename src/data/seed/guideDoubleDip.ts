@@ -1,0 +1,73 @@
+import type { Guide } from '@/types/game';
+
+/** Community guide by Bestsmoky, reproduced with credit. Text follows the original document. */
+export const doubleDipGuide: Guide = {
+  id: "double-dip-lylia-bestsmoky",
+  title: "Double Dip Lylia",
+  summary: "Double Dip Royal Arms Race (Lylia) With Ace Lord · By Bestsmoky",
+  doc: {
+    kicker: "Quick Tip",
+    subtitle: "Quick Tip: Double Dip Royal Arms Race (Lylia) With Ace Lord",
+    tagline: "Time your training buffs around the Thursday 16:00 UTC Lylia reset in Ace Week. Written by Bestsmoky",
+    author: 'Bestsmoky',
+    updated: '16 December 2026',
+    footer: 'Community guide written by Bestsmoky, reproduced with credit.',
+  },
+  sections: [
+    { heading: "Quick Tip: Double Dip Royal Arms Race (Lylia) With Ace Lord", points: [], blocks: [
+      { p: "If you're looking to maximize your Royal Arms Race (Lylia) points during Ace Week, there is a very specific timing trick that lets you triple dip your Army Training progress across multiple events." },
+      { p: "And yes—even if you're an Archer or Infantry main, you should take advantage of this timing. You don't need to be a specific troop type to benefit from the training rewards." },
+      { p: "The key is timing your training speedups and cost reductions around the 16:00 UTC Lylia reset on Thursday of Ace Week." },
+    ] },
+    { heading: "The Thursday Setup", points: [], blocks: [
+      { p: "Thursday of Ace Week is especially valuable because there are multiple events rewarding Army Training around the same time." },
+      { p: "The goal is to start your training before the Lylia reset so that the same training completion can count toward multiple objectives." },
+      { h: "At 15:30 UTC" },
+      { p: "About 30 minutes before the Lylia reset, activate:" },
+      { ul: ["A 1-hour Training Speedup skill", "A Training Cost Reduction skill"] },
+      { p: "Then complete your current Army Training." },
+      { p: "This allows the training to contribute to three different objectives:" },
+      { ul: ["The current Lylia/Royal Arms Race round", "Ace Lord Army Training points", "Army Expansion rewards"] },
+      { p: "This is your first major \"triple dip.\"" },
+    ] },
+    { heading: "Wait for the 16:00 UTC Reset", points: [], blocks: [
+      { p: "At 16:00 UTC, Lylia resets into the next round." },
+      { p: "This is where the timing becomes especially useful." },
+      { p: "There is a chance that the new Lylia round will again contain Soldier Training as one of its objectives." },
+      { p: "If it does, you can continue using the 1-hour Training Speedup and Cost Reduction skills that you activated before the reset." },
+      { p: "Because those skills remain active for one hour, you can continue training immediately after the 16:00 UTC reset without needing to activate another set." },
+      { p: "That means the same one-hour skill window can potentially help you earn points in another Lylia Soldier Training round while also progressing through Ace Lord." },
+    ] },
+    { heading: "Why This Timing Works", points: [], blocks: [
+      { p: "The Soldier Training objective for Lylia commonly appears during the second and third rounds of the event." },
+      { p: "That makes Thursday's 16:00 UTC reset an excellent opportunity to catch another Soldier Training round." },
+      { p: "The basic timeline looks like this:" },
+      { h: "15:30 UTC" },
+      { p: "→ Activate 1-hour Training Speedup + Training Cost Reduction" },
+      { p: "→ Complete Army Training" },
+      { p: "→ Lylia + Ace Lord + Army Expansion" },
+      { h: "16:00 UTC" },
+      { p: "→ Lylia resets" },
+      { p: "→ Check the new Lylia objective" },
+      { p: "→ If Soldier Training appears, continue training while your 1-hour skills are still active" },
+      { p: "→ Earn additional Lylia + Ace Lord progress" },
+    ] },
+    { heading: "Don't Ignore This Just Because You're Archer or Infantry", points: [], blocks: [
+      { p: "A common mistake is thinking this strategy is only useful for players who specialize in the troop type featured in a particular training objective." },
+      { p: "That's not the case." },
+      { p: "The value comes from the timing of the training, not your main troop type." },
+      { p: "If you're an Archer main, Infantry main, or another troop specialization, you should still take advantage of the opportunity to double or triple dip your training rewards." },
+      { p: "You're going to train troops eventually anyway, so the goal is to make that training count toward as many events as possible." },
+    ] },
+    { heading: "Final Tip", points: [], blocks: [
+      { p: "Thursday at 15:30 UTC is the time to remember." },
+      { p: "Before the 16:00 UTC Lylia reset, activate your 1-hour training buffs and complete your Army Training." },
+      { p: "Then immediately check the new Lylia round after reset." },
+      { p: "If Soldier Training appears, keep going while your buffs are still active." },
+      { p: "The ideal scenario lets you squeeze points out of:" },
+      { ul: ["Current Lylia Soldier Training", "Ace Lord", "Army Expansion", "The next Lylia Soldier Training round"] },
+      { p: "That's an enormous amount of value from a single one-hour training window." },
+      { p: "Pay attention to the timing of the windows—train troops when the events are stacked." },
+    ] },
+  ],
+};

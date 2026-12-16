@@ -18,6 +18,9 @@ import { holystoneGuide } from './guideHolystone';
 import { medicalTentGuide } from './guideMedicalTent';
 import { heroSkinsGuide } from './guideHeroSkins';
 import { allianceShopGuide } from './guideAllianceShop';
+import { arcanePuzzleGuide } from './guideArcanePuzzle';
+import { doubleDipGuide } from './guideDoubleDip';
+import { staminaEventGuide } from './guideStaminaEvent';
 import { hivePlannerGuide } from './guideHivePlanner';
 import type { ChecklistTemplateItem, Guide } from '@/types/game';
 
@@ -476,6 +479,9 @@ export const guides: Guide[] = [
   medicalTentGuide,
   heroSkinsGuide,
   allianceShopGuide,
+  arcanePuzzleGuide,
+  doubleDipGuide,
+  staminaEventGuide,
   hivePlannerGuide,
 ];
 
