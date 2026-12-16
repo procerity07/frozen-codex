@@ -393,6 +393,7 @@ export const totemSets: TotemSet[] = [
 export const totemEnergyTiers = [
   'In-game (6★ Eagle Totem): +14 → +15 takes 46.8% → 51.5% (power 499,000 → 569,000); +15 → +16 takes 51.5% → 57% (power 569,000 → 649,000).',
   'In-game (6★ Wolf Totem): +16 → +17 takes 57% → 62.4% (power 649,000 → 759,000).',
+  'In-game 6★ → 7★ ascension (Wolf Totem +16): 1,000 Spinel and 200 Crystal; power 649,000 → 702,000; each stat +57% → +72%; unlocks Modification. Enhance level is kept.',
   'Per-level bonus: +1% at level 1 rising to +100% at level 10 (power requirement 1,000 to 200,000).',
   'Enhancement example: Lv. 16 at max stars = 57%; Lv. 35 at max stars = 347%.',
   'Energy Stone modification tiers: not verified.',
