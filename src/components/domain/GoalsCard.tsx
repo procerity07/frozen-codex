@@ -14,21 +14,21 @@ import { palette, space, type } from '@/theme';
 import { Card, ProgressBar, Row } from '@/components/ui';
 
 /** Home: progress toward the targets already set in the Citadel Planner and Equipment pages. Hidden until one is set. */
-export function GoalsCard() {
+export interface GoalRow { key: string; icon: typeof Castle; color: string; title: string; detail: string; ratio: number | null; href: Href; kind: 'citadel' | 'equipment' | 'hero' }
+/** Every development goal the player has set (Citadel target, equipment goals, hero wishlist), with progress from their own entries. */
+export function useGoalRows(): GoalRow[] {
   const c = useAppStore((s) => s.citadel);
   const wish = useAppStore((s) => s.wishlist);
-  const desktop = useDesktop();
-  const [all, setAll] = useState(false);
   const roster = useAppStore((s) => s.roster);
   const [heroes, setHeroes] = useState<Hero[]>([]);
   useEffect(() => { if (Object.keys(wish).length) listHeroes().then(setHeroes).catch(() => undefined); }, [Object.keys(wish).length]);
-  const rows: { key: string; icon: typeof Castle; color: string; title: string; detail: string; ratio: number | null; href: Href }[] = [];
+  const rows: GoalRow[] = [];
   if (c.levelSet && c.to > c.from) {
     const next = citadelLevels.find((l) => l.level === c.from + 1);
     const req = next?.requires ?? [];
     const met = req.filter((r) => (c.buildingLevels?.[BUILDING_ID[r.building] ?? ''] ?? 0) >= r.level).length;
     rows.push({
-      key: 'citadel', icon: Castle, color: palette.gold, title: `Reach Citadel ${c.to}`, href: '/tools/citadel',
+      key: 'citadel', kind: 'citadel', icon: Castle, color: palette.gold, title: `Reach Citadel ${c.to}`, href: '/tools/citadel',
       detail: req.length ? `Citadel ${c.from} now · ${met} of ${req.length} building requirements met for Citadel ${c.from + 1}` : `Citadel ${c.from} now`,
       ratio: req.length ? met / req.length : 0,
     });
@@ -38,7 +38,7 @@ export function GoalsCard() {
     const tracked = keys.filter((k) => c.pieceLevels?.[k] !== undefined);
     if (!tracked.length) continue;
     const done = tracked.filter((k) => (c.pieceLevels![k] ?? 0) >= goal).length;
-    rows.push({ key: kind, icon: Shield, color: palette.cyan, title: `${EQUIP_NAME[kind] ?? kind} to Lv. ${goal}`, href: '/progression?view=Equipment' as Href, detail: `${done} of ${tracked.length} recorded pieces at Lv. ${goal}`, ratio: done / tracked.length });
+    rows.push({ key: kind, kind: 'equipment', icon: Shield, color: palette.cyan, title: `${EQUIP_NAME[kind] ?? kind} to Lv. ${goal}`, href: '/progression?view=Equipment' as Href, detail: `${done} of ${tracked.length} recorded pieces at Lv. ${goal}`, ratio: done / tracked.length });
   }
   for (const [id, w0] of Object.entries(wish)) {
     const w = { ...w0, enhancement: Math.min(w0.enhancement, maxEnhancement(w0.stars)) };
@@ -50,9 +50,16 @@ export function GoalsCard() {
     const st = e ? Math.max(0, w.stars - e.stars) : 0, en = e ? Math.max(0, w.enhancement - e.enhancement) : 0;
     const left = [st ? `${st} star promotion${st > 1 ? 's' : ''}` : null, en ? `${en} enhancement level${en > 1 ? 's' : ''}` : null].filter(Boolean).join(' and ');
     const ratio = e && !st && !en ? 1 : null;
-    rows.push({ key: `w-${id}`, icon: Star, color: palette.gold, title: `${h.name}${parts ? ` to ${parts}` : ''}`, href: `/hero/${id}` as Href,
+    rows.push({ key: `w-${id}`, kind: 'hero', icon: Star, color: palette.gold, title: `${h.name}${parts ? ` to ${parts}` : ''}`, href: `/hero/${id}` as Href,
       detail: !e ? 'Not owned yet' : `Now ${e.stars}★ +${e.enhancement} · ${left ? `Left: ${left}` : 'Goal reached'}`, ratio });
   }
+  return rows;
+}
+
+export function GoalsCard() {
+  const desktop = useDesktop();
+  const [all, setAll] = useState(false);
+  const rows = useGoalRows();
   if (!rows.length) return null;
   // Unfinished goals first; Home shows three unless expanded (desktop shows all).
   const sorted = [...rows].sort((a, b) => Number((a.ratio ?? 0) >= 1) - Number((b.ratio ?? 0) >= 1));

@@ -176,6 +176,7 @@ export default function SettingsScreen() {
           )}
         </View>
         {appCheck?.status === 'error' ? <Text style={[type.caption, { marginTop: space.sm, color: palette.danger }]}>{appCheck.message}</Text> : null}
+        {s.setupHidden ? <View style={{ marginTop: space.sm }}><Button variant="ghost" label="Show setup steps on Home again" onPress={() => useAppStore.setState({ setupHidden: false })} /></View> : null}
         {hasWhatsNew() ? <View style={{ marginTop: space.sm }}><Button icon={Sparkles} variant="ghost" label={`What's new in v${CURRENT_VERSION}`} onPress={() => setNotesOpen(true)} /></View> : null}
       </Card>
       </>) : null}

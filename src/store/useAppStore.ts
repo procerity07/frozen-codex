@@ -11,6 +11,7 @@ import type { AllianceTime } from '@/lib/allianceTimes';
 import { weekIndex } from '@/lib/time';
 import type { BuildBonuses, ResourceKey } from '@/lib/calculators';
 import type { CurioQuality } from '@/types/game';
+import { DEFAULT_LAYOUT, move, normaliseLayout, type HomeLayout } from '@/lib/homeLayout';
 import type { EventMotion } from '@/lib/sceneMotion';
 import { DEFAULT_ARMOURY_PREFS, EMPTY_PLANS, type ArmouryInventory, type ArmouryPlans, type ArmouryPrefs } from '@/lib/armoury';
 import { DEFAULT_LIBRARY_PREFS, EMPTY_LIBRARY, withLibraryDefaults, type LibraryPrefs, type LibraryState } from '@/lib/library';
@@ -113,6 +114,14 @@ export interface AppState {
   setEventMotion: (m: EventMotion) => void;
   /** Home banner animation on this device: 'auto' follows reduced motion and data saver. */
   kingdomMotion: EventMotion;
+  /** Home: completed or dismissed Today's Focus items (per profile). Each entry expires at its reset or event boundary. */
+  homeFocus: Record<string, { s: 'done' | 'dismissed'; exp: number }>;
+  setFocusState: (id: string, s: 'done' | 'dismissed' | null, exp: number) => void;
+  restoreFocus: () => void;
+  /** Home layout and goal pins (per profile). */
+  homeLayout: HomeLayout;
+  setHomeLayout: (p: Partial<HomeLayout>) => void;
+  moveFavouriteTool: (label: string, by: -1 | 1) => void;
   setKingdomMotion: (m: EventMotion) => void;
   setCodexPrefs: (p: CodexPrefs) => void;
   setWish: (heroId: string, w: { stars: number; enhancement: number } | null) => void;
@@ -221,6 +230,8 @@ export const defaultState: PersistedState = {
   armouryPrefs: DEFAULT_ARMOURY_PREFS,
   eventMotion: 'auto' as EventMotion,
   kingdomMotion: 'auto' as EventMotion,
+  homeFocus: {} as Record<string, { s: 'done' | 'dismissed'; exp: number }>,
+  homeLayout: DEFAULT_LAYOUT,
 };
 
 /** Profile bookkeeping: never part of a backup or share code. */
@@ -265,6 +276,16 @@ export const useAppStore = create<AppState>()(
       updateArmouryInventory: (op) => set({ armouryInventory: op({ ...get().armouryInventory }) }),
       setEventMotion: (eventMotion) => set({ eventMotion }),
       setKingdomMotion: (kingdomMotion) => set({ kingdomMotion }),
+      setFocusState: (id, st, exp) => {
+        const now = Date.now();
+        // Drop expired entries on every write so the map never grows without bound.
+        const next = Object.fromEntries(Object.entries(get().homeFocus ?? {}).filter(([k, v]) => v.exp > now && k !== id));
+        if (st) next[id] = { s: st, exp };
+        set({ homeFocus: next });
+      },
+      restoreFocus: () => set({ homeFocus: Object.fromEntries(Object.entries(get().homeFocus ?? {}).filter(([, v]) => v.s === 'done' && v.exp > Date.now())) }),
+      setHomeLayout: (p) => set({ homeLayout: normaliseLayout({ ...normaliseLayout(get().homeLayout), ...p }) }),
+      moveFavouriteTool: (label, by) => set({ favouritesSet: true, favouriteTools: move(get().favouriteTools, label, by) }),
       setArmouryPrefs: (p) => set({ armouryPrefs: { ...DEFAULT_ARMOURY_PREFS, ...get().armouryPrefs, ...p } }),
       removeFormation: (id) => { const n = { ...get().formations }; delete n[id]; set({ formations: n }); },
       setSpeedup: (m, qty) => set({ speedups: { ...get().speedups, [m]: Math.max(0, Math.floor(qty) || 0) } }),

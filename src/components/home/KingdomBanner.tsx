@@ -7,7 +7,8 @@
 import { memo, useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Hourglass, Pause, Play } from 'lucide-react-native';
+import { Hourglass, Pause, Pencil, Play } from 'lucide-react-native';
+import { router } from 'expo-router';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
@@ -93,7 +94,7 @@ function Fade({ dir }: { dir: 'x' | 'y' }) {
 
 /** Welcome text. Only the countdown line re-renders every second. */
 function Copy({ big }: { big?: boolean }) {
-  const s = useAppStore(useShallow((x) => ({ name: x.profiles.find((p) => p.id === x.activeProfile)?.name, citadel: x.citadel, troopFocus: x.troopFocus, anchor: x.aceLordAnchorWeek })));
+  const s = useAppStore(useShallow((x) => ({ name: x.realm?.lordName?.trim() || x.profiles.find((p) => p.id === x.activeProfile)?.name, citadel: x.citadel, troopFocus: x.troopFocus, anchor: x.aceLordAnchorWeek })));
   const day = useNow(60_000);
   const w = welcome({ name: s.name, citadelLevel: s.citadel?.from, citadelSet: s.citadel?.levelSet, troopFocus: s.troopFocus, cycle: cycleForDate(day, s.anchor) });
   return (
@@ -107,7 +108,14 @@ function Copy({ big }: { big?: boolean }) {
         <Text accessibilityRole="header" style={{ fontFamily: 'Cinzel_700Bold', color: IVORY, fontSize: big ? 30 : 22, lineHeight: big ? 38 : 30 }}>{w.greeting}</Text>
       )}
       {w.meta.length ? <Text style={[type.body, { color: palette.text, opacity: 0.92 }]}>{w.meta.join('  ·  ')}</Text> : null}
-      <ResetLine />
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: space.md }}>
+        <ResetLine />
+        <Pressable onPress={() => router.push('/profile' as never)} accessibilityRole="link" accessibilityLabel="Edit castle details" hitSlop={6}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6, minHeight: 28 }}>
+          <Pencil size={12} color={palette.textSecondary} />
+          <Text style={[type.caption, { color: palette.textSecondary }]}>Edit castle</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }

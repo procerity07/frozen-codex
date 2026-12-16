@@ -11,7 +11,7 @@ import { palette, space, type } from '@/theme';
 
 /** First steps that make the rest of the app personal. Each ticks itself off and links to where it is done. */
 function useSetupSteps() {
-  const s = useAppStore(useShallow((x) => ({ troopFocus: x.troopFocus, citadel: x.citadel, roster: x.roster, setupHidden: x.setupHidden })));
+  const s = useAppStore(useShallow((x) => ({ troopFocus: x.troopFocus, citadel: x.citadel, roster: x.roster, setupHidden: x.setupHidden, realm: x.realm, favouritesSet: x.favouritesSet })));
   const c = s.citadel;
   const citadelSet = citadelIsSet(c);
   const [linked, setLinked] = useState(false);
@@ -23,9 +23,12 @@ function useSetupSteps() {
     { done: Object.keys(c.pieceLevels ?? {}).length > 0, quick: false, label: 'Scan equipment screenshots', hint: 'Fastest way to fill in gear, runes and totems: take screenshots in the game and let the app read them.', go: '/tools/scan-equipment' },
     { done: Object.keys(c.buildingLevels ?? {}).length > 0, quick: false, label: 'Enter building levels', hint: 'Ticks off Citadel requirements and suggests what to build next.', go: '/tools/buildings' },
     { done: Object.keys(s.roster ?? {}).length > 0, quick: false, label: 'Set up your hero roster', hint: 'Used for upgrade tips and march suggestions.', go: '/tools/roster-setup' },
+    { done: !!(s.realm?.lordName || s.realm?.number || s.realm?.server), quick: false, extra: true, label: 'Add your lord name and realm', hint: 'Used for the welcome banner and gift code redeeming.', go: '/tools/settings' },
+    { done: !!s.favouritesSet, quick: false, extra: true, label: 'Pin your favourite tools', hint: 'Star tools on the Tools tab to put them on Home.', go: '/tools' },
     { done: linked, quick: false, label: 'Link another device', hint: 'Keep this profile the same on your phone and computer. No account needed.', go: '/tools/settings' },
   ] as const;
-  const left = steps.filter((x) => !x.done).length;
+  // Steps added later ('extra') never bring the card back for players who finished the original ones.
+  const left = steps.filter((x) => !x.done && !('extra' in x)).length;
   return { steps, left, hidden: s.setupHidden };
 }
 
@@ -42,7 +45,7 @@ export function GetStarted() {
     <Card accent={palette.cyan}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Text style={type.heading}>{steps.some((x) => x.quick && !x.done) ? 'Finish setting up' : 'Personalise further'}</Text>
-        <Text style={type.caption}>{`${steps.length - left} of ${steps.length} done`}</Text>
+        <Text style={type.caption}>{`${steps.filter((x) => x.done).length} of ${steps.length} done`}</Text>
       </Row>
       <Text style={[type.caption, { marginBottom: space.sm }]}>Optional. Each one makes more pages about your own castle.</Text>
       {steps.filter((x) => !x.done || !x.quick).map((x) => (
