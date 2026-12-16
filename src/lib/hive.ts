@@ -851,6 +851,26 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const must = open.filter((sl) => inCore(sl) || sl.v < 4);
     // Small hives: the ring round the gate first, then the spots closest to the gate and fort, so the hive stays compact.
     let pick0 = open.filter((sl) => inCov(cov, sl) || inCore(sl) || tier(sl) === 2).sort((p, q) => tier(p) - tier(q) || nearC(p) - nearC(q)).slice(0, want + 3);
+    // Away from the forest: grow the hive outwards from the gate and fort as one solid block, so no castle is left
+    // stranded away from the rest (the ring round the gate first, then the spot touching the most chosen pieces).
+    if (!byForest) {
+      const cand = open.filter((sl) => inCov(cov, sl) || byGate(sl));
+      const chosen: typeof slots = cand.filter(byGate);
+      const touch = (p: { u: number; v: number }, q: { u: number; v: number }, qs = 2) => { const du = q.u - p.u, dv = q.v - p.v; return (du === 2 || du === -qs) && dv > -qs && dv < 2 || (dv === 2 || dv === -qs) && du > -qs && du < 2; };
+      const fixed = [...used].map((x) => ({ u: x.u, v: x.v, s: 2 })).concat([{ u: G.u, v: G.v, s: 3 }, { u: F.u, v: F.v, s: 3 }]);
+      const cx = (G.u + F.u) / 2 + 1, cy = (G.v + F.v) / 2 + 1;
+      while (chosen.length < Math.min(want + 3, cand.length)) {
+        let best: typeof slots[number] | null = null, bs = -Infinity;
+        for (const sl of cand) {
+          if (chosen.includes(sl)) continue;
+          let nb = 0; for (const c of chosen) if (touch(sl, c)) nb++; for (const f of fixed) if (touch(sl, f, f.s)) nb++;
+          const sc = nb * 10 - Math.hypot(sl.u + 1 - cx, sl.v + 1 - cy) - (inCore(sl) ? 0 : 3);
+          if (sc > bs) { bs = sc; best = sl; }
+        }
+        if (!best) break; chosen.push(best);
+      }
+      pick0 = chosen;
+    }
     // Fill each column from the forest up: a spot behind an empty one moves forward (the gate's ring stays put).
     for (let moved = byForest && !small; moved; ) {
       moved = false;
