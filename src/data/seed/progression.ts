@@ -363,12 +363,17 @@ export const ESSENCE_POINTS_NOTE = 'Amounts are 1★ Essence. The in-game Enhanc
 export const runeInGame = [
   'In-game (2★ Strength Rune): +1 → +2 takes 0.4% → 0.8% (power 1,000 → 6,000); +2 → +3 takes 0.8% → 1.1% (power 6,000 → 11,000).',
   'In-game (5★ Accuracy Rune): +14 → +15 takes 27.7% → 31.6% (power 315,000 → 375,000).',
+  'In-game (7★ Charge Rune): +17 → +18 takes 66.2% → 71.4% (power 645,000 → 755,000).',
+  'In-game 6★ → 7★ ascension (Charge Rune +17): 1,000 Spinel and 100 Crystal; power 604,000 → 644,000; each stat +52.2% → +66.2%; unlocks Modification. Enhance level is kept.',
+  'In-game 7★ → 8★ ascension (Charge Rune +17): 2,200 Spinel and 600 Crystal; power 645,000 → 727,000; each stat +66.2% → +96.2%. Enhance level is kept.',
 ];
 export const gearInGame = [
-  'In-game 2★ → 3★ ascension (Broadsword +3 → Champion Lance +3): 30 Spinel; power 23,000 → 40,000; each of its three stats +3% → +6%. Enhance level is kept.',
+  'In-game 2★ → 3★ ascension (Broadsword +3 → Champion Lance +3): 30 of a 3★ red gem, a different item from the 4★ Gear Energy Spinel used for 6★ → 7★; power 23,000 → 40,000; each of its three stats +3% → +6%. Enhance level is kept.',
+  'In-game 6★ → 7★ ascension (Godslayer +16 → Edel\'s Butcher +16): 3,000 Gear Energy Spinel and 250 Crystal; power 1,596,000 → 1,788,000; each stat +144% → +177%; unlocks Modification. Enhance level is kept.',
   'In-game (2★ Leather Helmet): +1 → +2 takes 1% → 2% (power 3,000 → 13,000).',
   'In-game (4★ Compound Plate Armor): +7 → +8 takes 22.5% → 25.5% (power 235,000 → 285,000).',
   'In-game (5★ Purgatory Brand): +12 → +13 takes 71% → 80% (power 767,000 → 877,000).',
+  'In-game (6★ Godslayer): +16 → +17 takes 144% → 159% (power 1,596,000 → 1,856,000).',
 ];
 export const runeExtras = [
   { name: 'Unlock', detail: 'Runes unlock at Weapon Forge Lv. 8; Troop Runes at Lv. 15.' },
@@ -387,6 +392,7 @@ export const totemSets: TotemSet[] = [
 
 export const totemEnergyTiers = [
   'In-game (6★ Eagle Totem): +14 → +15 takes 46.8% → 51.5% (power 499,000 → 569,000); +15 → +16 takes 51.5% → 57% (power 569,000 → 649,000).',
+  'In-game (6★ Wolf Totem): +16 → +17 takes 57% → 62.4% (power 649,000 → 759,000).',
   'Per-level bonus: +1% at level 1 rising to +100% at level 10 (power requirement 1,000 to 200,000).',
   'Enhancement example: Lv. 16 at max stars = 57%; Lv. 35 at max stars = 347%.',
   'Energy Stone modification tiers: not verified.',
@@ -401,6 +407,15 @@ export const holystoneSets: HolystoneSet[] = [
 
 /** Wiki Holystone page: Strength, Eternal and Life types; modification levels 1–10. */
 export const holystoneNotes = [
+  'Not verified: the holystone Essence amounts in this table are a rough estimate, not read from the game. Send in-game Enhance screens to replace it.',
+  'In-game Enhance bar: +1 → +2 needs 1,000; +6 → +7 5,000; +7 → +8 6,000; +9 → +10 11,000; +10 → +11 14,000; +12 → +13 23,000. That is 100, 500, 600, 1,100, 1,400 and 2,300 Essence if, as for gear, runes and totems, each 1★ Essence adds 10.',
+  'In-game (3★ Life Holystone): +1 → +2 takes Troop ATK and HP 1.5% → 2% and each troop HP 3% → 4% (power 13,000 → 23,000).',
+  'In-game (4★ Strength Holystone): +6 → +7 takes Troop DEF and HP 6% → 6.5% and each troop ATK 12% → 13% (power 92,000 → 122,000).',
+  'In-game (4★ Eternal Holystone): +7 → +8 takes Troop ATK and DEF 6.5% → 7.5% and each troop DEF 13% → 15% (power 122,000 → 142,000).',
+  'In-game (5★ Eternal Holystone): +9 → +10 takes Troop ATK and DEF 12.5% → 13.5% and each troop DEF 25% → 27% (power 250,000 → 290,000).',
+  'In-game (5★ Life Holystone): +10 → +11 takes Troop ATK and HP 13.5% → 14.5% and each troop HP 27% → 29% (power 290,000 → 340,000).',
+  'In-game (5★ Strength Holystone): +12 → +13 takes Troop DEF and HP 16% → 17.5% and each troop ATK 32% → 35% (power 380,000 → 440,000).',
+  'In-game 5★ → 6★ ascension (Strength Holystone +12): 500 Spinel and 100 Crystal; power 380,000 → 484,000; Troop DEF and HP +16% → +21%, Infantry, Archer and Cavalry ATK +32% → +42%. Enhance level is kept.',
   'Types: Strength, Eternal and Life, each boosting different troop and unit stats.',
   'Troop bonus: +1.5% at modification level 1 up to +150% at level 10.',
   'Unit bonus starts at level 3 and reaches +50% at levels 9–10.',
@@ -465,7 +480,7 @@ export const gloryBuildings: GloryBuilding[] = [
 
 /** Star promotion (Ascend) costs read from in-game Ascend screens. Key = star you promote FROM. Missing steps are not known yet. */
 export const ascendCosts: Record<string, { start: number; steps: Record<number, { spinel: number; crystal?: number }> }> = {
-  gear: { start: 2, steps: { 2: { spinel: 30 }, 3: { spinel: 200 }, 4: { spinel: 1000 }, 6: { spinel: 3000, crystal: 250 }, 7: { spinel: 5000, crystal: 1500 } } },
+  gear: { start: 2, steps: { 3: { spinel: 200 }, 4: { spinel: 1000 }, 6: { spinel: 3000, crystal: 250 }, 7: { spinel: 5000, crystal: 1500 } } },
   rune: { start: 2, steps: { 2: { spinel: 5 }, 3: { spinel: 50 }, 4: { spinel: 200 }, 5: { spinel: 400, crystal: 80 }, 6: { spinel: 1000, crystal: 100 }, 7: { spinel: 2200, crystal: 600 } } },
   totem: { start: 3, steps: { 3: { spinel: 60 }, 4: { spinel: 300 }, 5: { spinel: 500, crystal: 100 }, 6: { spinel: 1000, crystal: 200 }, 7: { spinel: 2000, crystal: 800 } } },
   holystone: { start: 3, steps: { 3: { spinel: 100 }, 4: { spinel: 400 }, 5: { spinel: 500, crystal: 100 }, 6: { spinel: 1000, crystal: 300 }, 7: { spinel: 5000, crystal: 1500 } } },
