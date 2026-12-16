@@ -30,6 +30,8 @@ const IMAGES: Record<string, number> = {
   'holystone/pic1': require('../../../assets/guides/holystone/pic1.jpg'),
   'medicaltent/pic1': require('../../../assets/guides/medicaltent/pic1.jpg'),
   'heroskin/pic1': require('../../../assets/guides/heroskin/pic1.jpg'),
+  'roseastro/pic1': require('../../../assets/guides/roseastro/pic1.jpg'),
+  'roseastro/pic2': require('../../../assets/guides/roseastro/pic2.jpg'),
   'showdown/pic1': require('../../../assets/guides/showdown/pic1.jpg'),
   'showdown/pic2': require('../../../assets/guides/showdown/pic2.jpg'),
   'showdown/pic3': require('../../../assets/guides/showdown/pic3.jpg'),

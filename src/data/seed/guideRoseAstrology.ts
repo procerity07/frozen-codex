@@ -1,0 +1,82 @@
+import type { Guide } from '@/types/game';
+
+/** Community guide by Bestsmoky, reproduced with credit. Text follows the original document. */
+export const roseAstrologyGuide: Guide = {
+  id: "rose-emblem-astrology-bestsmoky",
+  title: "Rose Emblem Astrology",
+  summary: "The 50 summon milestone for Carvell · By Bestsmoky",
+  doc: {
+    kicker: "Event Player Guide",
+    subtitle: "Astrology Event Guide: The Best Strategy for Free-to-Play Players",
+    tagline: "Rose Emblem Astrology: reach 50 summons, save the rest, and plan your diamonds. Written by Bestsmoky",
+    author: 'Bestsmoky',
+    updated: '16 December 2026',
+    footer: 'Community guide written by Bestsmoky, reproduced with credit.',
+  },
+  sections: [
+    { heading: "Introduction", points: [], blocks: [
+      { p: "Hey Lords," },
+      { p: "It is important to note that there are multiple kinds of astrology events. Some use summon scrolls and others use rose emblems. This guide is specific for the rose emblem astrology." },
+      { p: "The Astrology Event is one of the best opportunities to obtain exclusive heroes like Carvell, hero choice cards, and other valuable rewards." },
+      { p: "Unlike other events, we do not want to be hoarding our tokens. Instead we want to make sure we can get the 75 token checkpoint and use it all in one go." },
+      { img: "roseastro/pic1", caption: "Astrology milestone track with the King's Hero Choice Card II reward at 50.", aspect: 900 / 1899 },
+      { img: "roseastro/pic2", caption: "The Rose Emblem item used in the Astrology event.", aspect: 535 / 963 },
+    ] },
+    { heading: "Aim for the 50 Summon Milestone", points: [], blocks: [
+      { p: "You should be targeting Carvell and your goal should be to reach the 50 summon milestone." },
+      { p: "At 50 total summons, you'll receive one of the event's best checkpoint rewards:" },
+      { p: "10 Carvell Shards (or 10 shards of the featured Astrology hero)." },
+      { p: "Make sure that when the event rolls around (monthly) that you are active enough to get yourself at least 50 tokens." },
+      { p: "If you save stamina and get enough of those boxes, you should push for the 75 token checkpoint for the ascension crates." },
+    ] },
+    { heading: "You Only Need About 30,000 Diamonds", points: [], blocks: [
+      { p: "Many players think they need to spend on the $1 tokens." },
+      { p: "In reality, you can usually reach the 50-summon milestone by:" },
+      { ul: ["Purchasing the 30 daily Summon Scrolls available for 1,000 diamonds each.", "Completing every daily event quest.", "Claiming every free Summon Scroll available during the event."] },
+      { p: "This means you're spending roughly 30,000 diamonds, while the remaining scrolls come from the event itself and any scrolls you've saved from previous Astrology events." },
+      { p: "Planning ahead makes this milestone much more affordable than trying to rely on random luck." },
+    ] },
+    { heading: "Complete Every Daily Quest", points: [], blocks: [
+      { p: "Don't overlook the daily tasks." },
+      { p: "Each day, you can earn additional Summon Scrolls by completing activity milestones, and you also have a chance to obtain more scrolls from Monster Den rewards during the event." },
+      { p: "These free scrolls reduce the number you need to purchase with diamonds." },
+      { p: "Every free scroll brings you one step closer to the next milestone." },
+    ] },
+    { heading: "Save Your Scrolls Between Events", points: [], blocks: [
+      { p: "If you don't have enough scrolls to reach 50 summons, don't feel pressured to spend them anyway." },
+      { p: "Your Summon Scrolls will convert back to the regular summon scrolls which you slowly stock pile and save to 270 and use them all at once to obtain carvell" },
+      { p: "Patience almost always provides better value." },
+    ] },
+    { heading: "Focus on the Featured Hero", points: [], blocks: [
+      { p: "Astrology rotates its featured rewards." },
+      { p: "If you're specifically trying to build Carvell, don't waste scrolls during events featuring a hero you don't need." },
+      { p: "Instead:" },
+      { ul: ["Use your rose emblems when its the special astrology", "Complete your 50 summons.", "Collect your guaranteed shards.", "If you have extra, let them convert to summon scrolls and save to 270"] },
+      { p: "This strategy ensures every scroll contributes toward the hero you actually want." },
+    ] },
+    { heading: "Common Mistakes", points: [], blocks: [
+      { h: "Spending Every Event" },
+      { p: "Small summons rarely provide meaningful progress." },
+      { h: "Ignoring Milestone Rewards" },
+      { p: "The checkpoint rewards are often more valuable than whatever you pull from individual summons." },
+      { h: "Forgetting Daily Quests" },
+      { p: "Free Summon Scrolls are available every day of the event." },
+      { h: "Not Running Monster Dens" },
+      { p: "Monster Dens can reward Mysterious Boxes, which have a chance to contain additional Summon Scrolls during the event." },
+      { h: "Chasing Luck Instead of Guaranteed Rewards" },
+      { p: "Random rewards come and go." },
+      { p: "Checkpoint rewards are guaranteed." },
+    ] },
+    { heading: "Final Thoughts", points: [], blocks: [
+      { p: "The Astrology Event rewards players who plan ahead instead of chasing lucky pulls. By completing every daily quest, running monster dens, and purchasing only the daily diamond scrolls when you're ready to push for a milestone, you can steadily build one of the strongest heroes in the game without wasting resources." },
+      { p: "Remember, Lords:" },
+      { p: "✓ Aim for the 50 summon milestone when its the rose emblem astrology for carvell" },
+      { p: "✓ Spend approximately 30,000 diamonds on the daily scroll purchases when you're ready to push." },
+      { p: "✓ Complete every daily quest for additional free scrolls." },
+      { p: "✓ Run Monster Dens for extra chances at Summon Scrolls." },
+      { p: "✓ If you're chasing Carvell, wait until he's the featured hero before spending your saved scrolls." },
+      { p: "✓ Let your extra emblems convert to scrolls and save those until 270 for the regular astrology" },
+      { p: "The strongest Lords don't rely on luck—they rely on strategy. Plan your Astrology summons wisely, and you'll build your featured heroes much faster while getting the maximum value from every diamond you spend." },
+    ] },
+  ],
+};

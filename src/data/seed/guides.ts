@@ -21,6 +21,14 @@ import { allianceShopGuide } from './guideAllianceShop';
 import { arcanePuzzleGuide } from './guideArcanePuzzle';
 import { doubleDipGuide } from './guideDoubleDip';
 import { staminaEventGuide } from './guideStaminaEvent';
+import { monsterDenGuide } from './guideMonsterDen';
+import { luckySpinLongTermGuide } from './guideLuckySpinLongTerm';
+import { roseAstrologyGuide } from './guideRoseAstrology';
+import { newLordMistakesGuide } from './guideNewLordMistakes';
+import { lichAttackGuide } from './guideLichAttack';
+import { scorchingFrontGuide } from './guideScorchingFront';
+import { infernalGateGuide } from './guideInfernalGate';
+import { roadOfBraveryGuide } from './guideRoadOfBravery';
 import { hivePlannerGuide } from './guideHivePlanner';
 import type { ChecklistTemplateItem, Guide } from '@/types/game';
 
@@ -482,6 +490,14 @@ export const guides: Guide[] = [
   arcanePuzzleGuide,
   doubleDipGuide,
   staminaEventGuide,
+  monsterDenGuide,
+  luckySpinLongTermGuide,
+  roseAstrologyGuide,
+  newLordMistakesGuide,
+  lichAttackGuide,
+  scorchingFrontGuide,
+  infernalGateGuide,
+  roadOfBraveryGuide,
   hivePlannerGuide,
 ];
 
