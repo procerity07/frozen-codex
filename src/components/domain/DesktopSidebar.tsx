@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import { CalendarDays, Castle, Crown, Download, House, LayoutGrid, Settings, TrendingUp } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useAppStore } from '@/store/useAppStore';
-import { ALL_TOOLS, DEFAULT_FAVOURITES } from '@/lib/toolCatalog';
+import { ALL_TOOLS, DEFAULT_FAVOURITES, findTool } from '@/lib/toolCatalog';
 import { palette, radius, space, tint, type } from '@/theme';
 
 const NAV: { label: string; icon: LucideIcon; href: Href; match: (p: string) => boolean }[] = [
@@ -48,7 +48,7 @@ export function DesktopSidebar({ compact }: { compact: boolean }) {
   const path = usePathname();
   const favs = useAppStore((s) => s.favouriteTools);
   const favsSet = useAppStore((s) => s.favouritesSet);
-  const favTools = (favsSet || favs.length ? favs : DEFAULT_FAVOURITES).map((l) => ALL_TOOLS.find((t) => t.label === l)).filter((t) => !!t);
+  const favTools = (favsSet || favs.length ? favs : DEFAULT_FAVOURITES).map((l) => findTool(l)).filter((t) => !!t);
   const item = (label: string, Icon: LucideIcon, href: Href, on: boolean, small = false) => (
     <NavItem key={label} label={label} Icon={Icon} href={href} on={on} small={small} compact={compact} />
   );

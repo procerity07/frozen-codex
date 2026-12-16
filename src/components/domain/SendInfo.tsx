@@ -29,7 +29,8 @@ const fromFile = async (f: File): Promise<Shot> => { const c = await stripWeb(f)
  * Send screenshots and a note to the app maker, no account needed. Reviewed before anything is added.
  * With a Build the Codex `request`, the request id, record, category and data version go with it, nothing else.
  */
-export function SendInfo({ page, onDone, request, bonus }: { page: string; onDone?: () => void; request?: CodexRequest; bonus?: { context: 'none' | 'active' | 'unsure'; recorded?: string } }) {
+/** `prefix`: lines sent before the player's note (e.g. the Codex Library contribution details). */
+export function SendInfo({ page, onDone, request, bonus, prefix }: { page: string; onDone?: () => void; request?: CodexRequest; bonus?: { context: 'none' | 'active' | 'unsure'; recorded?: string }; prefix?: string }) {
   const [files, setFiles] = useState<Shot[]>([]);
   const [note, setNote] = useState('');
   const [name, setName] = useState('');
@@ -67,7 +68,7 @@ export function SendInfo({ page, onDone, request, bonus }: { page: string; onDon
   }, []);
 
   const send = async () => {
-    if (!files.length && !note.trim()) { setState('error'); setMsg(request ? 'Add a screenshot first.' : 'Add a screenshot or a note first.'); return; }
+    if (!files.length && !note.trim() && !prefix) { setState('error'); setMsg(request ? 'Add a screenshot first.' : 'Add a screenshot or a note first.'); return; }
     setState('sending'); setMsg('');
     try {
       const fd = new FormData();
@@ -78,7 +79,7 @@ export function SendInfo({ page, onDone, request, bonus }: { page: string; onDon
       } else {
         fd.append('page', page); fd.append('version', `v${CURRENT_VERSION} ${Platform.OS}`);
       }
-      fd.append('note', note.trim());
+      fd.append('note', prefix ? `${prefix}\n\n${note.trim()}`.trim().slice(0, 1500) : note.trim());
       for (const f of files) {
         if (f.file) fd.append('files', f.file);
         // Phone app: Expo's fetch rejects React Native's { uri } file parts ("Unsupported FormDataPart
@@ -100,7 +101,7 @@ export function SendInfo({ page, onDone, request, bonus }: { page: string; onDon
     <View style={{ gap: space.sm }}>
       <Text style={type.caption}>
         {request ? 'Screenshots can show your name, alliance, chat or account ID. Crop those out first if you prefer. Only the screenshots, your note and the request details are sent; no account, profile or roster.'
-          : 'Screenshots of event pages, rewards, Info (i) or hero skills help the most. No account needed; nothing about you is sent.'}
+          : prefix ? 'Optional: screenshots of your guide or artwork. Add anything else in the note.' : 'Screenshots of event pages, rewards, Info (i) or hero skills help the most. No account needed; nothing about you is sent.'}
         {Platform.OS === 'web' ? ' You can also paste or drop images here.' : ''}
       </Text>
       <ScrollView horizontal contentContainerStyle={{ gap: space.sm }}>

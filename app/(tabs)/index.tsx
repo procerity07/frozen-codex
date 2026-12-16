@@ -22,7 +22,7 @@ import { TodayEvents } from '@/components/domain/TodayEvents';
 import { ExpiringSoon } from '@/components/domain/ExpiringSoon';
 import { GoalsCard } from '@/components/domain/GoalsCard';
 import { UpdateCastle } from '@/components/domain/UpdateCastle';
-import { ALL_TOOLS, DEFAULT_FAVOURITES, MAX_FAVOURITES, type Tool } from '@/lib/toolCatalog';
+import { ALL_TOOLS, DEFAULT_FAVOURITES, MAX_FAVOURITES, findTool, type Tool } from '@/lib/toolCatalog';
 import { TodayPlan } from '@/components/domain/TodayPlan';
 import { useDesktop } from '@/lib/layout';
 import { ago, useRecentTools } from '@/store/useRecentTools';
@@ -62,11 +62,11 @@ export default function HomeScreen() {
   const themes = todayThemes(now, anchors, events);
   const rar = royalArmsRaceNow(now, events);
   const recentList = useRecentTools((x) => x.list);
-  const recent = useMemo(() => recentList.map((r) => ({ t: ALL_TOOLS.find((t) => t.label === r.label), at: r.at })).filter((r): r is { t: Tool; at: number } => !!r.t).slice(0, 3), [recentList]);
+  const recent = useMemo(() => recentList.map((r) => ({ t: findTool(r.label), at: r.at })).filter((r): r is { t: Tool; at: number } => !!r.t).slice(0, 3), [recentList]);
   const favs = useAppStore((x) => x.favouriteTools);
   const favsSet = useAppStore((x) => x.favouritesSet);
   const quickTools = useMemo(() => {
-    const picked = (favsSet || favs.length ? favs : DEFAULT_FAVOURITES).map((l) => ALL_TOOLS.find((t) => t.label === l)).filter((t): t is Tool => !!t).slice(0, MAX_FAVOURITES);
+    const picked = (favsSet || favs.length ? favs : DEFAULT_FAVOURITES).map((l) => findTool(l)).filter((t): t is Tool => !!t).slice(0, MAX_FAVOURITES);
     return [...picked.map((t) => ({ label: t.label, short: SHORT[t.label] ?? t.label, icon: t.icon, href: t.href })), { label: 'All tools', short: 'Tools', icon: Calculator, href: '/tools' as Href }];
   }, [favs, favsSet]);
 

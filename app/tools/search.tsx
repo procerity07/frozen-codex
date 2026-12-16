@@ -16,7 +16,7 @@ const TOOLS = ALL_TOOLS.filter((t) => t.label !== 'Search').map((t) => ({ label:
 /** Recent searches, kept on this device only. */
 const RECENT_KEY = 'frozen-codex-recent-searches';
 
-const KIND_COLOR: Record<ResultKind, string> = { Tool: palette.gold, Hero: palette.gold, Event: palette.cyan, Curio: '#A855F7', Guide: palette.success, 'Shop item': palette.textSecondary, "Sophia's Test": palette.cyan };
+const KIND_COLOR: Record<ResultKind, string> = { Tool: palette.gold, Hero: palette.gold, Event: palette.cyan, Curio: '#A855F7', Guide: palette.success, Author: palette.gold, Topic: palette.success, 'Shop item': palette.textSecondary, "Sophia's Test": palette.cyan };
 
 /** Search heroes, events, curios, guides, shop items and Sophia's Test answers in one place. */
 export default function SearchScreen() {
@@ -69,7 +69,7 @@ export default function SearchScreen() {
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Search' }} />
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm, height: 56 }}>
-        <Field placeholder="Tool, hero, event, guide, item, Sophia question…" value={q} onChangeText={setQ} autoFocus autoCapitalize="none" />
+        <Field placeholder="Tool, hero, event, guide, author, item, Sophia question…" value={q} onChangeText={setQ} autoFocus autoCapitalize="none" />
       </View>
       <FlatList
         ref={listRef}
@@ -99,7 +99,7 @@ export default function SearchScreen() {
             ))}
             <Pressable onPress={() => { setRecent([]); AsyncStorage.removeItem(RECENT_KEY).catch(() => undefined); }} accessibilityRole="button" hitSlop={8}><Text style={[type.caption, { color: palette.cyan, marginTop: space.sm }]}>Clear recent searches</Text></Pressable>
           </View>
-        ) : <Text style={[type.bodySecondary, { marginTop: space.lg }]}>{q.trim().length < 2 ? 'Type at least 2 letters. Tools, heroes, events, guides, shop items and Sophia answers.' : 'Nothing found.'}</Text>}
+        ) : <Text style={[type.bodySecondary, { marginTop: space.lg }]}>{q.trim().length < 2 ? 'Type at least 2 letters. Tools, heroes, events, guides, authors, shop items and Sophia answers.' : 'Nothing found.'}</Text>}
         renderItem={({ item, index }) => (
           <Pressable onPress={() => { haptic(); remember(q); router.push(item.href as Href); }} style={({ pressed }) => [{ paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: palette.border }, index === sel && { backgroundColor: palette.surface }, pressed && { opacity: 0.7 }]}>
             <Text style={[type.caption, { color: KIND_COLOR[item.kind] }]}>{item.kind}</Text>

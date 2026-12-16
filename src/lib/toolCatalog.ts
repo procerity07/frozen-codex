@@ -30,7 +30,7 @@ export const GROUPS: { title: string; tools: Tool[] }[] = [
     { label: 'Matchups', sub: 'Troop and element counters', icon: Swords, href: '/heroes?view=Reference' as Href, keys: 'counter troop triangle element' },
   ] },
   { title: 'Knowledge base', tools: [
-    { label: 'Game Guides', sub: 'How the game works', icon: BookOpen, href: '/tools/guides?view=Guides' as Href, keys: 'learn' },
+    { label: 'The Codex Library', sub: 'Community guides by players', icon: BookOpen, href: '/tools/guides?view=Guides' as Href, keys: 'learn guides game guides authors' },
     { label: 'Shops', sub: 'What each shop sells', icon: ShoppingCart, href: '/tools/guides?view=Shops' as Href, keys: 'buy store' },
     { label: 'Items explained', sub: 'What your items do', icon: Package, href: '/tools/guides?view=Items' as Href, keys: 'bag inventory' },
     { label: 'Build the Codex', sub: 'Send screenshots of missing game data', icon: Database, href: '/tools/build-the-codex', keys: 'missing unverified data gaps contribute screenshot help verify' },
@@ -44,6 +44,10 @@ export const GROUPS: { title: string; tools: Tool[] }[] = [
 
 
 export const ALL_TOOLS: Tool[] = GROUPS.flatMap((g) => g.tools);
+/** Old tool names saved in favourites and recent tools, mapped to their current names. */
+const RENAMED: Record<string, string> = { 'Game Guides': 'The Codex Library' };
+/** Finds a tool by its label, including labels saved before a rename. */
+export const findTool = (label: string): Tool | undefined => ALL_TOOLS.find((t) => t.label === (RENAMED[label] ?? label));
 /** Home's quick tools when the player has not picked favourites. */
 export { MAX_FAVOURITES } from '@/store/useAppStore';
 export const DEFAULT_FAVOURITES = ['Gift Codes', "Sophia's Test", 'Hive Planner'];

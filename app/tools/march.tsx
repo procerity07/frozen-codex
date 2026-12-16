@@ -5,6 +5,7 @@ import { listHeroes } from '@/db/repo';
 import { Screen } from '@/components/ui';
 import { MarchCard } from '@/components/domain/MarchCard';
 import { SavedFormations } from '@/components/domain/SavedFormations';
+import { RelatedGuides } from '@/components/library/RelatedGuides';
 import { useAppStore } from '@/store/useAppStore';
 import { useDataVersion } from '@/store/useLiveData';
 
@@ -18,6 +19,7 @@ export default function MarchScreen() {
       <Stack.Screen options={{ title: 'March planner' }} />
       <MarchCard heroes={heroes} roster={roster} />
       <SavedFormations heroes={heroes} />
+      <RelatedGuides tool="march" guideIds={['team-building-fundamentals-lakotadm', 'focus']} title="Guides on building a team" />
     </Screen>
   );
 }

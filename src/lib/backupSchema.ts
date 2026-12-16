@@ -11,6 +11,7 @@ import { cleanAllianceTime, type AllianceTime } from '@/lib/allianceTimes';
 import type { Reminder } from '@/lib/reminders';
 import type { BuildBonuses } from '@/lib/calculators';
 import type { AppState, CurioChoice } from '@/store/useAppStore';
+import { APPRECIATIONS, LIBRARY_LIMITS as LL, type LibraryPrefs, type LibraryState } from '@/lib/library';
 
 /** Backup file format version written by this app. Bump it and add a step to MIGRATIONS when the format changes. */
 import { BONUS_CATEGORIES, COST_RESOURCES, type BonusPreset, type BonusSettings, type CustomBonus } from '@/lib/bonuses';
@@ -143,6 +144,20 @@ const hive: Schema<Hive> = (v, c) => {
   try { return migrateHive(v); } catch { c.warn(`${c.path}: hive plan could not be read`); return undefined; }
 };
 
+const gid = str(100, /^[a-z0-9][a-z0-9_#-]{0,99}$/i);
+/** Library data: unknown guide ids are kept (a newer app version may have them); text and counts are capped. */
+const library = obj<LibraryState>({
+  bookmarks: rec(num(0, 1e14), 1000),
+  progress: rec(obj<LibraryState['progress'][string]>({ s: num(0, 1000), p: num(0, 100), t: num(0, 1e14), done: bool, v: num(1, 10_000) }, undefined, ['done', 'v']), LL.progress),
+  sections: rec(num(0, 1e14), LL.sections),
+  authors: rec(num(0, 1e14), 200),
+  collections: rec(obj({ name: str(LL.collectionName), ids: arr(gid, LL.collectionSize), t: num(0, 1e14) }), LL.collections),
+  notes: rec(obj<LibraryState['notes'][string]>({ g: gid, s: num(0, 1000), text: str(LL.noteText), t: num(0, 1e14) }, undefined, ['s']), LL.notes),
+  thanks: rec(arr(oneOf(APPRECIATIONS.map((a) => a.id)), 4), 1000),
+  dismissed: rec(num(0, 1e14), LL.dismissed),
+}, { bookmarks: {}, progress: {}, sections: {}, authors: {}, collections: {}, notes: {}, thanks: {}, dismissed: {} });
+const libraryPrefs = obj<LibraryPrefs>({ view: oneOf(['shelf', 'list'] as const), textScale: num(0.8, 1.6, false) }, { view: 'shelf', textScale: 1 });
+
 /** Profile fields and their schemas. Keys not listed here are never restored. */
 export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
   const byId = new Map(heroes.map((h) => [h.id, h]));
@@ -208,6 +223,8 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     codexPrefs: obj({ off: bool, snoozeUntil: num(0, 1e14), dismissed: rec(num(-1, 1e14), 500), submitted: rec(str(40), 500) }, { off: false, snoozeUntil: 0, dismissed: {}, submitted: {} }),
     formations: rec(obj({ name: str(60), troop: str(20), heroIds: arr(str(80), 5), at: num(0, 1e14, false) }), 30),
     soulficeChoice: rec(soulfice, 500),
+    library,
+    libraryPrefs,
   } satisfies Record<string, Schema<unknown>>;
 }
 

@@ -1,3 +1,4 @@
+import { RelatedGuides } from '@/components/library/RelatedGuides';
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { HiveSnapshot, type HiveSnapshotHandle } from '@/components/domain/HiveSnapshot';
 import * as Clipboard from 'expo-clipboard';
@@ -386,6 +387,7 @@ export default function HivePlanner() {
           <Button icon={Plus} label="New hive plan" onPress={create} />
           <Button icon={Download} variant="secondary" label="Import a shared plan" onPress={() => setPanel('import')} />
         </View>
+        <RelatedGuides tool="hive" title="How to use the Hive Planner" />
         <ImportSheet open={panel === 'import'} onClose={() => setPanel('none')} onImport={(h) => { saveHive(h); setActiveId(h.id); }} />
       </Screen>
     );

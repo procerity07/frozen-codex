@@ -11,6 +11,7 @@ import type { AllianceTime } from '@/lib/allianceTimes';
 import { weekIndex } from '@/lib/time';
 import type { BuildBonuses, ResourceKey } from '@/lib/calculators';
 import type { CurioQuality } from '@/types/game';
+import { DEFAULT_LIBRARY_PREFS, EMPTY_LIBRARY, withLibraryDefaults, type LibraryPrefs, type LibraryState } from '@/lib/library';
 
 export interface CurioChoice { kind: 'exclusive' | 'light'; quality: CurioQuality; stars: number; enhancement: number; /** Owned and equipped on this hero (needs hero Lv. 211+). */ equipped?: boolean }
 
@@ -89,6 +90,13 @@ export interface AppState {
   /** Custom/temporary bonuses and presets for calculators. Device-only: never synced or part of the game profile. */
   bonusSettings: BonusSettings;
   setBonusSettings: (b: BonusSettings) => void;
+  /** The Codex Library: bookmarks, reading progress, notes and collections for this profile. Never part of a guide. */
+  library: LibraryState;
+  /** Library display choices for this device (shelf or list, reading text size). */
+  libraryPrefs: LibraryPrefs;
+  /** Applies a change from lib/libraryOps to this profile's library. */
+  updateLibrary: (op: (l: LibraryState) => LibraryState) => void;
+  setLibraryPrefs: (p: Partial<LibraryPrefs>) => void;
   setCodexPrefs: (p: CodexPrefs) => void;
   setWish: (heroId: string, w: { stars: number; enhancement: number } | null) => void;
 
@@ -189,6 +197,8 @@ export const defaultState: PersistedState = {
   codexPrefs: EMPTY_PREFS,
   bonusSettings: EMPTY_BONUS_SETTINGS,
   soulficeChoice: {},
+  library: EMPTY_LIBRARY,
+  libraryPrefs: DEFAULT_LIBRARY_PREFS,
 };
 
 /** Profile bookkeeping: never part of a backup or share code. */
@@ -199,7 +209,7 @@ export const PROFILE_META = ['profiles', 'activeProfile', 'profileData'] as cons
 /** Shared by every profile on this device: app settings, alerts and reminders (phone alarms can't belong to one profile). */
 /** Most tools Home has room for (one more tile is "All tools"). Starring is capped at the same number. */
 export const MAX_FAVOURITES = 7;
-export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings'] as const;
+export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs'] as const;
 /** Everything that belongs to one game account. */
 export const PROFILE_KEYS = (Object.keys(defaultState) as (keyof PersistedState)[])
   .filter((k) => !(PROFILE_META as readonly string[]).includes(k) && !(DEVICE_KEYS as readonly string[]).includes(k));
@@ -227,6 +237,8 @@ export const useAppStore = create<AppState>()(
       setWish: (heroId, w) => { const n = { ...get().wishlist }; if (w) n[heroId] = w; else delete n[heroId]; set({ wishlist: n }); },
       setCodexPrefs: (p) => set({ codexPrefs: p }),
       setBonusSettings: (b) => set({ bonusSettings: b }),
+      updateLibrary: (op) => set({ library: op(withLibraryDefaults(get().library)) }),
+      setLibraryPrefs: (p) => set({ libraryPrefs: { ...DEFAULT_LIBRARY_PREFS, ...get().libraryPrefs, ...p } }),
       removeFormation: (id) => { const n = { ...get().formations }; delete n[id]; set({ formations: n }); },
       setSpeedup: (m, qty) => set({ speedups: { ...get().speedups, [m]: Math.max(0, Math.floor(qty) || 0) } }),
       setMyStat: (key, value) => set({ myStats: { ...get().myStats, [key]: value } }),
@@ -326,7 +338,13 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'frozen-codex-profile',
-      version: 1,
+      version: 2,
+      // v2: the "Game Guides" tool became "The Codex Library"; keep it starred for players who had it.
+      migrate: (persisted, from) => {
+        const st = (persisted ?? {}) as Partial<PersistedState>;
+        if (from < 2 && Array.isArray(st.favouriteTools)) st.favouriteTools = st.favouriteTools.map((l) => (l === 'Game Guides' ? 'The Codex Library' : l));
+        return st as AppState;
+      },
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (s) => {
         const out: Record<string, unknown> = {};

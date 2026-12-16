@@ -1,8 +1,9 @@
 /** One search over everything in the app (pure, testable in Node). */
 import type { GameEvent, Hero, Shop, SophiaQuestion } from '@/types/game';
-import { guides, heroCurios, heroes, shops, sophiaQuestions } from '@/data/seed';
+import { heroCurios, heroes, shops, sophiaQuestions } from '@/data/seed';
+import { AUTHOR_HREF, GUIDE_HREF, SUBJECT_HREF, TOPIC_HREF, catalogue, subjectCollections } from '@/lib/library';
 
-export type ResultKind = 'Tool' | 'Hero' | 'Event' | 'Curio' | 'Guide' | 'Shop item' | "Sophia's Test";
+export type ResultKind = 'Tool' | 'Hero' | 'Event' | 'Curio' | 'Guide' | 'Author' | 'Topic' | 'Shop item' | "Sophia's Test";
 export interface SearchResult { kind: ResultKind; title: string; detail: string; href: string; score: number }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -52,9 +53,14 @@ export function searchEverything(query: string, events: GameEvent[], limit = 40,
   for (const h of heroList) add({ kind: 'Hero', title: h.name, detail: `${h.rarity}★ ${h.element} ${h.unitType}`, href: `/hero/${h.id}` }, `${h.title} ${h.role}`);
   for (const e of events) add({ kind: 'Event', title: e.name, detail: e.cadence, href: `/event/${e.id}` }, `${e.summary} ${e.category}`);
   for (const c of heroCurios) add({ kind: 'Curio', title: c.name, detail: `${c.heroName}'s curio`, href: heroList.some((h) => h.id === c.heroId) ? `/hero/${c.heroId}` : '/heroes' }, `${c.heroName} ${c.exclusive.map((a) => a.name).join(' ')}`);
-  for (const g of guides) add({ kind: 'Guide', title: g.title, detail: g.summary, href: `/tools/guides?view=Guides&guide=${encodeURIComponent(g.id)}` }, g.sections.map((s) => `${s.heading} ${s.points.join(' ')}`).join(' '));
+  // The Codex Library: every guide (with its author and all of its text), authors, topics and collections.
+  const lib = catalogue();
+  for (const e of lib.entries) add({ kind: 'Guide', title: e.guide.title, detail: `${e.author.name} · ${e.guide.summary}`, href: GUIDE_HREF(e.guide.id) }, e.hay);
+  for (const a of lib.authors) add({ kind: 'Author', title: a.name, detail: a.kind === 'house' ? 'Frozen Codex guides' : `Community author · ${lib.entries.filter((e) => e.author.id === a.id).length} guides`, href: AUTHOR_HREF(a.id) }, (a.aliases ?? []).join(' '));
+  for (const t of lib.topics) add({ kind: 'Topic', title: t.title, detail: `Topic · ${lib.entries.filter((e) => e.topics.some((x) => x.id === t.id)).length} guides`, href: TOPIC_HREF(t.id) }, t.blurb);
+  for (const c of subjectCollections(lib)) add({ kind: 'Topic', title: c.subject.title, detail: `Collection · ${c.entries.length} guides by ${c.byAuthor.length} authors`, href: SUBJECT_HREF(c.subject.id) }, c.byAuthor.map((g) => g.author.name).join(' '));
   for (const sh of shopList) for (const it of sh.items) add({ kind: 'Shop item', title: it.name, detail: `${sh.name} · ${it.price}`, href: `/tools/guides?view=Shops&shop=${encodeURIComponent(sh.id)}` }, sh.name);
   for (const s of sophiaList) add({ kind: "Sophia's Test", title: s.answer, detail: s.question, href: `/tools/sophia?q=${encodeURIComponent(query.trim())}` }, `${s.question} ${s.keywords.join(' ')}`);
-  const kindRank: Record<ResultKind, number> = { Tool: -1, Hero: 0, Event: 1, Curio: 2, Guide: 3, 'Shop item': 4, "Sophia's Test": 5 };
+  const kindRank: Record<ResultKind, number> = { Tool: -1, Hero: 0, Event: 1, Curio: 2, Topic: 3, Author: 3, Guide: 3, 'Shop item': 4, "Sophia's Test": 5 };
   return out.sort((a, b) => b.score - a.score || kindRank[a.kind] - kindRank[b.kind] || a.title.localeCompare(b.title)).slice(0, limit);
 }

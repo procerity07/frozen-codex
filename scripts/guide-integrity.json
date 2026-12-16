@@ -1,0 +1,345 @@
+{
+ "new-player": {
+  "hash": "38a52995785626b0342f8dc901324ccf4ccb842d4972ea09de7dd1566c22e31b",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": "Written for Frozen Codex from in-game screens and player-confirmed values. Events, prices and limits can change; check the live game before spending something you cannot get back.",
+  "supportUrl": null
+ },
+ "move-data": {
+  "hash": "078a4a0dad281c963160ad6270e8dc0b4924a99dfb17005e061057f013e94889",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "vip": {
+  "hash": "30b9eda823ec800ada7e57683b289f48f883bcea0dc94e31ed985d8fa3680ea4",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "gold-rush": {
+  "hash": "458f8999c3a8af114ed2103c914c175155e0f0574f7513477a96fe016c6fb4d8",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "bag-items": {
+  "hash": "9e8057eb88ba52ab57108dfae054d6d4b83f346833b2530c4da22d4039e47144",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "focus": {
+  "hash": "1f0688c2ec409e763a30d94f597de499479ffe29d3107ef6f6a1e3cbc00c31af",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "owned-heroes": {
+  "hash": "0c1cc75ccc3c2201efefbbf4658420d6909c4c86766a9fc664c8a9e11569ca25",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "save-for-events": {
+  "hash": "1aa2523d229d24cd893a00c8def481c0f60da1722b6e84124c32ab64fb843bfe",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "bosses": {
+  "hash": "be8a697dc4653c3edae2588ac4f3d26bb08c20869704e83b38a7b96b075c471b",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "arena": {
+  "hash": "f8514a6fcffda148ffe126664a1a02b26c1d68c26b3b84f6d56ef2f2b7cfb4ea",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "glory": {
+  "hash": "5e25fe8d425784e653cdcae3033d74d00cc63693d91740256780431807286973",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "institute": {
+  "hash": "d47b695f4e8af2636f73e512a459360e40ed97c7b163a829593b1b425ee8ec6a",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "dragon": {
+  "hash": "7870eb5bd41b2ade2bf7c4fd0d4221e0223710ad77424bb00471c2d9eaa65445",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": null,
+  "supportUrl": null
+ },
+ "gathering-pixelking": {
+  "hash": "b28f96535cafb4101de9f232241d31ce09d042c456070519e08cb4b10a445573",
+  "version": 1,
+  "author": "PixelKing",
+  "footer": "Independent community guide by PixelKing. Game interfaces, values and availability can change; check the live client before an irreversible upgrade or purchase.",
+  "supportUrl": "https://pay.37games.com/platform/officialStore.html?gameId=285&srtl=3267.koc1157228606.990875.0"
+ },
+ "greenhouse-pixelking": {
+  "hash": "901df4990c79cc5f3a945e82853598a0ed4e2292561d6a6d4e7c7b619fa7ad41",
+  "version": 1,
+  "author": "PixelKing",
+  "footer": "Independent community guide by PixelKing. Original editorial cover illustration; not game UI or official artwork. Game interfaces, values and availability can change; check the live client before an irreversible upgrade or purchase.",
+  "supportUrl": "https://pay.37games.com/platform/officialStore.html?gameId=285&srtl=3267.koc1157228606.990875.0"
+ },
+ "icebound-court-xa": {
+  "hash": "ae9795186beab66e4a90d6e1e9040b6b7f08d7d36c9d6daf3dca069321d677b2",
+  "version": 1,
+  "author": "K302 [EGM] XA",
+  "footer": "Community guide prepared by K302 [EGM] XA (Discord: simpleark), reproduced with credit. Screenshots were taken on Dec 9-10; timers and statuses change, so always check the game.",
+  "supportUrl": null
+ },
+ "event-pages-xa": {
+  "hash": "e68b8a3e715f6f9ab8d25d5ba7dd4103a482f59f3aae6bf131e47bba5af5e1dc",
+  "version": 1,
+  "author": "K302 [EGM] XA",
+  "footer": "Community guide prepared by K302 [EGM] XA (Discord: simpleark), reproduced with credit. If you have any questions or doubts, you can message the author on Discord or in game without hesitation.",
+  "supportUrl": null
+ },
+ "alliance-showdown-xa": {
+  "hash": "7a9820af466834a080a104dabb59dc0317a57813d2df82781a0bfd339b1c3204",
+  "version": 1,
+  "author": "K302 [EGM] XA",
+  "footer": "Community guide written by K302 [EGM] XA (Discord: simpleark), reproduced with credit. Have a good Event",
+  "supportUrl": null
+ },
+ "alliance-showdown-part2-xa": {
+  "hash": "1d65aa7b804a5fbc278407a5f62b8d8e46b9c532f19dec63215089094df53c1e",
+  "version": 1,
+  "author": "K302 [EGM] XA",
+  "footer": "Community guide prepared by K302 [EGM] XA (Discord: simpleark), reproduced with credit. If you have any problem, question, doubt or comment, you can reach out to the author anytime.",
+  "supportUrl": null
+ },
+ "map-appearance-bestsmoky": {
+  "hash": "49c68793fe1cae99684a7efd0cf6b2cbc166c358fd89e094112a322ee76b21c2",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "speedups-bestsmoky": {
+  "hash": "5130f0c2ad260a5819730f9418b86f7ca7d1084ef7871f7bc3ae776c598d8b3f",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "farm-account-bestsmoky": {
+  "hash": "6f621e1074888c49af5d3231213b9121f2212cfff7953d189261987768f65207",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "lucky-spins-bestsmoky": {
+  "hash": "8e3b53243405550c47199d03751a93fdd88696e235515de2b0a31f89a22a97d0",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "shadow-expedition-bestsmoky": {
+  "hash": "f16e8769bebafbf90a02605a4cb8e4922565c421de20f1b75a95639827e9b4ab",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "wonder-house-bestsmoky": {
+  "hash": "7833c0300836293a5fb550e2abeb6483b05c4a2126f1ebe72ce5018cd2a02e60",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "abyss-shop-bestsmoky": {
+  "hash": "52555b82039a1cf35c33e67a8bd7854a311d347dc265923c38f06340ace4f60b",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "astrology-bestsmoky": {
+  "hash": "fcf0ba4c0f0ad36aff12d91920e9f64aa9156e0907018218f8752de15010fb9a",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "talent-pages-bestsmoky": {
+  "hash": "2adf89e42a697460c5c84e58d3a32d85fb6c743d4efbe340f7fef84bffd2614f",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "alliance-convoy-bestsmoky": {
+  "hash": "fd4e1d9da2c436077334f3a487dec5c7227597b43989037a56a4699f302706ee",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "realm-migration-bestsmoky": {
+  "hash": "ad515f90272e877e493415b680cbf79d8642104199c4f3ddfa3aa87dd80de1ef",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "holystone-bestsmoky": {
+  "hash": "ec396407e24dd34dc0a12792eff26b2f8f0ca6accccd7ca6dbe8c371dfc9f925",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "medical-tent-bestsmoky": {
+  "hash": "36350e3d220d67918ee95d32df5c00f27f46bbd73a72ad75222516de6733e87d",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "hero-skins-bestsmoky": {
+  "hash": "36381d993e4f96cc4cd5972d77447dfa507a9180004b0942cf08e765a4d7e48c",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "alliance-shop-bestsmoky": {
+  "hash": "b0115405258df9a15c8d2befbb37ac13d51ef9d212aca83f78ce8b265e4d2f55",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "arcane-puzzle-bestsmoky": {
+  "hash": "796f565c1714444103c2ed2844ae338f12ba14bb892cda894d19ecc798956f14",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "double-dip-lylia-bestsmoky": {
+  "hash": "c7995a67c9b3b571946138d615972aeaf509e65344e07321f24c69441c5ea168",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "stamina-consumption-bestsmoky": {
+  "hash": "ccfcd061422d578c9fbbcb24e95ad0fd65a7c761f8973d4aec3cd2518575adbc",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "monster-den-rallies-bestsmoky": {
+  "hash": "2e59e1da75bd0b8362b031c868ec070867b0473c63c9cdbafc0c5a550958c767",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "lucky-spin-long-term-bestsmoky": {
+  "hash": "14f40303a16da426dfd68373ef0dd11404be272e86a87ff8eb25c67ebd1f4185",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "rose-emblem-astrology-bestsmoky": {
+  "hash": "915e0a728d001b57b2dfc92307742b62fe71eec3fafc903afcd0f2fb15a9b69b",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "new-lord-mistakes-bestsmoky": {
+  "hash": "297acfec5fd536e26ffa5ca15c7294f7e121599f220aac0679562b4cd38ccc99",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "lich-attack-bestsmoky": {
+  "hash": "510f0c8a1f17d902c97e7ae05a2af4ccd7275576d1484516fe01368e5bdd3b78",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "scorching-front-bestsmoky": {
+  "hash": "2b7c47792fd07fe820ad574715b3d90a1140d6d184d48ce65e870db275d795e5",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "infernal-gate-bestsmoky": {
+  "hash": "0c3031b05ea3c1247215e5bf260f1ff80f03194c1a719405d1a11e59400b9d06",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "road-of-bravery-bestsmoky": {
+  "hash": "c3e6fa63f66d1bc25d4b0b70fa0dd53bf570c06183207e4e37ba0edad221d924",
+  "version": 1,
+  "author": "Bestsmoky",
+  "footer": "Community guide written by Bestsmoky, reproduced with credit.",
+  "supportUrl": null
+ },
+ "alliance-showdown-optimization-lakotadm": {
+  "hash": "6001503cb1c3a817eb8da7086bd4a731570c3074eb429bdce1c8141b038890c1",
+  "version": 1,
+  "author": "LakotaDM",
+  "footer": "Community guide written by LakotaDM, reproduced with credit.",
+  "supportUrl": null
+ },
+ "alliance-showdown-no-hoarding-lakotadm": {
+  "hash": "08f92f82252fcbc6b1b6529323f599ff29cfdfa73138c48f8df729d52e9a8533",
+  "version": 1,
+  "author": "LakotaDM",
+  "footer": "Community guide written by LakotaDM, reproduced with credit.",
+  "supportUrl": null
+ },
+ "team-building-fundamentals-lakotadm": {
+  "hash": "22d29266a3bd05f00a03248a27289bf9b06c1608d0785dcc719d272c0fc7b489",
+  "version": 1,
+  "author": "LakotaDM",
+  "footer": "Community guide written by LakotaDM, reproduced with credit.",
+  "supportUrl": null
+ },
+ "hive-planner": {
+  "hash": "e8f33303836208c1a212b2e190e8a8e3be445b5f491aca0288d4cc513e753832",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": "Written for Frozen Codex. Check a couple of castles against the in-game X:Y before your alliance moves.",
+  "supportUrl": null
+ }
+}

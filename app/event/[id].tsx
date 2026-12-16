@@ -1,4 +1,5 @@
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
+import { RelatedGuides } from '@/components/library/RelatedGuides';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
@@ -262,6 +263,7 @@ export default function EventDetail() {
       ) : null}
       {isAce && adv && plain.length ? <CollapsibleSection title="Rules" icon={ScrollText} subtitle="How the event works"><InfoLines lines={plain} panel={false} /></CollapsibleSection> : null}
       {isAce && adv ? <CollapsibleSection title="Event info & alarm" subtitle="Description, days and times" initiallyOpen={false}>{infoCard}</CollapsibleSection> : null}
+      <RelatedGuides eventId={ev.id} title="Guides in The Codex Library" />
       <CodexAsk records={[`event:${ev.id}`]} />
       <ReportMistake subject={`Event: ${ev.name}`} />
       </View>
