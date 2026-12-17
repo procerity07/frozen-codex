@@ -492,7 +492,8 @@ export const gloryBuildings: GloryBuilding[] = [
   // Citadel confirmed in-game (Dec 2026): Glory Lv. 13 gives +6.6% Troop ATK, DEF and HP; Lv. 14 gives +7.3% for 356 Marks of Glory.
   { building: 'Citadel', stat: 'Troop ATK, DEF and HP', focus: 'All', verified: true },
   { building: 'Vehicle Workshop', stat: 'Troop ATK, DEF and HP', focus: 'All', verified: true },
-  { building: 'War Hall', stat: 'Troop ATK', focus: 'All', verified: false },
+  // War Hall confirmed in-game (Dec 2026): Glory Lv. 15 gives +8% Troop ATK; Lv. 16 gives +8.9% for 310 Marks of Glory.
+  { building: 'War Hall', stat: 'Troop ATK', focus: 'All', verified: true },
   { building: 'Lookout', stat: 'Troop DEF', focus: 'All', verified: true },
   { building: 'Wishing Pool', stat: 'Troop HP', focus: 'All', verified: true },
 ];

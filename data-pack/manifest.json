@@ -1,6 +1,6 @@
 {
-  "version": 207,
-  "publishedAt": "2026-12-17T22:34:42.346Z",
+  "version": 208,
+  "publishedAt": "2026-12-17T22:37:11.658Z",
   "packs": {
     "heroes": [
       {
@@ -16438,27 +16438,6 @@
         "records": [
           "dragon"
         ],
-        "added": "2026-12-14"
-      },
-      {
-        "id": "glory-war-hall",
-        "category": "Buildings",
-        "title": "War Hall: which stat Glory raises",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The app shows \"Troop ATK\" for War Hall Glory, which has not been confirmed.",
-        "where": "Tap War Hall → Glory.",
-        "capture": [
-          "The building name",
-          "The stat and value Glory raises"
-        ],
-        "records": [
-          "buildings",
-          "glory"
-        ],
-        "match": {
-          "citadelMin": 30
-        },
         "added": "2026-12-14"
       }
     ]
