@@ -188,6 +188,11 @@ export interface AppState {
   setBagQty: (id: string, qty: number) => void;
   resetBag: () => void;
   setCitadel: (c: Partial<AppState['citadel']>) => void;
+  /** 'remember' saves what you own; 'ignore' leaves it out of every calculation. 'Use once' is screen-only state. */
+  resourceUse: 'remember' | 'ignore';
+  ownedAt: number;
+  setResourceUse: (m: 'remember' | 'ignore') => void;
+  setOwned: (owned: Partial<Record<ResourceKey, number>>) => void;
   saveCalc: (key: string, values: Record<string, number>) => void;
   importState: (data: Partial<PersistedState>) => void;
   dismissUpdate: (version: string) => void;
@@ -264,6 +269,8 @@ export const defaultState: PersistedState = {
   bonusBase: [],
   curioChoice: {},
   speedups: {},
+  resourceUse: 'remember',
+  ownedAt: 0,
   speedupMode: 'itemised',
   speedupQuickMins: 0,
   formations: {},
@@ -395,6 +402,8 @@ export const useAppStore = create<AppState>()(
       setManifestUrl: (manifestUrl) => set({ manifestUrl }),
       setBagQty: (id, qty) => set({ bagInventory: { ...get().bagInventory, [id]: Math.max(0, Math.floor(qty) || 0) } }),
       resetBag: () => set({ bagInventory: {} }),
+      setResourceUse: (m) => set({ resourceUse: m }),
+      setOwned: (owned) => set({ citadel: { ...get().citadel, owned }, ownedAt: Object.keys(owned).length ? Date.now() : 0 }),
       setCitadel: (c) => set({ citadel: { ...get().citadel, ...c, ...('from' in c ? { levelSet: true } : {}) } }),
       saveCalc: (key, values) => set({ savedCalcs: { ...get().savedCalcs, [key]: values } }),
       importState: (data) => {

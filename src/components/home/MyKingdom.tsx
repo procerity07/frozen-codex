@@ -61,7 +61,9 @@ export function MyKingdom({ compact }: { compact?: boolean }) {
 }
 
 function Primary({ goal }: { goal: GoalRow }) {
-  const c = useAppStore((x) => x.citadel);
+  const c0 = useAppStore((x) => x.citadel);
+  const ignore = useAppStore((x) => x.resourceUse === 'ignore');
+  const c = useMemo(() => (ignore ? { ...c0, owned: {} } : c0), [c0, ignore]);
   const r = useMemo(() => (goal.kind === 'citadel' ? citadelReadiness(citadelLevels, c) : null), [goal.kind, c]);
   return (
     <View style={{ padding: space.sm, borderRadius: radius.md, backgroundColor: palette.bg, borderWidth: 1, borderColor: palette.goldLine }}>

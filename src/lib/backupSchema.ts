@@ -229,6 +229,8 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     bonusBase: arr(str(20), 20),
     curioChoice: rec(curio, 500),
     speedups: rec(count, 100),
+    resourceUse: oneOf(['remember', 'ignore'] as const),
+    ownedAt: num(0, 1e14),
     speedupMode: oneOf(['itemised', 'quick'] as const),
     speedupQuickMins: num(0, 10_000_000),
     relocated: rec(arr(str(120), 200), 50),

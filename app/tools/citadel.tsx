@@ -8,31 +8,44 @@ import { Stack } from 'expo-router';
 import { SpeedupCalc } from '@/components/domain/UpgradeTools';
 import { CITADEL_MAX, buildingCosts, citadelLevels, heroes } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { Accordion, Badge, Button, Card, CollapsibleSection, ConfidenceNote, DetailView, NumberField, Row, Screen, SectionHeader, Stat, Stepper } from '@/components/ui';
+import { Accordion, Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, DetailView, NumberField, Row, Screen, SectionHeader, Stat, Stepper } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { civilBonuses } from '@/lib/roster';
 import { fmt, fmtFull, planBuildings, planCitadel, RESOURCE_KEYS, type ResourceKey } from '@/lib/calculators';
 import { NextUpgrades } from '@/components/domain/NextUpgrades';
 import { CitadelRoad } from '@/components/domain/CitadelRoad';
 import { formatDurationShort } from '@/lib/time';
+import { updatedText } from '@/lib/personalBonuses';
+import { useState } from 'react';
 
 const LABEL: Record<ResourceKey, string> = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Iron', ancientTome: 'Ancient Tome', astronomyTome: 'Astronomy Tome', gloryCodex: 'Glory Codex', goldStatue: 'Gold Statue', silverStatue: 'Silver Statue', apocalypseCodex: 'Apocalypse Codex' };
 
 export default function CitadelPlanner() {
   const c = useAppStore((s) => s.citadel);
   const set = useAppStore((s) => s.setCitadel);
+  const use = useAppStore((s) => s.resourceUse);
+  const setUse = useAppStore((s) => s.setResourceUse);
+  const setOwned = useAppStore((s) => s.setOwned);
+  const ownedAt = useAppStore((s) => s.ownedAt);
+  // 'once' keeps the numbers on this screen only and never saves them.
+  const [once, setOnce] = useState<Partial<Record<ResourceKey, number>> | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const mode: 'remember' | 'once' | 'ignore' = once ? 'once' : use;
+  const owned: Partial<Record<ResourceKey, number>> = mode === 'ignore' ? {} : mode === 'once' ? once! : c.owned;
+  const setHave = (k: ResourceKey, n: number) => (mode === 'once' ? setOnce({ ...once, [k]: n }) : setOwned({ ...c.owned, [k]: n }));
   const from = Math.min(Math.max(1, c.from || 1), CITADEL_MAX);
   const atMax = from >= CITADEL_MAX;
   const to = atMax ? CITADEL_MAX : Math.min(Math.max(from + 1, c.to || 0), CITADEL_MAX);
   const eff = useEffectiveBuild();
-  const plan = planCitadel(citadelLevels, from, to, c.owned, eff.bonuses);
+  const plan = planCitadel(citadelLevels, from, to, owned, eff.bonuses);
   const b = c.bonuses;
   const withBuildings = !c.skipBuildings;
   const steps = planBuildings(citadelLevels, from, to, c.buildingLevels, buildingCosts, eff.bonuses);
   const grand = Object.fromEntries(RESOURCE_KEYS.map((k) => [k, plan.totals[k] + (withBuildings ? steps.reduce((t, x) => t + x.totals[k], 0) : 0)])) as Record<ResourceKey, number>;
   // Levels with no recorded cost are left out, so the totals are then a known minimum rather than the full cost.
   const gaps = [...plan.missingLevels.map((n) => `Citadel ${n}`), ...(withBuildings ? steps.flatMap((x) => x.missing.map((n) => `${x.name} ${n}`)) : [])];
-  const short = (k: ResourceKey) => Math.max(0, grand[k] - (c.owned[k] ?? 0));
+  // Unknown stays unknown: a resource you haven't entered is never treated as zero.
+  const short = (k: ResourceKey) => (owned[k] === undefined ? undefined : Math.max(0, grand[k] - owned[k]!));
   const buildingSeconds = steps.reduce((t, x) => t + x.netSeconds, 0);
   const longest = steps.reduce((m, x) => Math.max(m, x.netSeconds), 0);
   const setBLevel = (id: string, n: number) => set({ buildingLevels: { ...c.buildingLevels, [id]: n } });
@@ -108,19 +121,33 @@ export default function CitadelPlanner() {
       <PersonalBonusesPanel context="build" resources={(['food', 'wood', 'stone', 'iron'] as const).filter((k) => grand[k] > 0)} />
       <BonusPanel r={eff.speed} extra={eff.cost} />
       <View style={{ height: space.sm }} />
+      <SectionHeader title="Resources you already have" subtitle={mode === 'ignore' ? 'Ignored — remaining shows the full cost' : mode === 'once' ? 'Used for this calculation only, not saved' : ownedAt ? `Saved · ${updatedText(ownedAt, Date.now())}` : 'Saved on this device. Type amounts like 2.5M or 800K.'} />
+      <ChipRow>
+        <Chip label="Remember" active={mode === 'remember'} onPress={() => { setOnce(null); setUse('remember'); }} />
+        <Chip label="Use once" active={mode === 'once'} onPress={() => setOnce(mode === 'once' ? once : {})} />
+        <Chip label="Ignore" active={mode === 'ignore'} onPress={() => { setOnce(null); setUse('ignore'); }} />
+      </ChipRow>
+      {mode === 'remember' && Object.keys(c.owned).length ? (confirmClear ? (
+        <Row style={{ gap: space.sm, marginTop: space.xs, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Text style={type.caption}>Clear saved resources?</Text>
+          <Button compact variant="secondary" label="Clear" onPress={() => { setOwned({}); setConfirmClear(false); }} />
+          <Button compact variant="ghost" label="Cancel" onPress={() => setConfirmClear(false)} />
+        </Row>
+      ) : <Button compact variant="ghost" label="Clear saved resources" onPress={() => setConfirmClear(true)} />) : null}
+      <View style={{ height: space.sm }} />
       <Card style={{ paddingVertical: space.sm }}>
         <Row style={{ paddingVertical: 6 }}>
           <Text style={[type.caption, { flex: 1.3 }]}>Item</Text>
-          <Text style={[type.caption, { flex: 1, textAlign: 'right' }]}>{gaps.length ? 'At least' : 'Needed'}</Text>
-          <Text style={[type.caption, { width: 110, textAlign: 'right' }]}>Owned</Text>
-          <Text style={[type.caption, { flex: 1, textAlign: 'right' }]}>Short</Text>
+          <Text style={[type.caption, { flex: 1, textAlign: 'right' }]}>{gaps.length ? 'Required (min.)' : 'Required'}</Text>
+          <Text style={[type.caption, { width: 110, textAlign: 'right' }]}>Available</Text>
+          <Text style={[type.caption, { flex: 1, textAlign: 'right' }]}>Remaining</Text>
         </Row>
         {RESOURCE_KEYS.filter((k) => grand[k] > 0).map((k) => (
           <Row key={k} style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: palette.border, alignItems: 'center' }}>
             <Text style={[type.body, { flex: 1.3 }]} numberOfLines={1}>{LABEL[k]}</Text>
             <Text style={[type.numberSmall, { flex: 1, textAlign: 'right' }]}>{fmt(grand[k])}</Text>
-            <View style={{ width: 110, paddingLeft: space.sm }}><NumberField value={c.owned[k] ?? 0} onChange={(n) => set({ owned: { ...c.owned, [k]: n } })} /></View>
-            <Text style={[type.numberSmall, { flex: 1, textAlign: 'right', color: short(k) ? palette.danger : palette.success }]}>{short(k) ? fmt(short(k)) : '✓'}</Text>
+            <View style={{ width: 110, paddingLeft: space.sm }}>{mode === 'ignore' ? <Text style={[type.caption, { textAlign: 'right' }]}>Ignored</Text> : <NumberField value={owned[k] ?? 0} onChange={(n) => setHave(k, n)} />}</View>
+            {(() => { const r = mode === 'ignore' ? grand[k] : short(k); return <Text style={[type.numberSmall, { flex: 1, textAlign: 'right', color: r === undefined ? palette.textSecondary : r ? palette.danger : palette.success }]}>{r === undefined ? 'Not entered' : r ? fmt(r) : '✓'}</Text>; })()}
           </Row>
         ))}
       </Card>
