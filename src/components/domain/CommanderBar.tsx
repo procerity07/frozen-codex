@@ -10,6 +10,7 @@ import { palette, radius, space, troopColors, type } from '@/theme';
 import type { TroopFocus } from '@/types/game';
 import { cycleForDate, formatDuration, msUntilUtcMidnight, utcClock } from '@/lib/time';
 import { useAppStore } from '@/store/useAppStore';
+import { useUi } from '@/store/useUi';
 import { useNow } from '@/store/useNow';
 import { TroopEmblem, haptic } from '@/components/ui';
 
@@ -25,6 +26,10 @@ function CommanderBarImpl() {
   const desktop = useDesktop();
   const [profOpen, setProfOpen] = useState(false);
   const profName = useAppStore((s) => s.profiles.find((p) => p.id === s.activeProfile)?.name);
+  // Home's banner already shows the reset and cycle: keep their space (no jumping) but hide them while it's visible.
+  const dup = useUi((s) => s.homeBannerVisible);
+  const hide = dup ? { opacity: 0 } : null;
+  const a11yHide = dup ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const, 'aria-hidden': true } : {};
 
   return (
     <View style={[st.wrap, { paddingTop: insets.top + space.sm }]}>
@@ -34,7 +39,7 @@ function CommanderBarImpl() {
           <Text style={st.clock} accessibilityLabel="Server time UTC">{utcClock(now)}</Text>
           <Text style={st.utc}>server</Text>
         </View>
-        <View style={st.resetBlock}>
+        <View style={[st.resetBlock, hide]} {...a11yHide}>
           <RotateCcw size={13} color={palette.gold} />
           <Text style={st.reset} accessibilityLabel="Time until daily reset">{formatDuration(msUntilUtcMidnight(now))}</Text>
           <Text style={st.utc}>reset</Text>
@@ -48,7 +53,7 @@ function CommanderBarImpl() {
         <Pressable onPress={() => { haptic(); router.push('/tools/search'); }} accessibilityRole="button" accessibilityLabel="Search everything" hitSlop={8} style={st.searchBtn}>
           <Search size={16} color={palette.cyan} />
         </Pressable>
-        <View style={[st.cycle, { borderColor: cycle === 'Ace Lord' ? palette.goldLine : palette.cyanLine }]}>
+        <View style={[st.cycle, { borderColor: cycle === 'Ace Lord' ? palette.goldLine : palette.cyanLine }, hide]} {...a11yHide}>
           <Text style={[st.cycleText, { color: cycle === 'Ace Lord' ? palette.gold : palette.cyan }]} numberOfLines={1}>{cycle}</Text>
         </View>
       </View>

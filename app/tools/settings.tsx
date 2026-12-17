@@ -7,6 +7,7 @@ import { palette, space, type } from '@/theme';
 import { TranslateCard } from '@/components/domain/TranslateCard';
 import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, Field, NumberField, Row, Screen, SectionHeader, Stat } from '@/components/ui';
 import { DEVICE_KEYS, MAX_PROFILES, PROFILE_KEYS, selectPersisted, useAppStore, type PersistedState } from '@/store/useAppStore';
+import { useUi } from '@/store/useUi';
 import { dbStats, getMeta } from '@/db/repo';
 import { checkForUpdates, DEFAULT_MANIFEST_URL, type SyncResult } from '@/db/ota';
 import { clearContentCache } from '@/services/content';
@@ -150,9 +151,9 @@ export default function SettingsScreen() {
         </Row>
       </Card>
       <Card>
-        <Text style={type.body}>App tour</Text>
+        <Text style={type.body}>Show me around</Text>
         <Text style={type.caption}>A quick look at what each tab does.</Text>
-        <View style={{ marginTop: space.sm }}><Button compact variant="secondary" label="Show the tour again" onPress={() => { s.setTourDone(false); router.navigate('/'); }} /></View>
+        <View style={{ marginTop: space.sm }}><Button compact variant="secondary" label="Show the tour again" onPress={() => { router.navigate('/'); setTimeout(() => useUi.getState().openTour(), 300); }} /></View>
       </Card>
       </CollapsibleSection>
 

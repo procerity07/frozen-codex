@@ -242,6 +242,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     armouryPrefs,
     eventMotion: oneOf(['auto', 'on', 'off'] as const),
     kingdomMotion: oneOf(['auto', 'on', 'off'] as const),
+    cycleConfirmed: bool,
     homeFocus: rec(obj({ s: oneOf(['done', 'dismissed'] as const), exp: num(0, 1e14) }), 500, 200),
     favouriteHeroes: arr(str(80), 500),
     artPrefs: obj({ gallery: oneOf(['standard', 'art'] as const), layout: oneOf(['grid', 'list'] as const), sort: oneOf(['focus', 'name', 'rarity'] as const), names: bool, interval: num(5, 20), shuffle: bool, enhancedOnly: bool, thumbs: bool }, DEFAULT_ART_PREFS, ['layout', 'sort']),

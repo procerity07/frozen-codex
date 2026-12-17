@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Camera, ChevronRight, ScrollText } from 'lucide-react-native';
+import { SpotArt } from './SpotArt';
+import { CODEX_SPOT } from './codexArt';
 import { palette, space, type } from '@/theme';
 import { Badge, BottomSheet, Button, Card, Row, Segmented } from '@/components/ui';
 import { BONUS_HINT, mayHaveBonuses, type ModifierContext } from '@/lib/modifiers';
@@ -119,9 +121,14 @@ export function CodexHomeCard() {
   const now = Date.now();
   return (
     <Card accent={palette.gold} style={{ marginTop: space.md }}>
-      <Row gap={space.sm}><ScrollText size={18} color={palette.gold} /><Text style={[type.heading, { flex: 1, color: palette.gold }]}>Help Build the Codex</Text></Row>
-      <Text style={[type.body, { marginTop: 4 }]}>You could help: {r.title}</Text>
-      <Text style={[type.caption, { marginTop: 2 }]}>Based on what you've recorded, you may be able to see this screen. One screenshot can help an entire alliance.</Text>
+      <Row gap={space.sm} style={{ alignItems: 'flex-start' }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Row gap={space.sm}><ScrollText size={18} color={palette.gold} /><Text style={[type.heading, { flex: 1, color: palette.gold }]}>Help Build the Codex</Text></Row>
+          <Text style={[type.body, { marginTop: 4 }]}>You could help: {r.title}</Text>
+          <Text style={[type.caption, { marginTop: 2 }]}>Based on what you've recorded, you may be able to see this screen. One screenshot can help an entire alliance.</Text>
+        </View>
+        <SpotArt source={CODEX_SPOT.buildTheCodex} size={84} />
+      </Row>
       <View style={{ marginTop: space.sm }}><Button icon={Camera} label="Contribute screenshot" onPress={() => setOpen(true)} /></View>
       <Row gap={space.md} style={{ marginTop: space.sm, flexWrap: 'wrap' }}>
         <Pressable onPress={() => setPrefs(snooze(dismiss(prefs, r.id, now), now))} accessibilityRole="button"><Text style={[type.caption, { color: palette.textMuted }]}>Not now</Text></Pressable>

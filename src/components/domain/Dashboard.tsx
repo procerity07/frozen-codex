@@ -111,9 +111,11 @@ export function AutoWhatsNew() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!hasWhatsNew() || seen === CURRENT_VERSION) return;
+    // A first visit has nothing "new" to compare with: record the version instead of covering Home with a sheet.
+    if (!seen) { setSeen(CURRENT_VERSION); return; }
     const t = setTimeout(() => setOpen(true), 600);
     return () => clearTimeout(t);
-  }, [seen]);
+  }, [seen, setSeen]);
   return <WhatsNewSheet open={open} onClose={() => { setOpen(false); setSeen(CURRENT_VERSION); }} />;
 }
 

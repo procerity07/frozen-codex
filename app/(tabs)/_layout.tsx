@@ -8,6 +8,7 @@ import { CommanderBar } from '@/components/domain/CommanderBar';
 import { palette } from '@/theme';
 import { AppTour } from '@/components/domain/AppTour';
 import { DesktopIntro } from '@/components/domain/DesktopIntro';
+import { CyclePickerSheet } from '@/components/domain/CyclePickerSheet';
 import { useDesktop } from '@/lib/layout';
 
 /** Active tab gets a soft gold glow behind its icon. */
@@ -50,6 +51,7 @@ export default function TabLayout() {
       <Tabs.Screen name="profile" options={{ title: 'My Castle', tabBarLabel: 'Castle', tabBarIcon: ({ color, size, focused }) => <TabIcon focused={focused}><Castle color={color} size={size - 2} /></TabIcon> }} />
     </Tabs>
     {desktop ? <DesktopIntro /> : <AppTour />}
+    <CyclePickerSheet />
     </>
   );
 }

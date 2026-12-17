@@ -15,6 +15,7 @@ import { buildCouncil, COUNCIL_LABEL, type CouncilKind } from '@/lib/warCouncil'
 import { haptic } from '@/components/ui';
 import { palette, radius, space, tint, type } from '@/theme';
 import { Empty, Section, TextAction } from './Section';
+import { CODEX_SPOT } from '@/components/domain/codexArt';
 
 const VIOLET = '#A78BFA';
 const KIND_COLOR: Record<CouncilKind, string> = { use: palette.success, save: palette.gold, prepare: VIOLET, unknown: palette.textSecondary };
@@ -40,7 +41,7 @@ export function WarCouncil({ limit = 3 }: { limit?: number }) {
   const shown = all ? items : items.slice(0, limit);
   const counts = (['use', 'save', 'prepare'] as const).map((k) => [k, items.filter((x) => x.kind === k).length] as const).filter(([, n]) => n);
   return (
-    <Section id="council" title="The War Council" icon={MapIcon} accent={VIOLET} summary={counts.length ? counts.map(([k, n]) => `${n} ${COUNCIL_LABEL[k].toLowerCase()}`).join(' · ') : 'Nothing to prepare'}>
+    <Section id="council" title="The War Council" icon={MapIcon} accent={VIOLET} art={CODEX_SPOT.warCouncil} summary={counts.length ? counts.map(([k, n]) => `${n} ${COUNCIL_LABEL[k].toLowerCase()}`).join(' · ') : 'Nothing to prepare'}>
       {items.length === 0 ? <Empty text="No verified advice for this cycle day. Points that come from actions, not items, aren't listed here." /> : null}
       {shown.map((it, i) => (
         <Pressable key={it.id} onPress={() => { haptic(); router.push(it.href as Href); }} accessibilityRole="link" accessibilityLabel={`${COUNCIL_LABEL[it.kind]}: ${it.subject}. ${it.action}. ${it.why} ${it.status} data.`}

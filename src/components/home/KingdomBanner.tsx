@@ -7,13 +7,14 @@
 import { memo, useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Hourglass, Pause, Pencil, Play } from 'lucide-react-native';
+import { CalendarSync, Hourglass, Pause, Pencil, Play, SlidersHorizontal } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
 import { useDesktop } from '@/lib/layout';
-import { cycleForDate, formatDuration, msUntilUtcMidnight } from '@/lib/time';
+import { cycleForDate, formatDuration, msUntilUtcMidnight, rotationWeek } from '@/lib/time';
+import { useUi } from '@/store/useUi';
 import { welcome } from '@/lib/kingdom';
 import { motionLabel, motionWanted, toggleMotion } from '@/lib/sceneMotion';
 import { palette, radius, space, type } from '@/theme';
@@ -25,7 +26,7 @@ const NAVY = '#0A1428';
 const IVORY = '#F6EEDC';
 const GOLD_BORDER = 'rgba(242, 201, 76, 0.28)';
 
-export const KingdomBanner = memo(function KingdomBanner() {
+export const KingdomBanner = memo(function KingdomBanner({ onCustomise }: { onCustomise?: () => void }) {
   const desktop = useDesktop();
   const { width: winW } = useWindowDimensions();
   const [w, setW] = useState(0);
@@ -41,12 +42,25 @@ export const KingdomBanner = memo(function KingdomBanner() {
   const width = w || Math.max(320, winW - 290);
 
   const art = <KingdomArt phase={phase} motion={motion} instant={reduced} onPlaying={setPlaying} onFailed={() => setFailed(true)} />;
-  const toggle = failed ? null : (
-    <Pressable onPress={() => setPref(toggleMotion(pref, stillsByDefault))} accessibilityRole="button" accessibilityLabel={motionLabel(motion).replace('event', 'kingdom')} hitSlop={8}
-      style={({ pressed, focused }: { pressed: boolean; focused?: boolean }) => ({ position: 'absolute', right: 10, bottom: 10, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: pressed ? 'rgba(10,20,40,0.95)' : 'rgba(10,20,40,0.6)', borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : GOLD_BORDER })}>
-      {motion ? <Pause size={14} color={palette.gold} /> : <Play size={14} color={palette.gold} />}
-    </Pressable>
+  // Bottom-right controls: Customise Home (always) and the motion toggle (when video is available). Separate targets.
+  const toggle = (
+    <View style={{ position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', gap: 8 }}>
+      {onCustomise ? (
+        <Pressable onPress={onCustomise} accessibilityRole="button" accessibilityLabel="Customise Home" hitSlop={6}
+          style={({ pressed, focused }: { pressed: boolean; focused?: boolean }) => ({ height: 36, minWidth: 36, paddingHorizontal: 10, borderRadius: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+            backgroundColor: pressed ? 'rgba(10,20,40,0.95)' : 'rgba(10,20,40,0.7)', borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : GOLD_BORDER })}>
+          <SlidersHorizontal size={14} color={palette.gold} />
+          <Text style={[type.caption, { color: IVORY, fontWeight: '600' }]}>Customise</Text>
+        </Pressable>
+      ) : null}
+      {failed ? null : (
+        <Pressable onPress={() => setPref(toggleMotion(pref, stillsByDefault))} accessibilityRole="button" accessibilityLabel={motionLabel(motion).replace('event', 'kingdom')} hitSlop={6}
+          style={({ pressed, focused }: { pressed: boolean; focused?: boolean }) => ({ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
+            backgroundColor: pressed ? 'rgba(10,20,40,0.95)' : 'rgba(10,20,40,0.6)', borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : GOLD_BORDER })}>
+          {motion ? <Pause size={14} color={palette.gold} /> : <Play size={14} color={palette.gold} />}
+        </Pressable>
+      )}
+    </View>
   );
   void playing;
 
@@ -110,6 +124,7 @@ function Copy({ big }: { big?: boolean }) {
       {w.meta.length ? <Text style={[type.body, { color: palette.text, opacity: 0.92 }]}>{w.meta.join('  ·  ')}</Text> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: space.md }}>
         <ResetLine />
+        <CycleLine />
         <Pressable onPress={() => router.push('/profile' as never)} accessibilityRole="link" accessibilityLabel="Edit castle details" hitSlop={6}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6, minHeight: 28 }}>
           <Pencil size={12} color={palette.textSecondary} />
@@ -130,5 +145,22 @@ function ResetLine() {
       <Hourglass size={15} color={palette.gold} />
       <Text style={[type.body, { color: palette.gold, fontVariant: ['tabular-nums'] }]}>{`Daily reset in ${formatDuration(ms)}`}</Text>
     </View>
+  );
+}
+
+/** The event cycle, tappable: opens the shared cycle-week picker (same setting as Realm information and Events). */
+function CycleLine() {
+  const now = useNow(60_000);
+  const s = useAppStore(useShallow((x) => ({ al: x.aceLordAnchorWeek, rot: x.rotationAnchorWeek, confirmed: x.cycleConfirmed })));
+  const open = useUi((x) => x.setCyclePicker);
+  const cycle = cycleForDate(now, s.al);
+  const week = rotationWeek(now, s.rot);
+  return (
+    <Pressable onPress={() => open(true)} accessibilityRole="button" accessibilityLabel={`${cycle} week, rotation week ${week} of 4${s.confirmed ? '' : ', not confirmed yet'}. Change event cycle`} hitSlop={6}
+      style={({ focused }: { pressed: boolean; focused?: boolean }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, minHeight: 28, borderRadius: 6, borderWidth: focused ? 2 : 0, borderColor: palette.cyan })}>
+      <CalendarSync size={14} color={cycle === 'Ace Lord' ? palette.gold : palette.cyan} />
+      <Text style={[type.body, { color: cycle === 'Ace Lord' ? palette.gold : palette.cyan, textDecorationLine: 'underline' }]}>{`${cycle} · week ${week} of 4`}</Text>
+      {!s.confirmed ? <Text style={[type.caption, { color: palette.textSecondary }]}>(tap to confirm)</Text> : null}
+    </Pressable>
   );
 }

@@ -12,6 +12,7 @@ import { todayEventRows } from '@/lib/todayEvents';
 import { EventPoster } from '@/components/domain/EventPoster';
 import { LiveDuration, haptic } from '@/components/ui';
 import { palette, space, type } from '@/theme';
+import { useDesktop } from '@/lib/layout';
 import { Empty, Section, TextAction } from './Section';
 
 export function ActiveEvents({ limit = 3 }: { limit?: number }) {
@@ -19,6 +20,7 @@ export function ActiveEvents({ limit = 3 }: { limit?: number }) {
   const s = useAppStore(useShallow((x) => ({ al: x.aceLordAnchorWeek, rot: x.rotationAnchorWeek, alliance: x.allianceTimes })));
   const events = useEvents();
   const [all, setAll] = useState(false);
+  const desktop = useDesktop();
   const { rows, stage } = useMemo(() => {
     const anchors = { aceLordAnchorWeek: s.al, rotationAnchorWeek: s.rot };
     const r = todayEventRows(events, now, anchors, s.alliance).filter((x) => x.status !== 'ended');
@@ -31,12 +33,12 @@ export function ActiveEvents({ limit = 3 }: { limit?: number }) {
   const shown = all ? rows : rows.slice(0, limit);
   return (
     <Section id="events" title="Active Events" icon={CalendarDays} accent={palette.cyan} summary={rows.length ? `${live} live · ${rows.length - live} starting today` : 'Nothing running today'}
-      right={<TextAction label="All events" onPress={() => router.push('/events')} />}>
+      right={<TextAction label="View all" a11y="View all events" onPress={() => router.push('/events')} />}>
       {rows.length === 0 ? <Empty text="No events are running or starting today. The full schedule is on the Events tab." /> : null}
       {shown.map((r, i) => (
         <Pressable key={`${r.ev.id}-${r.start.getTime()}`} onPress={() => { haptic(); router.push(`/event/${r.ev.id}`); }} accessibilityRole="link"
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, borderTopWidth: i ? 1 : 0, borderTopColor: palette.border, opacity: pressed ? 0.75 : 1 })}>
-          <EventPoster eventId={r.ev.id} width={72} />
+          <EventPoster eventId={r.ev.id} width={desktop ? 92 : 72} height={desktop ? 52 : 44} fallback />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[type.body, { fontWeight: '700' }]} numberOfLines={1}>{r.ev.name}</Text>
             {stage.get(r.ev.id) ? <Text style={type.caption} numberOfLines={1}>{stage.get(r.ev.id)}</Text> : null}

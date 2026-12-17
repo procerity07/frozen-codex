@@ -5,8 +5,9 @@ import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react-native'
 import { useAppStore } from '@/store/useAppStore';
 import { normaliseLayout, toggleIn, type HomeSection } from '@/lib/homeLayout';
 import { palette, radius, space, type } from '@/theme';
+import { SpotArt } from '@/components/domain/SpotArt';
 
-export function Section({ id, title, icon: Icon, accent = palette.gold, summary, right, children }: { id: HomeSection; title: string; icon: LucideIcon; accent?: string; summary?: string; right?: ReactNode; children: ReactNode }) {
+export function Section({ id, title, icon: Icon, accent = palette.gold, summary, right, art, children }: { id: HomeSection; title: string; icon: LucideIcon; accent?: string; summary?: string; right?: ReactNode; art?: number; children: ReactNode }) {
   const layout = normaliseLayout(useAppStore((s) => s.homeLayout));
   const setLayout = useAppStore((s) => s.setHomeLayout);
   const collapsed = layout.collapsed.includes(id);
@@ -25,6 +26,7 @@ export function Section({ id, title, icon: Icon, accent = palette.gold, summary,
           </View>
           <Chevron size={16} color={palette.textMuted} />
         </Pressable>
+        {art && !collapsed ? <View style={{ marginVertical: -space.sm, marginRight: -space.xs }}><SpotArt source={art} size={88} /></View> : null}
         {right && !collapsed ? right : null}
       </View>
       {collapsed ? null : <View style={{ paddingHorizontal: space.md, paddingBottom: space.md }}>{children}</View>}

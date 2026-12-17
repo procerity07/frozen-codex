@@ -3,8 +3,8 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui';
-import { CURRENT_VERSION } from '@/services/appUpdate';
 import { useAppStore } from '@/store/useAppStore';
+import { useUi } from '@/store/useUi';
 import { palette, radius, space, type } from '@/theme';
 
 /** One step per tab, in tab-bar order. */
@@ -19,18 +19,18 @@ export const TOUR_STEPS: { tab: string; href: Href; title: string; text: string 
 
 const TAB_BAR_HEIGHT = 60;
 
-/** Shown once after first-time setup (and after "What's new"), pointing at each tab in turn. */
+/** Optional tour pointing at each tab in turn. Opens only when asked for ("Show me around" on Home or in Settings). */
 export function AppTour() {
-  const done = useAppStore((s) => s.tourDone);
-  const seen = useAppStore((s) => s.seenWhatsNew);
+  const open = useUi((s) => s.tourOpen);
+  const closeTour = useUi((s) => s.closeTour);
   const setDone = useAppStore((s) => s.setTourDone);
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
-  if (done || seen !== CURRENT_VERSION) return null;
+  if (!open) return null;
 
   const s = TOUR_STEPS[step]!;
   const last = step === TOUR_STEPS.length - 1;
-  const finish = () => { setDone(true); setStep(0); router.navigate('/'); };
+  const finish = () => { setDone(true); setStep(0); closeTour(); router.navigate('/'); };
   const go = (i: number) => { setStep(i); router.navigate(TOUR_STEPS[i]!.href); };
   const slot = 100 / TOUR_STEPS.length;
 

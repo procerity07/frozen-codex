@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { Check, Compass, Info, X } from 'lucide-react-native';
+import { Check, Compass, Info, MoreHorizontal, X } from 'lucide-react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { eventCurrencies } from '@/data/seed';
 import { useEvents, useGiftCodes } from '@/store/useLiveData';
@@ -10,7 +10,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
 import { royalArmsRaceNow, todayThemes } from '@/lib/schedule';
 import { todayEventRows } from '@/lib/todayEvents';
-import { applyFocusState, buildFocus, PRIORITY_LABEL, type FocusItem } from '@/lib/homeFocus';
+import { applyFocusState, buildFocus, nextUtcReset, PRIORITY_LABEL, type FocusItem } from '@/lib/homeFocus';
 import { useNextSteps } from '@/components/domain/NextSteps';
 import { useSetupDone } from '@/components/domain/GetStarted';
 import { LiveDuration, haptic } from '@/components/ui';
@@ -75,6 +75,9 @@ export function TodaysFocus({ limit = 3 }: { limit?: number }) {
 
 function FocusRow({ it, first, onDone, onDismiss }: { it: FocusItem; first: boolean; onDone: () => void; onDismiss: () => void }) {
   const [why, setWhy] = useState(false);
+  const [more, setMore] = useState(false);
+  // A deadline at the daily reset is labelled as such instead of repeating the reset countdown shown above.
+  const atReset = !!it.deadline && it.priority !== 4 && Math.abs(it.deadline - nextUtcReset(new Date())) < 60_000;
   const c = P_COLOR[it.priority];
   return (
     <View style={{ paddingVertical: space.sm, borderTopWidth: first ? 0 : 1, borderTopColor: palette.border }}>
@@ -83,7 +86,7 @@ function FocusRow({ it, first, onDone, onDismiss }: { it: FocusItem; first: bool
         <Pressable style={{ flex: 1, minWidth: 0 }} onPress={() => { haptic(); router.push(it.action.href as Href); }} accessibilityRole="link" accessibilityLabel={`${PRIORITY_LABEL[it.priority]}: ${it.title}. ${it.why}`}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6 }}>
             <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: radius.sm, backgroundColor: tint(c, 0.14) }}><Text style={[type.caption, { color: c, fontWeight: '700', fontSize: 11 }]}>{PRIORITY_LABEL[it.priority].toUpperCase()}</Text></View>
-            {it.deadline ? <LiveDuration style={[type.caption, { color: palette.textSecondary, fontVariant: ['tabular-nums'] }]} prefix={it.priority === 4 ? 'starts in ' : 'ends in '} until={it.deadline} /> : null}
+            {atReset ? <Text style={[type.caption, { color: palette.textSecondary }]}>until daily reset</Text> : it.deadline ? <LiveDuration style={[type.caption, { color: palette.textSecondary, fontVariant: ['tabular-nums'] }]} prefix={it.priority === 4 ? 'starts in ' : 'ends in '} until={it.deadline} /> : null}
           </View>
           <Text style={[type.body, { fontWeight: '700', marginTop: 2 }]}>{it.title}</Text>
           <Text style={type.caption}>{it.why}</Text>
@@ -94,9 +97,14 @@ function FocusRow({ it, first, onDone, onDismiss }: { it: FocusItem; first: bool
           <Text style={[type.caption, { color: first ? palette.bg : palette.text, fontWeight: '700' }]}>{it.action.label}</Text>
         </Pressable>
         <Mini icon={Check} label="Done" a11y={`Mark done: ${it.title}`} onPress={onDone} />
-        <Mini icon={X} label="Dismiss for today" a11y={`Dismiss for now: ${it.title}`} onPress={onDismiss} />
-        <Mini icon={Info} label={why ? 'Hide reason' : 'Why this?'} a11y={`Why this: ${it.title}`} onPress={() => setWhy(!why)} expanded={why} />
+        <Mini icon={MoreHorizontal} label="More" a11y={`More options: ${it.title}`} onPress={() => setMore(!more)} expanded={more} />
       </View>
+      {more ? (
+        <View accessibilityRole="menu" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, marginTop: 6, marginLeft: 11 }}>
+          <Mini icon={Info} label={why ? 'Hide reason' : 'Why this?'} a11y={`Why this: ${it.title}`} onPress={() => setWhy(!why)} expanded={why} wide role="menuitem" />
+          <Mini icon={X} label="Dismiss for today" a11y={`Dismiss for now: ${it.title}`} onPress={() => { setMore(false); onDismiss(); }} wide role="menuitem" />
+        </View>
+      ) : null}
       {why ? (
         <View style={{ marginTop: 6, marginLeft: 11, padding: space.sm, borderRadius: radius.md, backgroundColor: palette.bg }}>
           <Text style={type.caption}>{it.source}</Text>
@@ -108,12 +116,12 @@ function FocusRow({ it, first, onDone, onDismiss }: { it: FocusItem; first: bool
   );
 }
 
-function Mini({ icon: Icon, label, a11y, onPress, expanded }: { icon: typeof Check; label: string; a11y: string; onPress: () => void; expanded?: boolean }) {
+function Mini({ icon: Icon, label, a11y, onPress, expanded, wide, role = 'button' }: { icon: typeof Check; label: string; a11y: string; onPress: () => void; expanded?: boolean; wide?: boolean; role?: 'button' | 'menuitem' }) {
   // Narrow phones: icon-only buttons (the accessible name still says what they do).
-  const narrow = useWindowDimensions().width < 430;
+  const narrow = useWindowDimensions().width < 430 && !wide;
   return (
-    <Pressable onPress={() => { haptic(); onPress(); }} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={expanded === undefined ? undefined : { expanded }} hitSlop={4}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, minHeight: 32, minWidth: 36, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, opacity: pressed ? 0.7 : 1 })}>
+    <Pressable onPress={() => { haptic(); onPress(); }} accessibilityRole={role} accessibilityLabel={a11y} accessibilityState={expanded === undefined ? undefined : { expanded }} hitSlop={4}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, minHeight: 36, minWidth: 40, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, opacity: pressed ? 0.7 : 1 })}>
       <Icon size={narrow ? 15 : 13} color={palette.textSecondary} />
       {narrow ? null : <Text style={[type.caption, { color: palette.textSecondary }]}>{label}</Text>}
     </Pressable>

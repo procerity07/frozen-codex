@@ -8,6 +8,8 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Boxes, Calculator, ChevronRight, LayoutGrid, ListChecks, Pencil, ScanLine, Table2, Undo2 } from 'lucide-react-native';
+import { SpotArt } from '@/components/domain/SpotArt';
+import { CODEX_SPOT } from '@/components/domain/codexArt';
 import { palette, radius, space, tint, troopColors, type } from '@/theme';
 import { BottomSheet, Badge, Button, Card, Chip, CollapsibleSection, ModeTabs, TroopEmblem, haptic, hapticSuccess, useDetailMode } from '@/components/ui';
 import { RelatedGuides } from '@/components/library/RelatedGuides';
@@ -84,7 +86,8 @@ function Header({ section }: { section: ArmourySection }) {
             <Text style={[type.caption, { color: palette.amethyst, fontStyle: 'italic' }]}>Inspect. Plan. Upgrade.</Text>
             <Text style={[type.caption, { color: palette.text, marginTop: 4 }]}>{`${o.entered} of ${o.total} pieces entered${multi && profile ? ` · ${profile}` : ''}`}</Text>
           </View>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+          <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+            <SpotArt source={CODEX_SPOT.royalArmoury} size={64} bg={palette.bg} minWindow={700} />
             <Button compact icon={ScanLine} label="Scan equipment" onPress={() => scan(kind)} />
           </View>
         </View>

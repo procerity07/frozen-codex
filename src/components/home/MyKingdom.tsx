@@ -14,6 +14,7 @@ import { RES_LABEL } from '@/components/domain/NextUpgrades';
 import { Button, ProgressBar } from '@/components/ui';
 import { palette, radius, space, type } from '@/theme';
 import { Empty, Section, TextAction } from './Section';
+import { CODEX_SPOT } from '@/components/domain/codexArt';
 
 const n = (v: number) => v.toLocaleString('en-US');
 
@@ -32,7 +33,7 @@ export function MyKingdom({ compact }: { compact?: boolean }) {
   // Only real timestamps: equipment materials carry one per entry; other castle data has none.
   const invAt = Object.values(inv ?? {}).reduce((m, v) => Math.max(m, v?.t ?? 0), 0);
   return (
-    <Section id="kingdom" title="My Kingdom" icon={Castle} summary={primary ? primary.title : 'No goals set yet'}>
+    <Section id="kingdom" title="My Kingdom" icon={Castle} summary={primary ? primary.title : 'No goals set yet'} art={primary ? undefined : CODEX_SPOT.myKingdom}>
       {!primary ? (
         <>
           <Empty text="Set a goal to track it here: a Citadel target, equipment levels or a hero to upgrade." />

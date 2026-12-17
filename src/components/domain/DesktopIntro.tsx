@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BottomSheet, Button } from '@/components/ui';
-import { useAppStore } from '@/store/useAppStore';
+import { useUi } from '@/store/useUi';
 import { palette, space, type } from '@/theme';
 
 const KEY = 'frozen-codex-desktop-intro-seen';
@@ -14,15 +13,11 @@ const POINTS: [string, string][] = [
   ['Favourites', 'Star a tool on the Tools page to pin it to the sidebar.'],
 ];
 
-/** One-time introduction for people using the app on a computer. Skippable; never shown again once closed. */
+/** Optional introduction for people using the app on a computer. Opens only when asked for ("Show me around"). */
 export function DesktopIntro() {
-  const onboarded = useAppStore((s) => s.onboarded);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!onboarded) return;
-    AsyncStorage.getItem(KEY).then((v) => { if (!v) setOpen(true); }).catch(() => undefined);
-  }, [onboarded]);
-  const close = () => { setOpen(false); AsyncStorage.setItem(KEY, '1').catch(() => undefined); };
+  const open = useUi((s) => s.tourOpen);
+  const closeTour = useUi((s) => s.closeTour);
+  const close = () => { closeTour(); AsyncStorage.setItem(KEY, '1').catch(() => undefined); };
   return (
     <BottomSheet visible={open} onClose={close} title="Using Frozen Codex on a computer" heightRatio={0.6}>
       <View style={{ gap: space.md }}>

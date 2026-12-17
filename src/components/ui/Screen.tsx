@@ -8,7 +8,7 @@ import { useDesktop } from '@/lib/layout';
 export type Scroller = { scrollTo: (o: { y: number; animated?: boolean }) => void; scrollToEnd?: (o?: { animated?: boolean }) => void };
 /** `scrollRef` lets a screen scroll itself, e.g. to a section. */
 /** On desktop browsers, pages keep a readable width (`wide` for dashboards and grids). */
-export function Screen({ children, sticky, scrollTop, scrollRef, wide, ...rest }: { children: ReactNode; sticky?: ReactNode; scrollTop?: boolean; scrollRef?: { current: Scroller | null }; wide?: boolean } & ScrollViewProps) {
+export function Screen({ children, sticky, scrollTop, scrollRef, wide, onScroll, ...rest }: { children: ReactNode; sticky?: ReactNode; scrollTop?: boolean; scrollRef?: { current: Scroller | null }; wide?: boolean } & ScrollViewProps) {
   const desktop = useDesktop();
   const own = useRef<Scroller | null>(null);
   const ref = scrollRef ?? own;
@@ -19,7 +19,7 @@ export function Screen({ children, sticky, scrollTop, scrollRef, wide, ...rest }
       <ScrollView
         ref={ref as never}
         scrollEventThrottle={64}
-        onScroll={(e) => { rest.onScroll?.(e); if (scrollTop) { const y = e.nativeEvent.contentOffset.y; if (y > 900 !== showTop) setShowTop(y > 900); } }}
+        onScroll={(e) => { onScroll?.(e); if (scrollTop) { const y = e.nativeEvent.contentOffset.y; if (y > 900 !== showTop) setShowTop(y > 900); } }}
         style={{ flex: 1 }}
         contentContainerStyle={[{ paddingHorizontal: desktop ? space.xl : space.lg, paddingBottom: 48, paddingTop: sticky ? space.xs : space.md }, desktop ? { width: '100%', maxWidth: wide ? 1320 : 1000, alignSelf: 'center' } : null]}
         keyboardShouldPersistTaps="handled"
