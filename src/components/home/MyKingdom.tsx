@@ -1,4 +1,5 @@
 /** My Kingdom: the primary development goal in detail, pinned goals in brief, and when castle data was last updated. */
+import { KeepLink } from '@/components/keep/KeepLink';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -34,6 +35,7 @@ export function MyKingdom({ compact }: { compact?: boolean }) {
   const invAt = Object.values(inv ?? {}).reduce((m, v) => Math.max(m, v?.t ?? 0), 0);
   return (
     <Section id="kingdom" title="My Kingdom" icon={Castle} summary={primary ? primary.title : 'No goals set yet'} art={primary ? undefined : CODEX_SPOT.myKingdom}>
+      <KeepLink label="Manage goals in The Royal Keep" />
       {!primary ? (
         <>
           <Empty text="Set a goal to track it here: a Citadel target, equipment levels or a hero to upgrade." />

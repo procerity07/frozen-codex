@@ -1,3 +1,4 @@
+import { KeepLink } from '@/components/keep/KeepLink';
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
@@ -34,6 +35,7 @@ export default function MyBuildings() {
   return (
     <DetailModeContext.Provider value={mode}>
     <Screen>
+      <KeepLink label="See all buildings in The Royal Keep" />
       <Stack.Screen options={{ title: 'My Buildings' }} />
       <ModeTabs mode={mode} onChange={setMode} />
       <Card>

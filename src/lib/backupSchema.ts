@@ -17,6 +17,7 @@ import { ARMOURY_SECTIONS, MATERIALS, PLAN_LIMITS, STAR_TOP, type ArmouryInvento
 import { APPRECIATIONS, LIBRARY_LIMITS as LL, type LibraryPrefs, type LibraryState } from '@/lib/library';
 
 /** Backup file format version written by this app. Bump it and add a step to MIGRATIONS when the format changes. */
+import { DEFAULT_KEEP, type ChronEvent, type CostOverride, type KeepGoal, type KeepProfile, type KeepSnapshot, type TrophyState } from '@/lib/keep/types';
 import { BONUS_CATEGORIES, COST_RESOURCES, type BonusPreset, type BonusSettings, type CustomBonus } from '@/lib/bonuses';
 export const BACKUP_SCHEMA = 1;
 
@@ -89,6 +90,7 @@ export const obj = <T extends object>(shape: { [K in keyof T]-?: Schema<T[K]> },
 };
 
 // ---- Field schemas ----
+const nullNum: Schema<number | null> = (v, c) => (v === null ? null : num(0, 1e13)(v, c));
 const BIG = 1e15; // resource counts can be very large
 const pct = num(0, 1000, false);
 const count = num(0, BIG);
@@ -244,6 +246,12 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     kingdomMotion: oneOf(['auto', 'on', 'off'] as const),
     cycleConfirmed: bool,
     railCollapsed: bool,
+    keep: obj<KeepProfile>({ title: str(40), crest: str(40), frame: str(40), court: arr(str(60, /^[a-z0-9-]+$/), 5), pinned: arr(str(60), 3), allianceName: str(60), allianceTag: str(8), power: nullNum, markers: bool, setupDone: bool, folded: arr(str(40), 40), hidden: arr(str(40), 20) }, DEFAULT_KEEP),
+    keepGoals: arr(obj<KeepGoal>({ id: str(40), kind: oneOf(['building', 'hero-stars', 'collection', 'power', 'custom'] as const), name: str(120), ref: str(60), target: num(0, 1e13), current: num(0, 1e13), priority: ((v: unknown) => (v === 1 || v === 2 || v === 3 ? v : 2)) as Schema<1 | 2 | 3>, deadline: str(10, /^\d{4}-\d{2}-\d{2}$/), notes: str(500), created: str(40), completed: str(40), archived: bool }, undefined, ['ref', 'current', 'deadline', 'notes', 'completed', 'archived']), 200),
+    keepOverrides: rec(obj<CostOverride>({ v: num(0, 1e15), note: str(200), at: str(40) }, undefined, ['note']), 2000, 80),
+    trophies: rec(obj<TrophyState>({ at: str(40), found: bool }, undefined, ['found']), 200, 60),
+    chronicle: arr(obj<ChronEvent>({ id: str(200), kind: oneOf(['citadel', 'building', 'hero', 'hero-stars', 'hero-enh', 'power', 'goal', 'achievement'] as const), at: str(40), ref: str(60), from: num(-1, 1e13), to: num(-1, 1e13), correction: bool, text: str(200), href: str(120) }, undefined, ['ref', 'from', 'to', 'correction', 'href']), 500),
+    keepSnap: ((v: unknown, c: Ctx) => (v === null ? null : obj<KeepSnapshot>({ citadel: nullNum, buildings: rec(num(0, 100)), heroes: rec(obj({ s: num(0, 20), e: num(0, 20) })), power: nullNum, goalsDone: arr(str(60), 500) })(v, c))) as Schema<KeepSnapshot | null>,
     avatarHero: (v: unknown) => (v === undefined ? undefined : typeof v === 'string' && /^[a-z0-9-]{1,60}$/.test(v) ? v : null),
     homeFocus: rec(obj({ s: oneOf(['done', 'dismissed'] as const), exp: num(0, 1e14) }), 500, 200),
     favouriteHeroes: arr(str(80), 500),

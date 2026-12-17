@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { useWindowDimensions } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Castle, Pencil, Settings, Shield, Sparkles, User, LayoutGrid } from 'lucide-react-native';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { MailGen } from '@/components/domain/BattleTools';
@@ -9,6 +10,7 @@ import { GameTabs } from '@/components/domain/GameUI';
 import { MarchCard } from '@/components/domain/MarchCard';
 import { MyStatsCard } from '@/components/domain/MyStatsCard';
 import { MyAccount } from '@/components/domain/MyAccount';
+import { KeepScreen } from '@/components/keep/KeepScreen';
 import { AvatarPicker, ProfileAvatar } from '@/components/domain/ProfileAvatar';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
 import { ShareAccount } from '@/components/domain/ShareAccount';
@@ -49,7 +51,10 @@ export default function ProfileScreen() {
   const [heroes, setHeroes] = useState<Hero[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [avatarOpen, setAvatarOpen] = useState(false);
-  const [tab, setTab] = useState<'overview' | 'heroes' | 'battle'>('overview');
+  const tiny = useWindowDimensions().width < 360;
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<'keep' | 'overview' | 'heroes' | 'battle'>(() => (params.tab === 'overview' || params.tab === 'heroes' || params.tab === 'battle' ? params.tab : 'keep'));
+  useEffect(() => { if (params.tab === 'keep' || params.tab === 'overview' || params.tab === 'heroes' || params.tab === 'battle') setTab(params.tab); }, [params.tab]);
   const [mode, setMode] = useDetailMode();
   const dataVersion = useDataVersion();
   useEffect(() => { listHeroes().then(setHeroes).catch(() => undefined); }, [dataVersion]);
@@ -67,9 +72,9 @@ export default function ProfileScreen() {
 
   return (
     <DetailModeContext.Provider value={mode}>
-    <Screen scrollTop>
+    <Screen scrollTop wide>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm }}>
-        <Pressable onPress={() => setAvatarOpen(true)} accessibilityRole="button" accessibilityLabel="Choose avatar" hitSlop={6}><ProfileAvatar size={40} /></Pressable>
+        {tab === 'keep' ? null : <Pressable onPress={() => setAvatarOpen(true)} accessibilityRole="button" accessibilityLabel="Choose avatar" hitSlop={6}><ProfileAvatar size={40} /></Pressable>}
         <View style={{ flex: 1, alignItems: 'flex-start' }}><ProfileSwitcher /></View>
         <AvatarPicker visible={avatarOpen} onClose={() => setAvatarOpen(false)} />
         <Pressable onPress={() => { haptic(); router.push('/tools/settings'); }} accessibilityRole="button" accessibilityLabel="Settings" hitSlop={10}
@@ -79,7 +84,8 @@ export default function ProfileScreen() {
         </Pressable>
       </View>
 
-      <GameTabs tabs={[{ key: 'overview' as const, label: 'Overview' }, { key: 'heroes' as const, label: 'Heroes' }, { key: 'battle' as const, label: 'Battle' }]} value={tab} onChange={setTab} />
+      <GameTabs tabs={[{ key: 'keep' as const, label: tiny ? 'Keep' : 'Royal Keep' }, { key: 'overview' as const, label: 'Account' }, { key: 'heroes' as const, label: 'Heroes' }, { key: 'battle' as const, label: 'Battle' }]} value={tab} onChange={setTab} />
+      {tab === 'keep' ? (<FadeView key="keep"><KeepScreen /></FadeView>) : null}
       {tab === 'overview' ? (<FadeView key="overview">
       <MyAccount onOpenBattle={() => setTab('battle')} />
       <ShareAccount />
@@ -93,7 +99,7 @@ export default function ProfileScreen() {
       </CollapsibleSection>
 
       </FadeView>) : null}
-      {tab !== 'overview' ? <ModeTabs mode={mode} onChange={setMode} /> : null}
+      {tab !== 'overview' && tab !== 'keep' ? <ModeTabs mode={mode} onChange={setMode} /> : null}
       {tab === 'heroes' ? (<FadeView key="heroes">
       <CollapsibleSection title="My Heroes" icon={Shield} subtitle={`${owned.length} heroes`} right={<Badge label={String(owned.length)} color={palette.gold} />} initiallyOpen={false}>
       {owned.length === 0 ? (

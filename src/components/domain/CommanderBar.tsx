@@ -39,12 +39,12 @@ function CommanderBarImpl() {
         <View style={st.clockBlock}>
           {narrow && folded ? null : <Clock size={14} color={palette.cyan} />}
           <Text style={[st.clock, narrow && { fontSize: 15 }]} accessibilityLabel="Server time UTC">{utcClock(now)}</Text>
-          {narrow ? null : <Text style={st.utc}>server</Text>}
+          {narrow || folded ? null : <Text style={st.utc}>server</Text>}
         </View>
         <View style={[st.resetBlock, hide]} {...a11yHide}>
           {narrow && folded ? null : <RotateCcw size={13} color={palette.gold} />}
           <Text style={st.reset} accessibilityLabel="Time until daily reset">{formatDuration(msUntilUtcMidnight(now))}</Text>
-          {narrow ? null : <Text style={st.utc}>reset</Text>}
+          {narrow || folded ? null : <Text style={st.utc}>reset</Text>}
         </View>
         {desktop && profName ? (
           <Pressable onPress={() => setProfOpen(true)} accessibilityRole="button" accessibilityLabel={`Profile: ${profName}. Switch profile`} style={st.cycle}>

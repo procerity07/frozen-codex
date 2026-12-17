@@ -1,7 +1,9 @@
 import { useDesktop } from '@/lib/layout';
 import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { Castle, Shield, Star } from 'lucide-react-native';
+import { Castle, Shield, Star, Target } from 'lucide-react-native';
+import { goalProgress, sortGoals } from '@/lib/keep/goals';
+import type { KeepGoal } from '@/lib/keep/types';
 import { useEffect, useState } from 'react';
 import type { Hero } from '@/types/game';
 import { listHeroes } from '@/db/repo';
@@ -14,12 +16,18 @@ import { palette, space, type } from '@/theme';
 import { Card, ProgressBar, Row } from '@/components/ui';
 
 /** Home: progress toward the targets already set in the Citadel Planner and Equipment pages. Hidden until one is set. */
-export interface GoalRow { key: string; icon: typeof Castle; color: string; title: string; detail: string; ratio: number | null; href: Href; kind: 'citadel' | 'equipment' | 'hero' }
+/** Where a Royal Council goal's progress comes from. */
+export function keepGoalHref(g: KeepGoal): Href {
+  return (g.kind === 'building' ? '/tools/buildings' : g.kind === 'hero-stars' && g.ref ? `/hero/${g.ref}` : g.kind === 'collection' ? '/heroes' : '/profile') as Href;
+}
+export interface GoalRow { key: string; icon: typeof Castle; color: string; title: string; detail: string; ratio: number | null; href: Href; kind: 'citadel' | 'equipment' | 'hero' | 'keep' }
 /** Every development goal the player has set (Citadel target, equipment goals, hero wishlist), with progress from their own entries. */
 export function useGoalRows(): GoalRow[] {
   const c = useAppStore((s) => s.citadel);
   const wish = useAppStore((s) => s.wishlist);
   const roster = useAppStore((s) => s.roster);
+  const keepGoals = useAppStore((s) => s.keepGoals);
+  const keep = useAppStore((s) => s.keep);
   const [heroes, setHeroes] = useState<Hero[]>([]);
   useEffect(() => { if (Object.keys(wish).length) listHeroes().then(setHeroes).catch(() => undefined); }, [Object.keys(wish).length]);
   const rows: GoalRow[] = [];
@@ -52,6 +60,14 @@ export function useGoalRows(): GoalRow[] {
     const ratio = e && !st && !en ? 1 : null;
     rows.push({ key: `w-${id}`, kind: 'hero', icon: Star, color: palette.gold, title: `${h.name}${parts ? ` to ${parts}` : ''}`, href: `/hero/${id}` as Href,
       detail: !e ? 'Not owned yet' : `Now ${e.stars}★ +${e.enhancement} · ${left ? `Left: ${left}` : 'Goal reached'}`, ratio });
+  }
+  // Royal Council goals from The Royal Keep (same list, so Home and the Keep always agree).
+  const facts = { buildings: c.buildingLevels, roster, owned: Object.keys(roster).length, power: keep?.power ?? null };
+  for (const g of sortGoals(keepGoals ?? [])) {
+    if (g.completed) continue;
+    const p = goalProgress(g, facts);
+    rows.push({ key: `k-${g.id}`, kind: 'keep', icon: Target, color: palette.gold, title: g.name, href: keepGoalHref(g),
+      detail: p.current === null ? 'Not entered yet' : `${p.current.toLocaleString('en-US')} of ${g.target.toLocaleString('en-US')}${p.unit && p.unit !== 'power' ? ` ${p.unit}` : ''}${g.deadline ? ` · by ${g.deadline}` : ''}`, ratio: p.ratio });
   }
   return rows;
 }

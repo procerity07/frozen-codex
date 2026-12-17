@@ -13,11 +13,11 @@ import { palette, radius, space, tint, type } from '@/theme';
 
 const NAV: { label: string; icon: LucideIcon; href: Href; match: (p: string) => boolean }[] = [
   { label: 'Home', icon: House, href: '/', match: (p) => p === '/' },
-  { label: 'Events', icon: CalendarDays, href: '/events', match: (p) => p.startsWith('/events') || p.startsWith('/event/') },
+  { label: 'My Castle', icon: Castle, href: '/profile', match: (p) => p.startsWith('/profile') },
   { label: 'Heroes', icon: Crown, href: '/heroes', match: (p) => p.startsWith('/heroes') || p.startsWith('/hero/') },
+  { label: 'Events', icon: CalendarDays, href: '/events', match: (p) => p.startsWith('/events') || p.startsWith('/event/') },
   { label: 'Growth', icon: TrendingUp, href: '/progression', match: (p) => p.startsWith('/progression') },
   { label: 'Tools', icon: LayoutGrid, href: '/tools', match: (p) => p === '/tools' || (p.startsWith('/tools/') && p !== '/tools/settings') },
-  { label: 'My Castle', icon: Castle, href: '/profile', match: (p) => p.startsWith('/profile') },
 ];
 
 /**

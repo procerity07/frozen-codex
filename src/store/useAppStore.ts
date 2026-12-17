@@ -8,6 +8,8 @@ import type { RosterEntry } from '@/lib/roster';
 import type { Reminder } from '@/lib/reminders';
 import type { Hive } from '@/lib/hive';
 import type { AllianceTime } from '@/lib/allianceTimes';
+import { DEFAULT_KEEP, type ChronEvent, type CostOverride, type KeepGoal, type KeepProfile, type KeepSnapshot, type TrophyState } from '@/lib/keep/types';
+import { appendChronicle } from '@/lib/keep/chronicle';
 import { weekIndex } from '@/lib/time';
 import type { BuildBonuses, ResourceKey } from '@/lib/calculators';
 import type { CurioQuality } from '@/types/game';
@@ -121,6 +123,18 @@ export interface AppState {
   avatarHero: string | null;
   /** Website: the sidebar is collapsed to icons. */
   railCollapsed: boolean;
+  /** The Royal Keep (per profile): identity extras, cosmetics, court, preferences. */
+  keep: KeepProfile;
+  /** Royal Council goals added in The Royal Keep (the Citadel, equipment and hero wishlist goals stay where they were). */
+  keepGoals: KeepGoal[];
+  /** In-game values the player entered for single upgrades, never mixed into the shared game data. */
+  keepOverrides: Record<string, CostOverride>;
+  /** Achievements earned (cosmetic Frozen Codex milestones), by id. */
+  trophies: Record<string, TrophyState>;
+  /** Royal Chronicle entries, newest first. */
+  chronicle: ChronEvent[];
+  /** Last confirmed values the Chronicle compares against (null until first seen). */
+  keepSnap: KeepSnapshot | null;
   /** Home: completed or dismissed Today's Focus items (per profile). Each entry expires at its reset or event boundary. */
   homeFocus: Record<string, { s: 'done' | 'dismissed'; exp: number }>;
   setFocusState: (id: string, s: 'done' | 'dismissed' | null, exp: number) => void;
@@ -153,6 +167,12 @@ export interface AppState {
   setCycleWeek: (now: Date, week: 1 | 2 | 3 | 4) => void;
   confirmCycle: () => void;
   setAvatarHero: (id: string | null) => void;
+  setKeep: (k: Partial<KeepProfile>) => void;
+  setKeepGoals: (g: KeepGoal[]) => void;
+  setKeepOverride: (key: string, o: CostOverride | null) => void;
+  setTrophies: (t: Record<string, TrophyState>) => void;
+  recordChronicle: (events: ChronEvent[], snap: KeepSnapshot) => void;
+  clearChronicle: () => void;
   setRailCollapsed: (v: boolean) => void;
   setAlarm: (eventId: string, on: boolean) => void;
   setAlarmLead: (m: number) => void;
@@ -248,6 +268,12 @@ export const defaultState: PersistedState = {
   kingdomMotion: 'auto' as EventMotion,
   cycleConfirmed: false,
   avatarHero: null as string | null,
+  keep: DEFAULT_KEEP,
+  keepGoals: [] as KeepGoal[],
+  keepOverrides: {} as Record<string, CostOverride>,
+  trophies: {} as Record<string, TrophyState>,
+  chronicle: [] as ChronEvent[],
+  keepSnap: null as KeepSnapshot | null,
   railCollapsed: false,
   homeFocus: {} as Record<string, { s: 'done' | 'dismissed'; exp: number }>,
   homeLayout: DEFAULT_LAYOUT,
@@ -341,6 +367,12 @@ export const useAppStore = create<AppState>()(
       confirmCycle: () => set({ cycleConfirmed: true }),
       setAvatarHero: (id) => set({ avatarHero: id && /^[a-z0-9-]{1,60}$/.test(id) ? id : null }),
       setRailCollapsed: (railCollapsed) => set({ railCollapsed }),
+      setKeep: (k) => set({ keep: { ...DEFAULT_KEEP, ...get().keep, ...k } }),
+      setKeepGoals: (keepGoals) => set({ keepGoals }),
+      setKeepOverride: (key, o) => { const next = { ...get().keepOverrides }; if (o) next[key] = o; else delete next[key]; set({ keepOverrides: next }); },
+      setTrophies: (t) => set({ trophies: { ...get().trophies, ...t } }),
+      recordChronicle: (events, keepSnap) => set({ chronicle: appendChronicle(get().chronicle, events), keepSnap }),
+      clearChronicle: () => set({ chronicle: [] }),
       setAlarm: (eventId, on) => set({ alarms: { ...get().alarms, [eventId]: on } }),
       setAlarmLead: (alarmLeadMinutes) => set({ alarmLeadMinutes }),
       setManifestUrl: (manifestUrl) => set({ manifestUrl }),

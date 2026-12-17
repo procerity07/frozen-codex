@@ -1,3 +1,4 @@
+import { KeepLink } from '@/components/keep/KeepLink';
 import { BonusPanel, useEffectiveBuild } from '@/components/domain/BonusPanel';
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { Pressable, Switch, Text, View } from 'react-native';
@@ -64,6 +65,7 @@ export default function CitadelPlanner() {
 
   return (
     <Screen wide>
+      <KeepLink label="Plan it in The Royal Keep" />
       <Stack.Screen options={{ title: 'Citadel Planner' }} />
       <DetailView
         essential={<>

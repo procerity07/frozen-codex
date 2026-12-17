@@ -10,11 +10,11 @@ import { palette, radius, space, type } from '@/theme';
 /** One step per tab, in tab-bar order. */
 export const TOUR_STEPS: { tab: string; href: Href; title: string; text: string }[] = [
   { tab: 'Home', href: '/', title: 'Home', text: 'Your daily briefing: today\'s events, daily tasks, your next upgrade and quick tools. Tap a card to open it. Realm info and reset timers are at the bottom. Search everything with the magnifier at the top.' },
-  { tab: 'Events', href: '/events', title: 'Events', text: 'This Week shows the whole week at a glance. All Events has quick filters like Live now and Ending soon. Each event has Points, Rewards, Rules and Info tabs, plus alarms and My Alarms.' },
+  { tab: 'My Castle', href: '/profile', title: 'My Castle', text: 'The Royal Keep: your castle, goals, buildings, heroes, achievements and history. Account, Heroes and Battle tabs hold your account details. Settings is the ⚙️ at the top.' },
   { tab: 'Heroes', href: '/heroes', title: 'Heroes', text: 'All Heroes lists every hero; My Heroes is your own list (tick heroes, or scan screenshots of your hero grid). Each hero page has Info (skills, how to get, stats), My hero, Curio, Soulfice and Bonds tabs.' },
+  { tab: 'Events', href: '/events', title: 'Events', text: 'This Week shows the whole week at a glance. All Events has quick filters like Live now and Ending soon. Each event has Points, Rewards, Rules and Info tabs, plus alarms and My Alarms.' },
   { tab: 'Growth', href: '/progression', title: 'Growth', text: 'Citadel, buildings, gear, runes, totems and dragon data. Your next Citadel level, the Planner and My Buildings are at the top.' },
   { tab: 'Tools', href: '/tools', title: 'Tools', text: 'Every tool in one place: gift codes, Sophia, alarms, planners, the Hive Planner, and the guides, shops and items explained.' },
-  { tab: 'My Castle', href: '/profile', title: 'My Castle', text: 'Overview (account, citadel, alliance tools), Heroes (your heroes and total bonuses) and Battle (best den march and what to upgrade next). Settings is the ⚙️ at the top.' },
 ];
 
 const TAB_BAR_HEIGHT = 60;
