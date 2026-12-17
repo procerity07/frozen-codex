@@ -79,3 +79,10 @@ export const HERO_FOCUS: Record<string, { x: number; y: number }> = {
   'snowball-and-ivy': { x: 50, y: 10 },
 };
 export const heroFocus = (id: string) => (has(HERO_FOCUS as unknown as Record<string, number>, id) ? HERO_FOCUS[id]! : DEFAULT_FOCUS);
+
+/** Hero Gallery columns from the measured content width (independent of the app-wide useColumns). */
+export function galleryColumns(width: number, gap = 8): number {
+  if (width <= 0) return 3;
+  const min = width < 340 ? 130 : width < 560 ? 104 : width < 1000 ? 140 : 148;
+  return Math.max(2, Math.min(8, Math.floor((width + gap) / (min + gap))));
+}

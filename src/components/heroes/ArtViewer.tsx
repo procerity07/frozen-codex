@@ -34,6 +34,7 @@ const BG = '#05080F';
 const GOLD = '#D9B45A';
 const IVORY = '#F3EBDD';
 const MAX_ZOOM = 4;
+const ZOOMBAR_H = 52;
 const isWeb = Platform.OS === 'web';
 
 export type ArtScope = 'context' | 'all' | 'favourites';
@@ -48,6 +49,8 @@ export interface ArtViewerProps {
   startId?: string;
   startShowcase?: boolean;
   onClose: () => void;
+  /** Offered when the opened collection is empty because of the gallery's filters. */
+  onClearFilters?: () => void;
 }
 
 const webUri = (m?: number) => { try { return m ? Asset.fromModule(m).uri : undefined; } catch { return undefined; } };
@@ -57,7 +60,7 @@ export function ArtViewer(p: ArtViewerProps) {
   return <ViewerBody {...p} />;
 }
 
-function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, onClose }: ArtViewerProps) {
+function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, onClose, onClearFilters }: ArtViewerProps) {
   const { width: W, height: H } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const favs = useAppStore((s) => s.favouriteHeroes ?? []);
@@ -67,26 +70,34 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
 
   const sameAsAll = heroes.length === allHeroes.length;
   const [scope, setScope] = useState<ArtScope>(sameAsAll ? 'all' : 'context');
-  const list = useMemo(() => (scope === 'context' || (scope === 'all' && sameAsAll) ? heroes : scope === 'all' ? allHeroes : allHeroes.filter((h) => favs.includes(h.id))), [scope, heroes, allHeroes, favs]);
+  // All Heroes and Favourites open on enhanced entries when "Enhanced artwork only" is on, like the gallery.
+  const pool = useMemo(() => (prefs.enhancedOnly ? allHeroes.filter((h) => resolveArt(TABLES, h.id, 'grid').kind !== 'none') : allHeroes), [allHeroes, prefs.enhancedOnly]);
+  const list = useMemo(() => (scope === 'context' || (scope === 'all' && sameAsAll) ? heroes : scope === 'all' ? pool : pool.filter((h) => favs.includes(h.id))), [scope, heroes, pool, favs, sameAsAll]);
   const label = scope === 'context' ? contextLabel : scope === 'all' ? 'All Heroes' : 'Favourite Heroes';
   const [id, setId] = useState<string | undefined>(startId ?? heroes[0]?.id);
   // If the current hero leaves the list (e.g. unfavourited while browsing favourites), stay at the same position.
   const lastIdx = useRef(0);
+  // A hero opened directly that isn't in this collection is shown as unavailable, never swapped for another hero.
+  const [missingStart, setMissingStart] = useState<string | null>(startId && !heroes.some((h) => h.id === startId) ? startId : null);
   let idx = list.findIndex((h) => h.id === id);
   if (idx < 0 && list.length) idx = Math.min(lastIdx.current, list.length - 1);
   lastIdx.current = Math.max(0, idx);
-  const hero = idx >= 0 ? list[idx] : undefined;
+  const missing = missingStart ? allHeroes.find((h) => h.id === missingStart) ?? { id: missingStart, name: 'This hero' } : null;
+  const hero = !missing && idx >= 0 ? list[idx] : undefined;
   const n = list.length;
 
   const [ui, setUi] = useState(true);
   const [info, setInfo] = useState(false);
   const wide = W >= 1024;
   const [thumbs, setThumbs] = useState(wide && prefs.thumbs);
+  // Small screens keep thumbnails closed, including after resizing down from a wide window.
+  useEffect(() => { if (!wide) setThumbs(false); }, [wide]);
+  const [zoomBar, setZoomBar] = useState(false);
   const [reduced, setReduced] = useState(false);
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setReduced).catch(() => undefined); const s = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced); return () => s.remove(); }, []);
 
   // ---------------------------------------------------------------- navigation
-  const go = useCallback((by: number) => { if (n > 1) setId(list[step(Math.max(0, idx), by, n)]!.id); }, [idx, n, list]);
+  const go = useCallback((by: number) => { if (missingStart) { setMissingStart(null); if (n) setId(list[by > 0 ? 0 : n - 1]!.id); return; } if (n > 1) setId(list[step(Math.max(0, idx), by, n)]!.id); }, [idx, n, list, missingStart]);
   const goTo = useCallback((i: number) => { if (list[i]) setId(list[i]!.id); }, [list]);
 
   // ---------------------------------------------------------------- showcase
@@ -152,6 +163,8 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const openDetails = (target: string) => { closing.current = true; onClose(); if (isWeb && pushed.current) window.history.back(); setTimeout(() => router.push(`/hero/${target}`), isWeb ? 60 : 0); };
+
   // ---------------------------------------------------------------- keyboard (web)
   useEffect(() => {
     if (!isWeb) return;
@@ -194,7 +207,7 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
   const strip = ui && thumbs ? 92 : 0;
   const sidePad = ui && W >= 600 ? 72 : 12;
   const availW = W - insets.left - insets.right - sidePad * 2;
-  const availH = H - insets.top - insets.bottom - topBar - bottomBar - strip - 24;
+  const availH = H - insets.top - insets.bottom - topBar - (ui && zoomBar ? ZOOMBAR_H : 0) - bottomBar - strip - 24;
   const art = hero ? resolveArt(TABLES, hero.id, 'viewer') : { kind: 'none' as const, width: 0, height: 0 };
   const box = art.kind === 'none' ? fitArt(availW, availH, 256, 256, 1.5) : fitArt(availW, availH, art.width || ART_W, art.height || ART_H, art.kind === 'hires' ? 1 : 2.5);
   const rc = hero ? (rarityColors as Record<number, string>)[hero.rarity] ?? GOLD : GOLD;
@@ -262,10 +275,11 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
             <View style={{ height: topBar, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 4 }}>
               <Btn refObj={closeRef} label="Close artwork viewer" onPress={close}><X size={20} color={IVORY} /></Btn>
               <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
-                <Text style={{ color: GOLD, fontFamily: 'Cinzel_700Bold', fontSize: 13, letterSpacing: 1.5 }} numberOfLines={1}>THE CODEX COLLECTION</Text>
-                {n ? <Text style={{ color: '#9AA6B8', fontSize: 12, fontVariant: ['tabular-nums'] }} numberOfLines={1}>{`${idx + 1} / ${n} · ${label}`}</Text> : null}
+                <Text style={{ color: GOLD, fontFamily: 'Cinzel_700Bold', fontSize: 13, letterSpacing: 1.5 }} numberOfLines={1}>{W < 600 ? 'ART GALLERY' : 'THE CODEX COLLECTION'}</Text>
+                {n ? <Text style={{ color: '#9AA6B8', fontSize: 12, fontVariant: ['tabular-nums'] }} numberOfLines={1}>{`${missing ? '–' : idx + 1} / ${n} · ${label}`}</Text> : null}
               </View>
               {n > 1 ? <Btn label={show.on ? 'Stop Showcase Mode' : 'Start Showcase Mode'} onPress={() => (show.on ? stopShow() : startShow())} active={show.on}><GalleryHorizontalEnd size={18} color={show.on ? GOLD : IVORY} /></Btn> : null}
+              {hero && !missing ? <Btn label={zoomBar ? 'Hide zoom controls' : 'Zoom controls'} onPress={() => setZoomBar(!zoomBar)} active={zoomBar || zoomed} pressed={zoomBar}><ZoomIn size={18} color={zoomed ? GOLD : IVORY} /></Btn> : null}
               {fsSupported ? <Btn label={fs ? 'Exit full screen' : 'Full screen'} onPress={toggleFs}>{fs ? <Minimize size={18} color={IVORY} /> : <Maximize size={18} color={IVORY} />}</Btn> : null}
               <Btn label="About these illustrations" onPress={() => setInfo(!info)} active={info}><Info size={18} color={IVORY} /></Btn>
             </View>
@@ -274,9 +288,25 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
             <Btn label="Show controls" onPress={() => setUi(true)} style={{ position: 'absolute', top: insets.top + 6, right: insets.right + 6, zIndex: 5, opacity: 0.35 }}><Expand size={16} color={IVORY} /></Btn>
           )}
 
+          {ui && zoomBar && hero && !missing ? (
+            <View style={{ height: ZOOMBAR_H, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 }} accessibilityLabel="Zoom controls">
+              <Btn label="Zoom out" onPress={() => setZoom(saved.value - 0.5)} disabled={!zoomed}><ZoomOut size={16} color={IVORY} /></Btn>
+              <Btn label="Reset zoom" onPress={() => setZoom(1)} disabled={!zoomed}><RotateCcw size={16} color={IVORY} /></Btn>
+              <Btn label="Zoom in" onPress={() => setZoom(saved.value + 0.5)}><ZoomIn size={16} color={IVORY} /></Btn>
+            </View>
+          ) : null}
           <View ref={stage} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-            {!hero ? (
-              <EmptyCollection scope={scope} onAll={() => setScope('all')} onClose={close} />
+            {missing ? (
+              <View style={{ alignItems: 'center', padding: 24, maxWidth: 360, gap: 8 }}>
+                <Text style={{ color: IVORY, fontFamily: 'Cinzel_700Bold', fontSize: 18, textAlign: 'center' }}>{missing.name}</Text>
+                <Text style={{ color: '#B9C2D0', fontSize: 13, textAlign: 'center' }}>Enhanced artwork for this hero is not available in this collection.</Text>
+                <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <TextBtn label="View Hero Details" onPress={() => openDetails(missing.id)} />
+                  {n ? <TextBtn label="Browse the collection" onPress={() => { setMissingStart(null); setId(list[0]!.id); }} /> : null}
+                </View>
+              </View>
+            ) : !hero ? (
+              <EmptyCollection scope={scope} onAll={() => setScope('all')} onClose={close} onClearFilters={scope === 'context' ? onClearFilters : undefined} />
             ) : (
               <GestureDetector gesture={gesture}>
                 <Animated.View style={[{ width: box.width, height: box.height, alignItems: 'center', justifyContent: 'center' }, artStyle]} collapsable={false}
@@ -298,13 +328,6 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
                 <Btn label="Next hero" onPress={() => go(1)} style={{ position: 'absolute', right: 12, top: '50%', marginTop: -22 }}><ChevronRight size={24} color={IVORY} /></Btn>
               </>
             ) : null}
-            {ui && hero ? (
-              <View style={{ position: 'absolute', right: 12, bottom: 8, flexDirection: W >= 600 ? 'column' : 'row', gap: 4 }}>
-                <Btn label="Zoom in" onPress={() => setZoom(saved.value + 0.5)}><ZoomIn size={16} color={IVORY} /></Btn>
-                <Btn label="Zoom out" onPress={() => setZoom(saved.value - 0.5)} disabled={!zoomed}><ZoomOut size={16} color={IVORY} /></Btn>
-                <Btn label="Reset zoom" onPress={() => setZoom(1)} disabled={!zoomed}><RotateCcw size={16} color={IVORY} /></Btn>
-              </View>
-            ) : null}
             {art.kind === 'none' && hero && ui ? <Text style={{ position: 'absolute', bottom: 8, left: 12, color: '#9AA6B8', fontSize: 12 }}>Enhanced artwork not yet available</Text> : null}
           </View>
 
@@ -318,7 +341,7 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
                 <Btn label={fav ? `Remove ${hero.name} from favourites` : `Add ${hero.name} to favourites`} onPress={() => toggleFav(hero.id)} active={fav} pressed={fav}><Heart size={18} color={fav ? '#F07A8A' : IVORY} fill={fav ? '#F07A8A' : 'transparent'} /></Btn>
                 {n > 1 && W < 600 ? <Btn label="Show thumbnails" onPress={() => setThumbs(!thumbs)} active={thumbs}><GalleryHorizontalEnd size={18} color={IVORY} /></Btn> : null}
                 {n > 1 && W >= 600 ? <Btn label={thumbs ? 'Hide thumbnails' : 'Show thumbnails'} onPress={() => { setThumbs(!thumbs); if (wide) setPrefs({ thumbs: !thumbs }); }} active={thumbs}><GalleryHorizontalEnd size={18} color={IVORY} /></Btn> : null}
-                <TextBtn label="View Hero Details" onPress={() => { const target = hero.id; closing.current = true; onClose(); if (isWeb && pushed.current) window.history.back(); setTimeout(() => router.push(`/hero/${target}`), isWeb ? 60 : 0); }} />
+                <TextBtn label="View Hero Details" onPress={() => openDetails(hero.id)} />
                 <ScopeChips scope={scope} setScope={setScope} contextLabel={contextLabel} showContext={!sameAsAll} />
               </View>
               {show.on ? (
@@ -355,13 +378,13 @@ function ScopeChips({ scope, setScope, contextLabel, showContext }: { scope: Art
   );
 }
 
-function EmptyCollection({ scope, onAll, onClose }: { scope: ArtScope; onAll: () => void; onClose: () => void }) {
+function EmptyCollection({ scope, onAll, onClose, onClearFilters }: { scope: ArtScope; onAll: () => void; onClose: () => void; onClearFilters?: () => void }) {
   return (
     <View style={{ alignItems: 'center', padding: 24, maxWidth: 360, gap: 8 }}>
       <Heart size={28} color={GOLD} />
       <Text style={{ color: IVORY, fontFamily: 'Cinzel_700Bold', fontSize: 18, textAlign: 'center' }}>{scope === 'favourites' ? 'No favourite heroes yet' : 'No heroes in this collection'}</Text>
-      <Text style={{ color: '#B9C2D0', fontSize: 13, textAlign: 'center' }}>{scope === 'favourites' ? 'Tap the heart under any illustration to add it here. Favourites are separate from the heroes you own.' : 'Clear a filter in the Hero Gallery to see more heroes.'}</Text>
-      <View style={{ flexDirection: 'row', gap: 8 }}><TextBtn label="Browse all heroes" onPress={onAll} /><TextBtn label="Close" onPress={onClose} /></View>
+      <Text style={{ color: '#B9C2D0', fontSize: 13, textAlign: 'center' }}>{scope === 'favourites' ? 'Tap the heart under any illustration to add it here. Favourites are separate from the heroes you own.' : 'No illustrations match the current filters.'}</Text>
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>{onClearFilters ? <TextBtn label="Clear filters" onPress={() => { onClearFilters(); onClose(); }} /> : null}<TextBtn label="Browse all heroes" onPress={onAll} /><TextBtn label="Close" onPress={onClose} /></View>
     </View>
   );
 }

@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowUpDown, Heart, Images, LayoutGrid, Search, SlidersHorizontal } from 'lucide-react-native';
+import { ArrowUpDown, Heart, Images, LayoutGrid, List, Maximize2, Search, SlidersHorizontal } from 'lucide-react-native';
 import { ArtViewer } from '@/components/heroes/ArtViewer';
-import { ArtTile, CollectionStats, hasEnhancedArt } from '@/components/heroes/CollectionParts';
-import { collectionLabel } from '@/lib/heroArt';
-import { DEFAULT_ART_PREFS } from '@/lib/artPrefs';
+import { ArtTile, CollectionStats, GridHeroCard, hasEnhancedArt } from '@/components/heroes/CollectionParts';
+import { PanoramaBanner, PANORAMA_BREAKPOINT } from '@/components/domain/PanoramaBanner';
+import { CODEX_PANORAMA } from '@/components/domain/codexArt';
+import { BottomSheet } from '@/components/ui/BottomSheet';
+import { collectionLabel, galleryColumns } from '@/lib/heroArt';
+import { DEFAULT_ART_PREFS, rosterLayout, type HeroSort } from '@/lib/artPrefs';
 import type { Element, Hero, Rarity, UnitType } from '@/types/game';
 import { listHeroes } from '@/db/repo';
 import { bondGifts, bondGroups, bondLevels, curioStarCosts, heroCurios, heroes as seedHeroes, troopTriangle } from '@/data/seed';
-import { elementColors, palette, rarityColors, space, troopColors, type } from '@/theme';
+import { elementColors, palette, rarityColors, space, tint, troopColors, type } from '@/theme';
 import { AdvancedLink, ModeTabs, useDetailMode, DetailModeContext, Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ElementEmblem, EmptyState, Field, NumberField, Row, Screen, SectionHeader, Segmented, Stat, Table, TroopEmblem } from '@/components/ui';
 import { HeroCard } from '@/components/domain/HeroCard';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
@@ -42,6 +45,9 @@ export default function HeroesScreen() {
   );
 }
 
+const SORT_LABEL: Record<HeroSort, string> = { focus: 'Recommended', name: 'Name A–Z', rarity: 'Rarity' };
+const QUICK_UNITS: UnitType[] = ['Infantry', 'Cavalry', 'Archer'];
+
 function Codex() {
   const focus = useAppStore((s) => s.troopFocus);
   const [q, setQ] = useState('');
@@ -53,13 +59,19 @@ function Codex() {
   const [own, setOwn] = useState<'all' | 'owned' | 'missing'>('all');
   const [showFilters, setShowFilters] = useState(false);
   const favs = useAppStore((s) => s.favouriteHeroes ?? []);
-  const artPrefs = { ...DEFAULT_ART_PREFS, ...useAppStore((s) => s.artPrefs) };
+  const savedPrefs = useAppStore((s) => s.artPrefs);
+  const artPrefs = { ...DEFAULT_ART_PREFS, ...savedPrefs };
   const setArtPrefs = useAppStore((s) => s.setArtPrefs);
   const [favOnly, setFavOnly] = useState(false);
   const [viewer, setViewer] = useState<{ start?: string; showcase?: boolean } | null>(null);
   const [allList, setAllList] = useState<Hero[]>([]);
   const artMode = artPrefs.gallery === 'art';
-  const extraCount = (favOnly ? 1 : 0) + (artPrefs.enhancedOnly ? 1 : 0) + els.length + rars.length + (own === 'all' ? 0 : 1) + units.filter((u) => u === 'All-round' || u === 'Civil').length;
+  const layout = rosterLayout(savedPrefs);
+  const mode: 'grid' | 'list' | 'art' = artMode ? 'art' : layout;
+  const sort: HeroSort = artPrefs.sort ?? 'focus';
+  const sheetCount = els.length + rars.length + (own === 'all' ? 0 : 1) + units.filter((u) => u === 'All-round' || u === 'Civil').length + (artMode && artPrefs.enhancedOnly ? 1 : 0);
+  const anyFilter = sheetCount + (favOnly ? 1 : 0) + units.filter((u) => QUICK_UNITS.includes(u)).length + (q.trim() ? 1 : 0) > 0;
+  const clearAll = () => { setQ(''); setEls([]); setRars([]); setOwn('all'); setFavOnly(false); setUnits([]); if (artPrefs.enhancedOnly) setArtPrefs({ enhancedOnly: false }); };
 
   const dataVersion = useDataVersion();
   useEffect(() => {
@@ -73,110 +85,179 @@ function Codex() {
   }, [q, els, rars, units, dataVersion]);
   useEffect(() => { listHeroes({}).then(setAllList).catch(() => setAllList([])); }, [dataVersion]);
 
-  const desktop = useDesktop();
-  const listCols = useColumns(340);
-  const artCols = useColumns(170);
-  const cols = artMode ? Math.max(2, artCols) : listCols;
+  // Columns come from the measured width of this list, not the app-wide helper.
+  const [listW, setListW] = useState(0);
+  const contentW = Math.max(0, listW - space.lg * 2);
+  const cols = mode === 'list' ? listCols(contentW) : galleryColumns(contentW, space.sm);
   const sorted = useMemo(() => {
     let filtered = own === 'all' ? rows : rows.filter((h) => (own === 'owned') === !!roster[h.id]);
     if (favOnly) filtered = filtered.filter((h) => favs.includes(h.id));
-    if (artPrefs.enhancedOnly) filtered = filtered.filter((h) => hasEnhancedArt(h.id));
-    return focus === 'All' ? filtered : [...filtered].sort((a, b) => Number(b.unitType === focus) - Number(a.unitType === focus));
-  }, [rows, focus, own, roster, favOnly, favs, artPrefs.enhancedOnly]);
+    const out = [...filtered];
+    if (sort === 'name') out.sort((a, b) => a.name.localeCompare(b.name));
+    else if (sort === 'rarity') out.sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name));
+    else if (focus !== 'All') out.sort((a, b) => Number(b.unitType === focus) - Number(a.unitType === focus));
+    return out;
+  }, [rows, focus, own, roster, favOnly, favs, sort]);
+  // Enhanced-only applies to the artwork grid and viewer only; the roster always lists every matching hero.
+  const artList = useMemo(() => (artPrefs.enhancedOnly ? sorted.filter((h) => hasEnhancedArt(h.id)) : sorted), [sorted, artPrefs.enhancedOnly]);
+  const data = mode === 'art' ? artList : sorted;
+  const withArt = useMemo(() => allList.filter((h) => hasEnhancedArt(h.id)).length, [allList]);
   const label = collectionLabel({ query: q, units, elements: els, rarities: rars, own, favourites: favOnly, enhancedOnly: artPrefs.enhancedOnly });
-  const openViewer = (start?: string, showcase?: boolean) => setViewer({ start: start ?? sorted[0]?.id, showcase });
+  const openViewer = (start?: string, showcase?: boolean) => setViewer({ start: start ?? artList.find((h) => hasEnhancedArt(h.id))?.id ?? artList[0]?.id, showcase });
+  const quickActive = (u: UnitType) => units.includes(u);
+
+  const header = (
+    <View style={{ paddingBottom: space.xs, gap: space.sm }}>
+      <View style={{ paddingHorizontal: space.lg, paddingTop: 2 }}>
+        <PanoramaBanner art={CODEX_PANORAMA.hall} height={{ wide: 104, narrow: 84 }}>
+          <Text style={[type.title, { fontFamily: 'Cinzel_700Bold', color: palette.gold, fontSize: listW >= PANORAMA_BREAKPOINT ? 32 : 22 }]} accessibilityRole="header">Hall of Legends</Text>
+          <Text style={[type.caption, { color: palette.text }]}>{allList.length ? `${allList.length} heroes · ${withArt} illustrations` : ' '}</Text>
+        </PanoramaBanner>
+      </View>
+      <View style={{ paddingHorizontal: space.lg, gap: space.sm }}>
+        <Row style={{ gap: space.xs }}>
+          <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Search size={16} color={palette.textMuted} />
+            <View style={{ flex: 1 }}><Field placeholder="Search heroes, skills, sources" value={q} onChangeText={setQ} autoCorrect={false} accessibilityLabel="Search heroes" /></View>
+          </View>
+          <ToolButton label={sheetCount ? `Filters (${sheetCount})` : 'Filters'} compactLabel={sheetCount ? String(sheetCount) : undefined} a11y={`Filters${sheetCount ? `, ${sheetCount} active` : ''}`} active={sheetCount > 0} onPress={() => setShowFilters(true)} icon={<SlidersHorizontal size={16} color={sheetCount ? palette.cyan : palette.textMuted} />} wide={contentW >= 520} />
+        </Row>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, flexWrap: contentW >= 760 ? 'nowrap' : 'wrap' }}>
+          <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0, flexBasis: contentW >= 760 ? 0 : '100%' }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, alignItems: 'center' }} accessibilityLabel="Quick filters">
+              <Chip label="All" active={!units.some((u) => QUICK_UNITS.includes(u)) && !favOnly} onPress={() => { setUnits(units.filter((u) => !QUICK_UNITS.includes(u))); setFavOnly(false); }} />
+              {QUICK_UNITS.map((u) => <Chip key={u} label={u} active={quickActive(u)} color={troopColors[u]} leading={<TroopEmblem type={u} size={14} />} onPress={() => setUnits(toggle(units, u))} />)}
+              <Chip label="Favourites" active={favOnly} color="#F07A8A" leading={<Heart size={14} color="#F07A8A" />} onPress={() => setFavOnly(!favOnly)} />
+            </ScrollView>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginLeft: 'auto' }}>
+            <SortMenu value={sort} onChange={(v) => setArtPrefs({ sort: v })} focus={focus} />
+            <View accessibilityRole="radiogroup" accessibilityLabel="View" style={{ flexDirection: 'row', borderWidth: 1, borderColor: palette.border, borderRadius: 10, overflow: 'hidden' }}>
+              <ModeBtn icon={LayoutGrid} label="Grid" on={mode === 'grid'} onPress={() => setArtPrefs({ gallery: 'standard', layout: 'grid' })} />
+              <ModeBtn icon={List} label="List" on={mode === 'list'} onPress={() => setArtPrefs({ gallery: 'standard', layout: 'list' })} />
+              <ModeBtn icon={Images} label="Art Gallery" on={mode === 'art'} onPress={() => setArtPrefs({ gallery: 'art' })} gold />
+            </View>
+            <Pressable onPress={() => openViewer()} disabled={!artList.length} accessibilityRole="button" accessibilityLabel="View artwork" {...({ title: 'View artwork' } as object)}
+              style={({ focused }: any) => ({ minHeight: 40, minWidth: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: space.sm, borderRadius: 10, borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : tint(palette.gold, 0.5), backgroundColor: tint(palette.gold, 0.08), opacity: artList.length ? 1 : 0.4 })}>
+              <Maximize2 size={16} color={palette.gold} />
+              {contentW >= 420 ? <Text style={[type.caption, { color: palette.gold, fontWeight: '700' }]}>View artwork</Text> : null}
+            </Pressable>
+          </View>
+        </View>
+        <Text style={[type.caption, { marginTop: -2 }]}>
+          {`${data.length} ${mode === 'art' ? (data.length === 1 ? 'illustration' : 'illustrations') : data.length === 1 ? 'hero' : 'heroes'}`}
+          {sort === 'focus' && focus !== 'All' ? ` · ${focus} first (your troop focus)` : sort === 'focus' ? '' : ` · by ${SORT_LABEL[sort].toLowerCase()}`}
+        </Text>
+        {mode === 'art' ? (
+          <CollapsibleSection title="Collection summary" initiallyOpen={false}>
+            <CollectionStats all={allList} favs={favs} roster={roster} />
+            <Row style={{ marginTop: space.xs, flexWrap: 'wrap', gap: space.xs }}>
+              <Chip label={artPrefs.names ? 'Hide names' : 'Show names'} onPress={() => setArtPrefs({ names: !artPrefs.names })} />
+              <Chip label="Start Showcase Mode" color={palette.gold} onPress={() => openViewer(undefined, true)} />
+            </Row>
+          </CollapsibleSection>
+        ) : null}
+      </View>
+    </View>
+  );
 
   return (
-    <>
+    <View style={{ flex: 1 }} onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (Math.abs(w - listW) > 1) setListW(w); }}>
     <FlatList
-      key={`${artMode ? 'art' : 'std'}-${cols}`}
+      key={`${mode}-${cols}`}
       numColumns={cols}
       columnWrapperStyle={cols > 1 ? { paddingHorizontal: space.lg, gap: space.sm } : undefined}
-      initialNumToRender={artMode ? 12 : 10}
-      data={sorted}
+      initialNumToRender={mode === 'list' ? 10 : cols * 4}
+      windowSize={7}
+      data={listW ? data : []}
       keyExtractor={(h) => h.id}
-      stickyHeaderIndices={[0]}
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ paddingBottom: 48 }}
-      ListHeaderComponent={
-        <View style={{ backgroundColor: palette.bg, paddingBottom: space.xs }}>
-          <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
-            <Row>
-              <Search size={16} color={palette.textMuted} />
-              <View style={{ flex: 1 }}><Field placeholder="Search heroes, skills, sources" value={q} onChangeText={setQ} autoCorrect={false} /></View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Filters${extraCount ? `, ${extraCount} active` : ''}`}
-                onPress={() => setShowFilters(!showFilters)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space.sm, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: showFilters || extraCount ? palette.cyan : palette.border }}
-              >
-                <SlidersHorizontal size={16} color={showFilters || extraCount ? palette.cyan : palette.textMuted} />
-                {extraCount ? <Text style={[type.caption, { color: palette.cyan, fontWeight: '700' }]}>{extraCount}</Text> : null}
-              </Pressable>
-            </Row>
-          </View>
-          <ChipRow>
-            <Chip label="All troops" active={!units.some((u) => u === 'Infantry' || u === 'Cavalry' || u === 'Archer')} onPress={() => setUnits(units.filter((u) => u !== 'Infantry' && u !== 'Cavalry' && u !== 'Archer'))} />
-            {(['Infantry', 'Cavalry', 'Archer'] as UnitType[]).map((u) => <Chip key={u} label={u} active={units.includes(u)} color={troopColors[u]} leading={<TroopEmblem type={u} size={16} />} onPress={() => setUnits(toggle(units, u))} />)}
-          </ChipRow>
-          {showFilters ? (
-            <View style={{ marginHorizontal: space.lg, marginBottom: space.xs, padding: space.sm, borderRadius: 12, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface, gap: 4 }}>
-              <Text style={type.caption}>Collection</Text>
-              <ChipRow>
-                <Chip label="Owned" active={own === 'owned'} color={palette.success} onPress={() => setOwn(own === 'owned' ? 'all' : 'owned')} />
-                <Chip label="Missing" active={own === 'missing'} onPress={() => setOwn(own === 'missing' ? 'all' : 'missing')} />
-                <Chip label="Favourites" active={favOnly} color="#F07A8A" leading={<Heart size={14} color="#F07A8A" />} onPress={() => setFavOnly(!favOnly)} />
-                <Chip label="Enhanced artwork only" active={artPrefs.enhancedOnly} color={palette.gold} onPress={() => setArtPrefs({ enhancedOnly: !artPrefs.enhancedOnly })} />
-              </ChipRow>
-              <Text style={type.caption}>Element</Text>
-              <ChipRow>
-                {ELEMENTS.map((e) => <Chip key={e} label={e} active={els.includes(e)} color={elementColors[e]} leading={<ElementEmblem element={e} size={16} />} onPress={() => setEls(toggle(els, e))} />)}
-              </ChipRow>
-              <Text style={type.caption}>Rarity</Text>
-              <ChipRow>
-                {RARITIES.map((r) => <Chip key={r} label={`${r}-Star`} active={rars.includes(r)} color={rarityColors[r]} onPress={() => setRars(toggle(rars, r))} />)}
-              </ChipRow>
-              <Text style={type.caption}>Other roles</Text>
-              <ChipRow>
-                {(['All-round', 'Civil'] as UnitType[]).map((u) => <Chip key={u} label={u} active={units.includes(u)} color={troopColors[u]} leading={<TroopEmblem type={u} size={16} />} onPress={() => setUnits(toggle(units, u))} />)}
-              </ChipRow>
-              {extraCount ? <Chip label="Clear filters" onPress={() => { setEls([]); setRars([]); setOwn('all'); setFavOnly(false); setArtPrefs({ enhancedOnly: false }); setUnits(units.filter((u) => u !== 'All-round' && u !== 'Civil')); }} /> : null}
-            </View>
-          ) : null}
-          <Row style={{ paddingHorizontal: space.lg, marginBottom: space.xs, flexWrap: 'wrap', gap: space.xs }}>
-            <View accessibilityRole="radiogroup" accessibilityLabel="Gallery style" style={{ flexDirection: 'row', gap: 4 }}>
-              <Chip label="Standard Hero Gallery" active={!artMode} leading={<LayoutGrid size={14} color={!artMode ? palette.cyan : palette.textMuted} />} onPress={() => setArtPrefs({ gallery: 'standard' })} />
-              <Chip label="Artwork Collection" active={artMode} color={palette.gold} leading={<Images size={14} color={artMode ? palette.gold : palette.textMuted} />} onPress={() => setArtPrefs({ gallery: 'art' })} />
-            </View>
-            <View style={{ flex: 1 }} />
-            <Button variant="secondary" label="The Codex Collection" onPress={() => openViewer()} disabled={!sorted.length} />
-          </Row>
-          {artMode ? (
-            <View style={{ paddingHorizontal: space.lg }}>
-              <CollapsibleSection title="Collection summary" initiallyOpen={false}>
-                <CollectionStats all={allList} favs={favs} roster={roster} />
-                <Row style={{ marginTop: space.xs, flexWrap: 'wrap', gap: space.xs }}>
-                  <Chip label={artPrefs.names ? 'Hide names' : 'Show names'} onPress={() => setArtPrefs({ names: !artPrefs.names })} />
-                  <Chip label="Start Showcase Mode" color={palette.gold} onPress={() => openViewer(undefined, true)} />
-                </Row>
-              </CollapsibleSection>
-            </View>
-          ) : null}
-          <Row style={{ paddingHorizontal: space.lg }}>
-            {focus !== 'All' ? <ArrowUpDown size={14} color={palette.textMuted} /> : null}
-            <Text style={type.caption}>{sorted.length} heroes{focus !== 'All' ? ` · Recommended for your troop type (${focus}) first` : ''}</Text>
-          </Row>
-        </View>
-      }
+      contentContainerStyle={{ paddingBottom: 96 }}
+      ListHeaderComponent={header}
       renderItem={({ item }) => (
         <View style={cols > 1 ? { flex: 1 / cols, maxWidth: `${100 / cols}%` as never } : { paddingHorizontal: space.lg }}>
-          {artMode ? <ArtTile hero={item} fav={favs.includes(item.id)} names={artPrefs.names} onPress={() => openViewer(item.id)} /> :
-          <HeroCard hero={item} focus={focus} owned={roster[item.id] ? clampEntry(item, roster[item.id]) : undefined} onPress={() => router.push(`/hero/${item.id}`)} />}
+          {mode === 'art' ? <ArtTile hero={item} fav={favs.includes(item.id)} names={artPrefs.names} onPress={() => openViewer(item.id)} />
+            : mode === 'grid' ? <GridHeroCard hero={item} fav={favs.includes(item.id)} highlighted={focus !== 'All' && item.unitType === focus} owned={roster[item.id] ? clampEntry(item, roster[item.id]) : undefined} onPress={() => router.push(`/hero/${item.id}`)} />
+            : <HeroCard hero={item} focus={focus} owned={roster[item.id] ? clampEntry(item, roster[item.id]) : undefined} onPress={() => router.push(`/hero/${item.id}`)} />}
         </View>
       )}
-      ListEmptyComponent={favOnly && !favs.length ? <EmptyState title="No favourite heroes yet" body="Open The Codex Collection and tap the heart under an illustration. Favourites are separate from the heroes you own." /> : <EmptyState title="No heroes match" body="Clear a filter or try a shorter search." />}
+      ListEmptyComponent={!listW ? undefined : (
+        <View style={{ paddingHorizontal: space.lg, alignItems: 'center', gap: space.sm }}>
+          {favOnly && !favs.length ? <EmptyState title="No favourite heroes yet" body="Tap the heart under an illustration in the Art Gallery. Favourites are separate from the heroes you own." />
+            : mode === 'art' && sorted.length ? <EmptyState title="No illustrations match" body="These heroes have no enhanced artwork yet. Turn off Enhanced artwork only, or clear the filters." />
+            : <EmptyState title="No heroes match" body="Clear a filter or try a shorter search." />}
+          {anyFilter ? <Row style={{ gap: space.xs }}><Button compact variant="secondary" label="Clear filters" onPress={clearAll} /></Row> : null}
+        </View>
+      )}
     />
-    <ArtViewer open={!!viewer} heroes={sorted} contextLabel={label} allHeroes={allList} startId={viewer?.start} startShowcase={viewer?.showcase} onClose={() => setViewer(null)} />
+    <BottomSheet visible={showFilters} onClose={() => setShowFilters(false)} title="Filters" subtitle={sheetCount ? `${sheetCount} active` : 'Narrow the hero list'}>
+      <View style={{ gap: 6 }}>
+        <Text style={type.caption}>Collection</Text>
+        <ChipRow>
+          <Chip label="Owned" active={own === 'owned'} color={palette.success} onPress={() => setOwn(own === 'owned' ? 'all' : 'owned')} />
+          <Chip label="Missing" active={own === 'missing'} onPress={() => setOwn(own === 'missing' ? 'all' : 'missing')} />
+        </ChipRow>
+        <Text style={type.caption}>Element</Text>
+        <ChipRow>{ELEMENTS.map((e) => <Chip key={e} label={e} active={els.includes(e)} color={elementColors[e]} leading={<ElementEmblem element={e} size={16} />} onPress={() => setEls(toggle(els, e))} />)}</ChipRow>
+        <Text style={type.caption}>Rarity</Text>
+        <ChipRow>{RARITIES.map((r) => <Chip key={r} label={`${r}-Star`} active={rars.includes(r)} color={rarityColors[r]} onPress={() => setRars(toggle(rars, r))} />)}</ChipRow>
+        <Text style={type.caption}>Other roles</Text>
+        <ChipRow>{(['All-round', 'Civil'] as UnitType[]).map((u) => <Chip key={u} label={u} active={units.includes(u)} color={troopColors[u]} leading={<TroopEmblem type={u} size={16} />} onPress={() => setUnits(toggle(units, u))} />)}</ChipRow>
+        <Text style={type.caption}>Art Gallery</Text>
+        <ChipRow><Chip label="Enhanced artwork only" active={artPrefs.enhancedOnly} color={palette.gold} onPress={() => setArtPrefs({ enhancedOnly: !artPrefs.enhancedOnly })} /></ChipRow>
+        <Text style={type.caption}>Applies to the Art Gallery and the viewer. The hero list always shows every matching hero.</Text>
+        <Row style={{ marginTop: space.sm, gap: space.xs }}>
+          {anyFilter ? <View style={{ flex: 1 }}><Button variant="secondary" label="Clear all" onPress={clearAll} /></View> : null}
+          <View style={{ flex: 1 }}><Button label={`Show ${data.length} ${mode === 'art' ? 'illustrations' : 'heroes'}`} onPress={() => setShowFilters(false)} /></View>
+        </Row>
+      </View>
+    </BottomSheet>
+    <ArtViewer open={!!viewer} heroes={artList} contextLabel={label} allHeroes={allList} startId={viewer?.start} startShowcase={viewer?.showcase} onClose={() => setViewer(null)} onClearFilters={anyFilter ? clearAll : undefined} />
+    </View>
+  );
+}
+
+/** List mode keeps the existing card list: one column on phones, more on wide screens. */
+function listCols(w: number) { return Math.max(1, Math.min(4, Math.floor(w / 340))); }
+
+function ToolButton({ label, compactLabel, a11y, active, onPress, icon, wide }: { label: string; compactLabel?: string; a11y: string; active: boolean; onPress: () => void; icon: ReactNode; wide: boolean }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
+      style={({ focused }: any) => ({ minHeight: 44, minWidth: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: space.sm, borderRadius: 10, borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : active ? palette.cyan : palette.border, backgroundColor: palette.surface })}>
+      {icon}
+      {wide ? <Text style={[type.caption, { color: active ? palette.cyan : palette.text, fontWeight: '700' }]}>{label}</Text> : compactLabel ? <Text style={[type.caption, { color: palette.cyan, fontWeight: '700' }]}>{compactLabel}</Text> : null}
+    </Pressable>
+  );
+}
+
+function ModeBtn({ icon: Icon, label, on, onPress, gold }: { icon: typeof LayoutGrid; label: string; on: boolean; onPress: () => void; gold?: boolean }) {
+  const c = on ? (gold ? palette.gold : palette.cyan) : palette.textMuted;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label} {...({ title: label } as object)}
+      style={({ focused }: any) => ({ width: 44, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? tint(c, 0.16) : 'transparent', borderWidth: focused ? 2 : 0, borderColor: palette.cyan })}>
+      <Icon size={18} color={c} />
+    </Pressable>
+  );
+}
+
+function SortMenu({ value, onChange, focus }: { value: HeroSort; onChange: (v: HeroSort) => void; focus: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Sort: ${SORT_LABEL[value]}`}
+        style={({ focused }: any) => ({ minHeight: 40, minWidth: 44, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space.sm, borderRadius: 10, borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : palette.border })}>
+        <ArrowUpDown size={16} color={palette.textMuted} />
+        <Text style={[type.caption, { color: palette.text }]}>{SORT_LABEL[value]}</Text>
+      </Pressable>
+      <BottomSheet visible={open} onClose={() => setOpen(false)} title="Sort heroes" heightRatio={0.5}>
+        {(['focus', 'name', 'rarity'] as HeroSort[]).map((k) => (
+          <Pressable key={k} onPress={() => { onChange(k); setOpen(false); }} accessibilityRole="radio" accessibilityState={{ checked: value === k }}
+            style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: 10, backgroundColor: value === k ? tint(palette.cyan, 0.12) : 'transparent' }}>
+            <Text style={[type.body, { color: value === k ? palette.cyan : palette.text }]}>{SORT_LABEL[k]}</Text>
+            {k === 'focus' ? <Text style={type.caption}>{focus === 'All' ? 'Default order' : `${focus} heroes first, from your troop focus`}</Text> : null}
+          </Pressable>
+        ))}
+      </BottomSheet>
     </>
   );
 }

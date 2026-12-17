@@ -1,8 +1,9 @@
 /** Hero Gallery pieces for The Codex Collection: artwork grid tile and collection summary. */
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Expand, Heart } from 'lucide-react-native';
+import { TroopEmblem } from '@/components/ui';
 import { listHeroes } from '@/db/repo';
 import { ArtViewer } from './ArtViewer';
 import type { Hero } from '@/types/game';
@@ -70,3 +71,32 @@ export function ProfileArt({ hero }: { hero: Hero }) {
     </View>
   );
 }
+
+/**
+ * Roster grid card: complete portrait (no text baked in), thin rarity frame from verified data, small troop emblem,
+ * discreet favourite star, name in up to two lines, and owned progress only when it is known.
+ */
+export const GridHeroCard = memo(function GridHeroCard({ hero, fav, owned, onPress, highlighted }: {
+  hero: Hero; fav: boolean; owned?: { stars: number; level: number; enhancement: number }; onPress: () => void; highlighted?: boolean;
+}) {
+  const art = resolveArt(TABLES, hero.id, 'grid');
+  const rc = (rarityColors as Record<number, string>)[owned?.stars ?? hero.rarity] ?? palette.border;
+  const label = `${hero.name}, ${rarityLabels[hero.rarity as keyof typeof rarityLabels] ?? `${hero.rarity} star`} ${hero.unitType}${owned ? `, owned ${owned.stars} star level ${owned.level}` : ''}${fav ? ', favourite' : ''}`;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      style={({ hovered, focused, pressed }: any) => ({ marginBottom: space.sm, borderRadius: 10, overflow: 'hidden', backgroundColor: palette.surface, borderWidth: focused ? 2 : 1,
+        borderColor: focused ? palette.cyan : hovered || highlighted ? tint(rc, 0.9) : tint(rc, 0.55), opacity: pressed ? 0.85 : 1 })}>
+      <View style={{ width: '100%', aspectRatio: 5 / 7, backgroundColor: '#0A0F1C', alignItems: 'center', justifyContent: 'center' }}>
+        {art.source ? <Image source={art.source} recyclingKey={hero.id} contentFit="cover" style={{ width: '100%', height: '100%' }} accessible={false} transition={100} />
+          : <HeroPortrait hero={hero} size={64} emblem={false} />}
+        <View style={{ position: 'absolute', top: 4, left: 4, padding: 2, borderRadius: 10, backgroundColor: 'rgba(5,8,15,0.6)' }}><TroopEmblem type={hero.unitType} size={16} /></View>
+        {fav ? <View style={{ position: 'absolute', top: 4, right: 4, padding: 3, borderRadius: 10, backgroundColor: 'rgba(5,8,15,0.6)' }}><Heart size={12} color="#F07A8A" fill="#F07A8A" /></View> : null}
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 2, backgroundColor: rc }} />
+      </View>
+      <View style={{ paddingHorizontal: 6, paddingVertical: 5, minHeight: 40, justifyContent: 'center' }}>
+        <Text style={{ color: palette.text, fontSize: 13, fontWeight: '700', textAlign: 'center', lineHeight: 16 }} numberOfLines={2}>{hero.name}</Text>
+        {owned ? <Text style={{ color: palette.textMuted, fontSize: 11, textAlign: 'center' }} numberOfLines={1}>{`${owned.stars}★ · Lv ${owned.level}`}</Text> : null}
+      </View>
+    </Pressable>
+  );
+});
