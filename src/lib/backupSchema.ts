@@ -244,7 +244,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     kingdomMotion: oneOf(['auto', 'on', 'off'] as const),
     cycleConfirmed: bool,
     railCollapsed: bool,
-    avatarHero: (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,60}$/.test(v) ? v : null),
+    avatarHero: (v: unknown) => (v === undefined ? undefined : typeof v === 'string' && /^[a-z0-9-]{1,60}$/.test(v) ? v : null),
     homeFocus: rec(obj({ s: oneOf(['done', 'dismissed'] as const), exp: num(0, 1e14) }), 500, 200),
     favouriteHeroes: arr(str(80), 500),
     artPrefs: obj({ gallery: oneOf(['standard', 'art'] as const), layout: oneOf(['grid', 'list'] as const), sort: oneOf(['focus', 'name', 'rarity'] as const), names: bool, interval: num(5, 20), shuffle: bool, enhancedOnly: bool, thumbs: bool }, DEFAULT_ART_PREFS, ['layout', 'sort']),

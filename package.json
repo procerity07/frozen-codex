@@ -14,7 +14,7 @@
     "pack": "tsx scripts/export-seed-json.ts",
     "codex:review": "tsx scripts/codex-review.ts",
     "assets": "node scripts/render-assets.cjs",
-    "verify": "tsc --noEmit && tsx scripts/validate-seed.ts && tsx scripts/test-backup.ts && tsx scripts/test-alarms.ts && tsx scripts/test-ota.ts && tsx scripts/test-sync.ts && tsx scripts/test-codex.ts && tsx scripts/test-modifiers.ts && tsx scripts/test-bonuses.ts && tsx scripts/test-equipscan.ts && tsx scripts/test-hive.ts && tsx scripts/test-library.ts && tsx scripts/test-armoury.ts && tsx scripts/test-event-scenes.ts && tsx scripts/test-kingdom.ts && tsx scripts/test-home.ts && tsx scripts/test-hero-art.ts",
+    "verify": "tsc --noEmit && tsx scripts/validate-seed.ts && tsx scripts/test-backup.ts && tsx scripts/test-alarms.ts && tsx scripts/test-ota.ts && tsx scripts/test-sync.ts && tsx scripts/test-codex.ts && tsx scripts/test-modifiers.ts && tsx scripts/test-bonuses.ts && tsx scripts/test-equipscan.ts && tsx scripts/test-hive.ts && tsx scripts/test-library.ts && tsx scripts/test-armoury.ts && tsx scripts/test-event-scenes.ts && tsx scripts/test-kingdom.ts && tsx scripts/test-home.ts && tsx scripts/test-hero-art.ts && tsx scripts/test-visual.ts",
     "build:apk:local": "expo prebuild --platform android --clean && cd android && ./gradlew assembleRelease",
     "build:web": "expo export --platform web --output-dir dist && node scripts/web-postbuild.js dist"
   },
