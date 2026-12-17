@@ -1,6 +1,6 @@
 {
-  "version": 206,
-  "publishedAt": "2026-12-17T01:32:16.726Z",
+  "version": 207,
+  "publishedAt": "2026-12-17T22:34:42.346Z",
   "packs": {
     "heroes": [
       {
@@ -16438,27 +16438,6 @@
         "records": [
           "dragon"
         ],
-        "added": "2026-12-14"
-      },
-      {
-        "id": "glory-citadel",
-        "category": "Buildings",
-        "title": "Citadel: which stat Glory raises",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The app shows \"Troop ATK, DEF and HP\" for Citadel Glory, which has not been confirmed.",
-        "where": "Tap Citadel → Glory.",
-        "capture": [
-          "The building name",
-          "The stat and value Glory raises"
-        ],
-        "records": [
-          "buildings",
-          "glory"
-        ],
-        "match": {
-          "citadelMin": 30
-        },
         "added": "2026-12-14"
       },
       {
