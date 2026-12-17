@@ -12,6 +12,7 @@ import { bondGifts, bondGroups, bondLevels, curioStarCosts, heroCurios, heroes a
 import { elementColors, palette, rarityColors, space, troopColors, type } from '@/theme';
 import { AdvancedLink, ModeTabs, useDetailMode, DetailModeContext, Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ElementEmblem, EmptyState, Field, NumberField, Row, Screen, SectionHeader, Segmented, Stat, Table, TroopEmblem } from '@/components/ui';
 import { HeroCard } from '@/components/domain/HeroCard';
+import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { useColumns, useDesktop } from '@/lib/layout';
 import { ElementWheel, TroopTriangle } from '@/components/domain/CounterVisualizers';
 import { useDataVersion } from '@/store/useLiveData';
@@ -226,7 +227,7 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
       {promotable.length ? (
         <>
           <SectionHeader title="Ready to promote to 6★" />
-          <ChipRow>{promotable.map((h) => <Chip key={h.id} label={h.name} color={palette.gold} active onPress={() => router.push(`/hero/${h.id}`)} />)}</ChipRow>
+          <ChipRow>{promotable.map((h) => <Chip key={h.id} label={h.name} color={palette.gold} active leading={<HeroPortrait hero={h} size={22} emblem={false} />} onPress={() => router.push(`/hero/${h.id}`)} />)}</ChipRow>
         </>
       ) : null}
 
@@ -317,7 +318,7 @@ function Bonds() {
       {ownedHeroes.length ? (
         <ChipRow>
           {ownedHeroes.map((h) => (
-            <Chip key={h.id} label={h.name} active={h.id === heroId} onPress={() => {
+            <Chip key={h.id} label={h.name} active={h.id === heroId} leading={<HeroPortrait hero={h} size={22} emblem={false} />} onPress={() => {
               if (h.id === heroId) { setHeroId(null); return; }
               setHeroId(h.id);
               const e = clampEntry(h, roster[h.id]);

@@ -9,9 +9,9 @@ import type { Hero } from '@/types/game';
 import { palette, rarityColors, rarityLabels, space, tint, type } from '@/theme';
 import { resolveArt } from '@/lib/heroArt';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
-import { HERO_ART, HERO_ART_HIRES, HERO_THUMB } from './heroArtAssets';
+import { HERO_TABLES } from '@/components/heroes/heroTables';
 
-const TABLES = { art: HERO_ART, thumb: HERO_THUMB, hires: HERO_ART_HIRES };
+const TABLES = HERO_TABLES;
 export const hasEnhancedArt = (id: string) => resolveArt(TABLES, id, 'grid').kind !== 'none';
 
 export function ArtTile({ hero, fav, names, onPress }: { hero: Hero; fav: boolean; names: boolean; onPress: () => void }) {

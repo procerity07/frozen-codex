@@ -2,7 +2,7 @@
  * The Codex Collection viewer: a full-screen modal for appreciating one hero illustration at a time.
  *
  * - Artwork: 5:7, contain (never cropped), capped at 2.5× its file size; enhanced art first, otherwise the
- *   existing wiki portrait with a note, otherwise the hero's initial. Hero name and image always come from the
+ *   hero's initial. Hero name and image always come from the
  *   same `hero` record, so a slow image can never sit under another hero's name (expo-image recycles by id).
  * - Navigation: arrows, ←/→, swipe, thumbnails; wraps around; stays within the collection it was opened with
  *   (the gallery's current filters and order), or All Heroes / Favourites on request.
@@ -24,13 +24,12 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { ChevronLeft, ChevronRight, Expand, GalleryHorizontalEnd, Heart, Info, Maximize, Minimize, Pause, Play, RotateCcw, Shuffle, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import type { Hero } from '@/types/game';
 import { useAppStore } from '@/store/useAppStore';
-import { usePortraits, loadPortraits } from '@/services/portraits';
 import { ART_H, ART_W, SHOWCASE_INTERVALS, TRANSPARENCY, fitArt, resolveArt, shuffleOrder, step, swipeIntent } from '@/lib/heroArt';
 import { DEFAULT_ART_PREFS } from '@/lib/artPrefs';
 import { palette, rarityColors, rarityLabels, tint } from '@/theme';
-import { HERO_ART, HERO_ART_HIRES, HERO_THUMB } from './heroArtAssets';
+import { HERO_TABLES } from '@/components/heroes/heroTables';
 
-const TABLES = { art: HERO_ART, thumb: HERO_THUMB, hires: HERO_ART_HIRES };
+const TABLES = HERO_TABLES;
 const BG = '#05080F';
 const GOLD = '#D9B45A';
 const IVORY = '#F3EBDD';
@@ -65,10 +64,6 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
   const toggleFav = useAppStore((s) => s.toggleFavouriteHero);
   const prefs = { ...DEFAULT_ART_PREFS, ...useAppStore((s) => s.artPrefs) };
   const setPrefs = useAppStore((s) => s.setArtPrefs);
-  const portraitUrls = usePortraits((s) => s.urls);
-  const portraitFailed = usePortraits((s) => s.failed);
-  const markFailed = usePortraits((s) => s.markFailed);
-  useEffect(() => { loadPortraits().catch(() => undefined); }, []);
 
   const sameAsAll = heroes.length === allHeroes.length;
   const [scope, setScope] = useState<ArtScope>(sameAsAll ? 'all' : 'context');
@@ -201,8 +196,6 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
   const availW = W - insets.left - insets.right - sidePad * 2;
   const availH = H - insets.top - insets.bottom - topBar - bottomBar - strip - 24;
   const art = hero ? resolveArt(TABLES, hero.id, 'viewer') : { kind: 'none' as const, width: 0, height: 0 };
-  const wikiUrl = hero && art.kind === 'none' && !portraitFailed[hero.id] ? portraitUrls[hero.id] : undefined;
-  // Wiki portraits are small squares-ish (256 px): show them at their own size range, not stretched to the 5:7 box.
   const box = art.kind === 'none' ? fitArt(availW, availH, 256, 256, 1.5) : fitArt(availW, availH, art.width || ART_W, art.height || ART_H, art.kind === 'hires' ? 1 : 2.5);
   const rc = hero ? (rarityColors as Record<number, string>)[hero.rarity] ?? GOLD : GOLD;
 
@@ -287,12 +280,10 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
             ) : (
               <GestureDetector gesture={gesture}>
                 <Animated.View style={[{ width: box.width, height: box.height, alignItems: 'center', justifyContent: 'center' }, artStyle]} collapsable={false}
-                  accessible={!!(art.source || wikiUrl)} role="img" accessibilityLabel={art.source ? `${hero.name}, enhanced illustration` : wikiUrl ? `${hero.name}, in-game portrait` : undefined}>
+                  accessible={!!art.source} role="img" accessibilityLabel={art.source ? `${hero.name}, enhanced illustration` : undefined}>
                   {art.source ? (
                     <Image source={art.source} recyclingKey={hero.id} contentFit="contain" transition={transition} cachePolicy="memory-disk" priority="high"
                       style={{ width: box.width, height: box.height, borderRadius: 6, pointerEvents: 'none' }} draggable={false} accessible={false} />
-                  ) : wikiUrl ? (
-                    <Image source={{ uri: wikiUrl }} recyclingKey={hero.id} onError={() => markFailed(hero.id)} contentFit="contain" transition={transition} style={{ width: box.width, height: box.height, borderRadius: 6, pointerEvents: 'none' }} accessible={false} />
                   ) : (
                     <View style={{ width: box.width, height: box.height, borderRadius: 8, borderWidth: 1, borderColor: tint(rc, 0.4), alignItems: 'center', justifyContent: 'center', backgroundColor: tint(rc, 0.06) }} accessibilityLabel={`${hero.name}, no illustration available`}>
                       <Text style={{ color: rc, fontSize: Math.max(48, box.width * 0.35), fontFamily: 'Cinzel_700Bold' }}>{hero.name.slice(0, 1)}</Text>
@@ -418,7 +409,7 @@ function Btn({ label, onPress, children, active, pressed, disabled, style, refOb
 function TextBtn({ label, onPress, selected, radio }: { label: string; onPress: () => void; selected?: boolean; radio?: boolean }) {
   return (
     <Pressable onPress={onPress} accessibilityRole={radio ? 'radio' : 'button'} accessibilityState={selected !== undefined ? (radio ? { checked: selected } : { selected }) : undefined} hitSlop={4}
-      style={({ hovered, focused }: { hovered?: boolean; focused?: boolean }) => ({ minHeight: 36, paddingHorizontal: 10, borderRadius: 18, justifyContent: 'center', borderWidth: focused ? 2 : 1,
+      style={({ hovered, focused }: { pressed: boolean; hovered?: boolean; focused?: boolean }) => ({ minHeight: 36, paddingHorizontal: 10, borderRadius: 18, justifyContent: 'center', borderWidth: focused ? 2 : 1,
         borderColor: focused ? palette.cyan : selected ? 'rgba(217,180,90,0.6)' : 'rgba(255,255,255,0.08)', backgroundColor: selected ? 'rgba(217,180,90,0.14)' : hovered ? 'rgba(255,255,255,0.08)' : 'transparent' })}>
       <Text style={{ color: selected ? GOLD : IVORY, fontSize: 12, fontWeight: '600' }}>{label}</Text>
     </Pressable>

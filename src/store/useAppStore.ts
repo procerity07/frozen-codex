@@ -47,7 +47,7 @@ export interface AppState {
   dismissedUpdate: string;
   /** My Heroes: owned heroes by id. Entries are re-validated against game rules wherever they are read. */
   roster: Record<string, RosterEntry>;
-  /** Load hero portraits from the community wiki (off = letter badges, no image downloads). */
+  /** Show the enhanced hero portraits stored with the app (off = letter badges).*/
   showPortraits: boolean;
   hapticsOn: boolean;
   /** Essential: detail sections start folded. Advanced: they start open. Nothing is ever hidden either way. */

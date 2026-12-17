@@ -120,7 +120,7 @@ export default function SettingsScreen() {
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }}>
             <Text style={type.body}>Show hero portraits</Text>
-            <Text style={type.caption}>Loaded from the Puzzles & Chaos community wiki and kept on your phone. Off = letter badges, no image downloads.</Text>
+            <Text style={type.caption}>Use enhanced portraits stored with the app. Turn off to use initials in compact hero slots.</Text>
           </View>
           <Switch value={s.showPortraits} onValueChange={s.setShowPortraits} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
         </Row>
@@ -320,6 +320,9 @@ export default function SettingsScreen() {
 
       <Text style={[type.caption, { textAlign: 'center', marginTop: space.xl }]}>
         Frozen Codex {Constants.expoConfig?.version ?? ''} · Unofficial fan companion, not affiliated with 37GAMES.
+      </Text>
+      <Text style={[type.caption, { textAlign: 'center', marginTop: space.xs }]}>
+        Hero portraits and Codex artwork are unofficial AI-assisted interpretations of player-supplied game screenshots. They may differ from the original artwork.
       </Text>
     </Screen>
   );

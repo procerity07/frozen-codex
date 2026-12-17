@@ -1,8 +1,8 @@
 /**
  * The Codex Collection: which heroes have an enhanced illustration, resolved by hero id only (never guessed from
  * names or images). The resolver picks the best file for a purpose, so higher-resolution originals can be added
- * for the viewer later without changing the viewer. Heroes without enhanced art fall back to the existing wiki
- * portrait system; the viewer says so instead of showing another hero's picture.
+ * for the viewer later without changing the viewer. Every app surface (HeroPortrait, gallery, viewer, avatars) uses
+ * this resolver with local files only. Unknown ids get no image (an initial is shown), never another hero's picture.
  */
 export const ART_W = 320;
 export const ART_H = 448;
@@ -12,7 +12,7 @@ export type ArtPurpose = 'viewer' | 'grid' | 'thumb';
 export interface ArtTables { art: Record<string, number>; thumb: Record<string, number>; hires: Record<string, number> }
 export interface ResolvedArt { kind: 'enhanced' | 'hires' | 'none'; source?: number; width: number; height: number }
 
-const has = (t: Record<string, number>, id: string) => Object.prototype.hasOwnProperty.call(t, id);
+export const has = (t: Record<string, number>, id: string) => Object.prototype.hasOwnProperty.call(t, id);
 
 export function resolveArt(t: ArtTables, id: string, purpose: ArtPurpose): ResolvedArt {
   if (purpose === 'viewer' && has(t.hires, id)) return { kind: 'hires', source: t.hires[id], width: 0, height: 0 };
@@ -65,3 +65,17 @@ export function collectionLabel(f: { query?: string; units?: string[]; elements?
   if (!f.favourites && !others && !units.length) return 'All Heroes';
   return 'Filtered Heroes';
 }
+
+/** Local sources to try in order for a portrait slot: the preferred size, then the other size for the same id. */
+export function portraitSources(t: ArtTables, id: string, small: boolean): number[] {
+  const a = has(t.art, id) ? t.art[id]! : undefined, th = has(t.thumb, id) ? t.thumb[id]! : undefined;
+  return (small ? [th, a] : [a, th]).filter((x): x is number => x != null);
+}
+
+/** Focal point for square and circle crops (CSS object-position percentages). Default keeps the face in frame. */
+export const DEFAULT_FOCUS = { x: 50, y: 25 };
+export const HERO_FOCUS: Record<string, { x: number; y: number }> = {
+  // Paired portrait: Ivy sits above Snowball, so frame higher to keep both faces.
+  'snowball-and-ivy': { x: 50, y: 10 },
+};
+export const heroFocus = (id: string) => (has(HERO_FOCUS as unknown as Record<string, number>, id) ? HERO_FOCUS[id]! : DEFAULT_FOCUS);

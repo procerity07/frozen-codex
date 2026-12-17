@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { heroes } from '../src/data/seed';
-import { ART_H, ART_W, TRANSPARENCY, collectionLabel, fitArt, resolveArt, shuffleOrder, step, swipeIntent } from '../src/lib/heroArt';
+import { ART_H, ART_W, DEFAULT_FOCUS, TRANSPARENCY, collectionLabel, fitArt, heroFocus, portraitSources, resolveArt, shuffleOrder, step, swipeIntent } from '../src/lib/heroArt';
 import { DEFAULT_ART_PREFS } from '../src/lib/artPrefs';
 
 const mem = new Map<string, string>();
@@ -12,27 +12,34 @@ const mem = new Map<string, string>();
 let n = 0;
 const t = (name: string, f: () => void | Promise<void>) => { const r = f(); if (r) throw new Error('sync only'); n++; console.log(`ok ${name}`); };
 const root = join(__dirname, '..');
-const mapping = JSON.parse(readFileSync(join(root, 'scripts/fixtures/hero-art-names.json'), 'utf8')) as Record<string, string>;
+const manifest = readFileSync(join(root, 'scripts/fixtures/hero-manifest.csv'), 'utf8').trim().split('\n').slice(1).map((l) => { const [id, name, status] = l.split(','); return { id: id!, name: name!, status: status! }; });
 const assetsSrc = readFileSync(join(root, 'src/components/heroes/heroArtAssets.ts'), 'utf8');
 const ids = new Set(heroes.map((h) => h.id));
+const files = (dir: string) => readdirSync(join(root, dir)).filter((f) => f.endsWith('.webp')).map((f) => f.replace('.webp', '')).sort();
 
-t('every supplied illustration maps to an existing hero, one file per hero', () => {
-  const vals = Object.values(mapping);
-  assert.ok(vals.length > 0);
-  for (const id of vals) assert.ok(ids.has(id), `unknown hero ${id}`);
-  assert.equal(new Set(vals).size, vals.length);
+t('manifest: every row is a seed hero with the matching name, one row per hero, covers the whole seed', () => {
+  assert.equal(new Set(manifest.map((m) => m.id)).size, manifest.length);
+  for (const m of manifest) { const h = heroes.find((x) => x.id === m.id); assert.ok(h, `unknown ${m.id}`); assert.equal(h!.name, m.name); }
+  assert.equal(manifest.length, heroes.length);
+  assert.ok(ids.has('tooka') && ids.has('infernal-tooka') && ids.has('snowball-and-ivy'));
 });
-t('art and thumbnail files exist for every mapped hero, and nothing extra', () => {
-  const art = readdirSync(join(root, 'assets/heroes/art')).filter((f) => f.endsWith('.webp')).map((f) => f.replace('.webp', '')).sort();
-  const thumb = readdirSync(join(root, 'assets/heroes/thumb')).filter((f) => f.endsWith('.webp')).map((f) => f.replace('.webp', '')).sort();
-  const want = Object.values(mapping).sort();
-  assert.deepEqual(art, want); assert.deepEqual(thumb, want);
+t('every seed id has exactly one full and one thumbnail file, and nothing extra', () => {
+  const want = [...ids].sort();
+  assert.deepEqual(files('assets/heroes/art'), want); assert.deepEqual(files('assets/heroes/thumb'), want);
 });
-t('asset tables require every file explicitly', () => {
-  for (const id of Object.values(mapping)) {
-    assert.ok(assetsSrc.includes(`assets/heroes/art/${id}.webp`), id);
-    assert.ok(assetsSrc.includes(`assets/heroes/thumb/${id}.webp`), id);
+t('asset tables require every file explicitly, ids matching file names', () => {
+  for (const id of ids) {
+    assert.ok(assetsSrc.includes(`'${id}': require('../../../assets/heroes/art/${id}.webp')`), id);
+    assert.ok(assetsSrc.includes(`'${id}': require('../../../assets/heroes/thumb/${id}.webp')`), id);
   }
+  assert.equal((assetsSrc.match(/require\(/g) ?? []).length, ids.size * 2);
+});
+t('no hero image comes from the network', () => {
+  for (const f of ['src/components/domain/HeroPortrait.tsx', 'src/components/heroes/ArtViewer.tsx', 'src/components/heroes/CollectionParts.tsx']) {
+    const src = readFileSync(join(root, f), 'utf8');
+    assert.ok(!/uri:|https?:|portraits'|usePortraits|loadPortraits/.test(src), f);
+  }
+  assert.ok(!existsSync(join(root, 'src/services/portraits.ts')));
 });
 const T = { art: { a: 1 }, thumb: { a: 2 }, hires: {} as Record<string, number> };
 t('resolver: enhanced art, thumbnails for strips, none for heroes without art (never another hero)', () => {
@@ -48,6 +55,15 @@ t('resolver: future higher-resolution files are used by the viewer only', () => 
   assert.equal(resolveArt(H, 'a', 'viewer').kind, 'hires');
   assert.equal(resolveArt(H, 'a', 'grid').source, 1);
   assert.equal(resolveArt(H, 'a', 'thumb').source, 2);
+});
+t('portrait fallback: preferred size, then the other size of the same hero, never another hero', () => {
+  const X = { art: { a: 1, b: 3 }, thumb: { a: 2 }, hires: {} as Record<string, number> };
+  assert.deepEqual(portraitSources(X, 'a', true), [2, 1]); assert.deepEqual(portraitSources(X, 'a', false), [1, 2]);
+  assert.deepEqual(portraitSources(X, 'b', true), [3]); assert.deepEqual(portraitSources(X, 'future-hero', true), []);
+  assert.deepEqual(portraitSources(X, '__proto__', true), []);
+});
+t('focal points: default 50/25, override for paired portrait, unknown ids default', () => {
+  assert.deepEqual(heroFocus('ada'), DEFAULT_FOCUS); assert.deepEqual(heroFocus('snowball-and-ivy'), { x: 50, y: 10 }); assert.deepEqual(heroFocus('constructor'), DEFAULT_FOCUS);
 });
 t('fitArt keeps 5:7, never crops and caps upscaling', () => {
   const a = fitArt(1000, 1000); assert.ok(a.width <= 1000 && a.height <= 1000);
