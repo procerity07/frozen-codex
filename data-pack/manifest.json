@@ -1,6 +1,6 @@
 {
-  "version": 205,
-  "publishedAt": "2026-12-16T22:39:56.340Z",
+  "version": 206,
+  "publishedAt": "2026-12-17T01:32:16.726Z",
   "packs": {
     "heroes": [
       {
@@ -16421,57 +16421,6 @@
           "gear",
           "ascend:gear"
         ],
-        "added": "2026-12-14"
-      },
-      {
-        "id": "bond-group-tidal-court",
-        "category": "Heroes",
-        "title": "Tidal Court bond group members and bonuses",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The Tidal Court members or bonuses have not been confirmed in-game.",
-        "where": "Hero → Bond → Bond group.",
-        "capture": [
-          "The group name",
-          "Every member",
-          "The bonus at each level"
-        ],
-        "records": [
-          "hero-bond",
-          "hero:neptune",
-          "hero:kaira",
-          "hero:sea-goddess",
-          "hero:kaios"
-        ],
-        "match": {
-          "heroOwned": "neptune"
-        },
-        "added": "2026-12-14"
-      },
-      {
-        "id": "bond-group-lucky-hearts",
-        "category": "Heroes",
-        "title": "Lucky Hearts bond group members and bonuses",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The Lucky Hearts members or bonuses have not been confirmed in-game.",
-        "where": "Hero → Bond → Bond group.",
-        "capture": [
-          "The group name",
-          "Every member",
-          "The bonus at each level"
-        ],
-        "records": [
-          "hero-bond",
-          "hero:basilong",
-          "hero:edmund",
-          "hero:aurora",
-          "hero:freya",
-          "hero:eric"
-        ],
-        "match": {
-          "heroOwned": "basilong"
-        },
         "added": "2026-12-14"
       },
       {

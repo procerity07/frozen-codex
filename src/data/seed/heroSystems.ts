@@ -42,14 +42,6 @@ export const bondGroups: BondGroup[] = [
     verified: true, bonusesVerified: true,
     bonuses: [{ level: 40, effect: '3 heroes at favorability Lv. 40: Infantry ATK +20%, Archer DEF +20%, Cavalry HP +20%' }, { level: 70, effect: '4 heroes at Lv. 70: Infantry ATK +30%, Archer DEF +30%, Cavalry HP +30%' }, { level: 99, effect: '5 heroes at Lv. 99: Infantry ATK +50%, Archer DEF +50%, Cavalry HP +50%' }],
   },
-  {
-    id: 'tidal-court', name: 'Tidal Court', members: ['neptune', 'kaira', 'sea-goddess', 'kaios'], verified: false, bonusesVerified: false,
-    bonuses: [{ level: 10, effect: 'Members mana gain +3%' }, { level: 30, effect: 'Ice damage +4%' }, { level: 60, effect: 'Freeze duration +1 turn (PvE)' }],
-  },
-  {
-    id: 'lucky-hearts', name: 'Lucky Hearts', members: ['basilong', 'edmund', 'aurora', 'freya', 'eric'], verified: false, bonusesVerified: false,
-    bonuses: [{ level: 10, effect: 'Members HP +3%' }, { level: 30, effect: 'Members ATK +3%' }, { level: 60, effect: 'Arena damage +3%' }],
-  },
 ];
 
 /** Curio ascension: Weapon Forge Lv. 20 unlocks curios. */
