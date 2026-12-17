@@ -11,7 +11,7 @@ import { listEvents } from '@/db/repo';
 import { eventCurrencies, royalArmsRace } from '@/data/seed';
 import { useDataVersion, useEvents } from '@/store/useLiveData';
 import { palette, radius, space, type } from '@/theme';
-import { AdvancedLink, ModeTabs, useDetailMode, DetailModeContext, Badge, Button, Card, Chip, ChipRow, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, EmptyState, Field, IconButton, Row, Screen, SectionHeader, Segmented } from '@/components/ui';
 import { toggleEventAlarm } from '@/services/eventAlarms';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
@@ -186,11 +186,8 @@ function PlannerSections() {
   const now = useNow(60_000);
   const todayWd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][now.getUTCDay()] ?? 'Mon';
   const [openDays, setOpenDays] = useState<Record<string, boolean>>({});
-  const [mode, setMode] = useDetailMode();
   return (
-    <DetailModeContext.Provider value={mode}>
     <>
-      <View style={{ marginTop: space.md }}><ModeTabs mode={mode} onChange={setMode} /></View>
       <SectionHeader title="Ace Lord week planner" subtitle="Daily theme, side events and Royal Arms Race" />
       {plan.map((d) => (
         <Card key={d.weekday} style={{ padding: space.md }} accent={d.shared.length ? palette.gold : undefined}>
@@ -209,12 +206,11 @@ function PlannerSections() {
             <View style={{ flex: 1 }}><Text style={[type.caption, { color: palette.cyan }]}>Daily event</Text><Text style={type.body}>{d.allianceDuel}</Text></View>
           </Row>
           {d.royal.length ? <Text style={[type.caption, { marginTop: space.sm }]}>Royal Arms Race: {d.royal.map((r) => `${r.utc} ${r.theme}`).join(' · ')}</Text> : null}
-          {mode === 'advanced' ? <Text style={[type.bodySecondary, { marginTop: space.sm }]}>{d.advice}</Text> : null}
+          {d.advice ? <Text style={[type.bodySecondary, { marginTop: space.sm }]}>{d.advice}</Text> : null}
           </> : null}
         </Card>
       ))}
-      {mode === 'essential' ? <AdvancedLink label="Daily advice and Royal Arms Race slot times" onPress={() => setMode('advanced')} /> : <>
-      <SectionHeader title="Royal Arms Race slots" subtitle={`Thu–Sat · local ${localOffsetLabel(now)}`} />
+      <CollapsibleSection id="events.rar-slots" title="Royal Arms Race slot times" subtitle={`Thu–Sat · ${royalArmsRace.length} slots · local ${localOffsetLabel(now)}`} initiallyOpen={false}>
       {royalArmsRace.map((s) => (
         <Card key={s.slot} style={{ padding: space.md }}>
           <Row style={{ justifyContent: 'space-between' }}>
@@ -225,9 +221,8 @@ function PlannerSections() {
           <Text style={[type.bodySecondary, { marginTop: 2 }]}>Random each day from: {s.themes.join(' · ')}</Text>
         </Card>
       ))}
-      </>}
+      </CollapsibleSection>
     </>
-    </DetailModeContext.Provider>
   );
 }
 

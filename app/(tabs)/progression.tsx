@@ -14,8 +14,8 @@ import {
 } from '@/data/seed';
 import type { CitadelLevel } from '@/types/game';
 import { palette, space, troopColors, type } from '@/theme';
-import { Accordion, Badge, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, DetailView, ModeTabs, useDetailMode, DetailModeContext, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem, haptic } from '@/components/ui';
-import { citadelIsSet } from '@/components/domain/MyAccount';
+import { Accordion, Badge, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, DetailView, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem, haptic } from '@/components/ui';
+import { citadelIsSet } from '@/lib/citadelSet';
 import { useAppStore } from '@/store/useAppStore';
 import { BUILDING_ID, fmt, fmtFull, planCitadel } from '@/lib/calculators';
 import { RES_LABEL, costLine } from '@/components/domain/NextUpgrades';
@@ -38,7 +38,7 @@ export default function ProgressionScreen() {
       ) : null}
       {view === 'Citadel & Buildings' && <DetailView essential={<MyProgressCard />} advanced={<CitadelView />} advancedLabel="Citadel levels, building costs and what each building does" />}
       {view === 'Equipment' && <RoyalArmoury initial={params.armoury} detailed={(k) => (k === 'gear' ? <GearView focus={focus} /> : k === 'rune' ? <RunesView focus={focus} /> : k === 'totem' ? <TotemsView focus={focus} /> : <HolystonesView />)} />}
-      {view === 'Dragon & Glory' && <DetailView essential={<DragonView focus={focus} part="essential" />} advanced={<><DragonView focus={focus} part="advanced" /><GloryView focus={focus} /></>} advancedLabel="Draconic Stones, Lair cost cuts and Building Glory" />}
+      {view === 'Dragon & Glory' && <DetailView essential={<DragonView focus={focus} part="summary" />} advanced={<><DragonView focus={focus} part="details" /><GloryView focus={focus} /></>} advancedLabel="Draconic Stones, Lair cost cuts and Building Glory" />}
       <CodexAsk records={view === 'Equipment' ? ['gear', 'rune', 'totem', 'holystone'] : view === 'Dragon & Glory' ? ['dragon', 'glory'] : ['citadel', 'buildings']} />
     </Screen>
   );
@@ -81,7 +81,6 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
   ); };
   const groups = PIECES[kind]!;
   const grid = groups.length === 1;
-  const [dm, setDm] = useDetailMode();
   const [editing, setEditing] = useState(false);
   const levelGrid = (stars: boolean) => (
     grid ? (
@@ -109,11 +108,9 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         )
   );
   return (
-    <DetailModeContext.Provider value={dm}>
     <>
       <FocusNext kind={kind} />
-      <ModeTabs mode={dm} onChange={setDm} />
-      <DetailView mode={dm} onModeChange={setDm}
+      <DetailView id={`equip.detail.${kind}`} advancedLabel="Levels, stars and upgrade breakdown" advancedSubtitle="Set stars per piece and see the cost level by level"
         essential={<>
       <Card style={{ padding: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -122,10 +119,10 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         </View>
         <Row style={{ marginTop: space.xs, gap: space.xs }}>
           <View style={{ flex: 1 }}><Button label="Scan screenshot" icon={ScanLine} onPress={() => router.push('/tools/scan-equipment')} /></View>
-          {dm === 'essential' ? <View style={{ flex: 1 }}><Button variant="secondary" label={editing ? 'Done' : 'Edit levels'} icon={Pencil} onPress={() => { haptic(); setEditing(!editing); }} /></View> : null}
+          <View style={{ flex: 1 }}><Button variant="secondary" label={editing ? 'Done' : 'Edit levels'} icon={Pencil} onPress={() => { haptic(); setEditing(!editing); }} /></View>
         </Row>
-        <Text style={[type.caption, { marginTop: 4 }]}>{dm === 'essential' ? 'Scan your Lord Info screenshots, or type each level from Lord Info.' : 'Scan your Lord Info screenshots, or type each level in "Levels and stars" below.'}</Text>
-        {editing && dm === 'essential' ? <View style={{ marginTop: space.sm }}>{levelGrid(false)}</View> : null}
+        <Text style={[type.caption, { marginTop: 4 }]}>{'Scan your Lord Info screenshots, or type each level from Lord Info.'}</Text>
+        {editing ? <View style={{ marginTop: space.sm }}>{levelGrid(false)}</View> : null}
       </Card>
       <Card style={{ padding: space.md }}>
         <Text style={type.heading}>2 · Choose your target level</Text>
@@ -200,7 +197,6 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
       />
       <ConfidenceNote confidence="estimate" />
     </>
-    </DetailModeContext.Provider>
   );
 }
 
@@ -346,7 +342,7 @@ function CitadelView() {
   return (
     <>
       <Text style={type.caption}>Set your Citadel in the Planner and your buildings in My Buildings. Everything below then starts from where you are.</Text>
-      <CollapsibleSection title="Citadel levels" icon={Castle} subtitle={myLevel >= CITADEL_MAX ? 'Maxed' : `Lv. ${myLevel + 1}–${all ? CITADEL_MAX : goal}: what each level needs, costs and unlocks`} advanced>
+      <CollapsibleSection title="Citadel levels" icon={Castle} subtitle={myLevel >= CITADEL_MAX ? 'Maxed' : `Lv. ${myLevel + 1}–${all ? CITADEL_MAX : goal}: what each level needs, costs and unlocks`} initiallyOpen={false}>
         {toggle}
         {list.map((l) => (
           <Accordion key={l.level} title={`Citadel ${l.level}${l.level === myLevel + 1 ? ' · next' : ''}`} subtitle={[l.unlocks.length ? `Unlocks ${l.unlocks.join(', ')}` : null, (() => { const x = boosted(l).seconds; return x ? formatDurationShort(x) : null; })()].filter(Boolean).join(' · ') || undefined} accent={l.unlocks.length ? palette.gold : undefined}>
@@ -358,7 +354,7 @@ function CitadelView() {
         {goal < CITADEL_MAX ? <Chip label={all ? `Only up to my goal (Lv. ${goal})` : `Show all to Lv. ${CITADEL_MAX}`} onPress={() => setAll(!all)} /> : null}
       </CollapsibleSection>
       <BuildingCosts boosted={boosted} toggle={toggle} />
-      <CollapsibleSection title="What each building does" advanced>
+      <CollapsibleSection title="What each building does" initiallyOpen={false}>
         {buildings.map((b) => (
           <View key={b.id} style={{ marginBottom: space.sm }}>
             <Text style={type.body}><Text style={{ fontWeight: '700' }}>{b.name}</Text>{`  ·  from Citadel ${b.unlockCitadel}`}</Text>
@@ -381,7 +377,7 @@ function BuildingCosts({ boosted, toggle }: { boosted: (l: CitadelLevel) => { co
   const rows = more ? left : left.slice(0, 10);
   const asLevel = (r: (typeof rows)[number]): CitadelLevel => ({ level: r.level, requires: [], cost: { food: 0, wood: 0, stone: 0, iron: 0, ...r.cost }, baseSeconds: r.seconds, unlocks: [], confidence: 'community' });
   return (
-    <CollapsibleSection title="Building levels" subtitle="Pick a building to see what its next levels need and cost" advanced>
+    <CollapsibleSection title="Building levels" subtitle="Pick a building to see what its next levels need and cost" initiallyOpen={false}>
       <ChipRow>{list.map((b) => <Chip key={b.id} label={b.name} active={b.id === id} onPress={() => { setId(b.id); setMore(false); }} />)}</ChipRow>
       {toggle}
       <Text style={[type.caption, { marginVertical: space.sm }]}>{mine !== undefined ? `Your level: ${mine} (from My Buildings).` : 'Set this building in My Buildings to skip the levels you have.'}</Text>
@@ -458,14 +454,14 @@ function HolystonesView() {
   );
 }
 
-function DragonView({ focus, part }: { focus: TroopFocus; part: 'essential' | 'advanced' }) {
+function DragonView({ focus, part }: { focus: TroopFocus; part: 'summary' | 'details' }) {
   const lair = useAppStore((s) => s.citadel.buildingLevels?.['dragon-lair']);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const total = dragonExpItems.reduce((s, i) => s + (counts[i.name] ?? 0) * i.exp, 0);
   const lairRows = dragonLair.filter((r) => r.level >= (lair ?? 1));
   const lairRow = lair ? dragonLair.find((r) => r.level === lair) : undefined;
   const citadel = useAppStore((s) => s.citadel.from);
-  if (part === 'essential') return (
+  if (part === 'summary') return (
     <>
       <Card accent={palette.cyan} style={{ marginTop: space.sm }}>
         <Text style={type.heading}>What do I need to know?</Text>
@@ -488,7 +484,7 @@ function DragonView({ focus, part }: { focus: TroopFocus; part: 'essential' | 'a
   );
   return (
     <>
-      <CollapsibleSection title="Draconic Stones" subtitle="Unlock at Dragon Lv. 30, 40 and 50" advanced>
+      <CollapsibleSection title="Draconic Stones" subtitle="Unlock at Dragon Lv. 30, 40 and 50" initiallyOpen={false}>
         {draconicStones.map((d) => (
           <View key={d.name} style={{ marginBottom: space.sm, opacity: relevant(focus, d.focus) ? 1 : 0.45 }}>
             <Text style={[type.body, { fontWeight: '700', color: focus !== 'All' && d.focus === focus ? troopColors[focus] : palette.text }]}>{`${d.name}  ·  Dragon Lv. ${d.dragonLevel}`}</Text>
@@ -496,7 +492,7 @@ function DragonView({ focus, part }: { focus: TroopFocus; part: 'essential' | 'a
           </View>
         ))}
       </CollapsibleSection>
-      <CollapsibleSection title="Dragon Lair cost cuts" subtitle={lair ? `Your Lair Lv. ${lair}: −${dragonLair.find((r) => r.level === lair)?.militaryReduction.toFixed(1) ?? '?'}% military · −${dragonLair.find((r) => r.level === lair)?.civilReduction.toFixed(1) ?? '?'}% civil` : 'Set your Lair in My Buildings'} advanced>
+      <CollapsibleSection title="Dragon Lair cost cuts" subtitle={lair ? `Your Lair Lv. ${lair}: −${dragonLair.find((r) => r.level === lair)?.militaryReduction.toFixed(1) ?? '?'}% military · −${dragonLair.find((r) => r.level === lair)?.civilReduction.toFixed(1) ?? '?'}% civil` : 'Set your Lair in My Buildings'} initiallyOpen={false}>
         <Text style={[type.caption, { marginBottom: 4 }]}>Each Lair level cuts build costs a little more. Values per level are not checked in-game yet.</Text>
         <Table rows={lairRows} columns={[
           { key: 'l', title: 'Lair Lv', render: (r) => (r.level === lair ? `${r.level} (you)` : String(r.level)) },
@@ -511,7 +507,7 @@ function DragonView({ focus, part }: { focus: TroopFocus; part: 'essential' | 'a
 function GloryView({ focus }: { focus: TroopFocus }) {
   const rows = [...gloryBuildings].sort((a, b) => Number(relevant(focus, b.focus) && b.focus !== 'All') - Number(relevant(focus, a.focus) && a.focus !== 'All'));
   return (
-    <CollapsibleSection title="Building Glory" subtitle="Troop stats from buildings once Citadel and the building are Lv. 15" advanced>
+    <CollapsibleSection title="Building Glory" subtitle="Troop stats from buildings once Citadel and the building are Lv. 15" initiallyOpen={false}>
       <Text style={[type.caption, { marginBottom: 4 }]}>Glory levels use Marks of Glory.{focus !== 'All' ? ` ${focus} buildings are listed first.` : ''}</Text>
       <Table rows={rows} columns={[
         { key: 'b', title: 'Building', render: (g) => g.building },

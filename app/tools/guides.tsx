@@ -9,7 +9,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { useAppStore } from '@/store/useAppStore';
 import { useShops } from '@/services/content';
 import { palette, radius, space, type, verdictColors } from '@/theme';
-import { Accordion, AdvancedLink, Badge, Card, Chip, ChipRow, ModeTabs, Row, Screen, Segmented, useDetailMode, DetailModeContext } from '@/components/ui';
+import { Accordion, Badge, Card, Chip, ChipRow, Row, Screen, Segmented } from '@/components/ui';
 import { useWebLayout } from '@/lib/layout';
 import { catalogue, guidesForTool, GUIDE_HREF } from '@/lib/library';
 import { GuideReader } from '@/components/library/GuideReader';
@@ -151,10 +151,7 @@ function ShopAdvisor({ initial }: { initial?: string }) {
   useEffect(() => { if (initial && shops.some((x) => x.id === initial)) setShopId(initial); }, [initial]);
   const shop = shops.find((s) => s.id === shopId) ?? shops[0]!;
   const sorted = [...shop.items].sort((a, b) => ORDER.indexOf(a[profile]) - ORDER.indexOf(b[profile]));
-  // Essential: every item in three groups (buy first open, the other two folded) with price and limit.
-  // Advanced: every item with the reasoning behind each rating.
-  const [mode, setMode] = useDetailMode();
-  const adv = mode === 'advanced';
+  // Every item in three groups (buy first open, the other two folded) with price, limit and why it is rated so.
   const wishNames = useWishNames();
   const goals = useAppStore((st) => st.citadel);
   const focus = useAppStore((st) => st.troopFocus);
@@ -166,7 +163,7 @@ function ShopAdvisor({ initial }: { initial?: string }) {
     if (focus && focus !== 'All' && n.includes(String(focus).toLowerCase())) return `${focus} focus`;
     return null;
   };
-  const itemCard = (i: (typeof sorted)[number], why: boolean) => {
+  const itemCard = (i: (typeof sorted)[number]) => {
     const v = i[profile];
     const tag = tagFor(i.name);
     return (
@@ -180,19 +177,17 @@ function ShopAdvisor({ initial }: { initial?: string }) {
           </View>
           <Badge label={v} color={verdictColors[v]} />
         </Row>
-        {why ? <Text style={[type.bodySecondary, { marginTop: 4 }]}>{i.reason}</Text> : null}
+        {i.reason ? <Text style={[type.caption, { marginTop: 4 }]}>{i.reason}</Text> : null}
       </Card>
     );
   };
   return (
-    <DetailModeContext.Provider value={mode}>
     <Screen scrollTop sticky={<View style={{ backgroundColor: palette.bg, paddingTop: space.sm }}>
       <View style={{ paddingHorizontal: space.lg }}>
         <Segmented options={['f2p', 'spender'] as const} value={profile} onChange={setProfile} labels={{ f2p: 'F2P', spender: 'Low / Mid Spender' }} />
       </View>
       <ChipRow>{shops.map((s) => <Chip key={s.id} label={s.name} active={s.id === shopId} onPress={() => setShopId(s.id)} />)}</ChipRow>
     </View>}>
-      <View style={{ marginTop: space.sm }}><ModeTabs mode={mode} onChange={setMode} /></View>
       <Card style={{ padding: space.md }}>
         <Text style={type.heading}>{shop.name}</Text>
         <Text style={type.caption}>Currency: {shop.currency} · Refresh: {shop.refresh}</Text>
@@ -208,18 +203,16 @@ function ShopAdvisor({ initial }: { initial?: string }) {
           <Text style={[type.caption, { color: palette.cyan, flex: 1 }]}>Community guide: {e.guide.title} by <Text noTranslate style={{ fontWeight: '700' }}>{e.author.name}</Text></Text>
         </Pressable>
       ))}
-      {adv ? sorted.map((i) => itemCard(i, true)) : GROUPS.map((g) => {
+      {GROUPS.map((g) => {
         const list = sorted.filter((i) => i[profile] === g.v);
         if (!list.length) return null;
         return (
           <Accordion key={g.v} title={`${g.title} (${list.length})`} subtitle={g.sub} accent={verdictColors[g.v]} initiallyOpen={g.v === 'Must Buy'}>
-            {list.map((i) => itemCard(i, false))}
+            {list.map((i) => itemCard(i))}
           </Accordion>
         );
       })}
-      {!adv ? <AdvancedLink label="Show why each item is rated" onPress={() => setMode('advanced')} /> : null}
     </Screen>
-    </DetailModeContext.Provider>
   );
 }
 

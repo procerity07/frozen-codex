@@ -11,7 +11,7 @@ import { Boxes, Calculator, ChevronRight, LayoutGrid, ListChecks, Pencil, ScanLi
 import { SpotArt } from '@/components/domain/SpotArt';
 import { CODEX_SPOT } from '@/components/domain/codexArt';
 import { palette, radius, space, tint, troopColors, type } from '@/theme';
-import { BottomSheet, Badge, Button, Card, Chip, CollapsibleSection, ModeTabs, TroopEmblem, haptic, hapticSuccess, useDetailMode } from '@/components/ui';
+import { BottomSheet, Badge, Button, Card, Chip, CollapsibleSection, TroopEmblem, haptic, hapticSuccess } from '@/components/ui';
 import { RelatedGuides } from '@/components/library/RelatedGuides';
 import { useAppStore } from '@/store/useAppStore';
 import { useWebLayout } from '@/lib/layout';
@@ -38,20 +38,18 @@ export function RoyalArmoury({ detailed, initial }: { detailed: (kind: EquipKind
   const section: ArmourySection = (ARMOURY_SECTIONS as readonly string[]).includes(prefs?.section ?? '') ? (prefs!.section as ArmourySection) : 'overview';
   useEffect(() => { if (initial && (ARMOURY_SECTIONS as readonly string[]).includes(initial)) setPrefs({ section: initial }); }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (s: ArmourySection) => { haptic(); setPrefs({ section: s }); };
-  const [dm, setDm] = useDetailMode();
   const [ptab, setPtab] = useState<PlannerTab>('plan');
   const focus = useAppStore((s) => s.troopFocus);
   const body = (
     <>
-      {section === 'overview' ? <Overview go={go} wide={wide} advanced={dm === 'advanced'} /> : null}
+      {section === 'overview' ? <Overview go={go} wide={wide} /> : null}
       {section === 'planner' ? <PlannerPage focus={focus} wide={wide} tab={ptab} setTab={setPtab} /> : null}
-      {section !== 'overview' && section !== 'planner' ? <CategoryPage kind={section} wide={layout === 'wide'} detailed={detailed} advanced={dm === 'advanced'} /> : null}
+      {section !== 'overview' && section !== 'planner' ? <CategoryPage kind={section} wide={layout === 'wide'} detailed={detailed} /> : null}
     </>
   );
   return (
     <View>
       <Header section={section} />
-      <View style={{ marginTop: space.xs }}><ModeTabs mode={dm} onChange={setDm} /></View>
       {wide ? (
         <View style={{ flexDirection: 'row', gap: space.lg, alignItems: 'flex-start', marginTop: space.sm }}>
           <SideNav section={section} go={go} openInventory={() => { setPtab('inventory'); go('planner'); }} openSaved={() => { setPtab('saved'); go('planner'); }} />
@@ -133,7 +131,7 @@ function SideNav({ section, go, openInventory, openSaved: setPtabSaved }: { sect
 
 // ---------------------------------------------------------------- Overview
 
-function Overview({ go, wide, advanced }: { go: (s: ArmourySection) => void; wide: boolean; advanced: boolean }) {
+function Overview({ go, wide }: { go: (s: ArmourySection) => void; wide: boolean }) {
   const e = useEquip();
   const focus = useAppStore((s) => s.troopFocus);
   const plan = useActivePlan();
@@ -206,7 +204,7 @@ function Overview({ go, wide, advanced }: { go: (s: ArmourySection) => void; wid
                       </View>
                       <ChevronRight size={18} color={palette.textMuted} />
                     </View>
-                    {advanced ? <Text style={[type.caption, { marginTop: 4 }]}>{`Rule: ${r.rule}`}</Text> : null}
+                    <Text style={[type.caption, { marginTop: 4 }]}>{`Rule: ${r.rule}`}</Text>
                   </Card>
                 </Pressable>
               );
@@ -253,7 +251,7 @@ function CategoryCard({ s, onPress, onPiece }: { s: ReturnType<typeof categorySu
 
 // ---------------------------------------------------------------- Category pages
 
-function CategoryPage({ kind, wide, detailed, advanced }: { kind: EquipKind; wide: boolean; detailed: (k: EquipKind) => ReactNode; advanced: boolean }) {
+function CategoryPage({ kind, wide, detailed }: { kind: EquipKind; wide: boolean; detailed: (k: EquipKind) => ReactNode }) {
   const e = useEquip();
   const focus = useAppStore((s) => s.troopFocus);
   const prefs = useAppStore((s) => s.armouryPrefs);
@@ -318,7 +316,7 @@ function CategoryPage({ kind, wide, detailed, advanced }: { kind: EquipKind; wid
         </>
       )}
 
-      <CollapsibleSection title="Detailed calculations" subtitle="Goals, levels and stars, bulk editing, star promotion, cost tables and sources" icon={ListChecks} initiallyOpen={advanced}>
+      <CollapsibleSection title="Detailed calculations" subtitle="Goals, levels and stars, bulk editing, star promotion, cost tables and sources" icon={ListChecks} id={`armoury.detail.${kind}`} initiallyOpen={false}>
         {detailed(kind)}
       </CollapsibleSection>
       <CollapsibleSection title="Event opportunities" subtitle="Days when these materials may score" icon={Boxes} initiallyOpen={false}>

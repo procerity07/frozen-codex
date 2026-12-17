@@ -8,7 +8,7 @@ import { BUILDING_ID } from '@/lib/calculators';
 import { pickFocus } from '@/lib/equipFocus';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, space, troopColors, type } from '@/theme';
-import { citadelIsSet } from './MyAccount';
+import { citadelIsSet } from '@/lib/citadelSet';
 
 export interface Step { key: string; title: string; detail: string; go: () => void }
 
@@ -23,7 +23,6 @@ export function useNextSteps(): Step[] {
   const c = useAppStore((s) => s.citadel);
   const steps: Step[] = [];
 
-  if (focus === 'All') steps.push({ key: 'troop', title: 'Pick your main troop type', detail: 'Gear, rune and totem suggestions are based on it.', go: () => router.push('/profile' as never) });
 
   const next = citadelLevels.find((l) => l.level === c.from + 1);
   const levels = c.buildingLevels ?? {};

@@ -1,7 +1,7 @@
 import { listHeroes } from '@/db/repo';
 import { saveRecovery } from '@/services/backup';
 import { citadelFromCode, makeShareCode, mergeDeep, readShareCode } from '@/lib/shareCode';
-import { citadelIsSet } from '@/components/domain/MyAccount';
+import { citadelIsSet } from '@/lib/citadelSet';
 import { MAX_PROFILES, selectPersisted, useAppStore } from '@/store/useAppStore';
 
 /** One code holding everything the app knows about the account. */

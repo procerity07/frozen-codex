@@ -41,7 +41,6 @@ export function useCodex() {
 /** The sheet that sends screenshots for one request. */
 export function CodexSubmitSheet({ request, onClose }: { request: CodexRequest | null; onClose: () => void }) {
   const { prefs, setPrefs } = useCodex();
-  const advanced = useAppStore((s) => s.displayMode) === 'advanced';
   const b = useAppStore((s) => s.citadel.bonuses);
   const [ctx, setCtx] = useState<ModifierContext>('unsure');
   const [share, setShare] = useState(false);
@@ -73,7 +72,7 @@ export function CodexSubmitSheet({ request, onClose }: { request: CodexRequest |
             ) : null}
           </View>
         ) : null}
-        {advanced && request.evidence ? <Text style={[type.caption, { color: palette.warning }]}>Current data: {request.evidence}</Text> : null}
+        {request.evidence ? <Text style={[type.caption, { color: palette.warning }]}>Current data: {request.evidence}</Text> : null}
         <SendInfo page={request.title} request={request} bonus={bonusy ? { context: ctx, recorded: share ? recorded : undefined } : undefined} onDone={() => setPrefs(markSubmitted(prefs, request.id, Date.now()))} />
         <Text style={[type.caption, { color: palette.textMuted }]}>Sent screenshots go privately to the app maker and are never shown publicly. Nothing changes in the app until they've been checked.</Text>
       </View>
@@ -89,7 +88,6 @@ const HEADLINE: Partial<Record<CodexRequest['category'], string>> = {
 /** A compact request on a tool or reference screen. Renders nothing when no open request is about these records. */
 export function CodexAsk({ records }: { records: string[] }) {
   const { list, prefs, setPrefs } = useCodex();
-  const advanced = useAppStore((s) => s.displayMode) === 'advanced';
   const [open, setOpen] = useState(false);
   const r = contextual(list, records, prefs, Date.now());
   if (!r) return null;
@@ -98,10 +96,10 @@ export function CodexAsk({ records }: { records: string[] }) {
       <Row gap={space.sm}>
         <Camera size={16} color={palette.warning} />
         <Text style={[type.heading, { flex: 1 }]}>{HEADLINE[r.category] ?? 'Help build the Codex'}</Text>
-        {advanced ? <Badge label={STATUS_LABEL[r.status]} color={STATUS_COLOR[r.status]} /> : null}
+        <Badge label={STATUS_LABEL[r.status]} color={STATUS_COLOR[r.status]} />
       </Row>
       <Text style={[type.bodySecondary, { marginTop: 4 }]}>{r.title}. {r.detail}</Text>
-      {advanced && r.evidence ? <Text style={[type.caption, { marginTop: 4 }]}>{r.evidence}</Text> : null}
+      {r.evidence ? <Text style={[type.caption, { marginTop: 4 }]}>{r.evidence}</Text> : null}
       <Row gap={space.md} style={{ marginTop: space.sm, alignItems: 'center' }}>
         <Pressable onPress={() => setOpen(true)} accessibilityRole="button"><Text style={[type.body, { color: palette.cyan }]}>Contribute screenshot</Text></Pressable>
         <Pressable onPress={() => setPrefs(dismiss(prefs, r.id, Date.now()))} accessibilityRole="button"><Text style={[type.caption, { color: palette.textMuted }]}>Not now</Text></Pressable>

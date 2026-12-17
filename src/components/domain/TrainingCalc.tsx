@@ -8,7 +8,7 @@ import { useDataVersion } from '@/store/useLiveData';
 import { heroes as bundledHeroes } from '@/data/seed';
 import type { Hero } from '@/types/game';
 import { palette, space, type } from '@/theme';
-import { Card, Chip, ChipRow, DetailView, ModeTabs, useDetailMode, DetailModeContext, NumberField, Row, SectionHeader, Segmented, Stat } from '@/components/ui';
+import { Card, Chip, ChipRow, DetailView, NumberField, Row, SectionHeader, Segmented, Stat } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { civilBonuses } from '@/lib/roster';
 import { fmtFull } from '@/lib/calculators';
@@ -56,13 +56,10 @@ export function TrainingCalc() {
   const missing = RESOURCES.filter((k) => saved.trainingCosts?.[costKey(k)] === undefined);
   const filled = missing.length < RESOURCES.length;
   const missingNote = missing.length ? `Not entered: ${missing.map((k) => LABEL[k]).join(', ')}. Enter 0 if a resource is really not needed.` : '';
-  const [dm, setDm] = useDetailMode();
 
   return (
-    <DetailModeContext.Provider value={dm}>
     <>
-    <ModeTabs mode={dm} onChange={setDm} />
-    <DetailView mode={dm} onModeChange={setDm} advancedLabel="Training speed, cost cuts and batch size"
+    <DetailView id="training.boosts" advancedLabel="Training speed, cost cuts and batch size" advancedSubtitle="Edit the boosts used above"
       essential={<>
       <Text style={[type.bodySecondary, { marginTop: space.sm }]}>Work out the resources, time and power for training troops. Enter one troop's cost from the in-game training screen once; it is remembered for each tier.</Text>
       <View style={{ marginTop: space.md }}><Segmented options={TYPES} value={troop} onChange={setTroop} /></View>
@@ -113,7 +110,7 @@ export function TrainingCalc() {
         {filled && missing.length && Number.isFinite(canAfford) ? <Text style={[type.caption, { color: palette.warning }]}>Upper limit: {missing.map((k) => LABEL[k]).join(', ')} cost not entered.</Text> : null}
       </Card>
 </>} />
-      {dm === 'essential' ? (
+      {(
         <Card style={{ padding: space.md }}>
           <Text style={type.heading}>Boosts used in this result</Text>
           <Row style={{ justifyContent: 'space-between', marginTop: 4 }}><Text style={type.bodySecondary}>Training speed bonus</Text><Text style={type.number}>{`+${speedPct}%`}</Text></Row>
@@ -121,17 +118,14 @@ export function TrainingCalc() {
           {s.capacity ? <Row style={{ justifyContent: 'space-between' }}><Text style={type.bodySecondary}>Batch size</Text><Text style={type.number}>{fmtFull(s.capacity)}</Text></Row> : null}
           <Row style={{ justifyContent: 'space-between', marginTop: space.sm }}>
             <Text style={[type.caption, { color: speedPct || totalCut ? palette.success : palette.textMuted, flex: 1 }]}>{s.speedPct || totalCut ? 'Using your saved boosts. Check temporary talents are still on in-game.' : 'No boosts saved.'}</Text>
-            <Pressable accessibilityRole="button" onPress={() => setDm('advanced')} hitSlop={8}><Text style={[type.body, { color: palette.cyan }]}>Edit boosts</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => useAppStore.setState((st) => ({ openSections: { ...st.openSections, 'training.boosts': true } }))} hitSlop={8}><Text style={[type.body, { color: palette.cyan }]}>Edit boosts</Text></Pressable>
           </Row>
         </Card>
-      ) : null}
+      )}
       <PersonalBonusesPanel context="train" />
       <BonusPanel r={speedR} extra={cutR} />
       </>}
       advanced={<>
-      <SectionHeader title="Your bonuses" subtitle="Speed, cost cuts and batch size. Saved values count in both views." />
-      <PersonalBonusesPanel context="train" />
-      <BonusPanel r={speedR} extra={cutR} />
       <Card>
         <Row>
           <NumberField label="Training speed bonus" value={s.speedPct ?? 0} onChange={(v) => set('speedPct', v)} max={10000} decimal suffix="%" />
@@ -155,6 +149,5 @@ export function TrainingCalc() {
       </>}
     />
     </>
-    </DetailModeContext.Provider>
   );
 }

@@ -12,7 +12,6 @@ import { royalArmsRaceNow, todayThemes } from '@/lib/schedule';
 import { todayEventRows } from '@/lib/todayEvents';
 import { applyFocusState, buildFocus, nextUtcReset, PRIORITY_LABEL, type FocusItem } from '@/lib/homeFocus';
 import { useNextSteps } from '@/components/domain/NextSteps';
-import { useSetupDone } from '@/components/domain/GetStarted';
 import { LiveDuration, haptic } from '@/components/ui';
 import { palette, radius, space, tint, type } from '@/theme';
 import { Empty, Section, TextAction } from './Section';
@@ -29,7 +28,6 @@ export function useFocusItems(): FocusItem[] {
   const events = useEvents();
   const codes = useGiftCodes();
   const steps = useNextSteps();
-  const setupDone = useSetupDone();
   return useMemo(() => {
     const anchors = { aceLordAnchorWeek: s.al, rotationAnchorWeek: s.rot };
     const conf = new Map(events.map((e) => [e.id, e.confidence]));
@@ -37,10 +35,10 @@ export function useFocusItems(): FocusItem[] {
       now, rows: todayEventRows(events, now, anchors, s.alliance), currencies: eventCurrencies, themes: todayThemes(now, anchors, events).slice(0, 1),
       royal: royalArmsRaceNow(now, events), eventConfidence: (id) => conf.get(id),
       // The troop pick is a setup step: while the setup card is showing, it lives there instead.
-      steps: steps.filter((x) => setupDone || x.key !== 'troop').map((x) => ({ key: x.key, title: x.title, detail: x.detail, href: STEP_HREF(x.key) })),
+      steps: steps.map((x) => ({ key: x.key, title: x.title, detail: x.detail, href: STEP_HREF(x.key) })),
       openCodes: codes.filter((c) => c.status === 'active' && !s.claimed.includes(c.code)).length,
     });
-  }, [now, events, codes, steps, setupDone, s.al, s.rot, s.alliance, s.claimed]);
+  }, [now, events, codes, steps, s.al, s.rot, s.alliance, s.claimed]);
 }
 
 export function TodaysFocus({ limit = 3 }: { limit?: number }) {

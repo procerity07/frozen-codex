@@ -2,7 +2,7 @@
 import { memo, useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { BookOpen, Building2, Castle, Crown, Dumbbell, Gauge, Heart, LayoutGrid, Shield, Target, Zap } from 'lucide-react-native';
+import { BookOpen, Building2, Castle, Crown, Dumbbell, Flag, Gauge, Heart, LayoutGrid, Shield, Target, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, radius, space, tint, type } from '@/theme';
@@ -68,6 +68,7 @@ export const DISTRICTS: { id: string; name: string; does: string; icon: LucideIc
   { id: 'royal-armoury', name: 'Royal Armoury', does: 'Equipment planner', icon: Shield, href: '/progression?view=Equipment' as Href },
   { id: 'hall-of-legends', name: 'Hall of Legends', does: 'Hero collection', icon: Crown, href: '/heroes' },
   { id: 'war-room', name: 'War Room', does: 'Hive planner', icon: LayoutGrid, href: '/tools/hive' },
+  { id: 'muster-ground', name: 'Muster Ground', does: 'March planner', icon: Flag, href: '/tools/march' },
   { id: 'scriptorium', name: 'Scriptorium', does: 'Guide library', icon: BookOpen, href: '/tools/guides?view=Guides' as Href },
   { id: 'celestial-chamber', name: 'Celestial Chamber', does: 'Bonds and hero tools', icon: Heart, href: '/heroes?view=Reference' as Href },
   { id: 'counting-house', name: 'Bonus Ledger', does: 'Your speed and cost bonuses', icon: Gauge, href: '/tools/bonuses' },

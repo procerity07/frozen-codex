@@ -11,7 +11,7 @@ import Svg, { Circle, G, Path, Polygon, Polyline, Rect, Text as SvgText } from '
 import { useIsFocused } from 'expo-router';
 import { Box, BoxSelect, Flag, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, PanelRightClose, PanelRightOpen, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
-import { BottomSheet, Button, Chip, ChipRow, Field, ModeTabs, NumberField, Row, Screen, SectionHeader, haptic, type DetailMode , useDetailMode, DetailModeContext } from '@/components/ui';
+import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import {
   canPlace, inForest, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
@@ -334,9 +334,6 @@ export default function HivePlanner() {
   // Exact scroll offsets (map pixels) and the world tile to bring to the middle of the screen after the next render.
   // Hand tool: drag the map around freely; taps place nothing while it is on.
   const [hand, setHand] = useState(false);
-  // Essential: place castles, find members, zoom and share. Advanced adds auto layout, drag tool, map style and plan settings.
-  const [mode, setMode] = useDetailMode();
-  const adv = mode === 'advanced';
   // Area mode: typed corners are optional (off = pick on the map); a drag on the map marks the whole area at once.
   const [typeCorners, setTypeCorners] = useState(false);
   // What the picked area is for: a hive layout, or marking ground another alliance holds.
@@ -581,17 +578,15 @@ export default function HivePlanner() {
   };
 
   return (
-    <DetailModeContext.Provider value={mode}>
     <View style={{ flex: 1, flexDirection: desktop ? 'row' : 'column', backgroundColor: palette.bg }}>
     <View style={{ flex: 1, minWidth: 0, backgroundColor: palette.bg }}>
       <Stack.Screen options={{ title: 'Hive Planner' }} />
       {/* Scrolls when space is short (keyboard open), so the box being typed in stays above the keyboard. */}
       <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: space.sm }} keyboardShouldPersistTaps="handled">
-        <ModeTabs mode={mode} onChange={(m) => { setMode(m); if (m === 'essential') { setHand(false); setArea(null); } }} />
         <ChipRow>
           {hives.map((h) => <Chip key={h.id} label={h.name} active={h.id === hive.id} onPress={() => setActiveId(h.id)} />)}
           <Chip label="+ New" onPress={create} />
-          {adv ? <Chip label="Delete" leading={<Trash size={14} color={palette.danger} />} onPress={deletePlan} /> : null}
+          <Chip label="Delete" leading={<Trash size={14} color={palette.danger} />} onPress={deletePlan} />
         </ChipRow>
         {desktop ? null : <Row style={{ marginTop: space.xs }}>
           {desktop ? null : <View style={st.search}>
@@ -599,7 +594,7 @@ export default function HivePlanner() {
             <TextInput value={query} onChangeText={setQuery} placeholder="Find a member" placeholderTextColor={palette.textMuted} style={[type.body, { flex: 1, paddingVertical: 8 }]} autoCapitalize="none" />
           </View>}
           {desktop ? null : <IconPill icon={Users} label={`${waiting.length}`} a11y={`Members, ${waiting.length} not placed`} onPress={() => setPanel('members')} />}
-          {adv ? <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} /> : null}
+          <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} />
           <IconPill icon={Share2} a11y="Share plan" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
         </Row>}
         <Row style={{ marginTop: space.xs, alignItems: 'center', flexWrap: 'wrap', rowGap: space.xs }}>
@@ -607,15 +602,13 @@ export default function HivePlanner() {
           <IconPill icon={ZoomIn} a11y="Zoom in" onPress={() => step(1.25)} />
           <IconPill icon={Maximize} label="Fit" onPress={fit} />
           <IconPill icon={hive.flat ? Box : LayoutGrid} label={hive.flat ? '3D' : '2D'} a11y={hive.flat ? 'Show 3D buildings' : 'Show flat 2D map with names'} onPress={() => saveHive({ ...hive, flat: !hive.flat })} />
-          {adv ? <>
           <IconPill icon={Hand} a11y={hand ? 'Stop dragging the map' : 'Drag the map'} active={hand} onPress={() => setHand(!hand)} />
           <IconPill icon={BoxSelect} a11y="Choose an area for the hive" active={!!area && areaFor === 'layout'} onPress={() => { setAreaFor('layout'); setArea(area && areaFor === 'layout' ? null : 'start'); }} />
           <IconPill icon={Flag} a11y="Mark another alliance's hive" active={!!area && areaFor === 'other'} onPress={() => { setAreaFor('other'); setArea(area && areaFor === 'other' ? null : 'start'); }} />
           <IconPill icon={hive.dark ? Sun : Moon} a11y={hive.dark ? 'Light map' : 'Dark map'} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
-          </> : null}
           <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
           {desktop ? <>
-          {adv ? <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} /> : null}
+          <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} />
           <IconPill icon={Share2} a11y="Share plan" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
           <IconPill icon={panelOpen ? PanelRightClose : PanelRightOpen} label={panelOpen ? 'Hide members' : 'Members'} a11y={panelOpen ? 'Hide the members panel' : 'Show the members panel'} onPress={() => setPanelOpen(!panelOpen)} />
           </> : null}
@@ -730,7 +723,7 @@ export default function HivePlanner() {
               : area ? 'Now tap the opposite corner.'
               : query
               ? (hits.length ? hits.map((p) => { const c = coordsOf(hive, p.col, p.row); return `${p.name} X:${c.x} Y:${c.y}`; }).join(' · ') : 'No member with that name')
-              : `Drag to move around the map. Tap an empty tile to place a castle; tap a castle to edit or move it.${adv ? ' The dashed-box button lays out a whole hive in an area you pick.' : ' Advanced adds automatic hive layout, a drag tool and plan settings.'}`}
+              : `Drag to move around the map. Tap an empty tile to place a castle; tap a castle to edit or move it. The dashed-box button lays out a whole hive in an area you pick.`}
           </Text>
         )}
       </ScrollView>
@@ -944,7 +937,6 @@ export default function HivePlanner() {
     </View>
     {desktop && panelOpen ? <DesktopMembersPanel hive={hive} waiting={waiting} onGoTo={goTo} onPlace={(p) => setMoving(p)} onOpenMembers={() => setPanel('members')} q={query} setQ={setQuery} /> : null}
     </View>
-    </DetailModeContext.Provider>
   );
 }
 

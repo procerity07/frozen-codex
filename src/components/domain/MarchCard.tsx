@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Save, Swords } from 'lucide-react-native';
 import { HeroPortrait } from './HeroPortrait';
-import { Button, Card, Chip, Row, CollapsibleSection, DetailView, haptic, type DetailMode } from '@/components/ui';
+import { Button, Card, Chip, Row, CollapsibleSection, DetailView, haptic } from '@/components/ui';
 import { MARCH_TYPES, recommendMarch, type MarchMode, type MarchType } from '@/lib/march';
 import type { RosterEntry } from '@/lib/roster';
 import { useAppStore } from '@/store/useAppStore';
@@ -12,7 +12,7 @@ import type { Hero } from '@/types/game';
 
 const ROLE_LABEL = { core: 'Core', hybrid: 'Hybrid', 'troop-buffer': 'Troop ATK' } as const;
 
-export function MarchCard({ heroes, roster, detail, onModeChange }: { heroes: Hero[]; roster: Record<string, RosterEntry>; detail?: DetailMode; onModeChange?: (m: DetailMode) => void }) {
+export function MarchCard({ heroes, roster }: { heroes: Hero[]; roster: Record<string, RosterEntry> }) {
   const focus = useAppStore((s) => s.troopFocus);
   const [troop, setTroop] = useState<MarchType>(MARCH_TYPES.includes(focus as MarchType) ? (focus as MarchType) : 'Cavalry');
   const [mode, setMode] = useState<MarchMode>('advanced');
@@ -29,7 +29,7 @@ export function MarchCard({ heroes, roster, detail, onModeChange }: { heroes: He
     <>
       <CollapsibleSection title="Recommended march" icon={Swords} subtitle="Built from My Heroes. Civil heroes are never used.">
       <Card>
-        <DetailView mode={detail} onModeChange={onModeChange} advancedLabel="How heroes are ranked" essential={<>
+        <DetailView advancedLabel="How heroes are ranked" essential={<>
         <Row style={{ flexWrap: 'wrap' }}>
           {MARCH_TYPES.map((t) => <Chip key={t} label={t} active={troop === t} onPress={() => setTroop(t)} />)}
         </Row>

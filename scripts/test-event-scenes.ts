@@ -56,7 +56,7 @@ t('lists use posters only', () => { const p = read('src/components/domain/EventP
 
 const page = read('app/event/[id].tsx');
 t('event page keeps alarm and event-specific views', () => {
-  for (const s of ['onAlarm={() => { toggle()', 'canAlarm=', 'alarmLabel=', '<AceLordView />', '<RealmCards kind="ace-lord" />', '<RealmCards kind="arms-race" />', '<AllianceTimeCard', '<ModeTabs', '<GameTabs', '<RelatedGuides', '<ReportMistake', '<EventHeader ev={ev} sceneOnly />']) assert.ok(page.includes(s), s);
+  for (const s of ['onAlarm={() => { toggle()', 'canAlarm=', 'alarmLabel=', '<AceLordView />', '<RealmCards kind="ace-lord" />', '<RealmCards kind="arms-race" />', '<AllianceTimeCard', '<GameTabs', '<RelatedGuides', '<ReportMistake', '<EventHeader ev={ev} sceneOnly />']) assert.ok(page.includes(s), s);
 });
 t('motion preference is device-level and backed up', () => {
   assert.ok(/DEVICE_KEYS[^\n]*'eventMotion'|'eventMotion'[^\n]*\]/.test(read('src/store/useAppStore.ts')) || read('src/store/useAppStore.ts').includes("'eventMotion'"));

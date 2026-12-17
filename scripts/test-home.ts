@@ -160,7 +160,8 @@ t('one timer per interval', () => {
 });
 t('Home keeps every feature reachable', () => {
   const home = readFileSync(join(root, 'app/(tabs)/index.tsx'), 'utf8');
-  for (const c of ['KingdomBanner', 'TodaysFocus', 'ActiveEvents', 'ChecklistSection', 'WarCouncil', 'MyKingdom', 'MyTools', 'CodexHomeCard', 'RealmInfo', 'GetStarted', 'UpdateBanner', 'AutoWhatsNew', 'CustomiseHome']) assert.ok(home.includes(`<${c}`), c);
+  for (const c of ['KingdomBanner', 'TodaysFocus', 'ActiveEvents', 'ChecklistSection', 'WarCouncil', 'MyKingdom', 'MyTools', 'CodexHomeCard', 'RealmInfo', 'UpdateBanner', 'AutoWhatsNew', 'CustomiseHome']) assert.ok(home.includes(`<${c}`), c);
+assert.ok(!home.includes('<GetStarted') && !home.includes('MyAccount'), 'no account setup tracker on Home');
   const realm = readFileSync(join(root, 'src/components/home/RealmInfo.tsx'), 'utf8');
   assert.ok(realm.includes('<Dashboard') && realm.includes('<CycleWeekPicker'));
   const kingdom = readFileSync(join(root, 'src/components/home/MyKingdom.tsx'), 'utf8');

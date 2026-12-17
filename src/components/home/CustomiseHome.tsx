@@ -1,4 +1,4 @@
-/** Customise Homepage: show/hide and reorder sections, compact shortcuts, banner animation, setup steps, restore defaults. */
+/** Customise Homepage: show/hide and reorder sections, compact shortcuts, banner animation, restore defaults. */
 import { Pressable, Switch, Text, View } from 'react-native';
 import { ArrowDown, ArrowUp, Eye, EyeOff } from 'lucide-react-native';
 import { useAppStore } from '@/store/useAppStore';
@@ -11,7 +11,6 @@ export function CustomiseHome({ open, onClose }: { open: boolean; onClose: () =>
   const setLayout = useAppStore((x) => x.setHomeLayout);
   const motion = useAppStore((x) => x.kingdomMotion ?? 'auto');
   const setMotion = useAppStore((x) => x.setKingdomMotion);
-  const setupHidden = useAppStore((x) => x.setupHidden);
   const order = layout.order as HomeSection[];
   return (
     <BottomSheet visible={open} onClose={onClose} title="Customise Home" subtitle="Saved for this profile">
@@ -34,7 +33,6 @@ export function CustomiseHome({ open, onClose }: { open: boolean; onClose: () =>
       <Text style={[type.caption, { marginTop: space.md, marginBottom: space.xs }]}>Banner animation</Text>
       <Segmented options={['auto', 'on', 'off'] as const} value={motion} onChange={setMotion} labels={{ auto: 'Automatic', on: 'On', off: 'Still image' }} />
       <Text style={[type.caption, { marginTop: 4 }]}>Automatic shows a still image when your device asks for reduced motion or data saving.</Text>
-      {setupHidden ? <View style={{ marginTop: space.md }}><Button compact variant="secondary" label="Show setup steps again" onPress={() => useAppStore.setState({ setupHidden: false })} /></View> : null}
       <View style={{ marginTop: space.md, flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <Button compact variant="secondary" label="Restore default layout" onPress={() => setLayout({ order: DEFAULT_LAYOUT.order, hidden: [], collapsed: DEFAULT_LAYOUT.collapsed, compactShortcuts: false })} />
         <Button compact label="Done" onPress={onClose} />

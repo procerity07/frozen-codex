@@ -115,7 +115,7 @@ export default function SettingsScreen() {
       <SmartReminders />
       </CollapsibleSection>
 
-      <CollapsibleSection title="Language & display" icon={Languages} subtitle="Essential or Advanced, translation, hero portraits, app tour" initiallyOpen={false}>
+      <CollapsibleSection title="Language & display" icon={Languages} subtitle="Translation, hero portraits, app tour" initiallyOpen={false}>
       <TranslateCard />
             <Card>
         <Row style={{ justifyContent: 'space-between' }}>
@@ -125,21 +125,6 @@ export default function SettingsScreen() {
           </View>
           <Switch value={s.showPortraits} onValueChange={s.setShowPortraits} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
         </Row>
-      </Card>
-      <Card>
-        <Text style={type.body}>Display</Text>
-        <Text style={type.caption}>Which view planners, hero pages and event pages open on. Each of those screens also has its own Essential / Advanced switch at the top.</Text>
-        {([['essential', 'Essential', 'What you need and what to do: current level, target and total cost. Tap Advanced on any screen for the rest.'], ['advanced', 'Advanced', 'Everything on one screen: level-by-level costs, bulk editing, boosts, rewards, rules, stats and sources.']] as const).map(([k, label, hint]) => {
-          const on = (s.displayMode ?? 'essential') === k;
-          return (
-            <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => s.setDisplayMode(k)}
-              style={{ marginTop: space.sm, padding: space.sm, borderRadius: 10, borderWidth: 1, borderColor: on ? palette.gold : palette.border }}>
-              <Text style={[type.body, { fontWeight: '700', color: on ? palette.gold : palette.text }]}>{`${on ? '● ' : '○ '}${label}`}</Text>
-              <Text style={type.caption}>{hint}</Text>
-            </Pressable>
-          );
-        })}
-        <Text style={[type.caption, { marginTop: space.sm }]}>Warnings, missing-data notes, totals and event times show in both views.</Text>
       </Card>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>

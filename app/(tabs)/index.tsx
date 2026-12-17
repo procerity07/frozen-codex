@@ -9,7 +9,6 @@ import { useDesktop } from '@/lib/layout';
 import { arrange, normaliseLayout, type HomeSection } from '@/lib/homeLayout';
 import { UpdateBanner } from '@/components/domain/UpdateBanner';
 import { AutoWhatsNew } from '@/components/domain/Dashboard';
-import { GetStarted } from '@/components/domain/GetStarted';
 import { CodexHomeCard } from '@/components/domain/BuildTheCodex';
 import { KingdomBanner } from '@/components/home/KingdomBanner';
 import { TodaysFocus } from '@/components/home/TodaysFocus';
@@ -56,7 +55,6 @@ export default function HomeScreen() {
       <AutoWhatsNew />
       <View onLayout={(e) => { bannerBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}><KingdomBanner onCustomise={() => setCustomise(true)} /></View>
       {layout.compactShortcuts ? <CompactShortcuts max={desktop ? 6 : 4} /> : null}
-      <GetStarted />
       {desktop ? (
         // Desktop: main column (~8/12) and secondary column (~4/12); each column stacks on its own, so no gaps.
         <View style={{ flexDirection: 'row', gap: space.lg, alignItems: 'flex-start' }}>

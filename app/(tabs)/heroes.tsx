@@ -13,8 +13,10 @@ import type { Element, Hero, Rarity, UnitType } from '@/types/game';
 import { listHeroes } from '@/db/repo';
 import { bondGifts, bondGroups, bondLevels, curioStarCosts, heroCurios, heroes as seedHeroes, troopTriangle } from '@/data/seed';
 import { elementColors, palette, rarityColors, space, tint, troopColors, type } from '@/theme';
-import { AdvancedLink, ModeTabs, useDetailMode, DetailModeContext, Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ElementEmblem, EmptyState, Field, NumberField, Row, Screen, SectionHeader, Segmented, Stat, Table, TroopEmblem } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, ElementEmblem, EmptyState, Field, NumberField, Row, Screen, SectionHeader, Segmented, Stat, Table, TroopEmblem } from '@/components/ui';
 import { HeroCard } from '@/components/domain/HeroCard';
+import { UpgradeSuggestions } from '@/components/domain/UpgradeTools';
+import { HeroBonuses } from '@/components/heroes/HeroBonuses';
 import { HeroPortrait } from '@/components/domain/HeroPortrait';
 import { useColumns, useDesktop } from '@/lib/layout';
 import { ElementWheel, TroopTriangle } from '@/components/domain/CounterVisualizers';
@@ -26,21 +28,21 @@ import { civilBonuses, clampEntry, enhancementLabel, promotionStatus, requiredEn
 const ELEMENTS: Element[] = ['Fire', 'Ice', 'Nature', 'Light', 'Dark'];
 const RARITIES: Rarity[] = [6, 5, 4, 3, 2];
 const UNITS: UnitType[] = ['Infantry', 'Cavalry', 'Archer', 'All-round', 'Civil'];
-const VIEWS = ['Codex', 'Mine', 'Reference'] as const;
+const VIEWS = ['Codex', 'Mine', 'Bonds', 'Reference'] as const;
 
 const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
 export default function HeroesScreen() {
   const [view, setView] = useState<(typeof VIEWS)[number]>('Codex');
   // ?view= opens a section directly (used by the Tools hub).
-  const params = useLocalSearchParams<{ view?: string }>();
+  const params = useLocalSearchParams<{ view?: string; section?: string }>();
   useEffect(() => { if (params.view && (VIEWS as readonly string[]).includes(params.view)) setView(params.view as (typeof VIEWS)[number]); }, [params.view]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xs }}>
-        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Codex: 'All Heroes', Mine: 'My Heroes', Reference: 'Hero Tools' }} />
+        <Segmented options={VIEWS} value={view} onChange={setView} labels={{ Codex: 'All Heroes', Mine: 'My Heroes', Bonds: 'Bonds', Reference: 'Hero Tools' }} />
       </View>
-      {view === 'Codex' ? <Codex /> : view === 'Mine' ? <MyHeroes onBrowse={() => setView('Codex')} /> : <Reference />}
+      {view === 'Codex' ? <Codex /> : view === 'Mine' ? <MyHeroes onBrowse={() => setView('Codex')} /> : view === 'Bonds' ? <Screen><Bonds /></Screen> : <Reference openBonuses={params.section === 'bonuses'} />}
     </View>
   );
 }
@@ -266,7 +268,6 @@ const signed = (n: number, text: string) => (n < 0 ? `-${text.replace('-', '')}`
 const BONUS_UNIT = (b: CivilBonus) => (b.value === null ? '' : b.unit === '%' ? `${signed(b.value, String(b.value))}%` : b.unit === 'min' ? `${b.value} min` : signed(b.value, fmtFull(b.value)));
 
 function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
-  const [mode, setMode] = useDetailMode();
   const roster = useAppStore((s) => s.roster);
   const focus = useAppStore((s) => s.troopFocus);
   const owned = seedHeroes.filter((h) => roster[h.id]).sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name));
@@ -288,9 +289,7 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
   }
 
   return (
-    <DetailModeContext.Provider value={mode}>
     <Screen>
-      <View style={{ marginTop: space.sm }}><ModeTabs mode={mode} onChange={setMode} /></View>
       <Row style={{ gap: space.xs }}>
         <View style={{ flex: 1 }}><Button variant="secondary" label="Update from screenshots" onPress={() => router.push('/tools/roster-setup?scan=1')} /></View>
         <View style={{ flex: 1 }}><Button variant="secondary" label="Add or update many" onPress={() => router.push('/tools/roster-setup')} /></View>
@@ -312,23 +311,11 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
         </>
       ) : null}
 
-      {mode === 'essential' ? <AdvancedLink label="Civil bonuses from your heroes" onPress={() => setMode('advanced')} /> : <CollapsibleSection title="Civil bonuses (passive city bonuses)" subtitle={`Benefits your heroes give even when they aren't marching${troopCap ? ` · known troop capacity +${fmtFull(troopCap)}` : ''}`} right={<Badge label={String(bonuses.length)} color={palette.gold} />} initiallyOpen={false}>
-      {bonuses.length ? (
-        <Card style={{ paddingVertical: space.sm }}>
-          {bonuses.map((b, i) => (
-            <Row key={`${b.heroId}-${b.skill}`} style={{ paddingVertical: 6, alignItems: 'flex-start', borderTopWidth: i ? 1 : 0, borderTopColor: palette.border }}>
-              <View style={{ flex: 1 }}>
-                <Text style={[type.body, !b.active && { color: palette.textMuted }]}>{b.skill}</Text>
-                <Text style={type.caption}>{b.hero} · {b.note}</Text>
-              </View>
-              <Text style={[type.number, { color: b.active && b.value !== null ? palette.gold : palette.textMuted }]}>{b.active ? BONUS_UNIT(b) || '—' : 'Locked'}</Text>
-            </Row>
-          ))}
-        </Card>
-      ) : (
-        <Card><Text style={type.bodySecondary}>None of your heroes have civil skills yet.</Text></Card>
-      )}
-      </CollapsibleSection>}
+      <Row style={{ gap: space.sm, flexWrap: 'wrap' }}>
+        <Button compact variant="secondary" label="View Hero Bonuses" onPress={() => router.push('/heroes?view=Reference&section=bonuses' as never)} />
+      </Row>
+
+      <UpgradeSuggestions heroes={owned} />
 
       <SectionHeader title="Your heroes" subtitle="Tap a hero to update stars, level, enhancement and bond" />
       {owned.map((h) => (
@@ -336,24 +323,17 @@ function MyHeroes({ onBrowse }: { onBrowse: () => void }) {
       ))}
       <Text style={[type.caption, { marginTop: space.sm }]}>Bonuses show — where the wiki doesn't list a value for that enhancement level, and those are left out of the troop capacity total.</Text>
     </Screen>
-    </DetailModeContext.Provider>
   );
 }
 
 /** Reference tables in one place, each folded. */
-function Reference() {
-  const [mode, setMode] = useDetailMode();
+function Reference({ openBonuses }: { openBonuses?: boolean }) {
   return (
-    <DetailModeContext.Provider value={mode}>
     <Screen>
-      <View style={{ marginTop: space.sm }}><ModeTabs mode={mode} onChange={setMode} /></View>
+      <CollapsibleSection key={openBonuses ? 'hb-open' : 'hb'} title="Hero Bonuses" subtitle="See the development bonuses provided by your owned heroes." initiallyOpen={!!openBonuses}><HeroBonuses /></CollapsibleSection>
       <CollapsibleSection title="Matchups" subtitle="Element wheel, troop triangle, formations" initiallyOpen={false}><Counters /></CollapsibleSection>
-      {mode === 'essential' ? <AdvancedLink label="Bond and curio planners" onPress={() => setMode('advanced')} /> : <>
-      <CollapsibleSection title="Bonds" subtitle="Bond EXP planner, gifts, bond groups" initiallyOpen={false}><Bonds /></CollapsibleSection>
       <CollapsibleSection title="Curios" subtitle="Ascend calculator, star costs, encyclopedia" initiallyOpen={false}><Curios /></CollapsibleSection>
-      </>}
     </Screen>
-    </DetailModeContext.Provider>
   );
 }
 

@@ -10,7 +10,6 @@ import { CODEX_CATEGORIES, forYou, mostWanted, openRequests, recentlyCompleted, 
 import { CodexSubmitSheet, STATUS_COLOR, useCodex, useProfileHints } from '@/components/domain/BuildTheCodex';
 
 function RequestRow({ r, onPick, sent }: { r: CodexRequest; onPick: (r: CodexRequest) => void; sent?: string }) {
-  const advanced = useAppStore((s) => s.displayMode) === 'advanced';
   return (
     <Pressable onPress={() => onPick(r)} accessibilityRole="button" style={({ pressed }) => [{ paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.border }, pressed && { opacity: 0.7 }]}>
       <Row gap={space.sm} style={{ alignItems: 'flex-start' }}>
@@ -18,7 +17,7 @@ function RequestRow({ r, onPick, sent }: { r: CodexRequest; onPick: (r: CodexReq
         <View style={{ flex: 1 }}>
           <Text style={type.body}>{r.title}</Text>
           <Text style={type.caption}>{r.category}{sent ? ` · sent ${sent.slice(0, 10)}, waiting for review` : ''}</Text>
-          {advanced ? <Text style={[type.caption, { marginTop: 2 }]}>{r.detail}{r.evidence ? ` ${r.evidence}` : ''}{r.verifiedOn ? ` Last checked ${r.verifiedOn}.` : ''}{r.variant ? ` Applies to: ${r.variant}.` : ''}</Text> : null}
+          <Text style={[type.caption, { marginTop: 2 }]}>{r.detail}{r.evidence ? ` ${r.evidence}` : ''}{r.verifiedOn ? ` Last checked ${r.verifiedOn}.` : ''}{r.variant ? ` Applies to: ${r.variant}.` : ''}</Text>
         </View>
         <Badge label={STATUS_LABEL[r.status]} color={STATUS_COLOR[r.status]} />
       </Row>

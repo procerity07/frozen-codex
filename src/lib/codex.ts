@@ -36,7 +36,7 @@ export interface CodexRequest {
   variant?: string;
   /** What kind of activity the value belongs to; decides whether player bonuses could change it. */
   activity?: import('@/lib/modifiers').ActivityKind;
-  /** Advanced mode: the values that disagree, or the current estimate. */
+  /** The values that disagree, or the current estimate. */
   evidence?: string;
 }
 
