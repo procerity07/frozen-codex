@@ -9,7 +9,7 @@ import type { GuideMeta } from '@/types/library';
 export const guideMeta: GuideMeta[] = [
   // ---- Frozen Codex ----
   { id: 'new-player', authorId: 'frozen-codex', topics: ['getting-started', 'events'], audience: 'beginner', audienceSource: 'Kicker: “Getting Started Player Guide”', tools: ['events', 'itemScoring', 'itemExpiry'], keywords: ['reset', 'cycle', 'daily', 'beginner', 'new'], added: '2026-11-23' },
-  { id: 'move-data', authorId: 'frozen-codex', topics: ['codex'], tools: ['settings'], keywords: ['backup', 'export', 'import', 'json', 'website', 'app'], added: '2026-12-11' },
+  { id: 'move-data', authorId: 'frozen-codex', contentVersion: 2, contentUpdated: '2026-12-17', topics: ['codex'], tools: ['settings'], keywords: ['backup', 'export', 'import', 'json', 'website', 'app'], added: '2026-12-11' },
   { id: 'vip', authorId: 'frozen-codex', topics: ['mechanics', 'shops'], keywords: ['vip', 'privileges'], added: '2026-11-23' },
   { id: 'gold-rush', authorId: 'frozen-codex', topics: ['resources', 'alliance'], subjects: ['alliance-carriages'], keywords: ['carriage', 'convoy', 'pillage', 'goods'], added: '2026-12-03' },
   { id: 'bag-items', authorId: 'frozen-codex', topics: ['mechanics'], keywords: ['bag', 'items', 'teleport', 'ticket', 'speedup'], added: '2026-11-29' },
@@ -20,8 +20,8 @@ export const guideMeta: GuideMeta[] = [
   { id: 'arena', authorId: 'frozen-codex', topics: ['combat'], keywords: ['mesdi', 'portal', 'trial turret', 'royal arena', 'apex'], added: '2026-11-24' },
   { id: 'glory', authorId: 'frozen-codex', topics: ['equipment'], tools: ['equipment'], keywords: ['gear', 'refinement', 'crest', 'glory'], added: '2026-11-23' },
   { id: 'institute', authorId: 'frozen-codex', topics: ['research'], keywords: ['institute', 'research', 'tree'], added: '2026-11-23' },
-  { id: 'dragon', authorId: 'frozen-codex', topics: ['dragon'], keywords: ['dragon', 'draconic', 'stone', 'altar'], added: '2026-11-23' },
-  { id: 'hive-planner', authorId: 'frozen-codex', topics: ['hive', 'codex', 'alliance'], subjects: ['hive'], tools: ['hive'], keywords: ['hive', 'map', 'castle', 'layout'], added: '2026-12-12' },
+  { id: 'dragon', authorId: 'frozen-codex', topics: ['dragon'], events: ['improve-draconic-stone', 'draconic-stone-and-glory-event'], keywords: ['dragon', 'draconic', 'stone', 'altar'], added: '2026-11-23' },
+  { id: 'hive-planner', authorId: 'frozen-codex', contentVersion: 2, contentUpdated: '2026-12-17', topics: ['hive', 'codex', 'alliance'], subjects: ['hive'], tools: ['hive'], keywords: ['hive', 'map', 'castle', 'layout'], added: '2026-12-12' },
 
   // ---- PixelKing ----
   { id: 'gathering-pixelking', authorId: 'pixelking', topics: ['resources', 'farming'], subjects: ['gathering'], events: ['gather-resources'], keywords: ['gather', 'troop load', 'march', 'travel'], cover: 'gathering/cover', added: '2026-12-04' },
@@ -45,13 +45,13 @@ export const guideMeta: GuideMeta[] = [
   { id: 'talent-pages-bestsmoky', authorId: 'bestsmoky', topics: ['research', 'combat'], keywords: ['talent', 'pages'], added: '2026-12-16' },
   { id: 'alliance-convoy-bestsmoky', authorId: 'bestsmoky', topics: ['alliance', 'resources'], subjects: ['alliance-carriages'], keywords: ['convoy', 'carriage'], added: '2026-12-16' },
   { id: 'realm-migration-bestsmoky', authorId: 'bestsmoky', topics: ['migration'], subjects: ['migration'], keywords: ['migration', 'migrate', 'realm', 'transfer'], added: '2026-12-16' },
-  { id: 'holystone-bestsmoky', authorId: 'bestsmoky', topics: ['equipment'], tools: ['equipment'], keywords: ['holystone', 'chests'], added: '2026-12-16' },
+  { id: 'holystone-bestsmoky', authorId: 'bestsmoky', topics: ['equipment'], tools: ['equipment'], events: ['holystone-upgrades', 'rune-and-holystone-event'], keywords: ['holystone', 'chests'], added: '2026-12-16' },
   { id: 'medical-tent-bestsmoky', authorId: 'bestsmoky', topics: ['combat', 'castle'], keywords: ['medical tent', 'wounded', 'heal'], added: '2026-12-16' },
   { id: 'hero-skins-bestsmoky', authorId: 'bestsmoky', topics: ['heroes'], subjects: ['hero-skins'], keywords: ['skins', 'shards'], added: '2026-12-16' },
   { id: 'alliance-shop-bestsmoky', authorId: 'bestsmoky', topics: ['shops', 'alliance'], tools: ['shop:alliance'], keywords: ['alliance shop', 'honor'], added: '2026-12-16' },
   { id: 'arcane-puzzle-bestsmoky', authorId: 'bestsmoky', topics: ['events'], events: ['arcane-puzzle'], keywords: ['puzzle', 'powerups'], added: '2026-12-16' },
   { id: 'double-dip-lylia-bestsmoky', authorId: 'bestsmoky', topics: ['events'], events: ['royal-arms-race', 'ace-lord'], tools: ['itemScoring', 'events'], keywords: ['lylia', 'double dip', 'royal arms race', 'ace lord'], added: '2026-12-16' },
-  { id: 'stamina-consumption-bestsmoky', authorId: 'bestsmoky', topics: ['events'], keywords: ['stamina', 'soulfice'], added: '2026-12-16' },
+  { id: 'stamina-consumption-bestsmoky', authorId: 'bestsmoky', topics: ['events'], events: ['stamina-event'], keywords: ['stamina', 'soulfice'], added: '2026-12-16' },
   { id: 'monster-den-rallies-bestsmoky', authorId: 'bestsmoky', topics: ['combat'], subjects: ['monster-den', 'rallies-and-bosses'], tools: ['march'], keywords: ['monster den', 'rally', 'wounded'], added: '2026-12-16' },
   { id: 'lucky-spin-long-term-bestsmoky', authorId: 'bestsmoky', topics: ['events', 'heroes'], subjects: ['lucky-spin'], playstyle: 'low-spend', playstyleSource: 'Subtitle: “Lucky Spin F2P Guide – The Best Long-Term Strategy”', events: ['lucky-spin'], keywords: ['spins', 'diamonds', 'long-term'], added: '2026-12-16' },
   { id: 'rose-emblem-astrology-bestsmoky', authorId: 'bestsmoky', topics: ['events', 'heroes'], subjects: ['astrology'], events: ['astrology'], keywords: ['rose emblem', 'carvell', 'astrology'], added: '2026-12-16' },

@@ -122,7 +122,8 @@ t('dates are real: added comes from the repository, no future or made-up updates
     if (m.contentUpdated) assert.ok(m.contentUpdated >= m.added && m.contentUpdated <= today, `${m.id}: bad update date`);
     if (m.contentVersion && m.contentVersion > 1) assert.ok(m.contentUpdated, `${m.id}: a new version needs its update date`);
   }
-  assert.deepEqual(recentlyUpdated().map((e) => e.guide.id), [], 'no author has updated a guide yet');
+  // App-written guides may be revised as the app changes; community guides stay as their authors wrote them.
+  assert.deepEqual(recentlyUpdated().filter((e) => e.author.id !== 'frozen-codex').map((e) => e.guide.id), [], 'no community author has updated a guide yet');
 });
 t('audience and playstyle labels quote the guide itself', () => {
   for (const e of c.entries) {

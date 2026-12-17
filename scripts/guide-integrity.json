@@ -7,8 +7,8 @@
   "supportUrl": null
  },
  "move-data": {
-  "hash": "078a4a0dad281c963160ad6270e8dc0b4924a99dfb17005e061057f013e94889",
-  "version": 1,
+  "hash": "35b326f89725f9c881bf7235d0eb5b7dbf78bd5523c2edbb2725f86d04fac203",
+  "version": 2,
   "author": "Frozen Codex",
   "footer": null,
   "supportUrl": null
@@ -336,8 +336,8 @@
   "supportUrl": null
  },
  "hive-planner": {
-  "hash": "e8f33303836208c1a212b2e190e8a8e3be445b5f491aca0288d4cc513e753832",
-  "version": 1,
+  "hash": "da2c82e07c1dda3248affecb8d3ffce9273536a6b8eb3b318f9d782f2b5968a2",
+  "version": 2,
   "author": "Frozen Codex",
   "footer": "Written for Frozen Codex. Check a couple of castles against the in-game X:Y before your alliance moves.",
   "supportUrl": null

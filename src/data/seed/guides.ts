@@ -139,9 +139,9 @@ export const guides: Guide[] = [
     id: 'move-data', title: 'Move Your Data: Website to App', summary: 'Export a JSON backup on the website and import it in the app, step by step.',
     sections: [
       { heading: 'On the website', points: [
-        '1. Open the Profile tab and tap Settings.',
-        '2. Open Data & backup.',
-        '3. Under Backup, tap Export JSON.',
+        '1. Open My Castle and tap Settings.',
+        '2. Open Backup & Transfer.',
+        '3. Under the JSON backup, tap Export JSON.',
         '4. A file called frozen-codex-backup-YYYY-MM-DD.json downloads to your Downloads folder.',
       ] },
       { heading: 'Get the file onto your phone', points: [
@@ -150,9 +150,9 @@ export const guides: Guide[] = [
         'Make sure it is saved on the phone (Downloads is easiest), not only open in your email.',
       ] },
       { heading: 'In the app', points: [
-        '1. Open the Profile tab and tap Settings.',
-        '2. Open Data & backup.',
-        '3. Under Backup, tap Import JSON.',
+        '1. Open My Castle and tap Settings.',
+        '2. Open Backup & Transfer.',
+        '3. Under the JSON backup, tap Import JSON.',
         '4. Pick the frozen-codex-backup file.',
         '5. Choose New profile (keeps what is already in the app; safest if unsure) or Replace this one (overwrites the profile in use).',
         '6. Check that your heroes and settings are there.',

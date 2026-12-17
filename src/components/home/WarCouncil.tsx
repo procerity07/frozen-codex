@@ -1,3 +1,4 @@
+import { useFocusItems } from './TodaysFocus';
 import { CycleNotice } from '@/components/domain/CycleNotice';
 /** The War Council: use now / save / prepare advice from verified cycle data, plus a three-day outlook. */
 import { useMemo, useState } from 'react';
@@ -28,7 +29,7 @@ export function WarCouncil({ limit = 3 }: { limit?: number }) {
   const s = useAppStore(useShallow((x) => ({ al: x.aceLordAnchorWeek, rot: x.rotationAnchorWeek, wish: Object.keys(x.wishlist ?? {}).length, equip: Object.keys(x.citadel?.equipGoals ?? {}).length })));
   const events = useEvents();
   const [all, setAll] = useState(false);
-  const { items, outlook } = useMemo(() => {
+  const { items: rawItems, outlook } = useMemo(() => {
     const anchors = { aceLordAnchorWeek: s.al, rotationAnchorWeek: s.rot };
     const nextDay = (n: number) => new Date(now.getTime() + msUntilUtcMidnight(now) + (n - 1) * DAY + 60_000);
     const today = eventsOn(events, now, anchors);
@@ -39,6 +40,10 @@ export function WarCouncil({ limit = 3 }: { limit?: number }) {
     const days = [0, 1, 2].map((n) => { const d = n ? nextDay(n) : now; return { label: n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : WD[d.getUTCDay()]!, names: eventsOn(events, d, anchors).filter((e) => e.category !== 'Core Cycle').map((e) => e.name) }; });
     return { items: list, outlook: days };
   }, [events, now, s.al, s.rot, s.wish, s.equip]);
+  // Today's Focus covers immediate actions: a "use today" tip for an event it already lists is left out here.
+  // Save and prepare advice has its own later deadline, so it always stays.
+  const focusEvents = new Set(useFocusItems().filter((f) => f.ref.kind === 'event').map((f) => f.ref.id));
+  const items = rawItems.filter((x) => !(x.kind === 'use' && focusEvents.has(x.event.id)));
   const shown = all ? items : items.slice(0, limit);
   const counts = (['use', 'save', 'prepare'] as const).map((k) => [k, items.filter((x) => x.kind === k).length] as const).filter(([, n]) => n);
   return (

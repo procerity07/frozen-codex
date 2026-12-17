@@ -89,7 +89,7 @@ export function LinkDevicesCard() {
 
       {showCode ? (
         <View style={{ marginTop: space.md, padding: space.md, borderRadius: 12, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}>
-          <Text style={type.caption}>Link code. On your other device open Settings › Data & backup › Link your devices › I have a code, and enter:</Text>
+          <Text style={type.caption}>Link code. On your other device open Settings › Backup & Transfer › Link your devices › I have a code, and enter:</Text>
           <Text selectable style={[type.number, { marginTop: space.sm, fontSize: 20, letterSpacing: 0.5, textAlign: 'center' }]}>{pretty}</Text>
           <Text style={[type.caption, { marginTop: space.sm, color: palette.gold }]}>Keep it private: anyone with this code can see and change your synced data.</Text>
           <Row style={{ marginTop: space.sm }}>
