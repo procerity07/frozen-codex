@@ -12,6 +12,8 @@ export const keyFor = (prefix: 'AL' | 'AR', day: number): BagDayKey | null => {
 };
 
 export function eventPrep(now: Date, aceLordAnchorWeek: number, items: BagItem[] = bagItems): EventPrep {
+  // Items that score when obtained can't be saved or used for points, so they never appear as use/save advice.
+  items = items.filter((i) => !i.scoresOnObtain);
   const cycle = cycleForDate(now, aceLordAnchorWeek) === 'Ace Lord' ? 'Ace Lord' : 'Arms Race';
   const prefix = cycle === 'Ace Lord' ? 'AL' : 'AR';
   const today = utcDayOfWeek(now);

@@ -148,7 +148,7 @@ export const bagItems: BagItem[] = [
   b('speedResearch', 'Research Speedup', 'Speedups', 'minute', { AR2: 15 }, ['AR2']),
   b('speedTrain', 'Training Speedup', 'Speedups', 'minute', { AL4: 30, AL7: 15, AR2: 15 }, ['AR2']),
   b('speedUniversal', 'Universal Speedup', 'Speedups', 'minute', { AL4: 30, AL7: 15 }),
-  b('draconicExp', 'Draconic Holy Water', 'Dragon', 'water', { AL5: 100, AR5: 100 }, ['AR5']),
+  { ...b('draconicExp', 'Draconic Holy Water', 'Dragon', 'water', { AL5: 100, AR5: 100 }, ['AR5']), scoresOnObtain: true },
   b('refineCrest', 'Refinement Crest', 'Dragon', 'crest', { AL5: 1200 }),
   b('dragonExp', 'Dragon EXP', 'Dragon', '100 EXP', { AR4: 15 }),
   b('gearEssence', 'Gear Essence', 'Essences', 'essence', { AL6: 100, AR3: 100 }, ['AR3']),

@@ -9,6 +9,8 @@ import { Accordion, Badge, Button, Card, Chip, ChipRow, ConfidenceNote, NumberFi
 import { useAppStore } from '@/store/useAppStore';
 import { bagPoints, fmt, fmtFull, phaseProgress } from '@/lib/calculators';
 
+// Items that score when obtained (e.g. Draconic Holy Water) can't be saved up for points, so the planner leaves them out.
+const ITEMS = bagItems.filter((i) => !i.scoresOnObtain);
 const DAY_KEYS = Object.keys(bagDayLabels) as BagDayKey[];
 const GROUPS: BagItem['group'][] = ['Shards', 'Scrolls', 'Bond', 'AP & Stamina', 'Speedups', 'Dragon', 'Curio', 'Essences'];
 
@@ -23,9 +25,9 @@ export function PointsPlanner({ prefix, initialDay }: { prefix: 'AL' | 'AR'; ini
   const earned = earnedByDay[day] ?? 0;
   const setEarned = (n: number) => setEarnedByDay((m) => ({ ...m, [day]: n }));
 
-  const result = useMemo(() => bagPoints(bagItems, inv, day), [inv, day]);
-  const dayVerified = bagItems.filter((i) => i.points[day]).every((i) => i.verifiedDays?.includes(day));
-  const perDay = useMemo(() => keys.map((k) => ({ key: k, total: bagPoints(bagItems, inv, k).total })), [inv, keys]);
+  const result = useMemo(() => bagPoints(ITEMS, inv, day), [inv, day]);
+  const dayVerified = ITEMS.filter((i) => i.points[day]).every((i) => i.verifiedDays?.includes(day));
+  const perDay = useMemo(() => keys.map((k) => ({ key: k, total: bagPoints(ITEMS, inv, k).total })), [inv, keys]);
   const isAL = day.startsWith('AL');
   const isAR = day.startsWith('AR');
   const dayNo = Number(day.slice(2));
@@ -35,7 +37,7 @@ export function PointsPlanner({ prefix, initialDay }: { prefix: 'AL' | 'AR'; ini
   const [targetPhase, setTargetPhase] = useState<number | null>(null);
   const target = phases.find((p) => p.phase === targetPhase) ?? phases.find((p) => p.points > earned) ?? null;
   const need = target ? Math.max(0, target.points - earned) : 0;
-  const reverse = bagItems.filter((i) => i.points[day]).map((i) => {
+  const reverse = ITEMS.filter((i) => i.points[day]).map((i) => {
     const per = i.points[day]!;
     const n = Math.ceil(need / per);
     const have = inv[i.id] ?? 0;
@@ -122,7 +124,7 @@ export function PointsPlanner({ prefix, initialDay }: { prefix: 'AL' | 'AR'; ini
 
       <SectionHeader title="Your saved items" right={<Button compact variant="ghost" icon={RotateCcw} label="Reset" onPress={reset} />} />
       {GROUPS.map((g) => {
-        const items = bagItems.filter((i) => i.group === g);
+        const items = ITEMS.filter((i) => i.group === g);
         const scoring = items.filter((i) => i.points[day]).length;
         return (
           <Accordion key={g} title={g} subtitle={`${scoring}/${items.length} score on ${day}`} initiallyOpen={g === 'Shards'}>

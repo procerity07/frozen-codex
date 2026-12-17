@@ -295,6 +295,8 @@ export interface BagItem {
   confidence: Confidence;
   /** Day keys whose point value was confirmed from in-game screenshots. */
   verifiedDays?: BagDayKey[];
+  /** Points come when the item is obtained, not when it is used, so there is nothing to save or use. */
+  scoresOnObtain?: boolean;
 }
 
 export type BagDayKey =
