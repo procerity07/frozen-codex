@@ -8,7 +8,6 @@ import { MailGen } from '@/components/domain/BattleTools';
 import { UpgradeSuggestions } from '@/components/domain/UpgradeTools';
 import { GameTabs } from '@/components/domain/GameUI';
 import { MarchCard } from '@/components/domain/MarchCard';
-import { MyStatsCard } from '@/components/domain/MyStatsCard';
 import { MyAccount } from '@/components/domain/MyAccount';
 import { KeepScreen } from '@/components/keep/KeepScreen';
 import { AvatarPicker, ProfileAvatar } from '@/components/domain/ProfileAvatar';
@@ -134,7 +133,6 @@ export default function ProfileScreen() {
       {tab === 'battle' ? (<FadeView key="battle">
       <MarchCard heroes={heroes} roster={s.roster} detail={mode} onModeChange={setMode} />
       <UpgradeSuggestions heroes={heroes} />
-      {mode === 'advanced' ? <MyStatsCard /> : <AdvancedLink label="Your Lord Details stats" onPress={() => setMode('advanced')} />}
       </FadeView>) : null}
       {tab === 'heroes' ? (<FadeView key="heroes2">
 

@@ -225,6 +225,8 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     allianceTimes: rec(allianceTime, 100),
     translateMode: str(20),
     myStats: rec(num(-BIG, BIG, false), 500),
+    myStatsAt: rec(num(0, 1e14), 500),
+    bonusBase: arr(str(20), 20),
     curioChoice: rec(curio, 500),
     speedups: rec(count, 100),
     relocated: rec(arr(str(120), 200), 50),

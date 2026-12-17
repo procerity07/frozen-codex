@@ -13,11 +13,21 @@ const REASON = { expired: 'expired', off: 'switched off', duplicate: 'already in
 
 export const useBonusSettings = () => useAppStore((s) => s.bonusSettings) ?? EMPTY_BONUS_SETTINGS;
 
+/** Which calculator context a bonus category belongs to (where "Use base values" is remembered). */
+export type BonusContext = 'build' | 'research' | 'train' | 'heal';
+export const CONTEXT_OF: Partial<Record<BonusCategory, BonusContext>> = { buildSpeed: 'build', buildCost: 'build', researchSpeed: 'research', researchCost: 'research', trainSpeed: 'train', trainCost: 'train', healSpeed: 'heal' };
+/** Saved Lord Details totals count only when switched on and not set to base values for this context. */
+function useContextSettings(ctx: BonusContext | undefined) {
+  const settings = useBonusSettings();
+  const base = useAppStore((s) => s.bonusBase);
+  return useMemo(() => (ctx && base?.includes(ctx) && settings.includeRecorded ? { ...settings, includeRecorded: false } : settings), [settings, base, ctx]);
+}
+
 /** Construction bonuses for every construction calculator (Citadel, buildings, next upgrades). */
 export function useEffectiveBuild() {
   const b = useAppStore((s) => s.citadel.bonuses);
   const recorded = useAppStore((s) => s.myStats);
-  const settings = useBonusSettings();
+  const settings = useContextSettings('build');
   const minute = Math.floor(Date.now() / 60_000); // temporary bonuses run out on their own
   return useMemo(() => effectiveBuild(b, recorded, settings, minute * 60_000), [b, recorded, settings, minute]);
 }
@@ -25,7 +35,7 @@ export function useEffectiveBuild() {
 /** Any one category, with the parts typed into a calculator. */
 export function useResolved(category: BonusCategory, planner: Line[] = []) {
   const recorded = useAppStore((s) => s.myStats);
-  const settings = useBonusSettings();
+  const settings = useContextSettings(CONTEXT_OF[category]);
   const key = JSON.stringify(planner);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => resolve(category, { recorded, planner, settings, now: Date.now() }), [category, recorded, settings, key]);

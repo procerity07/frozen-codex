@@ -1,3 +1,4 @@
+import { useEffectiveBuild } from '@/components/domain/BonusPanel';
 /** The Road to Your Next Castle and The Royal Architect (building directory), both from the game's requirement data. */
 import { memo, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -25,7 +26,7 @@ const dur = (s: number) => formatDuration(s * 1000);
 export function usePlan(target: number) {
   const citadel = useCitadelLevel();
   const bl = useAppStore((s) => s.citadel.buildingLevels);
-  const bonuses = useAppStore((s) => s.citadel.bonuses);
+  const bonuses = useEffectiveBuild().bonuses;
   const overrides = useAppStore((s) => s.keepOverrides);
   return useMemo(() => roadPlan({ levels: citadelLevels, costs: buildingCosts, names: BUILDING_NAMES, citadel, buildingLevels: bl, target, bonuses, overrides }), [citadel, bl, bonuses, overrides, target]);
 }
@@ -74,7 +75,7 @@ export const RoadToNextCastle = memo(function RoadToNextCastle() {
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <Button compact variant="secondary" label="Citadel planner" onPress={() => router.push('/tools/citadel')} />
-        <Button compact variant="secondary" label="My bonuses" onPress={() => router.push('/tools/bonuses')} />
+        <Button compact variant="secondary" label="Edit construction bonuses" onPress={() => router.push('/tools/citadel')} />
       </View>
       <StepSheet step={open} onClose={() => setOpen(null)} />
     </View>
@@ -101,7 +102,7 @@ function StepRow({ s, n, onPress }: { s: RoadStep; n: number; onPress: () => voi
 /** Calculation breakdown for one upgrade, with the player's own in-game values (scoped to this building, level and resource). */
 function StepSheet({ step, onClose }: { step: RoadStep | null; onClose: () => void }) {
   const overrides = useAppStore((s) => s.keepOverrides);
-  const bonuses = useAppStore((s) => s.citadel.bonuses);
+  const bonuses = useEffectiveBuild().bonuses;
   const set = useAppStore((s) => s.setKeepOverride);
   const [edit, setEdit] = useState<{ k: ResourceKey | 'seconds'; v: string; note: string } | null>(null);
   if (!step) return null;
@@ -167,7 +168,7 @@ const SORTS: [Sort, string][] = [['required', 'Needed first'], ['name', 'A–Z']
 export const BuildingDirectory = memo(function BuildingDirectory({ limit }: { limit?: number }) {
   const citadel = useCitadelLevel();
   const bl = useAppStore((s) => s.citadel.buildingLevels);
-  const bonuses = useAppStore((s) => s.citadel.bonuses);
+  const bonuses = useEffectiveBuild().bonuses;
   const setCitadel = useAppStore((s) => s.setCitadel);
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<Sort>('required');

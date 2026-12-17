@@ -25,7 +25,6 @@ export function MyAccount({ onOpenBattle }: { onOpenBattle?: () => void }) {
   const count = (k: string) => Object.keys(pieces).filter((x) => x.startsWith(`${k}.`)).length;
   const nB = Object.keys(c.buildingLevels ?? {}).length;
   const nHeroes = Object.keys(s.roster ?? {}).length;
-  const nStats = Object.values(s.myStats ?? {}).filter(Boolean).length;
   const nSpeed = Object.values(s.speedups ?? {}).filter(Boolean).length;
   const b = c.bonuses;
   const speed = b.civilSpeedPct + b.builderGearPct + b.vipPct + b.institutePct;
@@ -50,7 +49,6 @@ export function MyAccount({ onOpenBattle }: { onOpenBattle?: () => void }) {
     { key: 'build', title: 'Building levels', done: nB > 0, ratio: nB / buildings.length, status: nB ? `${nB} of ${buildings.length} entered` : 'Not entered', go: () => router.push('/tools/buildings') },
     equip('gear', 'Gear'), equip('rune', 'Runes'), equip('totem', 'Totems'), equip('holystone', 'Holystones'),
     { key: 'heroes', title: 'Heroes you own', done: nHeroes > 0, status: nHeroes ? `${nHeroes} heroes` : 'Not entered', go: () => router.push('/tools/roster-setup') },
-    { key: 'stats', title: 'My combat stats (Lord Details)', done: nStats > 0, status: nStats ? `${nStats} stats entered` : 'Not entered', go: onOpenBattle },
     { key: 'speed', title: 'Speedups you own', done: nSpeed > 0, status: nSpeed ? `${nSpeed} sizes entered` : 'Not entered', go: () => router.push('/tools/citadel') },
   ];
   const done = items.filter((i) => i.done).length;

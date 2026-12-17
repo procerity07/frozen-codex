@@ -7,7 +7,8 @@ import { palette, space, type } from '@/theme';
 import { Badge, Button, Card, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { adjustDuration, applyPreset, BONUS_CATEGORIES, CATEGORY, COST_RESOURCES, discordDuration, formatSeconds, makePreset, removeExpired, resetBonuses, resolve, validValue, type BonusCategory, type CostResource, type CustomBonus } from '@/lib/bonuses';
-import { BonusPanel, ORIGIN_COLOR, useBonusSettings } from '@/components/domain/BonusPanel';
+import { BonusPanel, CONTEXT_OF, ORIGIN_COLOR, useBonusSettings, useResolved } from '@/components/domain/BonusPanel';
+import { PersonalBonusesPanel } from '@/components/domain/PersonalBonusesPanel';
 
 const SPEEDS = BONUS_CATEGORIES.filter((c) => CATEGORY[c].kind === 'speed' && c !== 'gatherSpeed');
 const newId = () => `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -59,7 +60,7 @@ export default function Bonuses() {
   // Expired temporary bonuses are removed when this page opens; calculators already ignore them.
   useEffect(() => { const c = removeExpired(settings, Date.now()); if (c.custom.length !== settings.custom.length) setSettings(c); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const r = useMemo(() => resolve(cat, { recorded, settings, now }), [cat, recorded, settings, now]);
+  const r = useResolved(cat);
   const base = d * 86400 + h * 3600 + m * 60;
   const dur = adjustDuration(base, r.total);
   const save = (b: CustomBonus) => { setSettings({ ...settings, custom: [...settings.custom.filter((x) => x.id !== b.id), b] }); setEditing(null); setAdding(false); };
@@ -72,7 +73,7 @@ export default function Bonuses() {
         <Text style={type.bodySecondary}>Bonuses used by the construction and training calculators. Add buffs you have running, or your own values, and switch them on or off. These stay on this device, are never part of your castle profile and never change the app's game data.</Text>
       </Card>
 
-      <SectionHeader title="Recorded totals" subtitle="From My Castle › My overall stats (Lord Details)" />
+      <SectionHeader title="Recorded totals" subtitle="Lord Details totals saved in each calculator's bonus panel" />
       <Card>
         <Row gap={space.sm} style={{ alignItems: 'center' }}>
           <Text style={[type.body, { flex: 1 }]}>Use recorded totals in calculators</Text>
@@ -134,6 +135,7 @@ export default function Bonuses() {
           </View>
         ) : null}
       </Card>
+      {CONTEXT_OF[cat] ? <PersonalBonusesPanel context={CONTEXT_OF[cat]!} /> : null}
       <BonusPanel r={r} />
       {dur && base > 0 ? (
         <View style={{ marginTop: space.sm }}>

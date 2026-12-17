@@ -1,4 +1,5 @@
 import { BonusPanel, useResolved } from '@/components/domain/BonusPanel';
+import { PersonalBonusesPanel } from '@/components/domain/PersonalBonusesPanel';
 import { useEffect, useState } from 'react';
 import { Split } from '@/components/layout/Split';
 import { Pressable, Switch, Text, View } from 'react-native';
@@ -124,10 +125,12 @@ export function TrainingCalc() {
           </Row>
         </Card>
       ) : null}
+      <PersonalBonusesPanel context="train" />
       <BonusPanel r={speedR} extra={cutR} />
       </>}
       advanced={<>
       <SectionHeader title="Your bonuses" subtitle="Speed, cost cuts and batch size. Saved values count in both views." />
+      <PersonalBonusesPanel context="train" />
       <BonusPanel r={speedR} extra={cutR} />
       <Card>
         <Row>

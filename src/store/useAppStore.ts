@@ -76,6 +76,10 @@ export interface AppState {
   translateMode: string;
   /** Totals the player copied from the in-game Lord Details screen (passive stats). */
   myStats: Record<string, number>;
+  /** When each personal bonus was last typed in (ms). Values saved before this existed have no date. */
+  myStatsAt: Record<string, number>;
+  /** Calculator contexts where the player chose base values over their own bonuses. */
+  bonusBase: string[];
   /** Curio set up per hero: exclusive or Code of Light, quality, ascension stars and enhancement. */
   curioChoice: Record<string, CurioChoice>;
   /** Soulfice equipped per hero. */
@@ -200,6 +204,8 @@ export interface AppState {
   setAllianceTime: (eventId: string, at: AllianceTime | null) => void;
   setTranslateMode: (m: string) => void;
   setMyStat: (key: string, value: number) => void;
+  clearMyStats: (keys: string[]) => void;
+  setBonusBase: (context: string, base: boolean) => void;
   setCurioChoice: (heroId: string, c: CurioChoice) => void;
   setSpeedup: (minutes: string, qty: number) => void;
   setSoulficeChoice: (heroId: string, c: AppState['soulficeChoice'][string]) => void;
@@ -251,6 +257,8 @@ export const defaultState: PersistedState = {
   allianceTimes: {},
   translateMode: 'auto',
   myStats: {},
+  myStatsAt: {},
+  bonusBase: [],
   curioChoice: {},
   speedups: {},
   formations: {},
@@ -338,7 +346,9 @@ export const useAppStore = create<AppState>()(
       setArmouryPrefs: (p) => set({ armouryPrefs: { ...DEFAULT_ARMOURY_PREFS, ...get().armouryPrefs, ...p } }),
       removeFormation: (id) => { const n = { ...get().formations }; delete n[id]; set({ formations: n }); },
       setSpeedup: (m, qty) => set({ speedups: { ...get().speedups, [m]: Math.max(0, Math.floor(qty) || 0) } }),
-      setMyStat: (key, value) => set({ myStats: { ...get().myStats, [key]: value } }),
+      setMyStat: (key, value) => set({ myStats: { ...get().myStats, [key]: value }, myStatsAt: { ...get().myStatsAt, [key]: Date.now() } }),
+      clearMyStats: (keys) => { const m = { ...get().myStats }; const a = { ...get().myStatsAt }; for (const k of keys) { delete m[k]; delete a[k]; } set({ myStats: m, myStatsAt: a }); },
+      setBonusBase: (ctx, base) => set({ bonusBase: base ? [...new Set([...(get().bonusBase ?? []), ctx])] : (get().bonusBase ?? []).filter((x) => x !== ctx) }),
       setRealm: (r) => set({ realm: { ...get().realm, ...r } }),
       addCastle: (name) => set({ castles: [...get().castles, { id: `farm-${Date.now().toString(36)}`, name: name.trim() || `Farm ${get().castles.length}`, kind: 'farm' }] }),
       removeCastle: (id) => set({ castles: get().castles.filter((c) => c.id !== id || c.kind === 'main') }),

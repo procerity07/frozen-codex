@@ -1,5 +1,6 @@
 import { KeepLink } from '@/components/keep/KeepLink';
 import { BonusPanel, useEffectiveBuild } from '@/components/domain/BonusPanel';
+import { PersonalBonusesPanel } from '@/components/domain/PersonalBonusesPanel';
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { Split } from '@/components/layout/Split';
@@ -104,6 +105,7 @@ export default function CitadelPlanner() {
       <SectionHeader title={gaps.length ? 'What you need (known minimum)' : 'What you need'} subtitle={`Citadel ${from} → ${to}${withBuildings && steps.length ? ' plus buildings' : ''} · type what you own`} />
       {gaps.length ? <Text style={[type.caption, { color: palette.gold, marginBottom: space.sm }]}>{`No cost recorded yet for ${gaps.slice(0, 6).join(', ')}${gaps.length > 6 ? ` and ${gaps.length - 6} more` : ''}. Those levels are not counted, so the real cost is higher.`}</Text> : null}
       <Text style={[type.caption, { marginBottom: space.xs }]}>Base game costs with the bonuses below applied. Bonuses you haven't entered (alliance, titles, buffs) can change the in-game amount.</Text>
+      <PersonalBonusesPanel context="build" resources={(['food', 'wood', 'stone', 'iron'] as const).filter((k) => grand[k] > 0)} />
       <BonusPanel r={eff.speed} extra={eff.cost} />
       <View style={{ height: space.sm }} />
       <Card style={{ paddingVertical: space.sm }}>
@@ -179,7 +181,7 @@ export default function CitadelPlanner() {
 
         <Text style={[type.heading, { marginTop: space.lg }]}>Cheaper upgrades</Text>
         {boost('costReductionPct', 'Cost reduction', "Percentage cuts, e.g. Dragon's Lair or events")}
-        {b.costPctBy ? <Text style={[type.caption, { marginTop: 4 }]}>{`Per-resource cuts from My overall stats: ${Object.entries(b.costPctBy).map(([k, v]) => `${k} −${v ?? 0}%`).join(', ')}. Typing a cost reduction above replaces them.`}</Text> : null}
+        {b.costPctBy ? <Text style={[type.caption, { marginTop: 4 }]}>{`Per-resource cuts: ${Object.entries(b.costPctBy).map(([k, v]) => `${k} −${v ?? 0}%`).join(', ')}. Typing a cost reduction above replaces them.`}</Text> : null}
         <Row style={{ marginTop: space.md, justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ flex: 1 }}>
             <Text style={type.body}>Flat cut per upgrade</Text>
