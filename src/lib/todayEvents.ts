@@ -80,3 +80,28 @@ export function nextRun(ev: GameEvent, now: Date, anchors: Anchors, allianceTime
   }
   return null;
 }
+
+export interface TodayGroups { live: TodayRow[]; soon: TodayRow[]; completed: TodayRow[] }
+
+/**
+ * Splits today's rows into Live now / Starting soon / Completed, each event once.
+ * Starting soon is chronological. Completed leaves out rows whose end time is only an estimate,
+ * so nothing is reported as over when we are not sure it is.
+ */
+export function groupToday(rows: TodayRow[], now: Date): TodayGroups {
+  const t = now.getTime();
+  const seen = new Set<string>();
+  const g: TodayGroups = { live: [], soon: [], completed: [] };
+  const status = (r: TodayRow): TodayStatus => (t < r.start.getTime() ? 'upcoming' : t < r.end.getTime() ? 'live' : 'ended');
+  const order: TodayStatus[] = ['live', 'upcoming', 'ended'];
+  for (const want of order) {
+    for (const r of rows) {
+      if (seen.has(r.ev.id) || status(r) !== want) continue;
+      if (want === 'ended' && r.ev.confidence === 'estimate') continue;
+      seen.add(r.ev.id);
+      (want === 'live' ? g.live : want === 'upcoming' ? g.soon : g.completed).push({ ...r, status: want });
+    }
+  }
+  g.soon.sort((a, b) => a.start.getTime() - b.start.getTime());
+  return g;
+}

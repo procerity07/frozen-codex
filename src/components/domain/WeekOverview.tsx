@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { EventsTodayHeader, TodayGroupsView } from '@/components/domain/EventsToday';
+import { useUi } from '@/store/useUi';
 import { router } from 'expo-router';
 import { CalendarDays, Clock, Swords } from 'lucide-react-native';
 import { useEvents } from '@/store/useLiveData';
@@ -52,23 +54,16 @@ export function WeekOverview() {
     }));
     return [...m.values()].sort((x, y) => x.days[0]! - y.days[0]!);
   };
+  const wide = useWindowDimensions().width >= 1200;
+  const openPicker = useUi((x) => x.setCyclePicker);
   const mine = seedEvents.filter((e) => allianceTimes[e.id]);
 
   return (
     <Screen>
-      <Card style={{ borderColor: palette.gold }}>
-        <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <View style={{ flex: 1 }}>
-            <Text style={[type.title, { color: palette.gold }]}>{thisWeek[0]!.cycle} Week</Text>
-            <Text style={type.caption}>{fmtDate(start)} – {fmtDate(new Date(reset.getTime() - 86_400_000))} · rotation week {thisWeek[0]!.rotation} of 4</Text>
-          </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={type.caption}>Weekly reset in</Text>
-            <Text style={[type.numberSmall, { color: palette.cyan }]}>{formatDuration(reset.getTime() - now.getTime())}</Text>
-          </View>
-        </Row>
-      </Card>
-
+      <EventsTodayHeader />
+      {wide ? null : <TodayGroupsView part="current" />}
+      <View style={wide ? { flexDirection: 'row', gap: space.lg, alignItems: 'flex-start' } : undefined}>
+      <View style={wide ? { flex: 1.5, minWidth: 0 } : undefined}>
       <SectionHeader title="Big events this week" icon={Swords} />
       <Card>
         {highlights(thisWeek).map(({ ev, days: d }) => (
@@ -79,7 +74,7 @@ export function WeekOverview() {
         ))}
       </Card>
 
-      <SectionHeader title="Day by day" icon={CalendarDays} />
+      <SectionHeader title="Weekly schedule" subtitle="Day by day; today is highlighted" icon={CalendarDays} />
       {thisWeek.map((d, i) => {
         const big = d.events.filter((e) => BIG.has(e.category) || e.category === 'Weekly');
         const past = i < todayIdx;
@@ -127,8 +122,12 @@ export function WeekOverview() {
             <Text style={type.caption}>{dayRange(d)}</Text>
           </Row>
         ))}
-        <Text style={[type.caption, { marginTop: space.xs }]}>Week type wrong? Set it on Home (cycle week picker).</Text>
+        <Pressable onPress={() => openPicker(true)}><Text style={[type.caption, { marginTop: space.xs, color: palette.cyan }]}>Week type wrong? Change cycle →</Text></Pressable>
       </Card>
+      {wide ? null : <TodayGroupsView part="completed" />}
+      </View>
+      {wide ? <View style={{ flex: 1, minWidth: 300 }}><TodayGroupsView part="all" /></View> : null}
+      </View>
     </Screen>
   );
 }
