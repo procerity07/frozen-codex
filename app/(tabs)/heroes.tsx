@@ -73,9 +73,6 @@ function Codex() {
   useEffect(() => { listHeroes({}).then(setAllList).catch(() => setAllList([])); }, [dataVersion]);
 
   const desktop = useDesktop();
-  // Filters start open on computers; the button still hides them.
-  const filtersInit = useRef(false);
-  useEffect(() => { if (desktop && !filtersInit.current) { filtersInit.current = true; setShowFilters(true); } }, [desktop]);
   const listCols = useColumns(340);
   const artCols = useColumns(170);
   const cols = artMode ? Math.max(2, artCols) : listCols;
