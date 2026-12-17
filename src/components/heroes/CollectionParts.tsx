@@ -17,12 +17,14 @@ export const hasEnhancedArt = (id: string) => resolveArt(TABLES, id, 'grid').kin
 
 export function ArtTile({ hero, fav, names, onPress }: { hero: Hero; fav: boolean; names: boolean; onPress: () => void }) {
   const art = resolveArt(TABLES, hero.id, 'grid');
+  // If the large image fails to load, fall back to the portrait (which itself tries the other size, then the initial).
+  const [failed, setFailed] = useState<string | null>(null);
   const rc = (rarityColors as Record<number, string>)[hero.rarity] ?? palette.gold;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`View artwork: ${hero.name}${fav ? ', favourite' : ''}${art.kind === 'none' ? ', enhanced artwork not yet available' : ''}`}
       style={({ hovered, focused }: any) => ({ borderRadius: 10, overflow: 'hidden', borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : hovered ? tint(rc, 0.7) : tint(rc, 0.35), backgroundColor: '#0A0F1C', marginBottom: space.sm })}>
       <View style={{ width: '100%', aspectRatio: 5 / 7, alignItems: 'center', justifyContent: 'center' }}>
-        {art.source ? <Image source={art.source} recyclingKey={hero.id} contentFit="contain" style={{ width: '100%', height: '100%' }} accessible={false} />
+        {art.source && failed !== hero.id ? <Image source={art.source} onError={() => setFailed(hero.id)} recyclingKey={hero.id} contentFit="contain" style={{ width: '100%', height: '100%' }} accessible={false} />
           : <View style={{ alignItems: 'center', gap: 6 }}><HeroPortrait hero={hero} size={72} /><Text style={[type.caption, { color: palette.textMuted, textAlign: 'center', paddingHorizontal: 6 }]}>Enhanced artwork not yet available</Text></View>}
         {fav ? <View style={{ position: 'absolute', top: 6, right: 6, padding: 4, borderRadius: 12, backgroundColor: 'rgba(5,8,15,0.6)' }}><Heart size={14} color="#F07A8A" fill="#F07A8A" /></View> : null}
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 2, backgroundColor: tint(rc, 0.7) }} />
@@ -56,12 +58,13 @@ export function ProfileArt({ hero }: { hero: Hero }) {
   const [all, setAll] = useState<Hero[]>([]);
   useEffect(() => { listHeroes({}).then(setAll).catch(() => setAll([hero])); }, [hero]);
   const art = resolveArt(TABLES, hero.id, 'grid');
+  const [failed, setFailed] = useState<string | null>(null);
   const rc = (rarityColors as Record<number, string>)[hero.rarity] ?? palette.gold;
   return (
     <View style={{ alignItems: 'center', gap: 4 }}>
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`View artwork of ${hero.name} in The Codex Collection`}
         style={({ focused }: any) => ({ borderRadius: 8, overflow: 'hidden', borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : tint(rc, 0.5) })}>
-        {art.source ? <Image source={art.source} contentFit="contain" style={{ width: 80, height: 112, backgroundColor: '#0A0F1C' }} accessible={false} /> : <View style={{ padding: 4 }}><HeroPortrait hero={hero} size={72} /></View>}
+        {art.source && failed !== hero.id ? <Image source={art.source} onError={() => setFailed(hero.id)} contentFit="contain" style={{ width: 80, height: 112, backgroundColor: '#0A0F1C' }} accessible={false} /> : <View style={{ padding: 4 }}><HeroPortrait hero={hero} size={72} /></View>}
         <View style={{ position: 'absolute', right: 3, bottom: 3, padding: 3, borderRadius: 10, backgroundColor: 'rgba(5,8,15,0.65)' }}><Expand size={12} color="#F3EBDD" /></View>
       </Pressable>
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" hitSlop={8} style={{ minHeight: 28, justifyContent: 'center' }}>
