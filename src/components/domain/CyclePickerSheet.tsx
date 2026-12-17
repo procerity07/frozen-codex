@@ -9,9 +9,13 @@ import { useNow } from '@/store/useNow';
 import { space, type } from '@/theme';
 import { CycleWeekPicker } from './CycleWeekPicker';
 
-export function CyclePickerSheet() {
-  const open = useUi((s) => s.cyclePicker);
-  const setOpen = useUi((s) => s.setCyclePicker);
+/** Controlled use (event pages, which can open without the tab layout): pass visible/onClose; the player stays on the page. */
+export function CyclePickerSheet({ visible, onClose }: { visible?: boolean; onClose?: () => void } = {}) {
+  const shared = useUi((s) => s.cyclePicker);
+  const setShared = useUi((s) => s.setCyclePicker);
+  const local = visible !== undefined;
+  const open = local ? visible : shared;
+  const setOpen = (v: boolean) => { if (local) { if (!v) onClose?.(); } else setShared(v); };
   const confirmed = useAppStore((s) => s.cycleConfirmed);
   const confirm = useAppStore((s) => s.confirmCycle);
   const now = useNow(60_000);
@@ -22,7 +26,8 @@ export function CyclePickerSheet() {
         <Text style={type.caption}>Saved on this device. A change here updates Home, Events and the recommendations together.</Text>
         <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
           {!confirmed ? <View style={{ flex: 1, minWidth: 140 }}><Button label="Confirm event week" onPress={() => { confirm(); setOpen(false); }} /></View> : null}
-          <View style={{ flex: 1, minWidth: 140 }}><Button variant="secondary" label="Realm information" onPress={() => { setOpen(false); router.navigate('/'); }} /></View>
+          {local ? <View style={{ flex: 1, minWidth: 140 }}><Button variant="secondary" label="Done" onPress={() => setOpen(false)} /></View>
+            : <View style={{ flex: 1, minWidth: 140 }}><Button variant="secondary" label="Realm information" onPress={() => { setOpen(false); router.navigate('/'); }} /></View>}
         </View>
       </View>
     </BottomSheet>

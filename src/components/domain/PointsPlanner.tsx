@@ -13,12 +13,12 @@ const DAY_KEYS = Object.keys(bagDayLabels) as BagDayKey[];
 const GROUPS: BagItem['group'][] = ['Shards', 'Scrolls', 'Bond', 'AP & Stamina', 'Speedups', 'Dragon', 'Curio', 'Essences'];
 
 /** Points from saved items for one event (Ace Lord, Arms Race or Duel days), shown inside the event page. */
-export function PointsPlanner({ prefix }: { prefix: 'AL' | 'AR' }) {
+export function PointsPlanner({ prefix, initialDay }: { prefix: 'AL' | 'AR'; initialDay?: BagDayKey }) {
   const inv = useAppStore((s) => s.bagInventory);
   const setQty = useAppStore((s) => s.setBagQty);
   const reset = useAppStore((s) => s.resetBag);
   const keys = DAY_KEYS.filter((k) => k.startsWith(prefix));
-  const [day, setDay] = useState<BagDayKey>(keys[0]!);
+  const [day, setDay] = useState<BagDayKey>(initialDay && keys.includes(initialDay) ? initialDay : keys[0]!);
   const [earnedByDay, setEarnedByDay] = useState<Partial<Record<BagDayKey, number>>>({});
   const earned = earnedByDay[day] ?? 0;
   const setEarned = (n: number) => setEarnedByDay((m) => ({ ...m, [day]: n }));

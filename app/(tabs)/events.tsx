@@ -5,7 +5,7 @@ import { useDesktop } from '@/lib/layout';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Bell, BellOff, Brain, Hourglass, ChevronDown, ChevronRight, Search } from 'lucide-react-native';
+import { Bell, BellOff, Brain, Hourglass, ChevronDown, ChevronRight, Search, Star } from 'lucide-react-native';
 import type { EventCategory, GameEvent } from '@/types/game';
 import { listEvents } from '@/db/repo';
 import { eventCurrencies, royalArmsRace } from '@/data/seed';
@@ -108,12 +108,13 @@ function CalendarView() {
 function Registry() {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<EventCategory | null>(null);
-  const [quick, setQuick] = useState<'live' | 'soon' | 'festival' | 'alarms' | null>(null);
+  const [quick, setQuick] = useState<'live' | 'soon' | 'festival' | 'alarms' | 'starred' | null>(null);
   const now = useNow(60_000);
   const anchors = { aceLordAnchorWeek: useAppStore((s) => s.aceLordAnchorWeek), rotationAnchorWeek: useAppStore((s) => s.rotationAnchorWeek) };
   const allianceTimes = useAppStore((s) => s.allianceTimes);
   const [rows, setRows] = useState<GameEvent[]>([]);
   const alarms = useAppStore((s) => s.alarms);
+  const starred = useAppStore((s) => s.favouriteEvents ?? []);
   const setAlarm = useAppStore((s) => s.setAlarm);
   const lead = useAppStore((s) => s.alarmLeadMinutes);
 
@@ -131,8 +132,11 @@ function Registry() {
     || (quick === 'live' && isLive(e))
     || (quick === 'soon' && isLive(e) && (runs.get(e.id)!.end.getTime() - now.getTime()) < 86_400_000)
     || (quick === 'festival' && !!e.window)
-    || (quick === 'alarms' && !!alarms[e.id]);
-  const data = rows.filter((e) => (!cat || e.category === cat) && passQuick(e));
+    || (quick === 'alarms' && !!alarms[e.id])
+    || (quick === 'starred' && starred.includes(e.id));
+  // Starred events first; otherwise the list keeps its order.
+  const data = rows.filter((e) => (!cat || e.category === cat) && passQuick(e))
+    .map((e, i) => ({ e, i, s: starred.includes(e.id) ? 0 : 1 })).sort((a, b) => a.s - b.s || a.i - b.i).map((x) => x.e);
 
   const toggleAlarm = (e: GameEvent) => toggleEventAlarm(e, !alarms[e.id]);
 
@@ -152,6 +156,7 @@ function Registry() {
             <Chip label={`Live now (${rows.filter(isLive).length})`} active={quick === 'live'} color={palette.success} onPress={() => setQuick(quick === 'live' ? null : 'live')} />
             <Chip label="Ending soon" active={quick === 'soon'} color={palette.gold} onPress={() => setQuick(quick === 'soon' ? null : 'soon')} />
             <Chip label="Festival" active={quick === 'festival'} color="#A855F7" onPress={() => setQuick(quick === 'festival' ? null : 'festival')} />
+            {starred.length ? <Chip label={`Starred (${starred.length})`} active={quick === 'starred'} color={palette.gold} onPress={() => setQuick(quick === 'starred' ? null : 'starred')} /> : null}
             <Chip label="My alarms" active={quick === 'alarms'} onPress={() => setQuick(quick === 'alarms' ? null : 'alarms')} />
           </ChipRow>
           <ChipRow>
@@ -165,7 +170,7 @@ function Registry() {
           <Pressable onPress={() => router.push(`/event/${e.id}`)} style={({ pressed }) => [st.row, pressed && { opacity: 0.8 }]}>
             <EventPoster eventId={e.id} width={64} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Row gap={6}><Text style={[type.heading, { flexShrink: 1 }]} numberOfLines={1}>{e.name}</Text>{isLive(e) ? <Badge label="Live" color={palette.success} /> : null}</Row>
+              <Row gap={6}><Text style={[type.heading, { flexShrink: 1 }]} numberOfLines={1}>{e.name}</Text>{starred.includes(e.id) ? <Star size={13} color={palette.gold} fill={palette.gold} accessibilityLabel="Starred" /> : null}{isLive(e) ? <Badge label="Live" color={palette.success} /> : null}</Row>
               <Text style={type.caption} numberOfLines={1}>{e.cadence}</Text>
               <Text style={type.bodySecondary} numberOfLines={2}>{e.summary}</Text>
             </View>

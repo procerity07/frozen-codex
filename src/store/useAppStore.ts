@@ -151,6 +151,15 @@ export interface AppState {
   homeLayout: HomeLayout;
   /** Favourite heroes (per profile). Independent of ownership: any hero can be a favourite. */
   favouriteHeroes: string[];
+  /** Starred events (stable event ids). Starring never turns on an alarm. */
+  favouriteEvents: string[];
+  toggleFavouriteEvent: (id: string) => void;
+  /** Optional event scores the player saved, keyed "eventId:occurrence:stage" so a past week never shows as this week. */
+  eventProgress: Record<string, { score: number; at: number }>;
+  setEventProgress: (key: string, score: number | null) => void;
+  /** Random themes the player saw in-game, keyed "eventId:date:slot". A theme is never assumed. */
+  eventThemes: Record<string, string>;
+  setEventTheme: (key: string, theme: string | null) => void;
   toggleFavouriteHero: (id: string) => void;
   /** The Codex Collection presentation on this device. */
   artPrefs: ArtPrefs;
@@ -298,6 +307,9 @@ export const defaultState: PersistedState = {
   homeFocus: {} as Record<string, { s: 'done' | 'dismissed'; exp: number }>,
   homeLayout: DEFAULT_LAYOUT,
   favouriteHeroes: [] as string[],
+  favouriteEvents: [] as string[],
+  eventProgress: {} as Record<string, { score: number; at: number }>,
+  eventThemes: {} as Record<string, string>,
   artPrefs: DEFAULT_ART_PREFS,
 };
 
@@ -352,6 +364,20 @@ export const useAppStore = create<AppState>()(
       },
       restoreFocus: () => set({ homeFocus: Object.fromEntries(Object.entries(get().homeFocus ?? {}).filter(([, v]) => v.s === 'done' && v.exp > Date.now())) }),
       setHomeLayout: (p) => set({ homeLayout: normaliseLayout({ ...normaliseLayout(get().homeLayout), ...p }) }),
+      toggleFavouriteEvent: (id) => { const f = get().favouriteEvents ?? []; set({ favouriteEvents: f.includes(id) ? f.filter((x) => x !== id) : [...f, id] }); },
+      setEventProgress: (key, score) => {
+        const cutoff = Date.now() - 42 * 86_400_000; // keep six weeks, enough for "previous week" without growing forever
+        const next = Object.fromEntries(Object.entries(get().eventProgress ?? {}).filter(([k, v]) => k !== key && v.at > cutoff));
+        if (score != null && Number.isFinite(score) && score >= 0) next[key] = { score: Math.floor(score), at: Date.now() };
+        set({ eventProgress: next });
+      },
+      setEventTheme: (key, theme) => {
+        // Keys start with eventId:YYYY-MM-DD; keep the last two weeks.
+        const cutoff = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
+        const next = Object.fromEntries(Object.entries(get().eventThemes ?? {}).filter(([k]) => k !== key && (k.split(':')[1] ?? '') >= cutoff));
+        if (theme) next[key] = theme;
+        set({ eventThemes: next });
+      },
       toggleFavouriteHero: (id) => { const f = get().favouriteHeroes ?? []; set({ favouriteHeroes: f.includes(id) ? f.filter((x) => x !== id) : [...f, id] }); },
       setArtPrefs: (p) => set({ artPrefs: { ...DEFAULT_ART_PREFS, ...get().artPrefs, ...p } }),
       moveFavouriteTool: (label, by) => set({ favouritesSet: true, favouriteTools: move(get().favouriteTools, label, by) }),

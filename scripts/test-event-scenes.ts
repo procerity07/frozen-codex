@@ -45,18 +45,19 @@ t('toggle and labels', () => {
 });
 
 const header = read('src/components/domain/EventHeader.tsx');
-t('scene keyed by stem (no stale media on event change)', () => assert.equal((header.match(/<EventScene key=\{stem\}/g) ?? []).length, 2));
+t('scene keyed by stem (no stale media on event change)', () => assert.equal((header.match(/<EventScene key=\{stem\}/g) ?? []).length, 1));
 t('countdown isolated from scene (no restart on tick)', () => {
-  const main = header.slice(header.indexOf('export const EventHeader'), header.indexOf('function LegacyHeader'));
+  const main = header.slice(header.indexOf('export const EventHeader'), header.indexOf('function DrawnBackdrop'));
   assert.ok(!main.includes('useNow('), 'header body must not tick'); assert.ok(header.includes('memo(function EventHeader'));
 });
-t('unknown events keep GameBanner', () => assert.ok(header.includes('if (!stem) return <LegacyHeader')));
+t('unknown events get a drawn banner, never an image file', () => assert.ok(header.includes(': <DrawnBackdrop />')));
 t('no preloading, no controls', () => { const w = read('src/components/domain/EventScene.web.tsx'); assert.ok(w.includes("preload: 'none'")); assert.ok(w.includes('controls: false')); assert.ok(read('src/components/domain/EventScene.tsx').includes('nativeControls={false}')); });
 t('lists use posters only', () => { const p = read('src/components/domain/EventPoster.tsx'); assert.ok(!/SCENE_VIDEOS|video/i.test(p.replace(/Never loads video/, ''))); });
 
 const page = read('app/event/[id].tsx');
 t('event page keeps alarm and event-specific views', () => {
-  for (const s of ['onAlarm={() => { toggle()', 'canAlarm=', 'alarmLabel=', '<AceLordView />', '<RealmCards kind="ace-lord" />', '<RealmCards kind="arms-race" />', '<AllianceTimeCard', '<GameTabs', '<RelatedGuides', '<ReportMistake', '<EventHeader ev={ev} sceneOnly />']) assert.ok(page.includes(s), s);
+  const all = page + ['EventOverview', 'EventSidebar', 'EventPlanner', 'EventStrategy', 'EventRewards', 'EventNav'].map((f) => read(`src/components/event/${f}.tsx`)).join('\n');
+  for (const s of ['toggleEventAlarm(ev, !alarmOn)', 'reminder={reminder}', '<RealmCards kind={ev.id} />', '<AllianceTimeCard', '<ContentTabs', '<RelatedGuides', '<ReportMistake', '<EventGuides', '<PointsPlanner', '<ColCalc />', '<RePoints />', '<BattleFacts', '<EventPrepCard', '<CycleConfirm />', '<StageNavigator />']) assert.ok(all.includes(s), s);
 });
 t('motion preference is device-level and backed up', () => {
   assert.ok(/DEVICE_KEYS[^\n]*'eventMotion'|'eventMotion'[^\n]*\]/.test(read('src/store/useAppStore.ts')) || read('src/store/useAppStore.ts').includes("'eventMotion'"));
