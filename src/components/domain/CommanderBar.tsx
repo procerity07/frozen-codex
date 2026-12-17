@@ -2,7 +2,7 @@ import { memo, useState } from 'react';
 import { useDesktop } from '@/lib/layout';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Clock, RotateCcw, Search } from 'lucide-react-native';
 import { router } from 'expo-router';
@@ -28,6 +28,8 @@ function CommanderBarImpl() {
   const profName = useAppStore((s) => s.profiles.find((p) => p.id === s.activeProfile)?.name);
   // Home's banner already shows the reset and cycle: keep their space (no jumping) but hide them while it's visible.
   const dup = useUi((s) => s.homeBannerVisible);
+  const narrow = useWindowDimensions().width < 360;
+  const folded = useUi((s) => s.barCompact) && !desktop;
   const hide = dup ? { opacity: 0 } : null;
   const a11yHide = dup ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const, 'aria-hidden': true } : {};
 
@@ -35,14 +37,14 @@ function CommanderBarImpl() {
     <View style={[st.wrap, { paddingTop: insets.top + space.sm }]}>
       <View style={st.topRow}>
         <View style={st.clockBlock}>
-          <Clock size={14} color={palette.cyan} />
-          <Text style={st.clock} accessibilityLabel="Server time UTC">{utcClock(now)}</Text>
-          <Text style={st.utc}>server</Text>
+          {narrow && folded ? null : <Clock size={14} color={palette.cyan} />}
+          <Text style={[st.clock, narrow && { fontSize: 15 }]} accessibilityLabel="Server time UTC">{utcClock(now)}</Text>
+          {narrow ? null : <Text style={st.utc}>server</Text>}
         </View>
         <View style={[st.resetBlock, hide]} {...a11yHide}>
-          <RotateCcw size={13} color={palette.gold} />
+          {narrow && folded ? null : <RotateCcw size={13} color={palette.gold} />}
           <Text style={st.reset} accessibilityLabel="Time until daily reset">{formatDuration(msUntilUtcMidnight(now))}</Text>
-          <Text style={st.utc}>reset</Text>
+          {narrow ? null : <Text style={st.utc}>reset</Text>}
         </View>
         {desktop && profName ? (
           <Pressable onPress={() => setProfOpen(true)} accessibilityRole="button" accessibilityLabel={`Profile: ${profName}. Switch profile`} style={st.cycle}>
@@ -53,11 +55,16 @@ function CommanderBarImpl() {
         <Pressable onPress={() => { haptic(); router.push('/tools/search'); }} accessibilityRole="button" accessibilityLabel="Search everything" hitSlop={8} style={st.searchBtn}>
           <Search size={16} color={palette.cyan} />
         </Pressable>
+        {folded ? (
+          <Pressable onPress={() => useUi.getState().setBarCompact(false)} accessibilityRole="button" accessibilityLabel={`Troop focus: ${focus}. Show troop choices`} style={[st.mini, { borderColor: troopColors[focus] }]}>
+            <TroopEmblem type={focus} size={14} />
+          </Pressable>
+        ) : null}
         <View style={[st.cycle, { borderColor: cycle === 'Ace Lord' ? palette.goldLine : palette.cyanLine }, hide]} {...a11yHide}>
           <Text style={[st.cycleText, { color: cycle === 'Ace Lord' ? palette.gold : palette.cyan }]} numberOfLines={1}>{cycle}</Text>
         </View>
       </View>
-      <View style={st.focusRow} accessibilityRole="radiogroup" accessibilityLabel="Main troop focus">
+      {folded ? null : <View style={st.focusRow} accessibilityRole="radiogroup" accessibilityLabel="Main troop focus">
         {FOCI.map((f) => {
           const active = f === focus;
           return (
@@ -73,7 +80,7 @@ function CommanderBarImpl() {
             </Pressable>
           );
         })}
-      </View>
+      </View>}
     </View>
   );
 }
@@ -81,6 +88,7 @@ function CommanderBarImpl() {
 export const CommanderBar = memo(CommanderBarImpl);
 
 const st = StyleSheet.create({
+  mini: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   searchBtn: { padding: 6, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border },
   wrap: { backgroundColor: palette.surface, paddingHorizontal: space.lg, paddingBottom: space.sm, borderBottomWidth: 1, borderBottomColor: palette.goldLine },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

@@ -117,6 +117,10 @@ export interface AppState {
   kingdomMotion: EventMotion;
   /** The player confirmed the realm's event cycle (picked a week or tapped "Looks right"); the default is a calculation. */
   cycleConfirmed: boolean;
+  /** Hero whose portrait stands for this profile (hero id only); null shows the troop emblem. */
+  avatarHero: string | null;
+  /** Website: the sidebar is collapsed to icons. */
+  railCollapsed: boolean;
   /** Home: completed or dismissed Today's Focus items (per profile). Each entry expires at its reset or event boundary. */
   homeFocus: Record<string, { s: 'done' | 'dismissed'; exp: number }>;
   setFocusState: (id: string, s: 'done' | 'dismissed' | null, exp: number) => void;
@@ -148,6 +152,8 @@ export interface AppState {
   /** Sets the 4-week rotation; weeks 1 and 3 are Ace Lord weeks, 2 and 4 Arms Race weeks. */
   setCycleWeek: (now: Date, week: 1 | 2 | 3 | 4) => void;
   confirmCycle: () => void;
+  setAvatarHero: (id: string | null) => void;
+  setRailCollapsed: (v: boolean) => void;
   setAlarm: (eventId: string, on: boolean) => void;
   setAlarmLead: (m: number) => void;
   setManifestUrl: (u: string) => void;
@@ -241,6 +247,8 @@ export const defaultState: PersistedState = {
   eventMotion: 'auto' as EventMotion,
   kingdomMotion: 'auto' as EventMotion,
   cycleConfirmed: false,
+  avatarHero: null as string | null,
+  railCollapsed: false,
   homeFocus: {} as Record<string, { s: 'done' | 'dismissed'; exp: number }>,
   homeLayout: DEFAULT_LAYOUT,
   favouriteHeroes: [] as string[],
@@ -255,7 +263,7 @@ export const PROFILE_META = ['profiles', 'activeProfile', 'profileData'] as cons
 /** Shared by every profile on this device: app settings, alerts and reminders (phone alarms can't belong to one profile). */
 /** Most tools Home has room for (one more tile is "All tools"). Starring is capped at the same number. */
 export const MAX_FAVOURITES = 7;
-export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs', 'armouryPrefs', 'eventMotion', 'kingdomMotion', 'artPrefs', 'cycleConfirmed'] as const;
+export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'displayMode', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs', 'armouryPrefs', 'eventMotion', 'kingdomMotion', 'artPrefs', 'cycleConfirmed', 'railCollapsed'] as const;
 /** Everything that belongs to one game account. */
 export const PROFILE_KEYS = (Object.keys(defaultState) as (keyof PersistedState)[])
   .filter((k) => !(PROFILE_META as readonly string[]).includes(k) && !(DEVICE_KEYS as readonly string[]).includes(k));
@@ -331,6 +339,8 @@ export const useAppStore = create<AppState>()(
       setRotationWeek: (d, week) => set({ rotationAnchorWeek: weekIndex(d) - (week - 1) }),
       setCycleWeek: (d, week) => { const w = weekIndex(d); set({ rotationAnchorWeek: w - (week - 1), aceLordAnchorWeek: week % 2 === 1 ? w : w + 1, cycleConfirmed: true }); },
       confirmCycle: () => set({ cycleConfirmed: true }),
+      setAvatarHero: (id) => set({ avatarHero: id && /^[a-z0-9-]{1,60}$/.test(id) ? id : null }),
+      setRailCollapsed: (railCollapsed) => set({ railCollapsed }),
       setAlarm: (eventId, on) => set({ alarms: { ...get().alarms, [eventId]: on } }),
       setAlarmLead: (alarmLeadMinutes) => set({ alarmLeadMinutes }),
       setManifestUrl: (manifestUrl) => set({ manifestUrl }),

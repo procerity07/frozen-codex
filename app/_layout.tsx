@@ -166,11 +166,12 @@ export default function RootLayout() {
   // Website layout follows the window size live: centred column on mid widths, sidebar + wide workspace on desktops.
   const layout = useWebLayout();
   const desktop = layout === 'compact' || layout === 'wide';
+  const railCollapsed = useAppStore((s) => s.railCollapsed);
   // Pages shrink above the on-screen keyboard so what you type stays in view.
   const keyboard = useKeyboardInset();
   return (
     <GestureHandlerRootView style={[{ flex: 1, backgroundColor: palette.bg }, layout !== 'phone' ? webBackdrop : null, desktop ? { flexDirection: 'row' } : null]}>
-      {desktop && state === 'ready' ? <DesktopSidebar compact={layout === 'compact'} /> : null}
+      {desktop && state === 'ready' ? <DesktopSidebar compact={layout === 'compact' || railCollapsed} /> : null}
       <View style={layout === 'column' ? webColumn : desktop ? desktopMain : { flex: 1 }}>
       <SafeAreaProvider>
         <View style={{ flex: 1, paddingBottom: keyboard }}>

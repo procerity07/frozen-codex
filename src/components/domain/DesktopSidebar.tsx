@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Link, router, usePathname, type Href } from 'expo-router';
 import Constants from 'expo-constants';
-import { CalendarDays, Castle, Crown, Download, House, LayoutGrid, Settings, TrendingUp } from 'lucide-react-native';
+import { CalendarDays, Castle, Crown, Download, House, LayoutGrid, PanelLeftClose, PanelLeftOpen, Settings, TrendingUp } from 'lucide-react-native';
+import { BottomSheet } from '@/components/ui/BottomSheet';
+import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
+import { AvatarPicker, ProfileAvatar } from '@/components/domain/ProfileAvatar';
 import type { LucideIcon } from 'lucide-react-native';
 import { useAppStore } from '@/store/useAppStore';
 import { ALL_TOOLS, DEFAULT_FAVOURITES, findTool } from '@/lib/toolCatalog';
@@ -68,15 +71,55 @@ export function DesktopSidebar({ compact }: { compact: boolean }) {
         ) : null}
         <View style={{ flex: 1 }} />
         <View style={{ marginTop: space.md, paddingTop: space.md, borderTopWidth: 1, borderTopColor: palette.border, gap: 2 }}>
+          <ProfileBlock compact={compact} />
           {item('Settings', Settings, '/tools/settings', path === '/tools/settings', true)}
           <Pressable onPress={() => { window.open('https://github.com/procerity07/frozen-codex/releases/latest', '_blank'); }} accessibilityRole="link" accessibilityLabel="Get the Android app"
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 7, paddingHorizontal: compact ? 0 : space.md, justifyContent: compact ? 'center' : 'flex-start' }}>
             <Download size={15} color={palette.cyan} />
             {compact ? null : <Text style={[type.bodySecondary, { color: palette.cyan }]}>Get the Android app</Text>}
           </Pressable>
+          <CollapseButton compact={compact} />
           {compact ? null : <Text style={[type.caption, { paddingHorizontal: space.md, marginTop: 4 }]}>{`Version ${Constants.expoConfig?.version ?? ''} · Fan-made`}</Text>}
         </View>
       </ScrollView>
     </View>
+  );
+}
+
+/** Who you are: avatar, profile name, Citadel, focus and realm. Opens the profile switcher; the avatar opens the picker. */
+function ProfileBlock({ compact }: { compact: boolean }) {
+  const name = useAppStore((s) => s.profiles.find((p) => p.id === s.activeProfile)?.name ?? 'Profile');
+  const citadel = useAppStore((s) => (s.citadel.levelSet ? s.citadel.from : null));
+  const focus = useAppStore((s) => s.troopFocus);
+  const realm = useAppStore((s) => s.realm.number);
+  const [open, setOpen] = useState(false);
+  const [pick, setPick] = useState(false);
+  const facts = [citadel ? `Citadel ${citadel}` : null, focus === 'All' ? 'All troops' : focus, realm ? `Realm ${realm}` : null].filter(Boolean).join(' · ');
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: compact ? 0 : space.sm, paddingVertical: 6, justifyContent: compact ? 'center' : 'flex-start' }}>
+      <Pressable onPress={() => setPick(true)} accessibilityRole="button" accessibilityLabel="Choose avatar"><ProfileAvatar size={compact ? 36 : 40} /></Pressable>
+      {compact ? null : (
+        <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Profile: ${name}. Switch profile`} style={{ flex: 1, minWidth: 0 }}>
+          <Text style={[type.body, { fontWeight: '700' }]} numberOfLines={1}>{name}</Text>
+          <Text style={type.caption} numberOfLines={1}>{facts}</Text>
+        </Pressable>
+      )}
+      <BottomSheet visible={open} onClose={() => setOpen(false)} title="Profiles" heightRatio={0.6}><ProfileSwitcher /></BottomSheet>
+      <AvatarPicker visible={pick} onClose={() => setPick(false)} />
+    </View>
+  );
+}
+
+function CollapseButton({ compact }: { compact: boolean }) {
+  const collapsed = useAppStore((s) => s.railCollapsed);
+  const set = useAppStore((s) => s.setRailCollapsed);
+  const Icon = compact ? PanelLeftOpen : PanelLeftClose;
+  const label = compact ? 'Expand sidebar' : 'Collapse sidebar';
+  return (
+    <Pressable onPress={() => set(!compact)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ expanded: !compact }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 36, paddingHorizontal: compact ? 0 : space.md, justifyContent: compact ? 'center' : 'flex-start' }}>
+      <Icon size={16} color={palette.textSecondary} />
+      {compact ? null : <Text style={type.bodySecondary}>Collapse</Text>}
+    </Pressable>
   );
 }

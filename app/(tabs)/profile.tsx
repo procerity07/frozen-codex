@@ -9,6 +9,7 @@ import { GameTabs } from '@/components/domain/GameUI';
 import { MarchCard } from '@/components/domain/MarchCard';
 import { MyStatsCard } from '@/components/domain/MyStatsCard';
 import { MyAccount } from '@/components/domain/MyAccount';
+import { AvatarPicker, ProfileAvatar } from '@/components/domain/ProfileAvatar';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
 import { ShareAccount } from '@/components/domain/ShareAccount';
 import { AdvancedLink, ModeTabs, useDetailMode, DetailModeContext, Badge, Button, Card, CollapsibleSection, Row, Screen, Stat, haptic, FadeView } from '@/components/ui';
@@ -47,6 +48,7 @@ export default function ProfileScreen() {
   const s = useAppStore();
   const [heroes, setHeroes] = useState<Hero[]>([]);
   const [open, setOpen] = useState<string | null>(null);
+  const [avatarOpen, setAvatarOpen] = useState(false);
   const [tab, setTab] = useState<'overview' | 'heroes' | 'battle'>('overview');
   const [mode, setMode] = useDetailMode();
   const dataVersion = useDataVersion();
@@ -66,8 +68,10 @@ export default function ProfileScreen() {
   return (
     <DetailModeContext.Provider value={mode}>
     <Screen scrollTop>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <ProfileSwitcher />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm }}>
+        <Pressable onPress={() => setAvatarOpen(true)} accessibilityRole="button" accessibilityLabel="Choose avatar" hitSlop={6}><ProfileAvatar size={40} /></Pressable>
+        <View style={{ flex: 1, alignItems: 'flex-start' }}><ProfileSwitcher /></View>
+        <AvatarPicker visible={avatarOpen} onClose={() => setAvatarOpen(false)} />
         <Pressable onPress={() => { haptic(); router.push('/tools/settings'); }} accessibilityRole="button" accessibilityLabel="Settings" hitSlop={10}
           style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 20, borderWidth: 1, borderColor: palette.border }, pressed && { opacity: 0.7 }]}>
           <Settings size={16} color={palette.cyan} />
