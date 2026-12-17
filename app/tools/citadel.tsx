@@ -17,6 +17,7 @@ import { CitadelRoad } from '@/components/domain/CitadelRoad';
 import { formatDurationShort } from '@/lib/time';
 import { updatedText } from '@/lib/personalBonuses';
 import { useState } from 'react';
+import { DevTabs } from '@/components/domain/DevTabs';
 
 const LABEL: Record<ResourceKey, string> = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Iron', ancientTome: 'Ancient Tome', astronomyTome: 'Astronomy Tome', gloryCodex: 'Glory Codex', goldStatue: 'Gold Statue', silverStatue: 'Silver Statue', apocalypseCodex: 'Apocalypse Codex' };
 
@@ -80,7 +81,8 @@ export default function CitadelPlanner() {
   return (
     <Screen wide>
       <KeepLink label="Plan it in The Royal Keep" />
-      <Stack.Screen options={{ title: 'Citadel Planner' }} />
+      <Stack.Screen options={{ title: 'Kingdom Development' }} />
+      <DevTabs current="citadel" />
       <DetailView
         essential={<>
 <Split left={<>
@@ -112,7 +114,7 @@ export default function CitadelPlanner() {
 
       <View style={{ marginTop: space.md }}><CitadelRoad from={from} levels={c.buildingLevels} /></View>
 
-      <NextUpgrades unsetHint='Level not set, so estimated. Set your levels in My Buildings.' />
+      <NextUpgrades unsetHint='Level not set, so estimated. Set your levels in Buildings.' />
 
 </>} right={<>
       <SectionHeader title={gaps.length ? 'What you need (known minimum)' : 'What you need'} subtitle={`Citadel ${from} → ${to}${withBuildings && steps.length ? ' plus buildings' : ''} · type what you own`} />

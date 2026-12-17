@@ -1,3 +1,4 @@
+import { DevTabs } from '@/components/domain/DevTabs';
 import { KeepLink } from '@/components/keep/KeepLink';
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { Text, View } from 'react-native';
@@ -33,7 +34,8 @@ export default function MyBuildings() {
   return (
     <Screen>
       <KeepLink label="See all buildings in The Royal Keep" />
-      <Stack.Screen options={{ title: 'My Buildings' }} />
+      <Stack.Screen options={{ title: 'Kingdom Development' }} />
+      <DevTabs current="buildings" />
       <Card>
         <Row style={{ gap: space.md, alignItems: 'flex-end' }}>
           <Stepper label="Citadel level" value={citadel} min={1} max={CITADEL_MAX} onChange={(n) => set({ from: n, to: Math.max(n + 1, c.to) })} />

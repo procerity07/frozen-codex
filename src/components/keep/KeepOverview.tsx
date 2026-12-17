@@ -2,7 +2,7 @@
 import { memo, useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { BookOpen, Building2, Castle, Crown, Dumbbell, Flag, Gauge, Heart, LayoutGrid, Shield, Target, Zap } from 'lucide-react-native';
+import { BookOpen, Building2, Castle, Crown, Dumbbell, Flag, Flame, Gauge, Heart, LayoutGrid, Mail, Shield, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, radius, space, tint, type } from '@/theme';
@@ -29,18 +29,16 @@ export const KeepOverview = memo(function KeepOverview({ cols }: { cols: number 
     const met = known ? req.filter((r) => (bl![BUILDING_ID[r.building] ?? ''] ?? -1) >= r.level).length : 0;
     const equip = goals.filter((g) => g.kind === 'equipment');
     const maxBond = Math.max(0, ...Object.values(roster).map((e) => e.bond ?? 0));
-    const inst = bl?.institute;
-    return [
-      { key: 'castle', icon: Castle, color: palette.gold, label: 'Castle', value: citadel !== null ? `Level ${citadel}` : 'Not entered', sub: citadel !== null ? `of ${CITADEL_MAX}` : undefined, ratio: citadel !== null ? citadel / CITADEL_MAX : null, href: '/tools/citadel', action: citadel === null ? 'Set Citadel level' : undefined },
-      { key: 'build', icon: Building2, color: palette.cyan, label: 'Buildings', value: !known ? 'Not entered' : next ? `${met} / ${req.length}` : 'Max level', sub: known && next ? `requirements met for Citadel ${citadel! + 1}` : undefined, ratio: known && req.length ? met / req.length : null, href: '/tools/buildings', action: !known ? 'Set building levels' : undefined },
-      { key: 'heroes', icon: Crown, color: palette.gold, label: 'Heroes', value: `${owned} / ${HERO_TOTAL}`, sub: 'collected', ratio: owned / HERO_TOTAL, href: '/tools/roster-setup', action: owned ? undefined : 'Add heroes' },
-      { key: 'equip', icon: Shield, color: palette.cyan, label: 'Equipment', value: equip.length ? `${equip.filter((g) => g.ratio === 1).length} / ${equip.length}` : 'No targets', sub: equip.length ? 'targets reached' : undefined, ratio: equip.length ? equip.filter((g) => g.ratio === 1).length / equip.length : null, href: '/progression?view=Equipment' as Href, action: equip.length ? undefined : 'Configure equipment' },
-      { key: 'research', icon: BookOpen, color: palette.cyan, label: 'Research', value: inst !== undefined ? `Institute Lv. ${inst}` : 'Not entered', sub: 'research levels are not tracked', href: '/tools/bonuses', action: inst === undefined ? 'Set Institute level' : undefined },
-      { key: 'bond', icon: Heart, color: '#F07A8A', label: 'Bonds', value: owned ? `Highest Lv. ${maxBond}` : 'No heroes', href: '/heroes?view=Reference' as Href },
-      { key: 'power', icon: Zap, color: palette.gold, label: 'Power', value: keep.power !== null ? fmtPower(keep.power) : 'Not entered', href: '/profile' as Href, action: keep.power === null ? 'Add in Edit' : undefined },
-      { key: 'goals', icon: Target, color: palette.success, label: 'Development', value: `${goals.length} active goal${goals.length === 1 ? '' : 's'}`, href: '/profile' as Href },
+    // Up to four known values; anything not recorded is left out rather than shown as a placeholder.
+    const all: (Tile | null)[] = [
+      citadel !== null ? { key: 'castle', icon: Castle, color: palette.gold, label: 'Citadel', value: `Level ${citadel}`, sub: known && next ? `${met} / ${req.length} requirements met for ${citadel + 1}` : `of ${CITADEL_MAX}`, ratio: citadel / CITADEL_MAX, href: '/tools/citadel' } : null,
+      owned ? { key: 'heroes', icon: Crown, color: palette.gold, label: 'Heroes', value: `${owned} / ${HERO_TOTAL}`, sub: maxBond ? `collected · highest bond Lv. ${maxBond}` : 'collected', ratio: owned / HERO_TOTAL, href: '/heroes?view=Mine' as Href } : null,
+      equip.length ? { key: 'equip', icon: Shield, color: palette.cyan, label: 'Equipment target', value: equip[0]!.title, sub: equip[0]!.detail, ratio: equip[0]!.ratio ?? null, href: '/progression?view=Equipment' as Href } : null,
+      keep.power !== null ? { key: 'power', icon: Zap, color: palette.gold, label: 'Power', value: fmtPower(keep.power), sub: 'as you recorded it', href: '/profile' as Href } : null,
     ];
+    return all.filter((t): t is Tile => !!t).slice(0, 4);
   }, [citadel, bl, roster, keep.power, goals]);
+  if (!tiles.length) return <Text style={type.caption}>Nothing recorded yet. Your Citadel level, heroes, an equipment target or your power will show here once entered.</Text>;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }} accessibilityLabel="Kingdom overview">
       {tiles.map((t) => (
@@ -62,12 +60,14 @@ export const KeepOverview = memo(function KeepOverview({ cols }: { cols: number 
 
 /** Districts open existing tools. Places without a tool yet (research, treasury) are left out until one exists. */
 export const DISTRICTS: { id: string; name: string; does: string; icon: LucideIcon; href: Href }[] = [
-  { id: 'central-keep', name: 'Central Keep', does: 'Citadel planner', icon: Castle, href: '/tools/citadel' },
-  { id: 'construction-yard', name: 'Construction Yard', does: 'Building levels', icon: Building2, href: '/tools/buildings' },
+  { id: 'central-keep', name: 'Central Keep', does: 'Citadel Planner', icon: Castle, href: '/tools/citadel' },
+  { id: 'construction-yard', name: 'Construction Yard', does: 'Buildings and reference', icon: Building2, href: '/tools/buildings' },
   { id: 'barracks', name: 'Barracks', does: 'Troop training', icon: Dumbbell, href: '/tools/training' },
-  { id: 'royal-armoury', name: 'Royal Armoury', does: 'Equipment planner', icon: Shield, href: '/progression?view=Equipment' as Href },
+  { id: 'royal-armoury', name: 'Royal Armoury', does: 'Equipment and targets', icon: Shield, href: '/progression?view=Equipment' as Href },
   { id: 'hall-of-legends', name: 'Hall of Legends', does: 'Hero collection', icon: Crown, href: '/heroes' },
   { id: 'war-room', name: 'War Room', does: 'Hive planner', icon: LayoutGrid, href: '/tools/hive' },
+  { id: 'heralds-tower', name: "Herald's Tower", does: 'Alliance mail', icon: Mail, href: '/tools/alliance-mail' },
+  { id: 'dragon-lair', name: 'Dragon Lair', does: 'Dragon & Glory', icon: Flame, href: '/progression?view=Dragon%20%26%20Glory' as Href },
   { id: 'muster-ground', name: 'Muster Ground', does: 'March planner', icon: Flag, href: '/tools/march' },
   { id: 'scriptorium', name: 'Scriptorium', does: 'Guide library', icon: BookOpen, href: '/tools/guides?view=Guides' as Href },
   { id: 'celestial-chamber', name: 'Celestial Chamber', does: 'Bonds and hero tools', icon: Heart, href: '/heroes?view=Reference' as Href },

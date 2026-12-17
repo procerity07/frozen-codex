@@ -1,3 +1,4 @@
+import { CycleNotice } from '@/components/domain/CycleNotice';
 /** The War Council: use now / save / prepare advice from verified cycle data, plus a three-day outlook. */
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -42,6 +43,7 @@ export function WarCouncil({ limit = 3 }: { limit?: number }) {
   const counts = (['use', 'save', 'prepare'] as const).map((k) => [k, items.filter((x) => x.kind === k).length] as const).filter(([, n]) => n);
   return (
     <Section id="council" title="The War Council" icon={MapIcon} accent={VIOLET} art={CODEX_SPOT.warCouncil} summary={counts.length ? counts.map(([k, n]) => `${n} ${COUNCIL_LABEL[k].toLowerCase()}`).join(' · ') : 'Nothing to prepare'}>
+      <CycleNotice />
       {items.length === 0 ? <Empty text="No verified advice for this cycle day. Points that come from actions, not items, aren't listed here." /> : null}
       {shown.map((it, i) => (
         <Pressable key={it.id} onPress={() => { haptic(); router.push(it.href as Href); }} accessibilityRole="link" accessibilityLabel={`${COUNCIL_LABEL[it.kind]}: ${it.subject}. ${it.action}. ${it.why} ${it.status} data.`}

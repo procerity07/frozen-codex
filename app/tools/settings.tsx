@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, Switch, Text, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { ShareAccount } from '@/components/domain/ShareAccount';
+import { TroopEmblem } from '@/components/ui';
+import type { TroopFocus } from '@/types/game';
 import Constants from 'expo-constants';
 import { Bell, Database, Download, Languages, RefreshCw, Smartphone, Sparkles, Upload, User } from 'lucide-react-native';
 import { palette, space, type } from '@/theme';
@@ -36,6 +39,7 @@ function withDeviceSettings(data: Partial<PersistedState>): Partial<PersistedSta
 
 export default function SettingsScreen() {
   const s = useAppStore();
+  const params = useLocalSearchParams<{ section?: string }>();
   const [recovery, setRecovery] = useState<{ profileName: string; savedAt: string } | null>(null);
   const [orphans, setOrphans] = useState<{ profileId: string; profileName: string; savedAt: string }[]>([]);
   const profileIds = s.profiles.map((p) => p.id).join(',');
@@ -73,7 +77,7 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Settings' }} />
-      <CollapsibleSection title="Account" icon={User} subtitle="Realm, lord name, first-time setup" initiallyOpen={false}>
+      <CollapsibleSection title="Account" icon={User} subtitle="Realm, lord name, main troop type, first-time setup" initiallyOpen={params.section === 'account'}>
             <Card>
         <Row>
           <Field label="Realm (server) #" value={s.realm.number || s.realm.server} onChangeText={(v) => s.setRealm({ number: v, server: v })} keyboardType="numeric" placeholder="412" />
@@ -82,6 +86,10 @@ export default function SettingsScreen() {
         <Row style={{ marginTop: space.sm }}>
           <Field label="Lord name" value={s.realm.lordName} onChangeText={(v) => s.setRealm({ lordName: v })} autoCapitalize="none" />
         </Row>
+        <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Main troop type (used to highlight upgrades and suggestions)</Text>
+        <ChipRow>
+          {(['Infantry', 'Cavalry', 'Archer', 'All'] as TroopFocus[]).map((f) => <Chip key={f} label={f} active={s.troopFocus === f} leading={<TroopEmblem type={f} size={14} />} onPress={() => s.setTroopFocus(f)} />)}
+        </ChipRow>
         <Text style={[type.caption, { marginTop: space.sm }]}>Realm age decides which Radiant / Ace Hero Choice Card the Event Points Calculator shows.</Text>
       </Card>
       <View style={{ marginTop: space.sm }}>
@@ -142,7 +150,7 @@ export default function SettingsScreen() {
       </Card>
       </CollapsibleSection>
 
-      <CollapsibleSection title="Data & backup" icon={Database} subtitle="App and database updates, backup, feedback" initiallyOpen={false}>
+      <CollapsibleSection title="Data & updates" icon={Database} subtitle="App and database updates, feedback" initiallyOpen={false}>
       {Platform.OS !== 'web' ? (<>
       <SectionHeader title="App updates" icon={Smartphone} />
       <Card>
@@ -195,7 +203,14 @@ export default function SettingsScreen() {
         ) : null}
       </Card>
 
+      </CollapsibleSection>
 
+      <CollapsibleSection id="settings.backup" title="Backup & Transfer" icon={Upload} subtitle="Formerly Data & backup: backups, transfer codes, hero files and recovery" initiallyOpen={params.section === 'backup'}>
+      <Card>
+        <Text style={type.heading}>What each option moves</Text>
+        <Text style={[type.caption, { marginTop: 4 }]}>{'• JSON backup: everything in the profile in use (heroes, Castle, equipment, events, reminders, Home layout) plus app settings. Saved as a file.\n• Transfer code: the same profile data as text you copy. No app settings.\n• Hero file: only My Heroes.\n• Link your devices: keeps a phone and computer in step.\nNothing is uploaded unless you link devices.'}</Text>
+      </Card>
+      <ShareAccount />
       {syncAvailable() ? (<>
         <SectionHeader title="Link your devices" subtitle="Phone and computer in step, no account" />
         <LinkDevicesCard />

@@ -469,11 +469,12 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'frozen-codex-profile',
-      version: 2,
-      // v2: the "Game Guides" tool became "The Codex Library"; keep it starred for players who had it.
+      version: 3,
+      // v2: the "Game Guides" tool became "The Codex Library". v3: tools renamed for the Royal Workshop (kept in step with RENAMED in toolCatalog).
       migrate: (persisted, from) => {
         const st = (persisted ?? {}) as Partial<PersistedState>;
-        if (from < 2 && Array.isArray(st.favouriteTools)) st.favouriteTools = st.favouriteTools.map((l) => (l === 'Game Guides' ? 'The Codex Library' : l));
+        const v3: Record<string, string> = { 'Game Guides': 'The Codex Library', Equipment: 'Royal Armoury', 'My bonuses': 'Time calculator', 'Items explained': 'Item Codex', 'Items that expire': 'Expiring items', 'Where items score': 'Event scoring' };
+        if (from < 3 && Array.isArray(st.favouriteTools)) st.favouriteTools = [...new Set(st.favouriteTools.map((l) => v3[l] ?? l))];
         return st as AppState;
       },
       storage: createJSONStorage(() => AsyncStorage),

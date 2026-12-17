@@ -1,3 +1,4 @@
+import { CycleNotice } from '@/components/domain/CycleNotice';
 /** Today's Focus: the top three things to do, from the deterministic engine in lib/homeFocus. */
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
@@ -60,6 +61,7 @@ export function TodaysFocus({ limit = 3 }: { limit?: number }) {
   const summary = open.length ? `${open.length} thing${open.length === 1 ? '' : 's'} to do` : 'All caught up';
   return (
     <Section id="focus" title="Today's Focus" icon={Compass} summary={summary}>
+      <CycleNotice />
       {open.length === 0 ? <Empty text={items.length ? "You're all caught up for now. New priorities appear at the reset or when an event starts." : 'Nothing needs your attention right now.'} /> : null}
       {shown.map((it, i) => <FocusRow key={it.id} it={it} first={i === 0} onDone={() => setFocus(it.id, 'done', it.boundary)} onDismiss={() => setFocus(it.id, 'dismissed', it.boundary)} />)}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md }}>

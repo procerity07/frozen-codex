@@ -22,7 +22,7 @@ const LIGHT: Record<KingdomPhase, [string, number, string, number]> = {
   morning: ['#F6B48F', 0.22, '#1B2A55', 0.18], // dawn: peach horizon, soft blue
   afternoon: ['#FFFFFF', 0, '#0B1224', 0.05], // day: natural colours
   evening: ['#F08A3C', 0.3, '#1A1540', 0.38], // dusk: amber sky, deepening shadows
-  night: ['#0A1638', 0.62, '#050A1A', 0.6], // night: moonlit blue
+  night: ['#0A1638', 0.4, '#050A1A', 0.36], // night: moonlit blue, light enough to keep the castle and its warm windows visible
 };
 export const PHASE_NAME: Record<KingdomPhase, string> = { morning: 'Dawn', afternoon: 'Day', evening: 'Dusk', night: 'Night' };
 
@@ -33,7 +33,7 @@ export function CastleBanner({ children, height }: { children?: ReactNode; heigh
   const { width: win } = useWindowDimensions();
   const [w, setW] = useState(0);
   const narrow = (w || win) < 640;
-  const h = height ?? (narrow ? Math.round(Math.min(250, Math.max(190, (w || win) * 0.56))) : Math.round(Math.min(380, Math.max(280, (w || win) * 0.26))));
+  const h = height ?? (narrow ? Math.round(Math.min(280, Math.max(220, (w || win) * 0.62))) : Math.round(Math.min(380, Math.max(280, (w || win) * 0.26))));
   const src = narrow ? CASTLE_ART[stage.id].narrow : CASTLE_ART[stage.id].wide;
   const [top, topA, bottom, bottomA] = LIGHT[phase];
   const { reduced, saveData } = useStillsPreferred();
@@ -45,7 +45,7 @@ export function CastleBanner({ children, height }: { children?: ReactNode; heigh
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: h, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#0B1430', borderWidth: 1, borderColor: palette.goldLine }}>
       {failed ? null : (
-        <Image source={src} contentFit="cover" contentPosition={{ left: `${narrow ? 50 : stage.focus.x}%`, top: `${stage.focus.y}%` }} transition={reduced ? 0 : 250}
+        <Image source={src} contentFit="cover" contentPosition={{ left: `${narrow ? 55 : stage.focus.x}%`, top: `${narrow ? stage.focus.y - 4 : stage.focus.y}%` }} transition={reduced ? 0 : 250}
           onError={() => setFailed(true)} style={{ position: 'absolute', inset: 0 } as never} accessible={false} />
       )}
       <View pointerEvents="none" style={{ position: 'absolute', inset: 0 } as never} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -57,8 +57,8 @@ export function CastleBanner({ children, height }: { children?: ReactNode; heigh
             </LinearGradient>
             {/* Text scrim: dark on the left and bottom only, so the castle stays clear. */}
             <LinearGradient id={`${gid}s`} x1="0" y1="0" x2="1" y2="0">
-              <Stop offset="0" stopColor="#060B18" stopOpacity={0.82} />
-              <Stop offset={narrow ? '0.75' : '0.5'} stopColor="#060B18" stopOpacity={0.15} />
+              <Stop offset="0" stopColor="#060B18" stopOpacity={0.72} />
+              <Stop offset={narrow ? '0.6' : '0.42'} stopColor="#060B18" stopOpacity={0.08} />
               <Stop offset="1" stopColor="#060B18" stopOpacity={0} />
             </LinearGradient>
             <LinearGradient id={`${gid}b`} x1="0" y1="0" x2="0" y2="1">

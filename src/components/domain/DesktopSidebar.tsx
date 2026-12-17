@@ -2,22 +2,24 @@ import { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Link, router, usePathname, type Href } from 'expo-router';
 import Constants from 'expo-constants';
-import { CalendarDays, Castle, Crown, Download, House, LayoutGrid, PanelLeftClose, PanelLeftOpen, Settings, TrendingUp } from 'lucide-react-native';
+import { CalendarDays, Castle, Crown, Download, House, LayoutGrid, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
 import { AvatarPicker, ProfileAvatar } from '@/components/domain/ProfileAvatar';
 import type { LucideIcon } from 'lucide-react-native';
 import { useAppStore } from '@/store/useAppStore';
-import { ALL_TOOLS, DEFAULT_FAVOURITES, findTool } from '@/lib/toolCatalog';
+import { DEFAULT_FAVOURITES, findTool } from '@/lib/toolCatalog';
 import { palette, radius, space, tint, type } from '@/theme';
+
+const QUICK = ['Royal Armoury', 'Hive Planner', 'The Codex Library', "Sophia's Test"];
+const COMMUNITY = ['Build the Codex', 'The Codex Library'];
 
 const NAV: { label: string; icon: LucideIcon; href: Href; match: (p: string) => boolean }[] = [
   { label: 'Home', icon: House, href: '/', match: (p) => p === '/' },
   { label: 'My Castle', icon: Castle, href: '/profile', match: (p) => p.startsWith('/profile') },
   { label: 'Heroes', icon: Crown, href: '/heroes', match: (p) => p.startsWith('/heroes') || p.startsWith('/hero/') },
   { label: 'Events', icon: CalendarDays, href: '/events', match: (p) => p.startsWith('/events') || p.startsWith('/event/') },
-  { label: 'Growth', icon: TrendingUp, href: '/progression', match: (p) => p.startsWith('/progression') },
-  { label: 'Tools', icon: LayoutGrid, href: '/tools', match: (p) => p === '/tools' || (p.startsWith('/tools/') && p !== '/tools/settings') },
+  { label: 'Tools', icon: LayoutGrid, href: '/tools', match: (p) => p === '/tools' || p.startsWith('/progression') || (p.startsWith('/tools/') && p !== '/tools/settings') },
 ];
 
 /**
@@ -45,13 +47,17 @@ function NavItem({ label, Icon, href, on, small, compact }: { label: string; Ico
   );
 }
 
-/** Website sidebar on wide screens: the same six sections as the bottom tabs, your favourite tools and settings.
+/** Website sidebar on wide screens: the same five sections as the bottom tabs, your favourite tools and settings.
  *  `compact` shows icons only. */
 export function DesktopSidebar({ compact }: { compact: boolean }) {
   const path = usePathname();
   const favs = useAppStore((s) => s.favouriteTools);
   const favsSet = useAppStore((s) => s.favouritesSet);
   const favTools = (favsSet || favs.length ? favs : DEFAULT_FAVOURITES).map((l) => findTool(l)).filter((t) => !!t);
+  // Quick Access skips anything already in your favourites, so no tool appears twice.
+  const favLabels = new Set(favTools.map((t) => t!.label));
+  const quick = QUICK.map((l) => findTool(l)).filter((t) => !!t && !favLabels.has(t.label));
+  const community = COMMUNITY.map((l) => findTool(l)).filter((t) => !!t && !favLabels.has(t.label) && !quick.some((q) => q!.label === t.label));
   const item = (label: string, Icon: LucideIcon, href: Href, on: boolean, small = false) => (
     <NavItem key={label} label={label} Icon={Icon} href={href} on={on} small={small} compact={compact} />
   );
@@ -60,13 +66,25 @@ export function DesktopSidebar({ compact }: { compact: boolean }) {
       <ScrollView contentContainerStyle={{ padding: compact ? space.sm : space.md, gap: 4, minHeight: '100%' }}>
         <Pressable onPress={() => router.navigate('/')} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.md, justifyContent: compact ? 'center' : 'flex-start' }}>
           <Image source={require('../../../assets/icon.png')} style={{ width: 36, height: 36, borderRadius: 8 }} accessibilityLabel="Frozen Codex" />
-          {compact ? null : <View><Text style={[type.heading, { color: palette.gold }]}>Frozen Codex</Text><Text style={type.caption}>Command centre</Text></View>}
+          {compact ? null : <View><Text style={[type.heading, { color: palette.gold }]}>Frozen Codex</Text><Text style={type.caption}>Kingdom Companion</Text></View>}
         </Pressable>
         {NAV.map((n) => item(n.label, n.icon, n.href, n.match(path)))}
         {favTools.length ? (
           <View style={{ marginTop: space.md, paddingTop: space.md, borderTopWidth: 1, borderTopColor: palette.border, gap: 2 }}>
             {compact ? null : <Text style={[type.caption, { marginBottom: 6, paddingHorizontal: space.md, letterSpacing: 1, fontWeight: '700' }]}>YOUR FAVOURITES</Text>}
             {favTools.map((t) => item(t!.label, t!.icon, t!.href, path === String(t!.href).split('?')[0], true))}
+          </View>
+        ) : null}
+        {quick.length ? (
+          <View style={{ marginTop: space.md, paddingTop: space.md, borderTopWidth: 1, borderTopColor: palette.border, gap: 2 }}>
+            {compact ? null : <Text style={[type.caption, { marginBottom: 6, paddingHorizontal: space.md, letterSpacing: 1, fontWeight: '700' }]}>QUICK ACCESS</Text>}
+            {quick.map((t) => item(t!.label, t!.icon, t!.href, path === String(t!.href).split('?')[0] && !String(t!.href).includes('?'), true))}
+          </View>
+        ) : null}
+        {community.length ? (
+          <View style={{ marginTop: space.md, paddingTop: space.md, borderTopWidth: 1, borderTopColor: palette.border, gap: 2 }}>
+            {compact ? null : <Text style={[type.caption, { marginBottom: 6, paddingHorizontal: space.md, letterSpacing: 1, fontWeight: '700' }]}>COMMUNITY</Text>}
+            {community.map((t) => item(t!.label, t!.icon, t!.href, path === String(t!.href).split('?')[0], true))}
           </View>
         ) : null}
         <View style={{ flex: 1 }} />

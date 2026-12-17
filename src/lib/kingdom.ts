@@ -32,7 +32,13 @@ export function displayName(name: string | undefined | null): string | undefined
   return n && !DEFAULT_PROFILE.test(n) ? n : undefined;
 }
 
-export interface WelcomeInput { name?: string | null; citadelLevel?: number; citadelSet?: boolean; troopFocus?: string; cycle?: Exclude<CycleWeek, 'Both' | 'Random'> }
+export interface WelcomeInput {
+  name?: string | null; citadelLevel?: number; citadelSet?: boolean; troopFocus?: string; cycle?: Exclude<CycleWeek, 'Both' | 'Random'>;
+  /** Local hour (0–23) for a time-of-day greeting. Server resets are worked out separately and never from this. */
+  hour?: number; realm?: string; returning?: boolean;
+}
+/** Local time-of-day greeting. */
+export const timeGreeting = (h: number) => (h < 5 ? 'GOOD EVENING' : h < 12 ? 'GOOD MORNING' : h < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING');
 export interface Welcome { greeting: string; heading?: string; meta: string[] }
 
 /** Builds the banner text. Unknown values are left out rather than invented. */
@@ -42,5 +48,13 @@ export function welcome(i: WelcomeInput): Welcome {
   if (heading && i.citadelSet && typeof i.citadelLevel === 'number' && i.citadelLevel > 0) meta.push(`Citadel ${i.citadelLevel}`);
   if (heading && i.troopFocus && i.troopFocus !== 'All') meta.push(i.troopFocus);
   if (i.cycle) meta.push(`${i.cycle} Week`);
+  if (i.hour !== undefined && (heading || i.returning)) {
+    // Returning player: local greeting, then the name (or Commander) and only what is known.
+    const m: string[] = [];
+    if (i.realm?.trim()) m.push(`Realm ${i.realm.trim()}`);
+    if (i.citadelSet && typeof i.citadelLevel === 'number' && i.citadelLevel > 0) m.push(`Citadel ${i.citadelLevel}`);
+    if (i.cycle) m.push(`${i.cycle} Week`);
+    return { greeting: timeGreeting(i.hour), heading: heading ?? 'Commander', meta: m };
+  }
   return heading ? { greeting: 'WELCOME BACK', heading, meta } : { greeting: 'Welcome to Frozen Codex', meta };
 }

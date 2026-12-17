@@ -1,5 +1,6 @@
 /** Shareable kingdom card: preview first, every personal field can be hidden, nothing is shared unless the player taps. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { buildSummary } from '@/lib/shareAll';
 import { Platform, Share, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Asset } from 'expo-asset';
@@ -21,11 +22,10 @@ const uriOf = (m: number | undefined) => { try { return m ? Asset.fromModule(m).
 export function KeepShare() {
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ gap: space.sm }}>
-      <Text style={type.caption}>Make a picture of your kingdom for Discord or other apps. You choose what's on it.</Text>
-      <Button compact variant="secondary" label="Create kingdom card" onPress={() => setOpen(true)} />
+    <>
+      <Button compact variant="secondary" label="Share kingdom" onPress={() => setOpen(true)} />
       {open ? <ShareSheet onClose={() => setOpen(false)} /> : null}
-    </View>
+    </>
   );
 }
 
@@ -63,7 +63,7 @@ function ShareSheet({ onClose }: { onClose: () => void }) {
   const text = cardText(data, keep.hidden);
   const { w, h } = CARD_SIZE[fmt];
   return (
-    <BottomSheet visible onClose={onClose} title="Kingdom card" subtitle="Nothing is shared until you choose to" heightRatio={0.92}>
+    <BottomSheet visible onClose={onClose} title="Share kingdom" subtitle="A picture card or a build summary. Nothing is shared until you choose to" heightRatio={0.92}>
       <View style={{ gap: space.md }}>
         <ChipRow>{(['landscape', 'square', 'portrait'] as CardFormat[]).map((f) => <Chip key={f} label={`${f[0]!.toUpperCase()}${f.slice(1)} ${CARD_SIZE[f].w}×${CARD_SIZE[f].h}`} active={fmt === f} onPress={() => { setFmt(f); setImg(null); }} />)}</ChipRow>
         <View style={{ gap: 4 }}>
@@ -81,8 +81,25 @@ function ShareSheet({ onClose }: { onClose: () => void }) {
           <View style={{ flex: 1 }}><Button variant="secondary" label="Copy text" onPress={async () => { await Clipboard.setStringAsync(text); setMsg('Copied.'); }} /></View>
           {Platform.OS !== 'web' ? <View style={{ flex: 1 }}><Button variant="secondary" label="Share…" onPress={() => { Share.share({ message: text }).catch(() => undefined); }} /></View> : null}
         </View>
+        <BuildText onCopied={setMsg} />
         {msg ? <Text style={[type.caption, { color: palette.cyan }]} accessibilityLiveRegion="polite">{msg}</Text> : null}
       </View>
     </BottomSheet>
+  );
+}
+
+/** Build summary for alliance leaders: preview first, then copy. Holds no transfer code or private field. */
+function BuildText({ onCopied }: { onCopied: (m: string) => void }) {
+  const [text, setText] = useState('');
+  useEffect(() => { let live = true; buildSummary().then((t) => { if (live) setText(t); }).catch(() => undefined); return () => { live = false; }; }, []);
+  if (!text) return null;
+  return (
+    <View style={{ gap: space.sm }}>
+      <View style={{ padding: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border }}>
+        <Text style={[type.caption, { marginBottom: 4 }]}>Build summary (for your alliance leader)</Text>
+        <Text style={type.body} selectable>{text}</Text>
+      </View>
+      <Button variant="secondary" label="Copy build summary" onPress={async () => { await Clipboard.setStringAsync(text); onCopied('Build summary copied.'); }} />
+    </View>
   );
 }

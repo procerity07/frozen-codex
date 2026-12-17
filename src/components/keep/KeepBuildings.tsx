@@ -40,6 +40,7 @@ export const RoadToNextCastle = memo(function RoadToNextCastle() {
   const plan = usePlan(t);
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<RoadStep | null>(null);
+  const setCitadel = useAppStore((s) => s.setCitadel);
   if (citadel === null) {
     return (
       <View style={{ gap: space.sm }}>
@@ -51,7 +52,7 @@ export const RoadToNextCastle = memo(function RoadToNextCastle() {
   if (citadel >= CITADEL_MAX) return <Text style={type.bodySecondary}>Your Citadel is at the highest level in the game ({CITADEL_MAX}).</Text>;
   const steps = plan.steps.filter((s) => s.status !== 'complete');
   const done = plan.steps.filter((s) => s.status === 'complete');
-  const shown = all ? steps : steps.slice(0, 8);
+  const shown = all ? steps : steps.slice(0, 5);
   const totals = RESOURCE_KEYS.filter((k) => plan.totals[k] > 0);
   return (
     <View style={{ gap: space.sm }}>
@@ -64,7 +65,7 @@ export const RoadToNextCastle = memo(function RoadToNextCastle() {
       </View>
       <View style={{ gap: 2 }}>
         {shown.map((s, i) => <StepRow key={s.key} s={s} n={i + 1} onPress={() => setOpen(s)} />)}
-        {steps.length > 8 ? <TextAction label={all ? 'Show fewer' : `Show all ${steps.length} steps`} onPress={() => setAll(!all)} /> : null}
+        {steps.length > 5 ? <TextAction label={all ? 'Show fewer' : `Show all ${steps.length} steps`} onPress={() => setAll(!all)} /> : null}
       </View>
       <View style={{ padding: space.sm, borderRadius: radius.md, backgroundColor: palette.bg, borderWidth: 1, borderColor: palette.border, gap: 4 }}>
         <Text style={[type.caption, { fontWeight: '700' }]}>{plan.partial ? 'Known total so far (at least)' : 'Total remaining'}</Text>
@@ -74,8 +75,8 @@ export const RoadToNextCastle = memo(function RoadToNextCastle() {
         {plan.partialReasons.map((r) => <Text key={r} style={[type.caption, { color: palette.warning }]}>• {r}</Text>)}
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-        <Button compact variant="secondary" label="Citadel planner" onPress={() => router.push('/tools/citadel')} />
-        <Button compact variant="secondary" label="Edit construction bonuses" onPress={() => router.push('/tools/citadel')} />
+        {/* Resumes the Citadel Planner at the target chosen here; bonuses are edited in that planner's own panel. */}
+        <Button compact label="Continue planning" onPress={() => { setCitadel({ to: t }); router.push('/tools/citadel'); }} />
       </View>
       <StepSheet step={open} onClose={() => setOpen(null)} />
     </View>

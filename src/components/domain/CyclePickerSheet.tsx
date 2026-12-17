@@ -16,12 +16,12 @@ export function CyclePickerSheet() {
   const confirm = useAppStore((s) => s.confirmCycle);
   const now = useNow(60_000);
   return (
-    <BottomSheet visible={open} onClose={() => setOpen(false)} title="Event cycle" subtitle="Which week of the 4-week rotation your realm is in" heightRatio={0.7}>
+    <BottomSheet visible={open} onClose={() => setOpen(false)} title="Event week" subtitle="Which week of the 4-week rotation your realm is in" heightRatio={0.7}>
       <View style={{ gap: space.sm }}>
         <CycleWeekPicker now={now} />
         <Text style={type.caption}>Saved on this device. A change here updates Home, Events and the recommendations together.</Text>
         <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-          {!confirmed ? <View style={{ flex: 1, minWidth: 140 }}><Button label="Looks right" onPress={() => { confirm(); setOpen(false); }} /></View> : null}
+          {!confirmed ? <View style={{ flex: 1, minWidth: 140 }}><Button label="Confirm event week" onPress={() => { confirm(); setOpen(false); }} /></View> : null}
           <View style={{ flex: 1, minWidth: 140 }}><Button variant="secondary" label="Realm information" onPress={() => { setOpen(false); router.navigate('/'); }} /></View>
         </View>
       </View>

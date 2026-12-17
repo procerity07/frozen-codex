@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-import { ALL_TOOLS, type Tool } from '@/lib/toolCatalog';
+import { ALL_TOOLS, RENAMED, type Tool } from '@/lib/toolCatalog';
 
 /** Tools opened recently on this device, newest first. Kept on the device only, never synced or backed up. */
 const KEY = 'frozen-codex-recent-tools';
@@ -25,8 +25,9 @@ export const useRecentTools = create<RecentState>((set, get) => ({
 
 AsyncStorage.getItem(KEY).then((raw) => {
   try {
-    const saved = (raw ? JSON.parse(raw) : []) as Recent[];
-    if (!Array.isArray(saved)) return;
+    const parsed = (raw ? JSON.parse(raw) : []) as Recent[];
+    if (!Array.isArray(parsed)) return;
+    const saved = parsed.map((r) => (r && RENAMED[r.label] ? { ...r, label: RENAMED[r.label]! } : r));
     const ok = saved.filter((r) => r && typeof r.label === 'string' && typeof r.at === 'number' && ALL_TOOLS.some((t) => t.label === r.label));
     // Visits recorded while loading come first.
     const cur = useRecentTools.getState().list;

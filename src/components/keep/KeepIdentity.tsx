@@ -1,3 +1,4 @@
+import { displayName } from '@/lib/kingdom';
 /** Kingdom identity over the castle banner, and the editor for it (every field optional). */
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -18,7 +19,8 @@ export const fmtPower = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)}B` : 
 export function useDisplayName(): string {
   const lord = useAppStore((s) => s.realm.lordName);
   const prof = useAppStore((s) => s.profiles.find((p) => p.id === s.activeProfile)?.name ?? '');
-  return lord || prof;
+  // Default names like "Profile 1" read as a placeholder in the banner; the profile switcher still shows them.
+  return lord || displayName(prof) || 'Commander';
 }
 
 export function KeepIdentity({ compact, onEdit }: { compact: boolean; onEdit: () => void }) {

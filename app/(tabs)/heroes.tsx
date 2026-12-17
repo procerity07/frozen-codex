@@ -47,7 +47,9 @@ export default function HeroesScreen() {
   );
 }
 
-const SORT_LABEL: Record<HeroSort, string> = { focus: 'Recommended', name: 'Name A–Z', rarity: 'Rarity' };
+const SORT_LABEL: Record<HeroSort, string> = { focus: 'Default order', name: 'Name A–Z', rarity: 'Rarity' };
+/** "focus" only moves the saved main troop type to the top, so it is named for what it does. */
+const sortLabel = (k: HeroSort, focus: string) => (k === 'focus' && focus !== 'All' ? 'My troop first' : SORT_LABEL[k]);
 const QUICK_UNITS: UnitType[] = ['Infantry', 'Cavalry', 'Archer'];
 
 function Codex() {
@@ -246,16 +248,16 @@ function SortMenu({ value, onChange, focus }: { value: HeroSort; onChange: (v: H
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Sort: ${SORT_LABEL[value]}`}
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Sort: ${sortLabel(value, focus)}`}
         style={({ focused }: any) => ({ minHeight: 40, minWidth: 44, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space.sm, borderRadius: 10, borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : palette.border })}>
         <ArrowUpDown size={16} color={palette.textMuted} />
-        <Text style={[type.caption, { color: palette.text }]}>{SORT_LABEL[value]}</Text>
+        <Text style={[type.caption, { color: palette.text }]}>{sortLabel(value, focus)}</Text>
       </Pressable>
       <BottomSheet visible={open} onClose={() => setOpen(false)} title="Sort heroes" heightRatio={0.5}>
         {(['focus', 'name', 'rarity'] as HeroSort[]).map((k) => (
           <Pressable key={k} onPress={() => { onChange(k); setOpen(false); }} accessibilityRole="radio" accessibilityState={{ checked: value === k }}
             style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: 10, backgroundColor: value === k ? tint(palette.cyan, 0.12) : 'transparent' }}>
-            <Text style={[type.body, { color: value === k ? palette.cyan : palette.text }]}>{SORT_LABEL[k]}</Text>
+            <Text style={[type.body, { color: value === k ? palette.cyan : palette.text }]}>{sortLabel(k, focus)}</Text>
             {k === 'focus' ? <Text style={type.caption}>{focus === 'All' ? 'Default order' : `${focus} heroes first, from your troop focus`}</Text> : null}
           </Pressable>
         ))}

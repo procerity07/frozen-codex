@@ -41,7 +41,7 @@ export function EventsTodayHeader() {
   return (
     <PanoramaBanner art={art} height={{ wide: 150, narrow: 168 }} style={{ borderRadius: radius.lg, marginBottom: space.md }}>
       <View style={{ padding: space.md, gap: 2, maxWidth: 560 }}>
-        <Text style={[type.title, { color: palette.gold }]} accessibilityRole="header">{cycle} Week</Text>
+        <Text style={[type.title, { color: palette.gold }]} accessibilityRole="header">{confirmed ? '' : 'Expected: '}{cycle} Week</Text>
         <Text style={type.caption}>Rotation week {rot} of 4 · {fmtDate(start)} – {fmtDate(new Date(weekEnd.getTime() - 86_400_000))} · today {WD[dayIdx]}</Text>
         {stage ? (
           <Text style={type.body} numberOfLines={2}><Text style={{ color: palette.gold }}>Day {dayIdx + 1}:</Text> {stage.theme}</Text>
@@ -50,10 +50,10 @@ export function EventsTodayHeader() {
           Stage ends in <Text style={{ color: palette.cyan }}>{formatDuration(stageEnd - now.getTime())}</Text>
           {' · '}Weekly reset in <Text style={{ color: palette.cyan }}>{formatDuration(weekEnd.getTime() - now.getTime())}</Text>
         </Text>
-        {!confirmed ? <Text style={[type.caption, { color: palette.warning }]}>Cycle not confirmed yet. Check it matches your game.</Text> : null}
+        {!confirmed ? <Text style={[type.caption, { color: palette.warning }]}>Expected week and scoring day. Confirm your event week so they match your game.</Text> : null}
         <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.xs, flexWrap: 'wrap' }}>
           <Pill label="View event" onPress={() => router.push(`/event/${evId}`)} />
-          <Pill label={confirmed ? 'Change cycle' : 'Confirm cycle'} onPress={() => openPicker(true)} />
+          <Pill label={confirmed ? 'Change event week' : 'Confirm event week'} onPress={() => openPicker(true)} />
         </View>
       </View>
     </PanoramaBanner>
@@ -77,15 +77,18 @@ export function useTodayGroups() {
   return useMemo(() => groupToday(todayEventRows(events, now, { aceLordAnchorWeek: a, rotationAnchorWeek: r }, at), now), [events, now, a, r, at]);
 }
 
-function EventRowItem({ row, now, kind }: { row: TodayRow; now: Date; kind: 'live' | 'soon' | 'done' }) {
-  const right = kind === 'live' ? `ends in ${formatDuration(row.end.getTime() - now.getTime())}`
+export const ENDING_SOON_H = 6;
+export const LONG_RUN_H = 48;
+
+function EventRowItem({ row, now, kind }: { row: TodayRow; now: Date; kind: 'live' | 'soon' | 'done' | 'unknown' }) {
+  const right = kind === 'unknown' ? 'end time not recorded' : kind === 'live' ? `ends in ${formatDuration(row.end.getTime() - now.getTime())}`
     : kind === 'soon' ? `${hhmm(row.start)} UTC · in ${formatDuration(row.start.getTime() - now.getTime())}`
       : `ended ${hhmm(row.end)} UTC`;
   return (
     <Pressable accessibilityRole="link" onPress={() => router.push(`/event/${row.ev.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 6, minHeight: 40 }}>
       <Text style={[type.body, { flex: 1 }]} numberOfLines={1}>{row.ev.name}</Text>
       {row.allianceTime ? <Badge label="Alliance time" color={palette.gold} /> : null}
-      <Text style={[type.caption, { color: kind === 'live' ? palette.success : palette.textSecondary }]}>{right}</Text>
+      <Text style={[type.caption, { color: kind === 'live' ? (row.end.getTime() - now.getTime() <= ENDING_SOON_H * 3_600_000 ? palette.warning : palette.success) : palette.textSecondary }]}>{right}</Text>
     </Pressable>
   );
 }
@@ -95,12 +98,37 @@ export function TodayGroupsView({ part = 'all' }: { part?: 'current' | 'complete
   const g = useTodayGroups();
   const now = useNow(60_000);
   const [open, setOpen] = useState(false);
+  const [longOpen, setLongOpen] = useState(false);
   return (
     <View>
       {part !== 'completed' ? (
         <>
-          <SectionHeader title={`Live now (${g.live.length})`} icon={Radio} />
-          <Card>{g.live.length ? g.live.map((x) => <EventRowItem key={x.ev.id} row={x} now={now} kind="live" />) : <Text style={type.caption}>Nothing is running right now.</Text>}</Card>
+          {(() => {
+            // Documented thresholds: "ending soon" = ends within ENDING_SOON_H hours; "long-running" = a run longer than LONG_RUN_H hours.
+            // Urgency wins over long-running. Events with no recorded length are listed separately rather than given a made-up end.
+            const unknown = g.live.filter((x) => !x.ev.window && !x.ev.durationHours);
+            const known = g.live.filter((x) => !unknown.includes(x));
+            const ending = known.filter((x) => x.end.getTime() - now.getTime() <= ENDING_SOON_H * 3_600_000);
+            const long = known.filter((x) => !ending.includes(x) && x.end.getTime() - x.start.getTime() > LONG_RUN_H * 3_600_000);
+            const active = known.filter((x) => !ending.includes(x) && !long.includes(x));
+            return (<>
+              {ending.length ? (<><SectionHeader title={`Ending soon (${ending.length})`} subtitle={`Ends within ${ENDING_SOON_H} hours`} icon={Timer} />
+                <Card accent={palette.warning}>{ending.map((x) => <EventRowItem key={x.ev.id} row={x} now={now} kind="live" />)}</Card></>) : null}
+              <SectionHeader title={`Active now (${active.length + unknown.length})`} icon={Radio} />
+              <Card>{active.length || unknown.length ? (<>
+                {active.map((x) => <EventRowItem key={x.ev.id} row={x} now={now} kind="live" />)}
+                {unknown.map((x) => <EventRowItem key={x.ev.id} row={x} now={now} kind="unknown" />)}
+              </>) : <Text style={type.caption}>{g.live.length ? 'Everything running now is listed above or below.' : 'Nothing is running right now.'}</Text>}</Card>
+              {long.length ? (<>
+                <Pressable accessibilityRole="button" accessibilityState={{ expanded: longOpen }} onPress={() => setLongOpen(!longOpen)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.md, minHeight: 40 }}>
+                  {longOpen ? <ChevronDown size={16} color={palette.textSecondary} /> : <ChevronRight size={16} color={palette.textSecondary} />}
+                  <Text style={type.heading}>Long-running ({long.length})</Text>
+                  <Text style={type.caption}>runs longer than {LONG_RUN_H / 24} days</Text>
+                </Pressable>
+                {longOpen ? <Card accent={palette.textMuted}>{long.map((x) => <EventRowItem key={x.ev.id} row={x} now={now} kind="live" />)}</Card> : null}
+              </>) : null}
+            </>);
+          })()}
           <SectionHeader title={`Starting soon (${g.soon.length})`} subtitle="Times in server time (UTC)" icon={Timer} />
           <Card>{g.soon.length ? g.soon.map((x) => <EventRowItem key={x.ev.id} row={x} now={now} kind="soon" />) : <Text style={type.caption}>Nothing else starts before the daily reset.</Text>}</Card>
         </>

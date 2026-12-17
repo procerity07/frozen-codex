@@ -108,9 +108,10 @@ function Fade({ dir }: { dir: 'x' | 'y' }) {
 
 /** Welcome text. Only the countdown line re-renders every second. */
 function Copy({ big }: { big?: boolean }) {
-  const s = useAppStore(useShallow((x) => ({ name: x.realm?.lordName?.trim() || x.profiles.find((p) => p.id === x.activeProfile)?.name, citadel: x.citadel, troopFocus: x.troopFocus, anchor: x.aceLordAnchorWeek })));
+  const s = useAppStore(useShallow((x) => ({ name: x.realm?.lordName?.trim() || x.profiles.find((p) => p.id === x.activeProfile)?.name, citadel: x.citadel, troopFocus: x.troopFocus, anchor: x.aceLordAnchorWeek, realm: x.realm?.number, heroes: Object.keys(x.roster ?? {}).length, confirmed: x.cycleConfirmed })));
   const day = useNow(60_000);
-  const w = welcome({ name: s.name, citadelLevel: s.citadel?.from, citadelSet: s.citadel?.levelSet, troopFocus: s.troopFocus, cycle: cycleForDate(day, s.anchor) });
+  const returning = !!s.citadel?.levelSet || s.heroes > 0;
+  const w = welcome({ name: s.name, citadelLevel: s.citadel?.from, citadelSet: s.citadel?.levelSet, troopFocus: s.troopFocus, cycle: s.confirmed ? cycleForDate(day, s.anchor) : undefined, hour: day.getHours(), realm: s.realm, returning });
   return (
     <View style={{ gap: 4 }}>
       {w.heading ? (
@@ -160,7 +161,7 @@ function CycleLine() {
       style={({ focused }: { pressed: boolean; focused?: boolean }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, minHeight: 28, borderRadius: 6, borderWidth: focused ? 2 : 0, borderColor: palette.cyan })}>
       <CalendarSync size={14} color={cycle === 'Ace Lord' ? palette.gold : palette.cyan} />
       <Text style={[type.body, { color: cycle === 'Ace Lord' ? palette.gold : palette.cyan, textDecorationLine: 'underline' }]}>{`${cycle} · week ${week} of 4`}</Text>
-      {!s.confirmed ? <Text style={[type.caption, { color: palette.textSecondary }]}>(tap to confirm)</Text> : null}
+      {!s.confirmed ? <Text style={[type.caption, { color: palette.warning }]}>Expected · Confirm event week</Text> : null}
     </Pressable>
   );
 }

@@ -42,7 +42,7 @@ export function CitadelRoad({ from, levels }: { from: number; levels?: Record<st
         <Text style={[type.heading, { color: allReady ? palette.success : palette.gold }]}>Citadel {from + 1}</Text>
         <Text style={type.caption}>{allReady ? 'Buildings ready' : 'Requirements remaining'}</Text>
       </View>
-      {items.some((x) => x.state === 'unknown') ? <Text onPress={() => router.push('/tools/buildings')} style={[type.caption, { marginTop: space.sm, color: palette.cyan }]}>Enter building levels in My Buildings →</Text> : null}
+      {items.some((x) => x.state === 'unknown') ? <Text onPress={() => router.push('/tools/buildings')} style={[type.caption, { marginTop: space.sm, color: palette.cyan }]}>Enter building levels in Buildings →</Text> : null}
     </Card>
   );
 }
