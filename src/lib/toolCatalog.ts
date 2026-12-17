@@ -36,7 +36,7 @@ export const GROUPS: { title: string; tools: Tool[] }[] = [
     { label: 'Build the Codex', sub: 'Send screenshots of missing game data', icon: Database, href: '/tools/build-the-codex', keys: 'missing unverified data gaps contribute screenshot help verify' },
   ] },
   { title: 'App', tools: [
-    { label: 'My bonuses', sub: 'Buffs and speed bonuses for calculators', icon: Gauge, href: '/tools/bonuses', keys: 'bonus buff speed temporary preset research healing training construction time' },
+    { label: 'Time calculator', sub: 'Any build, research, training or healing time with your speed bonuses', icon: Gauge, href: '/tools/bonuses', keys: 'time duration speed calculator bonus buff speed temporary preset research healing training construction time' },
     { label: 'Settings', sub: 'Alerts, language, backup', icon: Settings, href: '/tools/settings', keys: 'backup import export language' },
     { label: 'My Castle', sub: 'Your account and stats', icon: Shield, href: '/profile' as Href, keys: 'account castle profile' },
   ] },

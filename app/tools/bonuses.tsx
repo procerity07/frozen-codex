@@ -4,7 +4,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { Copy, Plus, Trash2 } from 'lucide-react-native';
 import { palette, space, type } from '@/theme';
-import { Badge, Button, Card, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, Field, NumberField, Row, Screen, SectionHeader } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { adjustDuration, applyPreset, BONUS_CATEGORIES, CATEGORY, COST_RESOURCES, discordDuration, formatSeconds, makePreset, removeExpired, resetBonuses, resolve, validValue, type BonusCategory, type CostResource, type CustomBonus } from '@/lib/bonuses';
 import { BonusPanel, CONTEXT_OF, ORIGIN_COLOR, useBonusSettings, useResolved } from '@/components/domain/BonusPanel';
@@ -64,62 +64,11 @@ export default function Bonuses() {
   const base = d * 86400 + h * 3600 + m * 60;
   const dur = adjustDuration(base, r.total);
   const save = (b: CustomBonus) => { setSettings({ ...settings, custom: [...settings.custom.filter((x) => x.id !== b.id), b] }); setEditing(null); setAdding(false); };
-  const recordedKeys = BONUS_CATEGORIES.flatMap((c) => CATEGORY[c].recorded ? [[CATEGORY[c].label, CATEGORY[c].recorded!] as const] : []);
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: 'My bonuses' }} />
-      <Card>
-        <Text style={type.bodySecondary}>Bonuses used by the construction and training calculators. Add buffs you have running, or your own values, and switch them on or off. These stay on this device, are never part of your castle profile and never change the app's game data.</Text>
-      </Card>
-
-      <SectionHeader title="Recorded totals" subtitle="Lord Details totals saved in each calculator's bonus panel" />
-      <Card>
-        <Row gap={space.sm} style={{ alignItems: 'center' }}>
-          <Text style={[type.body, { flex: 1 }]}>Use recorded totals in calculators</Text>
-          <Switch value={settings.includeRecorded} onValueChange={(v) => setSettings({ ...settings, includeRecorded: v })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
-        </Row>
-        {recordedKeys.map(([label, k]) => <Text key={k} style={type.caption}>{label}: {recorded?.[k] !== undefined ? `+${recorded[k]}%` : 'not recorded (unknown)'}</Text>)}
-        <Text style={[type.caption, { marginTop: 4, color: palette.textMuted }]}>Lord Details totals already include heroes, VIP, research, gear and any buffs active when you copied them. When used, they replace the matching values typed into a calculator, so nothing counts twice.</Text>
-      </Card>
-
-      <SectionHeader title="My custom and temporary bonuses" />
-      <Card style={{ paddingVertical: space.xs }}>
-        {settings.custom.length ? settings.custom.map((b) => editing === b.id ? <View key={b.id} style={{ paddingVertical: space.sm }}><Editor initial={b} onSave={save} onCancel={() => setEditing(null)} /></View> : (
-          <Row key={b.id} gap={space.sm} style={{ paddingVertical: space.sm, alignItems: 'center', borderTopWidth: 1, borderTopColor: palette.border }}>
-            <Pressable style={{ flex: 1 }} onPress={() => setEditing(b.id)} accessibilityRole="button" accessibilityHint="Edit">
-              <Text style={[type.body, { opacity: b.enabled ? 1 : 0.5 }]}>{b.label} · {CATEGORY[b.category].kind === 'cost' ? '−' : '+'}{b.value}%{b.resource ? ` ${b.resource}` : ''}</Text>
-              <Text style={type.caption}>{CATEGORY[b.category].label}{b.expiresAt !== undefined ? (b.expiresAt > now ? ` · ${formatSeconds(Math.round((b.expiresAt - now) / 1000))} left` : ' · expired') : ''} · tap to edit</Text>
-            </Pressable>
-            <Badge label={b.expiresAt !== undefined ? 'Temporary' : 'Custom'} color={b.expiresAt !== undefined ? ORIGIN_COLOR.temporary : ORIGIN_COLOR.custom} />
-            <Switch value={b.enabled} onValueChange={(v) => setSettings({ ...settings, custom: settings.custom.map((x) => x.id === b.id ? { ...x, enabled: v } : x) })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
-            <Pressable onPress={() => setSettings({ ...settings, custom: settings.custom.filter((x) => x.id !== b.id) })} accessibilityLabel={`Remove ${b.label}`} hitSlop={8}><Trash2 size={16} color={palette.textMuted} /></Pressable>
-          </Row>
-        )) : <Text style={[type.caption, { paddingVertical: space.sm }]}>None yet.</Text>}
-        {adding ? <View style={{ paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.border }}><Editor onSave={save} onCancel={() => setAdding(false)} /></View>
-          : <View style={{ paddingVertical: space.sm }}><Button icon={Plus} variant="secondary" label="Add a bonus" onPress={() => setAdding(true)} /></View>}
-      </Card>
-
-      <SectionHeader title="Presets" subtitle="Save the bonuses above to switch back to them later" />
-      <Card>
-        <Row gap={space.sm} style={{ alignItems: 'flex-end' }}>
-          <View style={{ flex: 1 }}><Field label="Preset name" value={presetName} onChangeText={setPresetName} placeholder="e.g. Ace Lord Day 2" /></View>
-          <Button label="Save" disabled={!settings.custom.length || settings.presets.length >= 20} onPress={() => { setSettings({ ...settings, presets: [...settings.presets, makePreset(settings, newId(), presetName, Date.now())] }); setPresetName(''); }} />
-        </Row>
-        {settings.presets.map((p) => (
-          <Row key={p.id} gap={space.sm} style={{ paddingTop: space.sm, alignItems: 'center' }}>
-            <Text style={[type.body, { flex: 1 }]}>{p.name} <Text style={type.caption}>({p.bonuses.length} bonus{p.bonuses.length === 1 ? '' : 'es'})</Text></Text>
-            <Pressable onPress={() => setSettings(applyPreset(settings, p, Date.now(), (i) => `${newId()}${i}`))} accessibilityRole="button"><Text style={[type.body, { color: palette.cyan }]}>Use</Text></Pressable>
-            <Pressable onPress={() => setSettings({ ...settings, presets: settings.presets.filter((x) => x.id !== p.id) })} accessibilityLabel={`Delete preset ${p.name}`} hitSlop={8}><Trash2 size={16} color={palette.textMuted} /></Pressable>
-          </Row>
-        ))}
-        <Text style={[type.caption, { marginTop: space.sm }]}>Using a preset replaces your current custom bonuses. Temporary ones start again from now.</Text>
-      </Card>
-      <Pressable onPress={() => confirm('Reset bonuses?', 'Removes your custom and temporary bonuses and stops using recorded totals. Presets are kept.', () => setSettings(resetBonuses(settings)))} style={{ paddingVertical: space.md }} accessibilityRole="button">
-        <Text style={[type.body, { color: palette.danger, textAlign: 'center' }]}>Reset to default calculator values</Text>
-      </Pressable>
-
-      <SectionHeader title="Time with bonuses" subtitle="Any construction, research, training or healing time" />
+      <Stack.Screen options={{ title: 'Time calculator' }} />
+      <Text style={[type.bodySecondary, { marginBottom: space.sm }]}>Work out any construction, research, training or healing time with your speed bonuses.</Text>
       <Card>
         <ChipRow>{SPEEDS.map((c) => <Chip key={c} label={CATEGORY[c].label} active={c === cat} onPress={() => setCat(c)} />)}</ChipRow>
         <Row gap={space.sm} style={{ marginTop: space.sm }}>
@@ -142,6 +91,44 @@ export default function Bonuses() {
           <Button icon={Copy} variant="secondary" label="Copy for Discord" onPress={() => { Clipboard.setStringAsync(discordDuration(r, base, Date.now())).then(() => Alert.alert('Copied', 'Paste it into Discord. It holds only the times and bonuses, nothing about your account.')).catch(() => undefined); }} />
         </View>
       ) : null}
+      <CollapsibleSection id="time.custom" title="Temporary and custom bonuses" subtitle={settings.custom.length ? `${settings.custom.filter((b) => b.enabled && (b.expiresAt === undefined || b.expiresAt > now)).length} active · used by the matching calculators` : 'Buffs you have running, used by the matching calculators'} initiallyOpen={!!params.cat}>
+      <Card style={{ paddingVertical: space.xs }}>
+        {settings.custom.length ? settings.custom.map((b) => editing === b.id ? <View key={b.id} style={{ paddingVertical: space.sm }}><Editor initial={b} onSave={save} onCancel={() => setEditing(null)} /></View> : (
+          <Row key={b.id} gap={space.sm} style={{ paddingVertical: space.sm, alignItems: 'center', borderTopWidth: 1, borderTopColor: palette.border }}>
+            <Pressable style={{ flex: 1 }} onPress={() => setEditing(b.id)} accessibilityRole="button" accessibilityHint="Edit">
+              <Text style={[type.body, { opacity: b.enabled ? 1 : 0.5 }]}>{b.label} · {CATEGORY[b.category].kind === 'cost' ? '−' : '+'}{b.value}%{b.resource ? ` ${b.resource}` : ''}</Text>
+              <Text style={type.caption}>{CATEGORY[b.category].label}{b.expiresAt !== undefined ? (b.expiresAt > now ? ` · ${formatSeconds(Math.round((b.expiresAt - now) / 1000))} left` : ' · expired') : ''} · tap to edit</Text>
+            </Pressable>
+            <Badge label={b.expiresAt !== undefined ? 'Temporary' : 'Custom'} color={b.expiresAt !== undefined ? ORIGIN_COLOR.temporary : ORIGIN_COLOR.custom} />
+            <Switch value={b.enabled} onValueChange={(v) => setSettings({ ...settings, custom: settings.custom.map((x) => x.id === b.id ? { ...x, enabled: v } : x) })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+            <Pressable onPress={() => setSettings({ ...settings, custom: settings.custom.filter((x) => x.id !== b.id) })} accessibilityLabel={`Remove ${b.label}`} hitSlop={8}><Trash2 size={16} color={palette.textMuted} /></Pressable>
+          </Row>
+        )) : <Text style={[type.caption, { paddingVertical: space.sm }]}>None yet.</Text>}
+        {adding ? <View style={{ paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.border }}><Editor onSave={save} onCancel={() => setAdding(false)} /></View>
+          : <View style={{ paddingVertical: space.sm }}><Button icon={Plus} variant="secondary" label="Add a bonus" onPress={() => setAdding(true)} /></View>}
+      </Card>
+
+      </CollapsibleSection>
+      <CollapsibleSection id="time.presets" title="Bonus presets" subtitle={settings.presets.length ? `${settings.presets.length} saved` : 'Save your custom bonuses to switch back to them later'} initiallyOpen={false}>
+      <Card>
+        <Row gap={space.sm} style={{ alignItems: 'flex-end' }}>
+          <View style={{ flex: 1 }}><Field label="Preset name" value={presetName} onChangeText={setPresetName} placeholder="e.g. Ace Lord Day 2" /></View>
+          <Button label="Save" disabled={!settings.custom.length || settings.presets.length >= 20} onPress={() => { setSettings({ ...settings, presets: [...settings.presets, makePreset(settings, newId(), presetName, Date.now())] }); setPresetName(''); }} />
+        </Row>
+        {settings.presets.map((p) => (
+          <Row key={p.id} gap={space.sm} style={{ paddingTop: space.sm, alignItems: 'center' }}>
+            <Text style={[type.body, { flex: 1 }]}>{p.name} <Text style={type.caption}>({p.bonuses.length} bonus{p.bonuses.length === 1 ? '' : 'es'})</Text></Text>
+            <Pressable onPress={() => setSettings(applyPreset(settings, p, Date.now(), (i) => `${newId()}${i}`))} accessibilityRole="button"><Text style={[type.body, { color: palette.cyan }]}>Use</Text></Pressable>
+            <Pressable onPress={() => setSettings({ ...settings, presets: settings.presets.filter((x) => x.id !== p.id) })} accessibilityLabel={`Delete preset ${p.name}`} hitSlop={8}><Trash2 size={16} color={palette.textMuted} /></Pressable>
+          </Row>
+        ))}
+        <Text style={[type.caption, { marginTop: space.sm }]}>Using a preset replaces your current custom bonuses. Temporary ones start again from now.</Text>
+      </Card>
+      <Pressable onPress={() => confirm('Reset bonuses?', 'Removes your custom and temporary bonuses and stops using saved Lord Details totals. Presets are kept.', () => setSettings(resetBonuses(settings)))} style={{ paddingVertical: space.md }} accessibilityRole="button">
+        <Text style={[type.body, { color: palette.danger, textAlign: 'center' }]}>Reset to default calculator values</Text>
+      </Pressable>
+      </CollapsibleSection>
+
     </Screen>
   );
 }

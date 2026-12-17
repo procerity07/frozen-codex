@@ -80,25 +80,47 @@ export function UpgradeSuggestions({ heroes }: { heroes: Hero[] }) {
 export function SpeedupCalc({ needSeconds, label }: { needSeconds?: number; label?: string }) {
   const counts = useAppStore((s) => s.speedups);
   const set = useAppStore((s) => s.setSpeedup);
-  const mins = speedupMinutes(counts);
+  const mode = useAppStore((s) => s.speedupMode);
+  const setMode = useAppStore((s) => s.setSpeedupMode);
+  const quick = useAppStore((s) => s.speedupQuickMins);
+  const setQuick = useAppStore((s) => s.setSpeedupQuickMins);
+  // Only the selected method counts, so the two are never added together.
+  const mins = mode === 'quick' ? quick : speedupMinutes(counts);
   const have = mins * 60;
+  const d = Math.floor(quick / 1440), h = Math.floor((quick % 1440) / 60), m = quick % 60;
+  const setPart = (nd: number, nh: number, nm: number) => setQuick(nd * 1440 + nh * 60 + nm);
   return (
-    <CollapsibleSection title="Speedup inventory" icon={Hourglass} subtitle="Building or universal speedups you own" initiallyOpen={false}>
+    <CollapsibleSection id="speedups" title="Speedups you already have" icon={Hourglass} subtitle="Building or universal speedups" initiallyOpen={false}>
       <Card>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {SPEEDUP_SIZES.map((m) => (
-            <View key={m} style={{ width: '30%', minWidth: 90 }}>
-              <NumberField label={speedupLabel(m)} value={counts[String(m)] ?? 0} onChange={(n) => set(String(m), n)} />
+        <ChipRow>
+          <Chip label="Quick entry" active={mode === 'quick'} onPress={() => setMode('quick')} />
+          <Chip label="Itemised" active={mode === 'itemised'} onPress={() => setMode('itemised')} />
+        </ChipRow>
+        {mode === 'quick' ? (
+          <>
+            <Text style={[type.caption, { marginTop: space.sm }]}>Enter the total shown in your bag. Your itemised counts are kept.</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm }}>
+              <View style={{ flex: 1, minWidth: 80 }}><NumberField label="Days" value={d} onChange={(n) => setPart(n, h, m)} /></View>
+              <View style={{ flex: 1, minWidth: 80 }}><NumberField label="Hours" value={h} onChange={(n) => setPart(d, n, m)} /></View>
+              <View style={{ flex: 1, minWidth: 80 }}><NumberField label="Minutes" value={m} onChange={(n) => setPart(d, h, n)} /></View>
             </View>
-          ))}
-        </View>
+          </>
+        ) : (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm }}>
+            {SPEEDUP_SIZES.map((sz) => (
+              <View key={sz} style={{ width: '30%', minWidth: 90 }}>
+                <NumberField label={speedupLabel(sz)} value={counts[String(sz)] ?? 0} onChange={(n) => set(String(sz), n)} />
+              </View>
+            ))}
+          </View>
+        )}
         <Row style={{ marginTop: space.md, justifyContent: 'space-between' }}>
-          <Stat label="Total" value={formatDurationShort(have)} color={palette.cyan} />
-          {needSeconds ? <Stat label={label ?? 'Needed'} value={formatDurationShort(needSeconds)} align="right" /> : null}
+          <Stat label="Available" value={formatDurationShort(have)} color={palette.cyan} />
+          {needSeconds ? <Stat label={label ?? 'Required'} value={formatDurationShort(needSeconds)} align="right" /> : null}
         </Row>
         {needSeconds ? (
           <Text style={[type.body, { marginTop: space.sm, color: have >= needSeconds ? palette.success : palette.gold }]}>
-            {have >= needSeconds ? `Enough — ${formatDurationShort(have - needSeconds)} left over.` : `Short by ${formatDurationShort(needSeconds - have)} (${Math.floor((have / needSeconds) * 100)}% covered).`}
+            {have >= needSeconds ? `Enough — ${formatDurationShort(have - needSeconds)} left over.` : `Remaining: ${formatDurationShort(needSeconds - have)} (${Math.floor((have / needSeconds) * 100)}% covered).`}
           </Text>
         ) : null}
       </Card>

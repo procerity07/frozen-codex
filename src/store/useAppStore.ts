@@ -86,6 +86,10 @@ export interface AppState {
   soulficeChoice: Record<string, { quality: string; kind: string; enhancement: number; equipped?: boolean }>;
   /** Speedups the player owns, by size in minutes. */
   speedups: Record<string, number>;
+  speedupMode: 'itemised' | 'quick';
+  speedupQuickMins: number;
+  setSpeedupMode: (m: 'itemised' | 'quick') => void;
+  setSpeedupQuickMins: (n: number) => void;
   /** Saved march lineups, by id. Hero ids only, so they follow the player's own roster. */
   formations: Record<string, { name: string; troop: string; heroIds: string[]; at: number }>;
   saveFormation: (id: string, f: { name: string; troop: string; heroIds: string[] }) => void;
@@ -260,6 +264,8 @@ export const defaultState: PersistedState = {
   bonusBase: [],
   curioChoice: {},
   speedups: {},
+  speedupMode: 'itemised',
+  speedupQuickMins: 0,
   formations: {},
   wishlist: {},
   relocated: {},
@@ -344,6 +350,8 @@ export const useAppStore = create<AppState>()(
       moveFavouriteTool: (label, by) => set({ favouritesSet: true, favouriteTools: move(get().favouriteTools, label, by) }),
       setArmouryPrefs: (p) => set({ armouryPrefs: { ...DEFAULT_ARMOURY_PREFS, ...get().armouryPrefs, ...p } }),
       removeFormation: (id) => { const n = { ...get().formations }; delete n[id]; set({ formations: n }); },
+      setSpeedupMode: (m) => set({ speedupMode: m }),
+      setSpeedupQuickMins: (n) => set({ speedupQuickMins: Math.max(0, Math.floor(n) || 0) }),
       setSpeedup: (m, qty) => set({ speedups: { ...get().speedups, [m]: Math.max(0, Math.floor(qty) || 0) } }),
       setMyStat: (key, value) => set({ myStats: { ...get().myStats, [key]: value }, myStatsAt: { ...get().myStatsAt, [key]: Date.now() } }),
       clearMyStats: (keys) => { const m = { ...get().myStats }; const a = { ...get().myStatsAt }; for (const k of keys) { delete m[k]; delete a[k]; } set({ myStats: m, myStatsAt: a }); },

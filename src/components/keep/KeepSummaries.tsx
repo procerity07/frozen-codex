@@ -15,7 +15,7 @@ export function ResearchOverview() {
       <Text style={type.caption}>{b.institutePct ? `Research construction bonus entered: +${b.institutePct}%` : 'No research construction bonus entered.'}</Text>
       <Text style={type.caption}>Frozen Codex doesn't track individual research levels yet, so there is no research progress to show.</Text>
       <View style={{ flexDirection: 'row', gap: space.sm, marginTop: 4, flexWrap: 'wrap' }}>
-        <Button compact variant="secondary" label="My bonuses" onPress={() => router.push('/tools/bonuses')} />
+        <Button compact variant="secondary" label="Time calculator" onPress={() => router.push('/tools/bonuses')} />
         <Button compact variant="secondary" label="Institute level" onPress={() => router.push('/tools/buildings')} />
       </View>
     </View>

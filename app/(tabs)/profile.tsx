@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Settings, LayoutGrid } from 'lucide-react-native';
-import { MailGen } from '@/components/domain/BattleTools';
+import { Settings, LayoutGrid, Mail } from 'lucide-react-native';
 import { GameTabs } from '@/components/domain/GameUI';
 import { KeepScreen } from '@/components/keep/KeepScreen';
 import { AvatarPicker, ProfileAvatar } from '@/components/domain/ProfileAvatar';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
 import { ShareAccount } from '@/components/domain/ShareAccount';
-import { Button, Card, CollapsibleSection, Screen, haptic, FadeView } from '@/components/ui';
+import { Button, Row, Screen, SectionHeader, haptic, FadeView } from '@/components/ui';
 import { palette, space, type } from '@/theme';
 
 export default function ProfileScreen() {
@@ -42,13 +41,11 @@ export default function ProfileScreen() {
       {tab === 'overview' ? (<FadeView key="overview">
       <ShareAccount />
 
-      <CollapsibleSection title="Alliance" icon={LayoutGrid} initiallyOpen={false}>
-        <Card>
-          <Text style={type.bodySecondary}>Plan where every member's castle goes around the Fort.</Text>
-          <View style={{ marginTop: space.sm }}><Button icon={LayoutGrid} label="Open Hive Planner" onPress={() => router.push('/tools/hive')} /></View>
-        </Card>
-        <CollapsibleSection title="Alliance mail" subtitle="Ready-made messages for Discord or in-game mail" initiallyOpen={false}><MailGen /></CollapsibleSection>
-      </CollapsibleSection>
+      <SectionHeader title="Alliance tools" icon={LayoutGrid} />
+      <Row style={{ gap: space.sm, flexWrap: 'wrap' }}>
+        <Button compact variant="secondary" icon={LayoutGrid} label="Hive Planner" onPress={() => router.push('/tools/hive')} />
+        <Button compact variant="secondary" icon={Mail} label="Alliance Mail" onPress={() => router.push('/tools/alliance-mail')} />
+      </Row>
 
       </FadeView>) : null}
     </Screen>

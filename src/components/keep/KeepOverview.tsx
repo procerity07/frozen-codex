@@ -71,7 +71,7 @@ export const DISTRICTS: { id: string; name: string; does: string; icon: LucideIc
   { id: 'muster-ground', name: 'Muster Ground', does: 'March planner', icon: Flag, href: '/tools/march' },
   { id: 'scriptorium', name: 'Scriptorium', does: 'Guide library', icon: BookOpen, href: '/tools/guides?view=Guides' as Href },
   { id: 'celestial-chamber', name: 'Celestial Chamber', does: 'Bonds and hero tools', icon: Heart, href: '/heroes?view=Reference' as Href },
-  { id: 'counting-house', name: 'Bonus Ledger', does: 'Your speed and cost bonuses', icon: Gauge, href: '/tools/bonuses' },
+  { id: 'counting-house', name: 'Clock Tower', does: 'Time calculator', icon: Gauge, href: '/tools/bonuses' },
 ];
 
 export function KeepDistricts({ cols }: { cols: number }) {

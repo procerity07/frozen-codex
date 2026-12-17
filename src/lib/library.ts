@@ -475,7 +475,7 @@ export const TOOL_LINKS: Record<ToolLink, { label: string; sub: string; href: st
   training: { label: 'Troop training', sub: 'Cost and time to train troops', href: '/tools/training' },
   hive: { label: 'Hive Planner', sub: 'Plan your alliance hive', href: '/tools/hive' },
   allianceMail: { label: 'Alliance mail', sub: 'Ready-made messages', href: '/tools/alliance-mail' },
-  bonuses: { label: 'My bonuses', sub: 'Speed bonuses for calculators', href: '/tools/bonuses' },
+  bonuses: { label: 'Time calculator', sub: 'Times with your speed bonuses', href: '/tools/bonuses' },
   settings: { label: 'Settings', sub: 'Backup and restore', href: '/tools/settings' },
   'shop:alliance': { label: 'Alliance Shop', sub: 'Shop advisor', href: '/tools/guides?view=Shops&shop=alliance' },
   gifts: { label: 'Gift Codes', sub: 'Copy and redeem codes', href: '/tools/gift-codes' },

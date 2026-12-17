@@ -15,6 +15,8 @@ import { useNextSteps } from '@/components/domain/NextSteps';
 import { LiveDuration, haptic } from '@/components/ui';
 import { palette, radius, space, tint, type } from '@/theme';
 import { Empty, Section, TextAction } from './Section';
+import { useGoalRows } from '@/components/domain/GoalsCard';
+import { normaliseLayout, orderGoals } from '@/lib/homeLayout';
 
 const STEP_HREF = (key: string): string =>
   key === 'troop' ? '/profile' : key.startsWith('b.') ? '/tools/buildings' : key === 'citadel' ? '/tools/citadel' : key.startsWith('e.') ? `/progression?view=Equipment&armoury=${key.slice(2)}` : '/progression';
@@ -27,7 +29,12 @@ export function useFocusItems(): FocusItem[] {
   const s = useAppStore(useShallow((x) => ({ al: x.aceLordAnchorWeek, rot: x.rotationAnchorWeek, alliance: x.allianceTimes, claimed: x.claimedCodes })));
   const events = useEvents();
   const codes = useGiftCodes();
-  const steps = useNextSteps();
+  const allSteps = useNextSteps();
+  const goals = useGoalRows();
+  const layout = normaliseLayout(useAppStore((x) => x.homeLayout));
+  // My Kingdom already shows its primary goal; don't repeat the same task here.
+  const primary = layout.hidden.includes('kingdom') ? undefined : orderGoals(goals, layout)[0]?.key;
+  const steps = useMemo(() => allSteps.filter((x) => !primary || (x.key !== primary && x.key !== `e.${primary}`)), [allSteps, primary]);
   return useMemo(() => {
     const anchors = { aceLordAnchorWeek: s.al, rotationAnchorWeek: s.rot };
     const conf = new Map(events.map((e) => [e.id, e.confidence]));
