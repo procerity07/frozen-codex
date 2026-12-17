@@ -124,7 +124,7 @@ function Codex() {
             <Search size={16} color={palette.textMuted} />
             <View style={{ flex: 1 }}><Field placeholder="Search heroes, skills, sources" value={q} onChangeText={setQ} autoCorrect={false} accessibilityLabel="Search heroes" /></View>
           </View>
-          <ToolButton label={sheetCount ? `Filters (${sheetCount})` : 'Filters'} compactLabel={sheetCount ? String(sheetCount) : undefined} a11y={`Filters${sheetCount ? `, ${sheetCount} active` : ''}`} active={sheetCount > 0} onPress={() => setShowFilters(true)} icon={<SlidersHorizontal size={16} color={sheetCount ? palette.cyan : palette.textMuted} />} wide={contentW >= 520} />
+          <ToolButton label={sheetCount ? `Filters & sort (${sheetCount})` : 'Filters & sort'} compactLabel={sheetCount ? String(sheetCount) : undefined} a11y={`Filters${sheetCount ? `, ${sheetCount} active` : ''}`} active={sheetCount > 0} onPress={() => setShowFilters(true)} icon={<SlidersHorizontal size={16} color={sheetCount ? palette.cyan : palette.textMuted} />} wide={contentW >= 520} />
         </Row>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, flexWrap: contentW >= 760 ? 'nowrap' : 'wrap' }}>
           <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0, flexBasis: contentW >= 760 ? 0 : '100%' }}>
@@ -135,7 +135,6 @@ function Codex() {
             </ScrollView>
           </View>
           <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', marginLeft: 'auto' }}>
-            <SortMenu value={sort} onChange={(v) => setArtPrefs({ sort: v })} focus={focus} />
             <View accessibilityRole="radiogroup" accessibilityLabel="View" style={{ flexDirection: 'row', borderWidth: 1, borderColor: palette.border, borderRadius: 10, overflow: 'hidden' }}>
               <ModeBtn icon={LayoutGrid} label="Grid" on={mode === 'grid'} onPress={() => setArtPrefs({ gallery: 'standard', layout: 'grid' })} />
               <ModeBtn icon={List} label="List" on={mode === 'list'} onPress={() => setArtPrefs({ gallery: 'standard', layout: 'list' })} />
@@ -194,8 +193,10 @@ function Codex() {
         </View>
       )}
     />
-    <BottomSheet visible={showFilters} onClose={() => setShowFilters(false)} title="Filters" subtitle={sheetCount ? `${sheetCount} active` : 'Narrow the hero list'}>
+    <BottomSheet visible={showFilters} onClose={() => setShowFilters(false)} title="Filters & sort" subtitle={sheetCount ? `${sheetCount} active` : 'Narrow the hero list'}>
       <View style={{ gap: 6 }}>
+        <Text style={type.caption}>Sort</Text>
+        <ChipRow>{(['focus', 'name', 'rarity'] as HeroSort[]).map((k) => <Chip key={k} label={sortLabel(k, focus)} active={sort === k} onPress={() => setArtPrefs({ sort: k })} />)}</ChipRow>
         <Text style={type.caption}>Collection</Text>
         <ChipRow>
           <Chip label="Owned" active={own === 'owned'} color={palette.success} onPress={() => setOwn(own === 'owned' ? 'all' : 'owned')} />

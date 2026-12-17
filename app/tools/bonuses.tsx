@@ -91,7 +91,7 @@ export default function Bonuses() {
           <Button icon={Copy} variant="secondary" label="Copy for Discord" onPress={() => { Clipboard.setStringAsync(discordDuration(r, base, Date.now())).then(() => Alert.alert('Copied', 'Paste it into Discord. It holds only the times and bonuses, nothing about your account.')).catch(() => undefined); }} />
         </View>
       ) : null}
-      <CollapsibleSection id="time.custom" title="Temporary and custom bonuses" subtitle={settings.custom.length ? `${settings.custom.filter((b) => b.enabled && (b.expiresAt === undefined || b.expiresAt > now)).length} active · used by the matching calculators` : 'Buffs you have running, used by the matching calculators'} initiallyOpen={!!params.cat}>
+      <CollapsibleSection id="time.custom" title="Temporary and custom bonuses" subtitle={settings.custom.length ? `${settings.custom.filter((b) => b.enabled && (b.expiresAt === undefined || b.expiresAt > now)).length} active · used by the matching calculators` : 'Buffs you have running, used by the matching calculators'} initiallyOpen={!!params.cat} forceOpen={!!params.cat}>
       <Card style={{ paddingVertical: space.xs }}>
         {settings.custom.length ? settings.custom.map((b) => editing === b.id ? <View key={b.id} style={{ paddingVertical: space.sm }}><Editor initial={b} onSave={save} onCancel={() => setEditing(null)} /></View> : (
           <Row key={b.id} gap={space.sm} style={{ paddingVertical: space.sm, alignItems: 'center', borderTopWidth: 1, borderTopColor: palette.border }}>

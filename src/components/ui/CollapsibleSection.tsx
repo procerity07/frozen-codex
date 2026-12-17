@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { LayoutAnimation, Pressable, View } from 'react-native';
 import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { palette } from '@/theme';
@@ -8,7 +8,9 @@ import { useAppStore } from '@/store/useAppStore';
 
 /** A section header you can tap to fold its content away. */
 /** Pass `open` and `onOpenChange` to control it from outside (e.g. open it from another card). */
-export function CollapsibleSection({ title, subtitle, icon, right, initiallyOpen = true, id, open: openProp, onOpenChange, children }: {
+export function CollapsibleSection({ title, subtitle, icon, right, initiallyOpen = true, id, open: openProp, onOpenChange, forceOpen, children }: {
+  /** A deep link asked for this section: open it even if the player closed it before. */
+  forceOpen?: boolean;
   /** Stable id: remembers on this device whether the player left the section open or closed. */
   id?: string;
   title: string; subtitle?: string; icon?: LucideIcon; right?: ReactNode; initiallyOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void; children: ReactNode;
@@ -20,6 +22,11 @@ export function CollapsibleSection({ title, subtitle, icon, right, initiallyOpen
     const n = f(open); setOpenState(n); onOpenChange?.(n);
     if (id) useAppStore.setState((st) => ({ openSections: { ...st.openSections, [id]: n } }));
   };
+  useEffect(() => {
+    if (!forceOpen) return;
+    setOpenState(true);
+    if (id) useAppStore.setState((st) => ({ openSections: { ...st.openSections, [id]: true } }));
+  }, [forceOpen, id]);
   const Chevron = open ? ChevronDown : ChevronRight;
   return (
     <View>

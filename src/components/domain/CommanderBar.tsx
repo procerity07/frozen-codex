@@ -6,16 +6,21 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Clock, RotateCcw, Search } from 'lucide-react-native';
 import { router } from 'expo-router';
-import { palette, radius, space, type } from '@/theme';
+import { palette, radius, space, troopColors, type } from '@/theme';
+import type { TroopFocus } from '@/types/game';
 import { cycleForDate, formatDuration, msUntilUtcMidnight, utcClock } from '@/lib/time';
 import { useAppStore } from '@/store/useAppStore';
 import { useUi } from '@/store/useUi';
 import { useNow } from '@/store/useNow';
-import { haptic } from '@/components/ui';
+import { TroopEmblem, haptic } from '@/components/ui';
+
+const FOCI: TroopFocus[] = ['Infantry', 'Cavalry', 'Archer', 'All'];
 
 function CommanderBarImpl() {
   const insets = useSafeAreaInsets();
   const now = useNow(1000);
+  const focus = useAppStore((s) => s.troopFocus);
+  const setFocus = useAppStore((s) => s.setTroopFocus);
   const anchor = useAppStore((s) => s.aceLordAnchorWeek);
   const cycle = cycleForDate(now, anchor);
   const desktop = useDesktop();
@@ -50,10 +55,32 @@ function CommanderBarImpl() {
         <Pressable onPress={() => { haptic(); router.push('/tools/search'); }} accessibilityRole="button" accessibilityLabel="Search everything" hitSlop={8} style={st.searchBtn}>
           <Search size={16} color={palette.cyan} />
         </Pressable>
+        {folded ? (
+          <Pressable onPress={() => useUi.getState().setBarCompact(false)} accessibilityRole="button" accessibilityLabel={`Troop focus: ${focus}. Show troop choices`} style={[st.mini, { borderColor: troopColors[focus] }]}>
+            <TroopEmblem type={focus} size={14} />
+          </Pressable>
+        ) : null}
         <View style={[st.cycle, { borderColor: cycle === 'Ace Lord' ? palette.goldLine : palette.cyanLine }, hide]} {...a11yHide}>
           <Text style={[st.cycleText, { color: cycle === 'Ace Lord' ? palette.gold : palette.cyan }]} numberOfLines={1}>{cycle}</Text>
         </View>
       </View>
+      {folded ? null : <View style={st.focusRow} accessibilityRole="radiogroup" accessibilityLabel="Main troop focus">
+        {FOCI.map((f) => {
+          const active = f === focus;
+          return (
+            <Pressable
+              key={f}
+              onPress={() => { haptic(); setFocus(f); }}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: active }}
+              style={[st.focus, active && { borderColor: troopColors[f], backgroundColor: palette.modal }]}
+            >
+              <TroopEmblem type={f} size={16} />
+              <Text style={[st.focusText, active && { color: palette.text }]} numberOfLines={1}>{f}</Text>
+            </Pressable>
+          );
+        })}
+      </View>}
     </View>
   );
 }
@@ -72,6 +99,7 @@ const st = StyleSheet.create({
   reset: { ...type.numberSmall, color: palette.gold, fontSize: 13 },
   cycle: { borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3, maxWidth: 96 },
   cycleText: { fontSize: 11, fontWeight: '700' },
+  focusRow: { flexDirection: 'row', gap: 6, marginTop: space.sm },
   focus: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, height: 32, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.border },
   focusText: { fontSize: 12, fontWeight: '600', color: palette.textMuted },
 });

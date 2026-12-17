@@ -1,3 +1,4 @@
+import { BuildingDirectory } from '@/components/keep/KeepBuildings';
 import { DevTabs } from '@/components/domain/DevTabs';
 import { KeepLink } from '@/components/keep/KeepLink';
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
@@ -67,6 +68,8 @@ export default function MyBuildings() {
         </Card>
       </CollapsibleSection>) : null}
 
+      <SectionHeader title="Targets and next upgrades" subtitle="Every building, its target for your next Citadel and its next upgrade" />
+      <Card><BuildingDirectory /></Card>
       <SectionHeader title="All buildings" subtitle="Where you have several, enter the lowest one" />
       {rows.map((r) => (
         <Card key={r.b.id} style={{ padding: space.md, opacity: r.unlocked ? 1 : 0.5 }}>

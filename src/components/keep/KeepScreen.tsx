@@ -120,7 +120,19 @@ export function KeepScreen() {
     </View>
   );
   const development = <Panel id="development" title="Current Development" icon={Target} foldable={false}><CurrentDevelopment wide={wide} /></Panel>;
-  const overview = <Panel id="overview" title="Kingdom Overview" icon={BarChart3} foldable={false}><KeepOverview cols={wide ? 2 : phone ? 2 : 4} /></Panel>;
+  const keepState = useKeep();
+  const setKeep = useAppStore((s) => s.setKeep);
+  const legacyOpen = keepState.folded.includes('legacy');
+  const overview = (
+    <Panel id="overview" title="Kingdom Overview" icon={BarChart3} foldable={false}>
+      <KeepOverview cols={wide ? 2 : phone ? 2 : 4} />
+      {legacyOpen ? null : (
+        <Pressable onPress={() => setKeep({ folded: [...keepState.folded, 'legacy'] })} accessibilityRole="button" style={{ minHeight: 36, justifyContent: 'center' }}>
+          <Text style={[type.caption, { color: palette.cyan, fontWeight: '600' }]}>History, achievements and charts ›</Text>
+        </Pressable>
+      )}
+    </Panel>
+  );
   const districts = <Panel id="districts" title="Kingdom Districts" icon={Map} foldable={fold} subtitle="Each opens the tool for that part of your kingdom"><KeepDistricts cols={phone ? 2 : 3} /></Panel>;
   const court = <Panel id="court" title="The Royal Court" icon={Crown} foldable={fold}><RoyalCourt wide={wide} /></Panel>;
   // Loaded only when opened: achievements, chronicle and charts.

@@ -1,3 +1,4 @@
+import { BottomSheet, Button } from '@/components/ui';
 /**
  * The Living Kingdom: Home's welcome banner. One state at a time (morning, afternoon, evening, night) chosen from
  * the server clock; the text is real native text on a navy panel, so it stays readable if both media fail.
@@ -42,26 +43,27 @@ export const KingdomBanner = memo(function KingdomBanner({ onCustomise }: { onCu
   const width = w || Math.max(320, winW - 290);
 
   const art = <KingdomArt phase={phase} motion={motion} instant={reduced} onPlaying={setPlaying} onFailed={() => setFailed(true)} />;
-  // Bottom-right controls: Customise Home (always) and the motion toggle (when video is available). Separate targets.
+  // One discreet menu for the secondary controls: Customise Home, Edit castle, scenery motion and the tour.
+  const [menu, setMenu] = useState(false);
   const toggle = (
-    <View style={{ position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', gap: 8 }}>
-      {onCustomise ? (
-        <Pressable onPress={onCustomise} accessibilityRole="button" accessibilityLabel="Customise Home" hitSlop={6}
-          style={({ pressed, focused }: { pressed: boolean; focused?: boolean }) => ({ height: 36, minWidth: 36, paddingHorizontal: 10, borderRadius: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-            backgroundColor: pressed ? 'rgba(10,20,40,0.95)' : 'rgba(10,20,40,0.7)', borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : GOLD_BORDER })}>
-          <SlidersHorizontal size={14} color={palette.gold} />
-          <Text style={[type.caption, { color: IVORY, fontWeight: '600' }]}>Customise</Text>
-        </Pressable>
-      ) : null}
-      {failed ? null : (
-        <Pressable onPress={() => setPref(toggleMotion(pref, stillsByDefault))} accessibilityRole="button" accessibilityLabel={motionLabel(motion).replace('event', 'kingdom')} hitSlop={6}
-          style={({ pressed, focused }: { pressed: boolean; focused?: boolean }) => ({ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
-            backgroundColor: pressed ? 'rgba(10,20,40,0.95)' : 'rgba(10,20,40,0.6)', borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : GOLD_BORDER })}>
-          {motion ? <Pause size={14} color={palette.gold} /> : <Play size={14} color={palette.gold} />}
-        </Pressable>
-      )}
+    <View style={{ position: 'absolute', right: 10, bottom: 10 }}>
+      <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Home options" hitSlop={6}
+        style={({ pressed, focused }: { pressed: boolean; focused?: boolean }) => ({ height: 36, minWidth: 36, paddingHorizontal: 10, borderRadius: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+          backgroundColor: pressed ? 'rgba(10,20,40,0.95)' : 'rgba(10,20,40,0.7)', borderWidth: focused ? 2 : 1, borderColor: focused ? palette.cyan : GOLD_BORDER })}>
+        <SlidersHorizontal size={14} color={palette.gold} />
+        <Text style={[type.caption, { color: IVORY, fontWeight: '600' }]}>Options</Text>
+      </Pressable>
+      <BottomSheet visible={menu} onClose={() => setMenu(false)} title="Home options" heightRatio={0.5}>
+        <View style={{ gap: space.sm }}>
+          {onCustomise ? <Button variant="secondary" label="Customise Home" onPress={() => { setMenu(false); onCustomise(); }} /> : null}
+          <Button variant="secondary" label="Edit castle" onPress={() => { setMenu(false); router.push('/profile' as never); }} />
+          {failed ? null : <Button variant="secondary" label={motion ? 'Pause scenery' : 'Play scenery'} onPress={() => setPref(toggleMotion(pref, stillsByDefault))} />}
+          <Button variant="secondary" label="Show me around" onPress={() => { setMenu(false); useUi.getState().openTour(); }} />
+        </View>
+      </BottomSheet>
     </View>
   );
+
   void playing;
 
   if (desktop) {
@@ -126,11 +128,6 @@ function Copy({ big }: { big?: boolean }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: space.md }}>
         <ResetLine />
         <CycleLine />
-        <Pressable onPress={() => router.push('/profile' as never)} accessibilityRole="link" accessibilityLabel="Edit castle details" hitSlop={6}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6, minHeight: 28 }}>
-          <Pencil size={12} color={palette.textSecondary} />
-          <Text style={[type.caption, { color: palette.textSecondary }]}>Edit castle</Text>
-        </Pressable>
       </View>
     </View>
   );
@@ -158,7 +155,7 @@ function CycleLine() {
   const week = rotationWeek(now, s.rot);
   return (
     <Pressable onPress={() => open(true)} accessibilityRole="button" accessibilityLabel={`${cycle} week, rotation week ${week} of 4${s.confirmed ? '' : ', not confirmed yet'}. Change event cycle`} hitSlop={6}
-      style={({ focused }: { pressed: boolean; focused?: boolean }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, minHeight: 28, borderRadius: 6, borderWidth: focused ? 2 : 0, borderColor: palette.cyan })}>
+      style={({ focused }: { pressed: boolean; focused?: boolean }) => ({ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, maxWidth: '100%', alignItems: 'center', gap: 6, marginTop: 6, minHeight: 28, borderRadius: 6, borderWidth: focused ? 2 : 0, borderColor: palette.cyan })}>
       <CalendarSync size={14} color={cycle === 'Ace Lord' ? palette.gold : palette.cyan} />
       <Text style={[type.body, { color: cycle === 'Ace Lord' ? palette.gold : palette.cyan, textDecorationLine: 'underline' }]}>{`${cycle} · week ${week} of 4`}</Text>
       {!s.confirmed ? <Text style={[type.caption, { color: palette.warning }]}>Expected · Confirm event week</Text> : null}

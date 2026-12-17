@@ -5,7 +5,7 @@ import { ALL_TOOLS, RENAMED, type Tool } from '@/lib/toolCatalog';
 /** Tools opened recently on this device, newest first. Kept on the device only, never synced or backed up. */
 const KEY = 'frozen-codex-recent-tools';
 interface Recent { label: string; at: number }
-interface RecentState { list: Recent[]; note: (path: string) => void; remove: (label: string) => void; clear: () => void }
+interface RecentState { list: Recent[]; note: (path: string) => void; noteLabel: (label: string) => void; remove: (label: string) => void; clear: () => void }
 
 const pathOf = (t: Tool) => String(t.href).split('?')[0]!;
 
@@ -13,6 +13,13 @@ export const useRecentTools = create<RecentState>((set, get) => ({
   list: [],
   remove: (label) => { const list = get().list.filter((r) => r.label !== label); set({ list }); AsyncStorage.setItem(KEY, JSON.stringify(list)).catch(() => undefined); },
   clear: () => { set({ list: [] }); AsyncStorage.setItem(KEY, '[]').catch(() => undefined); },
+  /** For tools whose screen is shared (e.g. /progression views), recorded by label. */
+  noteLabel: (label) => {
+    if (!ALL_TOOLS.some((t) => t.label === label)) return;
+    const list = [{ label, at: Date.now() }, ...get().list.filter((r) => r.label !== label)].slice(0, 6);
+    set({ list });
+    AsyncStorage.setItem(KEY, JSON.stringify(list)).catch(() => undefined);
+  },
   note: (path) => {
     if (!path.startsWith('/tools/')) return;
     const tool = ALL_TOOLS.find((t) => pathOf(t) === path && t.label !== 'Search');

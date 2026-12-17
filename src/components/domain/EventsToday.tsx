@@ -81,6 +81,7 @@ export const ENDING_SOON_H = 6;
 export const LONG_RUN_H = 48;
 
 function EventRowItem({ row, now, kind }: { row: TodayRow; now: Date; kind: 'live' | 'soon' | 'done' | 'unknown' }) {
+  const tracked = useAppStore((s) => !!s.alarms?.[row.ev.id]);
   const right = kind === 'unknown' ? 'end time not recorded' : kind === 'live' ? `ends in ${formatDuration(row.end.getTime() - now.getTime())}`
     : kind === 'soon' ? `${hhmm(row.start)} UTC · in ${formatDuration(row.start.getTime() - now.getTime())}`
       : `ended ${hhmm(row.end)} UTC`;
@@ -88,7 +89,8 @@ function EventRowItem({ row, now, kind }: { row: TodayRow; now: Date; kind: 'liv
     <Pressable accessibilityRole="link" onPress={() => router.push(`/event/${row.ev.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 6, minHeight: 40 }}>
       <Text style={[type.body, { flex: 1 }]} numberOfLines={1}>{row.ev.name}</Text>
       {row.allianceTime ? <Badge label="Alliance time" color={palette.gold} /> : null}
-      <Text style={[type.caption, { color: kind === 'live' ? (row.end.getTime() - now.getTime() <= ENDING_SOON_H * 3_600_000 ? palette.warning : palette.success) : palette.textSecondary }]}>{right}</Text>
+      {tracked ? <Badge label="Alarm set" color={palette.gold} /> : null}
+      <Text style={[type.caption, { color: kind === 'live' ? (row.end.getTime() - now.getTime() <= ENDING_SOON_H * 3_600_000 ? palette.warning : palette.success) : kind === 'soon' ? palette.cyan : palette.textMuted }]}>{right}</Text>
     </Pressable>
   );
 }

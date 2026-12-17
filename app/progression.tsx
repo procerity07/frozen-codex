@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { DevTabs } from '@/components/domain/DevTabs';
+import { useRecentTools } from '@/store/useRecentTools';
 import { ascendCosts } from '@/data/seed/progression';
 import { PIECES, RUNE_NAMES, SLOTS, TOTEM_TROOP, forTroop, pickFocus, pieceKey } from '@/lib/equipFocus';
 import { Castle, Calculator, Feather, Gem, Pencil, ScanLine, Shield, Sparkles } from 'lucide-react-native';
@@ -17,7 +18,6 @@ import type { CitadelLevel } from '@/types/game';
 import { palette, space, troopColors, type } from '@/theme';
 import { Accordion, Badge, Button, Stepper, Card, Chip, ChipRow, CollapsibleSection, ConfidenceNote, DetailView, NumberField, Row, Screen, SectionHeader, Stat, Table, TroopEmblem, haptic } from '@/components/ui';
 import { citadelIsSet } from '@/lib/citadelSet';
-import { TroopFocusControl } from '@/components/domain/TroopFocusControl';
 import { useAppStore } from '@/store/useAppStore';
 import { BUILDING_ID, fmt, fmtFull, planCitadel } from '@/lib/calculators';
 import { RES_LABEL, costLine } from '@/components/domain/NextUpgrades';
@@ -29,6 +29,8 @@ type View_ = (typeof VIEWS)[number];
 /** Growth is no longer a tab: each view is its own destination, reached from Tools and contextual links. */
 const TITLE: Record<View_, string> = { 'Citadel & Buildings': 'Kingdom Development', Equipment: 'Royal Armoury', 'Dragon & Glory': 'Dragon & Glory' };
 
+const TOOL_LABEL: Record<View_, string> = { 'Citadel & Buildings': 'Building reference', Equipment: 'Royal Armoury', 'Dragon & Glory': 'Dragon & Glory' };
+
 const relevant = (focus: TroopFocus, f: TroopFocus | string) => focus === 'All' || f === focus || f === 'All';
 
 export default function ProgressionScreen() {
@@ -36,11 +38,11 @@ export default function ProgressionScreen() {
   const [view, setView] = useState<View_>('Citadel & Buildings');
   useEffect(() => { if (params.view && (VIEWS as readonly string[]).includes(params.view)) setView(params.view as View_); }, [params.view]);
   const focus = useAppStore((s) => s.troopFocus);
+  useEffect(() => { useRecentTools.getState().noteLabel(TOOL_LABEL[view]); }, [view]);
   return (
     <Screen scrollTop>
       <Stack.Screen options={{ title: TITLE[view] }} />
       {view === 'Citadel & Buildings' ? <DevTabs current="reference" /> : null}
-      <TroopFocusControl />
       {view === 'Citadel & Buildings' && <DetailView essential={<MyProgressCard />} advanced={<CitadelView />} advancedLabel="Citadel levels, building costs and what each building does" />}
       {view === 'Equipment' && <RoyalArmoury initial={params.armoury} detailed={(k) => (k === 'gear' ? <GearView focus={focus} /> : k === 'rune' ? <RunesView focus={focus} /> : k === 'totem' ? <TotemsView focus={focus} /> : <HolystonesView />)} />}
       {view === 'Dragon & Glory' && <DetailView essential={<DragonView focus={focus} part="summary" />} advanced={<><DragonView focus={focus} part="details" /><GloryView focus={focus} /></>} advancedLabel="Draconic Stones, Lair cost cuts and Building Glory" />}

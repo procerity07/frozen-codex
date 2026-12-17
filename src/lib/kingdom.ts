@@ -38,7 +38,7 @@ export interface WelcomeInput {
   hour?: number; realm?: string; returning?: boolean;
 }
 /** Local time-of-day greeting. */
-export const timeGreeting = (h: number) => (h < 5 ? 'GOOD EVENING' : h < 12 ? 'GOOD MORNING' : h < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING');
+export const timeGreeting = (h: number) => (h < 5 ? 'WELCOME BACK' : h < 12 ? 'GOOD MORNING' : h < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING');
 export interface Welcome { greeting: string; heading?: string; meta: string[] }
 
 /** Builds the banner text. Unknown values are left out rather than invented. */
