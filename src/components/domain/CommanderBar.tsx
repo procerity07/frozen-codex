@@ -2,6 +2,7 @@ import { memo, useState } from 'react';
 import { useDesktop } from '@/lib/layout';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
+import { SettingsButton } from '@/components/domain/SettingsButton';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Clock, RotateCcw, Search } from 'lucide-react-native';
@@ -28,7 +29,10 @@ function CommanderBarImpl() {
   const profName = useAppStore((s) => s.profiles.find((p) => p.id === s.activeProfile)?.name);
   // Home's banner already shows the reset and cycle: keep their space (no jumping) but hide them while it's visible.
   const dup = useUi((s) => s.homeBannerVisible);
-  const narrow = useWindowDimensions().width < 360;
+  const width = useWindowDimensions().width;
+  const narrow = width < 360;
+  // Room for the Settings cog on phones: drop the small "server" / "reset" captions under 420 px.
+  const tight = !desktop && width < 420;
   const folded = useUi((s) => s.barCompact) && !desktop;
   const hide = dup ? { opacity: 0 } : null;
   const a11yHide = dup ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const, 'aria-hidden': true } : {};
@@ -39,12 +43,12 @@ function CommanderBarImpl() {
         <View style={st.clockBlock}>
           {narrow && folded ? null : <Clock size={14} color={palette.cyan} />}
           <Text style={[st.clock, narrow && { fontSize: 15 }]} accessibilityLabel="Server time UTC">{utcClock(now)}</Text>
-          {narrow || folded ? null : <Text style={st.utc}>server</Text>}
+          {narrow || folded || tight ? null : <Text style={st.utc}>server</Text>}
         </View>
         <View style={[st.resetBlock, hide]} {...a11yHide}>
           {narrow && folded ? null : <RotateCcw size={13} color={palette.gold} />}
           <Text style={st.reset} accessibilityLabel="Time until daily reset">{formatDuration(msUntilUtcMidnight(now))}</Text>
-          {narrow || folded ? null : <Text style={st.utc}>reset</Text>}
+          {narrow || folded || tight ? null : <Text style={st.utc}>reset</Text>}
         </View>
         {desktop && profName ? (
           <Pressable onPress={() => setProfOpen(true)} accessibilityRole="button" accessibilityLabel={`Profile: ${profName}. Switch profile`} style={st.cycle}>
@@ -63,6 +67,8 @@ function CommanderBarImpl() {
         <View style={[st.cycle, { borderColor: cycle === 'Ace Lord' ? palette.goldLine : palette.cyanLine }, hide]} {...a11yHide}>
           <Text style={[st.cycleText, { color: cycle === 'Ace Lord' ? palette.gold : palette.cyan }]} numberOfLines={1}>{cycle}</Text>
         </View>
+        {/* Phones only: the desktop sidebar has its own Settings link. */}
+        {desktop ? null : <SettingsButton />}
       </View>
       {folded ? null : <View style={st.focusRow} accessibilityRole="radiogroup" accessibilityLabel="Main troop focus">
         {FOCI.map((f) => {
