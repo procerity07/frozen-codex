@@ -226,7 +226,10 @@ const runeUpgradeCosts: UpgradeCostRow[] = [
  * Level 1: zero placeholder; no cost supplied.
  * Level 13: 1,800 essence.
  * Level 21: 16,000 essence.
- * Levels 22–40: +4,000 essence per level.
+ * Levels 22–40: +4,000 essence per level (an extrapolation, not in-game values).
+ * In-game check (8★ Eagle Totem, Dec 2026): +26 → +27 needs 340,000 bar points (34,000 1★ Essence), power 2,520,000 → 2,720,000,
+ * each stat +189.2% → +201.2%; +27 → +28 needs 350,000 (35,000), power 2,720,000 → 2,920,000, each stat +201.2% → +213.2%.
+ * Levels 27 and 28 now use those values. The other extrapolated levels (22–26, 29–40) look too high and are not verified.
  *
  * Separate ascension requirements are not included.
  */
@@ -259,8 +262,8 @@ const totemUpgradeCosts: UpgradeCostRow[] = [
   { level: 24, essence: 28_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 25, essence: 32_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 26, essence: 36_000, spinel: 0, crystal: 0, arcaneCore: 0 },
-  { level: 27, essence: 40_000, spinel: 0, crystal: 0, arcaneCore: 0 },
-  { level: 28, essence: 44_000, spinel: 0, crystal: 0, arcaneCore: 0 },
+  { level: 27, essence: 34_000, spinel: 0, crystal: 0, arcaneCore: 0 },
+  { level: 28, essence: 35_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 29, essence: 48_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 30, essence: 52_000, spinel: 0, crystal: 0, arcaneCore: 0 },
 
