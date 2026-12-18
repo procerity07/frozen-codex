@@ -56,6 +56,9 @@ interface CitadelRow {
 /**
  * All costs and base build times: community wiki Citadel page (checked 2026-11-25), confirmed against an in-game
  * Citadel 26→27 screen (cost after −5% and flat cuts, and time at +40% speed, both match exactly).
+ * Citadel 42→43 also confirmed in-game (Dec 2026): with −30% and flat Builders Set cuts (−14.4M food, −7.2M wood, −3.0M stone,
+ * −1.44M iron) the screen shows 374M / 150M / 43.6M / 21.8M and 7,279 Gold Statues (10,400 −30%), matching this table within rounding;
+ * Ancient Tome 75.0K, Glory Codex and Apocalypse Codex 1,500 each, and Wall, War Hall, Institute and Infantry Camp Lv. 42 also match.
  * Building requirements come from the player's table.
  */
 /** Levels 31–40: Ancient Tome, Astronomy Tome, Glory Codex and Gold Statue from the community wiki Citadel page (checked 2026-11-25); levels 36–40 food/wood/stone/iron also from the wiki (they replace 5%-per-level estimates). */
@@ -163,8 +166,8 @@ export const gearStages: GearStage[] = [
   { name: 'Ascension', material: 'Gear Energy Spinel & Crystal', description: 'Raises the level cap and quality tier.' },
   { name: 'Modification', material: 'Modification Stones', description: 'Rerolls secondary stats — lock the troop type you main.' },
   { name: 'Refinement', material: 'Refinement Crests', description: 'Flat Lethality/HP bonuses. Crests score on Ace Lord Day 5.' },
-  { name: 'Builders Set', material: 'Set pieces', description: 'Cuts the resource cost of building upgrades (player guides).' },
-  { name: 'Tech Set', material: 'Set pieces', description: 'Cuts the resource cost of research by a flat amount and a percentage; at 6★ it also cuts Inscription costs (player guides).' },
+  { name: 'Builders Set', material: 'Set pieces', description: 'Cuts the resource cost of building upgrades. In-game example (Dec 2026): −30% food, wood, stone and iron plus flat −14.4M food, −7.2M wood, −3.0M stone, −1.44M iron, and −30% Gold Statue cost. The Citadel upgrade screen says 7★ Builder gear raises the four resource cuts to −40%.' },
+  { name: 'Tech Set', material: 'Set pieces', description: 'Cuts the resource cost of research by a flat amount and a percentage; at 6★ it also cuts Inscription costs (player guides). In-game example (Dec 2026, gear attributes window): research −18% food, wood, stone and iron plus flat −6M food, −12M wood, −1.2M stone, −300K iron, and −30% Inscription cost.' },
   { name: 'Enhancement Master', material: 'Gear Essence', description: 'An extra bonus that unlocks once enough gear pieces reach a set enhancement level (player guide).' },
 ];
 
