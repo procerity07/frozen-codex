@@ -195,7 +195,7 @@ function CostTable({ rows, kind, about }: { rows: UpgradeCostRow[]; kind: string
         </View>
         <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Star promotion (Spinel + Crystal per star)</Text>
         {[2, 3, 4, 5, 6, 7].filter((f) => f >= base).map((f) => { const st = ascendCosts[kind]?.steps[f]; const mineN = keys.filter((k) => c.pieceStars?.[k] === f).length; return (
-          <Text key={f} style={[type.body, { color: st ? palette.text : palette.textMuted }]}>{`${f}★ → ${f + 1}★: ${st ? `${st.spinel.toLocaleString()} Spinel${st.crystal ? ` + ${st.crystal} Crystal` : ''}` : 'not known yet'}${mineN ? `  · ${mineN} of yours` : ''}`}</Text>
+          <Text key={f} style={[type.body, { color: st ? palette.text : palette.textMuted }]}>{`${f}★ → ${f + 1}★: ${st ? `${st.spinel.toLocaleString()} ${st.item ?? 'Spinel'}${st.crystal ? ` + ${st.crystal} Crystal` : ''}` : 'not known yet'}${mineN ? `  · ${mineN} of yours` : ''}`}</Text>
         ); })}
         <Chip label="Build the Codex" onPress={() => router.push('/tools/build-the-codex')} />
       </CollapsibleSection>

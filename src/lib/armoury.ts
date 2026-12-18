@@ -122,7 +122,8 @@ export interface StarStep { from: number; bill: Bill; known: boolean }
 /** Star promotion from `from`★ to from+1★, from the in-game Ascend screens. Unknown steps stay unknown. */
 export function starStep(p: Piece, from: number): StarStep {
   const s = ascendCosts[p.kind]?.steps[from];
-  if (!s) return { from, bill: {}, known: false };
+  // A step paid in another item (e.g. gear 2★ → 3★ red gems) isn't tracked by the planner yet.
+  if (!s || s.item) return { from, bill: {}, known: false };
   const bill: Bill = {};
   if (s.spinel) bill[materialId(p.kind, 'spinel')] = s.spinel;
   if (s.crystal) bill[materialId(p.kind, 'crystal')] = s.crystal;

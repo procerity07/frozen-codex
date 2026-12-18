@@ -390,6 +390,8 @@ export const totemInGame = [
   'In-game Magic Infusion 9★ → 10★ (Bear Totem +35, Infantry stats): 6,000 of the 4★ blue crystal, 3,200 of the 1★ blue crystal, 675 of the 4★ blue ornate crystal and 3 matching 4★ totem scrolls; each stat +347% → +447%. Enhance level is kept. Item names not confirmed.',
 ];
 export const gearInGame = [
+  'In-game (2★ Light Boots +1 → +3, then 3★ Frost Greaves +3 → +7): bars 1,000 · 1,500 · 2,500 · 4,000 · 6,000 · 8,500, i.e. 100, 150, 250, 400, 600 and 850 1★ Gear Essence for +2 to +7, matching the table.',
+  'In-game 2★ → 3★ ascension (Light Boots +1 → Frost Greaves +1): 30 of a 3★ red gem; power 3,000 → 20,000; each stat +1% → +4%. Enhance level is kept.',
   'In-game (7★ Edel\'s Butcher): +21 → +22 needs 530,000 bar points (53,000 1★ Gear Essence, matching the table); power 3,678,000 → 4,168,000; each stat +265% → +290%.',
   'In-game 2★ → 3★ ascension (Broadsword +3 → Champion Lance +3): 30 of a 3★ red gem, a different item from the 4★ Gear Energy Spinel used for 6★ → 7★; power 23,000 → 40,000; each of its three stats +3% → +6%. Enhance level is kept.',
   'In-game 6★ → 7★ ascension (Godslayer +16 → Edel\'s Butcher +16): 3,000 Gear Energy Spinel and 250 Crystal; power 1,596,000 → 1,788,000; each stat +144% → +177%; unlocks Modification. Enhance level is kept.',
@@ -436,6 +438,7 @@ export const holystoneSets: HolystoneSet[] = [
 /** Wiki Holystone page: Strength, Eternal and Life types; modification levels 1–10. */
 export const holystoneNotes = [
   'Not verified: the holystone Essence amounts in this table are a rough estimate, not read from the game. Send in-game Enhance screens to replace it.',
+  'In-game (10★ Strength Holystone): +35 → +36 needs 1,300,000 bar points (130,000 1★ Essence), power 6,000,000 → 6,200,000, Troop DEF/HP +170% → +176% and each troop ATK +340% → +352%; +38 → +39 needs 1,900,000 (190,000), power 6,600,000 → 6,800,000, +188% → +194% and +376% → +388%. Both are far above the estimate in the table.',
   'In-game Enhance bar: +1 → +2 needs 1,000; +2 → +3 1,000; +3 → +4 2,000; +4 → +5 2,000; +6 → +7 5,000; +7 → +8 6,000; +9 → +10 11,000; +10 → +11 14,000; +11 → +12 17,000; +12 → +13 23,000; +14 → +15 41,000. Each 1★ Holystone Essence adds 10 (100 Essence filled +2 → +3), so that is 100, 100, 200, 200, 500, 600, 1,100, 1,400, 1,700, 2,300 and 4,100 Essence.',
   'In-game (3★ Life Holystone): +1 → +2 takes Troop ATK and HP 1.5% → 2% and each troop HP 3% → 4% (power 13,000 → 23,000).',
   'In-game (3★ Life Holystone): +2 → +3 takes Troop ATK and HP 2% → 2.5% and each troop HP 4% → 5% (power 23,000 → 33,000); +3 → +4 to 3% and 6% (power 43,000); +4 → +5 to 3.5% and 7% (power 63,000).',
@@ -518,8 +521,9 @@ export const gloryBuildings: GloryBuilding[] = [
 ];
 
 /** Star promotion (Ascend) costs read from in-game Ascend screens. Key = star you promote FROM. Missing steps are not known yet. */
-export const ascendCosts: Record<string, { start: number; steps: Record<number, { spinel: number; crystal?: number }> }> = {
-  gear: { start: 2, steps: { 3: { spinel: 200 }, 4: { spinel: 1000 }, 5: { spinel: 1250, crystal: 250 }, 6: { spinel: 3000, crystal: 250 }, 7: { spinel: 5000, crystal: 1500 } } },
+// `item` names a step's material when it is not the type's Spinel (the amount is in `spinel`).
+export const ascendCosts: Record<string, { start: number; steps: Record<number, { spinel: number; crystal?: number; item?: string }> }> = {
+  gear: { start: 2, steps: { 2: { spinel: 30, item: '3★ red gem' }, 3: { spinel: 200 }, 4: { spinel: 1000 }, 5: { spinel: 1250, crystal: 250 }, 6: { spinel: 3000, crystal: 250 }, 7: { spinel: 5000, crystal: 1500 } } },
   rune: { start: 2, steps: { 2: { spinel: 5 }, 3: { spinel: 50 }, 4: { spinel: 200 }, 5: { spinel: 400, crystal: 80 }, 6: { spinel: 1000, crystal: 100 }, 7: { spinel: 2200, crystal: 600 } } },
   totem: { start: 3, steps: { 3: { spinel: 60 }, 4: { spinel: 300 }, 5: { spinel: 500, crystal: 100 }, 6: { spinel: 1000, crystal: 200 }, 7: { spinel: 2000, crystal: 800 } } },
   holystone: { start: 3, steps: { 3: { spinel: 100 }, 4: { spinel: 400 }, 5: { spinel: 500, crystal: 100 }, 6: { spinel: 1000, crystal: 300 }, 7: { spinel: 5000, crystal: 1500 } } },
