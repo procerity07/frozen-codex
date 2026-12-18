@@ -369,6 +369,8 @@ export const runeInGame = [
   'In-game (7★ Charge Rune): +17 → +18 takes 66.2% → 71.4% (power 645,000 → 755,000).',
   'In-game (8★ Accuracy Rune): +26 → +27 needs 330,000 bar points (33,000 1★ Rune Essence, matching the table); power 2,156,000 → 2,326,000; each stat +162.8% → +172.1%.',
   'In-game (8★ Accuracy Rune): +27 → +28 needs 360,000 bar points (36,000 1★ Rune Essence, matching the table); power 2,326,000 → 2,496,000; each stat +172.1% → +181.4%.',
+  'In-game Magic Infusion 8★ → 9★ (Accuracy Rune +27, Archer stats): 3,500 of a 4★ green crystal, 1,500 of a 1★ green crystal, 200 of a 4★ green ornate crystal and 1 matching 4★ rune scroll; each stat +172.1% → +222.1%. Enhance level is kept. Item names not confirmed.',
+  'In-game Magic Infusion 9★ → 10★ (rune +35, Infantry stats): 5,000 of the 4★ green crystal, 3,000 of the 1★ green crystal, 600 of the 4★ green ornate crystal and 3 matching 4★ rune scrolls; each stat +300% → +400%. Enhance level is kept. Item names not confirmed.',
   'In-game 6★ → 7★ ascension (Charge Rune +17): 1,000 Spinel and 100 Crystal; power 604,000 → 644,000; each stat +52.2% → +66.2%; unlocks Modification. Enhance level is kept.',
   'In-game 7★ → 8★ ascension (Charge Rune +17): 2,200 Spinel and 600 Crystal; power 645,000 → 727,000; each stat +66.2% → +96.2%. Enhance level is kept.',
   'In-game 3★ → 4★ ascension (Accuracy Rune +1): 50 Spinel; power 7,000 → 21,000; each stat +0.5% → +3%. Enhance level is kept.',
@@ -387,7 +389,7 @@ export const gearInGame = [
 export const runeExtras = [
   { name: 'Unlock', detail: 'Runes unlock at Weapon Forge Lv. 8; Troop Runes at Lv. 15.' },
   { name: 'Scaling example', detail: 'Single-type stat: 0.4% at enhancing Lv. 1 (2 stars) up to 455% at Lv. 40 (max ascension); Troop runes reach 151.7%.' },
-  { name: 'Magic Infusion', detail: 'Adds a bonus stat line. Not verified.' },
+  { name: 'Magic Infusion', detail: 'The star step after 8★ (8★ → 9★ and 9★ → 10★). Raises each of the rune\'s three stats; the enhance level is kept. Costs and stat changes are in the in-game notes below. Item names are read from the icons and not confirmed.' },
   { name: 'Modification', detail: 'Rerolls a sub-stat. Probabilities not verified.' },
 ];
 
