@@ -11,7 +11,7 @@ import { PIECES, RUNE_NAMES, SLOTS, TOTEM_TROOP, forTroop, pickFocus, pieceKey }
 import { Castle, Calculator, Feather, Gem, Pencil, ScanLine, Shield, Sparkles } from 'lucide-react-native';
 import type { TroopFocus, UpgradeCostRow } from '@/types/game';
 import {
-  buildings, CITADEL_MAX, citadelEffects, citadelLevels, dragonExpItems, dragonLair, draconicStones, gearSlots, gearStages, gloryBuildings, holystoneNotes, holystoneSets, runeExtras, runeSets, ESSENCE_POINTS_NOTE, runeInGame, gearInGame,
+  buildings, CITADEL_MAX, citadelEffects, citadelLevels, dragonExpItems, dragonLair, draconicStones, gearSlots, gearStages, gloryBuildings, holystoneNotes, holystoneSets, runeExtras, runeSets, ESSENCE_POINTS_NOTE, runeInGame, gearInGame, totemInGame,
   totemEnergyTiers, totemSets, upgradeTable, buildingCosts,
 } from '@/data/seed';
 import type { CitadelLevel } from '@/types/game';
@@ -443,6 +443,7 @@ function TotemsView(_: { focus: TroopFocus }) {
         <Text style={[type.caption, { marginTop: 4 }]}>{`Sets unlock at Weapon Forge Lv. ${totemSets.map((t) => t.forgeLevel).join(', ')} (Sets ${totemSets.map((t) => t.set).join(', ')}).`}</Text>
         <Text style={[type.caption, { marginTop: 4 }]}>{ESSENCE_POINTS_NOTE}</Text>
         {totemEnergyTiers.map((t) => <Text key={t} style={[type.caption, { marginTop: 4 }]}>{t}</Text>)}
+        {totemInGame.map((t) => <Text key={t} style={[type.caption, { marginTop: 4 }]}>{t}</Text>)}
       </>
     )} />
   );

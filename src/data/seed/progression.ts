@@ -380,6 +380,12 @@ export const runeInGame = [
   'In-game 6★ → 7★ ascension (Strength Rune +15): 1,000 Spinel and 100 Crystal; power 454,000 → 494,000; each stat +43.1% → +57.1%; unlocks Modification. Enhance level is kept.',
   'In-game 7★ → 8★ ascension (Strength Rune +16): 2,200 Spinel and 600 Crystal; power 566,000 → 648,000; each stat +61.7% → +91.7%. Enhance level is kept.',
 ];
+export const totemInGame = [
+  'In-game (8★ Eagle Totem): +26 → +27 needs 340,000 bar points (34,000 1★ Totem Essence); power 2,520,000 → 2,720,000; each stat +189.2% → +201.2%.',
+  'In-game (8★ Eagle Totem): +27 → +28 needs 350,000 bar points (35,000 1★ Totem Essence); power 2,720,000 → 2,920,000; each stat +201.2% → +213.2%.',
+  'In-game Magic Infusion 8★ → 9★ (Eagle Totem +30, Archer stats): 4,000 of a 4★ blue crystal, 1,600 of a 1★ blue crystal, 225 of a 4★ blue ornate crystal and 1 matching 4★ totem scroll; each stat +237.2% → +287%. Enhance level is kept. Item names not confirmed.',
+  'In-game Magic Infusion 9★ → 10★ (Bear Totem +35, Infantry stats): 6,000 of the 4★ blue crystal, 3,200 of the 1★ blue crystal, 675 of the 4★ blue ornate crystal and 3 matching 4★ totem scrolls; each stat +347% → +447%. Enhance level is kept. Item names not confirmed.',
+];
 export const gearInGame = [
   'In-game (7★ Edel\'s Butcher): +21 → +22 needs 530,000 bar points (53,000 1★ Gear Essence, matching the table); power 3,678,000 → 4,168,000; each stat +265% → +290%.',
   'In-game 2★ → 3★ ascension (Broadsword +3 → Champion Lance +3): 30 of a 3★ red gem, a different item from the 4★ Gear Energy Spinel used for 6★ → 7★; power 23,000 → 40,000; each of its three stats +3% → +6%. Enhance level is kept.',
