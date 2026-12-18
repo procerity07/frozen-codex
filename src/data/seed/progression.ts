@@ -367,6 +367,8 @@ export const runeInGame = [
   'In-game (5★ Accuracy Rune): +14 → +15 takes 27.7% → 31.6% (power 315,000 → 375,000).',
   'In-game (7★ Strength Rune): +15 → +16 takes 57.1% → 61.7% (power 494,000 → 564,000); +16 → +17 takes 61.7% → 66.2% (power 566,000 → 646,000).',
   'In-game (7★ Charge Rune): +17 → +18 takes 66.2% → 71.4% (power 645,000 → 755,000).',
+  'In-game (8★ Accuracy Rune): +26 → +27 needs 330,000 bar points (33,000 1★ Rune Essence, matching the table); power 2,156,000 → 2,326,000; each stat +162.8% → +172.1%.',
+  'In-game (8★ Accuracy Rune): +27 → +28 needs 360,000 bar points (36,000 1★ Rune Essence, matching the table); power 2,326,000 → 2,496,000; each stat +172.1% → +181.4%.',
   'In-game 6★ → 7★ ascension (Charge Rune +17): 1,000 Spinel and 100 Crystal; power 604,000 → 644,000; each stat +52.2% → +66.2%; unlocks Modification. Enhance level is kept.',
   'In-game 7★ → 8★ ascension (Charge Rune +17): 2,200 Spinel and 600 Crystal; power 645,000 → 727,000; each stat +66.2% → +96.2%. Enhance level is kept.',
   'In-game 3★ → 4★ ascension (Accuracy Rune +1): 50 Spinel; power 7,000 → 21,000; each stat +0.5% → +3%. Enhance level is kept.',
