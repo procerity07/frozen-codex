@@ -392,6 +392,7 @@ export const totemInGame = [
 export const gearInGame = [
   'In-game (2★ Light Boots +1 → +3, then 3★ Frost Greaves +3 → +7): bars 1,000 · 1,500 · 2,500 · 4,000 · 6,000 · 8,500, i.e. 100, 150, 250, 400, 600 and 850 1★ Gear Essence for +2 to +7, matching the table.',
   'In-game (4★ Demon Hunter Greaves +7 → +10, then 5★ Purgatory Brand +10 → +13): bars 12,000 · 16,000 · 21,000 · 27,000 · 34,000 · 45,000, i.e. 1,200, 1,600, 2,100, 2,700, 3,400 and 4,500 1★ Gear Essence for +8 to +13, matching the table.',
+  'In-game (5★ Purgatory Brand +13 → +15): bars 60,000 · 82,000, i.e. 6,000 and 8,200 1★ Gear Essence for +14 and +15, matching the table; power 877,000 → 1,017,000 → 1,187,000; each stat +80% → +91% → +102%.',
   'In-game 2★ → 3★ ascension (Light Boots +1 → Frost Greaves +1): 30 of a 3★ red gem; power 3,000 → 20,000; each stat +1% → +4%. Enhance level is kept.',
   'In-game (7★ Edel\'s Butcher): +21 → +22 needs 530,000 bar points (53,000 1★ Gear Essence, matching the table); power 3,678,000 → 4,168,000; each stat +265% → +290%.',
   'In-game 2★ → 3★ ascension (Broadsword +3 → Champion Lance +3): 30 of a 3★ red gem, a different item from the 4★ Gear Energy Spinel used for 6★ → 7★; power 23,000 → 40,000; each of its three stats +3% → +6%. Enhance level is kept.',
