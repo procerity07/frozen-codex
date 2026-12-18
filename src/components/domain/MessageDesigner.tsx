@@ -214,6 +214,10 @@ function Designer() {
       ) : tab === 'Guide' ? (
         <Card style={stack}>
           <Text style={type.heading}>Formatting guide</Text>
+          <Text noTranslate style={type.body}>
+            Thank you, <Text noTranslate style={{ color: palette.gold }}>༺BlackDove༻</Text>, for providing the formatting
+            information and helping us put this guide together!
+          </Text>
           <Text style={type.body}>
             Select the words to style in Create, then pick a colour, Bold or Heading. Clear style removes formatting
             from the selection. The preview is an approximation.
