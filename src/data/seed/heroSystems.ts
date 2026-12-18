@@ -2,17 +2,26 @@ import type { BondGift, BondGroup, BondLevel, CurioStarCost } from '@/types/game
 
 /**
  * Hero Bond levels 1–95 (community wiki Hero Bond page): Lv. 1 needs 1,000 EXP and Lv. 95 needs 330,000.
- * Levels in between are ESTIMATED by geometric interpolation between those two published points.
+ * In-game values for Lv. 45, 55, 70 and 71 are in BOND_IN_GAME; other levels are ESTIMATED in a straight line between known points.
  * Each level also needs a minimum hero enhancement (e.g. Hero1 at Lv. 6, Hero6 at Lv. 56).
  * Titles: Stranger (Lv. 1) and Confidant (Lv. 80+) as supplied in the project brief; per-level bonuses are not verified.
  */
 const BOND_MAX = 95;
 const BOND_EXP_FIRST = 1000;
 const BOND_EXP_LAST = 330000;
+/** EXP to the next level read from in-game Hero Favorability screens (Dec 2026, BlackDovey): Edith, Boyd, Tania, Sodoma. */
+export const BOND_IN_GAME: Record<number, { exp: number; title: string }> = {
+  45: { exp: 41_000, title: 'Friend' }, 55: { exp: 51_000, title: 'Friend' }, 70: { exp: 110_000, title: 'Intimate' }, 71: { exp: 115_000, title: 'Intimate' },
+};
+// Known points: the two wiki values and the in-game ones. Levels between them are estimated in a straight line.
+const BOND_ANCHORS: [number, number][] = [[1, BOND_EXP_FIRST], ...Object.entries(BOND_IN_GAME).map(([l, v]) => [Number(l), v.exp] as [number, number]), [BOND_MAX, BOND_EXP_LAST]];
 export const bondLevels: BondLevel[] = Array.from({ length: BOND_MAX }, (_, i) => {
   const level = i + 1;
-  const exp = Math.round((BOND_EXP_FIRST * Math.pow(BOND_EXP_LAST / BOND_EXP_FIRST, i / (BOND_MAX - 1))) / 100) * 100;
-  return { level, title: level >= 80 ? 'Confidant' : level === 1 ? 'Stranger' : '', expToNext: level === 1 ? BOND_EXP_FIRST : level === BOND_MAX ? BOND_EXP_LAST : exp, bonus: 'Not verified' };
+  const hi = BOND_ANCHORS.findIndex(([l]) => l >= level);
+  const [l1, e1] = BOND_ANCHORS[Math.max(0, hi - 1)]!; const [l2, e2] = BOND_ANCHORS[hi]!;
+  const exp = l2 === level ? e2 : Math.round((e1 + ((e2 - e1) * (level - l1)) / (l2 - l1)) / 100) * 100;
+  const title = BOND_IN_GAME[level]?.title ?? (level >= 80 ? 'Confidant' : level === 1 ? 'Stranger' : '');
+  return { level, title, expToNext: exp, bonus: 'Not verified' };
 });
 
 /** Wiki Hero Bond page: EXP per gift level; same-element gifts give more. Gift names are not given. */
