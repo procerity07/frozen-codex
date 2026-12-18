@@ -33,7 +33,7 @@ export const GROUPS: ToolGroup[] = [
   ] },
   { title: 'Alliance', art: 'alliance', blurb: 'Hive Planner, Alliance Mail and alliance times', tools: [
     { label: 'Hive Planner', sub: 'Plan your alliance hive', icon: LayoutGrid, href: '/tools/hive', keys: 'alliance map castles' },
-    { label: 'Alliance mail', sub: 'Ready-made Discord and in-game messages', icon: Mail, href: '/tools/alliance-mail', keys: 'mail message discord announcement' },
+    { label: 'Alliance mail', sub: 'Design mail, bulletins and chat messages', icon: Mail, href: '/tools/alliance-mail', keys: 'mail message discord announcement bulletin chat designer' },
     { label: 'Alliance events', sub: 'Your alliance times and schedule', icon: Users, href: '/events?view=All%20Events' as Href, keys: 'infernal gate showdown' },
   ] },
   { title: 'Events', art: 'events', blurb: 'Calendar, alarms and scoring', tools: [

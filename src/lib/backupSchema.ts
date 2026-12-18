@@ -222,6 +222,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     tourDone: bool,
     reminders: arr(reminder, 100),
     hives: arr(hive, 50),
+    mailDesigns: arr(obj<{name:string; code:string}>({ name: str(60), code: str(16000) }), 50),
     allianceTimes: rec(allianceTime, 100),
     translateMode: str(20),
     myStats: rec(num(-BIG, BIG, false), 500),

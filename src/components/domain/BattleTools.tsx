@@ -1,12 +1,9 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import * as Clipboard from 'expo-clipboard';
-import { Copy } from 'lucide-react-native';
-import { palette, radius, space, type } from '@/theme';
-import { Badge, Button, Card, Chip, ChipRow, Field, NumberField, Row, SectionHeader, Segmented, Stat, Table, hapticSuccess } from '@/components/ui';
+import { palette, space, type } from '@/theme';
+import { Badge, Card, Chip, ChipRow, NumberField, Row, SectionHeader, Segmented, Stat, Table } from '@/components/ui';
 import { colExchange, COL_PERSONAL_TARGET, fmtFull, reKillPoints, reKillPointsByTier, troopPowerByTier } from '@/lib/calculators';
 import { WARS, hasBattleFacts } from '@/lib/battleFacts';
-import { mailTemplates, type MailFormat } from '@/lib/mailTemplates';
 
 
 
@@ -80,37 +77,4 @@ export function RePoints() {
   );
 }
 
-export function MailGen() {
-  const [tplId, setTplId] = useState(mailTemplates[0]!.id);
-  const [fmt, setFmt] = useState<MailFormat>('discord');
-  const [inputs, setInputs] = useState({ tag: '', time: '', target: '', extra: '' });
-  const [copied, setCopied] = useState(false);
-  const tpl = mailTemplates.find((t) => t.id === tplId)!;
-  const text = tpl.build(inputs, fmt);
-  return (
-    <>
-      <ChipRow>{mailTemplates.map((t) => <Chip key={t.id} label={t.title.split(' — ')[0]!} active={t.id === tplId} onPress={() => setTplId(t.id)} />)}</ChipRow>
-      <Card>
-        <Segmented options={['discord', 'mail'] as const} value={fmt} onChange={setFmt} labels={{ discord: 'Discord', mail: 'In-game mail' }} />
-        <Row style={{ marginTop: space.md }}>
-          <Field label="Alliance tag" value={inputs.tag} onChangeText={(t) => setInputs({ ...inputs, tag: t })} placeholder="[TAG]" />
-          <Field label="Time" value={inputs.time} onChangeText={(t) => setInputs({ ...inputs, time: t })} placeholder="Sat 10:00 UTC" />
-        </Row>
-        <View style={{ marginTop: space.sm }}><Field label="Target / detail" value={inputs.target} onChangeText={(t) => setInputs({ ...inputs, target: t })} placeholder="Realm, structure, level…" /></View>
-        <View style={{ marginTop: space.sm }}><Field label="Extra note" value={inputs.extra} onChangeText={(t) => setInputs({ ...inputs, extra: t })} placeholder="Optional" /></View>
-      </Card>
-      <SectionHeader title={tpl.title} />
-      <View style={{ backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border, borderRadius: radius.lg, padding: space.md }}>
-        <Text style={[type.body, { lineHeight: 21 }]} selectable>{text}</Text>
-      </View>
-      <View style={{ marginTop: space.md }}>
-        <Button icon={Copy} label={copied ? 'Copied' : 'Copy message'} onPress={() => {
-          Clipboard.setStringAsync(text).then(() => {
-            hapticSuccess();
-            setCopied(true); setTimeout(() => setCopied(false), 1500);
-          }).catch(() => undefined);
-        }} />
-      </View>
-    </>
-  );
-}
+export { MailGen } from './MessageDesigner';

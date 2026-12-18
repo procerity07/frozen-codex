@@ -1,0 +1,477 @@
+import { useRef, useState } from 'react';
+import { Text, View, TextInput, Pressable } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { palette, space, type } from '@/theme';
+import { Button, Chip, Field, Card, hapticSuccess } from '@/components/ui';
+import { useDesktop } from '@/lib/layout';
+import { useAppStore } from '@/store/useAppStore';
+import { mailTemplates } from '@/lib/mailTemplates';
+import {
+  blank,
+  edit,
+  encode,
+  fillFields,
+  hex,
+  hasMassMention,
+  parseMessage,
+  runs,
+  splitMessage,
+  type Destination,
+  type Draft,
+  type Ink,
+} from '@/lib/messageDesigner';
+
+const row = { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs } as const;
+const stack = { gap: space.sm, minWidth: 0 };
+const colors = ['#2ECC71', '#E74C3C', '#F1C40F', '#3498DB', '#9B59B6', '#FFFFFF', '#FFB8B8', '#1AFFF6'];
+const presets = [
+  ['Welcome', 'Welcome to {ALLIANCE}!\n\nJoin us at {COORDINATES}.\nQuestions? Contact {LEADER}.'],
+  ['Event reminder', '{EVENT}\n\nMeet at {TIME} UTC.\nRally point • {COORDINATES}'],
+  ['Alliance rules', 'Alliance rules\n\nNAP • {ALLIES}\n• {RULE}\n\nContact {LEADER} for help.'],
+  [
+    'Hive relocation',
+    'Hive relocation\n\nMove to {COORDINATES} by {TIME} UTC.\nCheck your assigned position before teleporting.',
+  ],
+  ['Maintenance', 'Maintenance\n\nStarts at {TIME} UTC.\n{INSTRUCTIONS}'],
+] as const;
+
+export function MailGen() {
+  const profile = useAppStore((s) => s.activeProfile);
+  return <Designer key={profile} />;
+}
+
+function Designer() {
+  const desktop = useDesktop();
+  const saved = useAppStore((s) => s.mailDesigns);
+  const [tab, setTab] = useState('Create');
+  const [dest, setDest] = useState<Destination>('Mail');
+  const [d, setDraft] = useState(blank);
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [notice, tell] = useState('');
+  const [status, setStatus] = useState('');
+  const [limits, setLimits] = useState<Partial<Record<Destination, string>>>({});
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [custom, setCustom] = useState('');
+  const [spaced, setSpaced] = useState(false);
+  const [inputs, setInputs] = useState({ tag: '', time: '', target: '', extra: '' });
+  const selection = useRef({ start: 0, end: 0 });
+  const forwardDelete = useRef(false);
+  const past = useRef<Draft[]>([]),
+    future = useRef<Draft[]>([]);
+  const input = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const game = dest === 'Mail' || dest === 'Bulletin';
+  const fields = [...new Set(d.text.match(/\{[A-Z][A-Z0-9_]{0,31}\}/g) ?? [])];
+  const filled = fillFields(d, values);
+  const render = (draft: Draft) => encode(draft, dest, spaced);
+  const output = render(filled);
+  const limit = Number(limits[dest] || 0);
+  const invalid = game && filled.text.includes('<');
+  const parts = invalid ? [] : splitMessage(filled, limit, render);
+  const stored = encode(d, 'Mail');
+  function change(next: Draft) {
+    past.current = [...past.current.slice(-29), d];
+    future.current = [];
+    setDraft(next);
+    tell('');
+    setStatus('');
+  }
+  function history(back: boolean) {
+    const source = back ? past : future,
+      target = back ? future : past;
+    const next = source.current.pop();
+    if (next) {
+      target.current.push(d);
+      setDraft(next);
+      tell('');
+      setStatus('');
+    }
+  }
+  function load(source: string, title = '') {
+    try {
+      const draft = parseMessage(source);
+      if (draft.text.length > 8000) throw Error('Use up to 8,000 visible characters in the editor.');
+      change(draft);
+      setName(title);
+      setValues({});
+      setTab('Create');
+      selection.current = { start: 0, end: 0 };
+    } catch (e) {
+      tell((e as Error).message);
+    }
+  }
+  function template(title: string, text: string) {
+    const lines = text.replace(/^【(.+?)】/, '$1').split('\n');
+    load('<b><color=#F1C40F>' + lines[0] + '</color></b>\n' + lines.slice(1).join('\n'), title);
+  }
+  function selected() {
+    const el = input.current;
+    if (typeof HTMLTextAreaElement !== 'undefined' && el instanceof HTMLTextAreaElement) {
+      return { start: el.selectionStart, end: el.selectionEnd };
+    }
+    return selection.current;
+  }
+  function format(style: Ink | null) {
+    const { start, end } = selected();
+    if (start === end || end > d.text.length) {
+      tell('Select text in the message first.');
+      return;
+    }
+    const ink = d.ink.map((v, i) => (i >= start && i < end ? (style ? { ...v, ...style } : {}) : v));
+    change({ ...d, ink });
+  }
+  function insert(s: string) {
+    const range = selected();
+    const a = Math.min(range.start, d.text.length);
+    const b = Math.min(range.end, d.text.length);
+    const text = d.text.slice(0, a) + s + d.text.slice(b);
+    if (text.length > 8000) {
+      tell('Editor limit reached.');
+      return;
+    }
+    change({ text, ink: [...d.ink.slice(0, a), ...Array<Ink>(s.length).fill({}), ...d.ink.slice(b)] });
+    selection.current = { start: a + s.length, end: a + s.length };
+    requestAnimationFrame(() => {
+      input.current?.focus();
+      const el = input.current;
+      if (typeof HTMLTextAreaElement !== 'undefined' && el instanceof HTMLTextAreaElement)
+        el.setSelectionRange(a + s.length, a + s.length);
+      else el?.setSelection?.(a + s.length, a + s.length);
+    });
+  }
+  function save() {
+    if (!name.trim() || !d.text.trim()) return tell('Give your design a name and add a message.');
+    if (saved.some((x) => x.name === name.trim())) return tell('Choose a new name to save a separate version.');
+    if (saved.length >= 50 || stored.length > 16000)
+      return tell('Storage limit of 50 designs or 16,000 encoded characters per design reached.');
+    if (d.text.includes('<')) return tell('Use Import code for markup. Remove any remaining < symbols.');
+    useAppStore.setState({ mailDesigns: [...saved, { name: name.trim(), code: stored }] });
+    tell('Saved in My Designs.');
+  }
+  async function copy(text: string, label: string) {
+    try {
+      await Clipboard.setStringAsync(text);
+      hapticSuccess();
+      setStatus(label + ' copied.');
+    } catch {
+      setStatus('Clipboard unavailable. Select and copy the output manually.');
+    }
+  }
+  return (
+    <View style={stack}>
+      <View style={row}>
+        {['Create', 'Templates', 'My Designs', 'Guide'].map((t) => (
+          <Chip
+            key={t}
+            label={t}
+            active={tab === t}
+            onPress={() => {
+              setTab(t);
+              tell('');
+            }}
+          />
+        ))}
+      </View>
+      {tab === 'Templates' ? (
+        <Card style={stack}>
+          <Text style={type.heading}>Start with a template</Text>
+          <Text style={type.caption}>
+            Opening a template replaces the editor text. Undo restores it. Check event details before sending.
+          </Text>
+          <View style={row}>
+            {presets.map(([title, text]) => (
+              <Chip key={title} label={title} onPress={() => template(title, text)} />
+            ))}
+          </View>
+          <Text style={type.heading}>Event orders</Text>
+          {(['tag', 'time', 'target', 'extra'] as const).map((k, i) => (
+            <Field
+              key={k}
+              label={['Alliance tag', 'Time', 'Target / detail', 'Extra note'][i]}
+              value={inputs[k]}
+              maxLength={500}
+              onChangeText={(v) => setInputs({ ...inputs, [k]: v })}
+            />
+          ))}
+          {mailTemplates.map((t) => (
+            <Button
+              key={t.id}
+              variant="secondary"
+              label={t.title}
+              onPress={() => template(t.title, t.build(inputs, 'mail'))}
+            />
+          ))}
+        </Card>
+      ) : tab === 'My Designs' ? (
+        <Card style={stack}>
+          <Text style={type.heading}>Saved in this profile · {saved.length}/50</Text>
+          {!saved.length ? <Text style={type.body}>Save a message from Create to reuse it here.</Text> : null}
+          {saved.map((item, i) => (
+            <Button key={i} variant="secondary" label={item.name} onPress={() => load(item.code, item.name)} />
+          ))}
+          <Text style={type.caption}>Open a design and change its name to save a new version.</Text>
+        </Card>
+      ) : tab === 'Guide' ? (
+        <Card style={stack}>
+          <Text style={type.heading}>Formatting guide</Text>
+          <Text style={type.body}>
+            Select the words to style in Create, then pick a colour, Bold or Heading. Clear style removes formatting
+            from the selection. The preview is an approximation.
+          </Text>
+          <Text noTranslate style={type.body}>
+            {
+              '<b>Bold</b>\n<style h3>Heading</style>\n<color=#2ECC71>Green</color>\n<color #2ECC71>Green</color>\n<br> Line break'
+            }
+          </Text>
+          <Text style={type.body}>
+            Based on PnC Alliance Bulletins &amp; Mail Examples. Support by destination and game limits are unverified.
+            Chat uses plain text. Discord uses bold for headings and drops colours.
+          </Text>
+          <Text style={type.body}>
+            Type {'{TIME}'} or your own uppercase field in braces. Save the template once and fill the fields each time
+            you use it. Copy the game output to share a filled message.
+          </Text>
+        </Card>
+      ) : (
+        <View style={{ flexDirection: desktop ? 'row' : 'column', gap: space.md, alignItems: 'stretch' }}>
+          <View style={[stack, desktop && { flex: 1 }]}>
+            <Card style={stack} accent={palette.gold}>
+              <Text style={type.heading}>Write your message</Text>
+              <Text style={type.caption}>Select words, then apply a style or colour below.</Text>
+              <TextInput
+                ref={input}
+                accessibilityLabel="Message"
+                multiline
+                maxLength={8000}
+                placeholder="Write an announcement…"
+                placeholderTextColor={palette.textSecondary}
+                value={d.text}
+                onSelectionChange={(e) => {
+                  selection.current = e.nativeEvent.selection;
+                }}
+                onKeyPress={(e) => {
+                  forwardDelete.current = e.nativeEvent.key === 'Delete';
+                }}
+                onChangeText={(v) => {
+                  const el = input.current;
+                  let range = selection.current;
+                  // Web supplies the post-edit caret even when selection events arrive late.
+                  if (
+                    typeof HTMLTextAreaElement !== 'undefined' &&
+                    el instanceof HTMLTextAreaElement &&
+                    v.length < d.text.length &&
+                    range.start === range.end
+                  ) {
+                    range = { start: el.selectionStart, end: el.selectionStart + d.text.length - v.length };
+                  }
+                  change(edit(d, v, range, forwardDelete.current));
+                  forwardDelete.current = false;
+                }}
+                style={[
+                  type.body,
+                  {
+                    backgroundColor: palette.bg,
+                    padding: 12,
+                    borderRadius: 10,
+                    minHeight: 150,
+                    textAlignVertical: 'top',
+                  },
+                ]}
+              />
+              <View style={row}>
+                <Chip label="Bold" onPress={() => format({ bold: true })} />
+                <Chip label="Heading" onPress={() => format({ heading: true })} />
+                <Chip label="Clear style" onPress={() => format(null)} />
+                <Chip label="Undo" onPress={() => history(true)} />
+                <Chip label="Redo" onPress={() => history(false)} />
+              </View>
+              <View style={row}>
+                {colors.map((color) => (
+                  <Pressable
+                    key={color}
+                    accessibilityRole="button"
+                    accessibilityLabel={'Apply ' + color}
+                    onPress={() => format({ color })}
+                    style={{ padding: 7 }}
+                  >
+                    <View style={{ backgroundColor: color, width: 26, height: 26, borderRadius: 13 }} />
+                  </Pressable>
+                ))}
+              </View>
+              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                <Field
+                  accessibilityLabel="Custom colour"
+                  value={custom}
+                  placeholder="#12AB34"
+                  maxLength={7}
+                  onChangeText={setCustom}
+                />
+                <Button
+                  compact
+                  variant="secondary"
+                  label="Apply HEX"
+                  disabled={!hex.test(custom)}
+                  onPress={() => format({ color: custom })}
+                />
+              </View>
+              <View style={row}>
+                {['• ', '1. ', '⚔', '★', '◆', '\n─────\n', '{TIME}', '{EVENT}'].map((s) => (
+                  <Chip key={s} label={s.trim()} onPress={() => insert(s)} />
+                ))}
+              </View>
+              {fields.map((k) => (
+                <Field
+                  key={k}
+                  label={k}
+                  maxLength={100}
+                  value={values[k] ?? ''}
+                  onChangeText={(v) => {
+                    setValues({ ...values, [k]: v });
+                    setStatus('');
+                  }}
+                />
+              ))}
+              <Field
+                accessibilityLabel="Design name"
+                label="Design name"
+                value={name}
+                onChangeText={setName}
+                maxLength={60}
+              />
+              <Button label="Save as new design" variant="secondary" onPress={save} />
+              {notice ? (
+                <Text accessibilityLiveRegion="polite" style={type.body}>
+                  {notice}
+                </Text>
+              ) : null}
+            </Card>
+            <Card style={stack}>
+              <Field
+                label="Import game code"
+                style={{ height: 88, textAlignVertical: 'top' }}
+                multiline
+                maxLength={16000}
+                placeholder="Paste formatted mail or bulletin"
+                value={code}
+                onChangeText={setCode}
+              />
+              <Button label="Load into editor" disabled={!code.trim()} variant="secondary" onPress={() => load(code)} />
+            </Card>
+          </View>
+          <View style={[stack, desktop && { flex: 1 }]}>
+            <Card style={stack} accent={palette.cyan}>
+              <Text style={type.heading}>Preview</Text>
+              <View style={row}>
+                {(['Mail', 'Bulletin', 'Chat', 'Discord', 'Plain'] as const).map((t) => (
+                  <Chip
+                    key={t}
+                    label={t}
+                    active={dest === t}
+                    onPress={() => {
+                      setDest(t);
+                      setStatus('');
+                    }}
+                  />
+                ))}
+              </View>
+              {game ? (
+                <View style={row}>
+                  {['<color=#…>', '<color #…>'].map((s, i) => (
+                    <Chip
+                      key={s}
+                      label={s}
+                      active={spaced === !!i}
+                      onPress={() => {
+                        setSpaced(!!i);
+                        setStatus('');
+                      }}
+                    />
+                  ))}
+                </View>
+              ) : null}
+              <Text
+                noTranslate
+                selectable
+                style={[type.body, { backgroundColor: palette.bg, padding: 12, borderRadius: 10, minHeight: 96 }]}
+              >
+                {!filled.text
+                  ? 'Your preview will appear here.'
+                  : runs(filled).map(({ text, ink }, i) => (
+                      <Text
+                        key={i}
+                        noTranslate
+                        style={{
+                          color: game ? (ink.color ?? palette.text) : palette.text,
+                          fontWeight: (game || dest === 'Discord') && (ink.bold || ink.heading) ? 'bold' : 'normal',
+                          fontSize: game && ink.heading ? 19 : 14,
+                          lineHeight: game && ink.heading ? 26 : 21,
+                        }}
+                      >
+                        {text}
+                      </Text>
+                    ))}
+              </Text>
+              <Text style={type.caption}>
+                {filled.text.length} visible · {output.length} encoded · {output.length - filled.text.length} formatting
+                units
+              </Text>
+              <Text style={type.caption}>
+                Estimated UTF-16 counts. Game limits and formatting are unverified.
+                {dest === 'Chat' ? ' Chat uses plain text.' : ''}
+              </Text>
+              <Field
+                label="Optional limit per message"
+                keyboardType="number-pad"
+                maxLength={5}
+                value={limits[dest] ?? ''}
+                placeholder="Leave empty for no splitting"
+                onChangeText={(v) => {
+                  setLimits({ ...limits, [dest]: v.replace(/\D/g, '') });
+                  setStatus('');
+                }}
+              />
+              {fields.some((k) => !values[k]) ? (
+                <Text style={type.caption}>Unfilled fields will appear in the copied text.</Text>
+              ) : null}
+              {invalid ? (
+                <Text style={type.body}>Use Import game code for tags. Remove any remaining &lt; symbols.</Text>
+              ) : !parts.length ? (
+                <Text style={type.body}>
+                  Increase the limit to fit a full character and its formatting within 100 parts.
+                </Text>
+              ) : null}
+              {status ? (
+                <Text accessibilityLiveRegion="polite" style={type.body}>
+                  {status}
+                </Text>
+              ) : null}
+              {parts.slice(0, 100).map((part, i) => (
+                <View key={i} style={stack}>
+                  {dest === 'Discord' && hasMassMention(part) ? (
+                    <Text accessibilityRole="alert" noTranslate style={{ ...type.body, color: palette.warning }}>
+                      This message contains @everyone or @here. Sending it in Discord may notify many people.
+                    </Text>
+                  ) : null}
+                  <Button
+                    variant="gold"
+                    disabled={!part.trim()}
+                    label={
+                      parts.length === 1
+                        ? 'Copy for ' + dest
+                        : 'Copy part ' + (i + 1) + ' of ' + parts.length + ' · ' + part.length
+                    }
+                    onPress={() => copy(part, parts.length === 1 ? dest : 'Part ' + (i + 1))}
+                  />
+                  <Text noTranslate selectable style={type.caption}>
+                    {part}
+                  </Text>
+                </View>
+              ))}
+            </Card>
+          </View>
+        </View>
+      )}
+      {tab !== 'Create' && notice ? <Text style={type.body}>{notice}</Text> : null}
+    </View>
+  );
+}

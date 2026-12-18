@@ -70,6 +70,7 @@ export interface AppState {
   reminders: Reminder[];
   /** Hive plans (alliance castle layouts). */
   hives: Hive[];
+  mailDesigns: {name:string; code:string}[];
   /** Start times your alliance chose, by event id. */
   allianceTimes: Record<string, AllianceTime>;
   /** 'auto' = follow the phone's language, 'off' = English, or a language code. */
@@ -271,6 +272,7 @@ export const defaultState: PersistedState = {
   setupHidden: false,
   reminders: [],
   hives: [],
+  mailDesigns: [],
   allianceTimes: {},
   translateMode: 'auto',
   myStats: {},

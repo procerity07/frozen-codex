@@ -4,8 +4,8 @@ import { MailGen } from '@/components/domain/BattleTools';
 
 export default function AllianceMailScreen() {
   return (
-    <Screen>
-      <Stack.Screen options={{ title: 'Alliance mail' }} />
+    <Screen wide>
+      <Stack.Screen options={{ title: 'Alliance Message Designer' }} />
       <MailGen />
     </Screen>
   );
