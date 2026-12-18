@@ -34,8 +34,8 @@ const fixed: CodexRequest[] = [
     records: ['hero-bond'], match: { heroStarsMin: 4 }, added: ADDED,
   },
   {
-    id: 'curio-ascension-unlocks', category: 'Heroes', title: 'Curio 7★ → 8★ ascension', activity: 'hero', status: 'missing', priority: 3,
-    detail: 'Curio steps up to 7★ are confirmed in-game. The 7★ → 8★ cost (10,000 Spinel + 500 Crystal) is from the wiki only, and what it changes is not recorded.',
+    id: 'curio-ascension-unlocks', category: 'Heroes', title: 'Curio 7★ → 8★ ascension', activity: 'hero', status: 'done', priority: 3,
+    detail: 'Confirmed in-game (Dec 2026): 7★ → 8★ costs 10,000 Spinel + 500 Crystal and raises the Legion Troop ATK/DEF/HP (+48% → +68% at Enhance +16).',
     where: 'Open a hero → Curio → Ascend → Attribute Preview.', capture: ['A 7★ curio and the 8★ preview', 'The Spinel and Crystal cost', 'The Legion attributes before and after'],
     records: ['curio'], match: { heroStarsMin: 5 }, added: ADDED,
   },
