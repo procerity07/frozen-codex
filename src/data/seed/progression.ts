@@ -335,6 +335,8 @@ export function upgradeTable(kind: 'gear' | 'rune' | 'totem' | 'holystone'): Upg
   if (kind === 'gear') return gearUpgradeCosts;
   if (kind === 'rune') return runeUpgradeCosts;
   if (kind === 'totem') return totemUpgradeCosts;
+  // Holystone is still this estimate curve. In-game check (6★ Strength Holystone, Dec 2026): +19 → +20 needs 191,000 bar points
+  // (19,100 1★ Essence if the 10-points rule holds), far above this curve; more levels are needed before the curve can be replaced.
   const mult = { gear: 1, rune: 1.2, totem: 1.5, holystone: 2 }[kind];
   return Array.from({ length: 40 }, (_, i) => {
     const level = i + 1;
@@ -372,6 +374,7 @@ export const runeInGame = [
   'In-game 7★ → 8★ ascension (Strength Rune +16): 2,200 Spinel and 600 Crystal; power 566,000 → 648,000; each stat +61.7% → +91.7%. Enhance level is kept.',
 ];
 export const gearInGame = [
+  'In-game (7★ Edel\'s Butcher): +21 → +22 needs 530,000 bar points (53,000 1★ Gear Essence, matching the table); power 3,678,000 → 4,168,000; each stat +265% → +290%.',
   'In-game 2★ → 3★ ascension (Broadsword +3 → Champion Lance +3): 30 of a 3★ red gem, a different item from the 4★ Gear Energy Spinel used for 6★ → 7★; power 23,000 → 40,000; each of its three stats +3% → +6%. Enhance level is kept.',
   'In-game 6★ → 7★ ascension (Godslayer +16 → Edel\'s Butcher +16): 3,000 Gear Energy Spinel and 250 Crystal; power 1,596,000 → 1,788,000; each stat +144% → +177%; unlocks Modification. Enhance level is kept.',
   'In-game (2★ Leather Helmet): +1 → +2 takes 1% → 2% (power 3,000 → 13,000).',
