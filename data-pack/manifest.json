@@ -1,6 +1,6 @@
 {
-  "version": 208,
-  "publishedAt": "2026-12-17T22:37:11.658Z",
+  "version": 209,
+  "publishedAt": "2026-12-18T10:33:26.478Z",
   "packs": {
     "heroes": [
       {
@@ -16133,9 +16133,9 @@
         "category": "Heroes",
         "title": "Curio 7★ → 8★ ascension",
         "activity": "hero",
-        "status": "missing",
+        "status": "done",
         "priority": 3,
-        "detail": "Curio steps up to 7★ are confirmed in-game. The 7★ → 8★ cost (10,000 Spinel + 500 Crystal) is from the wiki only, and what it changes is not recorded.",
+        "detail": "Confirmed in-game (Dec 2026): 7★ → 8★ costs 10,000 Spinel + 500 Crystal and raises the Legion Troop ATK/DEF/HP (+48% → +68% at Enhance +16).",
         "where": "Open a hero → Curio → Ascend → Attribute Preview.",
         "capture": [
           "A 7★ curio and the 8★ preview",
