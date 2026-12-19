@@ -1,6 +1,6 @@
 /** Hive auto layout: 20 areas round the map (forest sides, corners, open ground) and the rules every layout must keep. */
 import assert from 'node:assert/strict';
-import { autoLayout, newHive, tileOf, inForest, outpostAreas, MAX_OUTPOSTS, type Hive } from '../src/lib/hive';
+import { autoLayout, newHive, tileOf, inForest, outpostAreas, MAX_OUTPOSTS, type Hive, canPlace, addTerrain, toggleTerrainTile, terrainAt, exportCode, importCode, migrateHive } from '../src/lib/hive';
 
 let n = 0; const t = (name: string, f: () => void) => { f(); n++; console.log(`ok ${name}`); };
 const w0 = newHive('f'); const hall = tileOf(w0, 267, 533); const hc = Math.round(hall.col), hr = Math.round(hall.row);
@@ -58,5 +58,47 @@ t('tiles marked blocked are kept and never built on', () => {
   assert.ok(P.some((p) => p.kind === 'blocked' && p.col === bc && p.row === br));
   const over = P.filter((p) => p.kind !== 'blocked' && bc >= p.col && bc < p.col + p.size && br >= p.row && br < p.row + p.size);
   assert.deepEqual(over.map((p) => p.kind), []);
+});
+// ---- Terrain: ground nobody can move to ----
+const tbox = { col0: hc - 20, row0: hr - 15 - S, col1: hc - 20 + 6, row1: hr - 15 - S + 4 };
+t('terrain blocks placing a piece on any of its tiles', () => {
+  const h = addTerrain(w0, tbox, 'Mountain')!;
+  assert.equal(canPlace(h, tbox.col0, tbox.row0, 1), false);
+  assert.equal(canPlace(h, tbox.col0 - 1, tbox.row0 - 1, 2), false, 'a 2×2 overlapping one corner tile');
+  assert.equal(canPlace(h, tbox.col0 - 2, tbox.row0 - 2, 2), true, 'open ground next to it');
+});
+t('tapping squares marks them and tapping again clears them, keeping the rest of a box', () => {
+  let h = toggleTerrainTile(w0, tbox.col0, tbox.row0, 'Unavailable')!;
+  assert.equal(terrainAt(h, tbox.col0, tbox.row0)?.name, 'Unavailable');
+  h = toggleTerrainTile(h, tbox.col0, tbox.row0, 'Unavailable')!;
+  assert.equal(terrainAt(h, tbox.col0, tbox.row0), null);
+  assert.equal(h.terrain, undefined, 'no empty list left behind');
+  // Clear the middle of a 6×4 box: every other square stays terrain, under the same name.
+  h = addTerrain(w0, tbox, 'Water')!;
+  const mc = tbox.col0 + 2, mr = tbox.row0 + 1;
+  h = toggleTerrainTile(h, mc, mr, 'Unavailable')!;
+  for (let c = tbox.col0; c < tbox.col1; c++) for (let r = tbox.row0; r < tbox.row1; r++) {
+    const at = terrainAt(h, c, r);
+    if (c === mc && r === mr) assert.equal(at, null); else assert.equal(at?.name, 'Water', `${c},${r}`);
+  }
+});
+t('auto layout keeps clear of terrain', () => {
+  const b = box(-20, -15 - S);
+  const tb = { col0: b.col0 + 8, row0: b.row0 + 8, col1: b.col0 + 20, row1: b.row0 + 14 };
+  const lay = autoLayout(addTerrain(withMembers(30), tb, 'Mountain')!, b, 'all');
+  assert.ok(lay.ok);
+  const over = lay.hive.pieces.filter((p) => p.col < tb.col1 && p.col + p.size > tb.col0 && p.row < tb.row1 && p.row + p.size > tb.row0);
+  assert.deepEqual(over.map((p) => p.kind), []);
+  assert.equal(lay.hive.terrain?.length, 1, 'terrain itself is kept');
+});
+t('terrain travels in share codes and backups', () => {
+  let h = addTerrain(w0, tbox, 'Mountain')!;
+  h = toggleTerrainTile(h, tbox.col1 + 3, tbox.row0, 'Rocks')!;
+  const back = importCode(exportCode(h), 'x');
+  assert.equal(terrainAt(back, tbox.col0 + 1, tbox.row0 + 1)?.name, 'Mountain');
+  assert.equal(terrainAt(back, tbox.col1 + 3, tbox.row0)?.name, 'Rocks');
+  const restored = migrateHive(JSON.parse(JSON.stringify(h)));
+  assert.equal(restored.terrain?.length, 2);
+  assert.equal(terrainAt(restored, tbox.col0, tbox.row0)?.name, 'Mountain');
 });
 console.log(`Hive: ${n} tests passed (slowest layout ${slowest} ms)`);

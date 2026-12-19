@@ -7,9 +7,9 @@ import { downloadHiveImage, printRelocation } from '@/lib/hiveImage';
 import { useDesktop } from '@/lib/layout';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
-import Svg, { Circle, G, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, Path, Pattern, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { useIsFocused } from 'expo-router';
-import { Box, BoxSelect, Flag, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, PanelRightClose, PanelRightOpen, ZoomIn, ZoomOut } from 'lucide-react-native';
+import { Box, BoxSelect, Flag, Mountain, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, PanelRightClose, PanelRightOpen, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -18,7 +18,7 @@ import {
   CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
   applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, MAX_OUTPOSTS, outpostCount, WORLD_HALF, type Area, type LayoutWhat,
-  clearMoved, removeStray, otherAt,
+  clearMoved, removeStray, otherAt, terrainAt, inTerrain, addTerrain, toggleTerrainTile, TERRAIN_NAMES, MAX_TERRAIN,
 } from '@/lib/hive';
 
 /** On-screen size of one map tile at 100% zoom. A castle is 2×2 tiles. */
@@ -41,6 +41,9 @@ const SHORT_LABEL: Partial<Record<PieceKind, string>> = { warehouse: 'Warehouse'
 const GRID = { minor: 'rgba(10,30,15,0.26)', major: 'rgba(10,30,15,0.26)', cell: 'rgba(10,30,15,0.06)' };
 /** Zone colours picked to look like the in-game realm map: dark pine forest, deep blue lake. */
 const FOREST = '#2E6B3C';
+/** Terrain nobody can move to: grey stone, hatched, so it never reads as forest, grass or another alliance. */
+const TERRAIN = '#6B7280';
+const TERRAIN_EDGE = '#374151';
 const HALL = '#1E4FA0';
 const SPIRE = '#E2B04A';
 /** Darkens (f < 1) or lightens (f > 1) a #RRGGBB colour, for the shaded and lit faces of a block. */
@@ -245,6 +248,19 @@ type Editing = { piece: HivePiece } | { col: number; row: number };
  * Alliance hive planner on a grid of map tiles: castles, the Fort, the Gate and Alliance Gather cover 2×2 tiles,
  * outposts 2×2, blocked spots 1 tile. Tap an empty tile to place, tap a piece to edit or move it.
  */
+/**
+ * Remembers a map shape until its inputs change. Not a React hook on purpose: the map's shapes are worked out after
+ * the screen's early return (no plan open), and hooks there would crash React when a plan opens.
+ */
+const shapeCache = new Map<string, { deps: unknown[]; value: unknown }>();
+function cached<T>(key: string, deps: unknown[], make: () => T): T {
+  const hit = shapeCache.get(key);
+  if (hit && hit.deps.length === deps.length && hit.deps.every((d, i) => Object.is(d, deps[i]))) return hit.value as T;
+  const value = make();
+  shapeCache.set(key, { deps, value });
+  return value;
+}
+
 export default function HivePlanner() {
   const stored = useAppStore((s) => s.hives);
   const saveHive = useAppStore((s) => s.saveHive);
@@ -337,7 +353,8 @@ export default function HivePlanner() {
   // Area mode: typed corners are optional (off = pick on the map); a drag on the map marks the whole area at once.
   const [typeCorners, setTypeCorners] = useState(false);
   // What the picked area is for: a hive layout, or marking ground another alliance holds.
-  const [areaFor, setAreaFor] = useState<'layout' | 'other'>('layout');
+  const [areaFor, setAreaFor] = useState<'layout' | 'other' | 'terrain'>('layout');
+  const [terrainName, setTerrainName] = useState<string>(TERRAIN_NAMES[0]);
   const [pendingOther, setPendingOther] = useState<Area | null>(null);
   const [otherName, setOtherName] = useState('');
   const [sel, setSel] = useState<{ a: { col: number; row: number }; b: { col: number; row: number } } | null>(null);
@@ -415,7 +432,7 @@ export default function HivePlanner() {
   const P = (c: number, r: number) => `${(c - r + hive.rows) * A},${(c + r) * A / 2}`;
   const quad = (c0: number, r0: number, c1: number, r1: number) => `${P(c0, r0)} ${P(c1, r0)} ${P(c1, r1)} ${P(c0, r1)}`;
   // Green territory stops at another alliance's ground: a plain box when nothing cuts it, else traced tile by tile.
-  const greenShapes = useMemo(() => outpostAreas(hive).map((a) => {
+  const greenShapes = cached('green', [hive.pieces, hive.others, hive.outpostTiles, A, hive.rows], () => outpostAreas(hive).map((a) => {
     const cut = (hive.others ?? []).some((o) => o.col0 <= a.col1 && o.col1 > a.col0 && o.row0 <= a.row1 && o.row1 > a.row0);
     if (!cut) return { rect: quad(a.col0, a.row0, a.col1 + 1, a.row1 + 1), fill: '', edge: '' };
     const inA = (c: number, r: number) => c >= a.col0 && c <= a.col1 && r >= a.row0 && r <= a.row1 && !otherAt(hive, c, r);
@@ -429,14 +446,13 @@ export default function HivePlanner() {
       if (!inA(c - 1, r)) edge += `M${P(c, r)}L${P(c, r + 1)}`;
     }
     return { rect: '', fill, edge };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [hive.pieces, hive.others, hive.outpostTiles, A, hive.rows]);
+  }));
   // Other alliances: every box under one name drawn as one shape (one fill, outline only on the outside edge),
   // so overlapping or touching boxes merge seamlessly.
-  const otherShapes = useMemo(() => {
+  const mergedShapes = (list: { name: string; col0: number; row0: number; col1: number; row1: number }[]) => {
     const byName = new Map<string, Set<number>>();
     const K = 100000;
-    for (const o of hive.others ?? []) {
+    for (const o of list) {
       const set = byName.get(o.name) ?? new Set<number>(); byName.set(o.name, set);
       for (let c = o.col0; c < o.col1; c++) for (let r = o.row0; r < o.row1; r++) set.add(c * K + r);
     }
@@ -453,8 +469,24 @@ export default function HivePlanner() {
       }
       return { name, fill, edge };
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hive.others, A, hive.rows]);
+  };
+  const otherShapes = cached('others', [hive.others, A, hive.rows], () => mergedShapes(hive.others ?? []));
+  // Terrain: the same merged shapes, so squares tapped one by one join up into one area.
+  const terrainShapes = cached('terrain', [hive.terrain, A, hive.rows], () => mergedShapes(hive.terrain ?? []));
+  // A small mountain (two peaks) on every terrain square, once squares are big enough on screen to read it.
+  const terrainPeaks = cached('peaks', [hive.terrain, A, hive.rows], () => {
+    if (A < 7 || !hive.terrain?.length) return null;
+    const seen = new Set<number>(); let d = '', caps = '';
+    for (const o of hive.terrain) for (let c = o.col0; c < o.col1; c++) for (let r = o.row0; r < o.row1; r++) {
+      const k = c * 100000 + r; if (seen.has(k)) continue; seen.add(k);
+      if (seen.size > 4000) return null; // very large areas: the hatch alone is clearer
+      const x = (c - r + hive.rows) * A, y = (c + r + 1) * A / 2; // centre of the tile's diamond
+      d += `M${x - 0.55 * A},${y + 0.22 * A}L${x - 0.12 * A},${y - 0.36 * A}L${x + 0.3 * A},${y + 0.22 * A}Z`;
+      d += `M${x + 0.02 * A},${y + 0.22 * A}L${x + 0.3 * A},${y - 0.14 * A}L${x + 0.6 * A},${y + 0.22 * A}Z`;
+      caps += `M${x - 0.24 * A},${y - 0.2 * A}L${x - 0.12 * A},${y - 0.36 * A}L${x},${y - 0.2 * A}Z`; // snow cap
+    }
+    return { d, caps };
+  });
   // A piece's footprint pulled in a little on every side, so neighbouring castles show a strip of grass between them.
   const GAP = 0.09;
   const pieceQuad = (p: { col: number; row: number; size: number }) => quad(p.col + GAP, p.row + GAP, p.col + p.size - GAP, p.row + p.size - GAP);
@@ -483,6 +515,12 @@ export default function HivePlanner() {
   const tapTile = (col: number, row: number) => {
     if (col < 0 || row < 0 || col >= hive.cols || row >= hive.rows) return;
     haptic();
+    if (area === 'start' && areaFor === 'terrain') {
+      // Terrain mode: each tap marks one square, or clears it if it is already terrain.
+      const next = toggleTerrainTile(hive, col, row, terrainName);
+      if (next) commit(next); else Alert.alert('Terrain limit', `A plan can hold ${MAX_TERRAIN} terrain pieces. Drag across bigger areas to mark them in one go.`);
+      return;
+    }
     if (area === 'start') { setArea({ col, row }); return; }
     if (area) { layoutBetween(area, { col, row }); return; }
     const o = !moving && !pieceAt(hive, col, row) ? otherAt(hive, col, row) : null;
@@ -491,6 +529,15 @@ export default function HivePlanner() {
         { text: 'Keep', style: 'cancel' },
         { text: 'Remove this piece', style: 'destructive', onPress: () => commit({ ...hive, others: (hive.others ?? []).filter((x) => x.id !== o.id) }) },
         ...((hive.others ?? []).filter((x) => x.name === o.name).length > 1 ? [{ text: `Remove all of ${o.name}`, style: 'destructive' as const, onPress: () => commit({ ...hive, others: (hive.others ?? []).filter((x) => x.name !== o.name) }) }] : []),
+      ]);
+      return;
+    }
+    const tr = !moving && !pieceAt(hive, col, row) ? terrainAt(hive, col, row) : null;
+    if (tr) {
+      Alert.alert(tr.name, 'Terrain: nobody can move to or build here. Nothing of yours is placed here, and auto layout keeps clear of it.', [
+        { text: 'Keep', style: 'cancel' },
+        { text: 'Clear this square', style: 'destructive', onPress: () => { const n = toggleTerrainTile(hive, col, row, tr.name); if (n) commit(n); } },
+        { text: `Clear all ${tr.name}`, style: 'destructive', onPress: () => commit({ ...hive, terrain: (hive.terrain ?? []).filter((x) => x.name !== tr.name) }) },
       ]);
       return;
     }
@@ -503,6 +550,12 @@ export default function HivePlanner() {
       const box: Area = { col0: Math.max(0, Math.min(p.col, q.col)), row0: Math.max(0, Math.min(p.row, q.row)), col1: Math.min(hive.cols, Math.max(p.col, q.col) + 1), row1: Math.min(hive.rows, Math.max(p.row, q.row) + 1) };
       setArea(null);
       if (areaFor === 'other') { setPendingOther(box); return; }
+      if (areaFor === 'terrain') {
+        setArea('start'); // stay in terrain mode: keep dragging or tapping
+        const next = addTerrain(hive, box, terrainName);
+        if (next) commit(next); else Alert.alert('Terrain limit', `A plan can hold ${MAX_TERRAIN} terrain pieces. Clear some first.`);
+        return;
+      }
       // A full layout can take a moment on a phone: show that it is working, then work it out.
       setBusy(true);
       setTimeout(() => {
@@ -605,6 +658,7 @@ export default function HivePlanner() {
           <IconPill icon={Hand} a11y={hand ? 'Stop dragging the map' : 'Drag the map'} active={hand} onPress={() => setHand(!hand)} />
           <IconPill icon={BoxSelect} a11y="Choose an area for the hive" active={!!area && areaFor === 'layout'} onPress={() => { setAreaFor('layout'); setArea(area && areaFor === 'layout' ? null : 'start'); }} />
           <IconPill icon={Flag} a11y="Mark another alliance's hive" active={!!area && areaFor === 'other'} onPress={() => { setAreaFor('other'); setArea(area && areaFor === 'other' ? null : 'start'); }} />
+          <IconPill icon={Mountain} a11y="Mark terrain nobody can move to" active={!!area && areaFor === 'terrain'} onPress={() => { setAreaFor('terrain'); setArea(area && areaFor === 'terrain' ? null : 'start'); }} />
           <IconPill icon={hive.dark ? Sun : Moon} a11y={hive.dark ? 'Light map' : 'Dark map'} onPress={() => saveHive({ ...hive, dark: !hive.dark })} />
           <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
           {desktop ? <>
@@ -631,6 +685,7 @@ export default function HivePlanner() {
             <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Lake around the Hall of Might</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: SPIRE }]} /><Text style={type.caption}>Hall and spires</Text></Row>
             {hive.others?.length ? <Row gap={4}><View style={[st.dot, { backgroundColor: '#8B5E3C' }]} /><Text style={type.caption}>Brown: other alliances' hives</Text></Row> : null}
+            {hive.terrain?.length ? <Row gap={4}><View style={[st.dot, { backgroundColor: TERRAIN }]} /><Text style={type.caption}>Grey with mountains: terrain nobody can move to</Text></Row> : null}
           </Row>
         ) : null}
         {offMap(hive) ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>{offMap(hive)} Check the coordinates in Plan settings.</Text> : null}
@@ -649,6 +704,14 @@ export default function HivePlanner() {
               <View style={{ flex: 1 }}><Button label="Cancel" variant="secondary" onPress={() => setPendingOther(null)} /></View>
             </Row>
             <Text style={[type.caption, { marginTop: 4 }]}>Hives are rarely neat boxes: after this one, keep dragging to add more pieces (even single squares) under the same name. Tap the flag button when done.</Text>
+          </View>
+        ) : null}
+        {area && areaFor === 'terrain' ? (
+          <View style={{ marginTop: space.xs }}>
+            <ChipRow>
+              {TERRAIN_NAMES.map((n) => <Chip key={n} label={n} active={terrainName === n} onPress={() => setTerrainName(n)} />)}
+            </ChipRow>
+            <TextInput value={(TERRAIN_NAMES as readonly string[]).includes(terrainName) ? '' : terrainName} onChangeText={(t) => setTerrainName(t || TERRAIN_NAMES[0])} placeholder="Or type a name (optional)" placeholderTextColor={palette.textMuted} maxLength={30} style={[type.body, st.otherInput]} />
           </View>
         ) : null}
         {area && areaFor === 'layout' ? (
@@ -718,7 +781,8 @@ export default function HivePlanner() {
           </Row>
         ) : !area && !query && !showKey ? null : (
           <Text style={[type.caption, { marginTop: 4 }]}>
-            {area === 'start' && areaFor === 'other' ? 'Mark another alliance\'s hive: drag across ground they hold, or tap one corner then the opposite one. Add as many pieces as you need for an uneven shape (a single tap-tap marks one square). Your pieces and auto layout keep clear of it. Tap the flag button when done.'
+            {area === 'start' && areaFor === 'terrain' ? `Mark terrain (${terrainName}): tap squares to make them unavailable, tap again to clear one, or drag across a bigger area. Your pieces and auto layout keep clear of it. Tap the mountain button when done.`
+              : area === 'start' && areaFor === 'other' ? 'Mark another alliance\'s hive: drag across ground they hold, or tap one corner then the opposite one. Add as many pieces as you need for an uneven shape (a single tap-tap marks one square). Your pieces and auto layout keep clear of it. Tap the flag button when done.'
               : area === 'start' ? `Choose area: drag across the map from one corner to the other, or tap one corner then the opposite one${typeCorners ? ', or type the north-west and south-east X:Y above' : '. To type X:Y instead, turn on Type X:Y corners'}. Use the hand button to move the map, and the dashed-box button again to cancel.`
               : area ? 'Now tap the opposite corner.'
               : query
@@ -741,6 +805,11 @@ export default function HivePlanner() {
               {/* Only the on-screen window of the map is one SVG (with the same coordinates via viewBox): a single
                   map-sized SVG gets tens of thousands of pixels wide zoomed in, and phone browsers then draw it wrong. */}
               <Svg width={vis.x1 - vis.x0} height={vis.y1 - vis.y0} viewBox={`${vis.x0} ${vis.y0} ${vis.x1 - vis.x0} ${vis.y1 - vis.y0}`} pointerEvents="none" style={{ position: 'absolute', left: vis.x0, top: vis.y0 }}>
+                <Defs>
+                  <Pattern id="terrainHatch" patternUnits="userSpaceOnUse" width={8} height={8} patternTransform="rotate(45)">
+                    <Line x1={0} y1={0} x2={0} y2={8} stroke={TERRAIN_EDGE} strokeWidth={2} strokeOpacity={0.6} />
+                  </Pattern>
+                </Defs>
                 {hall && !hive.dark ? (() => {
                   // Grass: from the forest's edge out GRASS_R steps on every side (GRASS_R / 2 tiles), same shape as the forest.
                   const g = GRASS_R / 2;
@@ -770,6 +839,15 @@ export default function HivePlanner() {
                   </>;
                 })() : null}
                 {sel ? <Polygon points={quad(Math.min(sel.a.col, sel.b.col), Math.min(sel.a.row, sel.b.row), Math.max(sel.a.col, sel.b.col) + 1, Math.max(sel.a.row, sel.b.row) + 1)} fill={palette.cyan} fillOpacity={0.2} stroke={palette.cyan} strokeWidth={2} /> : null}
+                {terrainShapes.map((g) => <G key={`ts${g.name}`}>
+                  <Path d={g.fill} fill={TERRAIN} fillOpacity={0.55} />
+                  {terrainPeaks ? null : <Path d={g.fill} fill="url(#terrainHatch)" />}
+                  <Path d={g.edge} stroke={TERRAIN_EDGE} strokeWidth={2} fill="none" />
+                </G>)}
+                {terrainPeaks ? <>
+                  <Path d={terrainPeaks.d} fill={TERRAIN_EDGE} stroke="#E5E7EB" strokeWidth={Math.max(0.5, A * 0.03)} strokeLinejoin="round" />
+                  <Path d={terrainPeaks.caps} fill="#F8FAFC" />
+                </> : null}
                 {otherShapes.map((g) => <G key={`os${g.name}`}>
                   <Path d={g.fill} fill="#8B5E3C" fillOpacity={0.3} />
                   <Path d={g.edge} stroke="#5C3A1E" strokeWidth={2} strokeDasharray="8 5" fill="none" />
@@ -963,6 +1041,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
   const c = coordsOf(hive, col, row);
   const sz = KIND_SIZE[kind];
   const blockedByForest = !existing && inForest(hive, Math.min(col, hive.cols - sz), Math.min(row, hive.rows - sz), sz);
+  const blockedByTerrain = !existing && !blockedByForest && inTerrain(hive, Math.min(col, hive.cols - sz), Math.min(row, hive.rows - sz), sz);
   const suggestions = waiting.filter((m) => !name || m.toLowerCase().includes(name.toLowerCase())).slice(0, 12);
 
   const save = () => {
@@ -971,7 +1050,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
     const pc = existing ? col : Math.min(col, hive.cols - size);
     const pr = existing ? row : Math.min(row, hive.rows - size);
     if (kind === 'member' && !name.trim()) { Alert.alert('Add a name', 'Type the member name or pick one from your list.'); return; }
-    if (!canPlace(hive, pc, pr, size, existing?.id)) { Alert.alert('No room here', inForest(hive, pc, pr, size) ? 'Nothing can be built in the forest or the lake. Pick a spot on the grass.' : `A ${KIND_LABELS[kind].toLowerCase()} needs ${size}×${size} free tiles. Move or clear what is in the way.`); return; }
+    if (!canPlace(hive, pc, pr, size, existing?.id)) { Alert.alert('No room here', inForest(hive, pc, pr, size) ? 'Nothing can be built in the forest or the lake. Pick a spot on the grass.' : inTerrain(hive, pc, pr, size) ? 'Part of this spot is terrain nobody can move to. Pick open ground.' : `A ${KIND_LABELS[kind].toLowerCase()} needs ${size}×${size} free tiles. Move or clear what is in the way.`); return; }
     if (kind === 'outpost' && existing?.kind !== 'outpost' && outpostCount(hive) >= MAX_OUTPOSTS) { Alert.alert('Outpost limit', `An alliance can have at most ${MAX_OUTPOSTS} outposts. Move or remove one first.`); return; }
     const next = putPiece(hive, { id: existing?.id, kind, col: pc, row: pr, name, color });
     if (next) onSave(next);
@@ -980,6 +1059,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
   return (
     <BottomSheet visible onClose={onClose} title={existing ? (existing.kind === 'member' ? existing.name ?? 'Castle' : KIND_LABELS[existing.kind]) : 'Place on the map'} subtitle={`X:${c.x} Y:${c.y}${hive.ref.x || hive.ref.y ? ` · ${zoneOf(c.x, c.y)}` : ''}`}>
       {blockedByForest ? <Text style={[type.body, { color: palette.danger, marginBottom: space.sm }]}>This is forest. Nothing can be built in the forest or the lake: tap a spot on the grass instead.</Text> : null}
+      {blockedByTerrain ? <Text style={[type.body, { color: palette.danger, marginBottom: space.sm }]}>A {KIND_LABELS[kind].toLowerCase()} here would cover terrain nobody can move to. Pick open ground, or a smaller piece.</Text> : null}
       <ChipRow>{KINDS.map((k) => <Chip key={k} label={`${KIND_LABELS[k]} (${KIND_SIZE[k]}×${KIND_SIZE[k]})`} active={kind === k} onPress={() => setKind(k)} />)}</ChipRow>
       {kind === 'member' ? (
         <>
@@ -1004,7 +1084,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
       </Row>
       <Row style={{ marginTop: space.md }}>
         {existing ? <View style={{ flex: 1 }}><Button variant="secondary" icon={Trash} label="Remove" onPress={() => onSave(removePiece(hive, existing.id))} /></View> : null}
-        <View style={{ flex: 1 }}><Button label={existing ? 'Save' : 'Place'} onPress={save} disabled={blockedByForest} /></View>
+        <View style={{ flex: 1 }}><Button label={existing ? 'Save' : 'Place'} onPress={save} disabled={blockedByForest || blockedByTerrain} /></View>
       </Row>
       {existing ? (
         <View style={{ marginTop: space.sm, gap: 4 }}>

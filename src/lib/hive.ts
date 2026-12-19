@@ -44,6 +44,8 @@ export interface Hive {
   moved?: MovedPiece[];
   /** Ground held by other alliances' hives: shown on the map, and nothing of ours is placed there. */
   others?: OtherArea[];
+  /** Terrain nobody can move to or build on (mountains, water…): shown on the map, kept clear by placing and auto layout. */
+  terrain?: OtherArea[];
   /** True for plans on the shared world grid (every plan since the world map); older plans are moved onto it on load. */
   world?: boolean;
 }
@@ -171,11 +173,52 @@ export function inForest(h: Hive, col: number, row: number, size: number): boole
 export const otherAt = (h: Hive, col: number, row: number) => (h.others ?? []).find((o) => col >= o.col0 && col < o.col1 && row >= o.row0 && row < o.row1) ?? null;
 /** True when a size×size piece at col/row overlaps another alliance's area. */
 export const inOther = (h: Hive, col: number, row: number, size: number) => (h.others ?? []).some((o) => col < o.col1 && col + size > o.col0 && row < o.row1 && row + size > o.row0);
+/** Names offered when marking terrain (any other name can be typed). */
+export const TERRAIN_NAMES = ['Unavailable', 'Mountain', 'Water', 'Rocks'] as const;
+/** The terrain area covering this tile, if any. */
+export const terrainAt = (h: Hive, col: number, row: number) => (h.terrain ?? []).find((o) => col >= o.col0 && col < o.col1 && row >= o.row0 && row < o.row1) ?? null;
+/** Terrain is often marked square by square, so a plan holds many more pieces of it than other alliances' areas. */
+export const MAX_TERRAIN = 2000;
+let tseq = 0;
+const terrainId = () => `t${Date.now().toString(36)}${(tseq++).toString(36)}`;
+/** Marks a box of tiles as terrain (merged on the map with any terrain of the same name). Null when the limit is reached. */
+export function addTerrain(h: Hive, box: Area, name: string): Hive | null {
+  const list = h.terrain ?? [];
+  if (list.length >= MAX_TERRAIN) return null;
+  const n = name.trim().slice(0, 30) || 'Unavailable';
+  return { ...h, terrain: [...list, { id: terrainId(), name: n, col0: box.col0, row0: box.row0, col1: box.col1, row1: box.row1 }] };
+}
+/**
+ * Tapping one square in terrain mode: an open square becomes terrain; a terrain square is cleared, splitting any
+ * box it was part of into the pieces around it, so the rest of that terrain stays.
+ */
+export function toggleTerrainTile(h: Hive, col: number, row: number, name: string): Hive | null {
+  const list = h.terrain ?? [];
+  const hit = list.filter((o) => col >= o.col0 && col < o.col1 && row >= o.row0 && row < o.row1);
+  if (!hit.length) return addTerrain(h, { col0: col, row0: row, col1: col + 1, row1: row + 1 }, name);
+  const out = list.filter((o) => !hit.includes(o));
+  for (const o of hit) {
+    const parts: Area[] = [
+      { col0: o.col0, row0: o.row0, col1: o.col1, row1: row }, // above
+      { col0: o.col0, row0: row + 1, col1: o.col1, row1: o.row1 }, // below
+      { col0: o.col0, row0: row, col1: col, row1: row + 1 }, // left
+      { col0: col + 1, row0: row, col1: o.col1, row1: row + 1 }, // right
+    ];
+    for (const a of parts) if (a.col1 > a.col0 && a.row1 > a.row0) out.push({ id: terrainId(), name: o.name, ...a });
+  }
+  if (out.length > MAX_TERRAIN) return null;
+  if (out.length) return { ...h, terrain: out };
+  const { terrain: _cleared, ...rest } = h; // eslint-disable-line @typescript-eslint/no-unused-vars
+  return rest;
+}
+/** True when a size×size piece at col/row overlaps terrain. */
+export const inTerrain = (h: Hive, col: number, row: number, size: number) => (h.terrain ?? []).some((o) => col < o.col1 && col + size > o.col0 && row < o.row1 && row + size > o.row0);
 
 export function canPlace(h: Hive, col: number, row: number, size: number, ignoreId?: string): boolean {
   if (col < 0 || row < 0 || col + size > h.cols || row + size > h.rows) return false;
   if (inForest(h, col, row, size)) return false;
   if (inOther(h, col, row, size)) return false;
+  if (inTerrain(h, col, row, size)) return false;
   // On the world grid, the grass reaches past the realm's east and west edges: nothing can go there.
   if (h.world && !(onMap(h, col, row) && onMap(h, col + size - 1, row) && onMap(h, col, row + size - 1) && onMap(h, col + size - 1, row + size - 1))) return false;
   return !h.pieces.some((p) => p.id !== ignoreId && p.col < col + size && col < p.col + p.size && p.row < row + size && row < p.row + p.size);
@@ -382,15 +425,15 @@ function readMoved(raw: unknown): MovedPiece[] {
   return out;
 }
 
-function readOthers(raw: unknown[]): OtherArea[] {
+function readOthers(raw: unknown[], fallback = 'Other alliance', max = 50): OtherArea[] {
   const out: OtherArea[] = [];
-  for (const x of raw.slice(0, 50)) {
+  for (const x of raw.slice(0, max)) {
     const o = (typeof x === 'object' && x ? x : {}) as Record<string, unknown>;
     const n = [o.col0, o.row0, o.col1, o.row1].map(Number);
     if (n.some((v) => !Number.isFinite(v))) continue;
     const [c0, r0, c1, r1] = n as [number, number, number, number];
     if (c1 <= c0 || r1 <= r0) continue;
-    out.push({ id: typeof o.id === 'string' ? o.id : pieceId(), name: typeof o.name === 'string' && o.name.trim() ? o.name.trim().slice(0, 30) : 'Other alliance', col0: Math.round(c0), row0: Math.round(r0), col1: Math.round(c1), row1: Math.round(r1) });
+    out.push({ id: typeof o.id === 'string' ? o.id : pieceId(), name: typeof o.name === 'string' && o.name.trim() ? o.name.trim().slice(0, 30) : fallback, col0: Math.round(c0), row0: Math.round(r0), col1: Math.round(c1), row1: Math.round(r1) });
   }
   return out;
 }
@@ -401,7 +444,7 @@ function migratePlan(raw: unknown): Hive {
   const name = typeof h.name === 'string' && h.name.trim() ? h.name.trim().slice(0, 40) : 'Hive';
   const ref = (typeof h.ref === 'object' && h.ref ? h.ref : {}) as Record<string, unknown>;
   const members = Array.isArray(h.members) ? parseMembers(h.members.filter((m) => typeof m === 'string').join('\n')) : [];
-  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}), ...(h.flat === true ? { flat: true } : {}), ...(Array.isArray(h.stray) && h.stray.length ? { stray: readStray(h.stray) } : {}), ...(Array.isArray(h.moved) && h.moved.length ? { moved: readMoved(h.moved) } : {}), ...(Array.isArray(h.others) && h.others.length ? { others: readOthers(h.others) } : {}) };
+  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}), ...(h.flat === true ? { flat: true } : {}), ...(Array.isArray(h.stray) && h.stray.length ? { stray: readStray(h.stray) } : {}), ...(Array.isArray(h.moved) && h.moved.length ? { moved: readMoved(h.moved) } : {}), ...(Array.isArray(h.others) && h.others.length ? { others: readOthers(h.others) } : {}), ...(Array.isArray(h.terrain) && h.terrain.length ? { terrain: readOthers(h.terrain, 'Unavailable', MAX_TERRAIN) } : {}) };
   const refXY = { x: clamp(Number(ref.x), 0, MAP_X.max), y: clamp(Number(ref.y), 0, MAP_Y.max) };
 
   if (Array.isArray(h.cells)) {
@@ -448,7 +491,8 @@ export function exportCode(h: Hive): string {
   return PREFIX2 + JSON.stringify({ n: h.name, c: h.cols, r: h.rows, p, ref: h.ref, yd: h.yDown, l: h.members, lg: h.legend, ot: h.outpostTiles ?? DEFAULT_OUTPOST_TILES, ...(h.world ? { w: 1 } : {}),
     // Pieces waiting for a new spot travel with the plan too.
     ...(h.stray?.length ? { s: h.stray.map((x) => [CODE[x.kind], x.col, x.row, x.name ?? '', x.color ?? '', x.reason]) } : {}),
-    ...(h.others?.length ? { o: h.others.map((x) => [x.name, x.col0, x.row0, x.col1, x.row1]) } : {}) });
+    ...(h.others?.length ? { o: h.others.map((x) => [x.name, x.col0, x.row0, x.col1, x.row1]) } : {}),
+    ...(h.terrain?.length ? { tr: h.terrain.map((x) => [x.name, x.col0, x.row0, x.col1, x.row1]) } : {}) });
 }
 
 /** Reads a shared code (tile codes and first-version square codes). Throws a readable error when invalid. */
@@ -480,7 +524,8 @@ export function importCode(text: string, id: string): Hive {
     return { kind: FROM_CODE[String(a[0])], col: Number(a[1]), row: Number(a[2]), name: typeof a[3] === 'string' ? a[3] : undefined, color: a[4] || undefined, reason: a[5] };
   });
   return migrateHive({ id, name: raw.n, cols: raw.c, rows: raw.r, pieces, ref: raw.ref, yDown: raw.yd, members: raw.l, legend: raw.lg, outpostTiles: raw.ot, world: raw.w === 1, ...(stray.length ? { stray } : {}),
-    others: (Array.isArray(raw.o) ? raw.o : []).map((x) => { const a = Array.isArray(x) ? x : []; return { name: a[0], col0: a[1], row0: a[2], col1: a[3], row1: a[4] }; }) });
+    others: (Array.isArray(raw.o) ? raw.o : []).map((x) => { const a = Array.isArray(x) ? x : []; return { name: a[0], col0: a[1], row0: a[2], col1: a[3], row1: a[4] }; }),
+    terrain: (Array.isArray(raw.tr) ? raw.tr : []).map((x) => { const a = Array.isArray(x) ? x : []; return { name: a[0], col0: a[1], row0: a[2], col1: a[3], row1: a[4] }; }) });
 }
 
 /** Alliances hold at most 100 members. */
@@ -581,7 +626,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   kept.forEach((p) => mark(p.col, p.row, p.size));
   const ground = (c: number, r: number) => {
     if (h.world && !onMap(h, c, r)) return false;
-    if (otherAt(h, c, r)) return false; // another alliance's hive
+    if (otherAt(h, c, r) || terrainAt(h, c, r)) return false; // another alliance's hive, or terrain
     if (!hasRef) return true;
     const u = c - hc, v = r - hr;
     return !(u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to);
@@ -948,7 +993,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       const sh = low - edge;
       if (sh > 0) {
         const keptT = new Set<number>(); kept.forEach((p) => { for (let c = 0; c < p.size; c++) for (let r = 0; r < p.size; r++) keptT.add(key(p.col + c, p.row + r)); });
-        const ok = out.every((p) => { for (let c = 0; c < p.size; c++) for (let r = 0; r < p.size; r++) { const cc = p.col + c - aw[0] * sh, rr = p.row + r - aw[1] * sh; if (fz(cc, rr) || otherAt(h, cc, rr) || keptT.has(key(cc, rr)) || cc < a.col0 || rr < a.row0 || cc >= a.col1 || rr >= a.row1) return false; } return true; });
+        const ok = out.every((p) => { for (let c = 0; c < p.size; c++) for (let r = 0; r < p.size; r++) { const cc = p.col + c - aw[0] * sh, rr = p.row + r - aw[1] * sh; if (fz(cc, rr) || otherAt(h, cc, rr) || terrainAt(h, cc, rr) || keptT.has(key(cc, rr)) || cc < a.col0 || rr < a.row0 || cc >= a.col1 || rr >= a.row1) return false; } return true; });
         if (ok) for (let i = 0; i < out.length; i++) out[i] = { ...out[i]!, col: out[i]!.col - aw[0] * sh, row: out[i]!.row - aw[1] * sh };
       }
     }
@@ -1183,7 +1228,7 @@ export function migrateHive(raw: unknown): Hive {
   if (h.world === true) {
     const plan = migratePlan({ ...h, cols: MAX_SIDE, rows: MAX_SIDE, pieces: [], ref: { col: 0, row: 0, x: 0, y: 0 } });
     // Other alliances' areas are put back after the pieces, so marking an area never moves anything of ours.
-    const { others, ...planNoOthers } = plan;
+    const { others, terrain, ...planNoOthers } = plan;
     let out: Hive = { ...planNoOthers, cols: WORLD, rows: WORLD, ref: { ...WORLD_REF }, yDown: h.yDown !== false, pieces: [], world: true };
     const list = (Array.isArray(h.pieces) ? h.pieces : []).map((p) => (typeof p === 'object' && p ? p : {}) as Record<string, unknown>);
     const big = (k: unknown) => (k === 'fort' || k === 'gate' ? 2 : k === 'outpost' ? 1 : 0);
@@ -1192,7 +1237,7 @@ export function migrateHive(raw: unknown): Hive {
       if (!isKind(q.kind)) continue;
       out = placeOld(out, { id: typeof q.id === 'string' ? q.id : undefined, kind: q.kind, col: Number(q.col), row: Number(q.row), name: typeof q.name === 'string' ? q.name : undefined, color: isColor(q.color) ? q.color : undefined });
     }
-    return others?.length ? { ...out, others } : out;
+    return { ...out, ...(others?.length ? { others } : {}), ...(terrain?.length ? { terrain } : {}) };
   }
   const old = migratePlan(raw);
   const world: Hive = { ...old, cols: WORLD, rows: WORLD, ref: { ...WORLD_REF }, pieces: [], world: true };
