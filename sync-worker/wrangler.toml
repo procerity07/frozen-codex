@@ -9,3 +9,11 @@ database_id = "84b4e80c-93e0-496b-bb7d-3c24e539c8ca"
 
 [triggers]
 crons = ["17 3 * * *"]
+
+# Per-address limit on writes (PUT). Remove this block to run without rate limiting.
+[[ratelimits]]
+name = "WRITE_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 30
+  period = 60

@@ -3,12 +3,17 @@
  * Holds one scrambled (end-to-end encrypted) blob per link. The id is a hash of the player's link code and the
  * blob is encrypted on the device, so this server never sees a name, a key or readable game data.
  */
-interface Env { DB: D1Database }
+interface Env {
+  DB: D1Database;
+  /** Optional Cloudflare rate-limit binding (see wrangler.toml). Without it the worker still runs, just unlimited. */
+  WRITE_LIMITER?: { limit(o: { key: string }): Promise<{ success: boolean }> };
+}
 
 const MAX_BYTES = 1_000_000;
 /** Links no device has read or saved for a year are removed. */
 const KEEP_DAYS = 365;
 const ID = /^[0-9a-f]{64}$/;
+const enc = new TextEncoder();
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -43,10 +48,16 @@ export default {
     }
 
     if (req.method === 'PUT') {
+      // Writes (which can create new rows) are limited per address, so one client can't fill the database.
+      if (env.WRITE_LIMITER) {
+        const ip = req.headers.get('CF-Connecting-IP') ?? 'unknown';
+        if (!(await env.WRITE_LIMITER.limit({ key: ip })).success) return json({ error: 'slow down' }, 429);
+      }
       const declared = Number(req.headers.get('Content-Length') ?? 0);
       if (declared > MAX_BYTES) return json({ error: 'too large' }, 413);
       const text = await req.text();
-      if (text.length > MAX_BYTES) return json({ error: 'too large' }, 413);
+      // Counted in bytes, not characters: accented and emoji text takes up to 4 bytes per character.
+      if (enc.encode(text).length > MAX_BYTES) return json({ error: 'too large' }, 413);
       let parsed: unknown;
       try { parsed = JSON.parse(text); } catch { return json({ error: 'bad json' }, 400); }
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return json({ error: 'bad body' }, 400);
