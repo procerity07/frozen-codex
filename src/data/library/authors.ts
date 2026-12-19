@@ -40,4 +40,10 @@ export const authors: GuideAuthor[] = [
     bio: 'Guides written by the Frozen Codex team from in-game screens and player-confirmed values.',
     source: 'Frozen Codex.',
   },
+  {
+    id: 'puzzles-chaos-wiki',
+    name: 'Puzzles & Chaos Wiki',
+    kind: 'community',
+    source: 'Wiki Reference tables copied from puzzlesandchaos.wiki.gg (CC BY-SA 4.0).',
+  },
 ];

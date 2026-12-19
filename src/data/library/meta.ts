@@ -65,4 +65,15 @@ export const guideMeta: GuideMeta[] = [
   { id: 'alliance-showdown-optimization-lakotadm', authorId: 'lakotadm', topics: ['events', 'alliance'], subjects: ['alliance-showdown'], audience: 'beginner', audienceSource: 'Title: “Beginner to Point Optimization”', events: ['alliance-showdown'], tools: ['events', 'itemScoring'], keywords: ['showdown', 'points', 'quests', 'league'], added: '2026-12-16' },
   { id: 'alliance-showdown-no-hoarding-lakotadm', authorId: 'lakotadm', topics: ['events', 'alliance'], subjects: ['alliance-showdown'], playstyle: 'low-spend', playstyleSource: 'Subtitle: “ALLIANCE SHOWDOWN: THE F2P PLAYBOOK”', events: ['alliance-showdown'], tools: ['events', 'itemScoring'], keywords: ['showdown', 'hoarding', 'stockpile'], added: '2026-12-16' },
   { id: 'team-building-fundamentals-lakotadm', authorId: 'lakotadm', topics: ['heroes', 'combat'], subjects: ['heroes-and-teams'], tools: ['march', 'compare', 'heroes'], keywords: ['team', 'march', 'formation', 'lineup'], added: '2026-12-16' },
+  // ---- Puzzles & Chaos Wiki (generated Wiki Reference guides) ----
+  { id: 'wiki-troops', authorId: 'puzzles-chaos-wiki', topics: ['combat'], keywords: ['troops', 'tiers', 'training', 'camp', 'vehicle'], added: '2026-12-19' },
+  { id: 'wiki-troop-boosts', authorId: 'puzzles-chaos-wiki', topics: ['combat', 'heroes'], keywords: ['troop capacity', 'rally size', 'troop attributes'], added: '2026-12-19' },
+  { id: 'wiki-building-effects', authorId: 'puzzles-chaos-wiki', topics: ['castle'], keywords: ['buildings', 'upgrade effect', 'arena', 'artifact altar', 'black market', 'hero plaza'], added: '2026-12-19' },
+  { id: 'wiki-monsters', authorId: 'puzzles-chaos-wiki', topics: ['combat'], keywords: ['monster', 'monster den', 'stamina', 'rewards'], added: '2026-12-19' },
+  { id: 'wiki-hero-level-up', authorId: 'puzzles-chaos-wiki', topics: ['heroes'], keywords: ['hero level', 'level up', 'specialty', 'patterns'], added: '2026-12-19' },
+  { id: 'wiki-vip-lord', authorId: 'puzzles-chaos-wiki', topics: ['mechanics'], keywords: ['vip', 'lord level', 'avatar frame'], added: '2026-12-19' },
+  { id: 'wiki-achievements', authorId: 'puzzles-chaos-wiki', topics: ['mechanics'], keywords: ['achievements', 'daily quest'], added: '2026-12-19' },
+  { id: 'wiki-new-player', authorId: 'puzzles-chaos-wiki', topics: ['getting-started'], keywords: ['chapters', 'new player', 'path of redemption'], added: '2026-12-19' },
+  { id: 'wiki-extreme-challenge', authorId: 'puzzles-chaos-wiki', topics: ['combat'], keywords: ['extreme challenge', 'mesdi portal', 'levels'], added: '2026-12-19' },
+  { id: 'wiki-items', authorId: 'puzzles-chaos-wiki', topics: ['mechanics'], keywords: ['items', 'bag', 'hero cards', 'speedups', 'chests'], added: '2026-12-19' },
 ];

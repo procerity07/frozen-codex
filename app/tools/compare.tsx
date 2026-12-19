@@ -40,7 +40,7 @@ export default function CompareScreen() {
     { label: 'Shards to current + cap', v: (h) => { const e = roster[h.id] ? clampEntry(h, roster[h.id]) : undefined; if (!e) return '—'; const n = shardsBetween(e.enhancement, maxEnhancement(e.stars)); return n ? n.toLocaleString() : 'At max'; } },
     { label: 'Bond', v: (h) => { const e = roster[h.id] ? clampEntry(h, roster[h.id]) : undefined; return e ? String(e.bond) : '—'; } },
     { label: '3★+ and at +5 (march rule)', v: (h) => { const e = roster[h.id] ? clampEntry(h, roster[h.id]) : undefined; return e ? (e.stars >= 3 && e.enhancement >= 5 ? 'Yes' : 'No') : '—'; } },
-    { label: 'Base ATK / DEF / HP', v: (h) => (h.baseStats ? `${h.baseStats.atk} / ${h.baseStats.def} / ${h.baseStats.hp}` : 'Not recorded') },
+    { label: 'Base ATK / DEF / HP', v: (h) => (h.baseStats ? `${h.baseStats.atk} / ${h.baseStats.def} / ${h.baseStats.hp}${h.baseStatsSource === 'wiki' ? ' (wiki, unverified)' : ''}` : 'Not recorded') },
     { label: 'Exclusive curio', v: (h) => h.exclusiveCurio ?? '—' },
     { label: 'March skills', v: (h) => h.marchSkills.map((s) => s.name).join(', ') || '—' },
   ];

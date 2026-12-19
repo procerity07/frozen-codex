@@ -1,6 +1,6 @@
 {
-  "version": 210,
-  "publishedAt": "2026-12-18T13:31:46.306Z",
+  "version": 211,
+  "publishedAt": "2026-12-19T10:37:47.321Z",
   "packs": {
     "heroes": [
       {
@@ -146,12 +146,13 @@
             "One third-party tier list associates Khaos with Nature; the wiki hero page and Heroes table both say Dark, so Dark is kept."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3107,
           "def": 2694,
           "hp": 5518
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Tania",
@@ -235,12 +236,13 @@
             "Match-3 skill corrected from the wiki: 'Joyous' heals all members each round; 'Inspiring' restores Rage. Full text and values not verified."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3609,
           "def": 2843,
           "hp": 4417
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Tania",
@@ -400,12 +402,13 @@
             "Unconfirmed acquisition sources: Astrology."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3583,
           "def": 3352,
           "hp": 6657
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Saya",
@@ -566,12 +569,13 @@
             "Exclusive curio Azure Dragon Blade confirmed; its attributes were corrected (troop DEF/HP/ATK, not Cavalry ATK)."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3782,
           "def": 3098,
           "hp": 6432
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Tania",
@@ -745,7 +749,13 @@
             "Unconfirmed acquisition sources: Ace Lord Radiant Card."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 2840,
+          "def": 2867,
+          "hp": 5668
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "tania",
@@ -823,7 +833,13 @@
             "Unconfirmed acquisition sources: Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3065,
+          "def": 3302,
+          "hp": 5158
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "dimina",
@@ -892,12 +908,13 @@
             "In-game (2026-12-03, Dimina at +0): Nature Cavalry confirmed; troop skill 100% of troop ATK; Cavalry ATK, Archer ATK (Lv. 31) and Troop DEF (Lv. 131) use the standard 5★/6★ table; hero skills Infinite Growth, Covenant of Nature, Power of Nature, Earth's Protection, Target Weakness (6★)."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3782,
           "def": 3098,
           "hp": 6432
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Saya",
@@ -979,12 +996,13 @@
             "In-game (2026-12-08, Angelita at 6★ +8, S2): 5★ Light Archer (5★ and 6★ tables); troop skill 500% of troop ATK; Archer ATK, Cavalry ATK and Troop DEF +350%; hero skills Sword of Glory, Sever Fate, Ascension, Sacred Domain, Target Weakness. Replaces the old wiki skills (Mercy, Halo)."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 4044,
           "def": 2940,
           "hp": 6086
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Eris",
@@ -1069,7 +1087,13 @@
             "Star rating not stated in the sources checked; existing value kept."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 4007,
+          "def": 1817,
+          "hp": 6373
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "edith",
@@ -1140,7 +1164,13 @@
             "Unconfirmed acquisition sources: Strike Out, Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3227,
+          "def": 2826,
+          "hp": 5712
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "boyd",
@@ -1206,7 +1236,13 @@
             "In-game (2026-11-23, Boyd at +4): Nature and Cavalry confirmed; troop skill 300% of troop ATK; Cavalry HP/DEF/ATK use the standard 5★/6★ table; hero skills Claw of Void (530%, Rage Regen Medium), Strength Absorption, Self-healing Instinct, Cold Blood, Target Weakness (6★). The unsourced fire-themed skills (Burning Hooves, Flame Charge) were replaced. His title 'Ember Captain' is not verified."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3676,
+          "def": 3142,
+          "hp": 5911
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "monica",
@@ -1351,7 +1387,13 @@
             "Unconfirmed acquisition sources: Ace Lord Radiant Card."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3415,
+          "def": 2996,
+          "hp": 6857
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "kaios",
@@ -1501,7 +1543,13 @@
             "5★ confirmed from an in-game hero list (2026-11-23)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 2754,
+          "def": 2922,
+          "hp": 6700
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "aerposia",
@@ -1570,12 +1618,13 @@
             "In-game (2026-12-08, Aerposia at 6★ +6, S2): troop skill 500% of troop ATK; Cavalry ATK, Infantry ATK and Troop DEF +220% (5★ and 6★ tables); hero skills Shadow Garrote, Incapacitate, Soul Barrier, Soul Reaping, Target Weakness. Replaces the old wiki skills (Skyfall, Celestial Rain)."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 4000,
           "def": 3147,
           "hp": 5917
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Kujo Mamoru",
@@ -1655,7 +1704,13 @@
             "Not listed in Sanguine Serenade on the Hero Bond page; removed from that group."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3425,
+          "def": 3103,
+          "hp": 6609
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "tala",
@@ -1797,7 +1852,13 @@
             "Wiki: 5-star Nature Civil, Astrology (app previously: Archer)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3385,
+          "def": 3102,
+          "hp": 6709
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "eris",
@@ -1867,7 +1928,13 @@
             "Unconfirmed acquisition sources: Recruit Trial, Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 2821,
+          "def": 2680,
+          "hp": 7016
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "kujo-mamoru",
@@ -1939,7 +2006,13 @@
             "Unconfirmed acquisition sources: Strike Out, Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3438,
+          "def": 2435,
+          "hp": 5985
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "rodriguez",
@@ -2014,7 +2087,13 @@
             "Unconfirmed acquisition sources: Personal Activity, Recruit Trial, Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 2754,
+          "def": 3340,
+          "hp": 5869
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "freya",
@@ -2086,7 +2165,13 @@
             "Unconfirmed acquisition sources: Recruit Trial, Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3355,
+          "def": 3309,
+          "hp": 6371
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "fiona",
@@ -2237,7 +2322,13 @@
             "Unconfirmed acquisition sources: Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3514,
+          "def": 2762,
+          "hp": 5139
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "carvell",
@@ -2393,7 +2484,13 @@
             "Unconfirmed acquisition sources: Astrology, Feast of Destiny / Wonder House, Pyramid Event, AP Event, Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3429,
+          "def": 3228,
+          "hp": 6349
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "wu-kong",
@@ -2541,12 +2638,13 @@
             "In-game (2026-11-23, Wu Kong at +3, S2 badge): Light confirmed; troop skill 200% of troop ATK; Troop HP/DEF/ATK (Passive) apply to all troops just by owning him: 5★ 12.8/19.2/25.6/32/40/51.2/94% (+2 to +8), 6★ 40/51.2/75/125% (+5 to +8); hero skills Cosmic Rod (450%, Rage Regen Fast), Might of a Thousand, Immobilization Spell, Immunity to Evil, Combat Mastery (6★). The unsourced Seventy-Two Forms / Ruyi Strike skills were replaced."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 4115,
           "def": 2748,
           "hp": 5612
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Rodriguez",
@@ -2707,7 +2805,13 @@
             "In-game (2026-12-08, Oichi at 7★ +6, S3): troop skill 500% of troop ATK; Troop HP, DEF and ATK (Passive) +102.5%, active while owned (6★ and 7★ tables match Isabella); hero skills Sky Splitter Slash, Spectral Incineration, Unlock Potential, Critical Strike, Combat Mastery. Replaces the old wiki skills (Sakura Charge, Petal Storm)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 4871,
+          "def": 3428,
+          "hp": 6191
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "sirius",
@@ -2778,12 +2882,13 @@
             "Wiki: 6-star Fire Archer, Battle Pass Event (app previously: 5-star Light, Hero Plaza)."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3642,
           "def": 3622,
           "hp": 5042
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Edmund",
@@ -2869,12 +2974,13 @@
             "In-game (2026-12-08, Vynora at 7★ +6, S3): troop skill 500% of troop ATK; Troop HP, DEF and ATK +320% when she joins troop battle (tables match Sirius); hero skills Kiss of Affection, Universal Love, Emergence of Beauty, Goddess’ Beloved, Combat Mastery. Replaces the old wiki skills (Toxic Volley, Venom Bloom)."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 4301,
           "def": 3352,
           "hp": 7324
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Edmund",
@@ -3037,12 +3143,13 @@
             "In-game (2026-12-08, Snowball & Ivy at 7★ +7, S3): troop skill 500% of troop ATK; Troop HP, DEF and ATK (Passive) +150%, active while owned (tables match Isabella); hero skills Roaring Fury, Frost Shield, Glacial Strength, Frostbite, Unbending. Replaces the old wiki skills (Twin Bond, Snowball Fight)."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3362,
           "def": 4184,
           "hp": 6714
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Edmund",
@@ -3128,12 +3235,13 @@
             "Unconfirmed acquisition sources: Hero Plaza."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3373,
           "def": 3634,
           "hp": 5675
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Tania",
@@ -3216,7 +3324,13 @@
             "Unconfirmed acquisition sources: Arms Race Ace Card."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 2647,
+          "def": 3872,
+          "hp": 6986
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "patty",
@@ -3363,7 +3477,13 @@
             "Unconfirmed acquisition sources: Arms Race Ace Card."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3201,
+          "def": 3637,
+          "hp": 6103
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "angelita",
@@ -3434,12 +3554,13 @@
             "Star rating not stated in the sources checked; existing value kept."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 4356,
           "def": 3025,
           "hp": 5834
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Saya",
@@ -3602,7 +3723,13 @@
             "5★ confirmed from an in-game hero list (2026-11-23)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 4112,
+          "def": 2771,
+          "hp": 5575
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "oskir",
@@ -3754,12 +3881,13 @@
             "In-game (2026-12-08, Oskir at 6★ +7, S2): 5★ Light Civil (5★ and 6★ tables); troop skill 500% of troop ATK; Infantry, Cavalry and Archer DEF (Passive) +120%, active while owned; hero skills Thunderbolt Strike, Residual Lightning, Divine Descent, Divine Body, Unbending. Replaces the old wiki skills (Runic Armor, Glyph Ward)."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3355,
           "def": 3309,
           "hp": 6371
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Kanye",
@@ -3919,7 +4047,13 @@
             "Unconfirmed acquisition sources: Feast of Destiny / Wonder House, Oblivion War Shop."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3335,
+          "def": 3439,
+          "hp": 6156
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "ogremire",
@@ -4062,7 +4196,13 @@
             "Unconfirmed acquisition sources: Shadow Expedition."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3429,
+          "def": 3228,
+          "hp": 6349
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "neptune",
@@ -4206,7 +4346,13 @@
             "Unconfirmed acquisition sources: Stamina Event, Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3355,
+          "def": 3309,
+          "hp": 6371
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "kaira",
@@ -4355,12 +4501,13 @@
             "Unconfirmed acquisition sources: Stamina Event, Timeless Recruitment."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 2754,
           "def": 2922,
           "hp": 6700
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Tania",
@@ -4519,7 +4666,13 @@
             "Unconfirmed acquisition sources: Stamina Event, Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3355,
+          "def": 3309,
+          "hp": 6371
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "leona",
@@ -4664,7 +4817,13 @@
             "Unconfirmed acquisition sources: AP Event, Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3389,
+          "def": 3099,
+          "hp": 6708
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "basilong",
@@ -4806,7 +4965,13 @@
             "Unconfirmed acquisition sources: Lucky Flip."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3409,
+          "def": 3186,
+          "hp": 6481
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "edmund",
@@ -4959,7 +5124,13 @@
             "Unconfirmed acquisition sources: Lucky Flip."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3292,
+          "def": 3450,
+          "hp": 6421
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "aurora",
@@ -5108,7 +5279,13 @@
             "5★ confirmed from an in-game hero list (2026-11-23)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 2948,
+          "def": 3428,
+          "hp": 7136
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "selantia",
@@ -5175,12 +5352,13 @@
             "Unconfirmed acquisition sources: Glory's Gift Roulette."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3583,
           "def": 3352,
           "hp": 6657
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Saya",
@@ -5259,7 +5437,13 @@
             "Unconfirmed acquisition sources: Lucky Spin, Timeless Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3457,
+          "def": 3047,
+          "hp": 6695
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "william",
@@ -5364,7 +5548,13 @@
             "Unconfirmed acquisition sources: Starter / Campaign."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 260,
+          "def": 269,
+          "hp": 655
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "chloe",
@@ -5472,7 +5662,13 @@
             "Unconfirmed acquisition sources: Hero Recruitment."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 645,
+          "def": 478,
+          "hp": 1064
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "elsa",
@@ -5581,7 +5777,13 @@
             "Civil skills from the wiki: Construction Speed, Iron Output, Rally Size (+20,000 to +100,000, unlocks at level 131)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 1000,
+          "def": 872,
+          "hp": 1342
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "gina",
@@ -5687,7 +5889,13 @@
             "In-game max level at 4★: 210."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 975,
+          "def": 835,
+          "hp": 1480
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "baron",
@@ -5768,7 +5976,13 @@
             "In-game (2026-11-25, Baron at +5): 2★ Fire Archer confirmed; Wood Output 4–10% (owned); Archer DEF (Lv. 11) and ATK (Lv. 31) 4–10%; two hero skills (2nd at Lv. 11)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 237,
+          "def": 295,
+          "hp": 658
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "lucia",
@@ -5878,7 +6092,13 @@
             "In-game (2026-11-25, Lucia at +2): 3★ Fire Civil confirmed; Training Capacity +200 to +500, Research Stone Cost −40k to −100k (Lv. 31), Research Iron Cost −20k to −50k (Lv. 71); three hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 685,
+          "def": 492,
+          "hp": 932
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "tulios",
@@ -5984,7 +6204,13 @@
             "In-game (2026-11-24, Tulios at +3): 3★ Fire Civil confirmed; Iron Gather Speed, Hunt March Speed (Lv. 31) and Hunt ATK Bonus (Lv. 71) all 12/18/24/30% (+2 to +5), active while owned; three hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 565,
+          "def": 547,
+          "hp": 1120
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "capos",
@@ -6054,7 +6280,13 @@
             "In-game (2026-11-25, Capos at +2): 4★ Fire Cavalry confirmed; Cavalry HP/DEF/ATK 20/30/40/50% (+2 to +5), DEF unlocks at Lv. 31 and ATK at Lv. 131; four hero skills (Override 196% at +2)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 1003,
+          "def": 703,
+          "hp": 1670
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "tooka",
@@ -6123,7 +6355,13 @@
             "In-game (2026-11-23, Tooka at +2): 4★ Fire Infantry confirmed; troop skill 150% of troop ATK; Troop HP/DEF/ATK 6.4/9.6/12.8/16% (+2 to +5), Troop ATK unlocks at Lv. 131; four hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 1042,
+          "def": 762,
+          "hp": 1463
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "sophia",
@@ -6205,7 +6443,13 @@
             "In-game (2026-11-25, Sophia at +5): 2★ Ice Cavalry confirmed; Stone Output 4–10% (owned); Cavalry DEF (Lv. 11) and ATK (Lv. 31) 4–10%; two hero skills (2nd at Lv. 11)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 286,
+          "def": 291,
+          "hp": 544
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "ada",
@@ -6272,7 +6516,13 @@
             "In-game (2026-11-25, Ada at +4): 3★ Ice Infantry confirmed; Infantry HP/DEF/ATK 10/15/20/25% (+2 to +5), DEF Lv. 31, ATK Lv. 71; three hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 706,
+          "def": 477,
+          "hp": 911
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "axel",
@@ -6355,7 +6605,13 @@
             "In-game (2026-11-25, Axel at +5): 3★ Ice Infantry confirmed; Food Gather Speed 12–30% (owned); Infantry DEF (Lv. 31) and ATK (Lv. 71) 10–25%; three hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 643,
+          "def": 620,
+          "hp": 779
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "andre",
@@ -6440,7 +6696,13 @@
             "In-game (2026-11-25, Andre at +1): 4★ Ice Infantry confirmed; Food Output 30–100% (owned); Infantry DEF (Lv. 31) and ATK (Lv. 131) 15/20/30/40/50%; four hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 821,
+          "def": 982,
+          "hp": 1566
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "odell",
@@ -6551,7 +6813,13 @@
             "In-game (2026-11-23, Odell at +2): 4★ Ice Civil confirmed; troop skill 150% of troop ATK; civil skill tables (+2 to +5); four hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 1017,
+          "def": 843,
+          "hp": 1357
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "viola",
@@ -6619,7 +6887,13 @@
             "In-game (2026-11-25, Viola at +1): 4★ Ice Infantry confirmed; Troop HP/DEF/ATK (all troops) 4.8–16%, DEF Lv. 31, ATK Lv. 131; four hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 821,
+          "def": 982,
+          "hp": 1566
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "luke",
@@ -6700,7 +6974,13 @@
             "In-game (2026-11-25, Luke at +5): 2★ Nature Infantry confirmed; Food Output 4–10% (owned); Infantry DEF (Lv. 11) and ATK (Lv. 31) 4–10%; two hero skills (2nd at Lv. 11)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 283,
+          "def": 289,
+          "hp": 558
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "gerolin",
@@ -6786,7 +7066,13 @@
             "In-game (2026-11-25): 3★ Nature Infantry confirmed; Food Gather Speed 12–30% (owned); Infantry DEF (Lv. 31) and ATK (Lv. 71) 10–25%; three hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 643,
+          "def": 620,
+          "hp": 779
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "roger",
@@ -6868,7 +7154,13 @@
             "In-game (2026-11-25): 3★ Nature Archer confirmed; Wood Gather Speed 12–30% (owned); Archer DEF (Lv. 31) and ATK (Lv. 71) 10–25%; three hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 660,
+          "def": 537,
+          "hp": 906
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "cassandra",
@@ -6976,7 +7268,13 @@
             "In-game (2026-11-23, Cassandra at Hero0): 4★ Nature Civil confirmed; troop skill 100% of troop ATK; Gather/Hunt March Speed 4% (Hero0), 10/13/17/21% (+2 to +5); Troop Capacity 2,000 (Hero0), 4,000–10,000 (Lv. 131); four hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 882,
+          "def": 938,
+          "hp": 1501
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "dolly",
@@ -7046,7 +7344,13 @@
             "In-game (2026-11-23, Dolly at +1): 4★ Nature Archer confirmed; troop skill 120% of troop ATK; Archer HP/DEF/ATK 15/20/30/40/50% (+1 to +5), Archer ATK unlocks at Lv. 131; four hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 810,
+          "def": 988,
+          "hp": 1581
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "wallace",
@@ -7116,7 +7420,13 @@
             "In-game (2026-11-23, Wallace at +1): 4★ Nature Infantry confirmed; troop skill 120% of troop ATK; Infantry HP/DEF/ATK 15/20/30/40/50% (+1 to +5), Infantry ATK unlocks at Lv. 131; four hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 1008,
+          "def": 843,
+          "hp": 1382
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "schubert",
@@ -7222,7 +7532,13 @@
             "In-game (2026-11-25, Schubert at +5): 4★ Nature Civil confirmed; Training Speed 6/9/12/15%, Stone Output 40/60/80/100%, Rally Size 40k/60k/80k/100k (+2 to +5), all \"own the hero\"; four hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 933,
+          "def": 846,
+          "hp": 1550
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "ysera",
@@ -7290,7 +7606,13 @@
             "In-game (2026-11-23, Ysera at +4): 4★ Nature Cavalry confirmed; troop skill 300% of troop ATK; Cavalry HP/DEF/ATK 20/30/40/50% (+2 to +5); four hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 866,
+          "def": 800,
+          "hp": 1366
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "penny",
@@ -7394,7 +7716,13 @@
             "In-game (2026-11-25, Penny at +5): 2★ Light Civil confirmed; Hunt March Speed 4–10%, Research Food and Wood Cost −40k to −100k (+2 to +5); two hero skills. 2★ rule: 2nd skill Lv. 11, 3rd Lv. 31."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 289,
+          "def": 316,
+          "hp": 488
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "aemon",
@@ -7463,7 +7791,13 @@
             "In-game (2026-11-24, Aemon at +2): 3★ Light Archer confirmed; troop skill 150/200/300/500% of troop ATK (+2 to +5); Archer HP/DEF/ATK 10/15/20/25% (+2 to +5), Archer DEF unlocks at Lv. 31 and Archer ATK at Lv. 71; three hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 638,
+          "def": 545,
+          "hp": 944
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "hannah",
@@ -7532,7 +7866,13 @@
             "In-game (2026-11-25, Hannah at +5): 3★ Light Cavalry confirmed; Cavalry HP/DEF/ATK 10/15/20/25% (+2 to +5); three hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 609,
+          "def": 624,
+          "hp": 861
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "christina",
@@ -7616,7 +7956,13 @@
             "In-game (2026-11-23, Christina at +5): 4★ Light Cavalry confirmed. Her skills are a 500% troop skill, Stone Output (civil, active while owned) and Cavalry DEF / ATK (military). This resolves the wiki conflict: she has one civil skill and two (not three) Cavalry stat skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 866,
+          "def": 800,
+          "hp": 1366
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "hanzo",
@@ -7701,7 +8047,13 @@
             "In-game (2026-11-24, Hanzo at +3): 4★ Light Archer confirmed; troop skill 200% of troop ATK; Wood Output 40/60/80/100% (owned); Archer DEF (Lv. 31) and ATK (Lv. 131) 20/30/40/50% (+2 to +5); four hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 910,
+          "def": 872,
+          "hp": 1566
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "claudia",
@@ -7785,7 +8137,13 @@
             "In-game (2026-11-23, Claudia at +5): 3★ Dark Cavalry confirmed; troop skill 500% of troop ATK; Stone Gather Speed 12/18/24/30% and Cavalry DEF/ATK 10/15/20/25% (+2 to +5); three hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 522,
+          "def": 626,
+          "hp": 1067
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "tamamo-mae",
@@ -7848,7 +8206,13 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 4086,
+          "def": 3628,
+          "hp": 6916
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "zumera",
@@ -7988,7 +8352,13 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25); how to obtain not listed."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3773,
+          "def": 3553,
+          "hp": 6986
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "herukab",
@@ -8130,7 +8500,13 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25)."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 4528,
+          "def": 3026,
+          "hp": 6175
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "velosa",
@@ -8193,12 +8569,13 @@
             "From the wiki hero page (player-confirmed accurate, 2026-11-25)."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 2654,
           "def": 4091,
           "hp": 6992
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Edmund",
@@ -8286,12 +8663,13 @@
             "In-game (2026-11-25, 6★ +8, S3): 6★ Dark Infantry; Infantry ATK, Cavalry ATK, Troop DEF and Troop HP +500% at 7★ +8 (6★ table 57–350%). How to obtain him is not verified."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3713,
           "def": 2969,
           "hp": 6285
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Kujo Mamoru",
@@ -8375,7 +8753,13 @@
             "In-game (2026-12-08, Celeya at 6★ +3, S3): 6★ Light Archer; troop skill 200% of troop ATK at +3; Archer HP, DEF and ATK +93% at +3 (6★ and 7★ tables); five hero skills (Unbending unlocks at 7★). Exclusive curio: Golden Holy Blade. A community guide (Nov 2026) lists the Legendary Hero Covenant S3 as the source; not checked in-game."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 4528,
+          "def": 3026,
+          "hp": 6175
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "grimhand",
@@ -8443,7 +8827,13 @@
             "In-game (2026-12-08, Grimhand at 7★ +5, S3): 6★ Ice Infantry, can be promoted to 7★; troop skill 500% of troop ATK at 7★ +5; Infantry HP, DEF and ATK +240% at 7★ +5 (same 6★ and 7★ tables as Celeya); five hero skills. Exclusive curio: King's Sword. A community guide (Nov 2026) lists the Legendary Hero Covenant S3 as the source; not checked in-game."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3712,
+          "def": 4000,
+          "hp": 6245
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "ocularion",
@@ -8511,7 +8901,13 @@
             "In-game (2026-12-08, Ocularion at 7★ +7, S3): 6★ Fire Cavalry, can be promoted to 7★; troop skill 500% of troop ATK at 7★ +7; Cavalry HP, DEF and ATK +450% at 7★ +7 (same 6★ and 7★ tables as Celeya and Grimhand); five hero skills. Exclusive curio: Godslayer Oculus. A community guide (Nov 2026) lists the Legendary Hero Covenant S3 as the source; not checked in-game."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 4086,
+          "def": 3268,
+          "hp": 6916
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "moleg",
@@ -8627,7 +9023,8 @@
             "DEF down",
             "Rage-reduction immunity",
             "Death explosion"
-          ]
+          ],
+          "charge": "Fast"
         },
         "sources": [],
         "bondGroups": [],
@@ -8654,7 +9051,13 @@
             "In-game (2026-11-25, +8): 5★ Civil; Troop HP/DEF/ATK (Passive) +125% at +8, unlocking at Lv. 1 / 31 / 131; four hero skills. Element Fire (player-confirmed). How to obtain him is not verified."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 4044,
+          "def": 2940,
+          "hp": 6086
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "estelle",
@@ -8801,7 +9204,13 @@
             "In-game (2026-11-25, 6★ +8, S1): 5★ Dark Civil; Safe Resources, Iron Output and Troop ATK (Passive) tables. How to obtain her is not verified."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3653,
+          "def": 3162,
+          "hp": 5911
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "violette",
@@ -8949,12 +9358,13 @@
             "In-game (2026-11-25, 6★ +8, S2): 5★ Dark Civil; Troop HP/DEF/ATK (Passive) all troops."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3782,
           "def": 3098,
           "hp": 6432
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Tania",
@@ -9119,7 +9529,13 @@
             "In-game (2026-11-25, 6★ +8, S2): 5★ Fire Civil; Troop HP/DEF/ATK (Passive) all troops; four hero skills plus Combat Mastery."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3583,
+          "def": 3352,
+          "hp": 6657
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "sodoma",
@@ -9194,7 +9610,13 @@
             "In-game (2026-11-23, Sodoma at +1): 5★ Nature Cavalry confirmed; troop skill 120% of troop ATK; Troop HP/DEF/ATK (all troops) table, Troop ATK unlocks at Lv. 131; five hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3309,
+          "def": 3291,
+          "hp": 4582
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "setemos",
@@ -9347,12 +9769,13 @@
             "In-game (2026-11-23, Setemos at +1): 5★ Dark Civil confirmed; troop skill 120% of troop ATK; Safe Resources, Hunt ATK Bonus and Troop DEF (Passive, Lv. 131) tables for 5★ and 6★; five hero skills. Hunt ATK Bonus applies while owned (the wiki said it unlocks at level 31)."
           ]
         },
-        "revision": 75,
+        "revision": 76,
         "baseStats": {
           "atk": 3271,
           "def": 3179,
           "hp": 5816
         },
+        "baseStatsSource": "sheet",
         "teamPicks": {
           "common": [
             "Saya",
@@ -9441,7 +9864,13 @@
             "In-game (2026-11-23, Tutanhet at Hero0): 5★ Fire Archer confirmed; troop skill 100% of troop ATK; Troop HP/DEF/ATK (all troops) table, Troop ATK unlocks at Lv. 131; five hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 3542,
+          "def": 3109,
+          "hp": 4373
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "sirona",
@@ -9600,7 +10029,13 @@
             "In-game (2026-11-23, Sirona at +2): 5★ Dark Civil confirmed; troop skill 150% of troop ATK; Resource Gather Speed, Medical Tent Healing Speed and Troop Capacity tables for 5★ and 6★; five hero skills."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 2754,
+          "def": 2922,
+          "hp": 6700
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "isabella",
@@ -9748,7 +10183,13 @@
             "In-game (2026-11-23, Isabella at +1, S3 badge): 6★ Nature Civil confirmed; troop skill 120% of troop ATK at +1; Troop HP/DEF/ATK passives apply to all troops while owned (6★ and 7★ tables); five hero skills (Blessing of Vitality, Courage, Resolve, Faith, and Glory at 7★). She can be promoted to 7★; the 7★ rules are not in the app yet."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 4009,
+          "def": 3986,
+          "hp": 5548
+        },
+        "baseStatsSource": "wiki"
       },
       {
         "id": "lexis",
@@ -9899,7 +10340,13 @@
             "Obtained from the Evernight Frost Crown pass (7–20 Dec 2026): Lexis shards on the free track and more on the Laureate and Legendary Medal tracks. Frost Crown Shards for the pass come from daily quests (25 for finishing all dailies) and events such as the Frostcrown Trial."
           ]
         },
-        "revision": 75
+        "revision": 76,
+        "baseStats": {
+          "atk": 4086,
+          "def": 3268,
+          "hp": 6916
+        },
+        "baseStatsSource": "wiki"
       }
     ],
     "events": [

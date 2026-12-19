@@ -104,6 +104,7 @@ export function validateHero(v: unknown): Hero {
   const m3 = opt(o.match3Skill, (x) => match3(x, 'match3Skill')); if (m3) out.match3Skill = m3;
   const curio = opt(o.exclusiveCurio, (x) => str(x, 'exclusiveCurio', { max: 200 })); if (curio) out.exclusiveCurio = curio;
   if (o.baseStats !== undefined) { const b = obj(o.baseStats, 'baseStats'); out.baseStats = { atk: num(b.atk, 'baseStats.atk', 0, 1e9), def: num(b.def, 'baseStats.def', 0, 1e9), hp: num(b.hp, 'baseStats.hp', 0, 1e9) }; }
+  if (o.baseStatsSource !== undefined) out.baseStatsSource = oneOf(o.baseStatsSource, 'baseStatsSource', ['sheet', 'wiki'] as const);
   if (o.teamPicks !== undefined) { const t = obj(o.teamPicks, 'teamPicks'); out.teamPicks = { common: strs(t.common ?? [], 'teamPicks.common'), advanced: strs(t.advanced ?? [], 'teamPicks.advanced') }; }
   const rev = opt(o.revision, (x) => num(x, 'revision', 0, 1e9, true)); if (rev !== undefined) out.revision = rev;
   // combatRole and audit go through the existing normaliser, which drops anything it does not recognise.

@@ -130,6 +130,8 @@ export interface Hero {
   exclusiveCurio?: string;
   /** Base ATK/DEF/HP from the hero summary sheet (reference values, not your hero's level). */
   baseStats?: { atk: number; def: number; hp: number };
+  /** Where baseStats came from: the hero summary sheet, or the community wiki (not checked in-game). */
+  baseStatsSource?: 'sheet' | 'wiki';
   /** Suggested match-3 teammates from the hero summary sheet. */
   teamPicks?: { common: string[]; advanced: string[] };
   notes: string;

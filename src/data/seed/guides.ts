@@ -34,6 +34,7 @@ import { showdownOptimizationGuide } from './guideShowdownOptimization';
 import { showdownNoHoardingGuide } from './guideShowdownNoHoarding';
 import { teamBuildingGuide } from './guideTeamBuilding';
 import { hivePlannerGuide } from './guideHivePlanner';
+import { wikiGuides } from './wikiReference';
 import type { ChecklistTemplateItem, Guide } from '@/types/game';
 
 export const guides: Guide[] = [
@@ -507,6 +508,8 @@ export const guides: Guide[] = [
   showdownNoHoardingGuide,
   teamBuildingGuide,
   hivePlannerGuide,
+  // Wiki Reference guides (scripts/wiki-import.py): all in the same layout, credited to the wiki.
+  ...wikiGuides,
 ];
 
 export const checklistTemplate: ChecklistTemplateItem[] = [

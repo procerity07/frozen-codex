@@ -1,4 +1,5 @@
 import { HERO_SHEET } from './heroSheet';
+import { wikiHeroStats, wikiRageRegen } from './wikiReference';
 import type {
   AcquisitionSource, HeroAuditField, ChargeSpeed, CivilSkill, Confidence, Element, Hero, HeroSkill, Rarity, UnitType,
 } from '@/types/game';
@@ -651,7 +652,7 @@ const baseHeroes: Hero[] = [
  * revision 29 = in-game Wallace skills; revision 30 = in-game Cassandra skills;
  * revision 31 = in-game Claudia skills.
  */
-export const HERO_DATA_REVISION = 75; // 75 = hero summary sheet (match-3 skills, Curios, base stats, teammates); // 74 = Dimina skills from in-game; // 73 = Echo shards from Alliance Conquest; // 72 = Strike Out shards rotate Tania/Edith/Kujo Mamoru (in-game); // 70 = new heroes Tamamo Mae, Zumera, Herukab, Velosa (wiki) // 69 = in-game Sirius, Leora; new hero Carrion // 68 = Moleg element confirmed // 67 = in-game Khaos; new hero Moleg // 66 = in-game Maxim // 65 = new hero Estelle // 64 = new hero Violette // 63 = in-game Selantia and Ogremire // 62 = in-game Sea Goddess and Valerius // 61 = in-game Tala; Infernal Tooka sources // 60 = in-game Kanye, Guan Yu, Infernal Tooka // 59 = in-game Neptune // 58 = in-game Eric; Basilong Medical Tent Capacity // 57 = in-game Edmund; Basilong 1st skill = Medical Tent Capacity // 56 = in-game Basilong // 55 = in-game Hannah // 54 = in-game Gerolin, Roger and Lucia // 53 = in-game Ada and Axel // 52 = in-game 2★ heroes (William, Baron, Luke, Sophia, Penny) and 2★ unlock rule // 51 = in-game Penny skills // 50 = in-game Andre and Viola skills // 49 = in-game Capos skills // 48 = in-game Schubert skills // 47 = unlock rules for 3★, 4★ and 6★ heroes // 46 = 5★ unlock levels (31/131 troop, 11/31/71/6★ hero skills) // 45 = in-game Monica skills // 44 = in-game Apan and Echo skills // 43 = in-game Anastasia skills // 42 = in-game Patty skills // 41 = Kaios 6★ +8 check // 40 = in-game Kaira skills // 39 = Elsa Hero0 values and Iron Output unlock level // 38 = in-game Tulios skills // 37 = shared main troop skill table (max 500% at +5) // 36 = in-game Aemon skills // 35 = in-game Chloe skills // 34 = in-game Rodriguez skills // 33 = in-game Hanzo skills // 32 = in-game Freya skills
+export const HERO_DATA_REVISION = 76; // 76 = base stats and Rage Regen from the community wiki where no other source had them; // 75 = hero summary sheet (match-3 skills, Curios, base stats, teammates); // 74 = Dimina skills from in-game; // 73 = Echo shards from Alliance Conquest; // 72 = Strike Out shards rotate Tania/Edith/Kujo Mamoru (in-game); // 70 = new heroes Tamamo Mae, Zumera, Herukab, Velosa (wiki) // 69 = in-game Sirius, Leora; new hero Carrion // 68 = Moleg element confirmed // 67 = in-game Khaos; new hero Moleg // 66 = in-game Maxim // 65 = new hero Estelle // 64 = new hero Violette // 63 = in-game Selantia and Ogremire // 62 = in-game Sea Goddess and Valerius // 61 = in-game Tala; Infernal Tooka sources // 60 = in-game Kanye, Guan Yu, Infernal Tooka // 59 = in-game Neptune // 58 = in-game Eric; Basilong Medical Tent Capacity // 57 = in-game Edmund; Basilong 1st skill = Medical Tent Capacity // 56 = in-game Basilong // 55 = in-game Hannah // 54 = in-game Gerolin, Roger and Lucia // 53 = in-game Ada and Axel // 52 = in-game 2★ heroes (William, Baron, Luke, Sophia, Penny) and 2★ unlock rule // 51 = in-game Penny skills // 50 = in-game Andre and Viola skills // 49 = in-game Capos skills // 48 = in-game Schubert skills // 47 = unlock rules for 3★, 4★ and 6★ heroes // 46 = 5★ unlock levels (31/131 troop, 11/31/71/6★ hero skills) // 45 = in-game Monica skills // 44 = in-game Apan and Echo skills // 43 = in-game Anastasia skills // 42 = in-game Patty skills // 41 = Kaios 6★ +8 check // 40 = in-game Kaira skills // 39 = Elsa Hero0 values and Iron Output unlock level // 38 = in-game Tulios skills // 37 = shared main troop skill table (max 500% at +5) // 36 = in-game Aemon skills // 35 = in-game Chloe skills // 34 = in-game Rodriguez skills // 33 = in-game Hanzo skills // 32 = in-game Freya skills
 
 /**
  * Every hero's main troop skill follows the same table (confirmed by the player across many heroes):
@@ -721,7 +722,7 @@ function withSheet(h: Hero): Hero {
   const s = HERO_SHEET[h.name];
   if (!s) return h;
   const ok = (f: HeroAuditField) => h.audit?.verified.includes(f);
-  const out: Hero = { ...h, baseStats: { atk: s.atk, def: s.def, hp: s.hp }, teamPicks: { common: s.common, advanced: s.advanced } };
+  const out: Hero = { ...h, baseStats: { atk: s.atk, def: s.def, hp: s.hp }, baseStatsSource: 'sheet', teamPicks: { common: s.common, advanced: s.advanced } };
   if (!ok('exclusiveCurio')) out.exclusiveCurio = s.curio;
   if (!ok('match3Skill')) {
     const pattern = /all (enemies|allies|members)/i.test(s.main) ? (/enem/i.test(s.main) ? 'All enemies' : 'All allies') : /adjacent|nearby/i.test(s.main) ? 'Target and nearby' : /column|row/i.test(s.main) ? 'Board' : 'Target';
@@ -733,4 +734,14 @@ function withSheet(h: Hero): Hero {
   return out;
 }
 
-export const heroes: Hero[] = [...baseHeroes, ...lowStarHeroes, ...addedHighStarHeroes].map((h) => withUnlockRules(withSheet(withMainTroopSkill({ ...h, audit: heroAudit[h.id] ?? h.audit, revision: HERO_DATA_REVISION }))));
+/** Fills gaps from the community wiki (scripts/wiki-import.py): only where no other source gives a value. Not checked in-game. */
+function withWiki(h: Hero): Hero {
+  const stats = wikiHeroStats[h.name];
+  const rage = wikiRageRegen[h.name];
+  let out = h;
+  if (!h.baseStats && stats) out = { ...out, baseStats: { ...stats }, baseStatsSource: 'wiki' };
+  if (out.match3Skill && !out.match3Skill.charge && rage) out = { ...out, match3Skill: { ...out.match3Skill, charge: rage } };
+  return out;
+}
+
+export const heroes: Hero[] = [...baseHeroes, ...lowStarHeroes, ...addedHighStarHeroes].map((h) => withUnlockRules(withWiki(withSheet(withMainTroopSkill({ ...h, audit: heroAudit[h.id] ?? h.audit, revision: HERO_DATA_REVISION })))));

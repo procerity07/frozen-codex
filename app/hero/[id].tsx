@@ -198,7 +198,7 @@ export default function HeroDetail() {
         </Card>
       ) : null}
       {hero.baseStats || hero.teamPicks ? (
-        <CollapsibleSection title="Stats & teammates" icon={Users} subtitle="From a hero summary sheet" initiallyOpen={false}>
+        <CollapsibleSection title="Stats & teammates" icon={Users} subtitle={hero.baseStatsSource === 'wiki' ? (hero.teamPicks ? 'Stats from the community wiki (not checked in-game) · teammates from a hero summary sheet' : 'From the community wiki, not checked in-game') : 'From a hero summary sheet'} initiallyOpen={false}>
           <Card>
             {hero.baseStats ? <InfoLines lines={[`Base stats: ATK ${hero.baseStats.atk.toLocaleString('en-US')} · DEF ${hero.baseStats.def.toLocaleString('en-US')} · HP ${hero.baseStats.hp.toLocaleString('en-US')}`]} /> : null}
             {hero.teamPicks ? <InfoLines lines={[`Match-3 teammates: Common: ${hero.teamPicks.common.join(', ')} · Advanced: ${hero.teamPicks.advanced.join(', ')}`]} /> : null}
