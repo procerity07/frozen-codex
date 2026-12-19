@@ -56,4 +56,5 @@ For layout changes, also build the web version (`npm run build:web`) and check p
 - Send source code only when the owner asks.
 - Don't create or share web pages or documents about the project unless asked.
 - Ask for explicit confirmation before deleting anything.
-- Never ask for tokens or passwords in chat.
+- Never ask for tokens or passwords in chat. Secrets go only through the environment's Network secrets.
+- The owner's email address is private. Never put it in commits, code, files or requests to outside services.
