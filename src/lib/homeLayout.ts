@@ -16,7 +16,8 @@ export interface HomeLayout {
   order: string[]; hidden: string[]; collapsed: string[]; compactShortcuts: boolean;
   primaryGoal: string; pinnedGoals: string[]; hiddenTasks: string[];
 }
-export const DEFAULT_LAYOUT: HomeLayout = { order: [...HOME_SECTIONS], hidden: [], collapsed: ['realm'], compactShortcuts: false, primaryGoal: '', pinnedGoals: [], hiddenTasks: [] };
+/** A shorter Home by default: The War Council and Realm information can be switched back on in Customise Home. */
+export const DEFAULT_LAYOUT: HomeLayout = { order: [...HOME_SECTIONS], hidden: ['council', 'realm'], collapsed: ['checklist', 'realm'], compactShortcuts: false, primaryGoal: '', pinnedGoals: [], hiddenTasks: [] };
 export const MAX_PINNED_GOALS = 3;
 
 const isSection = (s: string): s is HomeSection => (HOME_SECTIONS as readonly string[]).includes(s);
@@ -53,4 +54,10 @@ export function toggleIn(list: string[], v: string, on: boolean): string[] { ret
 export function orderGoals<T extends { key: string }>(goals: T[], l: Pick<HomeLayout, 'primaryGoal' | 'pinnedGoals'>): T[] {
   const rank = (g: T) => (g.key === l.primaryGoal ? 0 : l.pinnedGoals.includes(g.key) ? 1 + l.pinnedGoals.indexOf(g.key) : 100);
   return goals.map((g, i) => ({ g, i })).sort((a, b) => rank(a.g) - rank(b.g) || a.i - b.i).map((x) => x.g);
+}
+
+/** One-time move of a saved layout to the shorter Home (store v4): hides The War Council and Realm information and folds the checklist. */
+export function simplifyLayout(l: Partial<HomeLayout> | undefined | null): HomeLayout {
+  const n = normaliseLayout(l);
+  return { ...n, hidden: [...new Set([...n.hidden, 'council', 'realm'])], collapsed: [...new Set([...n.collapsed, 'checklist'])] };
 }

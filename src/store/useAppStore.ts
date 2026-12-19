@@ -13,7 +13,7 @@ import { appendChronicle } from '@/lib/keep/chronicle';
 import { weekIndex } from '@/lib/time';
 import type { BuildBonuses, ResourceKey } from '@/lib/calculators';
 import type { CurioQuality } from '@/types/game';
-import { DEFAULT_LAYOUT, move, normaliseLayout, type HomeLayout } from '@/lib/homeLayout';
+import { DEFAULT_LAYOUT, move, normaliseLayout, simplifyLayout, type HomeLayout } from '@/lib/homeLayout';
 import { DEFAULT_ART_PREFS, type ArtPrefs } from '@/lib/artPrefs';
 import type { EventMotion } from '@/lib/sceneMotion';
 import { DEFAULT_ARMOURY_PREFS, EMPTY_PLANS, type ArmouryInventory, type ArmouryPlans, type ArmouryPrefs } from '@/lib/armoury';
@@ -497,12 +497,14 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'frozen-codex-profile',
-      version: 3,
-      // v2: the "Game Guides" tool became "The Codex Library". v3: tools renamed for the Royal Workshop (kept in step with RENAMED in toolCatalog).
+      version: 4,
+      // v2: the "Game Guides" tool became "The Codex Library". v3: tools renamed for the Royal Workshop (kept in step with RENAMED in toolCatalog). v4: shorter Home.
       migrate: (persisted, from) => {
         const st = (persisted ?? {}) as Partial<PersistedState>;
         const v3: Record<string, string> = { 'Game Guides': 'The Codex Library', Equipment: 'Royal Armoury', 'My bonuses': 'Time calculator', 'Items explained': 'Item Codex', 'Items that expire': 'Expiring items', 'Where items score': 'Event scoring' };
         if (from < 3 && Array.isArray(st.favouriteTools)) st.favouriteTools = [...new Set(st.favouriteTools.map((l) => v3[l] ?? l))];
+        // v4: the shorter Home (sections stay available in Customise Home).
+        if (from < 4) st.homeLayout = simplifyLayout(st.homeLayout);
         return st as AppState;
       },
       storage: createJSONStorage(() => AsyncStorage),

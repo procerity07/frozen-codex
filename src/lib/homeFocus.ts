@@ -69,9 +69,9 @@ export function buildFocus(i: FocusInput): FocusItem[] {
       source: 'Weekly cycle day themes for the current cycle week.', confidence: i.eventConfidence(th.eventId) ?? 'community' });
   }
   if (i.royal) {
-    out.push({ id: `royal:${dayKey(i.now)}:${i.royal.slot}`, priority: 2, title: `Royal Arms Race slot ${i.royal.slot} is on`, why: `This slot's theme is drawn at random from: ${i.royal.themes.join(', ')}. Check the game for today's draw.`,
+    out.push({ id: `royal:${dayKey(i.now)}:${i.royal.slot}`, priority: 2, title: `Royal Arms Race slot ${i.royal.slot} is on`, why: "Today's theme is drawn at random. Check the game for the draw.",
       boundary: reset, ref: { kind: 'event', id: 'royal-arms-race', name: 'Royal Arms Race' }, action: { label: 'Open event', href: '/event/royal-arms-race' },
-      source: 'Royal Arms Race slot times and possible themes.', confidence: i.eventConfidence('royal-arms-race') ?? 'community' });
+      source: `Royal Arms Race slot times. Possible themes: ${i.royal.themes.join(', ')}.`, confidence: i.eventConfidence('royal-arms-race') ?? 'community' });
   }
 
   // P3: the next steps worked out from the player's own entered levels and focus.

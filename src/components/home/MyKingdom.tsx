@@ -33,6 +33,8 @@ export function MyKingdom({ compact }: { compact?: boolean }) {
   const secondary = all ? [...pinnedRest, ...others] : compact ? pinnedRest : [...pinnedRest, ...others].slice(0, Math.max(2, pinnedRest.length));
   // Only real timestamps: equipment materials carry one per entry; other castle data has none.
   const invAt = Object.values(inv ?? {}).reduce((m, v) => Math.max(m, v?.t ?? 0), 0);
+  // Shown once a goal is set; until then the space goes to today's sections (goals are set in The Royal Keep).
+  if (!goals.length) return null;
   return (
     <Section id="kingdom" title="My Kingdom" icon={Castle} summary={primary ? primary.title : 'No goals set yet'} art={primary ? undefined : CODEX_SPOT.myKingdom}>
       <KeepLink label="Manage goals in The Royal Keep" />
