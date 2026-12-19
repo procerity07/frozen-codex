@@ -39,14 +39,14 @@ function CommanderBarImpl() {
 
   return (
     <View style={[st.wrap, { paddingTop: insets.top + space.sm }]}>
-      <View style={st.topRow}>
+      <View style={[st.topRow, narrow && { gap: 6 }]}>
         <View style={st.clockBlock}>
-          {narrow && folded ? null : <Clock size={14} color={palette.cyan} />}
+          {narrow ? null : <Clock size={14} color={palette.cyan} />}
           <Text style={[st.clock, narrow && { fontSize: 15 }]} accessibilityLabel="Server time UTC">{utcClock(now)}</Text>
           {narrow || folded || tight ? null : <Text style={st.utc}>server</Text>}
         </View>
         <View style={[st.resetBlock, hide]} {...a11yHide}>
-          {narrow && folded ? null : <RotateCcw size={13} color={palette.gold} />}
+          {narrow ? null : <RotateCcw size={13} color={palette.gold} />}
           <Text style={st.reset} accessibilityLabel="Time until daily reset">{formatDuration(msUntilUtcMidnight(now))}</Text>
           {narrow || folded || tight ? null : <Text style={st.utc}>reset</Text>}
         </View>
@@ -98,7 +98,7 @@ const st = StyleSheet.create({
   searchBtn: { padding: 6, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border },
   wrap: { backgroundColor: palette.surface, paddingHorizontal: space.lg, paddingBottom: space.sm, borderBottomWidth: 1, borderBottomColor: palette.goldLine },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  clockBlock: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
+  clockBlock: { flexDirection: 'row', alignItems: 'center', gap: 6, flexGrow: 1, flexShrink: 0 },
   clock: { ...type.number, fontSize: 17 },
   utc: { ...type.caption, color: palette.textMuted },
   resetBlock: { flexDirection: 'row', alignItems: 'center', gap: 4 },
