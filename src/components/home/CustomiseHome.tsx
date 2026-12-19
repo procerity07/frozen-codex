@@ -34,7 +34,7 @@ export function CustomiseHome({ open, onClose }: { open: boolean; onClose: () =>
       <Segmented options={['auto', 'on', 'off'] as const} value={motion} onChange={setMotion} labels={{ auto: 'Automatic', on: 'On', off: 'Still image' }} />
       <Text style={[type.caption, { marginTop: 4 }]}>Automatic shows a still image when your device asks for reduced motion or data saving.</Text>
       <View style={{ marginTop: space.md, flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-        <Button compact variant="secondary" label="Restore default layout" onPress={() => setLayout({ order: DEFAULT_LAYOUT.order, hidden: [], collapsed: DEFAULT_LAYOUT.collapsed, compactShortcuts: false })} />
+        <Button compact variant="secondary" label="Restore default layout" onPress={() => setLayout({ order: DEFAULT_LAYOUT.order, hidden: DEFAULT_LAYOUT.hidden, collapsed: DEFAULT_LAYOUT.collapsed, compactShortcuts: false })} />
         <Button compact label="Done" onPress={onClose} />
       </View>
       <Text style={[type.caption, { marginTop: space.sm }]}>Restoring the layout keeps your goals, pins, hidden tasks and favourites.</Text>
