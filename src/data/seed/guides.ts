@@ -15,6 +15,7 @@ import { astrologyGuide } from './guideAstrology';
 import { talentPagesGuide } from './guideTalentPages';
 import { convoyGuide } from './guideConvoy';
 import { migrationGuide } from './guideMigration';
+import { teleportCostGuide } from './guideTeleportCost';
 import { holystoneGuide } from './guideHolystone';
 import { medicalTentGuide } from './guideMedicalTent';
 import { heroSkinsGuide } from './guideHeroSkins';
@@ -489,6 +490,7 @@ export const guides: Guide[] = [
   talentPagesGuide,
   convoyGuide,
   migrationGuide,
+  teleportCostGuide,
   holystoneGuide,
   medicalTentGuide,
   heroSkinsGuide,

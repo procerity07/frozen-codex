@@ -209,6 +209,13 @@
   "footer": "Community guide written by Bestsmoky, reproduced with credit.",
   "supportUrl": null
  },
+ "global-teleport-cost": {
+  "hash": "878f1eded9e3a8cf1bb261e0ec74db76a2b2a14daf657b24d3d988015c7fbec1",
+  "version": 1,
+  "author": "Frozen Codex",
+  "footer": "Written for Frozen Codex from the in-game Immigration Cost Rules screen. Always check the cost shown in the game before you move.",
+  "supportUrl": null
+ },
  "holystone-bestsmoky": {
   "hash": "ec396407e24dd34dc0a12792eff26b2f8f0ca6accccd7ca6dbe8c371dfc9f925",
   "version": 1,
