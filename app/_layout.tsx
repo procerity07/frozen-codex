@@ -1,7 +1,7 @@
 import '@/lib/webAlert';
 import { useEffect, useState } from 'react';
 import { startAutoSync } from '@/services/deviceSync';
-import { ActivityIndicator, AppState, Image, Platform, Text, UIManager, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Platform, Pressable, Text, UIManager, View } from 'react-native';
 import { Stack, router, usePathname } from 'expo-router';
 import * as Font from 'expo-font';
 import { Cinzel_700Bold } from '@expo-google-fonts/cinzel/700Bold';
@@ -15,6 +15,7 @@ import { getDb } from '@/db/client';
 import { useAppStore } from '@/store/useAppStore';
 import { palette, space, type } from '@/theme';
 import { Button } from '@/components/ui';
+import { Home } from 'lucide-react-native';
 import { listHeroes } from '@/db/repo';
 import { reloadLiveData, useLiveData } from '@/store/useLiveData';
 import { refreshAlarms } from '@/services/notifications';
@@ -64,6 +65,19 @@ function WebSidePanels() {
         </View>
       </View>
     </>
+  );
+}
+
+/** Home button on the right of every page header, so you can get back to Home in one tap from anywhere. */
+function HomeButton() {
+  const goHome = () => {
+    if (router.canDismiss()) router.dismissAll();
+    else router.replace('/');
+  };
+  return (
+    <Pressable onPress={goHome} accessibilityRole="button" accessibilityLabel="Go to Home" hitSlop={10} style={{ padding: 6, marginRight: Platform.OS === 'web' ? 12 : 0 }}>
+      <Home size={22} color={palette.gold} />
+    </Pressable>
   );
 }
 
@@ -186,6 +200,7 @@ export default function RootLayout() {
               headerShadowVisible: false,
               contentStyle: { backgroundColor: palette.bg },
               animation: 'slide_from_right',
+              headerRight: () => <HomeButton />,
             }}
           >
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
