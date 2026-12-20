@@ -2,15 +2,21 @@ import type { BondGift, BondGroup, BondLevel, CurioStarCost } from '@/types/game
 
 /**
  * Hero Bond levels 1–95 (community wiki Hero Bond page): Lv. 1 needs 1,000 EXP and Lv. 95 needs 330,000.
- * In-game values for Lv. 45, 55, 70 and 71 are in BOND_IN_GAME; other levels are ESTIMATED in a straight line between known points.
+ * In-game values for Lv. 7, 18, 21, 23, 30, 40, 45, 55, 70 and 71 are in BOND_IN_GAME; other levels are ESTIMATED in a straight line between known points.
  * Each level also needs a minimum hero enhancement (e.g. Hero1 at Lv. 6, Hero6 at Lv. 56).
  * Titles: Stranger (Lv. 1) and Confidant (Lv. 80+) as supplied in the project brief; per-level bonuses are not verified.
  */
 const BOND_MAX = 95;
 const BOND_EXP_FIRST = 1000;
 const BOND_EXP_LAST = 330000;
-/** EXP to the next level read from in-game Hero Favorability screens (Dec 2026, BlackDovey): Edith, Boyd, Tania, Sodoma. */
+/**
+ * EXP to the next level read from in-game Hero Favorability screens (player screenshots, Dec 2026): Edith, Boyd, Tania and Sodoma
+ * for Lv. 45–71; Lylia, Tutanhet, Isabella, Rodriguez, Carvell and Sodoma for Lv. 7–40 (20 Dec 2026).
+ * From Lv. 18 to 55 each level needs 1,000 more than the last ((level − 4) × 1,000); Lv. 7 needs 4,000.
+ */
 export const BOND_IN_GAME: Record<number, { exp: number; title: string }> = {
+  7: { exp: 4_000, title: 'First Encounter' }, 18: { exp: 14_000, title: 'Chance Meeting' }, 21: { exp: 17_000, title: 'Familiar I' },
+  23: { exp: 19_000, title: 'Familiar I' }, 30: { exp: 26_000, title: 'Familiar I' }, 40: { exp: 36_000, title: 'Familiar II' },
   45: { exp: 41_000, title: 'Friend' }, 55: { exp: 51_000, title: 'Friend' }, 70: { exp: 110_000, title: 'Intimate' }, 71: { exp: 115_000, title: 'Intimate' },
 };
 // Known points: the two wiki values and the in-game ones. Levels between them are estimated in a straight line.

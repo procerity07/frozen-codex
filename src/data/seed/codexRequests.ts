@@ -29,7 +29,7 @@ const fixed: CodexRequest[] = [
   },
   {
     id: 'hero-bond-levels', category: 'Heroes', title: 'Bond EXP for levels 2 to 94', activity: 'hero', status: 'verify', priority: 2,
-    detail: 'Bond Lv. 1 (1,000 EXP) and Lv. 95 (330,000 EXP) are known; the levels in between are estimated.',
+    detail: 'In-game values are known for Lv. 7, 18, 21, 23, 30, 40, 45, 55, 70 and 71 (Lv. 1 and 95 from the wiki); the levels in between are estimated. Levels 2–6, 8–17 and 56–94 are the most useful now.',
     where: 'Open a hero → Bond. Any level helps; note the level and the EXP bar.', capture: ['The bond level', 'The EXP needed for the next level (e.g. 1,250 / 4,000)'],
     records: ['hero-bond'], match: { heroStarsMin: 4 }, added: ADDED,
   },
