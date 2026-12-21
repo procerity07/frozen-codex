@@ -504,7 +504,7 @@ export const draconicStones: DraconicStone[] = [
   { name: 'Wild', dragonLevel: 50, effect: 'Troop ATK · Troop DEF · Troop HP', focus: 'All' },
 ];
 
-/** Dragon EXP needed to reach each level (wiki Dragon's Lair page; Lv. 42 = 6,350,000 confirmed in-game). */
+/** Dragon EXP needed to reach each level (wiki Dragon's Lair page; Lv. 42 = 6,350,000 and Lv. 45 = 9,540,000 confirmed in-game). */
 export const dragonExpToLevel: Record<number, number> = {
   2: 1_000, 3: 1_500, 4: 1_500, 5: 2_000, 6: 3_000, 7: 3_500, 8: 4_500, 9: 6_000, 10: 8_500,
   11: 10_000, 12: 14_500, 13: 18_000, 14: 23_300, 15: 30_000, 16: 38_600, 17: 49_400, 18: 62_900, 19: 79_900, 20: 102_000,

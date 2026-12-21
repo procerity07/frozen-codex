@@ -23,4 +23,4 @@ export const ENHANCE_CONFIRMED: Record<'gear' | 'rune' | 'totem' | 'holystone', 
 export const ENHANCE_MAX = 40;
 
 /** Dragon levels whose EXP has been seen in-game (the rest of dragonExpToLevel is from the wiki). */
-export const DRAGON_CONFIRMED = [42];
+export const DRAGON_CONFIRMED = [42, 45];
