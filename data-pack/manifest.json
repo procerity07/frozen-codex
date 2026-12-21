@@ -1,6 +1,6 @@
 {
-  "version": 217,
-  "publishedAt": "2026-12-21T14:39:50.203Z",
+  "version": 218,
+  "publishedAt": "2026-12-21T14:41:02.007Z",
   "packs": {
     "heroes": [
       {
@@ -17350,39 +17350,6 @@
           "equipKind": "totem",
           "equipLevelMin": 11,
           "equipLevelMax": 15
-        },
-        "legacyIds": [
-          "enhance-totem"
-        ],
-        "added": "2026-12-21"
-      },
-      {
-        "id": "enhance-totem-17",
-        "category": "Totems",
-        "activity": "equipment",
-        "title": "Totem Enhance +16 → +17",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Totem Essence needed for this step is estimated. A screenshot of it helps.",
-        "evidence": "Estimated 1★ Essence: +17 6,000.",
-        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Totem → tap a piece at +16 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "totem",
-          "enhance:totem"
-        ],
-        "match": {
-          "equipKind": "totem",
-          "equipLevelMin": 16,
-          "equipLevelMax": 16
         },
         "legacyIds": [
           "enhance-totem"
