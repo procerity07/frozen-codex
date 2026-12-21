@@ -9,3 +9,5 @@ dist/
 .env*
 .wrangler/
 codex-evidence/
+
+__pycache__/
