@@ -59,7 +59,7 @@ export const ALL_TOOLS: Tool[] = GROUPS.flatMap((g) => g.tools);
 /** Entries no longer shown in the Workshop but still saved in favourites or recent tools. */
 const LEGACY: Tool[] = [
   { label: 'Search', sub: 'Heroes, events, guides and items', icon: Search, href: '/tools/search', keys: 'find' },
-  { label: 'Settings', sub: 'Alerts, language, backup', icon: Settings, href: '/tools/settings', keys: 'backup import export language' },
+  { label: 'Settings', sub: 'Profile, notifications, language, backup', icon: Settings, href: '/tools/settings', keys: 'backup import export language' },
   { label: 'My Castle', sub: 'The Royal Keep', icon: Castle, href: '/profile' as Href, keys: 'account castle profile keep' },
 ];
 /** Old tool names saved in favourites and recent tools, mapped to their current names. */

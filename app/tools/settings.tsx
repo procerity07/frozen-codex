@@ -5,7 +5,7 @@ import { ShareAccount } from '@/components/domain/ShareAccount';
 import { TroopEmblem } from '@/components/ui';
 import type { TroopFocus } from '@/types/game';
 import Constants from 'expo-constants';
-import { Bell, Database, Download, Heart, Languages, RefreshCw, Smartphone, Sparkles, Upload, User } from 'lucide-react-native';
+import { Bell, ChevronDown, ChevronRight, Database, Download, Heart, Languages, Link2, LifeBuoy, RefreshCw, Save, Settings2, Smartphone, Sparkles, Upload, User, type LucideIcon } from 'lucide-react-native';
 import { palette, space, type } from '@/theme';
 import { TranslateCard } from '@/components/domain/TranslateCard';
 import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, Field, NumberField, Row, Screen, SectionHeader, Stat } from '@/components/ui';
@@ -37,6 +37,27 @@ function withDeviceSettings(data: Partial<PersistedState>): Partial<PersistedSta
   return out as Partial<PersistedState>;
 }
 
+type BackupOption = 'link' | 'save' | 'restore' | 'advanced';
+
+/** One choice in Backup & Transfer: tap to show its steps underneath. */
+function BackupChoice({ icon: Icon, title, caption, open, onPress }: { icon: LucideIcon; title: string; caption: string; open: boolean; onPress: () => void }) {
+  const Chevron = open ? ChevronDown : ChevronRight;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}: ${caption}`} style={{ marginTop: space.sm }}>
+      <Card>
+        <Row style={{ alignItems: 'center', gap: space.md }}>
+          <Icon size={18} color={palette.gold} />
+          <View style={{ flex: 1 }}>
+            <Text style={type.body}>{title}</Text>
+            <Text style={type.caption}>{caption}</Text>
+          </View>
+          <Chevron size={18} color={palette.textMuted} />
+        </Row>
+      </Card>
+    </Pressable>
+  );
+}
+
 export default function SettingsScreen() {
   const s = useAppStore();
   const params = useLocalSearchParams<{ section?: string }>();
@@ -57,6 +78,8 @@ export default function SettingsScreen() {
   const [appCheck, setAppCheck] = useState<UpdateCheck | null>(null);
   const [appBusy, setAppBusy] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [dataAdvanced, setDataAdvanced] = useState(false);
+  const [backupOpt, setBackupOpt] = useState<BackupOption | null>(null);
 
   const loadStats = () => {
     dbStats().then(setStats).catch(() => undefined);
@@ -77,7 +100,7 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Settings' }} />
-      <CollapsibleSection title="Account" icon={User} subtitle="Realm, lord name, main troop type, first-time setup" initiallyOpen={params.section === 'account'}>
+      <CollapsibleSection title="Player profile" icon={User} subtitle="Realm, lord name and troop type" initiallyOpen={params.section === 'account' || params.section === 'profile'}>
             <Card>
         <Row>
           <Field label="Realm (server) #" value={s.realm.number || s.realm.server} onChangeText={(v) => s.setRealm({ number: v, server: v })} keyboardType="numeric" placeholder="412" />
@@ -86,19 +109,19 @@ export default function SettingsScreen() {
         <Row style={{ marginTop: space.sm }}>
           <Field label="Lord name" value={s.realm.lordName} onChangeText={(v) => s.setRealm({ lordName: v })} autoCapitalize="none" />
         </Row>
-        <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Main troop type (used to highlight upgrades and suggestions)</Text>
+        <Text style={[type.caption, { marginTop: space.md, marginBottom: 4 }]}>Main troop type (used to highlight the upgrades and tips that matter to you)</Text>
         <ChipRow>
           {(['Infantry', 'Cavalry', 'Archer', 'All'] as TroopFocus[]).map((f) => <Chip key={f} label={f} active={s.troopFocus === f} leading={<TroopEmblem type={f} size={14} />} onPress={() => s.setTroopFocus(f)} />)}
         </ChipRow>
-        <Text style={[type.caption, { marginTop: space.sm }]}>Realm age decides which Radiant / Ace Hero Choice Card the Event Points Calculator shows.</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Realm age decides which hero choice card the Event Points Calculator shows.</Text>
       </Card>
       <View style={{ marginTop: space.sm }}>
-        <Button icon={Sparkles} variant="secondary" label="Run first-time setup again" onPress={() => { s.setOnboarded(false); router.replace('/onboarding'); }} />
+        <Button icon={Sparkles} variant="secondary" label="Run the first-time setup again" onPress={() => { s.setOnboarded(false); router.replace('/onboarding'); }} />
       </View>
       </CollapsibleSection>
 
-      <CollapsibleSection title="Alerts" icon={Bell} subtitle="Alarm lead time and exact alarms" initiallyOpen={false}>
-            <Text style={type.caption}>Lead time before event start</Text>
+      <CollapsibleSection title="Notifications" icon={Bell} subtitle="Event reminders and alarm preferences" initiallyOpen={false}>
+            <Text style={type.caption}>How early to remind you before an event starts</Text>
       <ChipRow>{LEADS.map((m) => <Chip key={m} label={`${m} min`} active={s.alarmLeadMinutes === m} onPress={() => { s.setAlarmLead(m); refreshAlarms(useLiveData.getState().events, useAppStore.getState()).catch(() => undefined); }} />)}</ChipRow>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
@@ -118,18 +141,18 @@ export default function SettingsScreen() {
             }}
           />
         </Row>
-        <Text style={[type.caption, { marginTop: space.sm }]}>Changing the lead time moves every alarm that is already set.</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Changing how early you're reminded also moves any alarms you've already set.</Text>
       </Card>
       <SmartReminders />
       </CollapsibleSection>
 
-      <CollapsibleSection title="Language & display" icon={Languages} subtitle="Translation, hero portraits, app tour" initiallyOpen={false}>
+      <CollapsibleSection title="Language & display" icon={Languages} subtitle="Language and hero portraits" initiallyOpen={false}>
       <TranslateCard />
             <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }}>
             <Text style={type.body}>Show hero portraits</Text>
-            <Text style={type.caption}>Use enhanced portraits stored with the app. Turn off to use initials in compact hero slots.</Text>
+            <Text style={type.caption}>Show hero pictures. Turn off to show initials in small hero slots instead.</Text>
           </View>
           <Switch value={s.showPortraits} onValueChange={s.setShowPortraits} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
         </Row>
@@ -143,16 +166,11 @@ export default function SettingsScreen() {
           <Switch value={s.hapticsOn !== false} onValueChange={s.setHapticsOn} accessibilityLabel="Vibration on tap" trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
         </Row>
       </Card>
-      <Card>
-        <Text style={type.body}>Show me around</Text>
-        <Text style={type.caption}>A quick look at what each tab does.</Text>
-        <View style={{ marginTop: space.sm }}><Button compact variant="secondary" label="Show the tour again" onPress={() => { router.navigate('/'); setTimeout(() => useUi.getState().openTour(), 300); }} /></View>
-      </Card>
       </CollapsibleSection>
 
-      <CollapsibleSection title="Data & updates" icon={Database} subtitle="App and database updates, feedback" initiallyOpen={false}>
+      <CollapsibleSection title="Updates & support" icon={LifeBuoy} subtitle="Check for updates, get help and send feedback" initiallyOpen={false}>
       {Platform.OS !== 'web' ? (<>
-      <SectionHeader title="App updates" icon={Smartphone} />
+      <SectionHeader title="App updates" icon={Smartphone} subtitle="New versions of the Android app itself" />
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <Stat label="Installed version" value={`v${CURRENT_VERSION}`} />
@@ -176,23 +194,23 @@ export default function SettingsScreen() {
       </>) : null}
       <WhatsNewSheet open={notesOpen} onClose={() => setNotesOpen(false)} />
 
-      <SectionHeader title="Database updates" icon={Database} subtitle="Tap to get the latest heroes, events, Sophia answers, codes and shops without a new APK" />
+      <SectionHeader title="Game data updates" icon={Database} subtitle="The latest heroes, events, codes and answers, no app download needed" />
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
-          <Stat label="Bundled seed" value={`v${SEED_VERSION}`} />
-          <Stat label="Data pack" value={otaVersion ? `v${otaVersion}` : 'none'} align="right" color={otaVersion ? palette.cyan : palette.textMuted} />
+          <Stat label="Built-in data" value={`v${SEED_VERSION}`} />
+          <Stat label="Downloaded data" value={otaVersion ? `v${otaVersion}` : 'none'} align="right" color={otaVersion ? palette.cyan : palette.textMuted} />
         </Row>
         {stats ? (
           <Text style={[type.numberSmall, { marginTop: space.sm }]}>{stats.heroes} heroes · {stats.events} events · {stats.sophia} answers · {stats.codes} codes</Text>
         ) : null}
-        {syncedAt ? <Text style={[type.caption, { marginTop: 2 }]}>Last sync {syncedAt.slice(0, 16).replace('T', ' ')} UTC</Text> : null}
-        <View style={{ marginTop: space.md }}>
-          <Field label="Manifest URL" value={s.manifestUrl} onChangeText={s.setManifestUrl} placeholder={DEFAULT_MANIFEST_URL} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
-        </View>
-        <Row style={{ marginTop: space.md }}>
-          <View style={{ flex: 1 }}><Button icon={RefreshCw} label="Check for updates" disabled={busy} onPress={() => { sync(false).catch(() => undefined); }} /></View>
-          <Button variant="secondary" label="Force" disabled={busy} onPress={() => { sync(true).catch(() => undefined); }} />
-        </Row>
+        {syncedAt ? <Text style={[type.caption, { marginTop: 2 }]}>Last checked {syncedAt.slice(0, 16).replace('T', ' ')} UTC</Text> : null}
+        <View style={{ marginTop: space.md }}><Button icon={RefreshCw} label="Check for game data updates" disabled={busy} onPress={() => { sync(false).catch(() => undefined); }} /></View>
+        <View style={{ marginTop: space.sm }}><Button compact variant="ghost" label={dataAdvanced ? 'Hide advanced options' : 'Advanced options'} onPress={() => setDataAdvanced((o) => !o)} /></View>
+        {dataAdvanced ? (<>
+          <Field label="Data source address" value={s.manifestUrl} onChangeText={s.setManifestUrl} placeholder={DEFAULT_MANIFEST_URL} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
+          <Text style={[type.caption, { marginTop: 4 }]}>Leave this blank unless you've been asked to change it.</Text>
+          <View style={{ marginTop: space.sm }}><Button variant="secondary" label="Download all game data again" disabled={busy} onPress={() => { sync(true).catch(() => undefined); }} /></View>
+        </>) : null}
         {busy ? <ActivityIndicator color={palette.cyan} style={{ marginTop: space.md }} /> : null}
         {result ? (
           <View style={{ marginTop: space.md, gap: 4 }}>
@@ -203,25 +221,40 @@ export default function SettingsScreen() {
         ) : null}
       </Card>
 
+      <SectionHeader title="Help" icon={Sparkles} />
+      <Card>
+        <Text style={type.body}>Show me around</Text>
+        <Text style={type.caption}>A quick look at what each tab does.</Text>
+        <View style={{ marginTop: space.sm }}><Button compact variant="secondary" label="Show the tour again" onPress={() => { router.navigate('/'); setTimeout(() => useUi.getState().openTour(), 300); }} /></View>
+      </Card>
+      <FeedbackCard />
       </CollapsibleSection>
 
-      <CollapsibleSection id="settings.backup" title="Backup & Transfer" icon={Upload} subtitle="Formerly Data & backup: backups, transfer codes, hero files and recovery" initiallyOpen={params.section === 'backup'} forceOpen={params.section === 'backup'}>
-      <Card>
-        <Text style={type.heading}>What each option moves</Text>
-        <Text style={[type.caption, { marginTop: 4 }]}>{'• JSON backup: everything in the profile in use (heroes, Castle, equipment, events, reminders, Home layout) plus app settings. Saved as a file.\n• Transfer code: the same profile data as text you copy. No app settings.\n• Hero file: only My Heroes.\n• Link your devices: keeps a phone and computer in step.\nNothing is uploaded unless you link devices.'}</Text>
-      </Card>
-      <ShareAccount />
-      {syncAvailable() ? (<>
-        <SectionHeader title="Link your devices" subtitle="Phone and computer in step, no account" />
-        <LinkDevicesCard />
-      </>) : null}
+      <CollapsibleSection id="settings.backup" title="Backup & Transfer" icon={Upload} subtitle="Link devices, save or restore progress" initiallyOpen={params.section === 'backup'} forceOpen={params.section === 'backup'}>
+      <Text style={[type.caption, { marginBottom: space.sm }]}>What would you like to do?</Text>
 
-      <SectionHeader title="Backup" subtitle="The profile in use, plus app settings" />
-      <Card>
-        <Text style={[type.caption, { marginBottom: space.sm }]}>Moving from the website to the app (or between phones): tap Export JSON there, get the frozen-codex-backup file onto this device (email or Drive, then download it), then tap Import JSON here and pick New profile if unsure. Full steps: Tools → Game Guides → Move Your Data.</Text>
-        <Row>
-          <View style={{ flex: 1 }}><Button icon={Upload} variant="secondary" label="Export JSON" onPress={() => { exportProfile(selectPersisted(useAppStore.getState())).catch((e: unknown) => Alert.alert('Export failed', String(e))); }} /></View>
-          <View style={{ flex: 1 }}><Button icon={Download} variant="secondary" label="Import JSON" onPress={() => {
+      <BackupChoice icon={Link2} title="Link my devices" caption="Use the same progress on your phone and computer" open={backupOpt === 'link'} onPress={() => setBackupOpt((o) => (o === 'link' ? null : 'link'))} />
+      {backupOpt === 'link' ? (syncAvailable() ? <LinkDevicesCard /> : (
+        <>
+          <Text style={[type.caption, { marginTop: space.sm }]}>Linking isn't available here. You can still move your progress with a transfer code: copy it on one device and paste it on the other.</Text>
+          <ShareAccount />
+        </>
+      )) : null}
+
+      <BackupChoice icon={Save} title="Create a backup" caption="Save a copy of your current progress as a file" open={backupOpt === 'save'} onPress={() => setBackupOpt((o) => (o === 'save' ? null : 'save'))} />
+      {backupOpt === 'save' ? (
+        <Card>
+          <Text style={type.caption}>Saves everything in the profile you're using (heroes, castle, equipment, events, reminders and Home layout) plus your app settings. Keep the file somewhere safe, such as your email or cloud storage.</Text>
+          <View style={{ marginTop: space.md }}><Button icon={Upload} variant="secondary" label="Save a backup file" onPress={() => { exportProfile(selectPersisted(useAppStore.getState())).catch((e: unknown) => Alert.alert('Export failed', String(e))); }} /></View>
+        </Card>
+      ) : null}
+
+      <BackupChoice icon={Download} title="Restore a backup" caption="Bring back progress from a backup file" open={backupOpt === 'restore' || !!recovery || orphans.length > 0} onPress={() => setBackupOpt((o) => (o === 'restore' ? null : 'restore'))} />
+      {backupOpt === 'restore' || recovery || orphans.length ? (
+        <Card>
+          {backupOpt === 'restore' ? (<>
+            <Text style={type.caption}>Pick a Frozen Codex backup file. You'll be asked whether to add it as a new profile or replace the one you're using. If you're not sure, choose New profile. Moving from another device? Full steps are in Tools › Game Guides › Move Your Data.</Text>
+            <View style={{ marginTop: space.md }}><Button icon={Download} variant="secondary" label="Choose a backup file" onPress={() => {
             importProfile().then((res) => {
               if (!res) return;
               const data = res.data;
@@ -252,7 +285,7 @@ export default function SettingsScreen() {
               ]);
             }).catch((e: unknown) => Alert.alert('Import failed', e instanceof Error ? e.message : String(e)));
           }} /></View>
-        </Row>
+          </>) : null}
         {recovery ? (
           <View style={{ marginTop: space.md }}>
             <Text style={[type.caption, { marginBottom: space.sm }]}>{`A copy of "${recovery.profileName}" was saved before the last import (${new Date(recovery.savedAt).toLocaleString()}).`}</Text>
@@ -296,8 +329,13 @@ export default function SettingsScreen() {
             </View>
           </View>
         ))}
-      </Card>
-      <Card>
+        </Card>
+      ) : null}
+
+      <BackupChoice icon={Settings2} title="Advanced options" caption="Transfer codes and hero files" open={backupOpt === 'advanced'} onPress={() => setBackupOpt((o) => (o === 'advanced' ? null : 'advanced'))} />
+      {backupOpt === 'advanced' ? (<>
+        <ShareAccount />
+        <Card>
         <Text style={type.body}>My Heroes</Text>
         <Text style={type.caption}>{Object.keys(s.roster).length} heroes saved. Importing adds or updates heroes and keeps everything else.</Text>
         <Row style={{ marginTop: space.md }}>
@@ -313,10 +351,9 @@ export default function SettingsScreen() {
             }).catch((e: unknown) => Alert.alert('Import failed', e instanceof Error ? e.message : String(e)));
           }} /></View>
         </Row>
-      </Card>
-
-
-      <FeedbackCard />
+        </Card>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Nothing leaves this device unless you link devices.</Text>
+      </>) : null}
       </CollapsibleSection>
 
       {Platform.OS === 'web' ? (

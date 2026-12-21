@@ -9,7 +9,7 @@ import type { GuideMeta } from '@/types/library';
 export const guideMeta: GuideMeta[] = [
   // ---- Frozen Codex ----
   { id: 'new-player', authorId: 'frozen-codex', topics: ['getting-started', 'events'], audience: 'beginner', audienceSource: 'Kicker: “Getting Started Player Guide”', tools: ['events', 'itemScoring', 'itemExpiry'], keywords: ['reset', 'cycle', 'daily', 'beginner', 'new'], added: '2026-11-23' },
-  { id: 'move-data', authorId: 'frozen-codex', contentVersion: 2, contentUpdated: '2026-12-17', topics: ['codex'], tools: ['settings'], keywords: ['backup', 'export', 'import', 'json', 'website', 'app'], added: '2026-12-11' },
+  { id: 'move-data', authorId: 'frozen-codex', contentVersion: 3, contentUpdated: '2026-12-21', topics: ['codex'], tools: ['settings'], keywords: ['backup', 'export', 'import', 'json', 'website', 'app'], added: '2026-12-11' },
   { id: 'vip', authorId: 'frozen-codex', topics: ['mechanics', 'shops'], keywords: ['vip', 'privileges'], added: '2026-11-23' },
   { id: 'gold-rush', authorId: 'frozen-codex', topics: ['resources', 'alliance'], subjects: ['alliance-carriages'], keywords: ['carriage', 'convoy', 'pillage', 'goods'], added: '2026-12-03' },
   { id: 'bag-items', authorId: 'frozen-codex', topics: ['mechanics'], keywords: ['bag', 'items', 'teleport', 'ticket', 'speedup'], added: '2026-11-29' },

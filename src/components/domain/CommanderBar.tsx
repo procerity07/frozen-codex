@@ -3,9 +3,9 @@ import { useDesktop } from '@/lib/layout';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
 import { SettingsButton } from '@/components/domain/SettingsButton';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Clock, RotateCcw, Search } from 'lucide-react-native';
+import { Clock, Heart, RotateCcw, Search } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette, radius, space, troopColors, type } from '@/theme';
 import type { TroopFocus } from '@/types/game';
@@ -59,6 +59,12 @@ function CommanderBarImpl() {
         <Pressable onPress={() => { haptic(); router.push('/tools/search'); }} accessibilityRole="button" accessibilityLabel="Search everything" hitSlop={8} style={st.searchBtn}>
           <Search size={16} color={palette.cyan} />
         </Pressable>
+        {/* Website only: a small way to leave a tip. */}
+        {Platform.OS === 'web' ? (
+          <Pressable onPress={() => { Linking.openURL('https://ko-fi.com/frozencodex').catch(() => undefined); }} accessibilityRole="link" accessibilityLabel="Support Frozen Codex on Ko-fi" hitSlop={8} style={st.searchBtn}>
+            <Heart size={15} color={palette.textSecondary} />
+          </Pressable>
+        ) : null}
         {folded ? (
           <Pressable onPress={() => useUi.getState().setBarCompact(false)} accessibilityRole="button" accessibilityLabel={`Troop focus: ${focus}. Show troop choices`} style={[st.mini, { borderColor: troopColors[focus] }]}>
             <TroopEmblem type={focus} size={14} />

@@ -143,7 +143,7 @@ export const guides: Guide[] = [
       { heading: 'On the website', points: [
         '1. Open My Castle and tap Settings.',
         '2. Open Backup & Transfer.',
-        '3. Under the JSON backup, tap Export JSON.',
+        '3. Tap Create a backup, then Save a backup file.',
         '4. A file called frozen-codex-backup-YYYY-MM-DD.json downloads to your Downloads folder.',
       ] },
       { heading: 'Get the file onto your phone', points: [
@@ -154,7 +154,7 @@ export const guides: Guide[] = [
       { heading: 'In the app', points: [
         '1. Open My Castle and tap Settings.',
         '2. Open Backup & Transfer.',
-        '3. Under the JSON backup, tap Import JSON.',
+        '3. Tap Restore a backup, then Choose a backup file.',
         '4. Pick the frozen-codex-backup file.',
         '5. Choose New profile (keeps what is already in the app; safest if unsure) or Replace this one (overwrites the profile in use).',
         '6. Check that your heroes and settings are there.',

@@ -18,9 +18,9 @@ export function ShareAccount() {
   return (
     <Card>
       <Text style={type.heading}>Transfer code</Text>
-      <Text style={[type.caption, { marginTop: 4, marginBottom: space.sm }]}>One code holds everything you've entered in this profile: heroes, curios, Citadel, buildings, equipment levels and stars, stats, speedups and troop type. Nothing is uploaded; the code is just text you copy.</Text>
-      <Text style={[type.caption, { marginBottom: space.sm, color: palette.warning }]}>Share codes are encoded, not encrypted. Anyone who has your code can read everything in it, so only send it to people you trust.</Text>
-      <Button icon={Copy} label="Copy my code" onPress={() => { void copy(makeAccountCode(), 'Code copied. On your other phone or the website, open Settings › Backup & Transfer and paste it under "Use a code".'); }} />
+      <Text style={[type.caption, { marginTop: 4, marginBottom: space.sm }]}>One code holds this profile's heroes, curios, Citadel, buildings, equipment, stats, speedups and troop type. It's just text you copy and paste. Nothing is uploaded.</Text>
+      <Text style={[type.caption, { marginBottom: space.sm, color: palette.warning }]}>Anyone who has your code can read everything in it, so only share it with people you trust.</Text>
+      <Button icon={Copy} label="Copy my code" onPress={() => { void copy(makeAccountCode(), 'Code copied. On your other phone or the website, open Settings › Backup & Transfer › Advanced options and paste it under "Use a code".'); }} />
       <Text style={[type.heading, { marginTop: space.md }]}>Use a code</Text>
       <Field placeholder="Paste a code starting with FC1." value={paste} onChangeText={setPaste} autoCapitalize="none" autoCorrect={false} />
       <View style={{ flexDirection: 'row', gap: space.sm }}>
@@ -30,7 +30,7 @@ export function ShareAccount() {
         <View style={{ flex: 1 }}><Button label="Load into this profile" disabled={!paste.trim()} onPress={() => setConfirmInto(true)} /></View>
         <View style={{ flex: 1 }}><Button variant="secondary" label="Load as new profile" disabled={!paste.trim()} onPress={() => load(true)} /></View>
       </View>
-      <Text style={type.caption}>Each profile has its own code. "Load into this profile" adds or updates what's in the code and keeps everything else. "Load as new profile" keeps it separate, which is best for a second account or someone else's build.</Text>
+      <Text style={type.caption}>"Load into this profile" adds or updates what's in the code and keeps everything else. "Load as new profile" keeps it separate, which is best for a second account or someone else's build.</Text>
       {confirmInto ? (
         <View style={{ marginTop: space.sm, gap: space.xs }}>
           <Text style={[type.body, { color: palette.warning }]}>This adds or updates data in the profile you are using now. Continue?</Text>

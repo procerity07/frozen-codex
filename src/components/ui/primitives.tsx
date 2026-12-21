@@ -242,7 +242,7 @@ export function ProgressBar({ ratio, color = palette.cyan, height = 6 }: { ratio
 
 export function ConfidenceNote({ confidence }: { confidence: Confidence }) {
   if (confidence === 'verified') return null;
-  const text = confidence === 'community' ? 'Community-sourced data' : 'Estimated values — refresh via Settings › Database updates';
+  const text = confidence === 'community' ? 'Community-sourced data' : 'Estimated values — refresh via Settings › Updates & support';
   return (
     <Row gap={6} style={{ marginTop: space.sm }}>
       <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: confidence === 'community' ? palette.cyan : palette.gold }} />
