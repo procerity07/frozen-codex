@@ -1,7 +1,7 @@
 /** Build the Codex: matching, dismissals, snoozes, completion, metadata, image checks and pack validation. */
 import assert from 'node:assert/strict';
 import { checkImage, contextual, family, findRequest, varied, dismiss, DISMISS_DAYS, EMPTY_PREFS, forYou, homePick, markSubmitted, matches, mostWanted, openRequests, recentlyCompleted, snooze, statusConfidence, submissionMeta, visible, type CodexRequest } from '../src/lib/codex';
-import { codexRequests, upgradeTable, dragonExpToLevel } from '../src/data/seed';
+import { CODEX_PACK_VERSION, codexRequests, upgradeTable, dragonExpToLevel } from '../src/data/seed';
 import { BOND_IN_GAME } from '../src/data/seed/heroSystems';
 import { ENHANCE_CONFIRMED, ENHANCE_MAX } from '../src/data/seed/codexConfirmed';
 import { andList, enhanceSteps, groupRuns, missingLevels } from '../src/lib/codexGaps';
@@ -198,5 +198,10 @@ t('short lists show at most two of each series, lowest levels first', () => {
   assert.ok(v.filter((q) => family(q) === 'hero-bond-levels').length <= 2);
   assert.ok(v.some((q) => q.id === 'enhance-gear-16-17'));
   assert.equal(v.filter((q) => family(q) === 'hero-bond-levels')[0]!.id, 'hero-bond-2-6');
+});
+t('an older downloaded request list never replaces the newer built-in one', () => {
+  const m = JSON.parse(require('node:fs').readFileSync('data-pack/manifest.json', 'utf8'));
+  assert.deepEqual(m.packs.codexRequests.map((r: { id: string }) => r.id), codexRequests.map((r) => r.id), 'run npm run pack');
+  assert.ok(CODEX_PACK_VERSION <= m.version, 'CODEX_PACK_VERSION must not be ahead of the data pack');
 });
 console.log(`Build the Codex: ${n} tests passed`);

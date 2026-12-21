@@ -1,6 +1,6 @@
 /** Game content that can be replaced by the online data pack without a new APK. */
 import { useEffect, useState } from 'react';
-import { codexRequests as bundledCodex, shops as bundledShops } from '@/data/seed';
+import { CODEX_PACK_VERSION, codexRequests as bundledCodex, shops as bundledShops } from '@/data/seed';
 import type { CodexRequest } from '@/lib/codex';
 import { getMeta } from '@/db/repo';
 import { parseManifest } from '@/db/ota-parse';
@@ -36,7 +36,9 @@ let cachedCodex: CodexRequest[] | null = null;
 export async function loadCodexRequests(): Promise<CodexRequest[]> {
   if (cachedCodex) return cachedCodex;
   try {
-    const raw = await getMeta('ota_codex');
+    // A list downloaded before this app version shipped is older than the built-in one: keep the built-in list.
+    const packVersion = Number((await getMeta('ota_version')) ?? 0);
+    const raw = packVersion >= CODEX_PACK_VERSION ? await getMeta('ota_codex') : null;
     const parsed = raw ? parseManifest({ version: 1, packs: { codexRequests: JSON.parse(raw) } }).packs.codexRequests ?? [] : [];
     cachedCodex = parsed.length ? parsed : bundledCodex;
   } catch {

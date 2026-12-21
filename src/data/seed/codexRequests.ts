@@ -231,4 +231,7 @@ const fortnights: CodexRequest[] = events.filter((e) => e.fortnight && e.fortnig
 // Wiki data counts as proven (owner's rule): hero skills, bond groups, Building Glory, Citadel and dragon tables taken from the
 // wiki are not asked for again. Anyone who finds a mistake uses "Report a mistake" on the event or hero page.
 void heroSkills; void bonds; void glory;
+/** Data pack version this built-in list matches. A downloaded list from an older pack never replaces it. Bump with the pack. */
+export const CODEX_PACK_VERSION = 216;
+
 export const codexRequests: CodexRequest[] = [...fixed, ...fortnights, ...scoring, ...enhance, ...ascend, ...bondReq, ...dragon, ...research_];

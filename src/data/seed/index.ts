@@ -20,4 +20,4 @@ export { checklistTemplate, guides } from './guides';
 export const SEED_VERSION = 158;
 
 export * from './soulfice';
-export { codexRequests } from './codexRequests';
+export { codexRequests, CODEX_PACK_VERSION } from './codexRequests';
