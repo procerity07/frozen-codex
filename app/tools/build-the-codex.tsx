@@ -9,7 +9,7 @@ import { useDesktop } from '@/lib/layout';
 import { CODEX_CATEGORIES, forYou, sentState, varied, mostWanted, openRequests, recentlyCompleted, SNOOZE_DAYS, STATUS_LABEL, type CodexCategory, type CodexRequest } from '@/lib/codex';
 import { CodexSubmitSheet, STATUS_COLOR, useCodex, useProfileHints } from '@/components/domain/BuildTheCodex';
 
-function RequestRow({ r, onPick, sent, confirmed, partly }: { r: CodexRequest; onPick: (r: CodexRequest) => void; sent?: string; confirmed?: boolean; partly?: boolean }) {
+function RequestRow({ r, onPick, sent, confirmed }: { r: CodexRequest; onPick: (r: CodexRequest) => void; sent?: string; confirmed?: boolean }) {
   return (
     <Pressable onPress={() => onPick(r)} accessibilityRole="button" style={({ pressed }) => [{ paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.border }, pressed && { opacity: 0.7 }]}>
       <Row gap={space.sm} style={{ alignItems: 'flex-start' }}>
@@ -18,7 +18,6 @@ function RequestRow({ r, onPick, sent, confirmed, partly }: { r: CodexRequest; o
           <Text style={type.body}>{r.title}</Text>
           <Text style={type.caption}>{r.category}{sent ? ` · sent ${sent.slice(0, 10)}, ${confirmed ? 'confirmed' : 'waiting for review'}` : ''}</Text>
           {confirmed ? <Text style={[type.caption, { marginTop: 2, color: palette.success }]}>Thank you for sending this! The value is now confirmed and in the app for everyone.</Text> : null}
-          {partly ? <Text style={[type.caption, { marginTop: 2, color: palette.success }]}>Thank you! Some of the levels you sent are now confirmed. This is what is still needed:</Text> : null}
           {confirmed ? null : <Text style={[type.caption, { marginTop: 2 }]}>{r.detail}{r.evidence ? ` ${r.evidence}` : ''}{r.verifiedOn ? ` Last checked ${r.verifiedOn}.` : ''}{r.variant ? ` Applies to: ${r.variant}.` : ''}</Text>}
         </View>
         <Badge label={STATUS_LABEL[r.status]} color={STATUS_COLOR[r.status]} />
@@ -58,7 +57,7 @@ export default function BuildTheCodex() {
           {sent.length ? (
             <>
               <SectionHeader title="Sent from this device" subtitle="Each is checked first, then marked confirmed once it is in the app" />
-              <Card style={{ paddingVertical: 0 }}>{sent.map(([id, at]) => { const { request, confirmed, partly } = sentState(list, id); return <RequestRow key={id} r={request} onPick={confirmed ? () => undefined : setPicked} sent={at} confirmed={confirmed} partly={partly} />; })}</Card>
+              <Card style={{ paddingVertical: 0 }}>{sent.map(([id, at]) => { const { request, confirmed } = sentState(list, id, prefs.sentTitles?.[id]); return <RequestRow key={id} r={request} onPick={confirmed ? () => undefined : setPicked} sent={at} confirmed={confirmed} />; })}</Card>
             </>
           ) : null}
           {done.length ? <><SectionHeader title="Recently completed" subtitle="Confirmed from player screenshots" /><Card style={{ paddingVertical: 0 }}>{done.map((r) => <RequestRow key={r.id} r={r} onPick={() => undefined} />)}</Card></> : null}

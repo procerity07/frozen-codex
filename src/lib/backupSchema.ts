@@ -241,7 +241,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
       custom: arr(obj<CustomBonus>({ id: str(40), label: str(60), category: oneOf(BONUS_CATEGORIES), value: num(0, 2000, false), resource: oneOf(COST_RESOURCES), enabled: bool, expiresAt: num(0, 1e14) }, undefined, ['resource', 'expiresAt']), 50),
       presets: arr(obj<BonusPreset>({ id: str(40), name: str(40), includeRecorded: bool, bonuses: arr(obj<BonusPreset['bonuses'][number]>({ label: str(60), category: oneOf(BONUS_CATEGORIES), value: num(0, 2000, false), resource: oneOf(COST_RESOURCES), enabled: bool, hours: num(1, 24 * 365) }, undefined, ['resource', 'hours']), 50) }), 20),
     }, { includeRecorded: false, custom: [], presets: [] }),
-    codexPrefs: obj({ off: bool, snoozeUntil: num(0, 1e14), dismissed: rec(num(-1, 1e14), 500), submitted: rec(str(40), 500) }, { off: false, snoozeUntil: 0, dismissed: {}, submitted: {} }),
+    codexPrefs: obj({ off: bool, snoozeUntil: num(0, 1e14), dismissed: rec(num(-1, 1e14), 500), submitted: rec(str(40), 500), sentTitles: rec(str(200), 500) }, { off: false, snoozeUntil: 0, dismissed: {}, submitted: {}, sentTitles: {} }),
     formations: rec(obj({ name: str(60), troop: str(20), heroIds: arr(str(80), 5), at: num(0, 1e14, false) }), 30),
     soulficeChoice: rec(soulfice, 500),
     library,

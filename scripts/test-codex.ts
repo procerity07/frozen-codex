@@ -104,7 +104,7 @@ t('preferences are device-only: not synced, existing data untouched', () => {
   assert.ok((DEVICE_KEYS as readonly string[]).includes('codexPrefs'));
   assert.ok(!(PROFILE_KEYS as readonly string[]).includes('codexPrefs'));
   assert.ok(!Object.keys(splitUnits({ codexPrefs: EMPTY_PREFS }, PROFILE_KEYS)).length);
-  const prefs = markSubmitted(dismiss(EMPTY_PREFS, 'c35', now), 'h7', now);
+  const prefs = markSubmitted(dismiss(EMPTY_PREFS, 'c35', now), 'h7', now, 'Hero 7 skills');
   const res = validateBackup<{ codexPrefs: unknown; citadel: { from: number } }>({ app: 'frozen-codex', schema: 1, profile: { codexPrefs: prefs, troopFocus: 'All', claimedCodes: [], alarms: {}, alarmLeadMinutes: 10, hapticsOn: true, showPortraits: true, reminders: [], hives: [], roster: {}, citadel: { from: 30, to: 31, owned: {}, bonuses: { civilSpeedPct: 0, builderGearPct: 0, vipPct: 0, institutePct: 0, costReductionPct: 0 } } } }, []);
   assert.deepEqual(res.data.codexPrefs, prefs);
   assert.equal(res.data.citadel?.from, 30);
@@ -211,7 +211,11 @@ t('sent history: confirmed once completed, replaced or no longer asked for', () 
   assert.ok(old.confirmed && old.request.title === 'Gear Essence cost per Enhance level' && old.request.status === 'done', 'replaced request shows as confirmed under its own title');
   assert.ok(sentState(codexRequests, 'citadel-35-requirements').confirmed, 'completed request is confirmed');
   const part = sentState(codexRequests, 'enhance-gear-16-17');
-  assert.ok(!part.confirmed && part.partly && part.request.id === 'enhance-gear-16', 'some levels confirmed since: thanked, rest still asked');
-  assert.ok(sentState(codexRequests, 'enhance-gear-17').confirmed, 'a level confirmed by someone else still counts');
+  assert.ok(!part.confirmed && part.request.title === 'Gear Enhance +15 → +16 and +16 → +17', 'part of a range still asked for: waiting, under the title it was sent with');
+  const one = sentState(codexRequests, 'enhance-gear-17');
+  assert.ok(one.confirmed && one.request.title === 'Gear Enhance +16 → +17', `confirmed by someone else still counts, same title (${one.request.title})`);
+  assert.equal(sentState(codexRequests, 'research-x', 'Research: X').request.title, 'Research: X', 'stored title is used');
+  const p2 = markSubmitted(EMPTY_PREFS, 'enhance-gear-16', 0, 'Gear Enhance +15 → +16');
+  assert.equal(p2.sentTitles?.['enhance-gear-16'], 'Gear Enhance +15 → +16', 'title kept when sending');
 });
 console.log(`Build the Codex: ${n} tests passed`);

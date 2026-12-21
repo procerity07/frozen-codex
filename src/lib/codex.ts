@@ -1,3 +1,4 @@
+import { enhanceSteps, levelSpan } from './codexGaps';
 /**
  * Build the Codex: requests for screenshots of game information the app is missing or unsure about,
  * matched to what the player has already recorded. Pure logic, no React, so it can be tested.
@@ -56,7 +57,7 @@ export interface CodexRequest {
 export interface ProfileHints { citadel?: number; heroStars: Record<string, number>; equipMax?: number; equipMaxByKind?: Record<string, number> }
 
 /** Device-local preferences (never synced). `dismissed` maps a request id to the time it may show again (-1 = never). */
-export interface CodexPrefs { off: boolean; snoozeUntil: number; dismissed: Record<string, number>; submitted: Record<string, string> }
+export interface CodexPrefs { off: boolean; snoozeUntil: number; dismissed: Record<string, number>; submitted: Record<string, string>; /** Title of each sent request, as it read when sent. */ sentTitles?: Record<string, string> }
 export const EMPTY_PREFS: CodexPrefs = { off: false, snoozeUntil: 0, dismissed: {}, submitted: {} };
 export const DISMISS_DAYS = 7;
 export const SNOOZE_DAYS = 7;
@@ -108,11 +109,26 @@ const humanise = (id: string) => id.replace(/-/g, ' ').replace(/^./, (c) => c.to
  * What became of something sent from this device. Still open under its own id: waiting for review. Completed, or
  * replaced by more specific requests after it was reviewed, or no longer asked for: confirmed (the data is in the app).
  */
-export function sentState(list: CodexRequest[], id: string): { request: CodexRequest; confirmed: boolean; partly?: boolean } {
+const KIND: Record<string, string> = { gear: 'Gear', rune: 'Rune', totem: 'Totem', holystone: 'Holystone' };
+/** The title a level-range request had, worked out from its id (for things sent before titles were kept). */
+function rangeTitle(id: string): string | undefined {
+  const m = id.match(/^(enhance-(\w+)|hero-bond|dragon-exp)-(\d+)(?:-(\d+))?$/);
+  if (!m) return undefined;
+  const a = Number(m[3]); const b = Number(m[4] ?? m[3]);
+  if (m[2]) return KIND[m[2]] ? `${KIND[m[2]]} Enhance ${enhanceSteps(a, b)}` : undefined;
+  return m[1] === 'hero-bond' ? `Hero Bond EXP, ${levelSpan(a, b)}` : `Dragon EXP for ${levelSpan(a, b)}`;
+}
+
+/**
+ * What became of something sent from this device, shown under the title it had when sent. It stays "waiting for review"
+ * while that value is still asked for, and is confirmed (with a thank-you) once the value is in the app, whoever's
+ * screenshot confirmed it: the request is completed, replaced by more specific ones, or no longer asked for.
+ */
+export function sentState(list: CodexRequest[], id: string, sentTitle?: string): { request: CodexRequest; confirmed: boolean } {
+  const title = sentTitle ?? RETIRED_TITLES[id] ?? rangeTitle(id);
   const own = list.find((r) => r.id === id);
-  if (own && own.status !== 'done') return { request: own, confirmed: false };
-  if (own) return { request: own, confirmed: true };
-  // A level range ("enhance-gear-16-17") where some levels were confirmed since: the rest is still asked for.
+  if (own) return { request: own, confirmed: own.status === 'done' };
+  // A level range where some levels are still asked for (under a narrower id): not confirmed yet.
   const m = id.match(/^(.*?)-(\d+)(?:-(\d+))?$/);
   if (m) {
     const [lo, hi] = [Number(m[2]), Number(m[3] ?? m[2])];
@@ -120,11 +136,10 @@ export function sentState(list: CodexRequest[], id: string): { request: CodexReq
       const k = r.id.match(/^(.*?)-(\d+)(?:-(\d+))?$/);
       return !!k && k[1] === m[1] && r.status !== 'done' && Number(k[2]) <= hi && Number(k[3] ?? k[2]) >= lo;
     });
-    if (rest) return { request: rest, confirmed: false, partly: true };
+    if (rest) return { request: title ? { ...rest, title } : rest, confirmed: false };
   }
   const heir = list.find((r) => r.legacyIds?.includes(id));
-  const title = RETIRED_TITLES[id] ?? humanise(id);
-  return { request: { id, category: heir?.category ?? 'Events', title, status: 'done', priority: 3, detail: '', where: '', capture: [], records: [], added: heir?.added ?? '' }, confirmed: true };
+  return { request: { id, category: heir?.category ?? 'Events', title: title ?? humanise(id), status: 'done', priority: 3, detail: '', where: '', capture: [], records: [], added: heir?.added ?? '' }, confirmed: true };
 }
 
 export const findRequest = (list: CodexRequest[], id: string) => list.find((r) => r.id === id) ?? list.find((r) => r.legacyIds?.includes(id));
@@ -162,7 +177,7 @@ export function dismiss(p: CodexPrefs, id: string, now: number, forever = false)
   return { ...p, dismissed: { ...p.dismissed, [id]: forever ? -1 : now + DISMISS_DAYS * DAY } };
 }
 export const snooze = (p: CodexPrefs, now: number): CodexPrefs => ({ ...p, snoozeUntil: now + SNOOZE_DAYS * DAY });
-export const markSubmitted = (p: CodexPrefs, id: string, now: number): CodexPrefs => ({ ...p, submitted: { ...p.submitted, [id]: new Date(now).toISOString() } });
+export const markSubmitted = (p: CodexPrefs, id: string, now: number, title?: string): CodexPrefs => ({ ...p, submitted: { ...p.submitted, [id]: new Date(now).toISOString() }, ...(title ? { sentTitles: { ...p.sentTitles, [id]: title } } : {}) });
 
 /** Only what is needed to check the request. No profile, roster, codes or backup data. */
 export function submissionMeta(r: CodexRequest, dataVersion: number, appVersion: string, platform: string, now: number, bonus?: { context: 'none' | 'active' | 'unsure'; recorded?: string }) {

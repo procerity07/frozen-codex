@@ -84,7 +84,7 @@ export function CodexSubmitSheet({ request, onClose }: { request: CodexRequest |
           </View>
         ) : null}
         {request.evidence ? <Text style={[type.caption, { color: palette.warning }]}>Current data: {request.evidence}</Text> : null}
-        <SendInfo page={request.title} request={request} bonus={bonusy ? { context: ctx, recorded: share ? recorded : undefined } : undefined} onDone={() => setPrefs(markSubmitted(prefs, request.id, Date.now()))} />
+        <SendInfo page={request.title} request={request} bonus={bonusy ? { context: ctx, recorded: share ? recorded : undefined } : undefined} onDone={() => setPrefs(markSubmitted(prefs, request.id, Date.now(), request.title))} />
         <Text style={[type.caption, { color: palette.textMuted }]}>Sent screenshots go privately to the app maker and are never shown publicly. Nothing changes in the app until they've been checked.</Text>
       </View>
     </BottomSheet>
