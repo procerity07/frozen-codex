@@ -812,13 +812,13 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     dIx.forEach((x, k) => { if (fz(Math.floor(k / 1000), k % 1000)) fzD[x] = 1; });
     const scoreSet = (ops: { col: number; row: number }[]) => {
       // Chained (each outpost inside green already there) while stamping the green each one adds.
-      gen++; let f = fzBase; const left = [...ops];
+      gen++; let f = fzBase, green = 0; const left = [...ops];
       const inT = (sl: object) => tilesD.get(sl)!.every((x) => isBase[x] || stamp[x] === gen);
       for (let grew = true; grew && left.length; ) {
         grew = false;
         for (let i = 0; i < left.length; i++) {
           const o = left[i]!; if (!tilesD.has(o) || !inT(o)) continue;
-          for (const x of coverD.get(o)!) if (!isBase[x] && stamp[x] !== gen) { stamp[x] = gen; if (fzD[x]) f++; }
+          for (const x of coverD.get(o)!) if (!isBase[x] && stamp[x] !== gen) { stamp[x] = gen; if (fzD[x]) f++; else green++; }
           left.splice(i--, 1); grew = true;
         }
       }
@@ -839,7 +839,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       let adj = 0; const oo = ops as unknown as { u?: number; v?: number }[];
       for (let i = 0; i < oo.length; i++) for (let j = i + 1; j < oo.length; j++) { const p = oo[i]!, q = oo[j]!; if (p.u !== undefined && q.u !== undefined && Math.max(Math.abs(p.u - q.u), Math.abs(p.v! - q.v!)) <= 2) adj++; }
       let room = 0; for (const sl of slots) if (!isOp(sl) && inT(sl)) room++;
-      return n * 1000 - adj * 4000 + room * 10 - f - far;
+      // Then as much green as possible: spread the outposts so the territory is as big as it can be (forest doesn't count).
+      return n * 1000 - adj * 4000 + room * 10 + green * 4 - f - far;
     };
     // Always look for the full set of outposts: the greedy pass can stop early on a small hive.
     const nOut = want > 0 ? Math.max(placed.length, MAX_OUTPOSTS - keptOut.length) : placed.length;
@@ -903,19 +904,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       seeds.splice(0, seeds.length, ...seeds.filter((sd) => sd.length === nOut && evalSet(sd) > -Infinity));
       let cur = seeds[0]; let score = -Infinity;
       for (const sd of seeds) { const r = climb(sd); if (r.sc > score) { score = r.sc; cur = r.c; } }
-      // Only the outposts the alliance needs: drop any whose castles and buildings stay inside green without it.
-      const allIn = (ops: typeof slots) => {
-        if (!chained(ops)) return false;
-        const t = new Set(baseCov); ops.forEach((o) => coverAt(t, o.col, o.row));
-        const free2 = slots.filter((x) => !ops.includes(x));
-        const sel = free2.filter((sl) => inCov(t, sl) || inCore(sl) || tier(sl) === 2).sort((p, q) => tier(p) - tier(q) || nearC(p) - nearC(q)).slice(0, want + 3);
-        return sel.length >= Math.min(want + 3, free2.length) && sel.every((sl) => inCov(t, sl));
-      };
-      if (cur && allIn(cur)) {
-        let c1: typeof slots = cur;
-        for (let again = true; again; ) { again = false; for (let i = c1.length - 1; i >= 0; i--) { const t: typeof slots = c1.filter((_, j) => j !== i); if (allIn(t)) { c1 = t; again = true; break; } } }
-        cur = c1;
-      }
+      // All the outposts stay: each one spreads the green, giving the hive room to grow.
       // Apply the improved outpost spots (if nothing chained was found, the greedy pick stays).
       if (cur) for (const p of placed) { out.splice(out.indexOf(p), 1); for (let c = 0; c < 2; c++) for (let r = 0; r < 2; r++) taken.delete(key(p.col + c, p.row + r)); }
       if (cur) { used.clear(); cov.clear(); baseCov.forEach((k) => cov.add(k)); }
@@ -1073,7 +1062,10 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   const span = Math.max(1, h.outpostTiles ?? DEFAULT_OUTPOST_TILES);
   const before = Math.floor((span - 1) / 2), after = span - 1 - before;
   const covered = new Set<number>();
-  const cover = (col: number, row: number) => { for (let c = col - before; c <= col + after; c++) for (let r = row - before; r <= row + after; r++) covered.add(key(c, r)); };
+  // An outpost's green exactly as the map draws it (cut back at the forest edge), so a planned outpost is never "inside"
+  // green that the map does not show.
+  const greenOf = (col: number, row: number) => territory({ ...h, pieces: [{ id: '', kind: 'outpost', col, row, size: KIND_SIZE.outpost } as HivePiece] }, 'outpost', span)[0]!;
+  const cover = (col: number, row: number) => { const g = greenOf(col, row); for (let c = g.col0; c <= g.col1; c++) for (let r = g.row0; r <= g.row1; r++) covered.add(key(c, r)); };
   [...kept, ...out].filter((p) => p.kind === 'outpost').forEach((p) => cover(p.col, p.row));
   // The Fort has its own 15×15 territory: castles inside it are covered without an outpost.
   const fortTiles = new Set<number>();
@@ -1105,6 +1097,14 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       // The fort and gate must sit inside the territory too.
       const covers = (q: HivePiece | null) => !q || [...Array(q.size * q.size)].every((_, i) => cov.has(key(q.col + (i % q.size), q.row + Math.floor(i / q.size))));
       if (!covers(fort) || !covers(gate)) continue;
+      // In the game an outpost can only be built inside green: the first inside the Fort's territory, each next one
+      // inside green that is already there. A shape whose outposts cannot be built in some order is skipped.
+      {
+        const g = new Set<number>(fortTiles); const left = [...tiles];
+        const inG = (t: { col: number; row: number }) => g.has(key(t.col, t.row)) && g.has(key(t.col + 1, t.row)) && g.has(key(t.col, t.row + 1)) && g.has(key(t.col + 1, t.row + 1));
+        for (let grew = true; grew && left.length; ) { grew = false; for (let i = 0; i < left.length; i++) if (inG(left[i]!)) { const a = greenOf(left[i]!.col, left[i]!.row); for (let c = a.col0; c <= a.col1; c++) for (let r = a.row0; r <= a.row1; r++) g.add(key(c, r)); left.splice(i--, 1); grew = true; } }
+        if (left.length) continue;
+      }
       tiles.forEach((t) => taken.add(key(t.col, t.row)));
       let n = 0, d = 0;
       for (const sp of spots) {
@@ -1147,6 +1147,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       const minR = Math.min(...open.map((s) => s.row)) - after, maxR = Math.max(...open.map((s) => s.row)) + 1 + before;
       for (let r = Math.max(a.row0, minR); r <= Math.min(a.row1 - 1, maxR); r++) for (let c = Math.max(a.col0, minC); c <= Math.min(a.col1 - 1, maxC); c++) {
         if (!free(c, r, KIND_SIZE.outpost)) continue;
+        if (!inside({ col: c, row: r })) continue; // only inside green that is already there
+        if ([...kept, ...out].some((q) => q.kind === 'outpost' && Math.max(Math.abs(q.col - c), Math.abs(q.row - r)) <= 2)) continue; // outposts kept apart
         // An outpost on a castle spot costs that spot, so prefer gaps.
         const onSpot = need.some((s) => c >= s.col && c < s.col + 2 && r >= s.row && r < s.row + 2);
         let n = 0;

@@ -24,6 +24,14 @@ function rules(h: Hive, want: number) {
     nothingInForest: P.every((p) => !inForest(h, p.col, p.row, p.size)),
     outpostsApart: ops.every((p, a) => ops.every((q, b) => b <= a || Math.max(Math.abs(p.col - q.col), Math.abs(p.row - q.row)) > 2)),
     outpostLimit: ops.length <= MAX_OUTPOSTS,
+    // In the game an outpost can only be built inside green: the Fort's first, then green from outposts already built.
+    outpostsBuiltInsideGreen: (() => {
+      const gr = new Set<number>(); const addA = (pcs: typeof P) => { for (const a of outpostAreas({ ...h, pieces: pcs })) for (let c = a.col0; c <= a.col1; c++) for (let r = a.row0; r <= a.row1; r++) gr.add(key(c, r)); };
+      addA(P.filter((p) => p.kind === 'fort')); const left = [...ops];
+      const inGr = (p: typeof P[number]) => [0, 1].every((i) => [0, 1].every((j) => gr.has(key(p.col + i, p.row + j))));
+      for (let grew = true; grew; ) { grew = false; for (let i = 0; i < left.length; i++) if (inGr(left[i]!)) { addA([left[i]!]); left.splice(i--, 1); grew = true; } }
+      return left.length === 0;
+    })(),
   };
 }
 
@@ -40,6 +48,14 @@ for (const [name, dc, dr, k] of cases) t(`${name}, ${k} members`, () => {
   assert.ok(lay.ok);
   const bad = Object.entries(rules(lay.hive, k)).filter(([, v]) => !v).map(([r]) => r);
   assert.deepEqual(bad, [], `${name}: ${bad.join(', ')}`);
+});
+
+// Squeezed against the Hall of Might the planner falls back to a simpler layout. It may leave castles outside green
+// there (and says so), but every outpost it draws must be one the game lets you build: inside green, kept apart, at most 5.
+for (const k of [10, 35, 50, 100]) t(`beside the Hall of Might, ${k} members: outposts only inside green`, () => {
+  const lay = autoLayout(withMembers(k), box(-20, -20), 'all');
+  const r = rules(lay.hive, k);
+  assert.ok(r.outpostsBuiltInsideGreen && r.outpostsApart && r.outpostLimit, JSON.stringify(r));
 });
 
 t('members setting overrides the list length', () => {
