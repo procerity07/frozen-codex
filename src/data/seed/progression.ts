@@ -1,3 +1,4 @@
+import { ENHANCE_CONFIRMED } from './codexConfirmed';
 import type {
   BuildingInfo, CitadelLevel, DraconicStone, DragonLairRow, GearSlot, GearStage, GloryBuilding, HolystoneSet, RuneSet, TotemSet, UpgradeCostRow,
 } from '@/types/game';
@@ -343,19 +344,34 @@ const gearUpgradeCosts: UpgradeCostRow[] = [
   { level: 40, essence: 210_000, spinel: 0, crystal: 0, arcaneCore: 0 },
 ];
 
+/**
+ * Holystone 1★ Essence for reaching `level`: the in-game amount where confirmed; between two confirmed levels a
+ * geometric estimate (rounded to 100); past the last confirmed level the last known growth rate continues.
+ */
+export function holystoneEssence(level: number): number {
+  const known = ENHANCE_CONFIRMED.holystone;
+  if (known[level] !== undefined) return known[level]!;
+  const lv = Object.keys(known).map(Number).sort((a, b) => a - b);
+  const lo = [...lv].reverse().find((l) => l < level); const hi = lv.find((l) => l > level);
+  const r100 = (x: number) => Math.max(100, Math.round(x / 100) * 100);
+  if (lo !== undefined && hi !== undefined) return r100(known[lo]! * Math.pow(known[hi]! / known[lo]!, (level - lo) / (hi - lo)));
+  if (lo !== undefined) { const p = lv[lv.length - 2]!; return r100(known[lo]! * Math.pow(Math.pow(known[lo]! / known[p]!, 1 / (lo - p)), level - lo)); }
+  return 100;
+}
+
 /** Shared essence/spinel/crystal curve for Gear, Runes, Totems and Holystones (Lv. 1–40). */
 export function upgradeTable(kind: 'gear' | 'rune' | 'totem' | 'holystone'): UpgradeCostRow[] {
   if (kind === 'gear') return gearUpgradeCosts;
   if (kind === 'rune') return runeUpgradeCosts;
   if (kind === 'totem') return totemUpgradeCosts;
-  // Holystone is still this estimate curve. In-game check (6★ Strength Holystone, Dec 2026): +19 → +20 needs 191,000 bar points
+  // Holystone: every level confirmed in-game (codexConfirmed) is used as is; the rest is still this estimate curve. In-game check (6★ Strength Holystone, Dec 2026): +19 → +20 needs 191,000 bar points
   // (19,100 1★ Essence if the 10-points rule holds), far above this curve; more levels are needed before the curve can be replaced.
   const mult = { gear: 1, rune: 1.2, totem: 1.5, holystone: 2 }[kind];
   return Array.from({ length: 40 }, (_, i) => {
     const level = i + 1;
     return {
       level,
-      essence: Math.round(mult * (10 + level * level * 2.5)),
+      essence: kind === 'holystone' ? holystoneEssence(level) : Math.round(mult * (10 + level * level * 2.5)),
       spinel: level % 5 === 0 ? Math.round(mult * level * 1.5) : undefined,
       crystal: level % 10 === 0 ? Math.round(mult * level * 0.4) : undefined,
       // Gear returns its own table above, so this curve only serves runes, totems and holystones.
@@ -448,13 +464,13 @@ export const holystoneSets: HolystoneSet[] = [
 
 /** Wiki Holystone page: Strength, Eternal and Life types; modification levels 1–10. */
 export const holystoneNotes = [
-  'Not verified: the holystone Essence amounts in this table are a rough estimate, not read from the game. Send in-game Enhance screens to replace it.',
+  'Holystone Essence: levels seen in-game use the in-game amount; the other levels are still a rough estimate. Send in-game Enhance screens to replace them.',
   'In-game (10★ Strength Holystone): +35 → +36 needs 1,300,000 bar points (130,000 1★ Essence), power 6,000,000 → 6,200,000, Troop DEF/HP +170% → +176% and each troop ATK +340% → +352%; +38 → +39 needs 1,900,000 (190,000), power 6,600,000 → 6,800,000, +188% → +194% and +376% → +388%. Both are far above the estimate in the table.',
-  'In-game Enhance bar: +1 → +2 needs 1,000; +2 → +3 1,000; +3 → +4 2,000; +4 → +5 2,000; +6 → +7 5,000; +7 → +8 6,000; +9 → +10 11,000; +10 → +11 14,000; +11 → +12 17,000; +12 → +13 23,000; +13 → +14 30,000; +14 → +15 41,000. Each 1★ Holystone Essence adds 10 (100 Essence filled +2 → +3), so that is 100, 100, 200, 200, 500, 600, 1,100, 1,400, 1,700, 2,300, 3,000 and 4,100 Essence.',
+  'In-game Enhance bar: +1 → +2 needs 1,000; +2 → +3 1,000; +3 → +4 2,000; +4 → +5 2,000; +5 → +6 3,000; +6 → +7 5,000; +7 → +8 6,000; +8 → +9 8,000; +9 → +10 11,000; +10 → +11 14,000; +11 → +12 17,000; +12 → +13 23,000; +13 → +14 30,000; +14 → +15 41,000. Each 1★ Holystone Essence adds 10 (100 Essence filled +2 → +3), so that is 100, 100, 200, 200, 300, 500, 600, 800, 1,100, 1,400, 1,700, 2,300, 3,000 and 4,100 Essence.',
   'In-game (3★ Life Holystone): +1 → +2 takes Troop ATK and HP 1.5% → 2% and each troop HP 3% → 4% (power 13,000 → 23,000).',
-  'In-game (3★ Life Holystone): +2 → +3 takes Troop ATK and HP 2% → 2.5% and each troop HP 4% → 5% (power 23,000 → 33,000); +3 → +4 to 3% and 6% (power 43,000); +4 → +5 to 3.5% and 7% (power 63,000).',
+  'In-game (3★ Life Holystone): +2 → +3 takes Troop ATK and HP 2% → 2.5% and each troop HP 4% → 5% (power 23,000 → 33,000); +3 → +4 to 3% and 6% (power 43,000); +4 → +5 to 3.5% and 7% (power 63,000); +5 → +6 to 4% and 8% (power 73,000).',
   'In-game (4★ Strength Holystone): +6 → +7 takes Troop DEF and HP 6% → 6.5% and each troop ATK 12% → 13% (power 92,000 → 122,000).',
-  'In-game (4★ Eternal Holystone): +7 → +8 takes Troop ATK and DEF 6.5% → 7.5% and each troop DEF 13% → 15% (power 122,000 → 142,000).',
+  'In-game (4★ Eternal Holystone): +7 → +8 takes Troop ATK and DEF 6.5% → 7.5% and each troop DEF 13% → 15% (power 122,000 → 142,000); +8 → +9 to 8.5% and 17% (power 172,000).',
   'In-game (5★ Eternal Holystone): +9 → +10 takes Troop ATK and DEF 12.5% → 13.5% and each troop DEF 25% → 27% (power 250,000 → 290,000).',
   'In-game (5★ Life Holystone): +10 → +11 takes Troop ATK and HP 13.5% → 14.5% and each troop HP 27% → 29% (power 290,000 → 340,000).',
   'In-game (4★ Strength Holystone): +10 → +11 takes Troop DEF and HP 9.5% → 10.5% and each troop ATK 19% → 21% (power 212,000 → 262,000).',

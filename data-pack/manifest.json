@@ -1,6 +1,6 @@
 {
-  "version": 218,
-  "publishedAt": "2026-12-21T14:41:02.007Z",
+  "version": 219,
+  "publishedAt": "2026-12-21T14:42:28.294Z",
   "packs": {
     "heroes": [
       {
@@ -17522,72 +17522,6 @@
         "added": "2026-12-21"
       },
       {
-        "id": "enhance-holystone-6",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Holystone Enhance +5 → +6",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Holystone Essence needed for this step is estimated. A screenshot of it helps.",
-        "evidence": "Estimated 1★ Essence: +6 200.",
-        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Holystone → tap a piece at +5 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "holystone",
-          "enhance:holystone"
-        ],
-        "match": {
-          "equipKind": "holystone",
-          "equipLevelMin": 5,
-          "equipLevelMax": 5
-        },
-        "legacyIds": [
-          "enhance-holystone"
-        ],
-        "added": "2026-12-21"
-      },
-      {
-        "id": "enhance-holystone-9",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Holystone Enhance +8 → +9",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Holystone Essence needed for this step is estimated. A screenshot of it helps.",
-        "evidence": "Estimated 1★ Essence: +9 425.",
-        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Holystone → tap a piece at +8 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "holystone",
-          "enhance:holystone"
-        ],
-        "match": {
-          "equipKind": "holystone",
-          "equipLevelMin": 8,
-          "equipLevelMax": 8
-        },
-        "legacyIds": [
-          "enhance-holystone"
-        ],
-        "added": "2026-12-21"
-      },
-      {
         "id": "enhance-holystone-16-19",
         "category": "Equipment",
         "activity": "equipment",
@@ -17595,7 +17529,7 @@
         "status": "verify",
         "priority": 1,
         "detail": "The 1★ Holystone Essence needed for each step, +15 → +16 to +18 → +19, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +16 1,300 · +17 1,465 · +18 1,640 · +19 1,825.",
+        "evidence": "Estimated 1★ Essence: +16 5,600 · +17 7,600 · +18 10,300 · +19 14,000.",
         "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
         "where": "Lord Info → Holystone → tap a piece at +15 to +18 → Enhance.",
         "capture": [
@@ -17628,7 +17562,7 @@
         "status": "verify",
         "priority": 1,
         "detail": "The 1★ Holystone Essence needed for each step, +20 → +21 to +24 → +25, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +21 2,225 · +22 2,440 · +23 2,665 · +24 2,900 · +25 3,145.",
+        "evidence": "Estimated 1★ Essence: +21 21,500 · +22 24,300 · +23 27,400 · +24 30,900 · +25 34,800.",
         "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
         "where": "Lord Info → Holystone → tap a piece at +20 to +24 → Enhance.",
         "capture": [
@@ -17661,7 +17595,7 @@
         "status": "verify",
         "priority": 2,
         "detail": "The 1★ Holystone Essence needed for each step, +25 → +26 to +29 → +30, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +26 3,400 · +27 3,665 · +28 3,940 · +29 4,225 · +30 4,520.",
+        "evidence": "Estimated 1★ Essence: +26 39,200 · +27 44,200 · +28 49,800 · +29 56,200 · +30 63,300.",
         "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
         "where": "Lord Info → Holystone → tap a piece at +25 to +29 → Enhance.",
         "capture": [
@@ -17694,7 +17628,7 @@
         "status": "verify",
         "priority": 2,
         "detail": "The 1★ Holystone Essence needed for each step, +30 → +31 to +34 → +35, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +31 4,825 · +32 5,140 · +33 5,465 · +34 5,800 · +35 6,145.",
+        "evidence": "Estimated 1★ Essence: +31 71,400 · +32 80,500 · +33 90,700 · +34 102,300 · +35 115,300.",
         "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
         "where": "Lord Info → Holystone → tap a piece at +30 to +34 → Enhance.",
         "capture": [
@@ -17727,7 +17661,7 @@
         "status": "verify",
         "priority": 3,
         "detail": "The 1★ Holystone Essence needed for each step, +36 → +37 and +37 → +38, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +37 6,865 · +38 7,240.",
+        "evidence": "Estimated 1★ Essence: +37 147,500 · +38 167,400.",
         "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
         "where": "Lord Info → Holystone → tap a piece at +36 to +37 → Enhance.",
         "capture": [
@@ -17760,7 +17694,7 @@
         "status": "verify",
         "priority": 3,
         "detail": "The 1★ Holystone Essence needed for this step is estimated. A screenshot of it helps.",
-        "evidence": "Estimated 1★ Essence: +40 8,020.",
+        "evidence": "Estimated 1★ Essence: +40 215,600.",
         "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
         "where": "Lord Info → Holystone → tap a piece at +39 → Enhance.",
         "capture": [
