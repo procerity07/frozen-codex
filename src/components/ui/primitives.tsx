@@ -1,7 +1,7 @@
 import { parseNumberText } from '@/lib/numberText';
 import { useAppStore } from '@/store/useAppStore';
-import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { AnimatedFill, FadeInView } from './Motion';
 import type { LucideIcon } from 'lucide-react-native';
@@ -47,9 +47,45 @@ export function Chip({ label, active, onPress, color = palette.cyan, leading }: 
   );
 }
 
+/** Website: lets a mouse drag the row sideways (and the wheel scroll it), without selecting text or tapping a chip by accident. */
+function useMouseDragScroll(ref: { current: unknown }) {
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const el = (ref.current as unknown as { getScrollableNode?: () => HTMLElement } | null)?.getScrollableNode?.();
+    if (!el) return;
+    let startX = 0, startLeft = 0, down = false, moved = false;
+    const onDown = (e: MouseEvent) => { if (e.button !== 0) return; down = true; moved = false; startX = e.clientX; startLeft = el.scrollLeft; };
+    const onMove = (e: MouseEvent) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 5) moved = true;
+      if (moved) { e.preventDefault(); el.scrollLeft = startLeft - dx; }
+    };
+    const onUp = () => { down = false; };
+    // A drag ends with a click on the chip under the mouse: swallow it.
+    const onClick = (e: MouseEvent) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } };
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      el.scrollLeft += e.deltaY; e.preventDefault();
+    };
+    el.style.userSelect = 'none';
+    el.addEventListener('mousedown', onDown, true);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    el.addEventListener('click', onClick, true);
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      el.removeEventListener('mousedown', onDown, true); window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp); el.removeEventListener('click', onClick, true); el.removeEventListener('wheel', onWheel);
+    };
+  }, [ref]);
+}
+
 export function ChipRow({ children }: { children: ReactNode }) {
+  const ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  useMouseDragScroll(ref);
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipRow}>
+    <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipRow}>
       {children}
     </ScrollView>
   );

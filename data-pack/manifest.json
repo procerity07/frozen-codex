@@ -1,6 +1,6 @@
 {
-  "version": 213,
-  "publishedAt": "2026-12-20T10:44:42.668Z",
+  "version": 214,
+  "publishedAt": "2026-12-21T02:27:02.578Z",
   "packs": {
     "heroes": [
       {
@@ -16505,18 +16505,21 @@
       {
         "id": "citadel-35-requirements",
         "category": "Citadel",
-        "title": "Confirm the Citadel Lv. 35 upgrade requirements",
+        "title": "Citadel Lv. 34 → 35: upgrade requirements",
         "activity": "building",
-        "status": "verify",
+        "status": "conflict",
         "priority": 1,
-        "detail": "The app lists Wall, Wishing Pool and Dragon Lair at Lv. 34. An earlier player table listed Posthouse instead of Dragon Lair.",
-        "evidence": "Wiki: Wall, Dragon Lair, Wishing Pool. Earlier table: Wall, Wishing Pool, Posthouse.",
-        "where": "Tap the Citadel → Upgrade, while at Citadel Lv. 34.",
+        "detail": "Two sources disagree on which buildings Citadel Lv. 35 needs at Lv. 34.",
+        "evidence": "Wiki: Wall, Dragon Lair, Wishing Pool. Earlier player table: Wall, Wishing Pool, Posthouse.",
+        "why": "The Citadel Planner uses this list to tell you what to build first.",
+        "where": "Tap your Citadel → Upgrade, while it is Lv. 34. The requirements show before you upgrade.",
         "capture": [
-          "The Citadel level (34 → 35)",
-          "Every required building and its level",
-          "The resource and item costs"
+          "The Citadel level, 34 → 35",
+          "Every required building and the level it needs",
+          "The food, wood, stone, iron and item costs"
         ],
+        "shots": "One screenshot; two if the list scrolls.",
+        "noSpend": true,
         "records": [
           "citadel",
           "citadel:35"
@@ -16530,17 +16533,21 @@
       {
         "id": "citadel-41-45-requirements",
         "category": "Citadel",
-        "title": "Confirm Citadel Lv. 41–45 requirements",
+        "title": "Citadel Lv. 41–45: upgrade requirements and costs",
         "activity": "building",
         "status": "verify",
         "priority": 2,
-        "detail": "Requirements above Citadel 40 come from community sources and have not been seen in a screenshot.",
-        "where": "Tap the Citadel → Upgrade, at Citadel Lv. 40 or higher.",
+        "detail": "Requirements and costs for Citadel Lv. 41 to 45 come from community tables and have not been seen in a screenshot.",
+        "why": "The Citadel Planner and Buildings use these to plan the late game.",
+        "where": "Tap your Citadel → Upgrade, at Citadel Lv. 40 to 44. Any one of these levels helps.",
         "capture": [
-          "The current and next Citadel level",
-          "Every required building and its level",
-          "The resource and item costs"
+          "The current and next Citadel level (for example 41 → 42)",
+          "Every required building and the level it needs",
+          "The food, wood, stone, iron, Gold Statue and other item costs",
+          "The upgrade time"
         ],
+        "shots": "One screenshot per Citadel level; two if the list scrolls.",
+        "noSpend": true,
         "records": [
           "citadel",
           "citadel:41",
@@ -16550,28 +16557,8 @@
           "citadel:45"
         ],
         "match": {
-          "citadelMin": 40
-        },
-        "added": "2026-12-14"
-      },
-      {
-        "id": "hero-bond-levels",
-        "category": "Heroes",
-        "title": "Bond EXP for levels 2 to 94",
-        "activity": "hero",
-        "status": "verify",
-        "priority": 2,
-        "detail": "In-game values are known for Lv. 7, 18, 21, 23, 27, 30, 39, 40, 42, 44, 45, 47, 55, 70 and 71 (Lv. 1 and 95 from the wiki); the levels in between are estimated. Levels 2–6, 8–17 and 56–94 are the most useful now.",
-        "where": "Open a hero → Bond. Any level helps; note the level and the EXP bar.",
-        "capture": [
-          "The bond level",
-          "The EXP needed for the next level (e.g. 1,250 / 4,000)"
-        ],
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
+          "citadelMin": 40,
+          "citadelMax": 44
         },
         "added": "2026-12-14"
       },
@@ -16600,17 +16587,20 @@
       {
         "id": "training-cost-stacking",
         "category": "Training",
-        "title": "How training cost reductions add up",
+        "title": "Training cost with a known cost reduction",
         "activity": "training",
         "status": "verify",
         "priority": 3,
-        "detail": "The Training calculator adds cost reductions together. The game might combine them differently.",
-        "where": "A troop camp → Train, with a known cost-reduction bonus active.",
+        "detail": "The Training calculator adds training cost reductions together. The game might combine them another way, so the totals could be off.",
+        "why": "Shows whether the Training calculator totals are right when several reductions are active.",
+        "where": "Any troop camp → Train. Pick a tier and amount; the cost shows before you train. Then Lord Info → Lord Details for your training cost reduction.",
         "capture": [
-          "The troop tier and amount",
-          "The cost shown",
+          "The troop name, tier and amount",
+          "The food, wood, stone and iron cost shown",
           "Your training cost reduction (Lord Details)"
         ],
+        "shots": "Two screenshots: the training screen and Lord Details.",
+        "noSpend": true,
         "records": [
           "training"
         ],
@@ -16622,12 +16612,15 @@
         "title": "Sophia's Test questions the app doesn't know",
         "status": "missing",
         "priority": 3,
-        "detail": "If a question isn't found by the search, a screenshot of it (and the right answer, if you know it) lets everyone find it.",
+        "detail": "A question the search can't find. A screenshot of it, and the right answer if you know it, lets everyone find it.",
+        "why": "Adds the question to the Sophia's Test search.",
         "where": "Sophia's Test, on a question the app's search can't find.",
         "capture": [
           "The full question",
-          "All answer options"
+          "All answer options",
+          "The correct answer, if shown after answering"
         ],
+        "shots": "One screenshot per question.",
         "records": [
           "sophia"
         ],
@@ -16642,11 +16635,14 @@
         "priority": 1,
         "detail": "Points per item are estimated for: Action Points (per point).",
         "evidence": "Action Points (per point): 400 per AP",
-        "where": "Ace Lord event → Day 3 → tap the (i) or points table.",
+        "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
+        "where": "Ace Lord → Day 3 → tap the (i) or the points list.",
         "capture": [
-          "The day and its theme",
-          "Each item with its points"
+          "The day number and its theme",
+          "Each item with its points",
+          "The whole list (scroll and take more than one if needed)"
         ],
+        "shots": "One to three screenshots, to show the whole list.",
         "records": [
           "bag-points",
           "bag:AL3",
@@ -16663,11 +16659,14 @@
         "priority": 1,
         "detail": "Points per item are estimated for: Training Speedup, Universal Speedup.",
         "evidence": "Training Speedup: 30 per minute · Universal Speedup: 30 per minute",
-        "where": "Ace Lord event → Day 4 → tap the (i) or points table.",
+        "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
+        "where": "Ace Lord → Day 4 → tap the (i) or the points list.",
         "capture": [
-          "The day and its theme",
-          "Each item with its points"
+          "The day number and its theme",
+          "Each item with its points",
+          "The whole list (scroll and take more than one if needed)"
         ],
+        "shots": "One to three screenshots, to show the whole list.",
         "records": [
           "bag-points",
           "bag:AL4",
@@ -16683,12 +16682,15 @@
         "status": "verify",
         "priority": 1,
         "detail": "Points per item are estimated for: Draconic Holy Water, Refinement Crest.",
-        "evidence": "Draconic Holy Water: 100 per water · Refinement Crest: 1200 per crest",
-        "where": "Ace Lord event → Day 5 → tap the (i) or points table.",
+        "evidence": "Draconic Holy Water: 100 per water · Refinement Crest: 1,200 per crest",
+        "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
+        "where": "Ace Lord → Day 5 → tap the (i) or the points list.",
         "capture": [
-          "The day and its theme",
-          "Each item with its points"
+          "The day number and its theme",
+          "Each item with its points",
+          "The whole list (scroll and take more than one if needed)"
         ],
+        "shots": "One to three screenshots, to show the whole list.",
         "records": [
           "bag-points",
           "bag:AL5",
@@ -16704,12 +16706,15 @@
         "status": "verify",
         "priority": 1,
         "detail": "Points per item are estimated for: Gear Essence, Gear Energy Spinel, Gear Energy Crystal, Rune Essence, Rune Spinel, Rune Crystal, Totem Essence, Holystone Essence, Arcane Core (Runic/Totemic).",
-        "evidence": "Gear Essence: 100 per essence · Gear Energy Spinel: 1000 per spinel · Gear Energy Crystal: 5000 per crystal · Rune Essence: 100 per essence · Rune Spinel: 1000 per spinel · Rune Crystal: 5000 per crystal · Totem Essence: 100 per essence · Holystone Essence: 100 per essence · Arcane Core (Runic/Totemic): 50000 per core",
-        "where": "Ace Lord event → Day 6 → tap the (i) or points table.",
+        "evidence": "Gear Essence: 100 per essence · Gear Energy Spinel: 1,000 per spinel · Gear Energy Crystal: 5,000 per crystal · Rune Essence: 100 per essence · Rune Spinel: 1,000 per spinel · Rune Crystal: 5,000 per crystal · Totem Essence: 100 per essence · Holystone Essence: 100 per essence · Arcane Core (Runic/Totemic): 50,000 per core",
+        "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
+        "where": "Ace Lord → Day 6 → tap the (i) or the points list.",
         "capture": [
-          "The day and its theme",
-          "Each item with its points"
+          "The day number and its theme",
+          "Each item with its points",
+          "The whole list (scroll and take more than one if needed)"
         ],
+        "shots": "One to three screenshots, to show the whole list.",
         "records": [
           "bag-points",
           "bag:AL6",
@@ -16726,11 +16731,14 @@
         "priority": 1,
         "detail": "Points per item are estimated for: Training Speedup, Universal Speedup.",
         "evidence": "Training Speedup: 15 per minute · Universal Speedup: 15 per minute",
-        "where": "Ace Lord event → Day 7 → tap the (i) or points table.",
+        "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
+        "where": "Ace Lord → Day 7 → tap the (i) or the points list.",
         "capture": [
-          "The day and its theme",
-          "Each item with its points"
+          "The day number and its theme",
+          "Each item with its points",
+          "The whole list (scroll and take more than one if needed)"
         ],
+        "shots": "One to three screenshots, to show the whole list.",
         "records": [
           "bag-points",
           "bag:AL7",
@@ -16747,11 +16755,14 @@
         "priority": 1,
         "detail": "Points per item are estimated for: Dragon EXP.",
         "evidence": "Dragon EXP: 15 per 100 EXP",
-        "where": "Arms Race event → Day 4 → tap the (i) or points table.",
+        "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
+        "where": "Arms Race → Day 4 → tap the (i) or the points list.",
         "capture": [
-          "The day and its theme",
-          "Each item with its points"
+          "The day number and its theme",
+          "Each item with its points",
+          "The whole list (scroll and take more than one if needed)"
         ],
+        "shots": "One to three screenshots, to show the whole list.",
         "records": [
           "bag-points",
           "bag:AR4",
@@ -16760,113 +16771,3338 @@
         "added": "2026-12-14"
       },
       {
-        "id": "enhance-gear",
+        "id": "enhance-gear-16-17",
         "category": "Equipment",
         "activity": "equipment",
-        "title": "Gear Essence cost per Enhance level",
+        "title": "Gear Enhance +15 → +16 and +16 → +17",
         "status": "verify",
         "priority": 1,
-        "detail": "The Essence needed for each Gear Enhance level is estimated. Any level you can see helps.",
-        "where": "Lord Info → Gear → tap a piece → Enhance.",
+        "detail": "The 1★ Gear Essence needed for each step, +15 → +16 and +16 → +17, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +16 11,000 · +17 15,000.",
+        "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Gear → tap a piece at +15 to +16 → Enhance.",
         "capture": [
-          "The current and next Enhance level",
-          "The Essence needed",
-          "Any other material and quantity"
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
         ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
         "records": [
           "gear",
           "enhance:gear"
         ],
         "match": {
-          "equipLevelMin": 1
+          "equipKind": "gear",
+          "equipLevelMin": 15,
+          "equipLevelMax": 16
         },
-        "added": "2026-12-14"
+        "legacyIds": [
+          "enhance-gear"
+        ],
+        "added": "2026-12-21"
       },
       {
-        "id": "enhance-rune",
-        "category": "Runes",
+        "id": "enhance-gear-20-21",
+        "category": "Equipment",
         "activity": "equipment",
-        "title": "Rune Essence cost per Enhance level",
+        "title": "Gear Enhance +19 → +20 and +20 → +21",
         "status": "verify",
         "priority": 1,
-        "detail": "The Essence needed for each Rune Enhance level is estimated. Any level you can see helps.",
-        "where": "Lord Info → Rune → tap a piece → Enhance.",
+        "detail": "The 1★ Gear Essence needed for each step, +19 → +20 and +20 → +21, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +20 38,000 · +21 43,000.",
+        "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Gear → tap a piece at +19 to +20 → Enhance.",
         "capture": [
-          "The current and next Enhance level",
-          "The Essence needed",
-          "Any other material and quantity"
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
         ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "gear",
+          "enhance:gear"
+        ],
+        "match": {
+          "equipKind": "gear",
+          "equipLevelMin": 19,
+          "equipLevelMax": 20
+        },
+        "legacyIds": [
+          "enhance-gear"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-gear-23-27",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Gear Enhance +22 → +23 to +26 → +27",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Gear Essence needed for each step, +22 → +23 to +26 → +27, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +23 63,000 · +24 73,000 · +25 83,000 · +26 90,000 · +27 95,000.",
+        "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Gear → tap a piece at +22 to +26 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "gear",
+          "enhance:gear"
+        ],
+        "match": {
+          "equipKind": "gear",
+          "equipLevelMin": 22,
+          "equipLevelMax": 26
+        },
+        "legacyIds": [
+          "enhance-gear"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-gear-28-32",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Gear Enhance +27 → +28 to +31 → +32",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The 1★ Gear Essence needed for each step, +27 → +28 to +31 → +32, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +28 100,000 · +29 105,000 · +30 110,000 · +31 120,000 · +32 130,000.",
+        "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Gear → tap a piece at +27 to +31 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "gear",
+          "enhance:gear"
+        ],
+        "match": {
+          "equipKind": "gear",
+          "equipLevelMin": 27,
+          "equipLevelMax": 31
+        },
+        "legacyIds": [
+          "enhance-gear"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-gear-33-37",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Gear Enhance +32 → +33 to +36 → +37",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 1★ Gear Essence needed for each step, +32 → +33 to +36 → +37, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +33 140,000 · +34 150,000 · +35 160,000 · +36 170,000 · +37 180,000.",
+        "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Gear → tap a piece at +32 to +36 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "gear",
+          "enhance:gear"
+        ],
+        "match": {
+          "equipKind": "gear",
+          "equipLevelMin": 32,
+          "equipLevelMax": 36
+        },
+        "legacyIds": [
+          "enhance-gear"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-gear-38-40",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Gear Enhance +37 → +38 to +39 → +40",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 1★ Gear Essence needed for each step, +37 → +38 to +39 → +40, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +38 190,000 · +39 200,000 · +40 210,000.",
+        "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Gear → tap a piece at +37 to +39 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "gear",
+          "enhance:gear"
+        ],
+        "match": {
+          "equipKind": "gear",
+          "equipLevelMin": 37,
+          "equipLevelMax": 39
+        },
+        "legacyIds": [
+          "enhance-gear"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-rune-2-6",
+        "category": "Runes",
+        "activity": "equipment",
+        "title": "Rune Enhance +1 → +2 to +5 → +6",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Rune Essence needed for each step, +1 → +2 to +5 → +6, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +2 50 · +3 50 · +4 100 · +5 150 · +6 200.",
+        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Rune → tap a piece at +1 to +5 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
         "records": [
           "rune",
           "enhance:rune"
         ],
         "match": {
-          "equipLevelMin": 1
+          "equipKind": "rune",
+          "equipLevelMin": 1,
+          "equipLevelMax": 5
         },
-        "added": "2026-12-14"
+        "legacyIds": [
+          "enhance-rune"
+        ],
+        "added": "2026-12-21"
       },
       {
-        "id": "enhance-totem",
-        "category": "Totems",
+        "id": "enhance-rune-7-11",
+        "category": "Runes",
         "activity": "equipment",
-        "title": "Totem Essence cost per Enhance level",
+        "title": "Rune Enhance +6 → +7 to +10 → +11",
         "status": "verify",
         "priority": 1,
-        "detail": "The Essence needed for each Totem Enhance level is estimated. Any level you can see helps.",
-        "where": "Lord Info → Totem → tap a piece → Enhance.",
+        "detail": "The 1★ Rune Essence needed for each step, +6 → +7 to +10 → +11, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +7 300 · +8 400 · +9 550 · +10 700 · +11 900.",
+        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Rune → tap a piece at +6 to +10 → Enhance.",
         "capture": [
-          "The current and next Enhance level",
-          "The Essence needed",
-          "Any other material and quantity"
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
         ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "rune",
+          "enhance:rune"
+        ],
+        "match": {
+          "equipKind": "rune",
+          "equipLevelMin": 6,
+          "equipLevelMax": 10
+        },
+        "legacyIds": [
+          "enhance-rune"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-rune-12-16",
+        "category": "Runes",
+        "activity": "equipment",
+        "title": "Rune Enhance +11 → +12 to +15 → +16",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Rune Essence needed for each step, +11 → +12 to +15 → +16, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +12 1,150 · +13 1,500 · +14 2,000 · +15 2,750 · +16 3,700.",
+        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Rune → tap a piece at +11 to +15 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "rune",
+          "enhance:rune"
+        ],
+        "match": {
+          "equipKind": "rune",
+          "equipLevelMin": 11,
+          "equipLevelMax": 15
+        },
+        "legacyIds": [
+          "enhance-rune"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-rune-17-21",
+        "category": "Runes",
+        "activity": "equipment",
+        "title": "Rune Enhance +16 → +17 to +20 → +21",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Rune Essence needed for each step, +16 → +17 to +20 → +21, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +17 5,000 · +18 6,700 · +19 8,700 · +20 12,700 · +21 14,000.",
+        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Rune → tap a piece at +16 to +20 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "rune",
+          "enhance:rune"
+        ],
+        "match": {
+          "equipKind": "rune",
+          "equipLevelMin": 16,
+          "equipLevelMax": 20
+        },
+        "legacyIds": [
+          "enhance-rune"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-rune-22-26",
+        "category": "Runes",
+        "activity": "equipment",
+        "title": "Rune Enhance +21 → +22 to +25 → +26",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Rune Essence needed for each step, +21 → +22 to +25 → +26, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +22 17,000 · +23 20,000 · +24 24,000 · +25 27,000 · +26 30,000.",
+        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Rune → tap a piece at +21 to +25 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "rune",
+          "enhance:rune"
+        ],
+        "match": {
+          "equipKind": "rune",
+          "equipLevelMin": 21,
+          "equipLevelMax": 25
+        },
+        "legacyIds": [
+          "enhance-rune"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-rune-29-33",
+        "category": "Runes",
+        "activity": "equipment",
+        "title": "Rune Enhance +28 → +29 to +32 → +33",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The 1★ Rune Essence needed for each step, +28 → +29 to +32 → +33, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +29 39,000 · +30 42,000 · +31 45,000 · +32 48,000 · +33 51,000.",
+        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Rune → tap a piece at +28 to +32 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "rune",
+          "enhance:rune"
+        ],
+        "match": {
+          "equipKind": "rune",
+          "equipLevelMin": 28,
+          "equipLevelMax": 32
+        },
+        "legacyIds": [
+          "enhance-rune"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-rune-34-38",
+        "category": "Runes",
+        "activity": "equipment",
+        "title": "Rune Enhance +33 → +34 to +37 → +38",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 1★ Rune Essence needed for each step, +33 → +34 to +37 → +38, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +34 54,000 · +35 57,000 · +36 60,000 · +37 63,000 · +38 66,000.",
+        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Rune → tap a piece at +33 to +37 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "rune",
+          "enhance:rune"
+        ],
+        "match": {
+          "equipKind": "rune",
+          "equipLevelMin": 33,
+          "equipLevelMax": 37
+        },
+        "legacyIds": [
+          "enhance-rune"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-rune-39-40",
+        "category": "Runes",
+        "activity": "equipment",
+        "title": "Rune Enhance +38 → +39 and +39 → +40",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 1★ Rune Essence needed for each step, +38 → +39 and +39 → +40, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +39 69,000 · +40 72,000.",
+        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Rune → tap a piece at +38 to +39 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "rune",
+          "enhance:rune"
+        ],
+        "match": {
+          "equipKind": "rune",
+          "equipLevelMin": 38,
+          "equipLevelMax": 39
+        },
+        "legacyIds": [
+          "enhance-rune"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-totem-2-6",
+        "category": "Totems",
+        "activity": "equipment",
+        "title": "Totem Enhance +1 → +2 to +5 → +6",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Totem Essence needed for each step, +1 → +2 to +5 → +6, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +2 100 · +3 100 · +4 400 · +5 200 · +6 250.",
+        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Totem → tap a piece at +1 to +5 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
         "records": [
           "totem",
           "enhance:totem"
         ],
         "match": {
-          "equipLevelMin": 1
+          "equipKind": "totem",
+          "equipLevelMin": 1,
+          "equipLevelMax": 5
         },
-        "added": "2026-12-14"
+        "legacyIds": [
+          "enhance-totem"
+        ],
+        "added": "2026-12-21"
       },
       {
-        "id": "enhance-holystone",
-        "category": "Equipment",
+        "id": "enhance-totem-7-11",
+        "category": "Totems",
         "activity": "equipment",
-        "title": "Holystone Essence cost per Enhance level",
+        "title": "Totem Enhance +6 → +7 to +10 → +11",
         "status": "verify",
         "priority": 1,
-        "detail": "The Essence needed for each Holystone Enhance level is estimated. Any level you can see helps.",
-        "where": "Lord Info → Holystone → tap a piece → Enhance.",
+        "detail": "The 1★ Totem Essence needed for each step, +6 → +7 to +10 → +11, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +7 400 · +8 500 · +9 700 · +10 850 · +11 1,100.",
+        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Totem → tap a piece at +6 to +10 → Enhance.",
         "capture": [
-          "The current and next Enhance level",
-          "The Essence needed",
-          "Any other material and quantity"
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
         ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "totem",
+          "enhance:totem"
+        ],
+        "match": {
+          "equipKind": "totem",
+          "equipLevelMin": 6,
+          "equipLevelMax": 10
+        },
+        "legacyIds": [
+          "enhance-totem"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-totem-12-16",
+        "category": "Totems",
+        "activity": "equipment",
+        "title": "Totem Enhance +11 → +12 to +15 → +16",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Totem Essence needed for each step, +11 → +12 to +15 → +16, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +12 1,400 · +13 1,800 · +14 2,400 · +15 3,300 · +16 4,450.",
+        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Totem → tap a piece at +11 to +15 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "totem",
+          "enhance:totem"
+        ],
+        "match": {
+          "equipKind": "totem",
+          "equipLevelMin": 11,
+          "equipLevelMax": 15
+        },
+        "legacyIds": [
+          "enhance-totem"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-totem-17",
+        "category": "Totems",
+        "activity": "equipment",
+        "title": "Totem Enhance +16 → +17",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Totem Essence needed for this step is estimated. A screenshot of it helps.",
+        "evidence": "Estimated 1★ Essence: +17 6,000.",
+        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Totem → tap a piece at +16 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "totem",
+          "enhance:totem"
+        ],
+        "match": {
+          "equipKind": "totem",
+          "equipLevelMin": 16,
+          "equipLevelMax": 16
+        },
+        "legacyIds": [
+          "enhance-totem"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-totem-19-23",
+        "category": "Totems",
+        "activity": "equipment",
+        "title": "Totem Enhance +18 → +19 to +22 → +23",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Totem Essence needed for each step, +18 → +19 to +22 → +23, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +19 10,450 · +20 15,250 · +21 16,000 · +22 20,000 · +23 24,000.",
+        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Totem → tap a piece at +18 to +22 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "totem",
+          "enhance:totem"
+        ],
+        "match": {
+          "equipKind": "totem",
+          "equipLevelMin": 18,
+          "equipLevelMax": 22
+        },
+        "legacyIds": [
+          "enhance-totem"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-totem-24-26",
+        "category": "Totems",
+        "activity": "equipment",
+        "title": "Totem Enhance +23 → +24 to +25 → +26",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Totem Essence needed for each step, +23 → +24 to +25 → +26, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +24 28,000 · +25 32,000 · +26 36,000.",
+        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Totem → tap a piece at +23 to +25 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "totem",
+          "enhance:totem"
+        ],
+        "match": {
+          "equipKind": "totem",
+          "equipLevelMin": 23,
+          "equipLevelMax": 25
+        },
+        "legacyIds": [
+          "enhance-totem"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-totem-29-33",
+        "category": "Totems",
+        "activity": "equipment",
+        "title": "Totem Enhance +28 → +29 to +32 → +33",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The 1★ Totem Essence needed for each step, +28 → +29 to +32 → +33, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +29 48,000 · +30 52,000 · +31 56,000 · +32 60,000 · +33 64,000.",
+        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Totem → tap a piece at +28 to +32 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "totem",
+          "enhance:totem"
+        ],
+        "match": {
+          "equipKind": "totem",
+          "equipLevelMin": 28,
+          "equipLevelMax": 32
+        },
+        "legacyIds": [
+          "enhance-totem"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-totem-34-38",
+        "category": "Totems",
+        "activity": "equipment",
+        "title": "Totem Enhance +33 → +34 to +37 → +38",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 1★ Totem Essence needed for each step, +33 → +34 to +37 → +38, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +34 68,000 · +35 72,000 · +36 76,000 · +37 80,000 · +38 84,000.",
+        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Totem → tap a piece at +33 to +37 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "totem",
+          "enhance:totem"
+        ],
+        "match": {
+          "equipKind": "totem",
+          "equipLevelMin": 33,
+          "equipLevelMax": 37
+        },
+        "legacyIds": [
+          "enhance-totem"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-totem-39-40",
+        "category": "Totems",
+        "activity": "equipment",
+        "title": "Totem Enhance +38 → +39 and +39 → +40",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 1★ Totem Essence needed for each step, +38 → +39 and +39 → +40, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +39 88,000 · +40 92,000.",
+        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Totem → tap a piece at +38 to +39 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "totem",
+          "enhance:totem"
+        ],
+        "match": {
+          "equipKind": "totem",
+          "equipLevelMin": 38,
+          "equipLevelMax": 39
+        },
+        "legacyIds": [
+          "enhance-totem"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-holystone-6",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Holystone Enhance +5 → +6",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Holystone Essence needed for this step is estimated. A screenshot of it helps.",
+        "evidence": "Estimated 1★ Essence: +6 200.",
+        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Holystone → tap a piece at +5 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
         "records": [
           "holystone",
           "enhance:holystone"
         ],
         "match": {
-          "equipLevelMin": 1
+          "equipKind": "holystone",
+          "equipLevelMin": 5,
+          "equipLevelMax": 5
         },
-        "added": "2026-12-14"
+        "legacyIds": [
+          "enhance-holystone"
+        ],
+        "added": "2026-12-21"
       },
       {
-        "id": "dragon-exp-levels",
+        "id": "enhance-holystone-9",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Holystone Enhance +8 → +9",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Holystone Essence needed for this step is estimated. A screenshot of it helps.",
+        "evidence": "Estimated 1★ Essence: +9 425.",
+        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Holystone → tap a piece at +8 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "holystone",
+          "enhance:holystone"
+        ],
+        "match": {
+          "equipKind": "holystone",
+          "equipLevelMin": 8,
+          "equipLevelMax": 8
+        },
+        "legacyIds": [
+          "enhance-holystone"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-holystone-16-19",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Holystone Enhance +15 → +16 to +18 → +19",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Holystone Essence needed for each step, +15 → +16 to +18 → +19, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +16 1,300 · +17 1,465 · +18 1,640 · +19 1,825.",
+        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Holystone → tap a piece at +15 to +18 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "holystone",
+          "enhance:holystone"
+        ],
+        "match": {
+          "equipKind": "holystone",
+          "equipLevelMin": 15,
+          "equipLevelMax": 18
+        },
+        "legacyIds": [
+          "enhance-holystone"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-holystone-21-25",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Holystone Enhance +20 → +21 to +24 → +25",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The 1★ Holystone Essence needed for each step, +20 → +21 to +24 → +25, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +21 2,225 · +22 2,440 · +23 2,665 · +24 2,900 · +25 3,145.",
+        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Holystone → tap a piece at +20 to +24 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "holystone",
+          "enhance:holystone"
+        ],
+        "match": {
+          "equipKind": "holystone",
+          "equipLevelMin": 20,
+          "equipLevelMax": 24
+        },
+        "legacyIds": [
+          "enhance-holystone"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-holystone-26-30",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Holystone Enhance +25 → +26 to +29 → +30",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The 1★ Holystone Essence needed for each step, +25 → +26 to +29 → +30, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +26 3,400 · +27 3,665 · +28 3,940 · +29 4,225 · +30 4,520.",
+        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Holystone → tap a piece at +25 to +29 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "holystone",
+          "enhance:holystone"
+        ],
+        "match": {
+          "equipKind": "holystone",
+          "equipLevelMin": 25,
+          "equipLevelMax": 29
+        },
+        "legacyIds": [
+          "enhance-holystone"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-holystone-31-35",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Holystone Enhance +30 → +31 to +34 → +35",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The 1★ Holystone Essence needed for each step, +30 → +31 to +34 → +35, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +31 4,825 · +32 5,140 · +33 5,465 · +34 5,800 · +35 6,145.",
+        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Holystone → tap a piece at +30 to +34 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "holystone",
+          "enhance:holystone"
+        ],
+        "match": {
+          "equipKind": "holystone",
+          "equipLevelMin": 30,
+          "equipLevelMax": 34
+        },
+        "legacyIds": [
+          "enhance-holystone"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-holystone-37-38",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Holystone Enhance +36 → +37 and +37 → +38",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 1★ Holystone Essence needed for each step, +36 → +37 and +37 → +38, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +37 6,865 · +38 7,240.",
+        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Holystone → tap a piece at +36 to +37 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "holystone",
+          "enhance:holystone"
+        ],
+        "match": {
+          "equipKind": "holystone",
+          "equipLevelMin": 36,
+          "equipLevelMax": 37
+        },
+        "legacyIds": [
+          "enhance-holystone"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "enhance-holystone-40",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Holystone Enhance +39 → +40",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 1★ Holystone Essence needed for this step is estimated. A screenshot of it helps.",
+        "evidence": "Estimated 1★ Essence: +40 8,020.",
+        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Holystone → tap a piece at +39 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "holystone",
+          "enhance:holystone"
+        ],
+        "match": {
+          "equipKind": "holystone",
+          "equipLevelMin": 39,
+          "equipLevelMax": 39
+        },
+        "legacyIds": [
+          "enhance-holystone"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-2-6",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 2–6",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The EXP each bond level needs is estimated for Lv. 2–6. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 2 1,500 · Lv. 3 2,000 · Lv. 4 2,500 · Lv. 5 3,000 · Lv. 6 3,500.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 2 and 6.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 1
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-8-12",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 8–12",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The EXP each bond level needs is estimated for Lv. 8–12. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 8 4,900 · Lv. 9 5,800 · Lv. 10 6,700 · Lv. 11 7,600 · Lv. 12 8,500.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 8 and 12.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 1
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-13-17",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 13–17",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The EXP each bond level needs is estimated for Lv. 13–17. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 13 9,500 · Lv. 14 10,400 · Lv. 15 11,300 · Lv. 16 12,200 · Lv. 17 13,100.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 13 and 17.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 1
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-19-20",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 19–20",
+        "status": "verify",
+        "priority": 1,
+        "detail": "The EXP each bond level needs is estimated for Lv. 19–20. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 19 15,000 · Lv. 20 16,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 19 and 20.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 1
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-22",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 22",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The EXP each bond level needs is estimated for Lv. 22. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 22 18,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is 22.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 1
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-24-26",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 24–26",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The EXP each bond level needs is estimated for Lv. 24–26. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 24 20,000 · Lv. 25 21,000 · Lv. 26 22,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 24 and 26.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 1
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-28-29",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 28–29",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The EXP each bond level needs is estimated for Lv. 28–29. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 28 24,000 · Lv. 29 25,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 28 and 29.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 1
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-31-35",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 31–35",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The EXP each bond level needs is estimated for Lv. 31–35. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 31 27,000 · Lv. 32 28,000 · Lv. 33 29,000 · Lv. 34 30,000 · Lv. 35 31,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 31 and 35.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-36-38",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 36–38",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The EXP each bond level needs is estimated for Lv. 36–38. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 36 32,000 · Lv. 37 33,000 · Lv. 38 34,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 36 and 38.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-41",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 41",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The EXP each bond level needs is estimated for Lv. 41. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 41 37,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is 41.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-43",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 43",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The EXP each bond level needs is estimated for Lv. 43. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 43 39,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is 43.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-46",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 46",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The EXP each bond level needs is estimated for Lv. 46. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 46 42,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is 46.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-48-52",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 48–52",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The EXP each bond level needs is estimated for Lv. 48–52. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 48 44,000 · Lv. 49 45,000 · Lv. 50 46,000 · Lv. 51 47,000 · Lv. 52 48,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 48 and 52.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-53-54",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 53–54",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The EXP each bond level needs is estimated for Lv. 53–54. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 53 49,000 · Lv. 54 50,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 53 and 54.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-56-60",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 56–60",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The EXP each bond level needs is estimated for Lv. 56–60. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 56 54,900 · Lv. 57 58,900 · Lv. 58 62,800 · Lv. 59 66,700 · Lv. 60 70,700.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 56 and 60.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-61-65",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 61–65",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The EXP each bond level needs is estimated for Lv. 61–65. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 61 74,600 · Lv. 62 78,500 · Lv. 63 82,500 · Lv. 64 86,400 · Lv. 65 90,300.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 61 and 65.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-66-69",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 66–69",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The EXP each bond level needs is estimated for Lv. 66–69. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 66 94,300 · Lv. 67 98,200 · Lv. 68 102,100 · Lv. 69 106,100.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 66 and 69.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-72-76",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 72–76",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The EXP each bond level needs is estimated for Lv. 72–76. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 72 124,000 · Lv. 73 132,900 · Lv. 74 141,900 · Lv. 75 150,800 · Lv. 76 159,800.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 72 and 76.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-77-81",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 77–81",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The EXP each bond level needs is estimated for Lv. 77–81. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 77 168,800 · Lv. 78 177,700 · Lv. 79 186,700 · Lv. 80 195,600 · Lv. 81 204,600.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 77 and 81.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-82-86",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 82–86",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The EXP each bond level needs is estimated for Lv. 82–86. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 82 213,500 · Lv. 83 222,500 · Lv. 84 231,500 · Lv. 85 240,400 · Lv. 86 249,400.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 82 and 86.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-87-91",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 87–91",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The EXP each bond level needs is estimated for Lv. 87–91. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 87 258,300 · Lv. 88 267,300 · Lv. 89 276,300 · Lv. 90 285,200 · Lv. 91 294,200.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 87 and 91.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-bond-92-94",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Hero Bond EXP, Lv. 92–94",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The EXP each bond level needs is estimated for Lv. 92–94. Any hero at any one of these levels helps.",
+        "evidence": "Estimated EXP to the next level: Lv. 92 303,100 · Lv. 93 312,100 · Lv. 94 321,000.",
+        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
+        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 92 and 94.",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
+          "The bond title under the bar (for example Familiar I)"
+        ],
+        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
+        "records": [
+          "hero-bond"
+        ],
+        "match": {
+          "heroStarsMin": 4
+        },
+        "legacyIds": [
+          "hero-bond-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-khaos",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Khaos: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Khaos's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Khaos's skills as verified on the hero page.",
+        "where": "Heroes → Khaos → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:khaos"
+        ],
+        "match": {
+          "heroOwned": "khaos"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-anastasia",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Anastasia: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Anastasia's march military skills are not confirmed in-game.",
+        "why": "Marks Anastasia's skills as verified on the hero page.",
+        "where": "Heroes → Anastasia → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:anastasia"
+        ],
+        "match": {
+          "heroOwned": "anastasia"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-maxim",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Maxim: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Maxim's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Maxim's skills as verified on the hero page.",
+        "where": "Heroes → Maxim → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:maxim"
+        ],
+        "match": {
+          "heroOwned": "maxim"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-guan-yu",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Guan Yu: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Guan Yu's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Guan Yu's skills as verified on the hero page.",
+        "where": "Heroes → Guan Yu → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:guan-yu"
+        ],
+        "match": {
+          "heroOwned": "guan-yu"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-saya",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Saya: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Saya's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Saya's skills as verified on the hero page.",
+        "where": "Heroes → Saya → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:saya"
+        ],
+        "match": {
+          "heroOwned": "saya"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-tania",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Tania: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Tania's march military skills are not confirmed in-game.",
+        "why": "Marks Tania's skills as verified on the hero page.",
+        "where": "Heroes → Tania → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:tania"
+        ],
+        "match": {
+          "heroOwned": "tania"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-kanye",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Kanye: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Kanye's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Kanye's skills as verified on the hero page.",
+        "where": "Heroes → Kanye → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:kanye"
+        ],
+        "match": {
+          "heroOwned": "kanye"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-norris",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Norris: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Norris's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Norris's skills as verified on the hero page.",
+        "where": "Heroes → Norris → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:norris"
+        ],
+        "match": {
+          "heroOwned": "norris"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-edith",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Edith: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Edith's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Edith's skills as verified on the hero page.",
+        "where": "Heroes → Edith → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:edith"
+        ],
+        "match": {
+          "heroOwned": "edith"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-boyd",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Boyd: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Boyd's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Boyd's skills as verified on the hero page.",
+        "where": "Heroes → Boyd → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:boyd"
+        ],
+        "match": {
+          "heroOwned": "boyd"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-monica",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Monica: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Monica's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Monica's skills as verified on the hero page.",
+        "where": "Heroes → Monica → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:monica"
+        ],
+        "match": {
+          "heroOwned": "monica"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-kaios",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Kaios: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Kaios's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Kaios's skills as verified on the hero page.",
+        "where": "Heroes → Kaios → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:kaios"
+        ],
+        "match": {
+          "heroOwned": "kaios"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-valerius",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Valerius: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Valerius's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Valerius's skills as verified on the hero page.",
+        "where": "Heroes → Valerius → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:valerius"
+        ],
+        "match": {
+          "heroOwned": "valerius"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-tala",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Tala: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Tala's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Tala's skills as verified on the hero page.",
+        "where": "Heroes → Tala → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:tala"
+        ],
+        "match": {
+          "heroOwned": "tala"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-eris",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Eris: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Eris's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Eris's skills as verified on the hero page.",
+        "where": "Heroes → Eris → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:eris"
+        ],
+        "match": {
+          "heroOwned": "eris"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-kujo-mamoru",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Kujo Mamoru: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Kujo Mamoru's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Kujo Mamoru's skills as verified on the hero page.",
+        "where": "Heroes → Kujo Mamoru → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:kujo-mamoru"
+        ],
+        "match": {
+          "heroOwned": "kujo-mamoru"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-rodriguez",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Rodriguez: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Rodriguez's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Rodriguez's skills as verified on the hero page.",
+        "where": "Heroes → Rodriguez → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:rodriguez"
+        ],
+        "match": {
+          "heroOwned": "rodriguez"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-freya",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Freya: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Freya's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Freya's skills as verified on the hero page.",
+        "where": "Heroes → Freya → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:freya"
+        ],
+        "match": {
+          "heroOwned": "freya"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-fiona",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Fiona: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Fiona's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Fiona's skills as verified on the hero page.",
+        "where": "Heroes → Fiona → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:fiona"
+        ],
+        "match": {
+          "heroOwned": "fiona"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-carvell",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Carvell: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Carvell's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Carvell's skills as verified on the hero page.",
+        "where": "Heroes → Carvell → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:carvell"
+        ],
+        "match": {
+          "heroOwned": "carvell"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-wu-kong",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Wu Kong: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Wu Kong's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Wu Kong's skills as verified on the hero page.",
+        "where": "Heroes → Wu Kong → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:wu-kong"
+        ],
+        "match": {
+          "heroOwned": "wu-kong"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-sirius",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Sirius: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Sirius's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Sirius's skills as verified on the hero page.",
+        "where": "Heroes → Sirius → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:sirius"
+        ],
+        "match": {
+          "heroOwned": "sirius"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-leora",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Leora: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Leora's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Leora's skills as verified on the hero page.",
+        "where": "Heroes → Leora → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:leora"
+        ],
+        "match": {
+          "heroOwned": "leora"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-apan",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Apan: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Apan's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Apan's skills as verified on the hero page.",
+        "where": "Heroes → Apan → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:apan"
+        ],
+        "match": {
+          "heroOwned": "apan"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-patty",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Patty: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Patty's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Patty's skills as verified on the hero page.",
+        "where": "Heroes → Patty → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:patty"
+        ],
+        "match": {
+          "heroOwned": "patty"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-lylia",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Lylia: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Lylia's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Lylia's skills as verified on the hero page.",
+        "where": "Heroes → Lylia → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:lylia"
+        ],
+        "match": {
+          "heroOwned": "lylia"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-echo",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Echo: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Echo's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Echo's skills as verified on the hero page.",
+        "where": "Heroes → Echo → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:echo"
+        ],
+        "match": {
+          "heroOwned": "echo"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-ogremire",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Ogremire: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Ogremire's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Ogremire's skills as verified on the hero page.",
+        "where": "Heroes → Ogremire → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:ogremire"
+        ],
+        "match": {
+          "heroOwned": "ogremire"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-neptune",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Neptune: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Neptune's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Neptune's skills as verified on the hero page.",
+        "where": "Heroes → Neptune → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:neptune"
+        ],
+        "match": {
+          "heroOwned": "neptune"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-kaira",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Kaira: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Kaira's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Kaira's skills as verified on the hero page.",
+        "where": "Heroes → Kaira → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:kaira"
+        ],
+        "match": {
+          "heroOwned": "kaira"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-sea-goddess",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Sea Goddess: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Sea Goddess's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Sea Goddess's skills as verified on the hero page.",
+        "where": "Heroes → Sea Goddess → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:sea-goddess"
+        ],
+        "match": {
+          "heroOwned": "sea-goddess"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-leona",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Leona: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Leona's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Leona's skills as verified on the hero page.",
+        "where": "Heroes → Leona → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:leona"
+        ],
+        "match": {
+          "heroOwned": "leona"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-basilong",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Basilong: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Basilong's match-3 tactical skill, march military skills and passive civil skills are not confirmed in-game.",
+        "why": "Marks Basilong's skills as verified on the hero page.",
+        "where": "Heroes → Basilong → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The passive civil skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 3).",
+        "records": [
+          "hero:basilong"
+        ],
+        "match": {
+          "heroOwned": "basilong"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-edmund",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Edmund: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Edmund's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Edmund's skills as verified on the hero page.",
+        "where": "Heroes → Edmund → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:edmund"
+        ],
+        "match": {
+          "heroOwned": "edmund"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-aurora",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Aurora: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Aurora's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Aurora's skills as verified on the hero page.",
+        "where": "Heroes → Aurora → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:aurora"
+        ],
+        "match": {
+          "heroOwned": "aurora"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-selantia",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Selantia: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Selantia's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Selantia's skills as verified on the hero page.",
+        "where": "Heroes → Selantia → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:selantia"
+        ],
+        "match": {
+          "heroOwned": "selantia"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-eric",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Eric: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Eric's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Eric's skills as verified on the hero page.",
+        "where": "Heroes → Eric → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:eric"
+        ],
+        "match": {
+          "heroOwned": "eric"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-william",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "William: confirm skills",
+        "status": "verify",
+        "priority": 3,
+        "detail": "William's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks William's skills as verified on the hero page.",
+        "where": "Heroes → William → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:william"
+        ],
+        "match": {
+          "heroOwned": "william"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-chloe",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Chloe: confirm skills",
+        "status": "verify",
+        "priority": 3,
+        "detail": "Chloe's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Chloe's skills as verified on the hero page.",
+        "where": "Heroes → Chloe → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:chloe"
+        ],
+        "match": {
+          "heroOwned": "chloe"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-elsa",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Elsa: confirm skills",
+        "status": "verify",
+        "priority": 3,
+        "detail": "Elsa's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Elsa's skills as verified on the hero page.",
+        "where": "Heroes → Elsa → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:elsa"
+        ],
+        "match": {
+          "heroOwned": "elsa"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-gina",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Gina: confirm skills",
+        "status": "verify",
+        "priority": 3,
+        "detail": "Gina's match-3 tactical skill and march military skills are not confirmed in-game.",
+        "why": "Marks Gina's skills as verified on the hero page.",
+        "where": "Heroes → Gina → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The match-3 tactical skill: name, level and full description",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (about 2).",
+        "records": [
+          "hero:gina"
+        ],
+        "match": {
+          "heroOwned": "gina"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-lucia",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Lucia: confirm skills",
+        "status": "verify",
+        "priority": 3,
+        "detail": "Lucia's march military skills are not confirmed in-game.",
+        "why": "Marks Lucia's skills as verified on the hero page.",
+        "where": "Heroes → Lucia → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:lucia"
+        ],
+        "match": {
+          "heroOwned": "lucia"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-tulios",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Tulios: confirm skills",
+        "status": "verify",
+        "priority": 3,
+        "detail": "Tulios's march military skills are not confirmed in-game.",
+        "why": "Marks Tulios's skills as verified on the hero page.",
+        "where": "Heroes → Tulios → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:tulios"
+        ],
+        "match": {
+          "heroOwned": "tulios"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-schubert",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Schubert: confirm skills",
+        "status": "verify",
+        "priority": 3,
+        "detail": "Schubert's march military skills are not confirmed in-game.",
+        "why": "Marks Schubert's skills as verified on the hero page.",
+        "where": "Heroes → Schubert → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:schubert"
+        ],
+        "match": {
+          "heroOwned": "schubert"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-penny",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Penny: confirm skills",
+        "status": "verify",
+        "priority": 3,
+        "detail": "Penny's march military skills are not confirmed in-game.",
+        "why": "Marks Penny's skills as verified on the hero page.",
+        "where": "Heroes → Penny → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:penny"
+        ],
+        "match": {
+          "heroOwned": "penny"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-zumera",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Zumera: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Zumera's march military skills are not confirmed in-game.",
+        "why": "Marks Zumera's skills as verified on the hero page.",
+        "where": "Heroes → Zumera → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:zumera"
+        ],
+        "match": {
+          "heroOwned": "zumera"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-herukab",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Herukab: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Herukab's march military skills are not confirmed in-game.",
+        "why": "Marks Herukab's skills as verified on the hero page.",
+        "where": "Heroes → Herukab → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:herukab"
+        ],
+        "match": {
+          "heroOwned": "herukab"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-moleg",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Moleg: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Moleg's march military skills are not confirmed in-game.",
+        "why": "Marks Moleg's skills as verified on the hero page.",
+        "where": "Heroes → Moleg → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:moleg"
+        ],
+        "match": {
+          "heroOwned": "moleg"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-estelle",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Estelle: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Estelle's march military skills are not confirmed in-game.",
+        "why": "Marks Estelle's skills as verified on the hero page.",
+        "where": "Heroes → Estelle → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:estelle"
+        ],
+        "match": {
+          "heroOwned": "estelle"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-violette",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Violette: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Violette's march military skills are not confirmed in-game.",
+        "why": "Marks Violette's skills as verified on the hero page.",
+        "where": "Heroes → Violette → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:violette"
+        ],
+        "match": {
+          "heroOwned": "violette"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "hero-skills-infernal-tooka",
+        "category": "Heroes",
+        "activity": "hero",
+        "title": "Infernal Tooka: confirm skills",
+        "status": "verify",
+        "priority": 2,
+        "detail": "Infernal Tooka's march military skills are not confirmed in-game.",
+        "why": "Marks Infernal Tooka's skills as verified on the hero page.",
+        "where": "Heroes → Infernal Tooka → tap each skill icon to open its details.",
+        "capture": [
+          "The hero's name and stars",
+          "The march military skills: name, level and full description",
+          "The skill values at your level (percentages and durations)"
+        ],
+        "shots": "One screenshot per skill (one).",
+        "records": [
+          "hero:infernal-tooka"
+        ],
+        "match": {
+          "heroOwned": "infernal-tooka"
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "dragon-exp-49",
         "category": "Dragon",
-        "title": "Dragon EXP for Lv. 49, 55, 56, 57, 58, 59",
+        "title": "Dragon EXP for Lv. 49",
         "status": "missing",
         "priority": 2,
         "detail": "The EXP needed to reach these dragon levels is not recorded.",
-        "where": "Dragon's Lair → Dragon → Level up, at one of those levels.",
+        "why": "Completes the Dragon's Lair level costs.",
+        "where": "Dragon's Lair → your dragon → Level Up, while the dragon is at Lv. 48.",
         "capture": [
           "The dragon level",
-          "The EXP bar (current / needed)"
+          "The EXP bar with the amount needed (current / needed)"
         ],
+        "shots": "One screenshot per level.",
         "records": [
           "dragon"
         ],
-        "added": "2026-12-14"
+        "legacyIds": [
+          "dragon-exp-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "dragon-exp-55-59",
+        "category": "Dragon",
+        "title": "Dragon EXP for Lv. 55–59",
+        "status": "missing",
+        "priority": 2,
+        "detail": "The EXP needed to reach these dragon levels is not recorded.",
+        "why": "Completes the Dragon's Lair level costs.",
+        "where": "Dragon's Lair → your dragon → Level Up, while the dragon is at Lv. 54 to 58.",
+        "capture": [
+          "The dragon level",
+          "The EXP bar with the amount needed (current / needed)"
+        ],
+        "shots": "One screenshot per level.",
+        "records": [
+          "dragon"
+        ],
+        "legacyIds": [
+          "dragon-exp-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "dragon-exp-62-66",
+        "category": "Dragon",
+        "title": "Dragon EXP for Lv. 62–66",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The wiki values for these levels are exact round numbers and look like placeholders.",
+        "evidence": "Current values: Lv. 62 50,000,000 · Lv. 63 60,000,000 · Lv. 64 70,000,000 · Lv. 65 80,000,000 · Lv. 66 90,000,000.",
+        "why": "Completes the Dragon's Lair level costs.",
+        "where": "Dragon's Lair → your dragon → Level Up, while the dragon is at Lv. 61 to 65.",
+        "capture": [
+          "The dragon level",
+          "The EXP bar with the amount needed (current / needed)"
+        ],
+        "shots": "One screenshot per level.",
+        "records": [
+          "dragon"
+        ],
+        "legacyIds": [
+          "dragon-exp-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "dragon-exp-67-69",
+        "category": "Dragon",
+        "title": "Dragon EXP for Lv. 67–69",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The wiki values for these levels are exact round numbers and look like placeholders.",
+        "evidence": "Current values: Lv. 67 100,000,000 · Lv. 68 110,000,000 · Lv. 69 120,000,000.",
+        "why": "Completes the Dragon's Lair level costs.",
+        "where": "Dragon's Lair → your dragon → Level Up, while the dragon is at Lv. 66 to 68.",
+        "capture": [
+          "The dragon level",
+          "The EXP bar with the amount needed (current / needed)"
+        ],
+        "shots": "One screenshot per level.",
+        "records": [
+          "dragon"
+        ],
+        "legacyIds": [
+          "dragon-exp-levels"
+        ],
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-development",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: Development",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 20 Development research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → Development → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:development"
+        ],
+        "match": {
+          "citadelMin": 1
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-development-ii",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: Development II",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 19 Development II research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → Development II → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:development-ii"
+        ],
+        "match": {
+          "citadelMin": 36
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-economy",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: Economy",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 28 Economy research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → Economy → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:economy"
+        ],
+        "match": {
+          "citadelMin": 1
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-combat",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: Combat",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 73 Combat research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → Combat → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:combat"
+        ],
+        "match": {
+          "citadelMin": 1
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-combat-ii",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: Combat II",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 23 Combat II research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → Combat II → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:combat-ii"
+        ],
+        "match": {
+          "citadelMin": 30
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-combat-iii",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: Combat III",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 34 Combat III research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → Combat III → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:combat-iii"
+        ],
+        "match": {
+          "citadelMin": 36
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-defense",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: Defense",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 28 Defense research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → Defense → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:defense"
+        ],
+        "match": {
+          "citadelMin": 1
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-formations",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: Formations",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 24 Formations research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → Formations → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:formations"
+        ],
+        "match": {
+          "citadelMin": 28
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-unit-tactics",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: Unit Tactics",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 39 Unit Tactics research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → Unit Tactics → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:unit-tactics"
+        ],
+        "match": {
+          "citadelMin": 16
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-war-rage",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: War Rage",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 27 War Rage research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → War Rage → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:war-rage"
+        ],
+        "match": {
+          "citadelMin": 41
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-contest",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: Contest",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 35 Contest research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → Contest → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:contest"
+        ],
+        "match": {
+          "citadelMin": 31
+        },
+        "added": "2026-12-21"
+      },
+      {
+        "id": "research-apocalypse",
+        "category": "Research",
+        "activity": "research",
+        "title": "Research costs: Apocalypse",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 43 Apocalypse research items have costs, times and power that have not been checked in-game. Any research in this tree helps, at any level.",
+        "why": "Confirms the Research calculator. Each confirmed level shows whether the whole tree is right.",
+        "where": "Institute → Research → Apocalypse → tap any research → the upgrade details (before you start it).",
+        "capture": [
+          "The research name and its level (for example Lv. 2 → 3)",
+          "Every cost shown: food, wood, stone, iron and any book or material",
+          "The research time",
+          "The power it adds, if shown"
+        ],
+        "shots": "One screenshot per research level; several in one send are fine.",
+        "noSpend": true,
+        "records": [
+          "research",
+          "research:apocalypse"
+        ],
+        "match": {
+          "citadelMin": 41
+        },
+        "added": "2026-12-21"
       }
     ]
   }

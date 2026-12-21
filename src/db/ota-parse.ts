@@ -215,13 +215,17 @@ export function validateCodexRequest(v: unknown): CodexRequest {
   };
   if (isObj(o.match)) {
     const m = o.match; const n = (k: string) => opt(m[k], (x) => num(x, `match.${k}`, 0, 1000, true));
-    out.match = { citadelMin: n('citadelMin'), citadelMax: n('citadelMax'), heroStarsMin: n('heroStarsMin'), equipLevelMin: n('equipLevelMin'), heroOwned: opt(m.heroOwned, (x) => id(x, 'match.heroOwned')) };
+    out.match = { citadelMin: n('citadelMin'), citadelMax: n('citadelMax'), heroStarsMin: n('heroStarsMin'), equipLevelMin: n('equipLevelMin'), equipLevelMax: n('equipLevelMax'), equipKind: opt(m.equipKind, (x) => id(x, 'match.equipKind')), heroOwned: opt(m.heroOwned, (x) => id(x, 'match.heroOwned')) };
     for (const k of Object.keys(out.match) as (keyof NonNullable<CodexRequest['match']>)[]) if (out.match[k] === undefined) delete out.match[k];
   }
   const vd = opt(o.verifiedOn, (x) => date(x, 'verifiedOn')); if (vd) out.verifiedOn = vd;
   const cd = opt(o.completedOn, (x) => date(x, 'completedOn')); if (cd) out.completedOn = cd;
   const va = opt(o.variant, (x) => str(x, 'variant', { max: 160 })); if (va) out.variant = va;
   const ev = opt(o.evidence, (x) => str(x, 'evidence', { max: 1000 })); if (ev) out.evidence = ev;
+  const why = opt(o.why, (x) => str(x, 'why', { max: 400 })); if (why) out.why = why;
+  const sh = opt(o.shots, (x) => str(x, 'shots', { max: 200 })); if (sh) out.shots = sh;
+  if (o.noSpend === true) out.noSpend = true;
+  const lg = opt(o.legacyIds, (x) => arr(x, 'legacyIds', (y, q) => id(y, q), 10)); if (lg?.length) out.legacyIds = lg;
   const ac = opt(o.activity, (x) => oneOf(x, 'activity', ['building', 'research', 'training', 'healing', 'equipment', 'hero', 'event', 'other'] as const)); if (ac) out.activity = ac;
   return out;
 }

@@ -11,6 +11,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { useCodexRequests } from '@/services/content';
 import { contextual, dismiss, EMPTY_PREFS, homePick, markSubmitted, snooze, STATUS_LABEL, type CodexRequest, type CodexStatus, type ProfileHints } from '@/lib/codex';
 import { SendInfo } from '@/components/domain/SendInfo';
+import { PIECE_BY_KEY } from '@/lib/armoury';
 
 export const CODEX_HREF = '/tools/build-the-codex' as Href;
 export const STATUS_COLOR: Record<CodexStatus, string> = {
@@ -23,10 +24,17 @@ export function useProfileHints(): ProfileHints {
   const roster = useAppStore((s) => s.roster);
   return useMemo(() => {
     const eq = Object.values({ ...(citadel.equipLevels ?? {}), ...(citadel.pieceLevels ?? {}) }).filter((n) => typeof n === 'number');
+    // Highest recorded Enhance level per kind (gear, rune, totem, holystone), from the Royal Armoury pieces.
+    const byKind: Record<string, number> = {};
+    for (const [k, lv] of Object.entries(citadel.pieceLevels ?? {})) {
+      const kind = PIECE_BY_KEY[k]?.kind;
+      if (kind && typeof lv === 'number') byKind[kind] = Math.max(byKind[kind] ?? 0, lv);
+    }
     return {
       citadel: citadel.levelSet ? citadel.from : undefined,
       heroStars: Object.fromEntries(Object.entries(roster).map(([id, e]) => [id, e.stars ?? 0])),
       equipMax: eq.length ? Math.max(...eq) : undefined,
+      equipMaxByKind: byKind,
     };
   }, [citadel, roster]);
 }
@@ -55,9 +63,12 @@ export function CodexSubmitSheet({ request, onClose }: { request: CodexRequest |
     <BottomSheet visible onClose={onClose} title="Build the Codex" subtitle={request.title}>
       <View style={{ gap: space.sm }}>
         <Text style={type.bodySecondary}>{request.detail}</Text>
+        {request.why ? <Text style={type.caption}>Why it's needed: {request.why}</Text> : null}
         <Text style={type.caption}>Open: {request.where}</Text>
+        {request.noSpend ? <Text style={type.caption}>Don't upgrade or spend anything: the screen before you confirm is enough. Take the screenshot and back out.</Text> : null}
         <Text style={[type.caption, { color: palette.text }]}>Please make sure your screenshot shows:</Text>
         {request.capture.map((c) => <Text key={c} style={type.caption}>• {c}</Text>)}
+        {request.shots ? <Text style={type.caption}>Screenshots: {request.shots}</Text> : null}
         {bonusy ? <Text style={type.caption}>• {BONUS_HINT[request.activity!]}</Text> : null}
         {bonusy ? (
           <View style={{ gap: 4 }}>

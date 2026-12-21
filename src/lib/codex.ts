@@ -3,15 +3,19 @@
  * matched to what the player has already recorded. Pure logic, no React, so it can be tested.
  */
 export type CodexStatus = 'missing' | 'verify' | 'conflict' | 'outdated' | 'review' | 'done';
-export type CodexCategory = 'Heroes' | 'Citadel' | 'Buildings' | 'Equipment' | 'Runes' | 'Totems' | 'Dragon' | 'Training' | 'VIP' | 'Events' | 'Shops' | "Sophia's Test" | 'Other';
-export const CODEX_CATEGORIES: CodexCategory[] = ['Heroes', 'Citadel', 'Buildings', 'Equipment', 'Runes', 'Totems', 'Dragon', 'Training', 'VIP', 'Events', 'Shops', "Sophia's Test", 'Other'];
+export type CodexCategory = 'Heroes' | 'Citadel' | 'Buildings' | 'Equipment' | 'Runes' | 'Totems' | 'Dragon' | 'Research' | 'Training' | 'VIP' | 'Events' | 'Shops' | "Sophia's Test" | 'Other';
+export const CODEX_CATEGORIES: CodexCategory[] = ['Heroes', 'Citadel', 'Buildings', 'Equipment', 'Runes', 'Totems', 'Dragon', 'Research', 'Training', 'VIP', 'Events', 'Shops', "Sophia's Test", 'Other'];
 export const CODEX_STATUSES: CodexStatus[] = ['missing', 'verify', 'conflict', 'outdated', 'review', 'done'];
 export const STATUS_LABEL: Record<CodexStatus, string> = {
   missing: 'Missing', verify: 'Needs verification', conflict: 'Conflicting information', outdated: 'Potentially outdated', review: 'Under review', done: 'Verified and completed',
 };
 
 /** Who is likely to see the screen. Only a hint: recorded data never proves the player can open it. */
-export interface CodexMatch { citadelMin?: number; citadelMax?: number; heroOwned?: string; heroStarsMin?: number; equipLevelMin?: number }
+export interface CodexMatch {
+  citadelMin?: number; citadelMax?: number; heroOwned?: string; heroStarsMin?: number;
+  /** Highest recorded Enhance level within this range; with equipKind, only pieces of that kind count. */
+  equipLevelMin?: number; equipLevelMax?: number; equipKind?: string;
+}
 
 export interface CodexRequest {
   id: string;
@@ -38,10 +42,18 @@ export interface CodexRequest {
   activity?: import('@/lib/modifiers').ActivityKind;
   /** The values that disagree, or the current estimate. */
   evidence?: string;
+  /** Why the app needs it: what it will improve. */
+  why?: string;
+  /** How many screenshots are needed, in words, e.g. "One screenshot per level". */
+  shots?: string;
+  /** The screenshot is of the screen before upgrading: nothing needs to be spent. */
+  noSpend?: boolean;
+  /** Older ids this request replaced. A "never ask again" on an old id still applies here. */
+  legacyIds?: string[];
 }
 
 /** What the active castle already holds. Nothing new is asked for. */
-export interface ProfileHints { citadel?: number; heroStars: Record<string, number>; equipMax?: number }
+export interface ProfileHints { citadel?: number; heroStars: Record<string, number>; equipMax?: number; equipMaxByKind?: Record<string, number> }
 
 /** Device-local preferences (never synced). `dismissed` maps a request id to the time it may show again (-1 = never). */
 export interface CodexPrefs { off: boolean; snoozeUntil: number; dismissed: Record<string, number>; submitted: Record<string, string> }
@@ -62,7 +74,12 @@ export function matches(r: CodexRequest, h: ProfileHints): boolean {
     const stars = m.heroOwned !== undefined ? [h.heroStars[m.heroOwned] ?? 0] : Object.values(h.heroStars);
     if (!stars.some((s) => s >= m.heroStarsMin!)) return false;
   }
-  if (m.equipLevelMin !== undefined && (h.equipMax === undefined || h.equipMax < m.equipLevelMin)) return false;
+  if (m.equipLevelMin !== undefined || m.equipLevelMax !== undefined) {
+    const lv = m.equipKind !== undefined ? h.equipMaxByKind?.[m.equipKind] : h.equipMax;
+    if (lv === undefined) return false;
+    if (m.equipLevelMin !== undefined && lv < m.equipLevelMin) return false;
+    if (m.equipLevelMax !== undefined && lv > m.equipLevelMax) return false;
+  }
   return true;
 }
 
@@ -70,11 +87,27 @@ export function matches(r: CodexRequest, h: ProfileHints): boolean {
 export function visible(r: CodexRequest, p: CodexPrefs, now: number): boolean {
   if (!isOpen(r) || r.status === 'review') return false;
   if (r.id in p.submitted) return false;
-  const d = p.dismissed[r.id];
-  return d === undefined || (d !== -1 && d <= now);
+  // A dismissal of a request this one replaced still counts; a submission doesn't (it covered other levels).
+  for (const id of [r.id, ...(r.legacyIds ?? [])]) {
+    const d = p.dismissed[id];
+    if (d !== undefined && (d === -1 || d > now)) return false;
+  }
+  return true;
 }
 
-const byPriority = (a: CodexRequest, b: CodexRequest) => a.priority - b.priority || b.added.localeCompare(a.added) || a.id.localeCompare(b.id);
+/** The request with this id, or the one that replaced it (for history sent under an old id). */
+export const findRequest = (list: CodexRequest[], id: string) => list.find((r) => r.id === id) ?? list.find((r) => r.legacyIds?.includes(id));
+
+const byPriority = (a: CodexRequest, b: CodexRequest) => a.priority - b.priority || b.added.localeCompare(a.added) || a.id.localeCompare(b.id, 'en', { numeric: true });
+
+/** The family a generated request belongs to: "enhance-gear-16-17" → "enhance-gear", "hero-skills-khaos" → "hero-skills". */
+export const family = (r: CodexRequest) => r.legacyIds?.[0] ?? r.id.replace(/(-\d+)+$/, '').replace(/^(hero-skills|research|scoring|glory|bond-group)-.*$/, '$1');
+
+/** At most `per` requests from each family, in order, so one long series doesn't fill a short list. */
+export function varied(list: CodexRequest[], per = 2): CodexRequest[] {
+  const seen: Record<string, number> = {};
+  return list.filter((r) => { const f = family(r); seen[f] = (seen[f] ?? 0) + 1; return seen[f] <= per; });
+}
 
 export const forYou = (list: CodexRequest[], h: ProfileHints, p: CodexPrefs, now: number) => list.filter((r) => visible(r, p, now) && matches(r, h)).sort(byPriority);
 export const mostWanted = (list: CodexRequest[], p: CodexPrefs, now: number) => list.filter((r) => r.priority === 1 && visible(r, p, now)).sort(byPriority);

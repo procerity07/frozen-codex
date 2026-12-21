@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { DevTabs } from '@/components/domain/DevTabs';
+import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { research, type ResearchItem } from '@/data/seed';
 import { palette, space, type } from '@/theme';
-import { Button, Card, Chip, ChipRow, Screen, SectionHeader, Stepper } from '@/components/ui';
+import { Button, Card, Chip, Screen, SectionHeader, Stepper } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { fmt } from '@/lib/calculators';
 import { formatDurationShort } from '@/lib/time';
@@ -96,9 +97,10 @@ export default function ResearchScreen() {
         <Text style={[type.caption, { marginTop: space.sm }]}>Costs and times have not been checked in-game by Frozen Codex. Times are before speed bonuses unless you enter one. Saved on this device; back it up in Settings.</Text>
       </Card>
 
-      <ChipRow>
+      {/* Wraps instead of scrolling sideways, so all 12 trees are visible and reachable with a mouse too. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.sm }}>
         {research.categories.map((x) => <Chip key={x.id} label={x.name} active={x.id === cat} onPress={() => setCat(x.id)} />)}
-      </ChipRow>
+      </View>
 
       <TotalsCard title={`${catName}: to your goals`} t={catTotals} speed={speed} />
 
@@ -131,6 +133,7 @@ export default function ResearchScreen() {
       })}
 
       <TotalsCard title="All research: to your goals" t={allTotals} speed={speed} />
+      <CodexAsk records={[`research:${cat}`]} />
     </Screen>
   );
 }

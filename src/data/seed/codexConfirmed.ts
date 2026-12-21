@@ -1,0 +1,26 @@
+/**
+ * Values confirmed from in-game screenshots, as data, so Build the Codex can work out what is still missing.
+ * Each entry is copied from an in-game note in progression.ts (gearInGame, runeInGame, totemInGame,
+ * totemEnergyTiers, holystoneNotes); add a level here whenever a new note is added there.
+ *
+ * Enhance: key = the level reached (+N−1 → +N), value = 1★ Essence. The in-game Enhance bar shows points,
+ * 10 per 1★ Essence, so a bar of 82,000 is 8,200 Essence here.
+ */
+export const ENHANCE_CONFIRMED: Record<'gear' | 'rune' | 'totem' | 'holystone', Record<number, number>> = {
+  gear: {
+    2: 100, 3: 150, 4: 250, 5: 400, 6: 600, 7: 850, 8: 1_200, 9: 1_600, 10: 2_100, 11: 2_700, 12: 3_400, 13: 4_500,
+    14: 6_000, 15: 8_200, 18: 20_000, 19: 26_000, 22: 53_000,
+  },
+  rune: { 27: 33_000, 28: 36_000 },
+  totem: { 18: 8_050, 27: 34_000, 28: 35_000 },
+  holystone: {
+    2: 100, 3: 100, 4: 200, 5: 200, 7: 500, 8: 600, 10: 1_100, 11: 1_400, 12: 1_700, 13: 2_300, 14: 3_000, 15: 4_100,
+    20: 19_100, 36: 130_000, 39: 190_000,
+  },
+};
+
+/** The highest Enhance level each kind can reach in the app's tables. */
+export const ENHANCE_MAX = 40;
+
+/** Dragon levels whose EXP has been seen in-game (the rest of dragonExpToLevel is from the wiki). */
+export const DRAGON_CONFIRMED = [42];

@@ -1,7 +1,10 @@
 /** Build the Codex: matching, dismissals, snoozes, completion, metadata, image checks and pack validation. */
 import assert from 'node:assert/strict';
-import { checkImage, contextual, dismiss, DISMISS_DAYS, EMPTY_PREFS, forYou, homePick, markSubmitted, matches, mostWanted, openRequests, recentlyCompleted, snooze, statusConfidence, submissionMeta, visible, type CodexRequest } from '../src/lib/codex';
-import { codexRequests } from '../src/data/seed';
+import { checkImage, contextual, family, findRequest, varied, dismiss, DISMISS_DAYS, EMPTY_PREFS, forYou, homePick, markSubmitted, matches, mostWanted, openRequests, recentlyCompleted, snooze, statusConfidence, submissionMeta, visible, type CodexRequest } from '../src/lib/codex';
+import { codexRequests, upgradeTable, dragonExpToLevel } from '../src/data/seed';
+import { BOND_IN_GAME } from '../src/data/seed/heroSystems';
+import { ENHANCE_CONFIRMED, ENHANCE_MAX } from '../src/data/seed/codexConfirmed';
+import { andList, enhanceSteps, groupRuns, missingLevels } from '../src/lib/codexGaps';
 import { parseManifest, validateCodexRequest } from '../src/db/ota-parse';
 import { splitUnits } from '../src/lib/syncCore';
 import { DEVICE_KEYS, PROFILE_KEYS } from '../src/store/useAppStore';
@@ -105,5 +108,90 @@ t('preferences are device-only: not synced, existing data untouched', () => {
   const res = validateBackup<{ codexPrefs: unknown; citadel: { from: number } }>({ app: 'frozen-codex', schema: 1, profile: { codexPrefs: prefs, troopFocus: 'All', claimedCodes: [], alarms: {}, alarmLeadMinutes: 10, hapticsOn: true, showPortraits: true, reminders: [], hives: [], roster: {}, citadel: { from: 30, to: 31, owned: {}, bonuses: { civilSpeedPct: 0, builderGearPct: 0, vipPct: 0, institutePct: 0, costReductionPct: 0 } } } }, []);
   assert.deepEqual(res.data.codexPrefs, prefs);
   assert.equal(res.data.citadel?.from, 30);
+});
+
+// ---------------------------------------------------------------- generated requests
+const levelsOf = (id: string, prefix: string) => { const [a, b] = id.slice(prefix.length).split('-').map(Number); return { a: a!, b: b ?? a! }; };
+t('missing levels are found and grouped into short runs of consecutive levels', () => {
+  assert.deepEqual(missingLevels(1, 8, [1, 5, 6]), [2, 3, 4, 7, 8]);
+  assert.deepEqual(groupRuns([2, 3, 4, 7, 8], 5), [[2, 4], [7, 8]]);
+  assert.deepEqual(groupRuns([1, 2, 3, 4, 5, 6, 7], 5), [[1, 5], [6, 7]]);
+  assert.deepEqual(groupRuns([9, 3, 3, 4], 5), [[3, 4], [9, 9]]);
+  assert.deepEqual(groupRuns([], 5), []);
+  assert.equal(enhanceSteps(16, 16), '+15 → +16');
+  assert.equal(enhanceSteps(16, 17), '+15 → +16 and +16 → +17');
+  assert.equal(enhanceSteps(23, 27), '+22 → +23 to +26 → +27');
+  assert.equal(andList(['a', 'b', 'c']), 'a, b and c');
+});
+t('enhance: every level is either confirmed or asked for exactly once, never both', () => {
+  for (const kind of Object.keys(ENHANCE_CONFIRMED) as (keyof typeof ENHANCE_CONFIRMED)[]) {
+    const reqs = codexRequests.filter((q) => q.id.startsWith(`enhance-${kind}-`));
+    const asked = reqs.flatMap((q) => { const { a, b } = levelsOf(q.id, `enhance-${kind}-`); return Array.from({ length: b - a + 1 }, (_, i) => a + i); });
+    assert.equal(new Set(asked).size, asked.length, `${kind}: a level is asked twice`);
+    const known = Object.keys(ENHANCE_CONFIRMED[kind]).map(Number);
+    for (const l of known) assert.ok(!asked.includes(l), `${kind} +${l} is confirmed but still asked for`);
+    for (let l = 2; l <= ENHANCE_MAX; l++) assert.ok(asked.includes(l) || known.includes(l), `${kind} +${l} is neither confirmed nor asked`);
+    for (const q of reqs) { assert.equal(q.status, 'verify'); assert.ok(q.legacyIds?.includes(`enhance-${kind}`)); assert.equal(q.match?.equipKind, kind); }
+  }
+});
+t('confirmed gear, rune and totem costs are what the tables use (verified data kept)', () => {
+  for (const kind of ['gear', 'rune', 'totem'] as const) {
+    const table = upgradeTable(kind);
+    for (const [l, e] of Object.entries(ENHANCE_CONFIRMED[kind])) assert.equal(table.find((r) => r.level === Number(l))?.essence, e, `${kind} +${l}`);
+  }
+});
+t('bond: confirmed levels are never asked for; the rest are covered once', () => {
+  const reqs = codexRequests.filter((q) => q.id.startsWith('hero-bond-') && q.id !== 'hero-bond-levels');
+  const asked = reqs.flatMap((q) => { const { a, b } = levelsOf(q.id, 'hero-bond-'); return Array.from({ length: b - a + 1 }, (_, i) => a + i); });
+  for (const l of Object.keys(BOND_IN_GAME).map(Number)) assert.ok(!asked.includes(l), `bond Lv. ${l}`);
+  assert.equal(new Set(asked).size, asked.length);
+  for (let l = 2; l <= 94; l++) assert.ok(asked.includes(l) || l in BOND_IN_GAME, `bond Lv. ${l} not covered`);
+  for (const q of reqs) assert.ok(q.evidence?.startsWith('Estimated'), 'bond estimates are labelled as estimates');
+});
+t('dragon: only levels with no value are "missing"; placeholders are "verify"', () => {
+  for (const q of codexRequests.filter((x) => x.id.startsWith('dragon-exp-'))) {
+    const { a, b } = levelsOf(q.id, 'dragon-exp-');
+    for (let l = a; l <= b; l++) assert.equal(q.status === 'missing', !(l in dragonExpToLevel), `dragon Lv. ${l}`);
+  }
+});
+t('a newly confirmed level drops out, and a request with nothing left disappears', () => {
+  const known = Object.keys(ENHANCE_CONFIRMED.gear).map(Number);
+  const before = groupRuns(missingLevels(2, ENHANCE_MAX, known), 5);
+  assert.ok(before.some(([a, b]) => a <= 16 && 16 <= b));
+  const after = groupRuns(missingLevels(2, ENHANCE_MAX, [...known, 16, 17]), 5);
+  assert.ok(!after.some(([a, b]) => a <= 17 && 16 <= b), '+16 and +17 no longer asked');
+  assert.equal(after.length, before.length - 1, 'the +16/+17 request is gone');
+});
+t('requests replaced by specific ones keep "don\'t ask again" and sent history', () => {
+  const child = codexRequests.find((q) => q.id === 'enhance-gear-16-17')!;
+  assert.equal(visible(child, dismiss(EMPTY_PREFS, 'enhance-gear', now, true), now), false, 'never-ask on the old id hides the new ones');
+  assert.equal(visible(child, dismiss(EMPTY_PREFS, 'enhance-gear', now), now + DISMISS_DAYS * DAY + 1), true, 'a 7-day dismissal runs out');
+  assert.equal(visible(child, markSubmitted(EMPTY_PREFS, 'enhance-gear', now), now), true, 'a send under the old id covered other levels');
+  assert.equal(findRequest(codexRequests, 'enhance-gear')?.legacyIds?.[0], 'enhance-gear');
+  assert.equal(findRequest(codexRequests, 'hero-bond-levels')?.category, 'Heroes');
+  for (const id of ['citadel-35-requirements', 'citadel-41-45-requirements', 'training-cost-stacking', 'sophia-new-questions', 'curio-ascension-unlocks']) assert.ok(codexRequests.some((q) => q.id === id), `${id} kept`);
+});
+t('equipment requests match the player\'s level for that kind only', () => {
+  const q = codexRequests.find((x) => x.id === 'enhance-gear-16-17')!;
+  assert.equal(matches(q, { heroStars: {}, equipMaxByKind: { gear: 15 } }), true);
+  assert.equal(matches(q, { heroStars: {}, equipMaxByKind: { gear: 16 } }), true);
+  assert.equal(matches(q, { heroStars: {}, equipMaxByKind: { gear: 20 } }), false);
+  assert.equal(matches(q, { heroStars: {}, equipMaxByKind: { rune: 15 } }), false);
+  assert.equal(matches(q, { heroStars: {}, equipMax: 15 }), false);
+});
+t('every open request says what, where, what to capture, why and how many screenshots', () => {
+  for (const q of codexRequests.filter((x) => x.status !== 'done')) {
+    assert.ok(q.detail && q.where && q.capture.length && q.why && q.shots, `${q.id} is missing guidance`);
+    assert.ok(q.title.length <= 160 && q.detail.length <= 600 && (q.evidence ?? '').length <= 1000, `${q.id} too long`);
+  }
+});
+t('short lists show at most two of each series, lowest levels first', () => {
+  const bond = codexRequests.filter((q) => q.id.startsWith('hero-bond-'));
+  assert.equal(family(bond[0]!), 'hero-bond-levels');
+  assert.equal(family(codexRequests.find((q) => q.id === 'hero-skills-khaos')!), 'hero-skills');
+  const v = varied(forYou(codexRequests, { citadel: 36, heroStars: { khaos: 5 }, equipMaxByKind: { gear: 15 } }, EMPTY_PREFS, now));
+  assert.ok(v.filter((q) => family(q) === 'hero-bond-levels').length <= 2);
+  assert.ok(v.some((q) => q.id === 'hero-skills-khaos') && v.some((q) => q.id === 'enhance-gear-16-17'));
+  assert.equal(v.filter((q) => family(q) === 'hero-bond-levels')[0]!.id, 'hero-bond-2-6');
 });
 console.log(`Build the Codex: ${n} tests passed`);

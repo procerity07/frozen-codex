@@ -6,7 +6,7 @@ import { palette, space, type } from '@/theme';
 import { Badge, Card, Chip, ChipRow, Field, Row, Screen, SectionHeader } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useDesktop } from '@/lib/layout';
-import { CODEX_CATEGORIES, forYou, mostWanted, openRequests, recentlyCompleted, SNOOZE_DAYS, STATUS_LABEL, type CodexCategory, type CodexRequest } from '@/lib/codex';
+import { CODEX_CATEGORIES, findRequest, forYou, varied, mostWanted, openRequests, recentlyCompleted, SNOOZE_DAYS, STATUS_LABEL, type CodexCategory, type CodexRequest } from '@/lib/codex';
 import { CodexSubmitSheet, STATUS_COLOR, useCodex, useProfileHints } from '@/components/domain/BuildTheCodex';
 
 function RequestRow({ r, onPick, sent }: { r: CodexRequest; onPick: (r: CodexRequest) => void; sent?: string }) {
@@ -33,9 +33,9 @@ export default function BuildTheCodex() {
   const [cat, setCat] = useState<CodexCategory | 'All'>('All');
   const [q, setQ] = useState('');
   const now = Date.now();
-  const mine = forYou(list, hints, prefs, now).slice(0, 5);
-  const wanted = mostWanted(list, prefs, now).filter((r) => !mine.includes(r)).slice(0, 5);
-  const all = useMemo(() => openRequests(list).filter((r) => (cat === 'All' || r.category === cat) && (!q.trim() || `${r.title} ${r.detail} ${r.category}`.toLowerCase().includes(q.trim().toLowerCase()))), [list, cat, q]);
+  const mine = varied(forYou(list, hints, prefs, now)).slice(0, 5);
+  const wanted = varied(mostWanted(list, prefs, now).filter((r) => !mine.includes(r))).slice(0, 5);
+  const all = useMemo(() => openRequests(list).filter((r) => (cat === 'All' || r.category === cat) && (!q.trim() || `${r.title} ${r.detail} ${r.category} ${r.where}`.toLowerCase().includes(q.trim().toLowerCase()))), [list, cat, q]);
   const cats = CODEX_CATEGORIES.filter((c) => list.some((r) => r.category === c && r.status !== 'done'));
   const done = recentlyCompleted(list, now);
   const sent = Object.entries(prefs.submitted).sort((a, b) => b[1].localeCompare(a[1]));
@@ -56,7 +56,7 @@ export default function BuildTheCodex() {
           {sent.length ? (
             <>
               <SectionHeader title="Sent from this device" subtitle="Sent is not the same as accepted: each is checked first" />
-              <Card style={{ paddingVertical: 0 }}>{sent.map(([id, at]) => { const r = list.find((x) => x.id === id); return r ? <RequestRow key={id} r={r} onPick={setPicked} sent={at} /> : null; })}</Card>
+              <Card style={{ paddingVertical: 0 }}>{sent.map(([id, at]) => { const r = findRequest(list, id); return r ? <RequestRow key={id} r={r} onPick={setPicked} sent={at} /> : null; })}</Card>
             </>
           ) : null}
           {done.length ? <><SectionHeader title="Recently completed" subtitle="Confirmed from player screenshots" /><Card style={{ paddingVertical: 0 }}>{done.map((r) => <RequestRow key={r.id} r={r} onPick={() => undefined} />)}</Card></> : null}
