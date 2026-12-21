@@ -1021,6 +1021,23 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       if (sl) add(kind, sl.col, sl.row);
       else { const s2 = near(2, fortP.col + 1.5 + aw[0] * D, fortP.row + 1.5 + aw[1] * D, false); if (s2) add(kind, s2.col, s2.row); }
     }
+    // Any castle not wholly inside green moves to free green anywhere in the territory (the back of the fort's
+    // area too, which the pattern's grid may not reach), nearest the hive first; never into the rings or forest.
+    { const gp = out.find((p) => p.kind === 'gate');
+      const inRings = (c: number, r: number) => !!gp && c + 2 > gp.col - 4 && c < gp.col + 7 && r + 2 > gp.row - 4 && r < gp.row + 7;
+      const full = (c: number, r: number) => [0, 1].every((i) => [0, 1].every((j) => cov.has(key(c + i, r + j))));
+      const mid = { c: (gp?.col ?? 0) + 1, r: (gp?.row ?? 0) + 1 };
+      for (const p of out) {
+        if (p.kind !== 'member' || full(p.col, p.row)) continue;
+        for (let c = 0; c < 2; c++) for (let r = 0; r < 2; r++) taken.delete(key(p.col + c, p.row + r));
+        let best: { c: number; r: number; d: number } | null = null;
+        for (const k of cov) { const c = Math.floor(k / 1000), r = k % 1000;
+          if (!full(c, r) || inRings(c, r) || !free(c, r, 2) || forestGap(c, r, 2) === 0) continue;
+          const d = Math.hypot(c - mid.c, r - mid.r); if (!best || d < best.d) best = { c, r, d }; }
+        if (best) { p.col = best.c; p.row = best.r; }
+        mark(p.col, p.row, 2);
+      }
+    }
     // A small hive leaves the front rows of the pattern empty: slide the whole hive up to the forest edge (only beside the forest).
     if (hasRef && byForest) {
       const edge = proj(hc, hr, aw) + ZONE.forest.to + 1;
@@ -1033,7 +1050,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       }
     }
     const room = castleSlots.filter((sl) => inCov(cov, sl)).length + slots.filter((sl) => !used.has(sl) && !bSlots.includes(sl) && !castleSlots.includes(sl) && inCov(cov, sl)).length;
-    return { room, hive: { ...h, pieces: [...kept, ...out] }, castles: castleSlots.length, outposts, uncovered: castleSlots.filter((sl) => !inCov(cov, sl)).length, short: want - castleSlots.length, ok: true };
+    return { room, hive: { ...h, pieces: [...kept, ...out] }, castles: castleSlots.length, outposts, uncovered: out.filter((p) => p.kind === 'member' && ![0, 1].every((i) => [0, 1].every((j) => cov.has(key(p.col + i, p.row + j))))).length, short: want - castleSlots.length, ok: true };
   }
 
   let cx = (a.col0 + a.col1) / 2, cy = (a.row0 + a.row1) / 2;
