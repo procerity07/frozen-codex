@@ -91,7 +91,7 @@ export default function ResearchScreen() {
         <View style={{ marginTop: space.sm, flexDirection: 'row' }}>
           <Stepper label="Research speed bonus %" value={speed} min={0} max={500} step={5} onChange={(n) => set({ researchSpeedPct: n })} />
         </View>
-        <Text style={[type.caption, { marginTop: space.sm }]}>Costs and times come from the game's data tables and have not been checked in-game by Frozen Codex. Times are before speed bonuses unless you enter one. Saved on this device; back it up in Settings.</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Costs and times have not been checked in-game by Frozen Codex. Times are before speed bonuses unless you enter one. Saved on this device; back it up in Settings.</Text>
       </Card>
 
       <ChipRow>

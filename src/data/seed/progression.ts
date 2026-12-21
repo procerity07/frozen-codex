@@ -120,7 +120,7 @@ export const buildingCosts = buildingCostsJson as unknown as Record<string, { le
 
 import researchJson from './research.json';
 /** Institute research: every item and level with cost, time (before speed bonuses), power and the Institute level needed.
- *  From the game's data tables via a community calculator; not checked in-game by Frozen Codex. */
+ *  Not checked in-game by Frozen Codex. */
 export type ResearchLevel = { level: number; cost: Record<string, number>; seconds: number; power: number; institute: number; requires?: [string, number][] };
 export type ResearchItem = { id: string; name: string; category: string; levels: ResearchLevel[] };
 export const research = researchJson as unknown as { categories: { id: string; name: string }[]; items: ResearchItem[] };
