@@ -51,10 +51,18 @@ for (const [al, rot] of [[0, 0], [1, 0], [0, 3], [1, 2]]) {
 
 // ---- Fortnight rotation: unknown week stays unconfirmed; a known week alternates independently of the cycle.
 {
-  const fort = events.find((e) => e.id === 'fort-contest')!;
-  ok(!!fort.fortnight && fort.fortnight.anchorWeek === undefined, 'Fort Contest is fortnightly with its week unconfirmed');
-  ok(scheduleCertainty(fort, true) === 'unconfirmed', 'Fort Contest shows as unconfirmed even with a confirmed cycle');
-  ok(codexRequests.some((r) => r.id === 'schedule-fort-contest-week' && r.status === 'missing'), 'Build the Codex asks for the Fort Contest week');
+  const fc = events.find((e) => e.id === 'fort-contest')!;
+  ok(fc.cycleWeek === 'Arms Race' && !fc.fortnight && fc.days.join() === 'Sat', 'Fort Contest runs on Arms Race Saturdays (owner confirmed)');
+  ok(!codexRequests.some((r) => r.id === 'schedule-fort-contest-week'), 'no request once its week is known');
+  for (let w = 0; w < 8; w++) {
+    const aa = { aceLordAnchorWeek: weekIndex(mon0), rotationAnchorWeek: weekIndex(mon0) };
+    const sat = new Date(mon0.getTime() + (w * 7 + 5) * 864e5 - 3600e3);
+    const ids = eventsOn(events, sat, aa).map((e) => e.id);
+    ok(ids.includes('fort-contest') === ids.includes('realm-expedition'), `Fort Contest and Realm Expedition share a week (week ${w + 1})`);
+  }
+  // The fortnight rotation itself (for events on their own every-other-week cycle) still works.
+  const fort = { ...fc, cycleWeek: 'Both' as const, fortnight: {} };
+  ok(scheduleCertainty(fort, true) === 'unconfirmed', 'an unconfirmed fortnight shows as unconfirmed');
   const a = { aceLordAnchorWeek: weekIndex(mon0), rotationAnchorWeek: weekIndex(mon0) };
   for (const parity of [0, 1]) {
     const known = { ...fort, fortnight: { anchorWeek: weekIndex(mon0) + parity } };
