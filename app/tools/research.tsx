@@ -47,10 +47,12 @@ function TotalsCard({ title, t, speed }: { title: string; t: Totals; speed: numb
             <Text style={type.bodySecondary}>Power gained</Text>
             <Text style={type.body}>{fmt(t.power)}</Text>
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={type.bodySecondary}>Institute level needed</Text>
-            <Text style={type.body}>{`Lv. ${t.institute}`}</Text>
-          </View>
+          {t.institute ? (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={type.bodySecondary}>Institute level needed</Text>
+              <Text style={type.body}>{`Lv. ${t.institute}`}</Text>
+            </View>
+          ) : null}
         </View>
       )}
     </Card>
@@ -121,7 +123,7 @@ export default function ResearchScreen() {
             </View>
             {nextLv ? (
               <Text style={[type.caption, { marginTop: space.xs }]}>
-                {`Next: Institute Lv. ${nextLv.institute}${req ? ` · needs ${req}` : ''} · ${formatDurationShort(nextLv.seconds / (1 + speed / 100))}`}
+                {`Next: ${[nextLv.institute ? `Institute Lv. ${nextLv.institute}` : '', req ? `needs ${req}` : '', formatDurationShort(nextLv.seconds / (1 + speed / 100))].filter(Boolean).join(' · ')}`}
               </Text>
             ) : <Text style={[type.caption, { marginTop: space.xs, color: palette.gold }]}>Maxed</Text>}
           </Card>
