@@ -232,6 +232,9 @@ export interface GameEvent {
   durationHours: number;
   /** 4-week rotation slot (1-4) when the event only runs every 4th week. */
   rotationWeek?: 1 | 2 | 3 | 4;
+  /** Every other week, on its own rotation (not tied to Ace Lord / Arms Race). `anchorWeek` is a week index (lib/time weekIndex)
+   *  the event is known to run in; absent = the alternating week is not confirmed yet, so every matching week is shown as unconfirmed. */
+  fortnight?: { anchorWeek?: number };
   /** Limited-time events: UTC dates (YYYY-MM-DD) it runs from and until (end exclusive). Outside them it is a past/future event. */
   window?: { from: string; until: string };
   summary: string;

@@ -8,7 +8,7 @@ import { eventCurrencies } from '@/data/seed';
 import { useEvents, useGiftCodes } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
-import { royalArmsRaceNow, todayThemes } from '@/lib/schedule';
+import { royalArmsRaceNow, scheduleCertainty, todayThemes } from '@/lib/schedule';
 import { todayEventRows } from '@/lib/todayEvents';
 import { applyFocusState, buildFocus, nextUtcReset, PRIORITY_LABEL, type FocusItem } from '@/lib/homeFocus';
 import { useNextSteps } from '@/components/domain/NextSteps';
@@ -26,7 +26,7 @@ const CONF: Record<FocusItem['confidence'], string> = { verified: 'Verified', co
 /** Builds the focus list once per half minute (deadlines are fixed timestamps, so countdown ticks never reorder it). */
 export function useFocusItems(): FocusItem[] {
   const now = useNow(30_000);
-  const s = useAppStore(useShallow((x) => ({ al: x.aceLordAnchorWeek, rot: x.rotationAnchorWeek, alliance: x.allianceTimes, claimed: x.claimedCodes })));
+  const s = useAppStore(useShallow((x) => ({ al: x.aceLordAnchorWeek, rot: x.rotationAnchorWeek, alliance: x.allianceTimes, claimed: x.claimedCodes, confirmed: x.cycleConfirmed })));
   const events = useEvents();
   const codes = useGiftCodes();
   const allSteps = useNextSteps();
@@ -40,12 +40,13 @@ export function useFocusItems(): FocusItem[] {
     const conf = new Map(events.map((e) => [e.id, e.confidence]));
     return buildFocus({
       now, rows: todayEventRows(events, now, anchors, s.alliance), currencies: eventCurrencies, themes: todayThemes(now, anchors, events).slice(0, 1),
-      royal: royalArmsRaceNow(now, events), eventConfidence: (id) => conf.get(id),
+      royal: royalArmsRaceNow(now, events), eventConfidence: (id) => conf.get(id), cycleConfirmed: s.confirmed,
+      predicted: (id) => { const e = events.find((x) => x.id === id); return !!e && scheduleCertainty(e, s.confirmed) !== 'confirmed'; },
       // The troop pick is a setup step: while the setup card is showing, it lives there instead.
       steps: steps.map((x) => ({ key: x.key, title: x.title, detail: x.detail, href: STEP_HREF(x.key) })),
       openCodes: codes.filter((c) => c.status === 'active' && !s.claimed.includes(c.code)).length,
     });
-  }, [now, events, codes, steps, s.al, s.rot, s.alliance, s.claimed]);
+  }, [now, events, codes, steps, s.al, s.rot, s.alliance, s.claimed, s.confirmed]);
 }
 
 export function TodaysFocus({ limit = 3 }: { limit?: number }) {

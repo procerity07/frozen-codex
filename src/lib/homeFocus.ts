@@ -36,6 +36,10 @@ export interface FocusInput {
   steps: { key: string; title: string; detail: string; href: string }[];
   openCodes: number;
   eventConfidence: (id: string) => Confidence | undefined;
+  /** False while the player has not confirmed their Ace Lord / Arms Race week: themes are then predictions, not advice. */
+  cycleConfirmed?: boolean;
+  /** Ids of events whose schedule depends on the cycle week or an unconfirmed rotation. */
+  predicted?: (id: string) => boolean;
 }
 
 const HOUR = 3_600_000;
@@ -63,10 +67,17 @@ export function buildFocus(i: FocusInput): FocusItem[] {
   }
 
   // P2: today's scoring theme in the weekly cycle, and the live Royal Arms Race slot.
+  const unsure = i.cycleConfirmed === false;
   for (const th of i.themes) {
-    out.push({ id: `theme:${th.eventId}:${dayKey(i.now)}`, priority: 2, title: `${th.label}: ${th.theme}`, why: 'Today\'s scoring theme. Actions that match it score points until the daily reset.',
+    const label = th.label.replace(' · ', ' ');
+    out.push({ id: `theme:${th.eventId}:${dayKey(i.now)}`, priority: 2,
+      title: unsure ? `Expected — ${label}: ${th.theme}` : `${th.label}: ${th.theme}`,
+      why: unsure
+        ? `${th.theme} is expected to score today. Confirm your current event week in-game before using items on it.`
+        : 'Today\'s scoring theme. Actions that match it score points until the daily reset.',
       deadline: reset, boundary: reset, ref: { kind: 'event', id: th.eventId, name: th.label.split(' · ')[0] ?? th.label }, action: { label: 'See what scores', href: `/event/${th.eventId}` },
-      source: 'Weekly cycle day themes for the current cycle week.', confidence: i.eventConfidence(th.eventId) ?? 'community' });
+      source: unsure ? 'Predicted from the weekly cycle. Your event week is not confirmed yet.' : 'Weekly cycle day themes for the current cycle week.',
+      confidence: unsure ? 'estimate' : i.eventConfidence(th.eventId) ?? 'community' });
   }
   if (i.royal) {
     out.push({ id: `royal:${dayKey(i.now)}:${i.royal.slot}`, priority: 2, title: `Royal Arms Race slot ${i.royal.slot} is on`, why: "Today's theme is drawn at random. Check the game for the draw.",
@@ -84,9 +95,10 @@ export function buildFocus(i: FocusInput): FocusItem[] {
   for (const r of i.rows) {
     const start = r.start.getTime();
     if (r.status !== 'upcoming' || start - t > SOON_WINDOW || start <= t) continue;
-    out.push({ id: `soon:${r.ev.id}:${start}`, priority: 4, title: `Get ready: ${r.ev.name}`, why: r.allianceTime ? "Starts soon at your alliance's time." : 'Starts within the next few hours.',
+    const guess = !r.allianceTime && !!i.predicted?.(r.ev.id);
+    out.push({ id: `soon:${r.ev.id}:${start}`, priority: 4, title: `${guess ? 'Expected' : 'Get ready'}: ${r.ev.name}`, why: r.allianceTime ? "Starts soon at your alliance's time." : guess ? 'Expected to start within the next few hours. Check the in-game schedule.' : 'Starts within the next few hours.',
       deadline: start, boundary: start, ref: { kind: 'event', id: r.ev.id, name: r.ev.name }, action: { label: 'Open event', href: `/event/${r.ev.id}` },
-      source: r.allianceTime ? 'Event schedule using the alliance time you set.' : 'Event schedule.', confidence: i.eventConfidence(r.ev.id) ?? 'community' });
+      source: r.allianceTime ? 'Event schedule using the alliance time you set.' : guess ? 'Predicted event schedule (week not confirmed).' : 'Event schedule.', confidence: guess ? 'estimate' : i.eventConfidence(r.ev.id) ?? 'community' });
   }
 
   // P5: gift codes listed as active that this profile has not marked as redeemed.

@@ -14,6 +14,7 @@ import { useDataVersion } from '@/store/useLiveData';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
 import { nextRun } from '@/lib/todayEvents';
+import { scheduleCertainty } from '@/lib/schedule';
 import { useDesktop } from '@/lib/layout';
 import { currentStage, eventCapabilities, type EventTab } from '@/lib/eventCapabilities';
 import { EventHeader, isWeb, type ReminderState } from '@/components/domain/EventHeader';
@@ -81,6 +82,7 @@ function EventPage({ ev }: { ev: GameEvent }) {
   const goTab = useCallback((t: EventTab) => { setTabState(t); router.setParams({ tab: t === 'overview' ? undefined : t }); }, []);
   const setSelected = useCallback((k: string | null) => { setSelKey(k); router.setParams({ stage: k ?? undefined }); }, []);
 
+  const certainty = scheduleCertainty(ev, confirmed);
   const expected = caps.cycleDependent && !confirmed;
   const allianceMissing = caps.allianceTimed && !allianceTimes[ev.id];
   const toggle = () => { toggleEventAlarm(ev, !alarmOn).catch(() => undefined); };
@@ -111,7 +113,7 @@ function EventPage({ ev }: { ev: GameEvent }) {
       <Screen stickyHeaderIndices={showTabs ? [1] : undefined} scrollTop>
         <View>
           <Stack.Screen options={{ title: ev.name }} />
-          <EventHeader ev={ev} random={caps.random} stageLine={stageLine} reminder={reminder} favourite={favourite} onFavourite={() => toggleFav(ev.id)} expected={expected} />
+          <EventHeader ev={ev} random={caps.random} stageLine={stageLine} reminder={reminder} favourite={favourite} onFavourite={() => toggleFav(ev.id)} expected={expected} unconfirmed={certainty === 'unconfirmed' && !caps.random} />
           <CycleConfirm />
           {/* The stage row shows on the views that change with the stage. */}
           {tab !== 'strategy' ? <StageNavigator /> : null}

@@ -17,6 +17,7 @@ import { bagDayLabels, bagItems } from './cycles';
 import { ascendCosts, dragonExpToLevel, gloryBuildings, research, upgradeTable } from './progression';
 import { BOND_IN_GAME, bondGroups, bondLevels } from './heroSystems';
 import { heroes } from './heroes';
+import { events } from './events';
 import { DRAGON_CONFIRMED, ENHANCE_CONFIRMED, ENHANCE_MAX } from './codexConfirmed';
 
 const ADDED = '2026-12-14';
@@ -217,4 +218,15 @@ const scoring: CodexRequest[] = (Object.keys(bagDayLabels) as BagDayKey[]).flatM
   }];
 });
 
-export const codexRequests: CodexRequest[] = [...fixed, ...scoring, ...enhance, ...ascend, ...bondReq, ...heroSkills, ...bonds, ...dragon, ...research_, ...glory];
+// Events that run every other week on their own rotation, where nobody has confirmed which week yet.
+const fortnights: CodexRequest[] = events.filter((e) => e.fortnight && e.fortnight.anchorWeek === undefined).map((e) => ({
+  id: `schedule-${e.id}-week`, category: 'Events' as const, activity: 'event' as const, title: `${e.name}: confirm which ${e.days.join('/')} it runs`, status: 'missing' as const, priority: 1 as const,
+  detail: `${e.name} runs every other ${e.days.join(' and ')}, but which week is not confirmed, so the calendar marks every week as unconfirmed. It is not assumed to follow Ace Lord or Arms Race week.`,
+  why: 'The calendar, countdowns and reminders need the right week so nobody prepares for a week it does not run.',
+  where: `Open the in-game Event Schedule (or Events) in a week when ${e.name} is listed.`,
+  capture: [`${e.name} and its scheduled date`, 'The Ace Lord or Arms Race event running that week', 'The server date and time shown in-game', 'Registration and battle times, if shown'],
+  shots: 'One screenshot; a second from the following week helps if it is not listed.', noSpend: true,
+  records: ['events', `event:${e.id}`], added: '2026-12-21',
+}));
+
+export const codexRequests: CodexRequest[] = [...fixed, ...fortnights, ...scoring, ...enhance, ...ascend, ...bondReq, ...heroSkills, ...bonds, ...dragon, ...research_, ...glory];

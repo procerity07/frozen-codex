@@ -134,6 +134,10 @@ export function validateEvent(v: unknown): GameEvent {
   };
   if (new Set(out.days).size !== out.days.length) fail('days', 'has repeats');
   const rot = opt(o.rotationWeek, (x) => oneOf(x, 'rotationWeek', [1, 2, 3, 4] as const)); if (rot) out.rotationWeek = rot;
+  if (o.fortnight !== undefined) {
+    const f = obj(o.fortnight, 'fortnight');
+    out.fortnight = f.anchorWeek === undefined ? {} : { anchorWeek: num(f.anchorWeek, 'fortnight.anchorWeek', 0, 100000, true) };
+  }
   if (o.window !== undefined) {
     const w = obj(o.window, 'window');
     const from = date(w.from, 'window.from'); const until = date(w.until, 'window.until');

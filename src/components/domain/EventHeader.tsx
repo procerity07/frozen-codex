@@ -26,16 +26,17 @@ export const isWeb = Platform.OS === 'web';
 
 export interface ReminderState { kind: 'on' | 'off' | 'needs-time' | 'web' | 'none'; onPress?: () => void; lead: number }
 
-interface Props { ev: GameEvent; random: boolean; stageLine?: string; reminder: ReminderState; favourite: boolean; onFavourite: () => void; expected?: boolean }
+interface Props { ev: GameEvent; random: boolean; stageLine?: string; reminder: ReminderState; favourite: boolean; onFavourite: () => void; expected?: boolean; unconfirmed?: boolean }
 
 /** Status pill + countdown. The only part of the page that re-renders every second. */
-function Timing({ ev, random, expected }: { ev: GameEvent; random: boolean; expected?: boolean }) {
+function Timing({ ev, random, expected, unconfirmed }: { ev: GameEvent; random: boolean; expected?: boolean; unconfirmed?: boolean }) {
   const now = useNow(1000);
   const al = useAppStore((s) => s.aceLordAnchorWeek);
   const rot = useAppStore((s) => s.rotationAnchorWeek);
   const times = useAppStore((s) => s.allianceTimes);
   const run = nextRun(ev, now, { aceLordAnchorWeek: al, rotationAnchorWeek: rot }, times);
   const st = resolveStatus(ev, run, now, { random });
+  const tag = run ? (unconfirmed ? 'unconfirmed' : expected ? 'expected' : '') : '';
   const live = run?.status === 'live';
   const mono = { fontVariant: ['tabular-nums' as const] };
   const left = run ? formatDuration(Math.max(0, (live ? run.end : run.start).getTime() - now.getTime())) : '';
@@ -43,8 +44,8 @@ function Timing({ ev, random, expected }: { ev: GameEvent; random: boolean; expe
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         {/* Screen readers hear status changes, not every second of the countdown. */}
-        <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, backgroundColor: st.dim, borderWidth: 1, borderColor: st.color }} accessibilityLiveRegion="polite" accessibilityLabel={`${st.label}${expected && run ? ', expected' : ''}`}>
-          <Text style={[type.caption, { fontWeight: '800', letterSpacing: 0.8, color: st.color }]}>{st.label.toUpperCase()}{expected && run ? ' · EXPECTED' : ''}</Text>
+        <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, backgroundColor: st.dim, borderWidth: 1, borderColor: st.color }} accessibilityLiveRegion="polite" accessibilityLabel={`${st.label}${tag ? `, ${tag}` : ''}`}>
+          <Text style={[type.caption, { fontWeight: '800', letterSpacing: 0.8, color: st.color }]}>{st.label.toUpperCase()}{tag ? ` · ${tag.toUpperCase()}` : ''}</Text>
         </View>
         {run ? <Text style={[type.body, mono, { color: palette.text, fontWeight: '700', fontSize: 17 }]} importantForAccessibility="no" accessibilityElementsHidden>{`${live ? 'Ends in' : 'Starts in'} ${left}`}</Text> : null}
       </View>
@@ -123,7 +124,7 @@ export const EventHeader = memo(function EventHeader(p: Props) {
         <Fade id={`evl-${p.ev.id}`} dir="left" />
         <View style={{ maxWidth: 620, padding: space.lg, gap: 8 }}>
           <Title ev={p.ev} desktop />
-          <Timing ev={p.ev} random={p.random} expected={p.expected} />
+          <Timing ev={p.ev} random={p.random} expected={p.expected} unconfirmed={p.unconfirmed} />
           {p.stageLine ? <Text style={[type.body, { color: palette.text, fontWeight: '600' }]}>{p.stageLine}</Text> : null}
           <Actions {...p} />
         </View>
@@ -139,7 +140,7 @@ export const EventHeader = memo(function EventHeader(p: Props) {
         <View style={{ paddingLeft: space.md, paddingRight: 52, paddingBottom: space.sm }}><Title ev={p.ev} desktop={false} /></View>
       </View>
       <View style={{ paddingHorizontal: space.md, paddingBottom: space.md, paddingTop: space.xs, gap: 8 }}>
-        <Timing ev={p.ev} random={p.random} expected={p.expected} />
+        <Timing ev={p.ev} random={p.random} expected={p.expected} unconfirmed={p.unconfirmed} />
         {p.stageLine ? <Text style={[type.body, { color: palette.text, fontWeight: '600' }]}>{p.stageLine}</Text> : null}
         <Actions {...p} />
       </View>

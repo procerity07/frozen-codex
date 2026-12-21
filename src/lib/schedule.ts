@@ -1,6 +1,6 @@
 import type { GameEvent, RoyalArmsRaceSlot, Weekday } from '@/types/game';
 import { cycleDays, royalArmsRace } from '@/data/seed';
-import { cycleForDate, rotationWeek, royalSlot, utcDayOfWeek, utcWeekday } from './time';
+import { cycleForDate, rotationWeek, royalSlot, utcDayOfWeek, utcWeekday, weekIndex } from './time';
 
 export interface Anchors { aceLordAnchorWeek: number; rotationAnchorWeek: number }
 
@@ -11,7 +11,21 @@ export function isEventOn(e: GameEvent, d: Date, a: Anchors, weekday: Weekday = 
   const cycle = cycleForDate(d, a.aceLordAnchorWeek);
   if (e.cycleWeek !== 'Both' && e.cycleWeek !== 'Random' && e.cycleWeek !== cycle) return false;
   if (e.rotationWeek && rotationWeek(d, a.rotationAnchorWeek) !== e.rotationWeek) return false;
+  if (e.fortnight?.anchorWeek !== undefined && ((weekIndex(d) - e.fortnight.anchorWeek) % 2 + 2) % 2 !== 0) return false;
   return true;
+}
+
+/**
+ * How sure a predicted occurrence is, kept apart from live/upcoming status and from the event's data confidence.
+ * confirmed: fixed weekly or dated schedule · expected: follows the player's cycle week, which they have not confirmed ·
+ * unconfirmed: random, or an alternating week nobody has confirmed yet.
+ */
+export type ScheduleCertainty = 'confirmed' | 'expected' | 'unconfirmed';
+export function scheduleCertainty(e: GameEvent, cycleConfirmed: boolean): ScheduleCertainty {
+  if (e.cycleWeek === 'Random' || !e.days.length && !e.window) return 'unconfirmed';
+  if (e.fortnight && e.fortnight.anchorWeek === undefined) return 'unconfirmed';
+  if (!e.window && (e.cycleWeek === 'Ace Lord' || e.cycleWeek === 'Arms Race' || e.rotationWeek) && !cycleConfirmed) return 'expected';
+  return 'confirmed';
 }
 
 export function eventsOn(events: GameEvent[], d: Date, a: Anchors): GameEvent[] {
