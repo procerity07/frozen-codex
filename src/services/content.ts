@@ -37,7 +37,8 @@ export async function loadCodexRequests(): Promise<CodexRequest[]> {
   if (cachedCodex) return cachedCodex;
   try {
     // A list downloaded before this app version shipped is older than the built-in one: keep the built-in list.
-    const packVersion = Number((await getMeta('ota_version')) ?? 0);
+    // The list's own version is kept apart from the pack version: an older app may have skipped a list it could not read.
+    const packVersion = Number((await getMeta('ota_codex_version')) ?? 0);
     const raw = packVersion >= CODEX_PACK_VERSION ? await getMeta('ota_codex') : null;
     const parsed = raw ? parseManifest({ version: 1, packs: { codexRequests: JSON.parse(raw) } }).packs.codexRequests ?? [] : [];
     cachedCodex = parsed.length ? parsed : bundledCodex;
