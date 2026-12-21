@@ -408,7 +408,7 @@ export const gearInGame = [
   'In-game (2★ Leather Helmet): +1 → +2 takes 1% → 2% (power 3,000 → 13,000).',
   'In-game (4★ Compound Plate Armor): +7 → +8 takes 22.5% → 25.5% (power 235,000 → 285,000).',
   'In-game (5★ Purgatory Brand): +12 → +13 takes 71% → 80% (power 767,000 → 877,000).',
-  'In-game (6★ Godslayer): +16 → +17 takes 144% → 159% (power 1,596,000 → 1,856,000).',
+  'In-game (6★ Godslayer): +16 → +17 takes 144% → 159% (power 1,596,000 → 1,856,000); bar 150,000, i.e. 15,000 1★ Gear Essence, matching the table.',
 ];
 export const runeExtras = [
   { name: 'Unlock', detail: 'Runes unlock at Weapon Forge Lv. 8; Troop Runes at Lv. 15.' },

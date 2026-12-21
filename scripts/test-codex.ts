@@ -168,7 +168,7 @@ t('a newly confirmed level drops out, and a request with nothing left disappears
   assert.equal(after.length, before.length - 1, 'the +16/+17 request is gone');
 });
 t('requests replaced by specific ones keep "don\'t ask again" and sent history', () => {
-  const child = codexRequests.find((q) => q.id === 'enhance-gear-16-17')!;
+  const child = codexRequests.find((q) => q.id === 'enhance-gear-16')!;
   assert.equal(visible(child, dismiss(EMPTY_PREFS, 'enhance-gear', now, true), now), false, 'never-ask on the old id hides the new ones');
   assert.equal(visible(child, dismiss(EMPTY_PREFS, 'enhance-gear', now), now + DISMISS_DAYS * DAY + 1), true, 'a 7-day dismissal runs out');
   assert.equal(visible(child, markSubmitted(EMPTY_PREFS, 'enhance-gear', now), now), true, 'a send under the old id covered other levels');
@@ -177,9 +177,9 @@ t('requests replaced by specific ones keep "don\'t ask again" and sent history',
   for (const id of ['citadel-35-requirements', 'citadel-41-45-requirements', 'training-cost-stacking', 'sophia-new-questions', 'curio-ascension-unlocks']) assert.ok(codexRequests.some((q) => q.id === id), `${id} kept`);
 });
 t('equipment requests match the player\'s level for that kind only', () => {
-  const q = codexRequests.find((x) => x.id === 'enhance-gear-16-17')!;
+  const q = codexRequests.find((x) => x.id === 'enhance-gear-16')!;
   assert.equal(matches(q, { heroStars: {}, equipMaxByKind: { gear: 15 } }), true);
-  assert.equal(matches(q, { heroStars: {}, equipMaxByKind: { gear: 16 } }), true);
+  assert.equal(matches(q, { heroStars: {}, equipMaxByKind: { gear: 16 } }), false);
   assert.equal(matches(q, { heroStars: {}, equipMaxByKind: { gear: 20 } }), false);
   assert.equal(matches(q, { heroStars: {}, equipMaxByKind: { rune: 15 } }), false);
   assert.equal(matches(q, { heroStars: {}, equipMax: 15 }), false);
@@ -196,7 +196,7 @@ t('short lists show at most two of each series, lowest levels first', () => {
   assert.equal(family({ id: 'hero-skills-khaos' } as never), 'hero-skills');
   const v = varied(forYou(codexRequests, { citadel: 36, heroStars: { khaos: 5 }, equipMaxByKind: { gear: 15 } }, EMPTY_PREFS, now));
   assert.ok(v.filter((q) => family(q) === 'hero-bond-levels').length <= 2);
-  assert.ok(v.some((q) => q.id === 'enhance-gear-16-17'));
+  assert.ok(v.some((q) => q.id === 'enhance-gear-16'));
   assert.equal(v.filter((q) => family(q) === 'hero-bond-levels')[0]!.id, 'hero-bond-2-6');
 });
 t('an older downloaded request list never replaces the newer built-in one', () => {
