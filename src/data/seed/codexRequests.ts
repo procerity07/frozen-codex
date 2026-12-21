@@ -233,7 +233,7 @@ const fortnights: CodexRequest[] = events.filter((e) => e.fortnight && e.fortnig
 // wiki are not asked for again. Anyone who finds a mistake uses "Report a mistake" on the event or hero page.
 void heroSkills; void bonds; void glory;
 /** Data pack version this built-in list matches. A downloaded list from an older pack never replaces it. Bump with the pack. */
-export const CODEX_PACK_VERSION = 221;
+export const CODEX_PACK_VERSION = 222;
 
 export const codexRequests: CodexRequest[] = [...fixed, ...fortnights, ...scoring, ...enhance, ...ascend, ...bondReq, ...dragon, ...research_]
   .map((r) => ({ ...r, dataKeys: r.dataKeys ?? keysForId(r.id) }));
