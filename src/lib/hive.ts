@@ -954,7 +954,9 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     // Small hives: the ring round the gate first, then the spots closest to the gate and fort, so the hive stays compact.
     // With two rings round the gate a castle may sit half inside green when space is tight (never in the forest).
     const inHalf = (set: Set<number>, sl: { col: number; row: number }) => [0, 1].flatMap((i) => [0, 1].map((j) => set.has(key(sl.col + i, sl.row + j)))).filter(Boolean).length >= 2;
-    let pick0 = open.filter((sl) => (PAT.ring ? inHalf(cov, sl) : inCov(cov, sl)) || inCore(sl) || tier(sl) === 2).sort((p, q) => tier(p) - tier(q) || nearC(p) - nearC(q)).slice(0, want + 3);
+    // Wholly inside green first; spots only half inside are used only when there aren't enough.
+    const fullN = open.filter((sl) => inCov(cov, sl) || inCore(sl) || tier(sl) === 2).length;
+    let pick0 = open.filter((sl) => (PAT.ring && fullN < want + 3 ? inHalf(cov, sl) : inCov(cov, sl)) || inCore(sl) || tier(sl) === 2).sort((p, q) => tier(p) - tier(q) || (inCov(cov, p) ? 0 : 1) - (inCov(cov, q) ? 0 : 1) || nearC(p) - nearC(q)).slice(0, want + 3);
     // Away from the forest: grow the hive outwards from the gate and fort as one solid block, so no castle is left
     // stranded away from the rest (the ring round the gate first, then the spot touching the most chosen pieces).
     if (!byForest) {
@@ -1006,7 +1008,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     if (PAT.ring) for (let k = 0; k < Math.min(3, bSlots.length); k++) {
       if (inCov(cov, bSlots[k]!)) continue;
       const busy = new Set([...castleSlots, ...bSlots.slice(0, 3)]);
-      const to = slots.find((sl) => !busy.has(sl) && !used.has(sl) && !ring2(sl) && !forestTerr(sl) && inHalf(cov, sl) && !inCov(cov, sl));
+      const free = slots.filter((sl) => !busy.has(sl) && !used.has(sl) && !ring2(sl) && !forestTerr(sl) && inHalf(cov, sl)); const to = free.find((sl) => inCov(cov, sl)) ?? free[0];
       const j = castleSlots.findIndex((c) => !ring2(c) && inCov(cov, c));
       if (!to || j < 0) break;
       bSlots[k] = castleSlots[j]!; castleSlots[j] = to;
