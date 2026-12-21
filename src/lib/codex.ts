@@ -108,10 +108,20 @@ const humanise = (id: string) => id.replace(/-/g, ' ').replace(/^./, (c) => c.to
  * What became of something sent from this device. Still open under its own id: waiting for review. Completed, or
  * replaced by more specific requests after it was reviewed, or no longer asked for: confirmed (the data is in the app).
  */
-export function sentState(list: CodexRequest[], id: string): { request: CodexRequest; confirmed: boolean } {
+export function sentState(list: CodexRequest[], id: string): { request: CodexRequest; confirmed: boolean; partly?: boolean } {
   const own = list.find((r) => r.id === id);
   if (own && own.status !== 'done') return { request: own, confirmed: false };
   if (own) return { request: own, confirmed: true };
+  // A level range ("enhance-gear-16-17") where some levels were confirmed since: the rest is still asked for.
+  const m = id.match(/^(.*?)-(\d+)(?:-(\d+))?$/);
+  if (m) {
+    const [lo, hi] = [Number(m[2]), Number(m[3] ?? m[2])];
+    const rest = list.find((r) => {
+      const k = r.id.match(/^(.*?)-(\d+)(?:-(\d+))?$/);
+      return !!k && k[1] === m[1] && r.status !== 'done' && Number(k[2]) <= hi && Number(k[3] ?? k[2]) >= lo;
+    });
+    if (rest) return { request: rest, confirmed: false, partly: true };
+  }
   const heir = list.find((r) => r.legacyIds?.includes(id));
   const title = RETIRED_TITLES[id] ?? humanise(id);
   return { request: { id, category: heir?.category ?? 'Events', title, status: 'done', priority: 3, detail: '', where: '', capture: [], records: [], added: heir?.added ?? '' }, confirmed: true };

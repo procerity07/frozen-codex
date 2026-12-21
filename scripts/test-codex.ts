@@ -210,6 +210,8 @@ t('sent history: confirmed once completed, replaced or no longer asked for', () 
   const old = sentState(codexRequests, 'enhance-gear');
   assert.ok(old.confirmed && old.request.title === 'Gear Essence cost per Enhance level' && old.request.status === 'done', 'replaced request shows as confirmed under its own title');
   assert.ok(sentState(codexRequests, 'citadel-35-requirements').confirmed, 'completed request is confirmed');
-  assert.ok(sentState(codexRequests, 'enhance-gear-16-17').confirmed, 'levels confirmed since sending: confirmed');
+  const part = sentState(codexRequests, 'enhance-gear-16-17');
+  assert.ok(!part.confirmed && part.partly && part.request.id === 'enhance-gear-16', 'some levels confirmed since: thanked, rest still asked');
+  assert.ok(sentState(codexRequests, 'enhance-gear-17').confirmed, 'a level confirmed by someone else still counts');
 });
 console.log(`Build the Codex: ${n} tests passed`);
