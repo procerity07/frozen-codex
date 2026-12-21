@@ -11,7 +11,7 @@ import { ENHANCE_CONFIRMED } from './codexConfirmed';
 import { events } from './events';
 import { heroes } from './heroes';
 import { BOND_IN_GAME, bondGroups } from './heroSystems';
-import { citadelLevels, dragonExpToLevel, gloryBuildings } from './progression';
+import { citadelLevels, dragonExpToLevel, gloryBuildings, research } from './progression';
 
 const keys: string[] = [
   ...Object.entries(ENHANCE_CONFIRMED).flatMap(([kind, lv]) => Object.keys(lv).map((l) => enhanceKey(kind, Number(l)))),
@@ -20,6 +20,8 @@ const keys: string[] = [
   ...citadelLevels.map((c) => `citadel.${c.level}.requirements`),
   ...heroes.filter((h) => h.match3Skill || h.marchSkills?.length || h.civilSkills?.length).map((h) => `hero.${h.id}.skills`),
   ...bondGroups.map((b) => `bondGroup.${b.id}`),
+  // Research: verified (owner confirmed).
+  ...research.categories.map((c) => `research.${c.id}.levels`),
   ...gloryBuildings.map((g) => `glory.${g.building.toLowerCase().replace(/[^a-z]+/g, '-')}.stat`),
   // A scoring day counts once none of its item points is still an estimate.
   ...(Object.keys(bagDayLabels) as BagDayKey[]).filter((d) => !bagItems.some((i) => i.points[d] && !i.verifiedDays?.includes(d)))
