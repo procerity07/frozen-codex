@@ -11,3 +11,4 @@ dist/
 codex-evidence/
 
 __pycache__/
+qa/
