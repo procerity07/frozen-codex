@@ -4,6 +4,10 @@ An unofficial companion for *Puzzles & Chaos: Frozen Castle*, available as an An
 
 No account is needed. Your data stays on your device unless you choose to link devices.
 
+## Support
+
+Frozen Codex is free. If you find it useful, you can leave a tip on [Ko-fi](https://ko-fi.com/frozencodex).
+
 ## What's in it
 
 - **Heroes:** all 91 heroes with filters, your own roster (stars, level, enhancement, bond), and Hero Comparison to put heroes side by side.

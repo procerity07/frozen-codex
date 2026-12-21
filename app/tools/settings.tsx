@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Platform, Pressable, Switch, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { ShareAccount } from '@/components/domain/ShareAccount';
 import { TroopEmblem } from '@/components/ui';
 import type { TroopFocus } from '@/types/game';
 import Constants from 'expo-constants';
-import { Bell, Database, Download, Languages, RefreshCw, Smartphone, Sparkles, Upload, User } from 'lucide-react-native';
+import { Bell, Database, Download, Heart, Languages, RefreshCw, Smartphone, Sparkles, Upload, User } from 'lucide-react-native';
 import { palette, space, type } from '@/theme';
 import { TranslateCard } from '@/components/domain/TranslateCard';
 import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, Field, NumberField, Row, Screen, SectionHeader, Stat } from '@/components/ui';
@@ -318,6 +318,14 @@ export default function SettingsScreen() {
 
       <FeedbackCard />
       </CollapsibleSection>
+
+      {Platform.OS === 'web' ? (
+        <Card style={{ marginTop: space.lg }}>
+          <Text style={type.body}>Support Frozen Codex</Text>
+          <Text style={type.caption}>Frozen Codex is free. If you find it useful, you can leave a tip on Ko-fi.</Text>
+          <View style={{ marginTop: space.md }}><Button icon={Heart} variant="secondary" label="Tip on Ko-fi" onPress={() => { Linking.openURL('https://ko-fi.com/frozencodex').catch(() => undefined); }} /></View>
+        </Card>
+      ) : null}
 
       <Text style={[type.caption, { textAlign: 'center', marginTop: space.xl }]}>
         Frozen Codex {Constants.expoConfig?.version ?? ''} · Unofficial fan companion, not affiliated with 37GAMES.
