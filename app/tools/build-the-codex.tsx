@@ -6,18 +6,19 @@ import { palette, space, type } from '@/theme';
 import { Badge, Card, Chip, ChipRow, Field, Row, Screen, SectionHeader } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useDesktop } from '@/lib/layout';
-import { CODEX_CATEGORIES, findRequest, forYou, varied, mostWanted, openRequests, recentlyCompleted, SNOOZE_DAYS, STATUS_LABEL, type CodexCategory, type CodexRequest } from '@/lib/codex';
+import { CODEX_CATEGORIES, forYou, sentState, varied, mostWanted, openRequests, recentlyCompleted, SNOOZE_DAYS, STATUS_LABEL, type CodexCategory, type CodexRequest } from '@/lib/codex';
 import { CodexSubmitSheet, STATUS_COLOR, useCodex, useProfileHints } from '@/components/domain/BuildTheCodex';
 
-function RequestRow({ r, onPick, sent }: { r: CodexRequest; onPick: (r: CodexRequest) => void; sent?: string }) {
+function RequestRow({ r, onPick, sent, confirmed }: { r: CodexRequest; onPick: (r: CodexRequest) => void; sent?: string; confirmed?: boolean }) {
   return (
     <Pressable onPress={() => onPick(r)} accessibilityRole="button" style={({ pressed }) => [{ paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.border }, pressed && { opacity: 0.7 }]}>
       <Row gap={space.sm} style={{ alignItems: 'flex-start' }}>
         <Camera size={16} color={sent ? palette.textMuted : palette.cyan} style={{ marginTop: 2 }} />
         <View style={{ flex: 1 }}>
           <Text style={type.body}>{r.title}</Text>
-          <Text style={type.caption}>{r.category}{sent ? ` · sent ${sent.slice(0, 10)}, waiting for review` : ''}</Text>
-          <Text style={[type.caption, { marginTop: 2 }]}>{r.detail}{r.evidence ? ` ${r.evidence}` : ''}{r.verifiedOn ? ` Last checked ${r.verifiedOn}.` : ''}{r.variant ? ` Applies to: ${r.variant}.` : ''}</Text>
+          <Text style={type.caption}>{r.category}{sent ? ` · sent ${sent.slice(0, 10)}, ${confirmed ? 'confirmed' : 'waiting for review'}` : ''}</Text>
+          {confirmed ? <Text style={[type.caption, { marginTop: 2, color: palette.success }]}>Thank you! Your screenshots helped confirm this, and it is now in the app for everyone.</Text> : null}
+          {confirmed ? null : <Text style={[type.caption, { marginTop: 2 }]}>{r.detail}{r.evidence ? ` ${r.evidence}` : ''}{r.verifiedOn ? ` Last checked ${r.verifiedOn}.` : ''}{r.variant ? ` Applies to: ${r.variant}.` : ''}</Text>}
         </View>
         <Badge label={STATUS_LABEL[r.status]} color={STATUS_COLOR[r.status]} />
       </Row>
@@ -55,8 +56,8 @@ export default function BuildTheCodex() {
           {wanted.length ? <><SectionHeader title="Most wanted" subtitle="These would improve the app the most" /><Card style={{ paddingVertical: 0 }}>{wanted.map((r) => <RequestRow key={r.id} r={r} onPick={setPicked} />)}</Card></> : null}
           {sent.length ? (
             <>
-              <SectionHeader title="Sent from this device" subtitle="Sent is not the same as accepted: each is checked first" />
-              <Card style={{ paddingVertical: 0 }}>{sent.map(([id, at]) => { const r = findRequest(list, id); return r ? <RequestRow key={id} r={r} onPick={setPicked} sent={at} /> : null; })}</Card>
+              <SectionHeader title="Sent from this device" subtitle="Each is checked first, then marked confirmed once it is in the app" />
+              <Card style={{ paddingVertical: 0 }}>{sent.map(([id, at]) => { const { request, confirmed } = sentState(list, id); return <RequestRow key={id} r={request} onPick={confirmed ? () => undefined : setPicked} sent={at} confirmed={confirmed} />; })}</Card>
             </>
           ) : null}
           {done.length ? <><SectionHeader title="Recently completed" subtitle="Confirmed from player screenshots" /><Card style={{ paddingVertical: 0 }}>{done.map((r) => <RequestRow key={r.id} r={r} onPick={() => undefined} />)}</Card></> : null}

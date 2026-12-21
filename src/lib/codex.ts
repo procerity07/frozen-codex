@@ -96,6 +96,27 @@ export function visible(r: CodexRequest, p: CodexPrefs, now: number): boolean {
 }
 
 /** The request with this id, or the one that replaced it (for history sent under an old id). */
+/** Titles of requests that were replaced by more specific ones, for the sent history. */
+const RETIRED_TITLES: Record<string, string> = {
+  'enhance-gear': 'Gear Essence cost per Enhance level', 'enhance-rune': 'Rune Essence cost per Enhance level',
+  'enhance-totem': 'Totem Essence cost per Enhance level', 'enhance-holystone': 'Holystone Essence cost per Enhance level',
+  'hero-bond-levels': 'Hero Bond EXP per level', 'dragon-exp-levels': 'Dragon EXP per level',
+};
+const humanise = (id: string) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+
+/**
+ * What became of something sent from this device. Still open under its own id: waiting for review. Completed, or
+ * replaced by more specific requests after it was reviewed, or no longer asked for: confirmed (the data is in the app).
+ */
+export function sentState(list: CodexRequest[], id: string): { request: CodexRequest; confirmed: boolean } {
+  const own = list.find((r) => r.id === id);
+  if (own && own.status !== 'done') return { request: own, confirmed: false };
+  if (own) return { request: own, confirmed: true };
+  const heir = list.find((r) => r.legacyIds?.includes(id));
+  const title = RETIRED_TITLES[id] ?? humanise(id);
+  return { request: { id, category: heir?.category ?? 'Events', title, status: 'done', priority: 3, detail: '', where: '', capture: [], records: [], added: heir?.added ?? '' }, confirmed: true };
+}
+
 export const findRequest = (list: CodexRequest[], id: string) => list.find((r) => r.id === id) ?? list.find((r) => r.legacyIds?.includes(id));
 
 const byPriority = (a: CodexRequest, b: CodexRequest) => a.priority - b.priority || b.added.localeCompare(a.added) || a.id.localeCompare(b.id, 'en', { numeric: true });

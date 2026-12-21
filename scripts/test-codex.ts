@@ -1,6 +1,6 @@
 /** Build the Codex: matching, dismissals, snoozes, completion, metadata, image checks and pack validation. */
 import assert from 'node:assert/strict';
-import { checkImage, contextual, family, findRequest, varied, dismiss, DISMISS_DAYS, EMPTY_PREFS, forYou, homePick, markSubmitted, matches, mostWanted, openRequests, recentlyCompleted, snooze, statusConfidence, submissionMeta, visible, type CodexRequest } from '../src/lib/codex';
+import { sentState, checkImage, contextual, family, findRequest, varied, dismiss, DISMISS_DAYS, EMPTY_PREFS, forYou, homePick, markSubmitted, matches, mostWanted, openRequests, recentlyCompleted, snooze, statusConfidence, submissionMeta, visible, type CodexRequest } from '../src/lib/codex';
 import { CODEX_PACK_VERSION, codexRequests, upgradeTable, dragonExpToLevel } from '../src/data/seed';
 import { BOND_IN_GAME } from '../src/data/seed/heroSystems';
 import { ENHANCE_CONFIRMED, ENHANCE_MAX } from '../src/data/seed/codexConfirmed';
@@ -203,5 +203,13 @@ t('an older downloaded request list never replaces the newer built-in one', () =
   const m = JSON.parse(require('node:fs').readFileSync('data-pack/manifest.json', 'utf8'));
   assert.deepEqual(m.packs.codexRequests.map((r: { id: string }) => r.id), codexRequests.map((r) => r.id), 'run npm run pack');
   assert.ok(CODEX_PACK_VERSION <= m.version, 'CODEX_PACK_VERSION must not be ahead of the data pack');
+});
+t('sent history: confirmed once completed, replaced or no longer asked for', () => {
+  const open = codexRequests.find((q) => q.status !== 'done')!;
+  assert.equal(sentState(codexRequests, open.id).confirmed, false, 'still open: waiting for review');
+  const old = sentState(codexRequests, 'enhance-gear');
+  assert.ok(old.confirmed && old.request.title === 'Gear Essence cost per Enhance level' && old.request.status === 'done', 'replaced request shows as confirmed under its own title');
+  assert.ok(sentState(codexRequests, 'citadel-35-requirements').confirmed, 'completed request is confirmed');
+  assert.ok(sentState(codexRequests, 'enhance-gear-16-17').confirmed, 'levels confirmed since sending: confirmed');
 });
 console.log(`Build the Codex: ${n} tests passed`);
