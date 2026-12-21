@@ -137,9 +137,9 @@ const bonuses = obj<BuildBonuses>({
 const levels = rec(num(0, 1000));
 const citadel = obj<AppState['citadel']>({
   from: num(1, 100), to: num(1, 100), owned: rec(count, 50), bonuses: bonuses as Schema<BuildBonuses>,
-  buildingLevels: levels, equipLevels: levels, equipGoals: levels, pieceLevels: levels, pieceStars: rec(num(0, 10)), skipBuildings: bool, levelSet: bool,
+  buildingLevels: levels, equipLevels: levels, equipGoals: levels, pieceLevels: levels, pieceStars: rec(num(0, 10)), skipBuildings: bool, levelSet: bool, researchLevels: levels, researchGoals: levels, researchSpeedPct: num(0, 1000, false),
 }, { from: 15, to: 25, owned: {}, bonuses: { civilSpeedPct: 0, builderGearPct: 0, vipPct: 0, institutePct: 0, costReductionPct: 0 } },
-['buildingLevels', 'equipLevels', 'equipGoals', 'pieceLevels', 'pieceStars', 'skipBuildings', 'levelSet']);
+['buildingLevels', 'equipLevels', 'equipGoals', 'pieceLevels', 'pieceStars', 'skipBuildings', 'levelSet', 'researchLevels', 'researchGoals', 'researchSpeedPct']);
 const curio = obj<CurioChoice>({
   kind: oneOf(['exclusive', 'light'] as const), quality: oneOf(QUALITIES), stars: num(0, 10), enhancement: num(0, 100), equipped: bool,
 }, undefined, ['equipped']);

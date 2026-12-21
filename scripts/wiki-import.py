@@ -48,6 +48,12 @@ TOPICS = [
      "pages": {"Extreme Challenge": None}},
     {"id": "wiki-items", "title": "Items and Hero Cards", "tagline": "Every item by bag tab, and hero cards and shards",
      "pages": {"Items": None, "Hero Cards": None}},
+    {"id": "wiki-refinement", "title": "Refinement and Enhancement Master", "tagline": "Refinement Crest costs and troop bonuses for gear, runes, totems, draconic stones and glory, plus Enhancement Master",
+     "pages": {"Refinement": None, "Gear": ["Gear Enhancement Master", "Gear Refinement"], "Rune": ["Rune Enhancement Master", "Rune Refinement"], "Totem": ["Totem Enhancement Master", "Totem Refinement"], "Draconic Stone": ["Draconic Stone Refinement", "Shard Worth"], "Glory Level": ["Glory Refinement"]}},
+    {"id": "wiki-resource-sites", "title": "Resource Sites", "tagline": "Castle resource site costs and output, gathering heroes and avoiding attacks",
+     "pages": {"Castle Resource Sites": None, "Resource Sites": None}},
+    {"id": "wiki-limited-events", "title": "Horcrux, Valiant Conquest and Chaos Descends", "tagline": "How points work and the rewards in these limited events",
+     "pages": {"Horcrux": None, "Valiant Conquest": None, "Vengeful Chaos Descends": None}},
 ]
 CHARGE = {"very fast": "Very Fast", "fast": "Fast", "medium": "Medium", "slow": "Slow"}
 
@@ -144,7 +150,7 @@ def topic_sections(topic, P):
             continue
         found = False
         for sec, cols, rows in tables(P[page]["text"]):
-            if only is not None and sec.split(" > ")[0] not in only:
+            if only is not None and not any(part in only for part in sec.split(" > ")):
                 continue
             if not want(cols):
                 continue

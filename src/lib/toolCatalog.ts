@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, Gauge, Gift, LayoutGrid, Library, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Users } from 'lucide-react-native';
+import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, FlaskConical, Gauge, Gift, LayoutGrid, Library, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Users } from 'lucide-react-native';
 
 export interface Tool { label: string; sub: string; icon: LucideIcon; href: Href; keys?: string }
 export type WorkshopArt = 'kingdom-development' | 'royal-armoury' | 'heroes-formations' | 'alliance' | 'events' | 'item-codex' | 'knowledge-library' | 'time-calculator';
@@ -13,9 +13,10 @@ export const GROUPS: ToolGroup[] = [
     { label: "Sophia's Test", sub: 'Find quiz answers', icon: Brain, href: '/tools/sophia', keys: 'quiz question' },
     { label: 'My Alarms', sub: 'Event alarms and reminders', icon: Bell, href: '/tools/reminders', keys: 'notifications reminder' },
   ] },
-  { title: 'Kingdom Development', art: 'kingdom-development', blurb: 'Citadel Planner, Buildings, reference and Dragon', tools: [
+  { title: 'Kingdom Development', art: 'kingdom-development', blurb: 'Citadel Planner, Buildings, Research, reference and Dragon', tools: [
     { label: 'Citadel Planner', sub: 'Your next Citadel level: order, time and costs', icon: Castle, href: '/tools/citadel', keys: 'kingdom development upgrade resources cost growth citadel planner' },
     { label: 'Buildings', sub: 'Edit building levels, bulk updates and targets', icon: Building2, href: '/tools/buildings', keys: 'kingdom development upgrade levels growth my buildings' },
+    { label: 'Research', sub: 'Institute research costs, time and power to your goals', icon: FlaskConical, href: '/tools/research', keys: 'kingdom development institute research tech science economy combat defense apocalypse war rage contest formations unit tactics' },
     { label: 'Building reference', sub: 'Cost tables, descriptions and unlocks', icon: Library, href: '/progression?view=Citadel%20%26%20Buildings' as Href, keys: 'kingdom development citadel levels building costs growth table' },
     { label: 'Dragon & Glory', sub: 'Dragon, Draconic Stones, Lair cost cuts and Building Glory', icon: Flame, href: '/progression?view=Dragon%20%26%20Glory' as Href, keys: 'dragon draconic stones lair glory growth' },
   ] },

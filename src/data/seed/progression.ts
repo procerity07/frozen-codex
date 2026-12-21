@@ -118,6 +118,13 @@ import buildingCostsJson from './buildingCosts.json';
 /** Per-building upgrade rows from the wiki (base cost and time, before boosts). */
 export const buildingCosts = buildingCostsJson as unknown as Record<string, { level: number; cost: Record<string, number>; seconds: number | null; requires?: string }[]>;
 
+import researchJson from './research.json';
+/** Institute research: every item and level with cost, time (before speed bonuses), power and the Institute level needed.
+ *  From the game's data tables via a community calculator; not checked in-game by Frozen Codex. */
+export type ResearchLevel = { level: number; cost: Record<string, number>; seconds: number; power: number; institute: number; requires?: [string, number][] };
+export type ResearchItem = { id: string; name: string; category: string; levels: ResearchLevel[] };
+export const research = researchJson as unknown as { categories: { id: string; name: string }[]; items: ResearchItem[] };
+
 /** Citadel max level (raised from 40 to 45, in-game Dec 2026). */
 export const CITADEL_MAX = 45;
 

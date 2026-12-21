@@ -123,7 +123,8 @@ t('dates are real: added comes from the repository, no future or made-up updates
     if (m.contentVersion && m.contentVersion > 1) assert.ok(m.contentUpdated, `${m.id}: a new version needs its update date`);
   }
   // App-written guides may be revised as the app changes; community guides stay as their authors wrote them.
-  assert.deepEqual(recentlyUpdated().filter((e) => e.author.id !== 'frozen-codex').map((e) => e.guide.id), [], 'no community author has updated a guide yet');
+  // Wiki guides are re-imported from the wiki itself (scripts/wiki-import.py), so their updates are the wiki's own.
+  assert.deepEqual(recentlyUpdated().filter((e) => e.author.id !== 'frozen-codex' && e.author.id !== 'puzzles-chaos-wiki').map((e) => e.guide.id), [], 'no community author has updated a guide yet');
 });
 t('audience and playstyle labels quote the guide itself', () => {
   for (const e of c.entries) {

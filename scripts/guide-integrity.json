@@ -350,73 +350,94 @@
   "supportUrl": null
  },
  "wiki-troops": {
-  "hash": "deef4fc22647be0b39ce86a60bc16b8f52a71d6870cdf29a749c6180064dcade",
-  "version": 1,
+  "hash": "f8d8158be28939228a0931e6543986e2643be62327e4b73488206843e228646e",
+  "version": 2,
   "author": "Puzzles & Chaos Wiki",
-  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 19 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
   "supportUrl": null
  },
  "wiki-troop-boosts": {
-  "hash": "a5ef1b3cdcd0c80fc1fedde57807bb44d1faf1ed21bebda1a809ec021c84be40",
-  "version": 1,
+  "hash": "c9a376c3d2077dbcbafdbbedab03b689ec863e7dd67d62948163c8365c345e87",
+  "version": 2,
   "author": "Puzzles & Chaos Wiki",
-  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 19 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
   "supportUrl": null
  },
  "wiki-building-effects": {
-  "hash": "2c8a5925bf17c8505b9dc1fee95ea4e5ba82d9c7568e700c42f35e891ba0729a",
-  "version": 1,
+  "hash": "7fdb972146ca5814d5fa71720a70e52112a485ec890d004c8a69971210e4739e",
+  "version": 2,
   "author": "Puzzles & Chaos Wiki",
-  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 19 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
   "supportUrl": null
  },
  "wiki-monsters": {
-  "hash": "5a1395c406d4d5580e174868fdbe7783445b0642094e9fb96a303e8ae0d7b2e8",
-  "version": 1,
+  "hash": "dfa53eb6747e10a59b936134b891e8cb4a3e1b16400ce5793d7d34dadd940eb7",
+  "version": 2,
   "author": "Puzzles & Chaos Wiki",
-  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 19 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
   "supportUrl": null
  },
  "wiki-hero-level-up": {
-  "hash": "4c14f46882307dafc8191a42b5c81e2bd868454e0c2f5e20cf544b1dec631dd6",
-  "version": 1,
+  "hash": "7dce5e605ca518743389480423655e7025d4c6bec841169994a070e6039d67f5",
+  "version": 2,
   "author": "Puzzles & Chaos Wiki",
-  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 19 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
   "supportUrl": null
  },
  "wiki-vip-lord": {
-  "hash": "b27d924ec91734482c97ae8309ca4e054103125255491d683f37c12c2f09f284",
-  "version": 1,
+  "hash": "9826c3a4867c29ddbbdc6362a325b918a37429a652dd0354e58972951ce0aa39",
+  "version": 2,
   "author": "Puzzles & Chaos Wiki",
-  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 19 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
   "supportUrl": null
  },
  "wiki-achievements": {
-  "hash": "0419daba4381972dc9196d360b5aedbebfc3eccfa4c2ffe7953eac7372d6ff72",
-  "version": 1,
+  "hash": "fee71652af25175e70aa686b644b0da9d1f4111cbb91ce3c1c632cbce6ae11f9",
+  "version": 2,
   "author": "Puzzles & Chaos Wiki",
-  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 19 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
   "supportUrl": null
  },
  "wiki-new-player": {
-  "hash": "a98fe6d2be67979f2c33a6dcde4bc35c94187eb2b0b0daffcdc9f48e7c874cd3",
-  "version": 1,
+  "hash": "2ca9fbf28af6bcda953f719144449052646a6bd2011b3ed0449097b4b8cb33c4",
+  "version": 2,
   "author": "Puzzles & Chaos Wiki",
-  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 19 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
   "supportUrl": null
  },
  "wiki-extreme-challenge": {
-  "hash": "d26be5727963d877923d96a246e417081b0bb7cba6269227a629856228acc30f",
-  "version": 1,
+  "hash": "11d50428e3116a9c56ca70c7ff8466b6293e1ae153ba93c4ad149289ea4b0eb9",
+  "version": 2,
   "author": "Puzzles & Chaos Wiki",
-  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 19 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
   "supportUrl": null
  },
  "wiki-items": {
-  "hash": "685c9bd9dcb521a62d8043a197c1a8f353c35638c300bd2e6f5306e89a2baeb4",
+  "hash": "7af1c54bdd3231b3ca43a825e3e6cdd5e1397c1a7ae395bfa63822ae5bd54363",
+  "version": 2,
+  "author": "Puzzles & Chaos Wiki",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "supportUrl": null
+ },
+ "wiki-refinement": {
+  "hash": "5c943e0e31d788b68e316cf3ae8a0bb1fe10cd65696e98d18e6e0af0f39fba09",
   "version": 1,
   "author": "Puzzles & Chaos Wiki",
-  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 19 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "supportUrl": null
+ },
+ "wiki-resource-sites": {
+  "hash": "7c5b162687a9b146b8ed986d5eee474ad20d285c61a297f38a66a62f53c74788",
+  "version": 1,
+  "author": "Puzzles & Chaos Wiki",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
+  "supportUrl": null
+ },
+ "wiki-limited-events": {
+  "hash": "61870c767a3a0fda5c956999ea137d42b497d5b9290b59d5e7bff57266853709",
+  "version": 1,
+  "author": "Puzzles & Chaos Wiki",
+  "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back.",
   "supportUrl": null
  }
 }
