@@ -8,7 +8,7 @@ import { diffPlan, planAll, signature } from '../src/lib/notificationPlan';
 let fail = 0, checked = 0;
 const now = new Date('2026-12-14T03:00:00Z');
 const anchorSets = [{ aceLordAnchorWeek: 2900, rotationAnchorWeek: 2900 }, { aceLordAnchorWeek: 2901, rotationAnchorWeek: 2902 }];
-const rotational = events.filter((e) => e.cycleWeek === 'Ace Lord' || e.cycleWeek === 'Realm Expedition' || e.rotationWeek || e.window);
+const rotational = events.filter((e) => e.cycleWeek === 'Ace Lord' || e.cycleWeek === 'Arms Race' || e.rotationWeek || e.window);
 for (const a of anchorSets) {
   for (const e of events) {
     const starts = upcomingEventStarts(e, now, a, 56);

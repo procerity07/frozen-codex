@@ -50,7 +50,7 @@ export function twoWeekCalendar(start: Date, events: GameEvent[], a: Anchors) {
 
 /**
  * The event's real start times (UTC date + startUtc) from `now` over the next `days` days, using isEventOn,
- * so Ace Lord / Realm Expedition weeks, the 4-week rotation and dated festival windows are respected.
+ * so Ace Lord / Arms Race weeks (Realm Expedition runs every Arms Race week), the 4-week rotation and dated festival windows are respected.
  * A festival window gives its first day only (or its listed weekdays, when it has some).
  */
 export function upcomingEventStarts(e: GameEvent, now: Date, a: Anchors, days = 28): Date[] {
