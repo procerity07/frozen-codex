@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Link, router, usePathname, type Href } from 'expo-router';
 import Constants from 'expo-constants';
-import { CalendarDays, Castle, Crown, Download, House, LayoutGrid, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react-native';
+import { CalendarDays, Castle, Crown, Download, Heart, House, LayoutGrid, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
 import { AvatarPicker, ProfileAvatar } from '@/components/domain/ProfileAvatar';
@@ -95,6 +95,11 @@ export function DesktopSidebar({ compact }: { compact: boolean }) {
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 7, paddingHorizontal: compact ? 0 : space.md, justifyContent: compact ? 'center' : 'flex-start' }}>
             <Download size={15} color={palette.cyan} />
             {compact ? null : <Text style={[type.bodySecondary, { color: palette.cyan }]}>Get the Android app</Text>}
+          </Pressable>
+          <Pressable onPress={() => { window.open('https://ko-fi.com/frozencodex', '_blank'); }} accessibilityRole="link" accessibilityLabel="Support on Ko-fi"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 7, paddingHorizontal: compact ? 0 : space.md, justifyContent: compact ? 'center' : 'flex-start' }}>
+            <Heart size={15} color={palette.textMuted} />
+            {compact ? null : <Text style={type.bodySecondary}>Support on Ko-fi</Text>}
           </Pressable>
           <CollapseButton compact={compact} />
           {compact ? null : <Text style={[type.caption, { paddingHorizontal: space.md, marginTop: 4 }]}>{`Version ${Constants.expoConfig?.version ?? ''} · Fan-made`}</Text>}
