@@ -504,5 +504,7 @@ export interface DataManifest {
     shops?: Shop[];
     /** Build the Codex requests; replace the bundled list when present. */
     codexRequests?: import('@/lib/codex').CodexRequest[];
+    /** Verification registry: data keys whose value is verified and published. */
+    codexVerified?: string[];
   };
 }

@@ -6,19 +6,42 @@ import { palette, space, type } from '@/theme';
 import { Badge, Card, Chip, ChipRow, Field, Row, Screen, SectionHeader } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useDesktop } from '@/lib/layout';
-import { CODEX_CATEGORIES, forYou, sentState, varied, mostWanted, openRequests, recentlyCompleted, SNOOZE_DAYS, STATUS_LABEL, type CodexCategory, type CodexRequest } from '@/lib/codex';
-import { CodexSubmitSheet, STATUS_COLOR, useCodex, useProfileHints } from '@/components/domain/BuildTheCodex';
+import { CODEX_CATEGORIES, forYou, varied, mostWanted, openRequests, recentlyCompleted, SNOOZE_DAYS, STATUS_LABEL, type CodexCategory, type CodexRequest } from '@/lib/codex';
+import { CodexSubmitSheet, ContributionThanks, STATUS_COLOR, useCodex, useContributions, useProfileHints } from '@/components/domain/BuildTheCodex';
+import { contributionSummary, CONTRIBUTION_TEXT, isThanked, type Contribution } from '@/lib/contributions';
 
-function RequestRow({ r, onPick, sent, confirmed }: { r: CodexRequest; onPick: (r: CodexRequest) => void; sent?: string; confirmed?: boolean }) {
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = (iso: string) => { const d = new Date(iso); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const STATE_LINE: Record<Contribution['state'], string> = { waiting: 'Waiting for verification', partial: 'Partly confirmed', confirmed: 'Confirmed', related: 'Confirmed' };
+
+/** One sent contribution, in the same layout as a request row. */
+function ContributionRow({ c, onPick }: { c: Contribution; onPick: (r: CodexRequest) => void }) {
+  const thanked = isThanked(c);
+  const status = thanked ? 'done' as const : 'verify' as const;
+  return (
+    <Pressable onPress={() => { if (!thanked && c.open) onPick(c.open); }} disabled={thanked || !c.open} accessibilityRole={thanked || !c.open ? undefined : 'button'} style={({ pressed }) => [{ paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.border }, pressed && { opacity: 0.7 }]}>
+      <Row gap={space.sm} style={{ alignItems: 'flex-start' }}>
+        <Camera size={16} color={palette.textMuted} style={{ marginTop: 2 }} />
+        <View style={{ flex: 1 }}>
+          <Text style={type.body}>{c.title}</Text>
+          <Text style={type.caption}>{c.category} · Sent {day(c.sentAt)} · {STATE_LINE[c.state]}</Text>
+          <Text style={[type.caption, { marginTop: 2 }, c.state !== 'waiting' && { color: palette.success }]}>{CONTRIBUTION_TEXT[c.state]}</Text>
+        </View>
+        <Badge label={STATUS_LABEL[status]} color={STATUS_COLOR[status]} />
+      </Row>
+    </Pressable>
+  );
+}
+
+function RequestRow({ r, onPick, sent }: { r: CodexRequest; onPick: (r: CodexRequest) => void; sent?: string }) {
   return (
     <Pressable onPress={() => onPick(r)} accessibilityRole="button" style={({ pressed }) => [{ paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.border }, pressed && { opacity: 0.7 }]}>
       <Row gap={space.sm} style={{ alignItems: 'flex-start' }}>
         <Camera size={16} color={sent ? palette.textMuted : palette.cyan} style={{ marginTop: 2 }} />
         <View style={{ flex: 1 }}>
           <Text style={type.body}>{r.title}</Text>
-          <Text style={type.caption}>{r.category}{sent ? ` · sent ${sent.slice(0, 10)}, ${confirmed ? 'confirmed' : 'waiting for review'}` : ''}</Text>
-          {confirmed ? <Text style={[type.caption, { marginTop: 2, color: palette.success }]}>Thank you for sending this! The value is now confirmed and in the app for everyone.</Text> : null}
-          {confirmed ? null : <Text style={[type.caption, { marginTop: 2 }]}>{r.detail}{r.evidence ? ` ${r.evidence}` : ''}{r.verifiedOn ? ` Last checked ${r.verifiedOn}.` : ''}{r.variant ? ` Applies to: ${r.variant}.` : ''}</Text>}
+          <Text style={type.caption}>{r.category}{sent ? ` · sent ${sent.slice(0, 10)}, waiting for review` : ''}</Text>
+          <Text style={[type.caption, { marginTop: 2 }]}>{r.detail}{r.evidence ? ` ${r.evidence}` : ''}{r.verifiedOn ? ` Last checked ${r.verifiedOn}.` : ''}{r.variant ? ` Applies to: ${r.variant}.` : ''}</Text>
         </View>
         <Badge label={STATUS_LABEL[r.status]} color={STATUS_COLOR[r.status]} />
       </Row>
@@ -39,7 +62,8 @@ export default function BuildTheCodex() {
   const all = useMemo(() => openRequests(list).filter((r) => (cat === 'All' || r.category === cat) && (!q.trim() || `${r.title} ${r.detail} ${r.category} ${r.where}`.toLowerCase().includes(q.trim().toLowerCase()))), [list, cat, q]);
   const cats = CODEX_CATEGORIES.filter((c) => list.some((r) => r.category === c && r.status !== 'done'));
   const done = recentlyCompleted(list, now);
-  const sent = Object.entries(prefs.submitted).sort((a, b) => b[1].localeCompare(a[1]));
+  const { all: sent } = useContributions();
+  const tally = contributionSummary(sent);
   const snoozed = prefs.snoozeUntil > now;
 
   return (
@@ -50,6 +74,8 @@ export default function BuildTheCodex() {
         <Text style={[type.bodySecondary, { marginTop: 4 }]}>Built by a player. Improved by the community. Frozen Codex has no access to the game's data, so some numbers are missing or estimated. If you can open one of these screens, a screenshot helps everyone. No account needed, and every part of the app works the same whether you send anything or not.</Text>
       </Card>
 
+      <ContributionThanks onView={() => undefined} />
+
       <View style={desktop ? { flexDirection: 'row', gap: space.lg, alignItems: 'flex-start' } : undefined}>
         <View style={desktop ? { flex: 1, minWidth: 0 } : undefined}>
           {mine.length ? <><SectionHeader title="For you" subtitle="Matched to what you've recorded; you may not see every screen" /><Card style={{ paddingVertical: 0 }}>{mine.map((r) => <RequestRow key={r.id} r={r} onPick={setPicked} />)}</Card></> : null}
@@ -57,7 +83,15 @@ export default function BuildTheCodex() {
           {sent.length ? (
             <>
               <SectionHeader title="Sent from this device" subtitle="Each is checked first, then marked confirmed once it is in the app" />
-              <Card style={{ paddingVertical: 0 }}>{sent.map(([id, at]) => { const { request, confirmed } = sentState(list, id, prefs.sentTitles?.[id]); return <RequestRow key={id} r={request} onPick={confirmed ? () => undefined : setPicked} sent={at} confirmed={confirmed} />; })}</Card>
+              <Card style={{ paddingVertical: 0 }}>
+                <View accessible accessibilityLabel={`Your contributions: ${tally.submitted} submitted, ${tally.verified} verified, ${tally.waiting} awaiting verification`} style={{ flexDirection: 'row', gap: space.lg, paddingTop: space.sm, flexWrap: 'wrap' }}>
+                  {([['Submitted', tally.submitted], ['Verified', tally.verified], ['Awaiting verification', tally.waiting]] as const).map(([k, v]) => (
+                    <View key={k}><Text style={[type.body, { fontWeight: '700' }]}>{v}</Text><Text style={type.caption}>{k}</Text></View>
+                  ))}
+                </View>
+                <Text style={[type.caption, { paddingVertical: space.sm }]}>Thank you for helping improve Frozen Codex. Every contribution helps make the information more accurate for the entire community.</Text>
+                {sent.map((c) => <ContributionRow key={c.id} c={c} onPick={setPicked} />)}
+              </Card>
             </>
           ) : null}
           {done.length ? <><SectionHeader title="Recently completed" subtitle="Confirmed from player screenshots" /><Card style={{ paddingVertical: 0 }}>{done.map((r) => <RequestRow key={r.id} r={r} onPick={() => undefined} />)}</Card></> : null}

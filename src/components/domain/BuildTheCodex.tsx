@@ -8,7 +8,9 @@ import { palette, space, type } from '@/theme';
 import { Badge, BottomSheet, Button, Card, Row, Segmented } from '@/components/ui';
 import { BONUS_HINT, mayHaveBonuses, type ModifierContext } from '@/lib/modifiers';
 import { useAppStore } from '@/store/useAppStore';
-import { useCodexRequests } from '@/services/content';
+import { useCodexRequests, useVerified } from '@/services/content';
+import { getMeta } from '@/db/repo';
+import { contributions, markThanked, newlyVerified, sentRecord, type Contribution } from '@/lib/contributions';
 import { contextual, dismiss, EMPTY_PREFS, homePick, markSubmitted, snooze, STATUS_LABEL, type CodexRequest, type CodexStatus, type ProfileHints } from '@/lib/codex';
 import { SendInfo } from '@/components/domain/SendInfo';
 import { PIECE_BY_KEY } from '@/lib/armoury';
@@ -44,6 +46,31 @@ export function useCodex() {
   const prefs = useAppStore((s) => s.codexPrefs) ?? EMPTY_PREFS;
   const setPrefs = useAppStore((s) => s.setCodexPrefs);
   return { list, prefs, setPrefs };
+}
+
+/** This device's contributions, matched against the verification registry (bundled + downloaded). */
+export function useContributions(): { all: Contribution[]; fresh: Contribution[]; ack: () => void } {
+  const { list, prefs, setPrefs } = useCodex();
+  const verified = useVerified();
+  const all = useMemo(() => contributions(prefs, list, verified), [prefs, list, verified]);
+  const fresh = newlyVerified(all, prefs);
+  return { all, fresh, ack: () => setPrefs(markThanked(useAppStore.getState().codexPrefs ?? EMPTY_PREFS, fresh.map((c) => c.id))) };
+}
+
+/** One-time thank-you when contributions become verified. Shows once per contribution, grouped. */
+export function ContributionThanks({ onView }: { onView?: () => void }) {
+  const { fresh, ack } = useContributions();
+  if (!fresh.length) return null;
+  return (
+    <Card accent={palette.success} style={{ marginTop: space.md }}>
+      <Row gap={space.sm}><ScrollText size={18} color={palette.success} /><Text style={[type.heading, { flex: 1, color: palette.success }]}>Thank you for helping build Frozen Codex!</Text></Row>
+      <Text style={[type.body, { marginTop: 4 }]}>{fresh.length === 1 ? 'One of your contributions has' : `${fresh.length} of your contributions have`} now been verified and added to the Codex.</Text>
+      <Row gap={space.md} style={{ marginTop: space.sm, flexWrap: 'wrap' }}>
+        <Pressable onPress={() => { ack(); (onView ?? (() => router.push(CODEX_HREF)))(); }} accessibilityRole="link"><Row gap={2}><Text style={[type.caption, { color: palette.cyan }]}>View contributions</Text><ChevronRight size={12} color={palette.cyan} /></Row></Pressable>
+        <Pressable onPress={ack} accessibilityRole="button"><Text style={[type.caption, { color: palette.textMuted }]}>Dismiss</Text></Pressable>
+      </Row>
+    </Card>
+  );
 }
 
 /** The sheet that sends screenshots for one request. */
@@ -84,7 +111,11 @@ export function CodexSubmitSheet({ request, onClose }: { request: CodexRequest |
           </View>
         ) : null}
         {request.evidence ? <Text style={[type.caption, { color: palette.warning }]}>Current data: {request.evidence}</Text> : null}
-        <SendInfo page={request.title} request={request} bonus={bonusy ? { context: ctx, recorded: share ? recorded : undefined } : undefined} onDone={() => setPrefs(markSubmitted(prefs, request.id, Date.now(), request.title))} />
+        <SendInfo page={request.title} request={request} bonus={bonusy ? { context: ctx, recorded: share ? recorded : undefined } : undefined} onDone={() => {
+          const at = Date.now();
+          // Only a successful send gets here. The record keeps what is needed to recognise it later, even if the request changes.
+          getMeta('ota_version').catch(() => null).then((v) => setPrefs(markSubmitted(useAppStore.getState().codexPrefs ?? EMPTY_PREFS, request.id, at, sentRecord(request, at, Number(v ?? 0)))));
+        }} />
         <Text style={[type.caption, { color: palette.textMuted }]}>Sent screenshots go privately to the app maker and are never shown publicly. Nothing changes in the app until they've been checked.</Text>
       </View>
     </BottomSheet>
@@ -125,7 +156,10 @@ export function CodexHomeCard() {
   const { list, prefs, setPrefs } = useCodex();
   const hints = useProfileHints();
   const [open, setOpen] = useState(false);
+  const { fresh } = useContributions();
   const r = homePick(list, hints, prefs, Date.now());
+  // Newly verified contributions take this spot once, so returning players are thanked without a new section.
+  if (fresh.length) return <ContributionThanks />;
   if (!r) return null;
   const now = Date.now();
   return (

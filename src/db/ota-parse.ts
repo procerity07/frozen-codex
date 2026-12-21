@@ -203,6 +203,10 @@ export function validateShop(v: unknown): Shop {
 }
 
 /** A Build the Codex request from the data pack. */
+const DATA_KEY = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
+/** A permanent data key such as "gear.enhance.16.essence". */
+export const dataKey = (v: unknown, p: string): string => (typeof v === 'string' && DATA_KEY.test(v) ? v : fail(p, 'is not a data key'));
+
 export function validateCodexRequest(v: unknown): CodexRequest {
   const o = obj(v, 'request');
   const out: CodexRequest = {
@@ -229,6 +233,7 @@ export function validateCodexRequest(v: unknown): CodexRequest {
   const why = opt(o.why, (x) => str(x, 'why', { max: 400 })); if (why) out.why = why;
   const sh = opt(o.shots, (x) => str(x, 'shots', { max: 200 })); if (sh) out.shots = sh;
   if (o.noSpend === true) out.noSpend = true;
+  const dk = opt(o.dataKeys, (x) => arr(x, 'dataKeys', (y, q) => dataKey(y, q), 60)); if (dk?.length) out.dataKeys = dk;
   const lg = opt(o.legacyIds, (x) => arr(x, 'legacyIds', (y, q) => id(y, q), 10)); if (lg?.length) out.legacyIds = lg;
   const ac = opt(o.activity, (x) => oneOf(x, 'activity', ['building', 'research', 'training', 'healing', 'equipment', 'hero', 'event', 'other'] as const)); if (ac) out.activity = ac;
   return out;
@@ -278,6 +283,8 @@ export function parseManifest(raw: unknown): ParsedManifest {
   const sophia = parsePack(p.sophia, 'sophia', validateSophia, (q) => q.id, rejected); if (sophia) packs.sophia = sophia;
   const shops = parsePack(p.shops, 'shops', validateShop, (s) => s.id, rejected); if (shops) packs.shops = shops;
   const codex = parsePack(p.codexRequests, 'codexRequests', validateCodexRequest, (r) => r.id, rejected); if (codex) packs.codexRequests = codex;
+  // Verification registry: a list of data keys. Bad keys are skipped; the rest still count.
+  if (Array.isArray(p.codexVerified)) packs.codexVerified = p.codexVerified.filter((k): k is string => typeof k === 'string' && DATA_KEY.test(k)).slice(0, 20000);
   return {
     version: raw.version,
     publishedAt: typeof raw.publishedAt === 'string' ? raw.publishedAt : '',

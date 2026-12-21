@@ -1,6 +1,6 @@
 /** Game content that can be replaced by the online data pack without a new APK. */
 import { useEffect, useState } from 'react';
-import { CODEX_PACK_VERSION, codexRequests as bundledCodex, shops as bundledShops } from '@/data/seed';
+import { CODEX_PACK_VERSION, codexRequests as bundledCodex, codexVerified as bundledVerified, shops as bundledShops } from '@/data/seed';
 import type { CodexRequest } from '@/lib/codex';
 import { getMeta } from '@/db/repo';
 import { parseManifest } from '@/db/ota-parse';
@@ -46,6 +46,32 @@ export async function loadCodexRequests(): Promise<CodexRequest[]> {
     cachedCodex = bundledCodex;
   }
   return cachedCodex;
+}
+
+let cachedVerified: Set<string> | null = null;
+
+/**
+ * The verification registry: bundled keys plus any from downloaded packs. Keys are only ever added, so a contribution
+ * once recognised stays recognised (even if the value is later corrected).
+ */
+export async function loadVerified(): Promise<Set<string>> {
+  if (cachedVerified) return cachedVerified;
+  const set = new Set(bundledVerified);
+  try {
+    const raw = await getMeta('ota_codex_verified');
+    if (raw) for (const k of parseManifest({ version: 1, packs: { codexVerified: JSON.parse(raw) } }).packs.codexVerified ?? []) set.add(k);
+  } catch { /* bundled keys only */ }
+  cachedVerified = set;
+  return set;
+}
+
+/** Forget cached lists so the next read picks up a newly installed data pack. */
+export function resetCodexCache() { cachedCodex = null; cachedVerified = null; }
+
+export function useVerified(): Set<string> {
+  const [set, setSet] = useState<Set<string>>(cachedVerified ?? new Set(bundledVerified));
+  useEffect(() => { let alive = true; loadVerified().then((s) => { if (alive) setSet(s); }).catch(() => undefined); return () => { alive = false; }; }, []);
+  return set;
 }
 
 export function useCodexRequests(): CodexRequest[] {

@@ -1,3 +1,4 @@
+import { resetCodexCache } from '@/services/content';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import type { DataManifest } from '@/types/game';
@@ -44,6 +45,7 @@ export async function applyManifest(manifest: DataManifest | ParsedManifest): Pr
     if (shops) await put('ota_shops', JSON.stringify(shops));
     // Requests replace the stored list only when every one in the pack is valid (like shops).
     if (manifest.packs.codexRequests?.length && !('incomplete' in manifest && manifest.incomplete.includes('codexRequests'))) { await put('ota_codex', JSON.stringify(manifest.packs.codexRequests)); await put('ota_codex_version', String(manifest.version)); }
+    if (manifest.packs.codexVerified?.length) await put('ota_codex_verified', JSON.stringify(manifest.packs.codexVerified));
     await put('ota_version', String(manifest.version));
     await put('ota_synced_at', new Date().toISOString());
   });
@@ -80,6 +82,7 @@ async function runSync(url: string, force: boolean): Promise<SyncResult> {
       await setMeta('ota_rejected', JSON.stringify(manifest.rejected.slice(0, 50)));
     }
     const { skippedHeroes, ...counts } = await applyManifest(manifest);
+    resetCodexCache();
     await reloadLiveData();
     const skippedNote = skippedHeroes.length ? ` Kept newer local data for ${skippedHeroes.length} hero/event record${skippedHeroes.length === 1 ? '' : 's'}.` : '';
     const n = manifest.rejected.length;

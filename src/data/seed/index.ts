@@ -21,3 +21,4 @@ export const SEED_VERSION = 158;
 
 export * from './soulfice';
 export { codexRequests, CODEX_PACK_VERSION } from './codexRequests';
+export { codexVerified } from './codexVerified';
