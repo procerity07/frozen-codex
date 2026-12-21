@@ -52,6 +52,13 @@ for (const [name, dc, dr, k] of cases) t(`${name}, ${k} members`, () => {
 
 // Squeezed against the Hall of Might the planner falls back to a simpler layout. It may leave castles outside green
 // there (and says so), but every outpost it draws must be one the game lets you build: inside green, kept apart, at most 5.
+// Two castles deep all round the gate: nothing but castles within 4 tiles of it (up to 90 members).
+for (const [name, dc, dr, k] of [['forest north', -20, -15 - S, 90], ['forest east', 15, -20, 60], ['open far west', -150, -20, 30], ['mid south', -60, 60, 10]] as const) t(`${name}, ${k} members: two castles deep round the gate`, () => {
+  const lay = autoLayout(withMembers(k), box(dc, dr), 'all'); const P = lay.hive.pieces; const g = P.find((p) => p.kind === 'gate')!;
+  const inRing = P.filter((p) => p !== g && p.col + p.size > g.col - 4 && p.col < g.col + 7 && p.row + p.size > g.row - 4 && p.row < g.row + 7);
+  assert.deepEqual(inRing.filter((p) => p.kind !== 'member').map((p) => p.kind), []);
+});
+
 for (const k of [10, 35, 50, 100]) t(`beside the Hall of Might, ${k} members: outposts only inside green`, () => {
   const lay = autoLayout(withMembers(k), box(-20, -20), 'all');
   const r = rules(lay.hive, k);

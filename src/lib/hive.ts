@@ -537,7 +537,7 @@ const SPOT_RE = /^Spot (\d+)$/;
 /** A rectangle of plan tiles, inclusive of col0/row0 and exclusive of col1/row1. */
 export type Area = { col0: number; row0: number; col1: number; row1: number };
 export type LayoutWhat = 'all' | 'buildings' | 'castles';
-export type LayoutResult = { hive: Hive; castles: number; outposts: number; uncovered: number; short: number; ok: boolean; /** Castles that fit inside green in this layout, counting free spots (room to grow). */ room?: number };
+export type LayoutResult = { hive: Hive; castles: number; outposts: number; uncovered: number; short: number; ok: boolean; /** Castles that fit inside green in this layout, counting free spots (room to grow). */ room?: number; };
 
 /** Which way the gate should face: towards the Hall of Might when coordinates are set, otherwise the front of the screen. */
 function gateStep(h: Hive, cx: number, cy: number): [number, number] {
@@ -579,9 +579,10 @@ const PENTOMINOES: number[][][] = (() => {
  * Solver-found hive patterns, smallest first (no set width: each is as wide as its shape needs). Spots and outposts are
  * relative to the gate's top-left tile; the fort's too. The planner uses the first pattern with room for the alliance.
  */
-interface HivePattern { w: number; d: number; gu: number; gv: number; fort: [number, number]; out: [number, number][]; spots: [number, number][] }
+interface HivePattern { /** Two castles deep all round the gate kept for castles. */ ring?: boolean; w: number; d: number; gu: number; gv: number; fort: [number, number]; out: [number, number][]; spots: [number, number][] }
 const PATTERNS: HivePattern[] = [
-  /*BIG*/{ w: 28, d: 22, gu: 13, gv: 8, fort: [0, 5], out: [[-9,-4],[-6,0],[1,-4],[5,-1],[9,-3]], spots: [[-13,-8],[-13,-6],[-13,-4],[-13,-2],[-12,0],[-11,-8],[-11,-6],[-11,-4],[-11,-2],[-10,0],[-10,2],[-10,4],[-9,-8],[-9,-6],[-9,-4],[-9,-2],[-8,0],[-8,2],[-8,4],[-7,-8],[-7,-6],[-7,-4],[-7,-2],[-6,0],[-6,2],[-6,4],[-6,6],[-5,-8],[-5,-6],[-5,-4],[-5,-2],[-5,8],[-5,10],[-5,12],[-4,0],[-4,2],[-4,4],[-4,6],[-3,-8],[-3,-6],[-3,-4],[-3,-2],[-3,8],[-3,10],[-3,12],[-2,0],[-2,2],[-2,4],[-2,6],[-1,-8],[-1,-6],[-1,-4],[-1,-2],[-1,8],[-1,10],[-1,12],[0,3],[1,-8],[1,-6],[1,-4],[1,-2],[1,8],[1,10],[1,12],[2,3],[3,-7],[3,-5],[3,-3],[3,-1],[3,1],[3,5],[3,7],[3,9],[3,11],[4,3],[5,-7],[5,-5],[5,-3],[5,-1],[5,1],[5,5],[5,7],[5,9],[6,3],[7,-7],[7,-5],[7,-3],[7,-1],[7,1],[7,5],[7,7],[7,9],[8,3],[9,-7],[9,-5],[9,-3],[9,-1],[9,1],[11,-7],[11,-5],[11,-3],[11,-1],[11,1],[13,-7],[13,-5],[13,-3],[13,-1],[13,1]] },
+  /*TWO RINGS*/{ ring: true, w: 28, d: 22, gu: 13, gv: 8, fort: [0, 7], out: [[-9, -4], [-6, 0], [1, -4], [5, -1], [9, -3]], spots: [[-13, -8], [-13, -6], [-13, -4], [-13, -2], [-12, 0], [-11, -8], [-11, -6], [-11, -4], [-11, -2], [-10, 0], [-10, 2], [-10, 4], [-9, -8], [-9, -6], [-9, -4], [-9, -2], [-8, 0], [-8, 2], [-8, 4], [-7, -8], [-7, -6], [-7, -4], [-7, -2], [-6, 0], [-6, 2], [-6, 4], [-6, 6], [-5, -8], [-5, -6], [-5, -4], [-5, -2], [-5, 8], [-5, 10], [-5, 12], [-4, 0], [-4, 2], [-4, 4], [-4, 6], [-3, -8], [-3, -6], [-3, -4], [-3, -2], [-3, 8], [-3, 10], [-3, 12], [-2, 0], [-2, 2], [-2, 4], [-2, 6], [-1, -8], [-1, -6], [-1, -4], [-1, -2], [-1, 10], [-1, 12], [0, 3], [1, -8], [1, -6], [1, -4], [1, -2], [1, 10], [1, 12], [2, 3], [3, -7], [3, -5], [3, -3], [3, -1], [3, 1], [3, 5], [3, 7], [3, 9], [3, 11], [4, 3], [5, -7], [5, -5], [5, -3], [5, -1], [5, 1], [5, 5], [5, 7], [5, 9], [6, 3], [7, -7], [7, -5], [7, -3], [7, -1], [7, 1], [7, 5], [7, 7], [7, 9], [8, 3], [9, -7], [9, -5], [9, -3], [9, -1], [9, 1], [11, -7], [11, -5], [11, -3], [11, -1], [11, 1], [13, -7], [13, -5], [13, -3], [13, -1], [13, 1]] },
+  /*ONE RING*/{ w: 28, d: 22, gu: 13, gv: 8, fort: [0, 5], out: [[-9,-4],[-6,0],[1,-4],[5,-1],[9,-3]], spots: [[-13,-8],[-13,-6],[-13,-4],[-13,-2],[-12,0],[-11,-8],[-11,-6],[-11,-4],[-11,-2],[-10,0],[-10,2],[-10,4],[-9,-8],[-9,-6],[-9,-4],[-9,-2],[-8,0],[-8,2],[-8,4],[-7,-8],[-7,-6],[-7,-4],[-7,-2],[-6,0],[-6,2],[-6,4],[-6,6],[-5,-8],[-5,-6],[-5,-4],[-5,-2],[-5,8],[-5,10],[-5,12],[-4,0],[-4,2],[-4,4],[-4,6],[-3,-8],[-3,-6],[-3,-4],[-3,-2],[-3,8],[-3,10],[-3,12],[-2,0],[-2,2],[-2,4],[-2,6],[-1,-8],[-1,-6],[-1,-4],[-1,-2],[-1,8],[-1,10],[-1,12],[0,3],[1,-8],[1,-6],[1,-4],[1,-2],[1,8],[1,10],[1,12],[2,3],[3,-7],[3,-5],[3,-3],[3,-1],[3,1],[3,5],[3,7],[3,9],[3,11],[4,3],[5,-7],[5,-5],[5,-3],[5,-1],[5,1],[5,5],[5,7],[5,9],[6,3],[7,-7],[7,-5],[7,-3],[7,-1],[7,1],[7,5],[7,7],[7,9],[8,3],[9,-7],[9,-5],[9,-3],[9,-1],[9,1],[11,-7],[11,-5],[11,-3],[11,-1],[11,1],[13,-7],[13,-5],[13,-3],[13,-1],[13,1]] },
 ];
 
 export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?: number, opts: { lane?: boolean } = {}): LayoutResult {
@@ -658,7 +659,23 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   };
   const fail = (): LayoutResult => ({ hive: h, castles: 0, outposts: 0, uncovered: 0, short: want, ok: false });
 
-  if (what === 'all') { const b = blockLayout(); if (b) return b; }
+  // Two castles deep round the gate when everything still fits inside green; otherwise the one-ring pattern.
+  if (what === 'all') {
+    let best: LayoutResult | null = null; const taken0 = [...taken];
+    for (const pat of PATTERNS) {
+      if (pat.spots.length - pat.out.length < want + 3) continue;
+      out.length = 0; taken.clear(); taken0.forEach((k) => taken.add(k)); // each try starts from a clean map
+      const b = blockLayout(pat); if (!b) continue;
+      const bad = (x: LayoutResult) => {
+        const g = new Set<number>(); for (const ar of outpostAreas(x.hive)) for (let c = ar.col0; c <= ar.col1; c++) for (let r = ar.row0; r <= ar.row1; r++) g.add(c * 1000 + r);
+        return x.hive.pieces.filter((p) => !['gate', 'fort', 'outpost', 'blocked'].includes(p.kind) && [...Array(p.size * p.size).keys()].some((i) => !g.has((p.col + (i % p.size)) * 1000 + p.row + Math.floor(i / p.size)))).length;
+      };
+      if (!best || bad(b) < bad(best)) best = b;
+      if (!bad(b)) break;
+    }
+    if (best) return best;
+    out.length = 0; taken.clear(); taken0.forEach((k) => taken.add(k));
+  }
 
   /**
    * Full hive as a block, like a hand-drawn alliance plan (front = the forest, or the Hall side):
@@ -666,12 +683,11 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
    * in by castles on every side (the first, strongest names; never an outpost), and it never touches the fort. Placed in order of importance: fort, gate, outposts,
    * member castles, then gather / warehouse / hospital in the back corner. Castles are numbered row by row from the front.
    */
-  function blockLayout(): LayoutResult | null {
+  function blockLayout(PAT: HivePattern): LayoutResult | null {
     const gs = gateStep(h, (a.col0 + a.col1) / 2, (a.row0 + a.row1) / 2);
     const aw: [number, number] = [-gs[0], -gs[1]]; // away from the front
     const pp: [number, number] = [-aw[1], aw[0]]; // along the front
     const proj = (c: number, r: number, v: [number, number]) => c * v[0] + r * v[1];
-    const PAT = PATTERNS.find((p) => p.spots.length - p.out.length >= want + 3) ?? PATTERNS[PATTERNS.length - 1]!;
     const U = PAT.w;
     // Gate, fort and castle spots come from the chosen solver-found pattern. 3×3 pieces in a grid of 2×2 castles always
     // leave a few spare tiles; the patterns keep them on the outer edge, never inside the hive.
@@ -690,7 +706,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       // No spare tile may touch the gate or the castles that close it in (not even corner to corner).
       // Nothing may be left empty within 2 castles (4 tiles) of the gate.
       const nearGate = (u: number, v: number) => u >= G.u - 4 && u <= G.u + 6 && v >= G.v - 4 && v <= G.v + 6;
-      const cost = (u: number, v: number) => (nearGate(u, v) ? Infinity : v === 0 ? 5 : u === 0 || u === U - 1 || v === D - 1 ? 1 : besideSq(u, v, F) ? 2 : 10);
+      const cost = (u: number, v: number) => (besideSq(u, v, G) ? Infinity : nearGate(u, v) ? (PAT.ring ? 40 : Infinity) : v === 0 ? 5 : u === 0 || u === U - 1 || v === D - 1 ? 1 : besideSq(u, v, F) ? 2 : 10);
       let best = Infinity, bestSol: number[] | null = null, steps = 0; const cur: number[] = [];
       const rec = (i: number, c: number) => {
         if (++steps > 400000) return;
@@ -742,6 +758,8 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const forestTerr = (_sl: { col: number; row: number }) => false;
     const inCore = (sl: { u: number; v: number }) => sl.u + 1 >= G.u - 4 && sl.u <= G.u + 6 && sl.v + 1 >= G.v - 4 && sl.v <= G.v + 6;
     const byGate = (sl: { u: number; v: number }) => [0, 1].some((i) => [0, 1].some((j) => besideSq(sl.u + i, sl.v + j, G)));
+    // Two castles deep all round the gate stays castle space: no outposts or buildings within 4 tiles of it.
+    const ring2 = (sl: { u: number; v: number }) => byGate(sl) || (!!PAT.ring && sl.u + 1 >= G.u - 4 && sl.u <= G.u + 6 && sl.v + 1 >= G.v - 4 && sl.v <= G.v + 6);
     const cu = (G.u + F.u) / 2 + 1, cv = G.v + 1;
     const nearC = (sl: { u: number; v: number }) => (byForest ? Math.max(Math.abs(sl.u + 0.5 - cu) / 1.5, sl.v * 0.8) + (sl.v > cv + 2 ? 4 : 0) : Math.max(Math.abs(sl.u + 0.5 - cu) / 1.5, Math.abs(sl.v + 1 - cv))); // from the forest edge up, centred on the gate and fort
     // Order: the ring round the gate, the rest of the gate's clear zone, the forest rows, then outwards from the
@@ -763,7 +781,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       if (need.every((sl) => inCov(cov, sl))) break;
       let best: { sl: typeof slots[number]; g: number; d: number } | null = null;
       for (const sl of slots) {
-        if (used.has(sl) || byGate(sl) || forestTerr(sl) || !inCov(cov, sl)) continue; // never beside the gate; only inside green
+        if (used.has(sl) || ring2(sl) || forestTerr(sl) || !inCov(cov, sl)) continue; // never beside the gate; only inside green
         // Green with this outpost added, tested tile by tile without copying the set.
         const inT = (c: number, r: number) => cov.has(key(c, r)) || (c >= sl.col - before && c <= sl.col + after && r >= sl.row - before && r <= sl.row + after && !otherAt(h, c, r));
         let g = 0; for (const x of need) if (x !== sl && !inCov(cov, x) && inT(x.col, x.row) && inT(x.col + 1, x.row) && inT(x.col, x.row + 1) && inT(x.col + 1, x.row + 1)) g++;
@@ -850,7 +868,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
         for (let pass = 0; pass < 8; pass++) {
           let better = false;
           for (let i = 0; i < c.length; i++) for (const sl of slots) {
-            if (c.includes(sl) || byGate(sl) || forestTerr(sl)) continue;
+            if (c.includes(sl) || ring2(sl) || forestTerr(sl)) continue;
             const trial = c.map((x, j) => (j === i ? sl : x)); const sc = evalSet(trial);
             if (sc > sc0) { c = trial; sc0 = sc; better = true; }
           }
@@ -861,7 +879,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       // Start from the greedy pick and from a few spread-out patterns (corners round the fort, front and back),
       // and keep the best: one start alone can get stuck leaving a front-row gap.
       const vMax = Math.max(...slots.map((x) => x.v));
-      const nearest = (fu: number, fv: number) => slots.filter((x) => !byGate(x) && !forestTerr(x)).reduce((m, x) => (Math.hypot(x.u - fu * U, x.v - fv * vMax) < Math.hypot(m.u - fu * U, m.v - fv * vMax) ? x : m));
+      const nearest = (fu: number, fv: number) => slots.filter((x) => !ring2(x) && !forestTerr(x)).reduce((m, x) => (Math.hypot(x.u - fu * U, x.v - fv * vMax) < Math.hypot(m.u - fu * U, m.v - fv * vMax) ? x : m));
       const seeds = [
         placed.map((p) => slots.find((sl) => sl.col === p.col && sl.row === p.row)!).filter(Boolean),
         [[0.15, 0.1], [0.85, 0.1], [0.15, 0.85], [0.85, 0.85], [0.5, 1]],
@@ -877,7 +895,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       for (let k = 0; k < 24; k++) {
         const sd: typeof slots = []; const t = new Set(baseCov);
         for (let n = 0; n < nOut; n++) {
-          const ok = slots.filter((sl) => !sd.includes(sl) && !byGate(sl) && inCov(t, sl));
+          const ok = slots.filter((sl) => !sd.includes(sl) && !ring2(sl) && inCov(t, sl));
           if (!ok.length) break;
           const far = ok.map((sl) => ({ sl, w: Math.abs(sl.u - G.u) + Math.abs(sl.v - G.v) + rnd() * 10 })).sort((a, b) => b.w - a.w);
           const sl = far[Math.floor(rnd() * Math.min(4, far.length))]!.sl; sd.push(sl); coverAt(t, sl.col, sl.row);
@@ -891,7 +909,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
           for (const b of beam) {
             const t = new Set(baseCov); b.forEach((o) => coverAt(t, o.col, o.row));
             for (const sl of slots) {
-              if (b.includes(sl) || byGate(sl) || !inCov(t, sl)) continue;
+              if (b.includes(sl) || ring2(sl) || !inCov(t, sl)) continue;
               const s2 = [...b, sl]; const id = s2.map((x) => x.col * 1000 + x.row).sort().join();
               if (seen.has(id)) continue; seen.add(id); next.push({ s: s2, sc: evalSet(s2) });
             }
@@ -899,6 +917,19 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
           beam = next.sort((a, b) => b.sc - a.sc).slice(0, 10).map((x) => x.s);
         }
         beam.forEach((b) => b.length === nOut && seeds.push(b)); }
+      // Outposts on the corners and edges of the green: each next one goes where it adds the most new ground
+      // (not forest), trying several first picks.
+      { const gain = (t: Set<number>, sl: typeof slots[number]) => { let g = 0; for (let c = sl.col - before; c <= sl.col + after; c++) for (let r = sl.row - before; r <= sl.row + after; r++) if (!t.has(key(c, r)) && !fz(c, r)) g++; return g; };
+        const first = slots.filter((sl) => !ring2(sl) && !forestTerr(sl) && inCov(baseCov, sl)).sort((p, q) => gain(baseCov, q) - gain(baseCov, p)).slice(0, 8);
+        for (const f0 of first) {
+          const sd = [f0]; const t = new Set(baseCov); coverAt(t, f0.col, f0.row);
+          while (sd.length < nOut) {
+            const ok = slots.filter((sl) => !sd.includes(sl) && !ring2(sl) && !forestTerr(sl) && inCov(t, sl) && sd.every((o) => Math.max(Math.abs(o.u - sl.u), Math.abs(o.v - sl.v)) > 2));
+            if (!ok.length) break;
+            const nx = ok.reduce((m, x) => (gain(t, x) > gain(t, m) ? x : m)); sd.push(nx); coverAt(t, nx.col, nx.row);
+          }
+          if (sd.length === nOut) seeds.push(sd);
+        } }
       { const po = PAT.out.map(([u, v]) => slots.find((sl) => sl.u === G.u + u && sl.v === G.v + v)).filter((x): x is typeof slots[number] => !!x);
         if (po.length === nOut) seeds.push(po); }
       seeds.splice(0, seeds.length, ...seeds.filter((sd) => sd.length === nOut && evalSet(sd) > -Infinity));
@@ -950,20 +981,20 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
         if (above) { pick0 = pick0.map((p) => (p === above ? hole : p)); moved = true; }
       }
     }
-    const backFirst = pick0.filter((sl) => !byGate(sl)).sort((p, q) => q.v - p.v || Math.abs(p.u + 1 - U / 2) - Math.abs(q.u + 1 - U / 2)); // back row, middle first: the buildings stay together
+    const backFirst = pick0.filter((sl) => !ring2(sl)).sort((p, q) => q.v - p.v || Math.abs(p.u + 1 - U / 2) - Math.abs(q.u + 1 - U / 2)); // back row, middle first: the buildings stay together
     // Keep the three buildings side by side: the first back spot, then the spots nearest to it.
     const b0 = backFirst[0];
     const backNear = b0 ? [b0, ...backFirst.slice(1).filter((sl) => sl.v >= b0.v - 2).sort((p, q) => (Math.abs(p.v - b0.v) * 1.5 + Math.abs(p.u - b0.u)) - (Math.abs(q.v - b0.v) * 1.5 + Math.abs(q.u - b0.u))), ...backFirst.slice(1).filter((sl) => sl.v < b0.v - 2)] : backFirst;
     const forBuildings = backNear.slice(0, Math.max(0, pick0.length - want));
-    const pick = pick0.filter((sl) => !forBuildings.includes(sl));
+    const pick = pick0.filter((sl) => !forBuildings.includes(sl)).slice(0, want);
     const extra = outside.filter((sl) => !must.includes(sl)).slice(0, Math.max(0, want - pick.length));
     // The first (strongest) names go right round the gate, on every side; then row by row from the front.
     const castleSlots = [...pick, ...extra].sort((p, q) => (byGate(q) ? 1 : 0) - (byGate(p) ? 1 : 0) || frontOrder(p, q));
     // Buildings never in the front rows: swap any such spot with the back-most castle.
-    const bSlots = [...[...forBuildings].sort((p, q) => q.v - p.v), ...slots.filter((sl) => !castleSlots.includes(sl) && !forBuildings.includes(sl) && !used.has(sl)).sort((p, q) => (inCov(cov, q) ? 1 : 0) - (inCov(cov, p) ? 1 : 0) || q.v - p.v)].slice(0, 3);
+    const bSlots = [...[...forBuildings].sort((p, q) => q.v - p.v), ...slots.filter((sl) => !ring2(sl) && !castleSlots.includes(sl) && !forBuildings.includes(sl) && !used.has(sl)).sort((p, q) => (inCov(cov, q) ? 1 : 0) - (inCov(cov, p) ? 1 : 0) || q.v - p.v)].slice(0, 3);
     for (const [k, b] of bSlots.entries()) {
       if (b.v >= 4) continue;
-      const j = castleSlots.reduce((m, c, i) => (!byGate(c) && c.v >= 4 && (m < 0 || c.v > castleSlots[m]!.v) ? i : m), -1);
+      const j = castleSlots.reduce((m, c, i) => (!byGate(c) && !ring2(c) && c.v >= 4 && (m < 0 || c.v > castleSlots[m]!.v) ? i : m), -1);
       if (j >= 0) { const c = castleSlots[j]!; castleSlots[j] = b; bSlots[k] = c; }
     }
     castleSlots.sort((p, q) => (byGate(q) ? 1 : 0) - (byGate(p) ? 1 : 0) || frontOrder(p, q));
