@@ -13,6 +13,7 @@ function rules(h: Hive, want: number) {
   const P = h.pieces; const g = new Set<number>();
   for (const a of outpostAreas(h)) for (let c = a.col0; c <= a.col1; c++) for (let r = a.row0; r <= a.row1; r++) g.add(key(c, r));
   const inG = (p: { col: number; row: number; size: number }) => { for (let c = 0; c < p.size; c++) for (let r = 0; r < p.size; r++) if (!g.has(key(p.col + c, p.row + r))) return false; return true; };
+  const half = (p: { col: number; row: number; size: number }) => { let n = 0; for (let c = 0; c < p.size; c++) for (let r = 0; r < p.size; r++) if (g.has(key(p.col + c, p.row + r))) n++; return n * 2 >= p.size * p.size; };
   const ops = P.filter((p) => p.kind === 'outpost'); const gate = P.find((p) => p.kind === 'gate'); const fort = P.find((p) => p.kind === 'fort');
   const touch = (a: typeof P[number], b: typeof P[number]) => a.col <= b.col + b.size && b.col <= a.col + a.size && a.row <= b.row + b.size && b.row <= a.row + a.size;
   return {
@@ -20,7 +21,8 @@ function rules(h: Hive, want: number) {
     gateAndFort: !!gate && !!fort,
     fortNotTouchingGate: !!gate && !!fort && !touch(gate, fort),
     noOutpostBesideGate: !!gate && ops.every((o) => !touch(o, gate)),
-    allInGreen: P.filter((p) => !['gate', 'fort', 'outpost', 'blocked'].includes(p.kind)).every(inG),
+    // Buildings wholly inside green; a castle at least half inside (allowed when space is tight).
+    allInGreen: P.filter((p) => !['gate', 'fort', 'outpost', 'blocked'].includes(p.kind)).every((p) => (p.kind === 'member' ? half(p) : inG(p))),
     nothingInForest: P.every((p) => !inForest(h, p.col, p.row, p.size)),
     outpostsApart: ops.every((p, a) => ops.every((q, b) => b <= a || Math.max(Math.abs(p.col - q.col), Math.abs(p.row - q.row)) > 2)),
     outpostLimit: ops.length <= MAX_OUTPOSTS,

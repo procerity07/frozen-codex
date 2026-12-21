@@ -504,7 +504,10 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
     const inF = (p: { col: number; row: number; size: number }) => p.col - hc <= 20 && p.col + p.size - 1 - hc >= -20 && p.row - hr <= 20 && p.row + p.size - 1 - hr >= -20;
     ok(lay.ok && lay.hive.pieces.length > 10 && !lay.hive.pieces.some(inF), 'auto layout next to the forest keeps every piece out of it');
     { const g = outpostAreas(lay.hive); let f = 0; for (const a of g) for (let c = a.col0; c <= a.col1; c++) for (let r = a.row0; r <= a.row1; r++) if (inForest(lay.hive, c, r, 1)) f++;
-      ok(f === 0 && lay.uncovered === 0, `auto layout beside the forest: green territory stops at the forest edge and covers every castle (forest tiles ${f}, uncovered ${lay.uncovered})`); }
+      // A castle may sit half inside green when space is tight, never less.
+      const gs = new Set<number>(); for (const a of g) for (let c = a.col0; c <= a.col1; c++) for (let r = a.row0; r <= a.row1; r++) gs.add(c * 1000 + r);
+      const out = lay.hive.pieces.filter((p) => p.kind === 'member' && [0, 1].flatMap((i) => [0, 1].map((j) => gs.has((p.col + i) * 1000 + p.row + j))).filter(Boolean).length < 2).length;
+      ok(f === 0 && out === 0, `auto layout beside the forest: green territory stops at the forest edge and covers every castle at least half (forest tiles ${f}, outside ${out})`); }
     const saved = JSON.parse(JSON.stringify(w)); saved.pieces = [{ id: 'old', kind: 'member', col: hc + 10, row: hr + 10, size: 2, name: 'Lost' }];
     const mv = migrateHive(saved).pieces.find((p) => p.name === 'Lost');
     ok(!!mv && !inF(mv), 'a castle saved in the forest moves out to the grass, not lost');

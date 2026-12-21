@@ -663,12 +663,13 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
   if (what === 'all') {
     let best: LayoutResult | null = null; const taken0 = [...taken];
     for (const pat of PATTERNS) {
-      if (pat.spots.length - pat.out.length < want + 3) continue;
+      if (!pat.ring && pat.spots.length - pat.out.length < want + 3) continue; // the tiling adds spots past the pattern when needed
       out.length = 0; taken.clear(); taken0.forEach((k) => taken.add(k)); // each try starts from a clean map
       const b = blockLayout(pat); if (!b) continue;
       const bad = (x: LayoutResult) => {
         const g = new Set<number>(); for (const ar of outpostAreas(x.hive)) for (let c = ar.col0; c <= ar.col1; c++) for (let r = ar.row0; r <= ar.row1; r++) g.add(c * 1000 + r);
-        return x.hive.pieces.filter((p) => !['gate', 'fort', 'outpost', 'blocked'].includes(p.kind) && [...Array(p.size * p.size).keys()].some((i) => !g.has((p.col + (i % p.size)) * 1000 + p.row + Math.floor(i / p.size)))).length;
+        // Buildings wholly inside green; a castle at least half inside.
+        return x.hive.pieces.filter((p) => { if (['gate', 'fort', 'outpost', 'blocked'].includes(p.kind)) return false; const n = [...Array(p.size * p.size).keys()].filter((i) => g.has((p.col + (i % p.size)) * 1000 + p.row + Math.floor(i / p.size))).length; return p.kind === 'member' ? n * 2 < p.size * p.size : n < p.size * p.size; }).length;
       };
       if (!best || bad(b) < bad(best)) best = b;
       if (!bad(b)) break;
@@ -951,7 +952,9 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     // Castles round the gate and along the front are always filled (no holes there), inside territory or not.
     const must = open.filter((sl) => inCore(sl) || sl.v < 4);
     // Small hives: the ring round the gate first, then the spots closest to the gate and fort, so the hive stays compact.
-    let pick0 = open.filter((sl) => inCov(cov, sl) || inCore(sl) || tier(sl) === 2).sort((p, q) => tier(p) - tier(q) || nearC(p) - nearC(q)).slice(0, want + 3);
+    // With two rings round the gate a castle may sit half inside green when space is tight (never in the forest).
+    const inHalf = (set: Set<number>, sl: { col: number; row: number }) => [0, 1].flatMap((i) => [0, 1].map((j) => set.has(key(sl.col + i, sl.row + j)))).filter(Boolean).length >= 2;
+    let pick0 = open.filter((sl) => (PAT.ring ? inHalf(cov, sl) : inCov(cov, sl)) || inCore(sl) || tier(sl) === 2).sort((p, q) => tier(p) - tier(q) || nearC(p) - nearC(q)).slice(0, want + 3);
     // Away from the forest: grow the hive outwards from the gate and fort as one solid block, so no castle is left
     // stranded away from the rest (the ring round the gate first, then the spot touching the most chosen pieces).
     if (!byForest) {
@@ -981,13 +984,13 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
         if (above) { pick0 = pick0.map((p) => (p === above ? hole : p)); moved = true; }
       }
     }
-    const backFirst = pick0.filter((sl) => !ring2(sl)).sort((p, q) => q.v - p.v || Math.abs(p.u + 1 - U / 2) - Math.abs(q.u + 1 - U / 2)); // back row, middle first: the buildings stay together
+    const backFirst = pick0.filter((sl) => !ring2(sl)).sort((p, q) => (inCov(cov, q) ? 1 : 0) - (inCov(cov, p) ? 1 : 0) || q.v - p.v || Math.abs(p.u + 1 - U / 2) - Math.abs(q.u + 1 - U / 2)); // back row, middle first: the buildings stay together
     // Keep the three buildings side by side: the first back spot, then the spots nearest to it.
     const b0 = backFirst[0];
     const backNear = b0 ? [b0, ...backFirst.slice(1).filter((sl) => sl.v >= b0.v - 2).sort((p, q) => (Math.abs(p.v - b0.v) * 1.5 + Math.abs(p.u - b0.u)) - (Math.abs(q.v - b0.v) * 1.5 + Math.abs(q.u - b0.u))), ...backFirst.slice(1).filter((sl) => sl.v < b0.v - 2)] : backFirst;
     const forBuildings = backNear.slice(0, Math.max(0, pick0.length - want));
     const pick = pick0.filter((sl) => !forBuildings.includes(sl)).slice(0, want);
-    const extra = outside.filter((sl) => !must.includes(sl)).slice(0, Math.max(0, want - pick.length));
+    const extra = outside.filter((sl) => !must.includes(sl) && !forestTerr(sl)).sort((p, q) => (inHalf(cov, q) ? 1 : 0) - (inHalf(cov, p) ? 1 : 0)).slice(0, Math.max(0, want - pick.length)); // half inside green first
     // The first (strongest) names go right round the gate, on every side; then row by row from the front.
     const castleSlots = [...pick, ...extra].sort((p, q) => (byGate(q) ? 1 : 0) - (byGate(p) ? 1 : 0) || frontOrder(p, q));
     // Buildings never in the front rows: swap any such spot with the back-most castle.
@@ -998,6 +1001,16 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
       if (j >= 0) { const c = castleSlots[j]!; castleSlots[j] = b; bSlots[k] = c; }
     }
     castleSlots.sort((p, q) => (byGate(q) ? 1 : 0) - (byGate(p) ? 1 : 0) || frontOrder(p, q));
+    // Tight on space (two rings): a building with no spot wholly inside green takes a castle's spot that is,
+    // and that castle moves to a free spot at least half inside green (never in the forest or the rings).
+    if (PAT.ring) for (let k = 0; k < Math.min(3, bSlots.length); k++) {
+      if (inCov(cov, bSlots[k]!)) continue;
+      const busy = new Set([...castleSlots, ...bSlots.slice(0, 3)]);
+      const to = slots.find((sl) => !busy.has(sl) && !used.has(sl) && !ring2(sl) && !forestTerr(sl) && inHalf(cov, sl) && !inCov(cov, sl));
+      const j = castleSlots.findIndex((c) => !ring2(c) && inCov(cov, c));
+      if (!to || j < 0) break;
+      bSlots[k] = castleSlots[j]!; castleSlots[j] = to;
+    }
     castleSlots.forEach((sl, i) => { used.add(sl); add('member', sl.col, sl.row, names[i] ?? spotName(keptMembers.length + i + 1)); });
     // Gather, warehouse and hospital last: the back corner of the block, inside territory where possible.
     const rest = bSlots.filter((sl) => !used.has(sl));
