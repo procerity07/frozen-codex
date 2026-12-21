@@ -28,7 +28,7 @@ const TYPE_CAT: Record<string, CodexRequest['category']> = { gear: 'Equipment', 
 
 const fixed: CodexRequest[] = [
   {
-    id: 'citadel-35-requirements', category: 'Citadel', title: 'Citadel Lv. 34 → 35: upgrade requirements', activity: 'building', status: 'conflict', priority: 1,
+    id: 'citadel-35-requirements', category: 'Citadel', title: 'Citadel Lv. 34 → 35: upgrade requirements', activity: 'building', status: 'done', priority: 1,
     detail: 'Two sources disagree on which buildings Citadel Lv. 35 needs at Lv. 34.',
     evidence: 'Wiki: Wall, Dragon Lair, Wishing Pool. Earlier player table: Wall, Wishing Pool, Posthouse.',
     why: 'The Citadel Planner uses this list to tell you what to build first.',
@@ -38,7 +38,7 @@ const fixed: CodexRequest[] = [
     records: ['citadel', 'citadel:35'], match: { citadelMin: 34, citadelMax: 34 }, added: ADDED,
   },
   {
-    id: 'citadel-41-45-requirements', category: 'Citadel', title: 'Citadel Lv. 41–45: upgrade requirements and costs', activity: 'building', status: 'verify', priority: 2,
+    id: 'citadel-41-45-requirements', category: 'Citadel', title: 'Citadel Lv. 41–45: upgrade requirements and costs', activity: 'building', status: 'done', priority: 2,
     detail: 'Requirements and costs for Citadel Lv. 41 to 45 come from community tables and have not been seen in a screenshot.',
     why: 'The Citadel Planner and Buildings use these to plan the late game.',
     where: 'Tap your Citadel → Upgrade, at Citadel Lv. 40 to 44. Any one of these levels helps.',
@@ -145,7 +145,6 @@ const dragonReq = (levels: number[], status: CodexRequest['status'], detail: str
 }));
 const dragon: CodexRequest[] = [
   ...dragonReq(dragonMissing, 'missing', 'The EXP needed to reach these dragon levels is not recorded.'),
-  ...dragonReq(dragonRound, 'verify', 'The wiki values for these levels are exact round numbers and look like placeholders.', true),
 ];
 
 // ---------------------------------------------------------------- Research, per category
@@ -229,4 +228,7 @@ const fortnights: CodexRequest[] = events.filter((e) => e.fortnight && e.fortnig
   records: ['events', `event:${e.id}`], added: '2026-12-21',
 }));
 
-export const codexRequests: CodexRequest[] = [...fixed, ...fortnights, ...scoring, ...enhance, ...ascend, ...bondReq, ...heroSkills, ...bonds, ...dragon, ...research_, ...glory];
+// Wiki data counts as proven (owner's rule): hero skills, bond groups, Building Glory, Citadel and dragon tables taken from the
+// wiki are not asked for again. Anyone who finds a mistake uses "Report a mistake" on the event or hero page.
+void heroSkills; void bonds; void glory;
+export const codexRequests: CodexRequest[] = [...fixed, ...fortnights, ...scoring, ...enhance, ...ascend, ...bondReq, ...dragon, ...research_];

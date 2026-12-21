@@ -154,6 +154,11 @@ t('dragon: only levels with no value are "missing"; placeholders are "verify"', 
     for (let l = a; l <= b; l++) assert.equal(q.status === 'missing', !(l in dragonExpToLevel), `dragon Lv. ${l}`);
   }
 });
+t('wiki data is treated as proven: no requests to re-check it', () => {
+  assert.ok(!codexRequests.some((q) => /^(hero-skills|glory|bond-group)-/.test(q.id)), 'wiki-sourced heroes, bonds and Glory are not asked for');
+  assert.ok(!codexRequests.some((q) => q.id.startsWith('dragon-exp-') && q.status === 'verify'), 'wiki dragon EXP is not re-checked');
+  for (const id of ['citadel-35-requirements', 'citadel-41-45-requirements']) assert.equal(codexRequests.find((q) => q.id === id)?.status, 'done', id);
+});
 t('a newly confirmed level drops out, and a request with nothing left disappears', () => {
   const known = Object.keys(ENHANCE_CONFIRMED.gear).map(Number);
   const before = groupRuns(missingLevels(2, ENHANCE_MAX, known), 5);
@@ -188,10 +193,10 @@ t('every open request says what, where, what to capture, why and how many screen
 t('short lists show at most two of each series, lowest levels first', () => {
   const bond = codexRequests.filter((q) => q.id.startsWith('hero-bond-'));
   assert.equal(family(bond[0]!), 'hero-bond-levels');
-  assert.equal(family(codexRequests.find((q) => q.id === 'hero-skills-khaos')!), 'hero-skills');
+  assert.equal(family({ id: 'hero-skills-khaos' } as never), 'hero-skills');
   const v = varied(forYou(codexRequests, { citadel: 36, heroStars: { khaos: 5 }, equipMaxByKind: { gear: 15 } }, EMPTY_PREFS, now));
   assert.ok(v.filter((q) => family(q) === 'hero-bond-levels').length <= 2);
-  assert.ok(v.some((q) => q.id === 'hero-skills-khaos') && v.some((q) => q.id === 'enhance-gear-16-17'));
+  assert.ok(v.some((q) => q.id === 'enhance-gear-16-17'));
   assert.equal(v.filter((q) => family(q) === 'hero-bond-levels')[0]!.id, 'hero-bond-2-6');
 });
 console.log(`Build the Codex: ${n} tests passed`);
