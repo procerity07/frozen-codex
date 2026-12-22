@@ -69,11 +69,16 @@ test('auto-sort: captains, one troop type per building, never over the rally siz
   for (const sp of p.shifts) for (const b of sp.buildings) assert.ok(1 + b.members.length <= 8, 'at most 8 people per building');
   assert.equal(p.shifts[1].buildings.find((b) => b.id === 's')!.captain, 'Nyra');
 });
-test('West Spire takes a 5th captain, of the type with most players waiting', () => {
-  const r = [e('A', 'Cavalry', 12, 400, 1500), e('B', 'Infantry', 11, 400, 1500), e('C', 'Cavalry', 11, 400, 1500), e('D', 'Archer', 11, 400, 1500), e('X', 'Archer', 11, 400, 1500), e('Y', 'Infantry', 10, 400, 1500),
-    ...[1, 2, 3, 4, 5, 6].map((i) => e('inf' + i, 'Infantry', 9, 300))];
-  const w = autoSort(r, S).shifts[0].buildings.find((b) => b.id === 'w')!;
-  assert.equal(w.captain, 'Y'); assert.equal(w.troop, 'Infantry'); assert.ok(w.members.length > 0);
+test('buildings go to troop types with players to fill them', () => {
+  // 20 Infantry, 2 Cavalry: the Hall goes to Infantry even though a Cavalry captain scores higher.
+  const r = [e('A', 'Cavalry', 12, 400, 1500), e('C', 'Cavalry', 11, 400, 1500), e('B', 'Infantry', 11, 400, 1500), e('D', 'Archer', 11, 400, 1500), e('X', 'Archer', 11, 400, 1500), e('Y', 'Infantry', 10, 400, 1500),
+    ...Array.from({ length: 18 }, (_, i) => e('inf' + i, 'Infantry', 9, 300))];
+  const b = autoSort(r, S).shifts[0].buildings;
+  assert.equal(b[0]!.captain, 'B', 'Hall: best captain whose type can fill it');
+  assert.equal(b.find((x) => x.id === 'n')!.captain, 'Y', 'North (Infantry) takes the next Infantry captain');
+  // Plenty of every type: the best captain takes the Hall as before.
+  const even = autoSort([...r, ...Array.from({ length: 18 }, (_, i) => e('cav' + i, 'Cavalry', 9, 300))], S).shifts[0].buildings;
+  assert.equal(even[0]!.captain, 'A');
 });
 test('never more than 8 people in a building', () => {
   const r = [e('C', 'Archer', 12, 100, 9000), ...Array.from({ length: 20 }, (_, i) => e('a' + i, 'Archer', 9, 100))];

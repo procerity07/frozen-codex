@@ -235,8 +235,9 @@ export function peopleOf(entries: Entry[]): People {
 /**
  * The auto-sort, per shift:
  * 1. Everyone who ticked the shift is in that shift's pool (both ticked = both shifts).
- * 2. Captains are the willing ones with a rally size, best captain score first. The best takes the Hall of Might,
- *    which then holds the Hall captain's troop type.
+ * 2. Captains are the willing ones with a rally size, best captain score first. The Hall of Might takes the
+ *    best captain whose troop type has players to fill it (6 more than its Spires need), else the best
+ *    captain of the type with the most players to spare; the Hall then holds that captain's troop type.
  * 3. Each Spire with a troop type takes the best unused captain of that type. With the "captain picks"
  *    layout, the next best captains take the Spires and each Spire holds its captain's type.
  * 4. Then buildings are filled biggest rally first, only with players of the captain's troop type, up to the rally
@@ -256,13 +257,26 @@ export function autoSort(all: Entry[], s: Settings): Plan {
     const caps = pool.filter((e) => e.captain && e.rally > 0).sort((a, b) => captainScore(b, s.rank) - captainScore(a, s.rank));
     const used = new Set<string>();
     const take = (e: Entry | undefined) => { if (e) used.add(e.id); return e ?? null; };
-    const hallCap = take(caps[0]);
+    // A building only goes to a troop type with players to fill it: 6 people per building of that type.
+    // Spires with a fixed type count first; buildings whose type is free (the Hall, "captain picks" Spires)
+    // take the best captain whose type still has 6 players to spare, or else the best captain.
+    const players = (t: Troop) => pool.filter((e) => e.troop === t).length;
+    const taken: Record<Troop, number> = { Infantry: 0, Cavalry: 0, Archer: 0 };
+    for (const id of ['n', 'e', 's', 'w'] as const) { const t = types[id]; if (t && caps.some((c) => c.troop === t)) taken[t]++; }
+    const extra = (t: Troop) => players(t) - 6 * taken[t];
+    // Best captain whose type has 6 to spare; failing that, the best captain of the type with the most to spare.
+    const free = () => {
+      const left = caps.filter((c) => !used.has(c.id));
+      return left.find((c) => extra(c.troop) >= 6) ?? [...left].sort((a, b) => extra(b.troop) - extra(a.troop))[0];
+    };
+    const hallCap = take(free());
+    if (hallCap) taken[hallCap.troop]++;
     const buildings: Building[] = [{ id: 'hall', troop: hallCap?.troop ?? null, captain: hallCap?.id ?? null, members: [] }];
     for (const id of ['n', 'e', 's', 'w'] as const) {
       const t = types[id];
       let cap: Entry | null = null;
       if (t) cap = take(caps.find((c) => !used.has(c.id) && c.troop === t));
-      else if (s.layout === 'manual') cap = take(caps.find((c) => !used.has(c.id)));
+      else if (s.layout === 'manual') { cap = take(free()); if (cap) taken[cap.troop]++; }
       buildings.push({ id, troop: t ?? cap?.troop ?? null, captain: cap?.id ?? null, members: [] });
     }
     const byId = new Map(pool.map((e) => [e.id, e]));
@@ -279,7 +293,10 @@ export function autoSort(all: Entry[], s: Settings): Plan {
     for (const b of buildings) {
       if (b.captain || b.troop) continue;
       const perCaptain = (t: Troop) => pool.filter((e) => !used.has(e.id) && e.troop === t).length / (1 + buildings.filter((x) => x.troop === t).length);
-      const cap = caps.filter((c) => !used.has(c.id)).sort((a, c) => perCaptain(c.troop) - perCaptain(a.troop))[0];
+      const left = caps.filter((c) => !used.has(c.id));
+      const more = (t: Troop) => players(t) - 6 * buildings.filter((x) => x.troop === t).length;
+      const roomy = left.filter((c) => more(c.troop) >= 6);
+      const cap = roomy.length ? roomy.sort((a, c) => perCaptain(c.troop) - perCaptain(a.troop))[0] : [...left].sort((a, c) => more(c.troop) - more(a.troop))[0];
       if (cap) { used.add(cap.id); b.captain = cap.id; b.troop = cap.troop; }
     }
     const byRally = buildings.filter((b) => b.captain).sort((a, b) => byId.get(b.captain!)!.rally - byId.get(a.captain!)!.rally);
