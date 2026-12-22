@@ -1,7 +1,7 @@
 /** Checks the Conquest of Lords planner rules (src/lib/conquest.ts). Run: npx tsx scripts/test-conquest.ts */
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_SETTINGS, autoSort, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText, bulletinText,
+  DEFAULT_SETTINGS, autoSort, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText, bulletinText, cleanLook, gameLength, DEFAULT_LOOK,
   missingFields, movePerson, parseTroops, refreshPeople, roomFor, shiftTimes, spireTypes, spotOf, suggestStandIn, type Entry, type Settings,
 } from '../src/lib/conquest';
 
@@ -150,7 +150,7 @@ test('gaps, mail text, find and stand-ins', () => {
   assert.ok(g.some((x) => x.startsWith('No Archer captain on Shift 2')));
   const p = autoSort(roster, S);
   const mail = mailText(p, S);
-  assert.ok(mail.includes('Hall of Might (Cavalry): Captain Ice'));
+  assert.ok(mail.includes('<b >Hall of Might (Cavalry)</b >: Captain Ice'));
   assert.ok(findInPlan(p, 'ice').some((x) => x.includes('captain of Hall of Might')));
   const q = movePerson(p, 1, 'Juno', { kind: 'reserve' });
   assert.equal(suggestStandIn(q, 1, 'hall'), 'Juno');
@@ -226,13 +226,19 @@ test('smaller marches: room goes to the highest tier first', () => {
   const sw = autoSort([e('C', 'Infantry', 13, 300, 1400), ...Array.from({ length: 6 }, (_, i) => e('l' + i, 'Infantry', 8, 180)), e('big', 'Infantry', 12, 400)], { ...S, fill: 'tight' }).shifts[0];
   assert.ok(sw.buildings[0]!.members.includes('big'), 'the T12 gets a place'); assert.equal(sw.buildings[0]!.send?.big, undefined, 'and sends in full');
 });
-test('bulletin text uses <br> and the bulletin tags; mail keeps line breaks', () => {
+test('mail and bulletin text follow the look', () => {
   const r = [e('C', 'Archer', 12, 300, 2000), e('a', 'Archer', 10, 300), { ...e('b<x>', 'Archer', 10, 300), name: 'b<x>' }];
   const p = autoSort(r, S);
-  const bull = bulletinText(p, S);
-  assert.ok(!bull.includes('\n'), 'one block'); assert.ok(bull.includes('<br>'));
-  assert.ok(bull.startsWith('<style h3><color=#E91E63>CONQUEST OF LORDS</color></style>'));
-  assert.ok(bull.includes('<b>Hall of Might (Archer)</b>')); assert.ok(bull.includes('bx'), 'names lose < and >'); assert.ok(!bull.includes('b<x>'));
-  assert.ok(mailText(p, S).includes('\n'));
+  const bull = bulletinText(p, S), mail = mailText(p, S);
+  assert.ok(!bull.includes('\n') && bull.includes('<br>'), 'bulletin: one block with <br>');
+  assert.ok(mail.includes('\n') && !mail.includes('<br>'), 'mail: normal line breaks');
+  assert.ok(bull.startsWith('<style h2><color #E91E63>Conquest of Lords</color></style>'), 'default look: h2 pink title');
+  assert.ok(bull.includes('<b >Hall of Might (Archer)</b >'), 'bold with a space so the game shows it');
+  assert.ok(bull.includes('bx') && !bull.includes('b<x>'), 'names lose < and >');
+  const plain = mailText(p, { ...S, look: { ...DEFAULT_LOOK, title: 'none', colors: false, bold: false } });
+  assert.ok(!/[<>]/.test(plain), 'plain look has no tags');
+  assert.equal(cleanLook({ title: 'h9', titleColor: 'zzz', colors: 'yes' }).title, 'h2');
+  assert.equal(cleanLook({ titleColor: '3498db' }).titleColor, '3498DB');
+  assert.equal(gameLength('abc'), 3); assert.equal(gameLength('Привет'), 12); assert.equal(gameLength('Ivan Иван'), 13);
 });
 console.log(`conquest: ${n} tests passed`);

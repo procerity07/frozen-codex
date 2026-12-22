@@ -7,7 +7,7 @@ import { Badge, BottomSheet, Button, Card, Chip, ChipRow, Row, Segmented, haptic
 import { showMessage } from '@/components/ui/showMessage';
 import { palette, radius, space, type } from '@/theme';
 import {
-  BUILDINGS, absentKey, autoSort, buildingName, currentShift, fmtTroops, gaps, mailText, bulletinText, movePerson, refreshPeople, shiftTimes, spotOf, suggestStandIn,
+  BUILDINGS, absentKey, autoSort, buildingName, currentShift, fmtTroops, gaps, gameLength, mailText, bulletinText, movePerson, refreshPeople, shiftTimes, spotOf, suggestStandIn,
   type BuildingId, type Entry, type Live, type Plan, type Signup, type Spot,
 } from '@/lib/conquest';
 import { ApiError, conquestApi, eventLink, leaderLink, useConquest, type EventView } from '@/services/conquestApi';
@@ -227,6 +227,7 @@ function PlanTab({ id, view, entries, busy, save }: { id: string; view: EventVie
           <Button icon={Wand2} variant="secondary" label="Auto-sort again" onPress={sort} />
           <Button icon={Copy} variant="secondary" label="Copy for alliance mail" onPress={() => { void copy(mailText(plan, s), 'The plan'); }} />
           <Button icon={Copy} variant="secondary" label="Copy for bulletin" onPress={() => { void copy(bulletinText(plan, s), 'The bulletin'); }} />
+          <Text style={[type.caption, { alignSelf: 'center' }]}>{`Mail ${gameLength(mailText(plan, s)).toLocaleString('en-US')} characters · bulletin ${gameLength(bulletinText(plan, s)).toLocaleString('en-US')} (Russian letters count 2). Change the look in the Event tab.`}</Text>
           <Button icon={Copy} variant="secondary" label="Copy plan link" onPress={() => { void copy(eventLink(id), 'The plan link'); }} />
         </Row>
       </Card>

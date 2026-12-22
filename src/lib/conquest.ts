@@ -33,7 +33,37 @@ export interface Settings {
   fill: Fill;
   /** Whether the captain's own march takes up part of their rally size. */
   capCounts: boolean;
+  /** How the copied alliance mail and bulletin text look in the game. Missing on older events: DEFAULT_LOOK. */
+  look?: Look;
 }
+
+/** In-game text styling for the copied plan. Colours are hex without '#'. */
+export interface Look {
+  /** Title size: h1 biggest, h3 smallest, 'none' normal text. */
+  title: 'h1' | 'h2' | 'h3' | 'none';
+  colors: boolean;
+  titleColor: string;
+  shiftColor: string;
+  sendColor: string;
+  /** Building names in bold. */
+  bold: boolean;
+}
+export const DEFAULT_LOOK: Look = { title: 'h2', colors: true, titleColor: 'E91E63', shiftColor: 'F1C40F', sendColor: '2ECC71', bold: true };
+/** Colours to pick from: pink, yellow, green, blue, orange, red, purple, white. */
+export const LOOK_COLORS = ['E91E63', 'F1C40F', '2ECC71', '3498DB', 'E67E22', 'E74C3C', '9B59B6', 'FFFFFF'] as const;
+const hex = (v: unknown, d: string) => (typeof v === 'string' && /^[0-9A-Fa-f]{6}$/.test(v) ? v.toUpperCase() : d);
+/** A look from anywhere, with defaults for anything missing or odd. */
+export function cleanLook(v: unknown): Look {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  return {
+    title: (['h1', 'h2', 'h3', 'none'] as const).includes(o.title as 'h1') ? (o.title as Look['title']) : DEFAULT_LOOK.title,
+    colors: typeof o.colors === 'boolean' ? o.colors : DEFAULT_LOOK.colors,
+    titleColor: hex(o.titleColor, DEFAULT_LOOK.titleColor), shiftColor: hex(o.shiftColor, DEFAULT_LOOK.shiftColor), sendColor: hex(o.sendColor, DEFAULT_LOOK.sendColor),
+    bold: typeof o.bold === 'boolean' ? o.bold : DEFAULT_LOOK.bold,
+  };
+}
+/** Characters as the game counts them: Russian (Cyrillic) letters count as 2. */
+export { gameLength } from './messageDesigner';
 
 export interface Signup {
   name: string;
@@ -498,51 +528,41 @@ export function gaps(entries: Entry[], s: Settings): string[] {
 
 // ---------- sharing ----------
 
-/** Plain text of the plan for alliance mail or chat (mail keeps normal line breaks). */
-export function mailText(plan: Plan, s: Settings): string {
-  const name = (id: string | null) => (id ? plan.people[id]?.name ?? '?' : '');
-  const lines = [`${s.title || 'Conquest of Lords'}${s.date ? ` · ${s.date}` : ''}`];
-  plan.shifts.forEach((sp, i) => {
-    lines.push('', `Shift ${i + 1} · ${shiftTimes(s, i as 0 | 1)}`);
-    for (const b of sp.buildings) {
-      if (!b.captain && !b.members.length) continue;
-      const note = (id: string) => [b.alt?.includes(id) ? `${plan.people[id]?.alt} troops` : '', b.send?.[id] !== undefined ? `send ${fmtTroops(b.send[id]!)}` : ''].filter(Boolean).join(', ');
-      const who = (id: string) => `${name(id)}${note(id) ? ` (${note(id)})` : ''}`;
-      lines.push(`${buildingName(b.id)}${b.troop ? ` (${b.troop})` : ''}: Captain ${name(b.captain) || 'needed'}${b.members.length ? ` · ${b.members.map(who).join(', ')}` : ''}`);
-    }
-    if (sp.reserves.length) lines.push(`Reserves: ${sp.reserves.map(name).join(', ')}`);
-  });
-  lines.push('', MAIL_NOTE);
-  return lines.join('\n');
-}
 const MAIL_NOTE = 'Captains go in first. Everyone else reinforces their own building with the troop type shown. "Send" means send only that many troops.';
 
 /**
- * The plan for the in-game alliance bulletin: one block of text, lines joined with <br>, using the bulletin's
- * tags (<b>, <style h3>, <color=#hex>). Names lose any < or > so they cannot break the tags.
+ * The plan as in-game text, styled with the event's look (tags from the game's text guide: <style hN>,
+ * <color #hex>, and <b > with a space, which the game does not block). Mail keeps normal line breaks; the
+ * bulletin needs <br>. Names lose any < or > so they cannot break the tags.
  */
-export function bulletinText(plan: Plan, s: Settings): string {
+function planText(plan: Plan, s: Settings, br: boolean): string {
+  const L = cleanLook(s.look);
   const clean = (t: string) => t.replace(/[<>]/g, '');
   const name = (id: string | null) => (id ? clean(plan.people[id]?.name ?? '?') : '');
-  const c = (hex: string, t: string) => `<color=#${hex}>${t}</color>`;
-  const out = [`<style h3>${c('E91E63', clean((s.title || 'Conquest of Lords').toUpperCase()))}</style>`];
-  if (s.date) out.push(c('2ECC71', s.date));
+  const c = (h: string, t: string) => (L.colors ? `<color #${h}>${t}</color>` : t);
+  const b = (t: string) => (L.bold ? `<b >${t}</b >` : t);
+  const title = clean(s.title || 'Conquest of Lords');
+  const out = [L.title === 'none' ? b(c(L.titleColor, title)) : `<style ${L.title}>${c(L.titleColor, title)}</style>`];
+  if (s.date) out.push(s.date);
   plan.shifts.forEach((sp, i) => {
-    out.push('', `<b>${c('F1C40F', `SHIFT ${i + 1}: ${shiftTimes(s, i as 0 | 1)}`)}</b>`);
-    for (const b of sp.buildings) {
-      if (!b.captain && !b.members.length) continue;
+    out.push('', b(c(L.shiftColor, `Shift ${i + 1}: ${shiftTimes(s, i as 0 | 1)}`)));
+    for (const bd of sp.buildings) {
+      if (!bd.captain && !bd.members.length) continue;
       const who = (id: string) => {
-        const extra = [b.alt?.includes(id) ? `${plan.people[id]?.alt}` : '', b.send?.[id] !== undefined ? `send ${fmtTroops(b.send[id]!)}` : ''].filter(Boolean).join(', ');
-        return `${name(id)}${extra ? ` ${c('2ECC71', `(${extra})`)}` : ''}`;
+        const extra = [bd.alt?.includes(id) ? `${plan.people[id]?.alt} troops` : '', bd.send?.[id] !== undefined ? `send ${fmtTroops(bd.send[id]!)}` : ''].filter(Boolean).join(', ');
+        return `${name(id)}${extra ? ` ${c(L.sendColor, `(${extra})`)}` : ''}`;
       };
-      out.push(`<b>${buildingName(b.id)}${b.troop ? ` (${b.troop})` : ''}</b>`, `Captain: ${name(b.captain) || 'needed'}`);
-      if (b.members.length) out.push(b.members.map(who).join(', '));
+      out.push(`${b(`${buildingName(bd.id)}${bd.troop ? ` (${bd.troop})` : ''}`)}: Captain ${name(bd.captain) || 'needed'}${bd.members.length ? ` · ${bd.members.map(who).join(', ')}` : ''}`);
     }
     if (sp.reserves.length) out.push(`Reserves: ${sp.reserves.map(name).join(', ')}`);
   });
   out.push('', MAIL_NOTE);
-  return out.join('<br>');
+  return out.join(br ? '<br>' : '\n');
 }
+/** The plan for alliance mail: normal line breaks. */
+export const mailText = (plan: Plan, s: Settings) => planText(plan, s, false);
+/** The plan for the alliance bulletin (and notice): one block, lines joined with <br>. */
+export const bulletinText = (plan: Plan, s: Settings) => planText(plan, s, true);
 
 /** Where a name appears in the plan, in words, for "Find yourself". Matches the start of the name, any case. */
 export function findInPlan(plan: Plan, q: string): string[] {

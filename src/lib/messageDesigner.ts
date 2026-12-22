@@ -1,36 +1,78 @@
 import { graphemeSegments } from 'unicode-segmenter/grapheme';
 // Community examples: https://docs.google.com/document/d/1R5sl2A5PSTj5XqoN4rvkiBw-jxPjIYyKD6xX4LaWF6g/edit
-export type Ink = { bold?: boolean; heading?: boolean; color?: string };
+export type Ink = {
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  /** A heading: <style h3> unless `size` says h1 or h2. */
+  heading?: boolean;
+  size?: 'h1' | 'h2';
+  color?: string;
+  rotate?: number;
+  sub?: boolean;
+  sup?: boolean;
+};
 export type Draft = { text: string; ink: Ink[] }; // UTF-16 offsets match TextInput selections.
 export type Destination = 'Mail' | 'Bulletin' | 'Chat' | 'Discord' | 'Plain';
 export const hex = /^#[0-9a-f]{6}$/i;
 export const blank = (): Draft => ({ text: '', ink: [] });
 
+/** Characters as the game counts them: Russian (Cyrillic) letters count as 2. */
+export const gameLength = (t: string) => [...t].reduce((n, ch) => n + (/[\u0400-\u04FF]/.test(ch) ? 2 : 1), 0);
+
+/** What an opening tag does, or null if it is not one the game understands. Spaced forms like <b > work too. */
+function opening(part: string): { tag: string; effect: Ink } | null {
+  const t = part.toLowerCase().replace(/\s+/g, ' ').replace(/ >$/, '>');
+  const color = /^<color(?:=| )(#[0-9a-f]{6})>$/i.exec(t)?.[1];
+  if (color) return { tag: 'color', effect: { color: color.toUpperCase() } };
+  if (t === '<b>') return { tag: 'b', effect: { bold: true } };
+  if (t === '<i>') return { tag: 'i', effect: { italic: true } };
+  if (t === '<u>') return { tag: 'u', effect: { underline: true } };
+  if (t === '<sub>') return { tag: 'sub', effect: { sub: true } };
+  if (t === '<sup>') return { tag: 'sup', effect: { sup: true } };
+  const h = /^<style h([123])>$/.exec(t)?.[1];
+  if (h) return { tag: 'style', effect: h === '3' ? { heading: true } : { heading: true, size: `h${h}` as 'h1' | 'h2' } };
+  const r = /^<rotate=(-?\d{1,3})>$/.exec(t)?.[1];
+  if (r) return { tag: 'rotate', effect: { rotate: Number(r) } };
+  return null;
+}
+
+/**
+ * Reads game markup. Forgiving the way the game is: a tag left open runs to the end, and a closing tag closes
+ * the last open tag of its kind even if others were opened after it. Throws for tags the game does not know.
+ */
 export function parseMessage(source: string): Draft {
   const out = blank();
-  const stack: { tag: string; before: Ink }[] = [];
+  const stack: { tag: string; effect: Ink }[] = [];
+  const inkNow = (): Ink => Object.assign({}, ...stack.map((x) => x.effect));
   let ink: Ink = {};
   for (const part of source.replace(/\r\n?/g, '\n').split(/(<[^<>\n]*>)/g)) {
-    const tag = part.trim().toLowerCase();
-    const color = /^<color(?:=|\s+)(#[0-9a-f]{6})>$/i.exec(part)?.[1];
-    const close = /^<\/(b|color|style)\s*>$/.exec(tag);
-    if (color || tag === '<b>' || tag === '<style h3>') {
-      stack.push({ tag: color ? 'color' : tag === '<b>' ? 'b' : 'style', before: ink });
-      ink = { ...ink, ...(color ? { color } : tag === '<b>' ? { bold: true } : { heading: true }) };
+    if (!part) continue;
+    const open = part.startsWith('<') ? opening(part) : null;
+    const close = /^<\/\s*(b|i|u|color|style|rotate|sub|sup)\s*>$/i.exec(part);
+    if (open) {
+      stack.push(open);
+      ink = inkNow();
     } else if (close) {
-      const prev = stack.pop();
-      if (!prev || prev.tag !== close[1]) throw Error('Check the closing tag ' + part);
-      ink = prev.before;
+      const name = close[1]!.toLowerCase();
+      const at = stack.map((x) => x.tag).lastIndexOf(name);
+      if (at < 0) throw Error('Check the closing tag ' + part + ': nothing of that kind is open.');
+      stack.splice(at, 1);
+      ink = inkNow();
     } else {
-      if (part.startsWith('<') && tag !== '<br>')
-        throw Error('Unsupported or incomplete tag. Check the formatting guide.');
-      const text = tag === '<br>' ? '\n' : part;
+      const br = /^<br\s*\/?>$/i.test(part);
+      if (part.startsWith('<') && !br) throw Error('The game does not know the tag ' + part + '. Check the formatting guide.');
+      const text = br ? '\n' : part;
       out.text += text;
       for (let i = 0; i < text.length; i++) out.ink.push(ink);
     }
   }
-  if (stack.length) throw Error('Missing closing tag for ' + stack.at(-1)?.tag);
   return out;
+}
+
+/** The draft with any tags typed into its text read as formatting (on top of the styling already applied). */
+export function absorbTags(d: Draft): Draft {
+  return d.text.includes('<') ? parseMessage(encode(d, 'Mail')) : d;
 }
 
 export function edit(d: Draft, text: string, range?: { start: number; end: number }, forward = false): Draft {
@@ -63,13 +105,15 @@ export function edit(d: Draft, text: string, range?: { start: number; end: numbe
   };
 }
 
+const KEYS = ['bold', 'italic', 'underline', 'heading', 'size', 'color', 'rotate', 'sub', 'sup'] as const;
+const same = (a: Ink, b: Ink) => KEYS.every((k) => (a[k] ?? false) === (b[k] ?? false));
+
 export function runs(d: Draft) {
   const parts: { text: string; ink: Ink }[] = [];
   for (let i = 0; i < d.text.length; i++) {
     const ink = d.ink[i] ?? {},
       last = parts.at(-1);
-    if (last && last.ink.bold === ink.bold && last.ink.heading === ink.heading && last.ink.color === ink.color)
-      last.text += d.text[i];
+    if (last && same(last.ink, ink)) last.text += d.text[i];
     else parts.push({ text: d.text[i]!, ink });
   }
   return parts;
@@ -83,9 +127,16 @@ export function encode(d: Draft, dest: Destination, spaced = false): string {
     .map(({ text, ink }) => {
       if (dest === 'Discord') return ink.bold || ink.heading ? text.replace(/\S(?:[^\n]*\S)?/g, '**$&**') : text;
       let s = text.replace(/\n/g, '<br>');
+      const sp = spaced ? ' ' : '';
       if (ink.color) s = '<color' + (spaced ? ' ' : '=') + ink.color + '>' + s + '</color>';
-      if (ink.bold) s = '<b>' + s + '</b>';
-      if (ink.heading) s = '<style h3>' + s + '</style>';
+      if (ink.bold) s = '<b' + sp + '>' + s + '</b' + sp + '>';
+      // Italic and underline only show with the space inside the tag.
+      if (ink.italic) s = '<i >' + s + '</i >';
+      if (ink.underline) s = '<u >' + s + '</u >';
+      if (ink.sub) s = '<sub>' + s + '</sub>';
+      if (ink.sup) s = '<sup>' + s + '</sup>';
+      if (ink.rotate !== undefined) s = '<rotate=' + ink.rotate + '>' + s + '</rotate>';
+      if (ink.heading) s = '<style ' + (ink.size ?? 'h3') + '>' + s + '</style>';
       return s;
     })
     .join('');
@@ -110,8 +161,8 @@ export function hasMassMention(text: string): boolean {
 
 // Prefer words and paragraphs. Only subdivide oversized tokens at grapheme boundaries.
 // Re-encode each part independently so tags stay balanced.
-export function splitMessage(d: Draft, limit: number, render: (draft: Draft) => string): string[] {
-  if (!limit || render(d).length <= limit) return [render(d)];
+export function splitMessage(d: Draft, limit: number, render: (draft: Draft) => string, measure: (s: string) => number = (s) => s.length): string[] {
+  if (!limit || measure(render(d)) <= limit) return [render(d)];
   const result: string[] = [];
   const ends: number[] = [];
   const slice = (a: number, b: number) => ({ text: d.text.slice(a, b), ink: d.ink.slice(a, b) });
@@ -120,7 +171,7 @@ export function splitMessage(d: Draft, limit: number, render: (draft: Draft) => 
   function addToken(end: number) {
     if (end <= tokenStart) return;
     const token = slice(tokenStart, end);
-    if (token.text.length > limit || render(token).length > limit) {
+    if (measure(token.text) > limit || measure(render(token)) > limit) {
       for (const { index, segment } of graphemeSegments(token.text)) ends.push(tokenStart + index + segment.length);
     } else ends.push(end);
     tokenStart = end;
@@ -140,7 +191,7 @@ export function splitMessage(d: Draft, limit: number, render: (draft: Draft) => 
     let lo = i,
       hi = Math.min(i + limit - 1, ends.length - 1);
     // A separator that would otherwise form a blank message is implicit between posts.
-    if (chunk(i).length > limit) {
+    if (measure(chunk(i)) > limit) {
       if (!d.text.slice(start, ends[i]).trim()) {
         i++;
         continue;
@@ -149,7 +200,7 @@ export function splitMessage(d: Draft, limit: number, render: (draft: Draft) => 
     }
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
-      if (chunk(mid).length <= limit) lo = mid;
+      if (measure(chunk(mid)) <= limit) lo = mid;
       else hi = mid - 1;
     }
     if (lo < ends.length - 1) {

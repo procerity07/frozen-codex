@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { hasMassMention, edit, encode, fillFields, parseMessage, splitMessage } from '../src/lib/messageDesigner';
+import { absorbTags, gameLength, hasMassMention, edit, encode, fillFields, parseMessage, splitMessage } from '../src/lib/messageDesigner';
 import { validateBackup } from '../src/lib/backupSchema';
 import { heroes } from '../src/data/seed';
 
@@ -11,10 +11,37 @@ assert.equal(mail(filled), '<style h3><color=#00FF00>Shield</color></style><br><
 assert.equal(encode(filled, 'Chat'), 'Shield\n18:00 UTC');
 assert.equal(encode(filled, 'Discord'), '**Shield**\n**18:00 UTC**');
 assert.equal(encode(filled, 'Plain'), filled.text);
-assert.equal(encode(template, 'Bulletin', true), original.replace('</color >', '</color>'));
+assert.equal(encode(template, 'Bulletin', true), original.replace('</color >', '</color>').replace('<b>', '<b >').replace('</b>', '</b >'));
 assert.equal(mail(edit(parseMessage('<b>Hi</b>'), 'Hi!')), '<b>Hi!</b>');
-for (const bad of ['<b>x', '<color=#000>bad</color>', '<script>', '<b><style h3>x</b></style>'])
+for (const bad of ['<color=#000>bad</color>', '<script>', 'x</b>'])
   assert.throws(() => parseMessage(bad));
+// Forgiving like the game: an open tag runs to the end; closing tags out of order still work.
+assert.equal(mail(parseMessage('<b>x')), '<b>x</b>');
+assert.equal(mail(parseMessage('<b><style h3>x</b></style>')), '<style h3><b>x</b></style>');
+// Every tag in the community formatting guide reads and saves.
+for (const ok of [
+  '<color #FFFFFF>Please pay attention to</color><color #FF000B>THIS PLAYER!',
+  '<style h2>⚔️ Alliance NAP ⚔️</style>',
+  '<style h1>Big</style><style h3>small</style>',
+  '<rotate=20>WE OFFER FREE COOKIES!!</rotate> Join us today!!',
+  'Please pay attention to <u ><b >THIS',
+  '<style h2><rotate=180><color #FFFFFF>:)</color></style></rotate> <b >Smiling face</b > in text, but <u >frowning face</u > when sent.',
+  'H<sub>2</sub>O and x<sup>2</sup><br>next line',
+  '<i >italic</i > and <I>caps</I>',
+]) {
+  const d = parseMessage(ok);
+  assert.equal(parseMessage(encode(d, 'Mail', true)).text, d.text, ok);
+}
+const rich = parseMessage('<style h2><rotate=180><color #FFFFFF>:)</color></style></rotate> <u >x</u >');
+assert.deepEqual(rich.ink[0], { heading: true, size: 'h2', rotate: 180, color: '#FFFFFF' });
+assert.equal(encode(rich, 'Mail', true), '<style h2><rotate=180><color #FFFFFF>:)</color></rotate></style> <u >x</u >');
+// Tags typed into the editor text are read as formatting on top of styling already applied.
+const typed = absorbTags({ text: 'Hi <b >there</b >', ink: Array(17).fill({ color: '#2ECC71' }) });
+assert.equal(typed.text, 'Hi there'); assert.deepEqual(typed.ink[3], { color: '#2ECC71', bold: true });
+assert.throws(() => absorbTags({ text: 'a <blink>b', ink: [] }), /does not know the tag <blink>/);
+// Russian letters count 2 for game limits.
+assert.equal(gameLength('Привет'), 12);
+assert.ok(splitMessage(parseMessage('Привет мир Привет мир'), 14, (x) => encode(x, 'Plain'), gameLength).every((p) => gameLength(p) <= 14));
 const long = parseMessage('<b>Shield now 🛡️<br>Hold until midnight</b>');
 const parts = splitMessage(long, 20, mail);
 assert.ok(parts.length > 1 && parts.every((s) => s.length <= 20));

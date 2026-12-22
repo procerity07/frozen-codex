@@ -4,6 +4,7 @@ import { Check } from 'lucide-react-native';
 import { Button, Card, Field, Row, haptic } from '@/components/ui';
 import { palette, radius, space, type } from '@/theme';
 import { computeClosesAt, holdStart, shiftTimes, type Fill, type Layout, type Rank, type Settings } from '@/lib/conquest';
+import { LookSettings } from './LookSettings';
 
 function Choice({ title, text, on, onPress }: { title: string; text: string; on: boolean; onPress: () => void }) {
   return (
@@ -79,6 +80,7 @@ export function EventSettingsForm({ initial, submitLabel, busy, onSubmit }: { in
           <Text style={[type.body, { flex: 1 }]}>The captain's own march counts towards the rally size</Text>
         </Pressable>
       </Card>
+      <LookSettings s={s} onChange={(look) => upd({ look })} />
       {error ? <Text accessibilityRole="alert" style={[type.body, { color: palette.danger }]}>{error}</Text> : null}
       <Button label={busy ? 'Saving…' : submitLabel} onPress={submit} disabled={busy} variant="gold" />
     </View>

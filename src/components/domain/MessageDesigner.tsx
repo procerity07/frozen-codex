@@ -7,10 +7,12 @@ import { useDesktop } from '@/lib/layout';
 import { useAppStore } from '@/store/useAppStore';
 import { mailTemplates } from '@/lib/mailTemplates';
 import {
+  absorbTags,
   blank,
   edit,
   encode,
   fillFields,
+  gameLength,
   hex,
   hasMassMention,
   parseMessage,
@@ -62,13 +64,21 @@ function Designer() {
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const game = dest === 'Mail' || dest === 'Bulletin';
   const fields = [...new Set(d.text.match(/\{[A-Z][A-Z0-9_]{0,31}\}/g) ?? [])];
-  const filled = fillFields(d, values);
+  // Tags typed straight into the message are read as formatting.
+  let absorbed = d;
+  let tagError = '';
+  try {
+    absorbed = absorbTags(d);
+  } catch (e) {
+    tagError = (e as Error).message;
+  }
+  const filled = fillFields(absorbed, values);
   const render = (draft: Draft) => encode(draft, dest, spaced);
   const output = render(filled);
   const limit = Number(limits[dest] || 0);
-  const invalid = game && filled.text.includes('<');
-  const parts = invalid ? [] : splitMessage(filled, limit, render);
-  const stored = encode(d, 'Mail');
+  const invalid = game && !!tagError;
+  const parts = invalid ? [] : splitMessage(filled, limit, render, gameLength);
+  const stored = encode(absorbed, 'Mail');
   function change(next: Draft) {
     past.current = [...past.current.slice(-29), d];
     future.current = [];
@@ -144,7 +154,7 @@ function Designer() {
     if (saved.some((x) => x.name === name.trim())) return tell('Choose a new name to save a separate version.');
     if (saved.length >= 50 || stored.length > 16000)
       return tell('Storage limit of 50 designs or 16,000 encoded characters per design reached.');
-    if (d.text.includes('<')) return tell('Use Import code for markup. Remove any remaining < symbols.');
+    if (tagError) return tell(tagError);
     useAppStore.setState({ mailDesigns: [...saved, { name: name.trim(), code: stored }] });
     tell('Saved in My Designs.');
   }
@@ -219,12 +229,13 @@ function Designer() {
             information and helping us put this guide together!
           </Text>
           <Text style={type.body}>
-            Select the words to style in Create, then pick a colour, Bold or Heading. Clear style removes formatting
-            from the selection. The preview is an approximation.
+            Select the words to style in Create, then pick a colour or a style. Clear style removes formatting
+            from the selection. You can also type these tags straight into the message. Bold, italic and underline
+            need the space inside the tag to show in the game. The preview is an approximation.
           </Text>
           <Text noTranslate style={type.body}>
             {
-              '<b>Bold</b>\n<style h3>Heading</style>\n<color=#2ECC71>Green</color>\n<color #2ECC71>Green</color>\n<br> Line break'
+              '<b >Bold</b >   <i >Italic</i >   <u >Underline</u >\n<style h1>Biggest</style>  <style h2>Big</style>  <style h3>Heading</style>\n<color=#2ECC71>Green</color>  or  <color #2ECC71>Green</color>\n<rotate=20>Tilted</rotate>   <sub>low</sub>   <sup>high</sup>\n<br> Line break (bulletin and notice only)'
             }
           </Text>
           <Text style={type.body}>
@@ -284,7 +295,11 @@ function Designer() {
               />
               <View style={row}>
                 <Chip label="Bold" onPress={() => format({ bold: true })} />
-                <Chip label="Heading" onPress={() => format({ heading: true })} />
+                <Chip label="Italic" onPress={() => format({ italic: true })} />
+                <Chip label="Underline" onPress={() => format({ underline: true })} />
+                <Chip label="Heading" onPress={() => format({ heading: true, size: undefined })} />
+                <Chip label="Big heading" onPress={() => format({ heading: true, size: 'h2' })} />
+                <Chip label="Biggest heading" onPress={() => format({ heading: true, size: 'h1' })} />
                 <Chip label="Clear style" onPress={() => format(null)} />
                 <Chip label="Undo" onPress={() => history(true)} />
                 <Chip label="Redo" onPress={() => history(false)} />
@@ -380,7 +395,7 @@ function Designer() {
               </View>
               {game ? (
                 <View style={row}>
-                  {['<color=#…>', '<color #…>'].map((s, i) => (
+                  {['<color=#…> <b>', '<color #…> <b >'].map((s, i) => (
                     <Chip
                       key={s}
                       label={s}
@@ -405,10 +420,13 @@ function Designer() {
                         key={i}
                         noTranslate
                         style={{
-                          color: game ? (ink.color ?? palette.text) : palette.text,
+                          // Headings are green (h1), blue (h2) or orange (h3) in the game unless coloured.
+                          color: game ? (ink.color ?? (ink.heading ? (ink.size === 'h1' ? '#2ECC71' : ink.size === 'h2' ? '#3498DB' : '#E67E22') : palette.text)) : palette.text,
                           fontWeight: (game || dest === 'Discord') && (ink.bold || ink.heading) ? 'bold' : 'normal',
-                          fontSize: game && ink.heading ? 19 : 14,
-                          lineHeight: game && ink.heading ? 26 : 21,
+                          fontStyle: game && ink.italic ? 'italic' : 'normal',
+                          textDecorationLine: game && ink.underline ? 'underline' : 'none',
+                          fontSize: game && ink.heading ? (ink.size === 'h1' ? 24 : ink.size === 'h2' ? 21 : 19) : game && (ink.sub || ink.sup) ? 11 : 14,
+                          lineHeight: game && ink.heading ? (ink.size === 'h1' ? 32 : ink.size === 'h2' ? 28 : 26) : 21,
                         }}
                       >
                         {text}
@@ -418,6 +436,7 @@ function Designer() {
               <Text style={type.caption}>
                 {filled.text.length} visible · {output.length} encoded · {output.length - filled.text.length} formatting
                 units
+                {gameLength(output) !== output.length ? ' · ' + gameLength(output) + ' as the game counts (Russian letters count 2)' : ''}
               </Text>
               <Text style={type.caption}>
                 Estimated UTF-16 counts. Game limits and formatting are unverified.
@@ -438,7 +457,7 @@ function Designer() {
                 <Text style={type.caption}>Unfilled fields will appear in the copied text.</Text>
               ) : null}
               {invalid ? (
-                <Text style={type.body}>Use Import game code for tags. Remove any remaining &lt; symbols.</Text>
+                <Text style={type.body}>{tagError}</Text>
               ) : !parts.length ? (
                 <Text style={type.body}>
                   Increase the limit to fit a full character and its formatting within 100 parts.
