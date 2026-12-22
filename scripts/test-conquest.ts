@@ -110,7 +110,8 @@ test('smaller marches: only when players are waiting, never below 10k, max 8 peo
   assert.equal(h.members.length, 7, '8 people with the captain'); assert.equal(many.shifts[0].reserves.length, 5);
   assert.ok(loadOf(h, many.people, true).used <= 1100);
   for (const v of Object.values(h.send!)) assert.ok(v >= 10);
-  assert.ok(mailText(many, S).includes('(send '), 'mail says how much to send');
+  { const [id, v] = Object.entries(h.send!)[0]!; assert.ok(mailText(many, S).includes(`${many.people[id]!.name} — <color #2ECC71>${fmtTroops(v)}</color>`), 'mail says how much to send'); }
+  assert.ok(/ — full$/m.test(mailText(many, S)) || Object.keys(h.send!).length === h.members.length, 'full marches say full');
   assert.ok(findInPlan(many, Object.keys(h.send!)[0]!)[0]!.includes('send '), 'find yourself says how much to send');
   const moved = movePerson(many, 0, h.members[0]!, { kind: 'reserve' });
   assert.equal(moved.shifts[0].buildings[0]!.send?.[h.members[0]!], undefined, 'moving someone clears their smaller march');
@@ -150,7 +151,7 @@ test('gaps, mail text, find and stand-ins', () => {
   assert.ok(g.some((x) => x.startsWith('No Archer captain on Shift 2')));
   const p = autoSort(roster, S);
   const mail = mailText(p, S);
-  assert.ok(mail.includes('<b >Hall of Might</b > · <color #2ECC71>Cavalry troops</color>\nCaptain: Ice'));
+  assert.ok(mail.includes('<b >【Hall of Might】</b > <color #2ECC71>Cavalry</color>\nCaptain <b >Ice</b >'));
   assert.ok(findInPlan(p, 'ice').some((x) => x.includes('captain of Hall of Might')));
   const q = movePerson(p, 1, 'Juno', { kind: 'reserve' });
   assert.equal(suggestStandIn(q, 1, 'hall'), 'Juno');
@@ -269,7 +270,7 @@ test('the plan copies in two parts, one per shift', () => {
   const [m1, m2] = mailParts(p, S), [b1, b2] = bulletinParts(p, S);
   assert.ok(m1.includes('SHIFT 1 ·') && !m1.includes('SHIFT 2') && !m1.includes('Part'), 'part 1 is shift 1');
   assert.ok(m2.includes('SHIFT 2 ·') && !m2.includes('SHIFT 1'), 'part 2 is shift 2');
-  for (const t of [m1, m2, b1, b2]) assert.ok(t.includes('No number means send your full march'), 'each part has the note');
+  for (const t of [m1, m2, b1, b2]) assert.ok(t.includes('"full" means your full march'), 'each part has the note');
   assert.ok(!b1.includes('\n') && !b2.includes('\n') && !m1.includes('<br>'), 'bulletin uses <br>, mail line breaks');
   assert.ok(!m1.includes('\n\n\n'), 'no doubled blank lines');
 });
@@ -281,7 +282,7 @@ test('mail and bulletin text follow the look', () => {
   assert.ok(!bull.includes('\n') && bull.includes('<br>'), 'bulletin: one block with <br>');
   assert.ok(mail.includes('\n') && !mail.includes('<br>'), 'mail: normal line breaks');
   assert.ok(bull.startsWith('<style h2><color #E91E63>Conquest of Lords</color></style>'), 'default look: h2 pink title');
-  assert.ok(bull.includes('<b >Hall of Might</b > · <color #2ECC71>Archer troops</color>'), 'bold with a space; troop type in green');
+  assert.ok(bull.includes('<b >【Hall of Might】</b > <color #2ECC71>Archer</color>'), 'bold with a space; troop type in green');
   assert.ok(bull.includes('bx') && !bull.includes('b<x>'), 'names lose < and >');
   const plain = mailText(p, { ...S, look: { ...DEFAULT_LOOK, title: 'none', colors: false, bold: false } });
   assert.ok(!/[<>]/.test(plain), 'plain look has no tags');

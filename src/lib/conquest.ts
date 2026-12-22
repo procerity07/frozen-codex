@@ -561,7 +561,7 @@ export function gaps(entries: Entry[], s: Settings): string[] {
 
 // ---------- sharing ----------
 
-const MAIL_NOTE = 'Captains go in first. Everyone in a building sends the troop type in green beside its name. "Send" means send only that many troops. No number means send your full march.';
+const MAIL_NOTE = 'Captains go in first. Everyone in a building sends the troop type in green beside its name. "full" means your full march; a number means send only that many troops.';
 
 /**
  * The plan as in-game text, styled with the event's look (tags from the game's text guide: <style hN>,
@@ -577,16 +577,15 @@ function planText(plan: Plan, s: Settings, br: boolean, part?: 0 | 1): string {
   const title = clean(s.title || 'Conquest of Lords');
   const out = [L.title === 'none' ? b(c(L.titleColor, title)) : `<style ${L.title}>${c(L.titleColor, title)}</style>`];
   if (s.date) out.push(s.date);
-  // A block per building: its name and troop type, the captain, then everyone reinforcing it.
+  // A block per building: its name with the troop type everyone sends, the captain, then one line per member
+  // with what they send ("full", or the smaller amount).
   plan.shifts.forEach((sp, i) => {
     if (part !== undefined && part !== i) return;
     out.push('', b(c(L.shiftColor, `SHIFT ${i + 1} · ${shiftTimes(s, i as 0 | 1)}`)));
     for (const bd of sp.buildings) {
       if (!bd.captain && !bd.members.length) continue;
-      const who = (id: string) => (bd.send?.[id] !== undefined ? `${name(id)} ${c(L.sendColor, `(send ${fmtTroops(bd.send[id]!)})`)}` : name(id));
-      // The troop type everyone in the building sends (the captain's), in green.
-      out.push('', `${b(buildingName(bd.id))}${bd.troop ? ` · ${c(L.sendColor, `${bd.troop} troops`)}` : ''}`, `Captain: ${name(bd.captain) || 'needed'}`);
-      if (bd.members.length) out.push(bd.members.map(who).join(', '));
+      out.push('', `${b(`【${buildingName(bd.id)}】`)}${bd.troop ? ` ${c(L.sendColor, bd.troop)}` : ''}`, `Captain ${bd.captain ? b(name(bd.captain)) : 'needed'}`);
+      for (const id of bd.members) out.push(`${name(id)} — ${bd.send?.[id] !== undefined ? c(L.sendColor, fmtTroops(bd.send[id]!)) : 'full'}`);
     }
     if (sp.reserves.length) out.push('', `Reserves: ${sp.reserves.map(name).join(', ')}`);
   });
