@@ -7,7 +7,7 @@ import { Badge, BottomSheet, Button, Card, Chip, ChipRow, Row, Segmented, haptic
 import { showMessage } from '@/components/ui/showMessage';
 import { palette, radius, space, type } from '@/theme';
 import {
-  BUILDINGS, absentKey, autoSort, buildingName, currentShift, fmtTroops, gaps, gameLength, mailText, bulletinText, movePerson, refreshPeople, shiftTimes, spotOf, suggestStandIn,
+  BUILDINGS, MAX_PER_BUILDING, absentKey, autoSort, buildingName, currentShift, fmtTroops, gaps, gameLength, mailText, bulletinText, movePerson, refreshPeople, shiftTimes, spotOf, suggestStandIn,
   type BuildingId, type Entry, type Live, type Plan, type Signup, type Spot,
 } from '@/lib/conquest';
 import { ApiError, conquestApi, eventLink, leaderLink, useConquest, type EventView } from '@/services/conquestApi';
@@ -186,10 +186,10 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
 
 function PlanTab({ id, view, entries, busy, save }: { id: string; view: EventView; entries: Entry[]; busy: boolean; save: (p: Parameters<typeof conquestApi.save>[3], done?: string) => Promise<boolean> }) {
   const s = view.settings;
-  const [plan, setPlan] = useState<Plan | null>(() => (view.draft ? refreshPeople(view.draft, entries) : null));
+  const [plan, setPlan] = useState<Plan | null>(() => (view.draft ? refreshPeople(view.draft, entries, s.capCounts) : null));
   const [dirty, setDirty] = useState(false);
   const [pick, setPick] = useState<{ shift: 0 | 1; id: string } | null>(null);
-  useEffect(() => { if (view.draft && !dirty) setPlan(refreshPeople(view.draft, entries)); }, [view.draft, entries]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (view.draft && !dirty) setPlan(refreshPeople(view.draft, entries, s.capCounts)); }, [view.draft, entries]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sort = () => {
     const go = () => { setPlan(autoSort(entries, s)); setDirty(true); hapticSuccess(); };
@@ -207,7 +207,7 @@ function PlanTab({ id, view, entries, busy, save }: { id: string; view: EventVie
   }
   const person = pick ? plan.people[pick.id] : undefined;
   const at = pick ? spotOf(plan.shifts[pick.shift], pick.id) : null;
-  const move = (to: Spot) => { if (!pick) return; setPlan(movePerson(plan, pick.shift, pick.id, to)); setDirty(true); setPick(null); haptic(); };
+  const move = (to: Spot) => { if (!pick) return; setPlan(movePerson(plan, pick.shift, pick.id, to, s.capCounts)); setDirty(true); setPick(null); haptic(); };
   const published = !!view.pub;
   const changedSincePub = published && JSON.stringify(view.pub?.shifts) !== JSON.stringify(plan.shifts);
 
@@ -238,12 +238,13 @@ function PlanTab({ id, view, entries, busy, save }: { id: string; view: EventVie
             {BUILDINGS.map((b) => {
               const bd = plan.shifts[pick.shift].buildings.find((x) => x.id === b.id)!;
               const wrongType = !!bd.troop && !!person && bd.troop !== person.troop && bd.troop !== person.alt;
+              const full = !bd.members.includes(pick.id) && bd.members.length + (bd.captain && bd.captain !== pick.id ? 1 : 0) >= MAX_PER_BUILDING;
               return (
                 <Card key={b.id} style={{ gap: space.xs }}>
                   <Text style={[type.body, { fontWeight: '700' }]}>{`${b.name}${bd.troop ? ` · ${bd.troop}` : ''}`}</Text>
                   <Text style={type.caption}>{bd.captain ? `Captain ${plan.people[bd.captain]?.name ?? ''}` : 'No captain'}{wrongType ? ` · not ${person?.troop}` : bd.troop && person?.alt === bd.troop && person.troop !== bd.troop ? ` · their 2nd type` : ''}</Text>
                   <Row style={{ flexWrap: 'wrap' }}>
-                    <Button compact variant="secondary" label={at?.kind === 'member' && at.b === b.id ? 'Here now' : 'Reinforce here'} disabled={at?.kind === 'member' && at.b === b.id} onPress={() => move({ kind: 'member', b: b.id })} />
+                    <Button compact variant="secondary" label={at?.kind === 'member' && at.b === b.id ? 'Here now' : full ? `Full (${MAX_PER_BUILDING})` : 'Reinforce here'} disabled={(at?.kind === 'member' && at.b === b.id) || full} onPress={() => move({ kind: 'member', b: b.id })} />
                     <Button compact variant="secondary" label={at?.kind === 'captain' && at.b === b.id ? 'Captain now' : 'Make captain'} disabled={(at?.kind === 'captain' && at.b === b.id) || !person?.rally} onPress={() => move({ kind: 'captain', b: b.id })} />
                   </Row>
                 </Card>
@@ -323,8 +324,8 @@ function BattleTab({ view, busy, save }: { view: EventView; busy: boolean; save:
                   <Text style={type.caption}>Reinforcers lose the captain's bonuses. Swap in a reserve of the same type:</Text>
                   {stand ? (
                     <Button variant="gold" label={`Make ${plan.people[stand]?.name} captain`} disabled={busy} onPress={async () => {
-                      const next = movePerson(plan, shift, stand, { kind: 'captain', b: b.id as BuildingId });
-                      const draft = view.draft ? movePerson(view.draft, shift, stand, { kind: 'captain', b: b.id as BuildingId }) : next;
+                      const next = movePerson(plan, shift, stand, { kind: 'captain', b: b.id as BuildingId }, s.capCounts);
+                      const draft = view.draft ? movePerson(view.draft, shift, stand, { kind: 'captain', b: b.id as BuildingId }, s.capCounts) : next;
                       await save({ pub: next, draft, live: { ...live, absent: live.absent.filter((x) => x !== k), at: Date.now() } }, `${plan.people[stand]?.name} is now captain. The plan link shows the change.`);
                     }} />
                   ) : <Text style={[type.caption, { color: palette.warning }]}>{`No ${b.troop ?? ''} reserve on this shift. Move someone in the Plan tab.`}</Text>}

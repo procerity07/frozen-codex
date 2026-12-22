@@ -1,7 +1,7 @@
 /** Checks the Conquest of Lords planner rules (src/lib/conquest.ts). Run: npx tsx scripts/test-conquest.ts */
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_SETTINGS, autoSort, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText, bulletinText, cleanLook, gameLength, DEFAULT_LOOK,
+  DEFAULT_SETTINGS, autoSort, holdStart, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText, bulletinText, cleanLook, gameLength, DEFAULT_LOOK,
   missingFields, movePerson, parseTroops, refreshPeople, roomFor, shiftTimes, spireTypes, spotOf, suggestStandIn, type Entry, type Settings,
 } from '../src/lib/conquest';
 
@@ -238,6 +238,32 @@ test('a reserve whose second type is a higher tier takes a lower tier\'s place',
   for (const id of ['Cora', 'Saga', 'Dain', 'Hild']) assert.equal(b.send?.[id], undefined, id + ' sends in full');
   assert.equal(b.send?.Nora, 245, 'Nora fills the 245,000 left');
 });
+test('hand moves and sign-up edits keep sends right', () => {
+  const r = [e('C', 'Infantry', 12, 300, 1300), e('a', 'Infantry', 12, 400), e('b', 'Infantry', 11, 400), e('c', 'Infantry', 9, 300), e('d', 'Cavalry', 10, 200)];
+  let p = autoSort(r, { ...S, layout: 'manual' });
+  const hall = () => p.shifts[0].buildings.find((x) => x.captain === 'C')!;
+  assert.equal(hall().send?.c, 200, 'T9 sends what is left');
+  p = movePerson(p, 0, 'a', { kind: 'reserve' }, true);
+  assert.equal(hall().send?.c, undefined, 'room freed: T9 sends in full again');
+  p = refreshPeople(p, r.map((x) => (x.id === 'c' ? { ...x, march: 100 } : x)), true);
+  assert.ok(!hall().send?.c, 'a smaller march after the plan is never sent as more than they have');
+  // A full building takes nobody more.
+  const many = [e('K', 'Archer', 12, 100, 3000), ...Array.from({ length: 8 }, (_, i) => e('m' + i, 'Archer', 10, 100))];
+  let q = autoSort(many, { ...S, layout: 'manual' }); const b = q.shifts[0].buildings.find((x) => x.captain === 'K')!;
+  assert.equal(b.members.length, 7); const waiting = q.shifts[0].reserves[0]!;
+  assert.equal(movePerson(q, 0, waiting, { kind: 'member', b: b.id }), q, 'no 9th person');
+  q = movePerson(q, 0, 'K', { kind: 'reserve' }); q = movePerson(q, 0, waiting, { kind: 'member', b: b.id });
+  q = movePerson(q, 0, 'K', { kind: 'captain', b: b.id });
+  assert.equal(q.shifts[0].buildings.find((x) => x.id === b.id)!.members.length, 7, 'a captain joining 8 members: the weakest waits');
+});
+
+test('dates, times and numbers that do not exist are refused', () => {
+  assert.equal(holdStart({ date: '2027-02-30', start: '12:00' }), null);
+  assert.equal(holdStart({ date: '2027-01-02', start: '24:00' }), null);
+  assert.ok(holdStart({ date: '2028-02-29', start: '23:59' }));
+  assert.equal(parseTroops('1,000'), 1); assert.equal(parseTroops('185,000'), 185); assert.equal(parseTroops('1,900,000'), 1900); assert.equal(parseTroops('185'), 185);
+});
+
 test('mail and bulletin text follow the look', () => {
   const r = [e('C', 'Archer', 12, 300, 2000), e('a', 'Archer', 10, 300), { ...e('b<x>', 'Archer', 10, 300), name: 'b<x>' }];
   const p = autoSort(r, S);

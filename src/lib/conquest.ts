@@ -110,7 +110,8 @@ export const DEFAULT_SETTINGS: Settings = { title: 'Conquest of Lords', date: ''
 export function parseTroops(text: string): number {
   let t = text.trim().toLowerCase().replace(/[\s_']/g, '');
   // "350,000" / "1.900.000": thousands separators. Otherwise a comma is a decimal point ("1,9m").
-  t = /^\d{1,3}([.,]\d{3})+$/.test(t) ? t.replace(/[.,]/g, '') : t.replace(',', '.');
+  if (/^\d{1,3}([.,]\d{3})+$/.test(t)) return Math.max(0, Math.min(99_999, Math.round(Number(t.replace(/[.,]/g, '')) / 1000)));
+  t = t.replace(',', '.');
   const m = t.match(/^(\d+(?:\.\d+)?)(k|m)?$/);
   if (!m) return 0;
   const n = Number(m[1]);
@@ -128,7 +129,8 @@ export function fmtTroops(k: number): string {
 export function holdStart(s: Pick<Settings, 'date' | 'start'>): number | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date) || !/^\d{2}:\d{2}$/.test(s.start)) return null;
   const t = Date.parse(`${s.date}T${s.start}:00Z`);
-  return Number.isFinite(t) ? t : null;
+  // Reject days and times that do not exist (2027-02-30, 24:00), which Date would roll over.
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 16) === `${s.date}T${s.start}` ? t : null;
 }
 export function computeClosesAt(s: Pick<Settings, 'date' | 'start' | 'closeDays'>): number | null {
   const t = holdStart(s);
@@ -462,11 +464,33 @@ export function loadOf(b: Building, people: People, capCounts: boolean): { used:
 
 // ---------- moving people by hand ----------
 
+/**
+ * After a hand change: who in `b` sends their second troop type (their main type is not the building's but their
+ * second type is), and the smaller sends needed to fit the rally size (same rule as the auto-sort). If it cannot
+ * fit without someone going under 10,000, nobody is cut and the building shows as over.
+ */
+export function rebalance(b: Building, people: People, capCounts: boolean): void {
+  const alt = b.members.filter((id) => { const p = people[id]; return !!p && !!b.troop && p.troop !== b.troop && p.alt === b.troop; });
+  if (alt.length) b.alt = alt; else delete b.alt;
+  delete b.send;
+  const cap = b.captain ? people[b.captain] : undefined;
+  if (!cap || !b.members.length) return;
+  const sends = share(b.members.map((id) => marchIn(b, id, people)), b.members.map((id) => people[id]?.tier ?? 8), roomFor(cap, capCounts));
+  if (!sends) return;
+  b.members.forEach((id, k) => { if (sends[k]! < marchIn(b, id, people)) (b.send ??= {})[id] = sends[k]!; });
+}
+
 export type Spot = { kind: 'captain'; b: BuildingId } | { kind: 'member'; b: BuildingId } | { kind: 'reserve' };
 
-/** Moves a person within one shift. Making someone captain sends the old captain to reserves. */
-export function movePerson(plan: Plan, shift: 0 | 1, id: string, to: Spot): Plan {
+/**
+ * Moves a person within one shift. Making someone captain sends the old captain to reserves. A building already
+ * holding 8 takes nobody more. The buildings they left and joined get their sends worked out again.
+ */
+export function movePerson(plan: Plan, shift: 0 | 1, id: string, to: Spot, capCounts = true): Plan {
+  if (to.kind === 'member') { const t = plan.shifts[shift].buildings.find((x) => x.id === to.b); if (t && !t.members.includes(id) && t.members.length + (t.captain && t.captain !== id ? 1 : 0) >= MAX_PER_BUILDING) return plan; }
   const sp: ShiftPlan = JSON.parse(JSON.stringify(plan.shifts[shift]));
+  const touched = new Set<BuildingId>(sp.buildings.filter((b) => b.captain === id || b.members.includes(id)).map((b) => b.id));
+  if (to.kind !== 'reserve') touched.add(to.b);
   for (const b of sp.buildings) { if (b.captain === id) b.captain = null; b.members = b.members.filter((m) => m !== id); if (b.send) delete b.send[id]; if (b.alt) b.alt = b.alt.filter((m) => m !== id); }
   sp.reserves = sp.reserves.filter((m) => m !== id);
   if (to.kind === 'reserve') sp.reserves.push(id);
@@ -475,15 +499,16 @@ export function movePerson(plan: Plan, shift: 0 | 1, id: string, to: Spot): Plan
     if (to.kind === 'captain') {
       if (b.captain) sp.reserves.push(b.captain);
       b.captain = id;
+      // A captain joining 8 members with no captain: the weakest member waits in reserve.
+      while (b.members.length + 1 > MAX_PER_BUILDING) {
+        const weakest = [...b.members].sort((x, y) => (plan.people[x]?.tier ?? 0) - (plan.people[y]?.tier ?? 0) || marchIn(b, x, plan.people) - marchIn(b, y, plan.people))[0]!;
+        b.members = b.members.filter((m) => m !== weakest); sp.reserves.push(weakest);
+      }
       const t = plan.people[id]?.troop;
       if (t) b.troop = t;
-    } else {
-      b.members.push(id);
-      // Into a building of their second troop type: they send that.
-      const p = plan.people[id];
-      if (p?.alt && b.troop === p.alt && p.troop !== b.troop) b.alt = [...(b.alt ?? []), id];
-    }
+    } else b.members.push(id); // into a building of their second troop type, they send that (rebalance marks it)
   }
+  for (const b of sp.buildings) if (touched.has(b.id)) rebalance(b, plan.people, capCounts);
   const shifts: [ShiftPlan, ShiftPlan] = shift === 0 ? [sp, plan.shifts[1]] : [plan.shifts[0], sp];
   return { ...plan, shifts, at: Date.now() };
 }
@@ -496,7 +521,7 @@ export function spotOf(sp: ShiftPlan, id: string): Spot | null {
   return sp.reserves.includes(id) ? { kind: 'reserve' } : null;
 }
 /** Adds new sign-ups to reserves and drops people who withdrew, keeping every hand-made move. */
-export function refreshPeople(plan: Plan, entries: Entry[]): Plan {
+export function refreshPeople(plan: Plan, entries: Entry[], capCounts = true): Plan {
   const shifts = plan.shifts.map((sp, i) => {
     // Only people still signed up for this shift stay on it (someone may have changed their shifts).
     const ids = new Set(entries.filter((e) => e.shifts[i]).map((e) => e.id));
@@ -508,7 +533,10 @@ export function refreshPeople(plan: Plan, entries: Entry[]): Plan {
     for (const e of entries) if (e.shifts[i] && !spotOf(out, e.id)) out.reserves.push(e.id);
     return out;
   }) as [ShiftPlan, ShiftPlan];
-  return { shifts, people: peopleOf(entries), at: Date.now() };
+  // Marches, troop types or tiers may have changed: work every building's sends out again.
+  const people = peopleOf(entries);
+  for (const sp of shifts) for (const b of sp.buildings) rebalance(b, people, capCounts);
+  return { shifts, people, at: Date.now() };
 }
 
 // ---------- gaps ----------

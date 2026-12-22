@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Badge, Card, Field, ProgressBar } from '@/components/ui';
 import { palette, radius, space, type } from '@/theme';
-import { absentKey, buildingName, findInPlan, fmtTroops, loadOf, marchIn, shiftTimes, troopIn, type Building, type Live, type Plan, type Settings } from '@/lib/conquest';
+import { MAX_PER_BUILDING, absentKey, buildingName, findInPlan, fmtTroops, loadOf, marchIn, shiftTimes, troopIn, type Building, type Live, type Plan, type Settings } from '@/lib/conquest';
 
 /** Both shifts of a plan. Read-only unless `onPick` is given (then tapping a person picks them). */
 export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = true, only }: {
@@ -21,10 +21,12 @@ export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = 
     const less = b?.send?.[id];
     const full = b ? marchIn(b, id, plan.people) : p?.march ?? 0;
     const second = !!b?.alt?.includes(id);
+    // A troop type that does not match the building (after a captain of another type was put in by hand).
+    const wrong = !!b?.troop && !!p && troopIn(b, id, plan.people) !== b.troop;
     const body = (
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm, paddingVertical: 3, paddingHorizontal: 4, borderRadius: radius.sm, backgroundColor: hit(id) ? palette.cyanDim : 'transparent' }}>
         <Text style={[type.body, { flexShrink: 1 }]} numberOfLines={1}>{`${name(id)}${p ? (less !== undefined ? ` · send ${fmtTroops(less)} of ${fmtTroops(full)}` : ` · ${fmtTroops(full)}`) : ''}`}</Text>
-        <Text style={[type.caption, second ? { color: palette.gold } : null]}>{right ?? (p ? `T${p.tier} ${b ? troopIn(b, id, plan.people) : p.troop}${second ? ' · 2nd type' : p.alt && !b ? ` · also ${p.alt}` : ''}` : '')}</Text>
+        <Text style={[type.caption, wrong ? { color: palette.danger } : second ? { color: palette.gold } : null]}>{right ?? (p ? `T${p.tier} ${b ? troopIn(b, id, plan.people) : p.troop}${wrong ? ` · not ${b?.troop}` : second ? ' · 2nd type' : p.alt && !b ? ` · also ${p.alt}` : ''}` : '')}</Text>
       </View>
     );
     return onPick ? <Pressable onPress={() => onPick(shift, id)} accessibilityRole="button" accessibilityLabel={`Move ${name(id)}`} style={{ minHeight: 36, justifyContent: 'center' }}>{body}</Pressable> : body;
@@ -57,6 +59,7 @@ export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = 
               {showLoad && b.captain ? (
                 <View style={{ gap: 4 }}>
                   <ProgressBar ratio={load.cap ? Math.min(1, load.used / load.cap) : 0} color={b.id === 'hall' ? palette.gold : palette.cyan} />
+                  {b.members.length + 1 > MAX_PER_BUILDING ? <Text style={[type.caption, { color: palette.danger }]}>{`${b.members.length + 1} people: a building holds ${MAX_PER_BUILDING}.`}</Text> : null}
                   <Text style={type.caption}>{`${fmtTroops(load.used)} of ${fmtTroops(load.cap)} filled${settings.capCounts ? ', captain included' : ''} · ${load.used > load.cap ? `${fmtTroops(load.used - load.cap)} over` : `${fmtTroops(load.cap - load.used)} spare`}`}</Text>
                 </View>
               ) : null}
