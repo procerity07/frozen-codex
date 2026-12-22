@@ -568,16 +568,18 @@ const MAIL_NOTE = 'Captains go in first. Everyone else reinforces their own buil
  * <color #hex>, and <b > with a space, which the game does not block). Mail keeps normal line breaks; the
  * bulletin needs <br>. Names lose any < or > so they cannot break the tags.
  */
-function planText(plan: Plan, s: Settings, br: boolean): string {
+function planText(plan: Plan, s: Settings, br: boolean, part?: 0 | 1): string {
   const L = cleanLook(s.look);
   const clean = (t: string) => t.replace(/[<>]/g, '');
   const name = (id: string | null) => (id ? clean(plan.people[id]?.name ?? '?') : '');
   const c = (h: string, t: string) => (L.colors ? `<color #${h}>${t}</color>` : t);
   const b = (t: string) => (L.bold ? `<b >${t}</b >` : t);
   const title = clean(s.title || 'Conquest of Lords');
-  const out = [L.title === 'none' ? b(c(L.titleColor, title)) : `<style ${L.title}>${c(L.titleColor, title)}</style>`];
+  const head = part === undefined ? title : `${title} · Part ${part + 1} of 2`;
+  const out = [L.title === 'none' ? b(c(L.titleColor, head)) : `<style ${L.title}>${c(L.titleColor, head)}</style>`];
   if (s.date) out.push(s.date);
   plan.shifts.forEach((sp, i) => {
+    if (part !== undefined && part !== i) return;
     out.push('', b(c(L.shiftColor, `Shift ${i + 1}: ${shiftTimes(s, i as 0 | 1)}`)));
     for (const bd of sp.buildings) {
       if (!bd.captain && !bd.members.length) continue;
@@ -590,8 +592,12 @@ function planText(plan: Plan, s: Settings, br: boolean): string {
     if (sp.reserves.length) out.push(`Reserves: ${sp.reserves.map(name).join(', ')}`);
   });
   out.push('', MAIL_NOTE);
-  return out.join(br ? '<br>' : '\n');
+  // The first line after the title is blank when only one shift is shown: drop doubled blanks.
+  return out.filter((l, k) => !(l === '' && out[k - 1] === '')).join(br ? '<br>' : '\n');
 }
+/** The plan in two parts to copy one after the other: Part 1 is Shift 1, Part 2 is Shift 2. */
+export const mailParts = (plan: Plan, s: Settings): [string, string] => [planText(plan, s, false, 0), planText(plan, s, false, 1)];
+export const bulletinParts = (plan: Plan, s: Settings): [string, string] => [planText(plan, s, true, 0), planText(plan, s, true, 1)];
 /** The plan for alliance mail: normal line breaks. */
 export const mailText = (plan: Plan, s: Settings) => planText(plan, s, false);
 /** The plan for the alliance bulletin (and notice): one block, lines joined with <br>. */

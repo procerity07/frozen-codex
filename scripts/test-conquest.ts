@@ -1,7 +1,7 @@
 /** Checks the Conquest of Lords planner rules (src/lib/conquest.ts). Run: npx tsx scripts/test-conquest.ts */
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_SETTINGS, autoSort, holdStart, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText, bulletinText, cleanLook, gameLength, DEFAULT_LOOK,
+  DEFAULT_SETTINGS, autoSort, holdStart, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText, bulletinText, mailParts, bulletinParts, cleanLook, gameLength, DEFAULT_LOOK,
   missingFields, movePerson, parseTroops, refreshPeople, roomFor, shiftTimes, spireTypes, spotOf, suggestStandIn, type Entry, type Settings,
 } from '../src/lib/conquest';
 
@@ -262,6 +262,16 @@ test('dates, times and numbers that do not exist are refused', () => {
   assert.equal(holdStart({ date: '2027-01-02', start: '24:00' }), null);
   assert.ok(holdStart({ date: '2028-02-29', start: '23:59' }));
   assert.equal(parseTroops('1,000'), 1); assert.equal(parseTroops('185,000'), 185); assert.equal(parseTroops('1,900,000'), 1900); assert.equal(parseTroops('185'), 185);
+});
+
+test('the plan copies in two parts, one per shift', () => {
+  const p = autoSort(roster, S);
+  const [m1, m2] = mailParts(p, S), [b1, b2] = bulletinParts(p, S);
+  assert.ok(m1.includes('Part 1 of 2') && m1.includes('Shift 1:') && !m1.includes('Shift 2:'), 'part 1 is shift 1');
+  assert.ok(m2.includes('Part 2 of 2') && m2.includes('Shift 2:') && !m2.includes('Shift 1:'), 'part 2 is shift 2');
+  for (const t of [m1, m2, b1, b2]) assert.ok(t.includes('No number means send your full march'), 'each part has the note');
+  assert.ok(!b1.includes('\n') && !b2.includes('\n') && !m1.includes('<br>'), 'bulletin uses <br>, mail line breaks');
+  assert.ok(!m1.includes('\n\n\n'), 'no doubled blank lines');
 });
 
 test('mail and bulletin text follow the look', () => {
