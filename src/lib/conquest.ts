@@ -379,15 +379,16 @@ export function autoSort(all: Entry[], s: Settings): Plan {
       for (const e of cands) {
         if (asAlt) alt.add(e.id);
         if (fits([...group, e])) { group.push(e); added.push(e); continue; }
-        // A stronger main-type player takes the place of the weakest lower-tier players if that makes room.
-        const weak = asAlt ? [] : group.filter((x) => x.tier < e.tier).sort((x, y) => x.tier - y.tier || mOf(x) - mOf(y));
+        // A stronger player (main or second troop type) takes the place of the weakest lower-tier players if that makes room.
+        const weak = group.filter((x) => x.tier < e.tier).sort((x, y) => x.tier - y.tier || mOf(x) - mOf(y));
         let swapped = false;
         for (let k = 1; k <= weak.length && !swapped; k++) {
           const out = weak.slice(0, k);
           const rest = group.filter((x) => !out.includes(x));
           if (!fits([...rest, e])) continue;
-          group = [...rest, e]; added.push(e); swapped = true;
-          for (const x of out.reverse()) { if (fits([...group, x])) group.push(x); else dropped.push(x); }
+          let next = [...rest, e]; const gone: Entry[] = [];
+          for (const x of [...out].reverse()) { if (fits([...next, x])) next.push(x); else gone.push(x); }
+          group = next; added.push(e); swapped = true; dropped.push(...gone);
         }
         if (!swapped && asAlt) alt.delete(e.id);
       }
@@ -440,8 +441,12 @@ export function autoSort(all: Entry[], s: Settings): Plan {
       }
     }
     fitMore(); // refill any place a player moved out of
-    // Spare room: waiting players whose second type matches, up to 8.
-    byRally.forEach((b) => addTo(b, pool.filter((e) => !used.has(e.id) && altFor(b)(e)).sort(byAlt), true, MAX_PER_BUILDING));
+    // Spare room: waiting players whose second type matches, up to 8. A waiting player whose second type is a
+    // higher tier than someone seated takes their place; anyone moved out is placed again if there is room.
+    const altFill = () => byRally.forEach((b) => addTo(b, pool.filter((e) => !used.has(e.id) && altFor(b)(e)).sort(byAlt), true, MAX_PER_BUILDING));
+    altFill();
+    fitMore();
+    altFill();
     const reserves = pool.filter((e) => !used.has(e.id)).sort(strongest).map((e) => e.id);
     return { buildings, reserves };
   };

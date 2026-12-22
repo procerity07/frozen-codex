@@ -226,6 +226,18 @@ test('smaller marches: room goes to the highest tier first', () => {
   const sw = autoSort([e('C', 'Infantry', 13, 300, 1400), ...Array.from({ length: 6 }, (_, i) => e('l' + i, 'Infantry', 8, 180)), e('big', 'Infantry', 12, 400)], { ...S, fill: 'tight' }).shifts[0];
   assert.ok(sw.buildings[0]!.members.includes('big'), 'the T12 gets a place'); assert.equal(sw.buildings[0]!.send?.big, undefined, 'and sends in full');
 });
+test('a reserve whose second type is a higher tier takes a lower tier\'s place', () => {
+  // The West Spire case: T12s and T11s full, three T8 Infantry sharing the rest, and a T9 Cavalry
+  // player who can also send T9 Infantry waiting in reserve.
+  const r = [e('Lyra', 'Infantry', 11, 300, 1931), e('Cora', 'Infantry', 12, 366), e('Saga', 'Infantry', 12, 362), e('Dain', 'Infantry', 11, 334), e('Hild', 'Infantry', 11, 324),
+    e('Ivar', 'Infantry', 8, 190), e('Ylva', 'Infantry', 8, 172), e('Magn', 'Infantry', 8, 166), { ...e('Nora', 'Cavalry', 9, 250), alt: 'Infantry' as const, altMarch: 250 }];
+  const p = autoSort(r, { ...S, layout: 'manual' });
+  const b = p.shifts[0].buildings.find((x) => x.captain === 'Lyra')!;
+  assert.ok(b.members.includes('Nora') && b.alt?.includes('Nora'), 'Nora sits in with Infantry');
+  assert.ok(p.shifts[0].reserves.every((id) => r.find((x) => x.id === id)!.tier === 8), 'only a T8 waits');
+  for (const id of ['Cora', 'Saga', 'Dain', 'Hild']) assert.equal(b.send?.[id], undefined, id + ' sends in full');
+  assert.equal(b.send?.Nora, 245, 'Nora fills the 245,000 left');
+});
 test('mail and bulletin text follow the look', () => {
   const r = [e('C', 'Archer', 12, 300, 2000), e('a', 'Archer', 10, 300), { ...e('b<x>', 'Archer', 10, 300), name: 'b<x>' }];
   const p = autoSort(r, S);
