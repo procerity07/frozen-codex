@@ -59,10 +59,11 @@ function CommanderBarImpl() {
         <Pressable onPress={() => { haptic(); router.push('/tools/search'); }} accessibilityRole="button" accessibilityLabel="Search everything" hitSlop={8} style={st.searchBtn}>
           <Search size={16} color={palette.cyan} />
         </Pressable>
-        {/* Website only: a small way to leave a tip. */}
-        {Platform.OS === 'web' ? (
-          <Pressable onPress={() => { Linking.openURL('https://ko-fi.com/frozencodex').catch(() => undefined); }} accessibilityRole="link" accessibilityLabel="Support Frozen Codex on Ko-fi" hitSlop={8} style={st.searchBtn}>
-            <Heart size={15} color={palette.textSecondary} />
+        {/* Website only, where there's room: a small, labelled way to leave a tip (never pushes Settings off a phone screen). */}
+        {Platform.OS === 'web' && width >= 520 ? (
+          <Pressable onPress={() => { Linking.openURL('https://ko-fi.com/frozencodex').catch(() => undefined); }} accessibilityRole="link" accessibilityLabel="Support Frozen Codex on Ko-fi" hitSlop={8} style={st.kofi}>
+            <Heart size={12} color={palette.textSecondary} />
+            <Text style={st.kofiText}>Support on Ko-fi</Text>
           </Pressable>
         ) : null}
         {folded ? (
@@ -102,6 +103,8 @@ export const CommanderBar = memo(CommanderBarImpl);
 const st = StyleSheet.create({
   mini: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   searchBtn: { padding: 6, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border },
+  kofi: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: space.sm, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.border },
+  kofiText: { fontSize: 11, fontWeight: '600', color: palette.textSecondary },
   wrap: { backgroundColor: palette.surface, paddingHorizontal: space.lg, paddingBottom: space.sm, borderBottomWidth: 1, borderBottomColor: palette.goldLine },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   clockBlock: { flexDirection: 'row', alignItems: 'center', gap: 6, flexGrow: 1, flexShrink: 0 },
