@@ -1032,23 +1032,35 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
   hive: Hive; editing: Editing; waiting: string[]; onSizeChange: (size: number) => void; onClose: () => void; onSave: (h: Hive) => void; onMove: (p: HivePiece) => void;
 }) {
   const existing = 'piece' in editing ? editing.piece : null;
-  const col = existing ? existing.col : (editing as { col: number }).col;
-  const row = existing ? existing.row : (editing as { row: number }).row;
+  const startCol = existing ? existing.col : (editing as { col: number }).col;
+  const startRow = existing ? existing.row : (editing as { row: number }).row;
+  // "Place at X:Y": typing a game coordinate moves the spot (the piece's top-left tile) there.
+  const start = coordsOf(hive, startCol, startRow);
+  const [xy, setXY] = useState(start);
+  const t = tileOf(hive, xy.x, xy.y);
+  const xyProblem = xy.x === start.x && xy.y === start.y ? ''
+    : (xy.x + xy.y) % 2 ? 'In-game X + Y is always even. Check the numbers.'
+    : t.col < 0 || t.row < 0 || t.col >= hive.cols || t.row >= hive.rows ? 'That spot is off the map.' : '';
+  const typed = !xyProblem && (xy.x !== start.x || xy.y !== start.y);
+  const col = typed ? t.col : startCol;
+  const row = typed ? t.row : startRow;
   const [kind, setKind] = useState<PieceKind>(existing?.kind ?? 'member');
   useEffect(() => { onSizeChange(KIND_SIZE[kind]); }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
   const [name, setName] = useState(existing?.name ?? '');
   const [color, setColor] = useState<HiveColor | undefined>(existing ? existing.color : MEMBER_COLOR);
   const c = coordsOf(hive, col, row);
   const sz = KIND_SIZE[kind];
-  const blockedByForest = !existing && inForest(hive, Math.min(col, hive.cols - sz), Math.min(row, hive.rows - sz), sz);
-  const blockedByTerrain = !existing && !blockedByForest && inTerrain(hive, Math.min(col, hive.cols - sz), Math.min(row, hive.rows - sz), sz);
+  const moved = !!existing && (col !== existing.col || row !== existing.row);
+  const blockedByForest = (!existing || moved) && inForest(hive, Math.min(col, hive.cols - sz), Math.min(row, hive.rows - sz), sz);
+  const blockedByTerrain = (!existing || moved) && !blockedByForest && inTerrain(hive, Math.min(col, hive.cols - sz), Math.min(row, hive.rows - sz), sz);
   const suggestions = waiting.filter((m) => !name || m.toLowerCase().includes(name.toLowerCase())).slice(0, 12);
 
   const save = () => {
     const size = KIND_SIZE[kind];
     // New pieces near the bottom/right edge are nudged inside the plan.
-    const pc = existing ? col : Math.min(col, hive.cols - size);
-    const pr = existing ? row : Math.min(row, hive.rows - size);
+    const pc = existing && !moved ? col : Math.min(col, hive.cols - size);
+    const pr = existing && !moved ? row : Math.min(row, hive.rows - size);
+    if (xyProblem) { Alert.alert('Check the coordinates', xyProblem); return; }
     if (kind === 'member' && !name.trim()) { Alert.alert('Add a name', 'Type the member name or pick one from your list.'); return; }
     if (!canPlace(hive, pc, pr, size, existing?.id)) { Alert.alert('No room here', inForest(hive, pc, pr, size) ? 'Nothing can be built in the forest or the lake. Pick a spot on the grass.' : inTerrain(hive, pc, pr, size) ? 'Part of this spot is terrain nobody can move to. Pick open ground.' : `A ${KIND_LABELS[kind].toLowerCase()} needs ${size}×${size} free tiles. Move or clear what is in the way.`); return; }
     if (kind === 'outpost' && existing?.kind !== 'outpost' && outpostCount(hive) >= MAX_OUTPOSTS) { Alert.alert('Outpost limit', `An alliance can have at most ${MAX_OUTPOSTS} outposts. Move or remove one first.`); return; }
@@ -1060,6 +1072,12 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
     <BottomSheet visible onClose={onClose} title={existing ? (existing.kind === 'member' ? existing.name ?? 'Castle' : KIND_LABELS[existing.kind]) : 'Place on the map'} subtitle={`X:${c.x} Y:${c.y}${hive.ref.x || hive.ref.y ? ` · ${zoneOf(c.x, c.y)}` : ''}`}>
       {blockedByForest ? <Text style={[type.body, { color: palette.danger, marginBottom: space.sm }]}>This is forest. Nothing can be built in the forest or the lake: tap a spot on the grass instead.</Text> : null}
       {blockedByTerrain ? <Text style={[type.body, { color: palette.danger, marginBottom: space.sm }]}>A {KIND_LABELS[kind].toLowerCase()} here would cover terrain nobody can move to. Pick open ground, or a smaller piece.</Text> : null}
+      <Text style={type.caption}>{existing ? 'Move to X:Y (top-left tile)' : 'Place at X:Y (top-left tile)'}</Text>
+      <Row>
+        <NumberField label="X" value={xy.x} onChange={(x) => setXY((v) => ({ ...v, x: x || 0 }))} min={MAP_X.min} max={MAP_X.max} />
+        <NumberField label="Y" value={xy.y} onChange={(y) => setXY((v) => ({ ...v, y: y || 0 }))} min={MAP_Y.min} max={MAP_Y.max} />
+      </Row>
+      {xyProblem ? <Text style={[type.caption, { color: palette.danger, marginTop: 4 }]}>{xyProblem}</Text> : null}
       <ChipRow>{KINDS.map((k) => <Chip key={k} label={`${KIND_LABELS[k]} (${KIND_SIZE[k]}×${KIND_SIZE[k]})`} active={kind === k} onPress={() => setKind(k)} />)}</ChipRow>
       {kind === 'member' ? (
         <>
@@ -1084,7 +1102,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
       </Row>
       <Row style={{ marginTop: space.md }}>
         {existing ? <View style={{ flex: 1 }}><Button variant="secondary" icon={Trash} label="Remove" onPress={() => onSave(removePiece(hive, existing.id))} /></View> : null}
-        <View style={{ flex: 1 }}><Button label={existing ? 'Save' : 'Place'} onPress={save} disabled={blockedByForest || blockedByTerrain} /></View>
+        <View style={{ flex: 1 }}><Button label={existing ? 'Save' : 'Place'} onPress={save} disabled={blockedByForest || blockedByTerrain || !!xyProblem} /></View>
       </Row>
       {existing ? (
         <View style={{ marginTop: space.sm, gap: 4 }}>
