@@ -102,7 +102,7 @@ function Member({ id, view, sid, reload }: { id: string; view: EventView; sid?: 
       {m && !editing ? (
         <Card accent={palette.success} style={{ gap: space.sm, backgroundColor: palette.successDim }}>
           <Text style={[type.heading, { color: palette.success }]}>You're signed up</Text>
-          <Text style={type.body}>{`${m.name}${m.tag ? ` [${m.tag}]` : ''} · T${m.tier} ${m.troop} · march ${fmtTroops(m.march)}${m.captain ? ` · captain, rally ${fmtTroops(m.rally)}` : ' · reinforcer'} · ${m.shifts[0] && m.shifts[1] ? 'both shifts' : m.shifts[0] ? 'Shift 1' : 'Shift 2'}`}</Text>
+          <Text style={type.body}>{`${m.name}${m.tag ? ` [${m.tag}]` : ''} · T${m.tier} ${m.troop} · march ${fmtTroops(m.march)}${m.alt && m.altMarch ? ` · also ${m.alt} ${fmtTroops(m.altMarch)}` : ''}${m.captain ? ` · captain, rally ${fmtTroops(m.rally)}` : ' · reinforcer'} · ${m.shifts[0] && m.shifts[1] ? 'both shifts' : m.shifts[0] ? 'Shift 1' : 'Shift 2'}`}</Text>
           <Text style={type.caption}>{view.pub ? 'The plan is out: check the plan tab for your building.' : 'Your organiser will publish the plan to this same link.'}</Text>
           {!closed ? (
             <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>

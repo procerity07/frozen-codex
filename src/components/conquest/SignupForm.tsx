@@ -48,6 +48,8 @@ export function SignupForm({ settings, initial, submitLabel, busy, onSubmit }: {
   const [troop, setTroop] = useState<Troop | undefined>(initial?.troop);
   const [tier, setTier] = useState<number>(initial?.tier ?? 11);
   const [march, setMarch] = useState(initial?.march ? fmtTroops(initial.march) : '');
+  const [alt, setAlt] = useState<Troop | null>(initial?.alt ?? null);
+  const [altMarch, setAltMarch] = useState(initial?.altMarch ? fmtTroops(initial.altMarch) : '');
   const [den, setDen] = useState(initial?.den ? String(initial.den) : '');
   const [captain, setCaptain] = useState(initial?.captain ?? false);
   const [rally, setRally] = useState(initial?.rally ? fmtTroops(initial.rally) : '');
@@ -55,7 +57,7 @@ export function SignupForm({ settings, initial, submitLabel, busy, onSubmit }: {
   const [ready, setReady] = useState<[boolean, boolean]>(initial?.ready ?? [false, false]);
   const [error, setError] = useState('');
 
-  const draft: Signup = { name: name.trim(), tag: tag.trim().toUpperCase(), troop: troop as Troop, tier, march: parseTroops(march), den: Math.max(0, Math.min(999, Number(den) || 0)), captain, rally: captain ? parseTroops(rally) : 0, shifts, ready };
+  const draft: Signup = { name: name.trim(), tag: tag.trim().toUpperCase(), troop: troop as Troop, tier, march: parseTroops(march), den: Math.max(0, Math.min(999, Number(den) || 0)), captain, rally: captain ? parseTroops(rally) : 0, shifts, ready, alt: alt && alt !== troop ? alt : null, altMarch: alt && alt !== troop ? parseTroops(altMarch) : 0 };
   const submit = () => {
     const miss = missingFields(draft);
     if (miss.length) { setError(`Please add ${miss.join(', ')}.`); return; }
@@ -81,6 +83,18 @@ export function SignupForm({ settings, initial, submitLabel, busy, onSubmit }: {
         <Row style={{ flexWrap: 'wrap' }}>{TIERS.map((t) => <Pill key={t} label={t === 7 ? 'T7 or lower' : `T${t}`} on={tier === t} onPress={() => setTier(t)} />)}</Row>
         <Field label="March size" value={march} onChangeText={setMarch} placeholder="e.g. 350k or 350,000" autoCapitalize="none" />
         <Text style={type.caption}>The troops you send in one march. It decides how much room you take in a building.{draft.march ? ` Read as ${fmtTroops(draft.march)}.` : ''}</Text>
+        <Text style={type.bodySecondary}>Second troop type at the same tier (optional)</Text>
+        <Row>
+          <Pill label="None" on={!draft.alt} onPress={() => setAlt(null)} />
+          {TROOPS.filter((t) => t !== troop).map((t) => <Pill key={t} label={t} on={draft.alt === t} onPress={() => setAlt(t)} />)}
+        </Row>
+        <Text style={type.caption}>Under a captain's super reinforcement everyone in the building gets the captain's stats, so these troops can fill a building of that type when it is short.</Text>
+        {draft.alt ? (
+          <>
+            <Field label={`March size with ${draft.alt}`} value={altMarch} onChangeText={setAltMarch} placeholder="e.g. 250k" autoCapitalize="none" />
+            {draft.altMarch ? <Text style={type.caption}>{`Read as ${fmtTroops(draft.altMarch)}.`}</Text> : null}
+          </>
+        ) : null}
         <Field label="Strongest Monster Den you can solo" value={den} onChangeText={(t) => setDen(t.replace(/\D/g, ''))} placeholder="Level, e.g. 45" keyboardType="number-pad" maxLength={3} />
         <Text style={type.caption}>Shows real fighting strength better than power does.</Text>
       </Step>

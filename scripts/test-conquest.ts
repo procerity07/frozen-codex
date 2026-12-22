@@ -156,4 +156,39 @@ test('gaps, mail text, find and stand-ins', () => {
   assert.equal(suggestStandIn(q, 1, 'hall'), 'Juno');
 });
 
+test('second troop type at the same tier', () => {
+  // Cleaning: a second type equal to the main one is dropped; a march is needed.
+  assert.equal(cleanSignup({ name: 'A', troop: 'Cavalry', alt: 'Cavalry', altMarch: 200 })!.alt, null);
+  assert.deepEqual([cleanSignup({ name: 'A', troop: 'Cavalry', alt: 'Archer', altMarch: 250 })!.alt, cleanSignup({ name: 'A', troop: 'Cavalry', alt: 'Archer', altMarch: 250 })!.altMarch], ['Archer', 250]);
+  assert.equal(cleanSignup({ name: 'A', troop: 'Cavalry', alt: 'Dragons', altMarch: 250 })!.alt, null);
+  assert.ok(missingFields({ name: 'A', troop: 'Cavalry', tier: 11, march: 300, shifts: [true, false], alt: 'Archer', altMarch: 0 }).some((m) => m.includes('second troop type')));
+  // 20 Infantry (too many for one building), 2 Archers. Infantry players with Archer as a second type fill the Archer Spire.
+  const caps = [e('I1', 'Infantry', 12, 300, 2400), e('A1', 'Archer', 12, 300, 2400)];
+  const inf = Array.from({ length: 20 }, (_, i) => ({ ...e('i' + i, 'Infantry', 10, 300), ...(i >= 10 ? { alt: 'Archer' as const, altMarch: 250 } : {}) }));
+  const arc = [e('a0', 'Archer', 10, 300)];
+  const r = [...caps, ...inf, ...arc];
+  const p = autoSort(r, { ...S, layout: 'manual' }).shifts[0];
+  const archer = p.buildings.find((b) => b.captain === 'A1')!;
+  assert.ok(1 + archer.members.length >= 6, 'Archer building reaches 6 with second types');
+  assert.ok(archer.members.includes('a0'), 'main-type Archers come first');
+  assert.ok(archer.members.filter((m) => m !== 'a0').every((m) => archer.alt?.includes(m) && Number(m.slice(1)) >= 10), 'only players with Archer as second type, marked as such');
+  const infB = p.buildings.find((b) => b.captain === 'I1')!;
+  assert.ok(!infB.alt?.length, 'nobody sends a second type to their own main-type building');
+  assert.ok(1 + infB.members.length >= 6, 'the Infantry building keeps 6 or more');
+  // Load and words use the second type's march.
+  const plan = autoSort(r, { ...S, layout: 'manual' });
+  const ab = plan.shifts[0].buildings.find((b) => b.captain === 'A1')!;
+  const who = ab.alt![0]!;
+  assert.equal(loadOf({ ...ab, members: [who], send: undefined }, plan.people, false).used, 250);
+  assert.ok(findInPlan(plan, plan.people[who]!.name).some((h) => h.includes('second troop type')));
+  assert.ok(mailText(plan, S).includes('Archer troops'));
+  // Without second types nothing changes: the Archer building stays at 2.
+  const plain = autoSort([...caps, ...inf.map(({ alt: _a, altMarch: _m, ...x }) => x), ...arc], { ...S, layout: 'manual' }).shifts[0].buildings.find((b) => b.captain === 'A1')!;
+  assert.equal(plain.members.length, 1);
+  // Moving by hand into their second type's building marks it; moving out clears it.
+  const out = movePerson(plan, 0, who, { kind: 'reserve' });
+  assert.ok(!out.shifts[0].buildings.some((b) => b.alt?.includes(who)));
+  const back = movePerson(out, 0, who, { kind: 'member', b: ab.id });
+  assert.ok(back.shifts[0].buildings.find((b) => b.id === ab.id)!.alt!.includes(who));
+});
 console.log(`conquest: ${n} tests passed`);

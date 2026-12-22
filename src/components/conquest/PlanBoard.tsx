@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Badge, Card, Field, ProgressBar } from '@/components/ui';
 import { palette, radius, space, type } from '@/theme';
-import { absentKey, buildingName, findInPlan, fmtTroops, loadOf, shiftTimes, type Building, type Live, type Plan, type Settings } from '@/lib/conquest';
+import { absentKey, buildingName, findInPlan, fmtTroops, loadOf, marchIn, shiftTimes, troopIn, type Building, type Live, type Plan, type Settings } from '@/lib/conquest';
 
 /** Both shifts of a plan. Read-only unless `onPick` is given (then tapping a person picks them). */
 export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = true, only }: {
@@ -19,10 +19,12 @@ export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = 
   const person = (id: string, shift: 0 | 1, right?: string, b?: Building) => {
     const p = plan.people[id];
     const less = b?.send?.[id];
+    const full = b ? marchIn(b, id, plan.people) : p?.march ?? 0;
+    const second = !!b?.alt?.includes(id);
     const body = (
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm, paddingVertical: 3, paddingHorizontal: 4, borderRadius: radius.sm, backgroundColor: hit(id) ? palette.cyanDim : 'transparent' }}>
-        <Text style={[type.body, { flexShrink: 1 }]} numberOfLines={1}>{`${name(id)}${p ? (less !== undefined ? ` · send ${fmtTroops(less)} of ${fmtTroops(p.march)}` : ` · ${fmtTroops(p.march)}`) : ''}`}</Text>
-        <Text style={type.caption}>{right ?? (p ? `T${p.tier} ${p.troop}` : '')}</Text>
+        <Text style={[type.body, { flexShrink: 1 }]} numberOfLines={1}>{`${name(id)}${p ? (less !== undefined ? ` · send ${fmtTroops(less)} of ${fmtTroops(full)}` : ` · ${fmtTroops(full)}`) : ''}`}</Text>
+        <Text style={[type.caption, second ? { color: palette.gold } : null]}>{right ?? (p ? `T${p.tier} ${b ? troopIn(b, id, plan.people) : p.troop}${second ? ' · 2nd type' : p.alt && !b ? ` · also ${p.alt}` : ''}` : '')}</Text>
       </View>
     );
     return onPick ? <Pressable onPress={() => onPick(shift, id)} accessibilityRole="button" accessibilityLabel={`Move ${name(id)}`} style={{ minHeight: 36, justifyContent: 'center' }}>{body}</Pressable> : body;

@@ -164,7 +164,7 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
             <Text style={[type.body, { fontWeight: '700' }]}>{`${e.name}${e.tag ? ` [${e.tag}]` : ''}`}</Text>
             {e.captain ? <Badge label={`CAPTAIN · RALLY ${fmtTroops(e.rally).toUpperCase()}`} color={palette.gold} /> : null}
           </Row>
-          <Text style={type.bodySecondary}>{`T${e.tier} ${e.troop} · march ${fmtTroops(e.march)} · Monster Den ${e.den || '–'} · ${e.shifts[0] && e.shifts[1] ? 'Both shifts' : e.shifts[0] ? 'Shift 1' : 'Shift 2'}`}</Text>
+          <Text style={type.bodySecondary}>{`T${e.tier} ${e.troop} · march ${fmtTroops(e.march)}${e.alt && e.altMarch ? ` · also ${e.alt} ${fmtTroops(e.altMarch)}` : ''} · Monster Den ${e.den || '–'} · ${e.shifts[0] && e.shifts[1] ? 'Both shifts' : e.shifts[0] ? 'Shift 1' : 'Shift 2'}`}</Text>
           <Row style={{ justifyContent: 'space-between' }}>
             <Text style={[type.caption, { color: e.ready[0] && e.ready[1] ? palette.success : palette.warning }]}>{`Ready check ${Number(e.ready[0]) + Number(e.ready[1])} of 2`}</Text>
             <Row>
@@ -230,16 +230,16 @@ function PlanTab({ id, view, entries, busy, save }: { id: string; view: EventVie
         </Row>
       </Card>
       <PlanBoard plan={plan} settings={s} live={view.live} showLoad find={false} onPick={(shift, pid) => setPick({ shift, id: pid })} />
-      <BottomSheet visible={!!pick} onClose={() => setPick(null)} title={person ? `Move ${person.name}` : 'Move'} subtitle={pick && person ? `Shift ${pick.shift + 1} · T${person.tier} ${person.troop} · march ${fmtTroops(person.march)}${person.rally ? ` · rally ${fmtTroops(person.rally)}` : ''}` : undefined} heightRatio={0.7}>
+      <BottomSheet visible={!!pick} onClose={() => setPick(null)} title={person ? `Move ${person.name}` : 'Move'} subtitle={pick && person ? `Shift ${pick.shift + 1} · T${person.tier} ${person.troop} · march ${fmtTroops(person.march)}${person.alt && person.altMarch ? ` · also ${person.alt} ${fmtTroops(person.altMarch)}` : ''}${person.rally ? ` · rally ${fmtTroops(person.rally)}` : ''}` : undefined} heightRatio={0.7}>
         {pick ? (
           <View style={{ gap: space.sm }}>
             {BUILDINGS.map((b) => {
               const bd = plan.shifts[pick.shift].buildings.find((x) => x.id === b.id)!;
-              const wrongType = !!bd.troop && !!person && bd.troop !== person.troop;
+              const wrongType = !!bd.troop && !!person && bd.troop !== person.troop && bd.troop !== person.alt;
               return (
                 <Card key={b.id} style={{ gap: space.xs }}>
                   <Text style={[type.body, { fontWeight: '700' }]}>{`${b.name}${bd.troop ? ` · ${bd.troop}` : ''}`}</Text>
-                  <Text style={type.caption}>{bd.captain ? `Captain ${plan.people[bd.captain]?.name ?? ''}` : 'No captain'}{wrongType ? ` · not ${person?.troop}` : ''}</Text>
+                  <Text style={type.caption}>{bd.captain ? `Captain ${plan.people[bd.captain]?.name ?? ''}` : 'No captain'}{wrongType ? ` · not ${person?.troop}` : bd.troop && person?.alt === bd.troop && person.troop !== bd.troop ? ` · their 2nd type` : ''}</Text>
                   <Row style={{ flexWrap: 'wrap' }}>
                     <Button compact variant="secondary" label={at?.kind === 'member' && at.b === b.id ? 'Here now' : 'Reinforce here'} disabled={at?.kind === 'member' && at.b === b.id} onPress={() => move({ kind: 'member', b: b.id })} />
                     <Button compact variant="secondary" label={at?.kind === 'captain' && at.b === b.id ? 'Captain now' : 'Make captain'} disabled={(at?.kind === 'captain' && at.b === b.id) || !person?.rally} onPress={() => move({ kind: 'captain', b: b.id })} />
