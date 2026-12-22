@@ -15,7 +15,8 @@ export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = 
   const hit = (id: string | null) => !!id && ((you && id === you) || (!!q.trim() && plan.people[id]?.name.toLowerCase().startsWith(q.trim().toLowerCase())));
   const name = (id: string) => plan.people[id]?.name ?? 'Removed';
 
-  const Person = ({ id, shift, right }: { id: string; shift: 0 | 1; right?: string }) => {
+  // A plain function, not a component, so rows are not rebuilt from scratch on every change.
+  const person = (id: string, shift: 0 | 1, right?: string) => {
     const p = plan.people[id];
     const body = (
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm, paddingVertical: 3, paddingHorizontal: 4, borderRadius: radius.sm, backgroundColor: hit(id) ? palette.cyanDim : 'transparent' }}>
@@ -56,14 +57,14 @@ export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = 
                   <Text style={type.caption}>{`${fmtTroops(load.used)} of ${fmtTroops(load.cap)} filled${settings.capCounts ? ', captain included' : ''} · ${load.used > load.cap ? `${fmtTroops(load.used - load.cap)} over` : `${fmtTroops(load.cap - load.used)} spare`}`}</Text>
                 </View>
               ) : null}
-              {b.members.length ? <View>{b.members.map((m) => <Person key={m} id={m} shift={i} />)}</View>
+              {b.members.length ? <View>{b.members.map((m) => <View key={m}>{person(m, i)}</View>)}</View>
                 : <Text style={type.caption}>{b.captain ? 'Captain holds alone' : b.id === 'w' ? 'Overflow placed by hand' : ''}</Text>}
             </Card>
           );
         })}
         <Card style={{ gap: space.xs }}>
           <Text style={[type.body, { fontWeight: '700' }]}>Reserves</Text>
-          {sp.reserves.length ? sp.reserves.map((m) => <Person key={m} id={m} shift={i} />) : <Text style={type.caption}>Everyone on this shift has a place.</Text>}
+          {sp.reserves.length ? sp.reserves.map((m) => <View key={m}>{person(m, i)}</View>) : <Text style={type.caption}>Everyone on this shift has a place.</Text>}
         </Card>
       </View>
     );

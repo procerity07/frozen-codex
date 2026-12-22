@@ -55,7 +55,10 @@ async function call<T>(path: string, init: { method?: string; body?: unknown; ke
     throw new ApiError("Couldn't reach the planner. Check your connection and try again.", 0);
   } finally { clearTimeout(timer); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(WORDS[res.status] ?? `The planner answered with an error (${res.status}).`, res.status);
+  if (!res.ok) {
+    const full = res.status === 409 && (data as { error?: string } | null)?.error === 'full';
+    throw new ApiError(full ? 'This event is full (300 sign-ups). Ask your organiser to make room.' : WORDS[res.status] ?? `The planner answered with an error (${res.status}).`, res.status);
+  }
   return data as T;
 }
 

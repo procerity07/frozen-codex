@@ -111,6 +111,7 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
   const [adding, setAdding] = useState<Entry | 'new' | null>(null);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [shown, setShown] = useState(50);
   const capsIn = (i: 0 | 1) => entries.filter((e) => e.shifts[i] && e.captain && e.rally > 0).length;
   const types = (t: string) => entries.filter((e) => e.troop === t).length;
   const list = entries.filter((e) => filter === 'all' || (filter === 'cap' && e.captain) || (filter === 's1' && e.shifts[0]) || (filter === 's2' && e.shifts[1]) || (filter === 'notready' && !(e.ready[0] && e.ready[1])))
@@ -157,7 +158,7 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
         {([['all', `Everyone · ${entries.length}`], ['cap', `Captains · ${entries.filter((e) => e.captain).length}`], ['s1', 'Shift 1'], ['s2', 'Shift 2'], ['notready', `Not ready · ${entries.filter((e) => !(e.ready[0] && e.ready[1])).length}`]] as [Filter, string][])
           .map(([f, label]) => <Chip key={f} label={label} active={filter === f} onPress={() => setFilter(f)} color={palette.gold} />)}
       </ChipRow>
-      {list.length ? list.map((e) => (
+      {list.length ? list.slice(0, shown).map((e) => (
         <Card key={e.id} style={{ gap: 4 }}>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <Text style={[type.body, { fontWeight: '700' }]}>{`${e.name}${e.tag ? ` [${e.tag}]` : ''}`}</Text>
@@ -173,6 +174,7 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
           </Row>
         </Card>
       )) : <Card><Text style={type.bodySecondary}>{entries.length ? 'Nobody matches this filter.' : 'No sign-ups yet. Share the sign-up link from the Event tab.'}</Text></Card>}
+      {list.length > shown ? <Button variant="secondary" label={`Show all ${list.length}`} onPress={() => setShown(list.length)} /> : null}
       <BottomSheet visible={!!adding} onClose={() => setAdding(null)} title={adding === 'new' ? 'Add someone' : 'Edit sign-up'} subtitle="For members who can't use the link themselves. Leaders can add people after sign-ups close.">
         {adding ? <SignupForm settings={s} initial={adding === 'new' ? null : adding} submitLabel={adding === 'new' ? 'Add to sign-ups' : 'Save'} busy={busy} onSubmit={(d) => { void addOrEdit(d); }} /> : null}
       </BottomSheet>
