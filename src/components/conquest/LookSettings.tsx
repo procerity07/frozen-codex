@@ -76,7 +76,7 @@ export function LookSettings({ s, onChange }: { s: Settings; onChange: (look: Lo
         <>
           <Swatches label="Title" value={L.titleColor} onPick={(c) => set({ titleColor: c })} />
           <Swatches label="Shifts" value={L.shiftColor} onPick={(c) => set({ shiftColor: c })} />
-          <Swatches label="Smaller marches and second troop types" value={L.sendColor} onPick={(c) => set({ sendColor: c })} />
+          <Swatches label="Troop types and smaller marches" value={L.sendColor} onPick={(c) => set({ sendColor: c })} />
         </>
       ) : null}
       <Text style={type.caption}>Preview (roughly as the game shows it)</Text>

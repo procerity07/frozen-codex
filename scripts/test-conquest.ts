@@ -150,7 +150,7 @@ test('gaps, mail text, find and stand-ins', () => {
   assert.ok(g.some((x) => x.startsWith('No Archer captain on Shift 2')));
   const p = autoSort(roster, S);
   const mail = mailText(p, S);
-  assert.ok(mail.includes('<b >Hall of Might (Cavalry)</b >: Captain Ice'));
+  assert.ok(mail.includes('<b >Hall of Might</b > · <color #2ECC71>Cavalry troops</color>\nCaptain: Ice'));
   assert.ok(findInPlan(p, 'ice').some((x) => x.includes('captain of Hall of Might')));
   const q = movePerson(p, 1, 'Juno', { kind: 'reserve' });
   assert.equal(suggestStandIn(q, 1, 'hall'), 'Juno');
@@ -181,7 +181,7 @@ test('second troop type at the same tier', () => {
   const who = ab.alt![0]!;
   assert.equal(loadOf({ ...ab, members: [who], send: undefined }, plan.people, false).used, 250);
   assert.ok(findInPlan(plan, plan.people[who]!.name).some((h) => h.includes('second troop type')));
-  assert.ok(mailText(plan, S).includes('Archer troops'));
+  assert.ok(!mailText(plan, S).includes('troops)') && mailText(plan, S).includes(plan.people[who]!.name), 'mail lists them under the Archer building, no extra label');
   // Without second types nothing changes: the Archer building stays at 2.
   const plain = autoSort([...caps, ...inf.map(({ alt: _a, altMarch: _m, ...x }) => x), ...arc], { ...S, layout: 'manual' }).shifts[0].buildings.find((b) => b.captain === 'A1')!;
   assert.equal(plain.members.length, 1);
@@ -267,8 +267,8 @@ test('dates, times and numbers that do not exist are refused', () => {
 test('the plan copies in two parts, one per shift', () => {
   const p = autoSort(roster, S);
   const [m1, m2] = mailParts(p, S), [b1, b2] = bulletinParts(p, S);
-  assert.ok(m1.includes('Part 1 of 2') && m1.includes('Shift 1:') && !m1.includes('Shift 2:'), 'part 1 is shift 1');
-  assert.ok(m2.includes('Part 2 of 2') && m2.includes('Shift 2:') && !m2.includes('Shift 1:'), 'part 2 is shift 2');
+  assert.ok(m1.includes('SHIFT 1 ·') && !m1.includes('SHIFT 2') && !m1.includes('Part'), 'part 1 is shift 1');
+  assert.ok(m2.includes('SHIFT 2 ·') && !m2.includes('SHIFT 1'), 'part 2 is shift 2');
   for (const t of [m1, m2, b1, b2]) assert.ok(t.includes('No number means send your full march'), 'each part has the note');
   assert.ok(!b1.includes('\n') && !b2.includes('\n') && !m1.includes('<br>'), 'bulletin uses <br>, mail line breaks');
   assert.ok(!m1.includes('\n\n\n'), 'no doubled blank lines');
@@ -281,7 +281,7 @@ test('mail and bulletin text follow the look', () => {
   assert.ok(!bull.includes('\n') && bull.includes('<br>'), 'bulletin: one block with <br>');
   assert.ok(mail.includes('\n') && !mail.includes('<br>'), 'mail: normal line breaks');
   assert.ok(bull.startsWith('<style h2><color #E91E63>Conquest of Lords</color></style>'), 'default look: h2 pink title');
-  assert.ok(bull.includes('<b >Hall of Might (Archer)</b >'), 'bold with a space so the game shows it');
+  assert.ok(bull.includes('<b >Hall of Might</b > · <color #2ECC71>Archer troops</color>'), 'bold with a space; troop type in green');
   assert.ok(bull.includes('bx') && !bull.includes('b<x>'), 'names lose < and >');
   const plain = mailText(p, { ...S, look: { ...DEFAULT_LOOK, title: 'none', colors: false, bold: false } });
   assert.ok(!/[<>]/.test(plain), 'plain look has no tags');
