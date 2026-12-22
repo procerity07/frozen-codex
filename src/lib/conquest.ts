@@ -212,7 +212,7 @@ function strongestFit(pool: Entry[], room: number, max: number): Entry[] {
 /** Most people in one building, captain included. */
 export const MAX_PER_BUILDING = 8;
 /** Smallest march anyone is asked to send (thousands). */
-export const MIN_SEND = 50;
+export const MIN_SEND = 10;
 
 /** A reinforcer's full march in this building: with their second troop type if they send that here. */
 export const marchIn = (b: Building, id: string, people: People) => (b.alt?.includes(id) ? people[id]?.altMarch ?? 0 : people[id]?.march ?? 0);
@@ -264,7 +264,7 @@ export function peopleOf(entries: Entry[]): People {
  *    either as close to the rally size as possible, or strongest first.
  * 4. If players of a building's type are still waiting, up to 8 people go in by sharing the rally size:
  *    room goes to the highest tier first, so a higher tier never sends less to let a lower tier in; the lowest
- *    tier shares what is left evenly, never under 50k. A stronger waiting player takes a lower tier's place.
+ *    tier shares what is left evenly, never under 10k. A stronger waiting player takes a lower tier's place.
  * 5. Buildings of the same troop type even out: one under 6 people takes the weakest from one over 6.
  * 6. Second troop types (same tier, under the captain's super reinforcement): a building still under 6 takes
  *    waiting players whose second type matches, then players from a building with more than 6 whose second
