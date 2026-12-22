@@ -22,7 +22,7 @@ export function ThankYouNote() {
     <Card accent={palette.gold} style={{ marginBottom: space.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
         <View style={{ flex: 1 }}>
-          <Text style={type.body}>Thank you for taking the time to try Frozen Codex. It's something I've put a lot of care into, and it genuinely means a lot that you're here. I hope it makes your days in the game a little easier.</Text>
+          <Text style={type.body}>Thank you for taking the time to try Frozen Codex. It genuinely means a lot that you're here, and I hope it makes your days in the game a little easier.</Text>
           <Text style={[type.body, { marginTop: space.xs, color: palette.gold }]}>– Shadow</Text>
         </View>
         <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close message" hitSlop={10} style={{ padding: 4 }}>
