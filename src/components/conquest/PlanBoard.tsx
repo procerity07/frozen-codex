@@ -20,13 +20,12 @@ export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = 
     const p = plan.people[id];
     const less = b?.send?.[id];
     const full = b ? marchIn(b, id, plan.people) : p?.march ?? 0;
-    const second = !!b?.alt?.includes(id);
     // A troop type that does not match the building (after a captain of another type was put in by hand).
     const wrong = !!b?.troop && !!p && troopIn(b, id, plan.people) !== b.troop;
     const body = (
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm, paddingVertical: 3, paddingHorizontal: 4, borderRadius: radius.sm, backgroundColor: hit(id) ? palette.cyanDim : 'transparent' }}>
         <Text style={[type.body, { flexShrink: 1 }]} numberOfLines={1}>{`${name(id)}${p ? (less !== undefined ? ` · send ${fmtTroops(less)} of ${fmtTroops(full)}` : ` · ${fmtTroops(full)}`) : ''}`}</Text>
-        <Text style={[type.caption, wrong ? { color: palette.danger } : second ? { color: palette.gold } : null]}>{right ?? (p ? `T${p.tier} ${b ? troopIn(b, id, plan.people) : p.troop}${wrong ? ` · not ${b?.troop}` : second ? ' · 2nd type' : p.alt && !b ? ` · also ${p.alt}` : ''}` : '')}</Text>
+        <Text style={[type.caption, wrong ? { color: palette.danger } : null]}>{right ?? (p ? `T${p.tier} ${b ? troopIn(b, id, plan.people) : p.troop}${wrong ? ` · not ${b?.troop}` : p.alt && !b ? ` · also ${p.alt}` : ''}` : '')}</Text>
       </View>
     );
     return onPick ? <Pressable onPress={() => onPick(shift, id)} accessibilityRole="button" accessibilityLabel={`Move ${name(id)}`} style={{ minHeight: 36, justifyContent: 'center' }}>{body}</Pressable> : body;
