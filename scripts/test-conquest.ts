@@ -1,0 +1,111 @@
+/** Checks the Conquest of Lords planner rules (src/lib/conquest.ts). Run: npx tsx scripts/test-conquest.ts */
+import assert from 'node:assert/strict';
+import {
+  DEFAULT_SETTINGS, autoSort, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText,
+  missingFields, movePerson, parseTroops, refreshPeople, roomFor, shiftTimes, spireTypes, spotOf, suggestStandIn, type Entry, type Settings,
+} from '../src/lib/conquest';
+
+let n = 0;
+const test = (name: string, fn: () => void) => { fn(); n++; void name; };
+const S: Settings = { ...DEFAULT_SETTINGS, date: '2027-01-02', start: '12:00' };
+const e = (id: string, troop: Entry['troop'], tier: number, march: number, rally = 0, shifts: [boolean, boolean] = [true, true], den = 40): Entry =>
+  ({ id, name: id, tag: 'FRZ', troop, tier, march, den, captain: rally > 0, rally, shifts, ready: [true, true] });
+
+test('troop numbers', () => {
+  assert.equal(parseTroops('350k'), 350); assert.equal(parseTroops('1.9m'), 1900); assert.equal(parseTroops('1,900,000'), 1900);
+  assert.equal(parseTroops('350'), 350); assert.equal(parseTroops('abc'), 0);
+  assert.equal(fmtTroops(350), '350k'); assert.equal(fmtTroops(1900), '1.9m'); assert.equal(fmtTroops(1650), '1.65m');
+});
+test('times', () => {
+  assert.equal(shiftTimes(S, 0), '12:00 – 15:00 UTC'); assert.equal(shiftTimes(S, 1), '15:00 – 18:00 UTC');
+  assert.equal(computeClosesAt({ ...S, closeDays: 2 }), Date.parse('2026-12-31T12:00:00Z'));
+  assert.equal(computeClosesAt({ ...S, closeDays: 0 }), null);
+  assert.equal(currentShift(S, Date.parse('2027-01-02T13:00:00Z')), 0);
+  assert.equal(currentShift(S, Date.parse('2027-01-02T16:00:00Z')), 1);
+  assert.equal(currentShift(S, Date.parse('2027-01-02T19:00:00Z')), null);
+});
+test('sign-up cleaning and missing fields', () => {
+  assert.equal(cleanSignup({ name: '', troop: 'Cavalry' }), null);
+  assert.equal(cleanSignup({ name: 'A', troop: 'Dragons' }), null);
+  const c = cleanSignup({ name: ' Frost ', troop: 'Cavalry', tier: 40, march: 350, captain: false, rally: 2000, shifts: [true] })!;
+  assert.equal(c.name, 'Frost'); assert.equal(c.tier, 15); assert.equal(c.rally, 0, 'non-captains have no rally');
+  assert.deepEqual(missingFields({ name: 'A', troop: 'Archer', tier: 10, march: 100, captain: true, rally: 0, shifts: [false, false] }), ['your rally size', 'at least one shift']);
+});
+test('captain score: tier first by default', () => {
+  assert.ok(captainScore({ tier: 12, rally: 1500, den: 40 }, 'tier') > captainScore({ tier: 11, rally: 1900, den: 40 }, 'tier'));
+  assert.ok(captainScore({ tier: 11, rally: 2500, den: 40 }, 'rally') > captainScore({ tier: 12, rally: 1500, den: 40 }, 'rally'));
+});
+test('spire layouts', () => {
+  assert.deepEqual(spireTypes([], 'type'), { n: 'Infantry', e: 'Cavalry', s: 'Archer', w: null });
+  const t = spireTypes([e('a', 'Archer', 9, 1), e('b', 'Archer', 9, 1), e('c', 'Cavalry', 9, 1)], 'double');
+  assert.equal(t.n, 'Archer'); assert.equal(t.s, 'Archer');
+});
+
+const roster: Entry[] = [
+  e('Ice', 'Cavalry', 12, 420, 2200), e('Valkor', 'Infantry', 12, 400, 1900, [true, false]), e('Nyra', 'Archer', 11, 380, 1800, [false, true]),
+  e('Bran', 'Infantry', 11, 360, 1650), e('Sable', 'Cavalry', 11, 350, 1600, [false, true]), e('Hollow', 'Archer', 11, 340, 1500, [true, false]),
+  e('Orla', 'Cavalry', 11, 360), e('Juno', 'Cavalry', 10, 330), e('Kes', 'Cavalry', 10, 310, 0, [true, false]), e('Fen', 'Cavalry', 10, 280),
+  e('Ivo', 'Infantry', 10, 340, 0, [true, false]), e('Ashe', 'Infantry', 10, 300, 0, [true, false]), e('Dax', 'Infantry', 9, 230, 0, [true, false]),
+  e('Mir', 'Archer', 11, 330), e('Pell', 'Archer', 10, 310, 0, [true, false]), e('Garr', 'Archer', 9, 250, 0, [true, false]), e('Quill', 'Archer', 9, 260, 0, [false, true]),
+];
+test('auto-sort: captains, one troop type per building, never over the rally size', () => {
+  const p = autoSort(roster, S);
+  for (const [i, sp] of p.shifts.entries()) {
+    const ids = new Set<string>();
+    for (const b of sp.buildings) {
+      if (b.captain) { assert.ok(!ids.has(b.captain)); ids.add(b.captain); }
+      for (const m of b.members) { assert.ok(!ids.has(m), 'nobody twice'); ids.add(m); assert.equal(p.people[m]!.troop, b.troop, 'same troop type as the building'); }
+      const l = loadOf(b, p.people, S.capCounts);
+      if (b.captain) assert.ok(l.used <= l.cap, `${b.id} over its rally size`);
+    }
+    for (const r of sp.reserves) { assert.ok(!ids.has(r)); ids.add(r); }
+    assert.equal(ids.size, roster.filter((x) => x.shifts[i]).length, 'everyone on the shift is placed once');
+  }
+  const s1 = p.shifts[0];
+  assert.equal(s1.buildings.find((b) => b.id === 'hall')!.captain, 'Ice', 'best captain takes the Hall');
+  assert.equal(s1.buildings.find((b) => b.id === 'hall')!.troop, 'Cavalry', 'the Hall holds its captain\'s type');
+  assert.equal(s1.buildings.find((b) => b.id === 'n')!.captain, 'Valkor');
+  assert.equal(s1.buildings.find((b) => b.id === 'w')!.captain, null, 'spare West Spire gets no auto captain');
+  assert.equal(p.shifts[1].buildings.find((b) => b.id === 's')!.captain, 'Nyra');
+});
+test('auto-sort: tight fill gets closer than strongest-first', () => {
+  const caps = [e('C', 'Infantry', 12, 500, 1500)];
+  const pool = [e('a', 'Infantry', 12, 600), e('b', 'Infantry', 9, 500), e('c', 'Infantry', 9, 500)];
+  // The Infantry captain takes the Hall (best captain); its room is 1500 - 500 = 1000.
+  const hallTight = autoSort([...caps, ...pool], { ...S, fill: 'tight' }).shifts[0].buildings.find((b) => b.id === 'hall')!;
+  assert.deepEqual(hallTight.members.sort(), ['b', 'c']);
+  const hallStrong = autoSort([...caps, ...pool], { ...S, fill: 'strong' }).shifts[0].buildings.find((b) => b.id === 'hall')!;
+  assert.deepEqual(hallStrong.members, ['a']);
+  assert.equal(roomFor({ rally: 1500, march: 500 }, true), 1000); assert.equal(roomFor({ rally: 1500, march: 500 }, false), 1500);
+});
+test('moving people by hand', () => {
+  let p = autoSort(roster, S);
+  p = movePerson(p, 0, 'Juno', { kind: 'reserve' });
+  assert.deepEqual(spotOf(p.shifts[0], 'Juno'), { kind: 'reserve' });
+  p = movePerson(p, 0, 'Bran', { kind: 'captain', b: 'hall' });
+  assert.deepEqual(spotOf(p.shifts[0], 'Bran'), { kind: 'captain', b: 'hall' });
+  assert.deepEqual(spotOf(p.shifts[0], 'Ice'), { kind: 'reserve' }, 'old captain goes to reserves');
+  assert.equal(p.shifts[0].buildings[0]!.troop, 'Infantry');
+  assert.deepEqual(spotOf(p.shifts[1], 'Ice'), { kind: 'captain', b: 'hall' }, 'the other shift is untouched');
+});
+test('new sign-ups go to reserves, withdrawals drop out, moves stay', () => {
+  let p = autoSort(roster, S);
+  p = movePerson(p, 0, 'Juno', { kind: 'reserve' });
+  const next = [...roster.filter((x) => x.id !== 'Fen'), e('New', 'Archer', 9, 200)];
+  p = refreshPeople(p, next);
+  assert.deepEqual(spotOf(p.shifts[0], 'New'), { kind: 'reserve' });
+  assert.equal(spotOf(p.shifts[0], 'Fen'), null);
+  assert.deepEqual(spotOf(p.shifts[0], 'Juno'), { kind: 'reserve' });
+});
+test('gaps, mail text, find and stand-ins', () => {
+  const g = gaps(roster.filter((x) => x.id !== 'Nyra'), S);
+  assert.ok(g.some((x) => x.startsWith('No Archer captain on Shift 2')));
+  const p = autoSort(roster, S);
+  const mail = mailText(p, S);
+  assert.ok(mail.includes('Hall of Might (Cavalry): Captain Ice'));
+  assert.ok(findInPlan(p, 'ice').some((x) => x.includes('captain of Hall of Might')));
+  const q = movePerson(p, 1, 'Juno', { kind: 'reserve' });
+  assert.equal(suggestStandIn(q, 1, 'hall'), 'Juno');
+});
+
+console.log(`conquest: ${n} tests passed`);

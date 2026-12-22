@@ -32,8 +32,9 @@ export const GROUPS: ToolGroup[] = [
     { label: 'Troop training', sub: 'Cost and time to train troops', icon: Dumbbell, href: '/tools/training', keys: 'train troops soldiers resources speed' },
     { label: 'Matchups', sub: 'Troop and element counters', icon: Swords, href: '/heroes?view=Reference' as Href, keys: 'counter troop triangle element' },
   ] },
-  { title: 'Alliance', art: 'alliance', blurb: 'Hive Planner, Alliance Mail and alliance times', tools: [
+  { title: 'Alliance', art: 'alliance', blurb: 'Hive Planner, Conquest of Lords planner, Alliance Mail and alliance times', tools: [
     { label: 'Hive Planner', sub: 'Plan your alliance hive', icon: LayoutGrid, href: '/tools/hive', keys: 'alliance map castles' },
+    { label: 'Conquest of Lords planner', sub: 'Sign-ups, captains and shifts for the Hall of Might', icon: Crown, href: '/cl' as Href, keys: 'conquest lords hall of might spire captain rally shift sign up signup garrison' },
     { label: 'Alliance mail', sub: 'Design mail, bulletins and chat messages', icon: Mail, href: '/tools/alliance-mail', keys: 'mail message discord announcement bulletin chat designer' },
     { label: 'Alliance events', sub: 'Your alliance times and schedule', icon: Users, href: '/events?view=All%20Events' as Href, keys: 'infernal gate showdown' },
   ] },

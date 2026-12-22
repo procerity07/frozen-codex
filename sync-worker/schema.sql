@@ -6,3 +6,22 @@ CREATE TABLE IF NOT EXISTS boxes (
   proto INTEGER NOT NULL DEFAULT 1
 );
 CREATE INDEX IF NOT EXISTS boxes_updated ON boxes (updated);
+CREATE TABLE IF NOT EXISTS cl_events (
+  id TEXT PRIMARY KEY,
+  key_hash TEXT NOT NULL,
+  settings TEXT NOT NULL,
+  draft TEXT,
+  pub TEXT,
+  live TEXT,
+  rev INTEGER NOT NULL DEFAULT 1,
+  created INTEGER NOT NULL,
+  updated INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS cl_events_updated ON cl_events (updated);
+CREATE TABLE IF NOT EXISTS cl_signups (
+  event_id TEXT NOT NULL,
+  sid_hash TEXT NOT NULL,
+  data TEXT NOT NULL,
+  updated INTEGER NOT NULL,
+  PRIMARY KEY (event_id, sid_hash)
+);

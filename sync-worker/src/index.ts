@@ -3,6 +3,8 @@
  * Holds one scrambled (end-to-end encrypted) blob per link. The id is a hash of the player's link code and the
  * blob is encrypted on the device, so this server never sees a name, a key or readable game data.
  */
+import { cleanConquest, handleConquest } from './conquest';
+
 interface Env {
   DB: D1Database;
   /** Optional Cloudflare rate-limit binding (see wrangler.toml). Without it the worker still runs, just unlimited. */
@@ -17,8 +19,8 @@ const enc = new TextEncoder();
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Key, X-Sid',
   'Access-Control-Max-Age': '86400',
   'Access-Control-Expose-Headers': 'X-Store-Time',
 };
@@ -28,7 +30,9 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    const m = new URL(req.url).pathname.match(/^\/v1\/box\/([^/]+)$/);
+    const path = new URL(req.url).pathname;
+    if (path === '/v1/cl' || path.startsWith('/v1/cl/')) return handleConquest(req, env, path, json);
+    const m = path.match(/^\/v1\/box\/([^/]+)$/);
     if (!m) return json({ error: 'not found' }, 404);
     const id = m[1];
     if (!ID.test(id)) return json({ error: 'bad id' }, 400);
@@ -82,5 +86,6 @@ export default {
 
   async scheduled(_e: ScheduledController, env: Env): Promise<void> {
     await env.DB.prepare('DELETE FROM boxes WHERE updated < ?').bind(Date.now() - KEEP_DAYS * 86_400_000).run();
+    await cleanConquest(env);
   },
 };
