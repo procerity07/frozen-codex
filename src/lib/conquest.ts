@@ -213,8 +213,6 @@ function strongestFit(pool: Entry[], room: number, max: number): Entry[] {
 export const MAX_PER_BUILDING = 8;
 /** Smallest march anyone is asked to send (thousands). */
 export const MIN_SEND = 50;
-/** Smaller sends are spread over more tiers until each is at least this much (thousands). */
-const AIM_SEND = 100;
 
 /** A reinforcer's full march in this building: with their second troop type if they send that here. */
 export const marchIn = (b: Building, id: string, people: People) => (b.alt?.includes(id) ? people[id]?.altMarch ?? 0 : people[id]?.march ?? 0);
@@ -224,37 +222,28 @@ export const troopIn = (b: Building, id: string, people: People) => (b.alt?.incl
 export const sendOf = (b: Building, id: string, people: People) => b.send?.[id] ?? marchIn(b, id, people);
 
 /**
- * Fits marches into `room`, in whole thousands. Marches shrink from the lowest tier first: that tier comes down
- * evenly (the biggest marches first, so they end up level) as far as 100k, then the next tier up, and so on.
- * If that is not enough, the lower tiers go down to 50k. The top tier sends less only after that.
- * Returns what each sends, or null if they cannot all send MIN_SEND.
+ * Fits marches into `room`, in whole thousands. Room goes to the highest tier first: a tier sends in full if it
+ * fits in what the tiers above left, otherwise it shares that evenly (the biggest marches come down first, so
+ * they end up level). So a higher tier never sends less to make room for a lower one, and only the lowest tiers
+ * send small marches. Returns what each sends, or null if anyone would have to send under MIN_SEND.
  */
 function share(marches: number[], tiers: number[], room: number): number[] | null {
-  let need = marches.reduce((a, m) => a + m, 0) - room;
   const out = [...marches];
-  if (need <= 0) return out;
-  const bands = [...new Set(tiers)].sort((x, y) => x - y);
-  const lower = bands.length > 1 ? bands.slice(0, -1) : bands;
-  const top = bands.length > 1 ? [bands[bands.length - 1]!] : [];
-  // Brings one tier's sends down by up to `need`, levelling from the top, never below `floor`.
-  const cut = (tier: number, floor: number) => {
-    const ids = out.map((_, i) => i).filter((i) => tiers[i] === tier && out[i]! > floor).sort((x, y) => out[y]! - out[x]!);
-    const room = ids.reduce((a, i) => a + out[i]! - floor, 0);
-    if (!ids.length || need <= 0) return;
-    if (room <= need) { for (const i of ids) out[i] = floor; need -= room; return; }
-    // Level L with sum(max(0, out - L)) = need, rounded down to whole thousands so it always fits.
-    let level = floor;
-    for (let k = 1; k <= ids.length; k++) {
-      const head = ids.slice(0, k).reduce((a, i) => a + out[i]!, 0);
-      const l = (head - need) / k;
-      const next = k < ids.length ? out[ids[k]!]! : floor;
-      if (l >= next) { level = Math.max(floor, Math.floor(l)); break; }
+  let left = room;
+  for (const tier of [...new Set(tiers)].sort((x, y) => y - x)) {
+    const ids = out.map((_, i) => i).filter((i) => tiers[i] === tier).sort((x, y) => marches[x]! - marches[y]!);
+    const sum = ids.reduce((a, i) => a + marches[i]!, 0);
+    if (sum <= left) { left -= sum; continue; }
+    // Share `left` evenly, smallest marches first so they can send in full.
+    for (let k = 0; k < ids.length; k++) {
+      const i = ids[k]!;
+      const even = Math.floor(left / (ids.length - k));
+      if (Math.min(marches[i]!, even) < MIN_SEND) return null;
+      out[i] = Math.min(marches[i]!, even);
+      left -= out[i]!;
     }
-    for (const i of ids) if (out[i]! > level) { need -= out[i]! - level; out[i] = level; }
-  };
-  for (const floor of [AIM_SEND, MIN_SEND]) for (const t of lower) cut(t, floor);
-  for (const floor of [AIM_SEND, MIN_SEND]) for (const t of top) cut(t, floor);
-  return need <= 0 ? out : null;
+  }
+  return out;
 }
 
 export function peopleOf(entries: Entry[]): People {
@@ -274,8 +263,8 @@ export function peopleOf(entries: Entry[]): People {
  *    size (less the captain's own march when that setting is on) and at most 8 people with the captain:
  *    either as close to the rally size as possible, or strongest first.
  * 4. If players of a building's type are still waiting, up to 8 people go in by sharing the rally size:
- *    the lowest tier sends less first (levelled evenly, down to 100k), then the next tier up; then the lower
- *    tiers down to 50k; the top tier only after that. Nobody is asked for under 50k.
+ *    room goes to the highest tier first, so a higher tier never sends less to let a lower tier in; the lowest
+ *    tier shares what is left evenly, never under 50k. A stronger waiting player takes a lower tier's place.
  * 5. Buildings of the same troop type even out: one under 6 people takes the weakest from one over 6.
  * 6. Second troop types (same tier, under the captain's super reinforcement): a building still under 6 takes
  *    waiting players whose second type matches, then players from a building with more than 6 whose second
@@ -350,23 +339,35 @@ export function autoSort(all: Entry[], s: Settings): Plan {
     /** Adds `cands` to `b` in order while they fit (sharing the rally size), up to `upTo` people with the captain. */
     const addTo = (b: Building, cands: Entry[], asAlt: boolean, upTo: number) => {
       const room = roomFor(byId.get(b.captain!)!, s.capCounts);
-      const group = b.members.map((id) => byId.get(id)!);
+      let group = b.members.map((id) => byId.get(id)!);
       const alt = new Set(b.alt ?? []);
       const mOf = (e: Entry) => (alt.has(e.id) ? e.altMarch ?? 0 : e.march);
-      const order = (g: Entry[]) => [...g].sort((x, y) => y.tier - x.tier || mOf(y) - mOf(x) || y.den - x.den);
-      const fit = (g: Entry[]) => { const o = order(g); const r = share(o.map(mOf), o.map((e) => e.tier), room); return r ? g.map((e) => r[o.indexOf(e)]!) : null; };
-      let sends = fit(group);
+      const fit = (g: Entry[]) => share(g.map(mOf), g.map((e) => e.tier), room);
+      const fits = (g: Entry[]) => g.length + 1 <= upTo && !!fit(g);
       const added: Entry[] = [];
+      const dropped: Entry[] = [];
       for (const e of cands) {
-        if (group.length + 1 >= upTo) break;
         if (asAlt) alt.add(e.id);
-        const next = fit([...group, e]);
-        if (next) { group.push(e); added.push(e); sends = next; } else if (asAlt) alt.delete(e.id);
+        if (fits([...group, e])) { group.push(e); added.push(e); continue; }
+        // A stronger main-type player takes the place of the weakest lower-tier players if that makes room.
+        const weak = asAlt ? [] : group.filter((x) => x.tier < e.tier).sort((x, y) => x.tier - y.tier || mOf(x) - mOf(y));
+        let swapped = false;
+        for (let k = 1; k <= weak.length && !swapped; k++) {
+          const out = weak.slice(0, k);
+          const rest = group.filter((x) => !out.includes(x));
+          if (!fits([...rest, e])) continue;
+          group = [...rest, e]; added.push(e); swapped = true;
+          for (const x of out.reverse()) { if (fits([...group, x])) group.push(x); else dropped.push(x); }
+        }
+        if (!swapped && asAlt) alt.delete(e.id);
       }
-      if (!sends || !added.length) return added;
-      b.alt = alt.size ? [...alt] : undefined;
+      for (const x of dropped) if (!group.includes(x)) { used.delete(x.id); alt.delete(x.id); }
+      const sends = fit(group);
+      if (!sends || (!added.length && !dropped.length)) return added;
+      b.alt = alt.size ? [...alt].filter((id) => group.some((x) => x.id === id)) : undefined;
+      if (!b.alt?.length) b.alt = undefined;
       b.send = undefined;
-      group.forEach((e, k) => { used.add(e.id); if (sends![k]! < mOf(e)) (b.send ??= {})[e.id] = sends![k]!; });
+      group.forEach((e, k) => { used.add(e.id); if (sends[k]! < mOf(e)) (b.send ??= {})[e.id] = sends[k]!; });
       b.members = group.sort(strongest).map((e) => e.id);
       return added;
     };
@@ -374,7 +375,7 @@ export function autoSort(all: Entry[], s: Settings): Plan {
     fitMore();
     // Buildings of the same troop type share players: one under 6 takes the weakest from one over 6.
     const resend = (b: Building) => {
-      const ms = b.members.map((id) => byId.get(id)!).sort((x, y) => y.tier - x.tier || mIn(b, y) - mIn(b, x) || y.den - x.den);
+      const ms = b.members.map((id) => byId.get(id)!);
       const sends = share(ms.map((e) => mIn(b, e)), ms.map((e) => e.tier), roomFor(byId.get(b.captain!)!, s.capCounts));
       if (!sends) return false;
       b.send = undefined;
@@ -497,7 +498,7 @@ export function gaps(entries: Entry[], s: Settings): string[] {
 
 // ---------- sharing ----------
 
-/** Plain text of the plan for alliance mail or chat. */
+/** Plain text of the plan for alliance mail or chat (mail keeps normal line breaks). */
 export function mailText(plan: Plan, s: Settings): string {
   const name = (id: string | null) => (id ? plan.people[id]?.name ?? '?' : '');
   const lines = [`${s.title || 'Conquest of Lords'}${s.date ? ` · ${s.date}` : ''}`];
@@ -511,8 +512,36 @@ export function mailText(plan: Plan, s: Settings): string {
     }
     if (sp.reserves.length) lines.push(`Reserves: ${sp.reserves.map(name).join(', ')}`);
   });
-  lines.push('', 'Captains go in first. Everyone else reinforces their own building with the troop type shown. "Send" means send only that many troops.');
+  lines.push('', MAIL_NOTE);
   return lines.join('\n');
+}
+const MAIL_NOTE = 'Captains go in first. Everyone else reinforces their own building with the troop type shown. "Send" means send only that many troops.';
+
+/**
+ * The plan for the in-game alliance bulletin: one block of text, lines joined with <br>, using the bulletin's
+ * tags (<b>, <style h3>, <color=#hex>). Names lose any < or > so they cannot break the tags.
+ */
+export function bulletinText(plan: Plan, s: Settings): string {
+  const clean = (t: string) => t.replace(/[<>]/g, '');
+  const name = (id: string | null) => (id ? clean(plan.people[id]?.name ?? '?') : '');
+  const c = (hex: string, t: string) => `<color=#${hex}>${t}</color>`;
+  const out = [`<style h3>${c('E91E63', clean((s.title || 'Conquest of Lords').toUpperCase()))}</style>`];
+  if (s.date) out.push(c('2ECC71', s.date));
+  plan.shifts.forEach((sp, i) => {
+    out.push('', `<b>${c('F1C40F', `SHIFT ${i + 1}: ${shiftTimes(s, i as 0 | 1)}`)}</b>`);
+    for (const b of sp.buildings) {
+      if (!b.captain && !b.members.length) continue;
+      const who = (id: string) => {
+        const extra = [b.alt?.includes(id) ? `${plan.people[id]?.alt}` : '', b.send?.[id] !== undefined ? `send ${fmtTroops(b.send[id]!)}` : ''].filter(Boolean).join(', ');
+        return `${name(id)}${extra ? ` ${c('2ECC71', `(${extra})`)}` : ''}`;
+      };
+      out.push(`<b>${buildingName(b.id)}${b.troop ? ` (${b.troop})` : ''}</b>`, `Captain: ${name(b.captain) || 'needed'}`);
+      if (b.members.length) out.push(b.members.map(who).join(', '));
+    }
+    if (sp.reserves.length) out.push(`Reserves: ${sp.reserves.map(name).join(', ')}`);
+  });
+  out.push('', MAIL_NOTE);
+  return out.join('<br>');
 }
 
 /** Where a name appears in the plan, in words, for "Find yourself". Matches the start of the name, any case. */

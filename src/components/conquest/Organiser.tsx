@@ -7,7 +7,7 @@ import { Badge, BottomSheet, Button, Card, Chip, ChipRow, Row, Segmented, haptic
 import { showMessage } from '@/components/ui/showMessage';
 import { palette, radius, space, type } from '@/theme';
 import {
-  BUILDINGS, absentKey, autoSort, buildingName, currentShift, fmtTroops, gaps, mailText, movePerson, refreshPeople, shiftTimes, spotOf, suggestStandIn,
+  BUILDINGS, absentKey, autoSort, buildingName, currentShift, fmtTroops, gaps, mailText, bulletinText, movePerson, refreshPeople, shiftTimes, spotOf, suggestStandIn,
   type BuildingId, type Entry, type Live, type Plan, type Signup, type Spot,
 } from '@/lib/conquest';
 import { ApiError, conquestApi, eventLink, leaderLink, useConquest, type EventView } from '@/services/conquestApi';
@@ -226,6 +226,7 @@ function PlanTab({ id, view, entries, busy, save }: { id: string; view: EventVie
           <Button variant="secondary" label="Save draft" disabled={busy || !dirty} onPress={async () => { if (await save({ draft: plan }, 'Draft saved. Members don\'t see it until you publish.')) setDirty(false); }} />
           <Button icon={Wand2} variant="secondary" label="Auto-sort again" onPress={sort} />
           <Button icon={Copy} variant="secondary" label="Copy for alliance mail" onPress={() => { void copy(mailText(plan, s), 'The plan'); }} />
+          <Button icon={Copy} variant="secondary" label="Copy for bulletin" onPress={() => { void copy(bulletinText(plan, s), 'The bulletin'); }} />
           <Button icon={Copy} variant="secondary" label="Copy plan link" onPress={() => { void copy(eventLink(id), 'The plan link'); }} />
         </Row>
       </Card>

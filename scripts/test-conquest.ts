@@ -1,7 +1,7 @@
 /** Checks the Conquest of Lords planner rules (src/lib/conquest.ts). Run: npx tsx scripts/test-conquest.ts */
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_SETTINGS, autoSort, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText,
+  DEFAULT_SETTINGS, autoSort, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText, bulletinText,
   missingFields, movePerson, parseTroops, refreshPeople, roomFor, shiftTimes, spireTypes, spotOf, suggestStandIn, type Entry, type Settings,
 } from '../src/lib/conquest';
 
@@ -191,7 +191,7 @@ test('second troop type at the same tier', () => {
   const back = movePerson(out, 0, who, { kind: 'member', b: ab.id });
   assert.ok(back.shifts[0].buildings.find((b) => b.id === ab.id)!.alt!.includes(who));
 });
-test('smaller marches: lowest tier first, top tier sends in full', () => {
+test('smaller marches: room goes to the highest tier first', () => {
   // Room 1600 for 7: four T12 (250k) send in full; the T9s come down evenly.
   const r = [e('C', 'Cavalry', 13, 400, 2000), ...['s1', 's2', 's3', 's4'].map((id) => e(id, 'Cavalry', 12, 250)), ...['w1', 'w2', 'w3', 'w4'].map((id) => e(id, 'Cavalry', 9, 250))];
   const p = autoSort(r, S); const b = p.shifts[0].buildings[0]!;
@@ -206,19 +206,31 @@ test('smaller marches: lowest tier first, top tier sends in full', () => {
   assert.ok(tb.members.includes('z')); assert.equal(1 + tb.members.length, 6);
   assert.deepEqual(tb.send, { z: 60 }, 'only the lower tier sends less');
   assert.equal(loadOf(tb, t.people, true).used, 1200);
-  // 30k left: too little for anyone below 50k, so the top tier shares too.
-  const v = autoSort([e('C', 'Archer', 13, 300, 1170), ...Array.from({ length: 4 }, (_, i) => e('a' + i, 'Archer', 12, 210)), e('z', 'Archer', 9, 200)], S).shifts[0].buildings[0]!;
-  assert.ok(v.members.includes('z')); for (const x of Object.values(v.send ?? {})) assert.ok(x >= 50);
-  // Three tiers, 500k too much: the T9s come down to 100k first, then the T10s give the last 100k; T11 sends in full.
+  // 30k left: too little for the T9 (under 50k), and the T12s never send less to let them in, so the T9 waits.
+  const vp = autoSort([e('C', 'Archer', 13, 300, 1170), ...Array.from({ length: 4 }, (_, i) => e('a' + i, 'Archer', 12, 210)), e('z', 'Archer', 9, 200)], S).shifts[0];
+  assert.ok(!vp.buildings[0]!.members.includes('z')); assert.equal(vp.buildings[0]!.send, undefined); assert.ok(vp.reserves.includes('z'));
+  // Three tiers, 500k too much: T11 and T10 send in full; the T9s share the 100k left.
   const u = autoSort([e('C', 'Infantry', 13, 300, 1600), e('h1', 'Infantry', 11, 300), e('h2', 'Infantry', 11, 300), e('m1', 'Infantry', 10, 300), e('m2', 'Infantry', 10, 300), e('l1', 'Infantry', 9, 300), e('l2', 'Infantry', 9, 300)], S);
   const ub = u.shifts[0].buildings[0]!;
   assert.equal(ub.members.length, 6);
   assert.equal(ub.send?.h1, undefined); assert.equal(ub.send?.h2, undefined);
-  assert.equal(ub.send?.l1, 100); assert.equal(ub.send?.l2, 100); assert.equal(ub.send?.m1, 250); assert.equal(ub.send?.m2, 250);
+  assert.equal(ub.send?.l1, 50); assert.equal(ub.send?.l2, 50); assert.equal(ub.send?.m1, undefined); assert.equal(ub.send?.m2, undefined);
   // A lower tier is never left on a full march while a higher tier is cut.
   const w = autoSort([e('C', 'Infantry', 13, 300, 1930), e('t1', 'Infantry', 12, 366), e('t2', 'Infantry', 12, 362), e('d', 'Infantry', 11, 334), e('h', 'Infantry', 11, 324), e('y', 'Infantry', 8, 172), e('g', 'Infantry', 8, 166), e('c', 'Infantry', 8, 162)], S).shifts[0].buildings[0]!;
   assert.equal(w.members.length, 7);
-  for (const id of ['y', 'g', 'c']) assert.equal(w.send?.[id], 100, 'T8s come down first');
-  assert.equal(w.send?.t1, undefined); assert.equal(w.send?.t2, undefined);
+  for (const id of ['y', 'g', 'c']) assert.ok(w.send![id]! >= 81 && w.send![id]! <= 82, 'T8s share what the T11s and T12s leave');
+  for (const id of ['t1', 't2', 'd', 'h']) assert.equal(w.send?.[id], undefined, `${id} sends in full`);
+  // A stronger player waiting takes a T8's place.
+  const sw = autoSort([e('C', 'Infantry', 13, 300, 1400), ...Array.from({ length: 6 }, (_, i) => e('l' + i, 'Infantry', 8, 180)), e('big', 'Infantry', 12, 400)], { ...S, fill: 'tight' }).shifts[0];
+  assert.ok(sw.buildings[0]!.members.includes('big'), 'the T12 gets a place'); assert.equal(sw.buildings[0]!.send?.big, undefined, 'and sends in full');
+});
+test('bulletin text uses <br> and the bulletin tags; mail keeps line breaks', () => {
+  const r = [e('C', 'Archer', 12, 300, 2000), e('a', 'Archer', 10, 300), { ...e('b<x>', 'Archer', 10, 300), name: 'b<x>' }];
+  const p = autoSort(r, S);
+  const bull = bulletinText(p, S);
+  assert.ok(!bull.includes('\n'), 'one block'); assert.ok(bull.includes('<br>'));
+  assert.ok(bull.startsWith('<style h3><color=#E91E63>CONQUEST OF LORDS</color></style>'));
+  assert.ok(bull.includes('<b>Hall of Might (Archer)</b>')); assert.ok(bull.includes('bx'), 'names lose < and >'); assert.ok(!bull.includes('b<x>'));
+  assert.ok(mailText(p, S).includes('\n'));
 });
 console.log(`conquest: ${n} tests passed`);
