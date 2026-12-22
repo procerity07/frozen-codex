@@ -235,20 +235,17 @@ export function peopleOf(entries: Entry[]): People {
 /**
  * The auto-sort, per shift:
  * 1. Everyone who ticked the shift is in that shift's pool (both ticked = both shifts).
- * 2. Captains are the willing ones with a rally size, best captain score first. The Hall of Might takes the
- *    best captain whose troop type has players to fill it (6 more than its Spires need), else the best
- *    captain of the type with the most players to spare; the Hall then holds that captain's troop type.
- * 3. Each Spire with a troop type takes the best unused captain of that type. With the "captain picks"
- *    layout, the next best captains take the Spires and each Spire holds its captain's type.
- * 4. Then buildings are filled biggest rally first, only with players of the captain's troop type, up to the rally
+ * 2. Captains are the willing ones with a rally size, best captain score first. Buildings whose troop type
+ *    is not fixed (the Hall, the West Spire in "one per troop type", every Spire in "captain picks") get the
+ *    mix of types where the most buildings can reach 6 people; with plenty of every type that means the
+ *    best captain takes the Hall, as before. Each building's captain is the best one left of its type.
+ * 3. Then buildings are filled biggest rally first, only with players of the captain's troop type, up to the rally
  *    size (less the captain's own march when that setting is on) and at most 8 people with the captain:
  *    either as close to the rally size as possible, or strongest first.
- * 5. A Spire still without a type (West, in the "one per troop type" layout) takes the best captain left
- *    whose troop type has the most players per building, chosen before filling starts.
- * 6. If players of a building's type are still waiting, up to 8 people go in by sharing the rally size:
+ * 4. If players of a building's type are still waiting, up to 8 people go in by sharing the rally size:
  *    smaller marches send in full and the rest are asked to send less (never under 100k).
- * 7. Buildings of the same troop type even out: one under 6 people takes the weakest from one over 6.
- * 8. Everyone left over is in reserves for that shift.
+ * 5. Buildings of the same troop type even out: one under 6 people takes the weakest from one over 6.
+ * 6. Everyone left over is in reserves for that shift.
  */
 export function autoSort(all: Entry[], s: Settings): Plan {
   const types = spireTypes(all, s.layout);
@@ -257,28 +254,35 @@ export function autoSort(all: Entry[], s: Settings): Plan {
     const caps = pool.filter((e) => e.captain && e.rally > 0).sort((a, b) => captainScore(b, s.rank) - captainScore(a, s.rank));
     const used = new Set<string>();
     const take = (e: Entry | undefined) => { if (e) used.add(e.id); return e ?? null; };
-    // A building only goes to a troop type with players to fill it: 6 people per building of that type.
-    // Spires with a fixed type count first; buildings whose type is free (the Hall, "captain picks" Spires)
-    // take the best captain whose type still has 6 players to spare, or else the best captain.
+    // A building only goes to a troop type with players to fill it (6 people each). The buildings whose type is
+    // free (the Hall, the West Spire in "one per troop type", every Spire in "captain picks") try every mix of
+    // types and keep the one where the most buildings can reach 6; ties keep the best captains, best on the Hall.
     const players = (t: Troop) => pool.filter((e) => e.troop === t).length;
-    const taken: Record<Troop, number> = { Infantry: 0, Cavalry: 0, Archer: 0 };
-    for (const id of ['n', 'e', 's', 'w'] as const) { const t = types[id]; if (t && caps.some((c) => c.troop === t)) taken[t]++; }
-    const extra = (t: Troop) => players(t) - 6 * taken[t];
-    // Best captain whose type has 6 to spare; failing that, the best captain of the type with the most to spare.
-    const free = () => {
-      const left = caps.filter((c) => !used.has(c.id));
-      return left.find((c) => extra(c.troop) >= 6) ?? [...left].sort((a, b) => extra(b.troop) - extra(a.troop))[0];
-    };
-    const hallCap = take(free());
-    if (hallCap) taken[hallCap.troop]++;
-    const buildings: Building[] = [{ id: 'hall', troop: hallCap?.troop ?? null, captain: hallCap?.id ?? null, members: [] }];
-    for (const id of ['n', 'e', 's', 'w'] as const) {
-      const t = types[id];
-      let cap: Entry | null = null;
-      if (t) cap = take(caps.find((c) => !used.has(c.id) && c.troop === t));
-      else if (s.layout === 'manual') { cap = take(free()); if (cap) taken[cap.troop]++; }
-      buildings.push({ id, troop: t ?? cap?.troop ?? null, captain: cap?.id ?? null, members: [] });
+    const ids = ['hall', 'n', 'e', 's', 'w'] as const;
+    const fixedType = (id: BuildingId): Troop | null => (id === 'hall' ? null : types[id as 'n']);
+    const capsOf = (t: Troop) => caps.filter((c) => c.troop === t);
+    const flex = ids.filter((id) => !fixedType(id) && (id === 'hall' || s.layout !== 'double'));
+    let bestMix: Record<string, Troop> = {}; let bestKey: number[] | null = null;
+    for (let m = 0; m < 3 ** flex.length; m++) {
+      const mix: Record<string, Troop> = {}; let x = m;
+      for (const id of flex) { mix[id] = TROOPS[x % 3]!; x = Math.floor(x / 3); }
+      const typeOf = (id: BuildingId) => fixedType(id) ?? mix[id]!;
+      const left: Record<Troop, Entry[]> = { Infantry: capsOf('Infantry'), Cavalry: capsOf('Cavalry'), Archer: capsOf('Archer') };
+      const got = ids.map((id) => left[typeOf(id)].shift() ?? null); // Hall first, so it gets the best of its type
+      let can = 0;
+      for (const t of TROOPS) can += Math.min(ids.filter((id, j) => got[j] && typeOf(id) === t).length, Math.floor(players(t) / 6));
+      const opened = got.filter(Boolean).length;
+      const hall = got[0] ? captainScore(got[0], s.rank) : -1;
+      const sum = got.reduce((n, c) => n + (c ? captainScore(c, s.rank) : 0), 0);
+      const key = [can, opened, hall, sum];
+      const j = bestKey ? key.findIndex((v, n) => v !== bestKey![n]) : 0;
+      if (!bestKey || (j >= 0 && key[j]! > bestKey[j]!)) { bestKey = key; bestMix = mix; }
     }
+    const buildings: Building[] = ids.map((id) => {
+      const t = fixedType(id) ?? bestMix[id] ?? null;
+      const cap = t ? take(caps.find((c) => !used.has(c.id) && c.troop === t)) : null;
+      return { id, troop: t && cap ? t : fixedType(id), captain: cap?.id ?? null, members: [] };
+    });
     const byId = new Map(pool.map((e) => [e.id, e]));
     const fill = (b: Building) => {
       const cap = byId.get(b.captain!)!;
@@ -288,17 +292,6 @@ export function autoSort(all: Entry[], s: Settings): Plan {
       const pick = s.fill === 'strong' ? strongestFit(cands, room, max) : tightest(cands, room, max);
       pick.sort(strongest).forEach((e) => { used.add(e.id); b.members.push(e.id); });
     };
-    // An untyped Spire takes the best captain left whose troop type has the most players per captain,
-    // picked before filling so that captain is not used up as a reinforcer elsewhere.
-    for (const b of buildings) {
-      if (b.captain || b.troop) continue;
-      const perCaptain = (t: Troop) => pool.filter((e) => !used.has(e.id) && e.troop === t).length / (1 + buildings.filter((x) => x.troop === t).length);
-      const left = caps.filter((c) => !used.has(c.id));
-      const more = (t: Troop) => players(t) - 6 * buildings.filter((x) => x.troop === t).length;
-      const roomy = left.filter((c) => more(c.troop) >= 6);
-      const cap = roomy.length ? roomy.sort((a, c) => perCaptain(c.troop) - perCaptain(a.troop))[0] : [...left].sort((a, c) => more(c.troop) - more(a.troop))[0];
-      if (cap) { used.add(cap.id); b.captain = cap.id; b.troop = cap.troop; }
-    }
     const byRally = buildings.filter((b) => b.captain).sort((a, b) => byId.get(b.captain!)!.rally - byId.get(a.captain!)!.rally);
     byRally.forEach(fill);
     // Players still waiting: fit more people in (up to 8) by asking for smaller marches, strongest players first.

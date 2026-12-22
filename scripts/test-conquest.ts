@@ -74,8 +74,12 @@ test('buildings go to troop types with players to fill them', () => {
   const r = [e('A', 'Cavalry', 12, 400, 1500), e('C', 'Cavalry', 11, 400, 1500), e('B', 'Infantry', 11, 400, 1500), e('D', 'Archer', 11, 400, 1500), e('X', 'Archer', 11, 400, 1500), e('Y', 'Infantry', 10, 400, 1500),
     ...Array.from({ length: 18 }, (_, i) => e('inf' + i, 'Infantry', 9, 300))];
   const b = autoSort(r, S).shifts[0].buildings;
-  assert.equal(b[0]!.captain, 'B', 'Hall: best captain whose type can fill it');
-  assert.equal(b.find((x) => x.id === 'n')!.captain, 'Y', 'North (Infantry) takes the next Infantry captain');
+  const inf = b.filter((x) => x.troop === 'Infantry');
+  assert.equal(inf.length, 2, 'both Infantry captains get a building');
+  for (const x of inf) assert.ok(1 + x.members.length >= 6, `${x.id} reaches 6`);
+  assert.equal(b[0]!.captain, 'A', 'just as many buildings fill either way, so the best captain keeps the Hall');
+  // Only 2 Infantry captains but the Hall's type is free: with Cavalry short, it must not take a 3rd Cavalry slot.
+  assert.ok(b.filter((x) => x.troop === 'Cavalry').length <= 2);
   // Plenty of every type: the best captain takes the Hall as before.
   const even = autoSort([...r, ...Array.from({ length: 18 }, (_, i) => e('cav' + i, 'Cavalry', 9, 300))], S).shifts[0].buildings;
   assert.equal(even[0]!.captain, 'A');
