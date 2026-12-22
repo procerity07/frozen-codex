@@ -7,7 +7,7 @@ import { Badge, BottomSheet, Button, Card, Chip, ChipRow, Row, Segmented, haptic
 import { showMessage } from '@/components/ui/showMessage';
 import { palette, radius, space, type } from '@/theme';
 import {
-  BUILDINGS, MAX_PER_BUILDING, absentKey, autoSort, buildingName, currentShift, fmtTroops, gaps, gameLength, mailParts, bulletinParts, movePerson, refreshPeople, shiftTimes, spotOf, suggestStandIn,
+  BUILDINGS, MAX_PER_BUILDING, absentKey, autoSort, buildingName, currentShift, fmtTroops, gaps, mailParts, bulletinParts, movePerson, refreshPeople, shiftTimes, spotOf, suggestStandIn,
   type BuildingId, type Entry, type Live, type Plan, type Signup, type Spot,
 } from '@/lib/conquest';
 import { ApiError, conquestApi, eventLink, leaderLink, useConquest, type EventView } from '@/services/conquestApi';
@@ -226,20 +226,19 @@ function PlanTab({ id, view, entries, busy, save }: { id: string; view: EventVie
           <Button variant="secondary" label="Save draft" disabled={busy || !dirty} onPress={async () => { if (await save({ draft: plan }, 'Draft saved. Members don\'t see it until you publish.')) setDirty(false); }} />
           <Button icon={Wand2} variant="secondary" label="Auto-sort again" onPress={sort} />
           {(() => {
-            // Two parts, one per shift, so each fits a post. Counts are as the game counts (Russian letters count 2).
+            // Two parts, one per shift, so each fits a post.
             const mail = mailParts(plan, s), bull = bulletinParts(plan, s);
-            const n = (t: string) => gameLength(t).toLocaleString('en-US');
             return (
               <View style={{ gap: space.sm, flexBasis: '100%' }}>
                 <Text style={[type.body, { fontWeight: '600' }]}>Alliance mail</Text>
                 <Row style={{ flexWrap: 'wrap' }}>
-                  {mail.map((t, i) => <Button key={i} icon={Copy} variant="secondary" label={`Copy part ${i + 1} · ${n(t)}`} onPress={() => { void copy(t, `Mail part ${i + 1}`); }} />)}
+                  {mail.map((t, i) => <Button key={i} icon={Copy} variant="secondary" label={`Copy Part ${i + 1}`} onPress={() => { void copy(t, `Mail part ${i + 1}`); }} />)}
                 </Row>
                 <Text style={[type.body, { fontWeight: '600' }]}>Bulletin</Text>
                 <Row style={{ flexWrap: 'wrap' }}>
-                  {bull.map((t, i) => <Button key={i} icon={Copy} variant="secondary" label={`Copy part ${i + 1} · ${n(t)}`} onPress={() => { void copy(t, `Bulletin part ${i + 1}`); }} />)}
+                  {bull.map((t, i) => <Button key={i} icon={Copy} variant="secondary" label={`Copy Part ${i + 1}`} onPress={() => { void copy(t, `Bulletin part ${i + 1}`); }} />)}
                 </Row>
-                <Text style={type.caption}>Part 1 is Shift 1, part 2 is Shift 2. Numbers are characters as the game counts them (Russian letters count 2). Change the look in the Event tab.</Text>
+                <Text style={type.caption}>Part 1 is Shift 1, part 2 is Shift 2. Change the look in the Event tab.</Text>
               </View>
             );
           })()}
