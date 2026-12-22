@@ -182,7 +182,11 @@ function tightest(pool: Entry[], room: number): Entry[] {
   });
   let c = R;
   while (c > 0 && !best[c]) c--;
-  return (best[c] ?? []).map((i) => pool[i]!);
+  const out = (best[c] ?? []).map((i) => pool[i]!);
+  // Rounding to 10k can leave real space: top up, strongest first, with exact marches.
+  let used = out.reduce((n, p) => n + p.march, 0);
+  for (const p of pool) if (!out.includes(p) && used + p.march <= room) { out.push(p); used += p.march; }
+  return out;
 }
 function strongestFit(pool: Entry[], room: number): Entry[] {
   const out: Entry[] = [];

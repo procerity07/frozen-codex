@@ -79,6 +79,10 @@ test('auto-sort: tight fill gets closer than strongest-first', () => {
   assert.deepEqual(hallStrong.members, ['a']);
   assert.equal(roomFor({ rally: 1500, march: 500 }, true), 1000); assert.equal(roomFor({ rally: 1500, march: 500 }, false), 1500);
 });
+test('tight fill uses exact marches, not just 10k steps', () => {
+  const p = autoSort([e('C', 'Archer', 12, 300, 1000), e('x', 'Archer', 9, 491), e('y', 'Archer', 9, 509)], { ...S, capCounts: false });
+  assert.deepEqual(p.shifts[0].buildings[0]!.members.sort(), ['x', 'y'], '491k + 509k fill a 1m rally exactly');
+});
 test('moving people by hand', () => {
   let p = autoSort(roster, S);
   p = movePerson(p, 0, 'Juno', { kind: 'reserve' });
