@@ -69,9 +69,11 @@ export const DEFAULT_SETTINGS: Settings = { title: 'Conquest of Lords', date: ''
 
 // ---------- numbers ----------
 
-/** Reads "350k", "1.9m", "350,000" or "350" (taken as thousands when under 10,000). Returns thousands. */
+/** Reads "350k", "1.9m", "1,9m", "350,000", "1.900.000" or "350" (taken as thousands when under 10,000). Returns thousands. */
 export function parseTroops(text: string): number {
-  const t = text.trim().toLowerCase().replace(/[, _]/g, '');
+  let t = text.trim().toLowerCase().replace(/[\s_']/g, '');
+  // "350,000" / "1.900.000": thousands separators. Otherwise a comma is a decimal point ("1,9m").
+  t = /^\d{1,3}([.,]\d{3})+$/.test(t) ? t.replace(/[.,]/g, '') : t.replace(',', '.');
   const m = t.match(/^(\d+(?:\.\d+)?)(k|m)?$/);
   if (!m) return 0;
   const n = Number(m[1]);
@@ -278,8 +280,9 @@ export function spotOf(sp: ShiftPlan, id: string): Spot | null {
 }
 /** Adds new sign-ups to reserves and drops people who withdrew, keeping every hand-made move. */
 export function refreshPeople(plan: Plan, entries: Entry[]): Plan {
-  const ids = new Set(entries.map((e) => e.id));
   const shifts = plan.shifts.map((sp, i) => {
+    // Only people still signed up for this shift stay on it (someone may have changed their shifts).
+    const ids = new Set(entries.filter((e) => e.shifts[i]).map((e) => e.id));
     const out: ShiftPlan = {
       buildings: sp.buildings.map((b) => ({ ...b, captain: b.captain && ids.has(b.captain) ? b.captain : null, members: b.members.filter((m) => ids.has(m)) })),
       reserves: sp.reserves.filter((m) => ids.has(m)),

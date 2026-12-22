@@ -215,7 +215,12 @@ function PlanTab({ id, view, entries, busy, save }: { id: string; view: EventVie
         <Text style={type.bodySecondary}>{published ? (changedSincePub || dirty ? 'Published, with changes not yet published.' : 'Published. Members see this plan on the sign-up link.') : 'Not published yet. Members only see the plan once you publish it.'}</Text>
         <Text style={type.caption}>Tap anyone to move them, make them captain or send them to reserves.</Text>
         <Row style={{ flexWrap: 'wrap' }}>
-          <Button variant="gold" label={busy ? 'Saving…' : published ? 'Publish changes' : 'Publish plan'} disabled={busy} onPress={async () => { if (await save({ draft: plan, pub: plan }, 'The plan is published. Members see it on the sign-up link.')) setDirty(false); }} />
+          <Button variant="gold" label={busy ? 'Saving…' : published ? 'Publish changes' : 'Publish plan'} disabled={busy} onPress={() => {
+            const go = async () => { if (await save({ draft: plan, pub: plan }, 'The plan is published. Members see it on the sign-up link.')) setDirty(false); };
+            const empty = ([0, 1] as const).flatMap((i) => plan.shifts[i].buildings.filter((b) => !b.captain && (b.id === 'hall' || b.members.length)).map((b) => `Shift ${i + 1} ${buildingName(b.id)}`));
+            if (empty.length) confirm('Publish without a captain?', `${empty.join(', ')} ${empty.length > 1 ? 'have' : 'has'} no captain. Publish anyway?`, () => { void go(); });
+            else void go();
+          }} />
           <Button variant="secondary" label="Save draft" disabled={busy || !dirty} onPress={async () => { if (await save({ draft: plan }, 'Draft saved. Members don\'t see it until you publish.')) setDirty(false); }} />
           <Button icon={Wand2} variant="secondary" label="Auto-sort again" onPress={sort} />
           <Button icon={Copy} variant="secondary" label="Copy for alliance mail" onPress={() => { void copy(mailText(plan, s), 'The plan'); }} />
@@ -289,6 +294,13 @@ function BattleTab({ view, busy, save }: { view: EventView; busy: boolean; save:
         </Card>
       ) : null}
       <Row style={{ flexWrap: 'wrap', alignItems: 'stretch' }}>
+        {plan.shifts[shift].buildings.filter((b) => !b.captain && (b.id === 'hall' || b.members.length)).map((b) => (
+          <Card key={b.id} accent={palette.danger} style={{ flexGrow: 1, flexBasis: 240, gap: space.sm }}>
+            <Row style={{ justifyContent: 'space-between' }}><Text style={[type.body, { fontWeight: '700' }]}>{buildingName(b.id)}</Text><Text style={type.caption}>{b.troop ?? ''}</Text></Row>
+            <Text style={[type.body, { color: palette.danger, fontWeight: '600' }]}>No captain</Text>
+            <Text style={type.caption}>{b.members.length ? `Reinforcing: ${b.members.map((m) => plan.people[m]?.name).join(', ')}. ` : ''}Make someone captain in the Plan tab, then publish.</Text>
+          </Card>
+        ))}
         {plan.shifts[shift].buildings.filter((b) => b.captain).map((b) => {
           const k = absentKey(shift, b.id);
           const gone = live.absent.includes(k);

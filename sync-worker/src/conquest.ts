@@ -48,8 +48,9 @@ export async function handleConquest(req: Request, env: ClEnv, path: string, jso
   const write = req.method !== 'GET';
 
   if (write && env.WRITE_LIMITER) {
+    // Its own budget, so the planner and "Link my devices" don't use up each other's writes.
     const ip = req.headers.get('CF-Connecting-IP') ?? 'unknown';
-    if (!(await env.WRITE_LIMITER.limit({ key: ip })).success) return json({ error: 'slow down' }, 429);
+    if (!(await env.WRITE_LIMITER.limit({ key: `cl:${ip}` })).success) return json({ error: 'slow down' }, 429);
   }
   let body: Record<string, unknown> = {};
   if (req.method === 'POST' || req.method === 'PUT') {

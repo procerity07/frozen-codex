@@ -14,6 +14,7 @@ const e = (id: string, troop: Entry['troop'], tier: number, march: number, rally
 test('troop numbers', () => {
   assert.equal(parseTroops('350k'), 350); assert.equal(parseTroops('1.9m'), 1900); assert.equal(parseTroops('1,900,000'), 1900);
   assert.equal(parseTroops('350'), 350); assert.equal(parseTroops('abc'), 0);
+  assert.equal(parseTroops('1,9m'), 1900, 'decimal comma'); assert.equal(parseTroops('1.900.000'), 1900); assert.equal(parseTroops('350.000'), 350);
   assert.equal(fmtTroops(350), '350k'); assert.equal(fmtTroops(1900), '1.9m'); assert.equal(fmtTroops(1650), '1.65m');
 });
 test('times', () => {
@@ -96,6 +97,10 @@ test('new sign-ups go to reserves, withdrawals drop out, moves stay', () => {
   assert.deepEqual(spotOf(p.shifts[0], 'New'), { kind: 'reserve' });
   assert.equal(spotOf(p.shifts[0], 'Fen'), null);
   assert.deepEqual(spotOf(p.shifts[0], 'Juno'), { kind: 'reserve' });
+  // Someone who drops a shift leaves that shift's plan.
+  const q = refreshPeople(p, next.map((x) => (x.id === 'Ice' ? { ...x, shifts: [false, true] as [boolean, boolean] } : x)));
+  assert.equal(spotOf(q.shifts[0], 'Ice'), null);
+  assert.deepEqual(spotOf(q.shifts[1], 'Ice'), { kind: 'captain', b: 'hall' });
 });
 test('gaps, mail text, find and stand-ins', () => {
   const g = gaps(roster.filter((x) => x.id !== 'Nyra'), S);
