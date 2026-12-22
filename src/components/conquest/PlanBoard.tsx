@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Badge, Card, Field, ProgressBar } from '@/components/ui';
 import { palette, radius, space, type } from '@/theme';
-import { absentKey, buildingName, findInPlan, fmtTroops, loadOf, shiftTimes, type Live, type Plan, type Settings } from '@/lib/conquest';
+import { absentKey, buildingName, findInPlan, fmtTroops, loadOf, shiftTimes, type Building, type Live, type Plan, type Settings } from '@/lib/conquest';
 
 /** Both shifts of a plan. Read-only unless `onPick` is given (then tapping a person picks them). */
 export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = true, only }: {
@@ -16,11 +16,12 @@ export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = 
   const name = (id: string) => plan.people[id]?.name ?? 'Removed';
 
   // A plain function, not a component, so rows are not rebuilt from scratch on every change.
-  const person = (id: string, shift: 0 | 1, right?: string) => {
+  const person = (id: string, shift: 0 | 1, right?: string, b?: Building) => {
     const p = plan.people[id];
+    const less = b?.send?.[id];
     const body = (
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm, paddingVertical: 3, paddingHorizontal: 4, borderRadius: radius.sm, backgroundColor: hit(id) ? palette.cyanDim : 'transparent' }}>
-        <Text style={[type.body, { flexShrink: 1 }]} numberOfLines={1}>{`${name(id)}${p ? ` · ${fmtTroops(p.march)}` : ''}`}</Text>
+        <Text style={[type.body, { flexShrink: 1 }]} numberOfLines={1}>{`${name(id)}${p ? (less !== undefined ? ` · send ${fmtTroops(less)} of ${fmtTroops(p.march)}` : ` · ${fmtTroops(p.march)}`) : ''}`}</Text>
         <Text style={type.caption}>{right ?? (p ? `T${p.tier} ${p.troop}` : '')}</Text>
       </View>
     );
@@ -41,14 +42,14 @@ export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = 
             <Card key={b.id} accent={b.id === 'hall' ? palette.gold : absent ? palette.danger : undefined} style={{ gap: space.sm, borderColor: hit(b.captain) || b.members.some(hit) ? palette.cyan : undefined }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm }}>
                 <Text style={[type.body, { fontWeight: '700' }]}>{buildingName(b.id)}</Text>
-                <Text style={[type.caption, { textTransform: 'uppercase', letterSpacing: 0.6 }]}>{b.troop ?? (b.id === 'w' ? 'Spare' : '')}</Text>
+                <Text style={[type.caption, { textTransform: 'uppercase', letterSpacing: 0.6 }]}>{b.troop ?? ''}</Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
                 <Badge label="CAPTAIN" color={palette.gold} />
                 {b.captain ? (
                   onPick ? <Pressable onPress={() => onPick(i, b.captain!)} accessibilityRole="button" accessibilityLabel={`Move ${name(b.captain)}`} style={{ minHeight: 36, justifyContent: 'center' }}><Text style={[type.body, { fontWeight: '700', color: hit(b.captain) ? palette.cyan : palette.text }]}>{`${name(b.captain)}${cap ? ` · T${cap.tier} · rally ${fmtTroops(cap.rally)}` : ''}`}</Text></Pressable>
                     : <Text style={[type.body, { fontWeight: '700', color: hit(b.captain) ? palette.cyan : palette.text }]}>{name(b.captain)}</Text>
-                ) : <Text style={type.bodySecondary}>{b.id === 'w' && !onPick ? 'Not needed' : 'Needs a captain'}</Text>}
+                ) : <Text style={type.bodySecondary}>{'Needs a captain'}</Text>}
                 {absent ? <Badge label="NOT HERE" color={palette.danger} /> : null}
               </View>
               {showLoad && b.captain ? (
@@ -57,8 +58,8 @@ export function PlanBoard({ plan, settings, live, you, onPick, showLoad, find = 
                   <Text style={type.caption}>{`${fmtTroops(load.used)} of ${fmtTroops(load.cap)} filled${settings.capCounts ? ', captain included' : ''} · ${load.used > load.cap ? `${fmtTroops(load.used - load.cap)} over` : `${fmtTroops(load.cap - load.used)} spare`}`}</Text>
                 </View>
               ) : null}
-              {b.members.length ? <View>{b.members.map((m) => <View key={m}>{person(m, i)}</View>)}</View>
-                : <Text style={type.caption}>{b.captain ? 'Captain holds alone' : b.id === 'w' ? 'Overflow placed by hand' : ''}</Text>}
+              {b.members.length ? <View>{b.members.map((m) => <View key={m}>{person(m, i, undefined, b)}</View>)}</View>
+                : <Text style={type.caption}>{b.captain ? 'Captain holds alone' : ''}</Text>}
             </Card>
           );
         })}

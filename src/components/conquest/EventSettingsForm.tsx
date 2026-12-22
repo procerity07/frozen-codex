@@ -16,7 +16,7 @@ function Choice({ title, text, on, onPress }: { title: string; text: string; on:
 }
 
 const LAYOUTS: [Layout, string, string][] = [
-  ['type', 'One per troop type', 'North Infantry, East Cavalry, South Archer. West is spare for overflow you place by hand.'],
+  ['type', 'One per troop type', 'North Infantry, East Cavalry, South Archer. West takes the troop type with the most players left over.'],
   ['double', 'Most common type gets two', 'The troop type with the most sign-ups takes North and South; the others get one each.'],
   ['manual', 'Captain picks the type', 'The best captains take the Spires and each Spire holds its captain\'s type.'],
 ];

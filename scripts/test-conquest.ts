@@ -66,17 +66,47 @@ test('auto-sort: captains, one troop type per building, never over the rally siz
   assert.equal(s1.buildings.find((b) => b.id === 'hall')!.captain, 'Ice', 'best captain takes the Hall');
   assert.equal(s1.buildings.find((b) => b.id === 'hall')!.troop, 'Cavalry', 'the Hall holds its captain\'s type');
   assert.equal(s1.buildings.find((b) => b.id === 'n')!.captain, 'Valkor');
-  assert.equal(s1.buildings.find((b) => b.id === 'w')!.captain, null, 'spare West Spire gets no auto captain');
+  for (const sp of p.shifts) for (const b of sp.buildings) assert.ok(1 + b.members.length <= 8, 'at most 8 people per building');
   assert.equal(p.shifts[1].buildings.find((b) => b.id === 's')!.captain, 'Nyra');
+});
+test('West Spire takes a 5th captain, of the type with most players waiting', () => {
+  const r = [e('A', 'Cavalry', 12, 400, 1500), e('B', 'Infantry', 11, 400, 1500), e('C', 'Cavalry', 11, 400, 1500), e('D', 'Archer', 11, 400, 1500), e('X', 'Archer', 11, 400, 1500), e('Y', 'Infantry', 10, 400, 1500),
+    ...[1, 2, 3, 4, 5, 6].map((i) => e('inf' + i, 'Infantry', 9, 300))];
+  const w = autoSort(r, S).shifts[0].buildings.find((b) => b.id === 'w')!;
+  assert.equal(w.captain, 'Y'); assert.equal(w.troop, 'Infantry'); assert.ok(w.members.length > 0);
+});
+test('never more than 8 people in a building', () => {
+  const r = [e('C', 'Archer', 12, 100, 9000), ...Array.from({ length: 20 }, (_, i) => e('a' + i, 'Archer', 9, 100))];
+  assert.equal(autoSort(r, S).shifts[0].buildings[0]!.members.length, 7);
 });
 test('auto-sort: tight fill gets closer than strongest-first', () => {
   const caps = [e('C', 'Infantry', 12, 500, 1500)];
   const pool = [e('a', 'Infantry', 12, 600), e('b', 'Infantry', 9, 500), e('c', 'Infantry', 9, 500)];
   // The Infantry captain takes the Hall (best captain); its room is 1500 - 500 = 1000.
   const hallTight = autoSort([...caps, ...pool], { ...S, fill: 'tight' }).shifts[0].buildings.find((b) => b.id === 'hall')!;
-  assert.deepEqual(hallTight.members.sort(), ['b', 'c']);
+  // b + c fill the 1m exactly at full march, so nobody needs to send less... but a still waits, so all three share it.
+  assert.deepEqual([...hallTight.members].sort(), ['a', 'b', 'c']);
+  const p = autoSort([...caps, ...pool], { ...S, fill: 'tight' });
+  const l = loadOf(hallTight, p.people, true);
+  assert.equal(l.used, 1500, 'rally used exactly'); assert.ok(Object.keys(hallTight.send ?? {}).length >= 2, 'some send less');
+  for (const v of Object.values(hallTight.send ?? {})) assert.ok(v >= 100 && v % 10 === 0, 'sends are round and at least 100k');
   const hallStrong = autoSort([...caps, ...pool], { ...S, fill: 'strong' }).shifts[0].buildings.find((b) => b.id === 'hall')!;
-  assert.deepEqual(hallStrong.members, ['a']);
+  assert.equal(hallStrong.members.length, 3);
+});
+test('smaller marches: only when players are waiting, never below 100k, max 8 people', () => {
+  const full = autoSort([e('C', 'Archer', 12, 300, 2000), e('a', 'Archer', 9, 400), e('b', 'Archer', 9, 400)], S).shifts[0].buildings[0]!;
+  assert.equal(full.send, undefined, 'room for everyone: full marches');
+  const many = autoSort([e('C', 'Archer', 12, 300, 1100), ...Array.from({ length: 12 }, (_, i) => e('a' + i, 'Archer', 9, 300))], S);
+  const h = many.shifts[0].buildings[0]!;
+  assert.equal(h.members.length, 7, '8 people with the captain'); assert.equal(many.shifts[0].reserves.length, 5);
+  assert.ok(loadOf(h, many.people, true).used <= 1100);
+  for (const v of Object.values(h.send!)) assert.ok(v >= 100);
+  assert.ok(mailText(many, S).includes('(send '), 'mail says how much to send');
+  assert.ok(findInPlan(many, 'a0')[0]!.includes('send '), 'find yourself says how much to send');
+  const moved = movePerson(many, 0, h.members[0]!, { kind: 'reserve' });
+  assert.equal(moved.shifts[0].buildings[0]!.send?.[h.members[0]!], undefined, 'moving someone clears their smaller march');
+  const tiny = autoSort([e('C', 'Archer', 12, 300, 450), ...Array.from({ length: 6 }, (_, i) => e('a' + i, 'Archer', 9, 300))], S).shifts[0].buildings[0]!;
+  assert.ok(tiny.members.length <= 1, 'never asks for under 100k');
   assert.equal(roomFor({ rally: 1500, march: 500 }, true), 1000); assert.equal(roomFor({ rally: 1500, march: 500 }, false), 1500);
 });
 test('tight fill uses exact marches, not just 10k steps', () => {

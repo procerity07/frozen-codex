@@ -54,7 +54,8 @@ export interface Signup {
 /** A sign-up as the leader sees it: its id is the hash the server gives it. */
 export interface Entry extends Signup { id: string; updated?: number }
 
-export interface Building { id: BuildingId; troop: Troop | null; captain: string | null; members: string[] }
+/** `send`: reinforcers asked to send less than their full march so more people fit (in thousands). */
+export interface Building { id: BuildingId; troop: Troop | null; captain: string | null; members: string[]; send?: Record<string, number> }
 export interface ShiftPlan { buildings: Building[]; reserves: string[] }
 /** Names and numbers copied into the plan so the published board needs no sign-up list. */
 export type People = Record<string, { name: string; tag: string; troop: Troop; tier: number; march: number; rally: number }>;
@@ -170,28 +171,58 @@ export function spireTypes(entries: Entry[], layout: Layout): Record<Exclude<Bui
 export const roomFor = (cap: Pick<Signup, 'rally' | 'march'>, capCounts: boolean) => Math.max(0, cap.rally - (capCounts ? cap.march : 0));
 
 /** Picks the joiners whose marches add up closest to `room` without going over. Ties keep stronger players. */
-function tightest(pool: Entry[], room: number): Entry[] {
+function tightest(pool: Entry[], room: number, max: number): Entry[] {
   // Counted in 10k steps (marches rounded up) so the table stays small; never overfills.
+  // best[k][c]: a set of exactly k joiners filling c steps (k up to `max`).
   const step = 10;
   const R = Math.floor(room / step);
   const w = pool.map((p) => Math.max(1, Math.ceil(p.march / step)));
-  const best: (number[] | null)[] = new Array(R + 1).fill(null);
-  best[0] = [];
+  const best: (number[] | null)[][] = Array.from({ length: max + 1 }, () => new Array(R + 1).fill(null));
+  best[0]![0] = [];
   pool.forEach((_, i) => {
-    for (let c = R; c >= w[i]!; c--) if (!best[c] && best[c - w[i]!]) best[c] = [...best[c - w[i]!]!, i];
+    for (let k = Math.min(max, i + 1); k >= 1; k--) {
+      const prev = best[k - 1]!, cur = best[k]!;
+      for (let c = R; c >= w[i]!; c--) if (!cur[c] && prev[c - w[i]!]) cur[c] = [...prev[c - w[i]!]!, i];
+    }
   });
-  let c = R;
-  while (c > 0 && !best[c]) c--;
-  const out = (best[c] ?? []).map((i) => pool[i]!);
+  // Most troops first; with equal troops, more people.
+  let pickSet: number[] = [];
+  for (let c = R; c > 0 && !pickSet.length; c--) for (let k = max; k >= 1; k--) if (best[k]![c]) { pickSet = best[k]![c]!; break; }
+  const out = pickSet.map((i) => pool[i]!);
   // Rounding to 10k can leave real space: top up, strongest first, with exact marches.
   let used = out.reduce((n, p) => n + p.march, 0);
-  for (const p of pool) if (!out.includes(p) && used + p.march <= room) { out.push(p); used += p.march; }
+  for (const p of pool) if (out.length < max && !out.includes(p) && used + p.march <= room) { out.push(p); used += p.march; }
   return out;
 }
-function strongestFit(pool: Entry[], room: number): Entry[] {
+function strongestFit(pool: Entry[], room: number, max: number): Entry[] {
   const out: Entry[] = [];
   let used = 0;
-  for (const p of pool) if (used + p.march <= room) { out.push(p); used += p.march; }
+  for (const p of pool) if (out.length < max && used + p.march <= room) { out.push(p); used += p.march; }
+  return out;
+}
+
+/** Most people in one building, captain included. */
+export const MAX_PER_BUILDING = 8;
+/** Smallest march anyone is asked to send (thousands). */
+export const MIN_SEND = 100;
+
+/** What a reinforcer sends to this building: their full march unless asked for less. */
+export const sendOf = (b: Building, id: string, people: People) => b.send?.[id] ?? people[id]?.march ?? 0;
+
+/**
+ * Splits `room` between marches as evenly as possible: smaller marches send in full, the rest share what is
+ * left, rounded down to 10k. Returns the amount each sends, or null if they cannot all send MIN_SEND.
+ */
+function share(marches: number[], room: number): number[] | null {
+  if (marches.reduce((n, m) => n + Math.min(m, MIN_SEND), 0) > room) return null;
+  const order = marches.map((m, i) => [m, i] as const).sort((a, b) => a[0] - b[0]);
+  const out = new Array<number>(marches.length);
+  let left = room;
+  order.forEach(([m, i], k) => {
+    const even = Math.floor(left / (order.length - k) / 10) * 10;
+    out[i] = Math.min(m, Math.max(even, Math.min(m, MIN_SEND)));
+    left -= out[i]!;
+  });
   return out;
 }
 
@@ -206,13 +237,17 @@ export function peopleOf(entries: Entry[]): People {
  * 1. Everyone who ticked the shift is in that shift's pool (both ticked = both shifts).
  * 2. Captains are the willing ones with a rally size, best captain score first. The best takes the Hall of Might,
  *    which then holds the Hall captain's troop type.
- * 3. Each Spire with a troop type takes the best unused captain of that type. With the "I will place everyone"
- *    layout, the next best captains take the Spires and each Spire holds its captain's type. A Spire left
- *    without a type (the spare West Spire) gets no captain from the auto-sort.
- * 4. Buildings are filled biggest rally first, only with players of the captain's troop type, up to the rally
- *    size (less the captain's own march when that setting is on): either as close to it as possible, or
- *    strongest first.
- * 5. Everyone left over is in reserves for that shift.
+ * 3. Each Spire with a troop type takes the best unused captain of that type. With the "captain picks"
+ *    layout, the next best captains take the Spires and each Spire holds its captain's type.
+ * 4. Then buildings are filled biggest rally first, only with players of the captain's troop type, up to the rally
+ *    size (less the captain's own march when that setting is on) and at most 8 people with the captain:
+ *    either as close to the rally size as possible, or strongest first.
+ * 5. A Spire still without a type (West, in the "one per troop type" layout) takes the best captain left
+ *    whose troop type has the most players per building, chosen before filling starts.
+ * 6. If players of a building's type are still waiting, up to 8 people go in by sharing the rally size:
+ *    smaller marches send in full and the rest are asked to send less (never under 100k).
+ * 7. Buildings of the same troop type even out: one under 6 people takes the weakest from one over 6.
+ * 8. Everyone left over is in reserves for that shift.
  */
 export function autoSort(all: Entry[], s: Settings): Plan {
   const types = spireTypes(all, s.layout);
@@ -231,14 +266,62 @@ export function autoSort(all: Entry[], s: Settings): Plan {
       buildings.push({ id, troop: t ?? cap?.troop ?? null, captain: cap?.id ?? null, members: [] });
     }
     const byId = new Map(pool.map((e) => [e.id, e]));
-    const order = buildings.filter((b) => b.captain).sort((a, b) => byId.get(b.captain!)!.rally - byId.get(a.captain!)!.rally);
-    for (const b of order) {
+    const fill = (b: Building) => {
       const cap = byId.get(b.captain!)!;
       const cands = pool.filter((e) => !used.has(e.id) && e.troop === b.troop).sort(strongest);
       const room = roomFor(cap, s.capCounts);
-      const pick = s.fill === 'strong' ? strongestFit(cands, room) : tightest(cands, room);
+      const max = MAX_PER_BUILDING - 1;
+      const pick = s.fill === 'strong' ? strongestFit(cands, room, max) : tightest(cands, room, max);
       pick.sort(strongest).forEach((e) => { used.add(e.id); b.members.push(e.id); });
+    };
+    // An untyped Spire takes the best captain left whose troop type has the most players per captain,
+    // picked before filling so that captain is not used up as a reinforcer elsewhere.
+    for (const b of buildings) {
+      if (b.captain || b.troop) continue;
+      const perCaptain = (t: Troop) => pool.filter((e) => !used.has(e.id) && e.troop === t).length / (1 + buildings.filter((x) => x.troop === t).length);
+      const cap = caps.filter((c) => !used.has(c.id)).sort((a, c) => perCaptain(c.troop) - perCaptain(a.troop))[0];
+      if (cap) { used.add(cap.id); b.captain = cap.id; b.troop = cap.troop; }
     }
+    const byRally = buildings.filter((b) => b.captain).sort((a, b) => byId.get(b.captain!)!.rally - byId.get(a.captain!)!.rally);
+    byRally.forEach(fill);
+    // Players still waiting: fit more people in (up to 8) by asking for smaller marches, strongest players first.
+    const fitMore = () => byRally.forEach((b) => {
+      const room = roomFor(byId.get(b.captain!)!, s.capCounts);
+      const extra = pool.filter((e) => !used.has(e.id) && e.troop === b.troop).sort(strongest);
+      // Add waiting players strongest first, skipping anyone who would not fit even at the smallest march.
+      const group = b.members.map((id) => byId.get(id)!);
+      let sends = share(group.map((e) => e.march), room);
+      const before = group.length;
+      for (const e of extra) {
+        if (group.length >= MAX_PER_BUILDING - 1) break;
+        const next = share([...group, e].map((x) => x.march), room);
+        if (next) { group.push(e); sends = next; }
+      }
+      if (!sends || group.length === before) return;
+      b.send = undefined;
+      group.forEach((e, k) => { used.add(e.id); if (sends![k]! < e.march) (b.send ??= {})[e.id] = sends![k]!; });
+      b.members = group.sort(strongest).map((e) => e.id);
+    });
+    fitMore();
+    // Buildings of the same troop type share players: one under 6 takes the weakest from one over 6.
+    const resend = (b: Building) => {
+      const ms = b.members.map((id) => byId.get(id)!);
+      const sends = share(ms.map((e) => e.march), roomFor(byId.get(b.captain!)!, s.capCounts));
+      if (!sends) return false;
+      b.send = undefined;
+      ms.forEach((e, k) => { if (sends[k]! < e.march) (b.send ??= {})[e.id] = sends[k]!; });
+      return true;
+    };
+    for (let guard = 0; guard < 50; guard++) {
+      const small = byRally.find((a) => a.members.length + 1 < 6 && byRally.some((c) => c !== a && c.troop === a.troop && c.members.length + 1 > 6));
+      if (!small) break;
+      const big = byRally.filter((c) => c !== small && c.troop === small.troop && c.members.length + 1 > 6).sort((x, y) => y.members.length - x.members.length)[0]!;
+      const id = big.members[big.members.length - 1]!; // members are kept strongest first
+      big.members = big.members.slice(0, -1); small.members = [...small.members, id].sort((x, y) => strongest(byId.get(x)!, byId.get(y)!));
+      if (!resend(small)) { small.members = small.members.filter((m) => m !== id); big.members = [...big.members, id]; resend(big); break; }
+      resend(big);
+    }
+    fitMore(); // space freed by evening out can take players still waiting
     const reserves = pool.filter((e) => !used.has(e.id)).sort(strongest).map((e) => e.id);
     return { buildings, reserves };
   };
@@ -248,7 +331,7 @@ export function autoSort(all: Entry[], s: Settings): Plan {
 /** Troops in a building: joiners' marches, plus the captain's when that setting is on. */
 export function loadOf(b: Building, people: People, capCounts: boolean): { used: number; cap: number } {
   const c = b.captain ? people[b.captain] : undefined;
-  const joiners = b.members.reduce((n, id) => n + (people[id]?.march ?? 0), 0);
+  const joiners = b.members.reduce((n, id) => n + sendOf(b, id, people), 0);
   return { used: joiners + (c && capCounts ? c.march : 0), cap: c?.rally ?? 0 };
 }
 
@@ -259,7 +342,7 @@ export type Spot = { kind: 'captain'; b: BuildingId } | { kind: 'member'; b: Bui
 /** Moves a person within one shift. Making someone captain sends the old captain to reserves. */
 export function movePerson(plan: Plan, shift: 0 | 1, id: string, to: Spot): Plan {
   const sp: ShiftPlan = JSON.parse(JSON.stringify(plan.shifts[shift]));
-  for (const b of sp.buildings) { if (b.captain === id) b.captain = null; b.members = b.members.filter((m) => m !== id); }
+  for (const b of sp.buildings) { if (b.captain === id) b.captain = null; b.members = b.members.filter((m) => m !== id); if (b.send) delete b.send[id]; }
   sp.reserves = sp.reserves.filter((m) => m !== id);
   if (to.kind === 'reserve') sp.reserves.push(id);
   else {
@@ -305,8 +388,7 @@ export function gaps(entries: Entry[], s: Settings): string[] {
   for (const i of [0, 1] as const) {
     const pool = entries.filter((e) => e.shifts[i]);
     const caps = pool.filter((e) => e.captain && e.rally > 0);
-    // The spare West Spire in the "one per troop type" layout gets no captain from the auto-sort.
-    const n = s.layout === 'type' ? 4 : 5;
+    const n = 5;
     if (caps.length < n) out.push(`Shift ${i + 1} has ${caps.length} captain${caps.length === 1 ? '' : 's'} for ${n} buildings. Ask strong players on Shift ${i + 1} to tick "I can captain".`);
     for (const t of new Set(Object.values(types).filter(Boolean) as Troop[])) {
       if (!caps.some((c) => c.troop === t)) out.push(`No ${t} captain on Shift ${i + 1}, so the ${t} Spire would be empty.`);
@@ -328,11 +410,12 @@ export function mailText(plan: Plan, s: Settings): string {
     lines.push('', `Shift ${i + 1} · ${shiftTimes(s, i as 0 | 1)}`);
     for (const b of sp.buildings) {
       if (!b.captain && !b.members.length) continue;
-      lines.push(`${buildingName(b.id)}${b.troop ? ` (${b.troop})` : ''}: Captain ${name(b.captain) || 'needed'}${b.members.length ? ` · ${b.members.map(name).join(', ')}` : ''}`);
+      const who = (id: string) => `${name(id)}${b.send?.[id] !== undefined ? ` (send ${fmtTroops(b.send[id]!)})` : ''}`;
+      lines.push(`${buildingName(b.id)}${b.troop ? ` (${b.troop})` : ''}: Captain ${name(b.captain) || 'needed'}${b.members.length ? ` · ${b.members.map(who).join(', ')}` : ''}`);
     }
     if (sp.reserves.length) lines.push(`Reserves: ${sp.reserves.map(name).join(', ')}`);
   });
-  lines.push('', 'Captains go in first. Everyone else reinforces their own building with the troop type shown.');
+  lines.push('', 'Captains go in first. Everyone else reinforces their own building with the troop type shown. "Send" means send only that many troops.');
   return lines.join('\n');
 }
 
@@ -344,7 +427,7 @@ export function findInPlan(plan: Plan, q: string): string[] {
   plan.shifts.forEach((sp, i) => {
     for (const b of sp.buildings) {
       if (b.captain && plan.people[b.captain]?.name.toLowerCase().startsWith(t)) hits.push(`Shift ${i + 1}: captain of ${buildingName(b.id)}`);
-      for (const m of b.members) if (plan.people[m]?.name.toLowerCase().startsWith(t)) hits.push(`Shift ${i + 1}: ${buildingName(b.id)}${b.troop ? ` (${b.troop})` : ''}`);
+      for (const m of b.members) if (plan.people[m]?.name.toLowerCase().startsWith(t)) hits.push(`Shift ${i + 1}: ${buildingName(b.id)}${b.troop ? ` (${b.troop})` : ''}${b.send?.[m] !== undefined ? `, send ${fmtTroops(b.send[m]!)}` : ''}`);
     }
     for (const m of sp.reserves) if (plan.people[m]?.name.toLowerCase().startsWith(t)) hits.push(`Shift ${i + 1}: reserve`);
   });
