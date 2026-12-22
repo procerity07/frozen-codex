@@ -561,7 +561,7 @@ export function gaps(entries: Entry[], s: Settings): string[] {
 
 // ---------- sharing ----------
 
-const MAIL_NOTE = 'Captains go in first. Everyone else reinforces their own building with the troop type shown. "Send" means send only that many troops.';
+const MAIL_NOTE = 'Captains go in first. Everyone else reinforces their own building with the troop type shown. "Send" means send only that many troops. No number means send your full march.';
 
 /**
  * The plan as in-game text, styled with the event's look (tags from the game's text guide: <style hN>,
