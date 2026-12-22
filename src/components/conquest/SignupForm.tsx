@@ -5,7 +5,7 @@ import { Button, Card, Field, Row, haptic } from '@/components/ui';
 import { palette, radius, space, type } from '@/theme';
 import { READY_CHECKS, TROOPS, fmtTroops, missingFields, parseTroops, shiftTimes, type Settings, type Signup, type Troop } from '@/lib/conquest';
 
-const TIERS = [12, 11, 10, 9, 8, 7];
+const TIERS = [13, 12, 11, 10, 9, 8];
 
 function Pill({ label, on, onPress, sub }: { label: string; on: boolean; onPress: () => void; sub?: string }) {
   return (
@@ -57,7 +57,7 @@ export function SignupForm({ settings, initial, submitLabel, busy, onSubmit }: {
   const [ready, setReady] = useState<[boolean, boolean]>(initial?.ready ?? [false, false]);
   const [error, setError] = useState('');
 
-  const draft: Signup = { name: name.trim(), tag: tag.trim().toUpperCase(), troop: troop as Troop, tier, march: parseTroops(march), den: Math.max(0, Math.min(999, Number(den) || 0)), captain, rally: captain ? parseTroops(rally) : 0, shifts, ready, alt: alt && alt !== troop ? alt : null, altMarch: alt && alt !== troop ? parseTroops(altMarch) : 0 };
+  const draft: Signup = { name: name.trim(), tag: tag.trim().toUpperCase(), troop: troop as Troop, tier, march: parseTroops(march), den: captain ? Math.max(0, Math.min(999, Number(den) || 0)) : 0, captain, rally: captain ? parseTroops(rally) : 0, shifts, ready, alt: alt && alt !== troop ? alt : null, altMarch: alt && alt !== troop ? parseTroops(altMarch) : 0 };
   const submit = () => {
     const miss = missingFields(draft);
     if (miss.length) { setError(`Please add ${miss.join(', ')}.`); return; }
@@ -80,7 +80,7 @@ export function SignupForm({ settings, initial, submitLabel, busy, onSubmit }: {
         <Row>{TROOPS.map((t) => <Pill key={t} label={t} on={troop === t} onPress={() => setTroop(t)} />)}</Row>
         <Text style={type.caption}>Everyone in a building matches its captain's type, so the captain's bonuses cover you.</Text>
         <Text style={type.bodySecondary}>Highest troop tier</Text>
-        <Row style={{ flexWrap: 'wrap' }}>{TIERS.map((t) => <Pill key={t} label={t === 7 ? 'T7 or lower' : `T${t}`} on={tier === t} onPress={() => setTier(t)} />)}</Row>
+        <Row style={{ flexWrap: 'wrap' }}>{TIERS.map((t) => <Pill key={t} label={`T${t}`} on={tier === t} onPress={() => setTier(t)} />)}</Row>
         <Field label="March size" value={march} onChangeText={setMarch} placeholder="e.g. 350k or 350,000" autoCapitalize="none" />
         <Text style={type.caption}>The troops you send in one march. It decides how much room you take in a building.{draft.march ? ` Read as ${fmtTroops(draft.march)}.` : ''}</Text>
         <Text style={type.bodySecondary}>Second troop type at the same tier (optional)</Text>
@@ -95,8 +95,6 @@ export function SignupForm({ settings, initial, submitLabel, busy, onSubmit }: {
             {draft.altMarch ? <Text style={type.caption}>{`Read as ${fmtTroops(draft.altMarch)}.`}</Text> : null}
           </>
         ) : null}
-        <Field label="Strongest Monster Den you can solo" value={den} onChangeText={(t) => setDen(t.replace(/\D/g, ''))} placeholder="Level, e.g. 45" keyboardType="number-pad" maxLength={3} />
-        <Text style={type.caption}>Shows real fighting strength better than power does.</Text>
       </Step>
 
       <Step n={3} title="Captain">
@@ -108,6 +106,8 @@ export function SignupForm({ settings, initial, submitLabel, busy, onSubmit }: {
           <>
             <Field label="Rally size" value={rally} onChangeText={setRally} placeholder="e.g. 1.9m or 1,900,000" autoCapitalize="none" />
             <Text style={type.caption}>How many troops your building holds. Captains are chosen by tier, rally size and Monster Den. Heroes that raise rally size help.{draft.rally ? ` Read as ${fmtTroops(draft.rally)}.` : ''}</Text>
+            <Field label="Strongest Monster Den you can solo" value={den} onChangeText={(t) => setDen(t.replace(/\D/g, ''))} placeholder="Level, e.g. 45" keyboardType="number-pad" maxLength={3} />
+            <Text style={type.caption}>Shows real fighting strength better than power does.</Text>
           </>
         ) : null}
       </Step>

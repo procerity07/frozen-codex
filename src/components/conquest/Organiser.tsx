@@ -164,7 +164,7 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
             <Text style={[type.body, { fontWeight: '700' }]}>{`${e.name}${e.tag ? ` [${e.tag}]` : ''}`}</Text>
             {e.captain ? <Badge label={`CAPTAIN · RALLY ${fmtTroops(e.rally).toUpperCase()}`} color={palette.gold} /> : null}
           </Row>
-          <Text style={type.bodySecondary}>{`T${e.tier} ${e.troop} · march ${fmtTroops(e.march)}${e.alt && e.altMarch ? ` · also ${e.alt} ${fmtTroops(e.altMarch)}` : ''} · Monster Den ${e.den || '–'} · ${e.shifts[0] && e.shifts[1] ? 'Both shifts' : e.shifts[0] ? 'Shift 1' : 'Shift 2'}`}</Text>
+          <Text style={type.bodySecondary}>{`T${e.tier} ${e.troop} · march ${fmtTroops(e.march)}${e.alt && e.altMarch ? ` · also ${e.alt} ${fmtTroops(e.altMarch)}` : ''} · ${e.captain ? `Monster Den ${e.den || '–'} · ` : ''}${e.shifts[0] && e.shifts[1] ? 'Both shifts' : e.shifts[0] ? 'Shift 1' : 'Shift 2'}`}</Text>
           <Row style={{ justifyContent: 'space-between' }}>
             <Text style={[type.caption, { color: e.ready[0] && e.ready[1] ? palette.success : palette.warning }]}>{`Ready check ${Number(e.ready[0]) + Number(e.ready[1])} of 2`}</Text>
             <Row>

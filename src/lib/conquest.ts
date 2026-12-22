@@ -138,7 +138,7 @@ export function cleanSignup(v: unknown): Signup | null {
   const sh = Array.isArray(o.shifts) ? o.shifts : [];
   const rd = Array.isArray(o.ready) ? o.ready : [];
   return {
-    name, tag: text(o.tag, 5).toUpperCase(), troop, tier: clampInt(o.tier, 1, 15), march: clampInt(o.march, 0, 99_999), den: clampInt(o.den, 0, 999),
+    name, tag: text(o.tag, 5).toUpperCase(), troop, tier: clampInt(o.tier, 8, 13), march: clampInt(o.march, 0, 99_999), den: captain ? clampInt(o.den, 0, 999) : 0,
     captain, rally: captain ? clampInt(o.rally, 0, 99_999) : 0, shifts: [sh[0] === true, sh[1] === true], ready: [rd[0] === true, rd[1] === true],
     alt, altMarch: alt ? clampInt(o.altMarch, 0, 99_999) : 0,
   };
@@ -212,8 +212,8 @@ function strongestFit(pool: Entry[], room: number, max: number): Entry[] {
 
 /** Most people in one building, captain included. */
 export const MAX_PER_BUILDING = 8;
-/** Smallest march anyone is asked to send (thousands). */
-export const MIN_SEND = 100;
+/** Smallest march anyone is asked to send (thousands). Small sends top a building off. */
+export const MIN_SEND = 10;
 
 /** A reinforcer's full march in this building: with their second troop type if they send that here. */
 export const marchIn = (b: Building, id: string, people: People) => (b.alt?.includes(id) ? people[id]?.altMarch ?? 0 : people[id]?.march ?? 0);
@@ -223,20 +223,29 @@ export const troopIn = (b: Building, id: string, people: People) => (b.alt?.incl
 export const sendOf = (b: Building, id: string, people: People) => b.send?.[id] ?? marchIn(b, id, people);
 
 /**
- * Splits `room` between marches as evenly as possible: smaller marches send in full, the rest share what is
- * left, rounded down to 10k. Returns the amount each sends, or null if they cannot all send MIN_SEND.
+ * Fits marches into `room`. `marches` are listed strongest player first. The strongest send in full; the
+ * weakest 3 share what is left as evenly as they can (a march smaller than the even share sends in full),
+ * in whole thousands. If 3 are not enough it widens to the weakest 4, 5 and so on. Returns what each sends,
+ * or null if they cannot all send MIN_SEND.
  */
 function share(marches: number[], room: number): number[] | null {
-  if (marches.reduce((n, m) => n + Math.min(m, MIN_SEND), 0) > room) return null;
-  const order = marches.map((m, i) => [m, i] as const).sort((a, b) => a[0] - b[0]);
-  const out = new Array<number>(marches.length);
-  let left = room;
-  order.forEach(([m, i], k) => {
-    const even = Math.floor(left / (order.length - k) / 10) * 10;
-    out[i] = Math.min(m, Math.max(even, Math.min(m, MIN_SEND)));
-    left -= out[i]!;
-  });
-  return out;
+  const n = marches.length;
+  const total = marches.reduce((a, m) => a + m, 0);
+  if (total <= room) return [...marches];
+  for (let k = Math.min(3, n); k <= n; k++) {
+    const top = marches.slice(0, n - k);
+    let left = room - top.reduce((a, m) => a + m, 0);
+    const bottom = marches.slice(n - k).map((m, j) => [m, n - k + j] as const).sort((x, y) => x[0] - y[0]);
+    if (bottom.reduce((a, [m]) => a + Math.min(m, MIN_SEND), 0) > left) continue;
+    const out = [...marches];
+    bottom.forEach(([m, i], j) => {
+      const even = Math.floor(left / (bottom.length - j));
+      out[i] = Math.min(m, Math.max(even, Math.min(m, MIN_SEND)));
+      left -= out[i]!;
+    });
+    return out;
+  }
+  return null;
 }
 
 export function peopleOf(entries: Entry[]): People {
@@ -256,7 +265,7 @@ export function peopleOf(entries: Entry[]): People {
  *    size (less the captain's own march when that setting is on) and at most 8 people with the captain:
  *    either as close to the rally size as possible, or strongest first.
  * 4. If players of a building's type are still waiting, up to 8 people go in by sharing the rally size:
- *    smaller marches send in full and the rest are asked to send less (never under 100k).
+ *    the strongest send in full and the weakest 3 (or more if needed) share what is left, never under 10k.
  * 5. Buildings of the same troop type even out: one under 6 people takes the weakest from one over 6.
  * 6. Second troop types (same tier, under the captain's super reinforcement): a building still under 6 takes
  *    waiting players whose second type matches, then players from a building with more than 6 whose second
@@ -332,12 +341,14 @@ export function autoSort(all: Entry[], s: Settings): Plan {
       const group = b.members.map((id) => byId.get(id)!);
       const alt = new Set(b.alt ?? []);
       const mOf = (e: Entry) => (alt.has(e.id) ? e.altMarch ?? 0 : e.march);
-      let sends = share(group.map(mOf), room);
+      const order = (g: Entry[]) => [...g].sort((x, y) => y.tier - x.tier || mOf(y) - mOf(x) || y.den - x.den);
+      const fit = (g: Entry[]) => { const o = order(g); const r = share(o.map(mOf), room); return r ? g.map((e) => r[o.indexOf(e)]!) : null; };
+      let sends = fit(group);
       const added: Entry[] = [];
       for (const e of cands) {
         if (group.length + 1 >= upTo) break;
         if (asAlt) alt.add(e.id);
-        const next = share([...group, e].map(mOf), room);
+        const next = fit([...group, e]);
         if (next) { group.push(e); added.push(e); sends = next; } else if (asAlt) alt.delete(e.id);
       }
       if (!sends || !added.length) return added;
@@ -351,7 +362,7 @@ export function autoSort(all: Entry[], s: Settings): Plan {
     fitMore();
     // Buildings of the same troop type share players: one under 6 takes the weakest from one over 6.
     const resend = (b: Building) => {
-      const ms = b.members.map((id) => byId.get(id)!);
+      const ms = b.members.map((id) => byId.get(id)!).sort((x, y) => y.tier - x.tier || mIn(b, y) - mIn(b, x) || y.den - x.den);
       const sends = share(ms.map((e) => mIn(b, e)), roomFor(byId.get(b.captain!)!, s.capCounts));
       if (!sends) return false;
       b.send = undefined;
@@ -385,6 +396,7 @@ export function autoSort(all: Entry[], s: Settings): Plan {
         if (!moved) break;
       }
     }
+    fitMore(); // refill any place a player moved out of
     // Spare room: waiting players whose second type matches, up to 8.
     byRally.forEach((b) => addTo(b, pool.filter((e) => !used.has(e.id) && altFor(b)(e)).sort(byAlt), true, MAX_PER_BUILDING));
     const reserves = pool.filter((e) => !used.has(e.id)).sort(strongest).map((e) => e.id);
