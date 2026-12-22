@@ -212,8 +212,10 @@ function strongestFit(pool: Entry[], room: number, max: number): Entry[] {
 
 /** Most people in one building, captain included. */
 export const MAX_PER_BUILDING = 8;
-/** Smallest march anyone is asked to send (thousands). Small sends top a building off. */
-export const MIN_SEND = 10;
+/** Smallest march anyone is asked to send (thousands). */
+export const MIN_SEND = 50;
+/** Smaller sends are spread over more tiers until each is at least this much (thousands). */
+const AIM_SEND = 100;
 
 /** A reinforcer's full march in this building: with their second troop type if they send that here. */
 export const marchIn = (b: Building, id: string, people: People) => (b.alt?.includes(id) ? people[id]?.altMarch ?? 0 : people[id]?.march ?? 0);
@@ -223,29 +225,33 @@ export const troopIn = (b: Building, id: string, people: People) => (b.alt?.incl
 export const sendOf = (b: Building, id: string, people: People) => b.send?.[id] ?? marchIn(b, id, people);
 
 /**
- * Fits marches into `room`. `marches` are listed strongest player first. The strongest send in full; the
- * weakest 3 share what is left as evenly as they can (a march smaller than the even share sends in full),
- * in whole thousands. If 3 are not enough it widens to the weakest 4, 5 and so on. Returns what each sends,
- * or null if they cannot all send MIN_SEND.
+ * Fits marches into `room`, in whole thousands. Only lower tiers send less, sharing evenly (a march smaller
+ * than the even share sends in full): the lowest tier first, widening tier by tier to keep everyone at 100k
+ * or more. If the lower tiers cannot keep 100k they go down to 50k; the top tier sends less only if the
+ * lower tiers cannot fit even then. Returns what each sends, or null if they cannot all send MIN_SEND.
  */
-function share(marches: number[], room: number): number[] | null {
-  const n = marches.length;
-  const total = marches.reduce((a, m) => a + m, 0);
-  if (total <= room) return [...marches];
-  for (let k = Math.min(3, n); k <= n; k++) {
-    const top = marches.slice(0, n - k);
-    let left = room - top.reduce((a, m) => a + m, 0);
-    const bottom = marches.slice(n - k).map((m, j) => [m, n - k + j] as const).sort((x, y) => x[0] - y[0]);
-    if (bottom.reduce((a, [m]) => a + Math.min(m, MIN_SEND), 0) > left) continue;
+function share(marches: number[], tiers: number[], room: number): number[] | null {
+  if (marches.reduce((a, m) => a + m, 0) <= room) return [...marches];
+  const bands = [...new Set(tiers)].sort((x, y) => x - y);
+  const spread = (top: number): number[] | null => {
+    const inSet = tiers.map((t) => t <= top);
+    let left = room - marches.reduce((a, m, i) => a + (inSet[i] ? 0 : m), 0);
+    const set = marches.map((m, i) => [m, i] as const).filter(([, i]) => inSet[i]).sort((x, y) => x[0] - y[0]);
+    if (set.reduce((a, [m]) => a + Math.min(m, MIN_SEND), 0) > left) return null;
     const out = [...marches];
-    bottom.forEach(([m, i], j) => {
-      const even = Math.floor(left / (bottom.length - j));
+    set.forEach(([m, i], k) => {
+      const even = Math.floor(left / (set.length - k));
       out[i] = Math.min(m, Math.max(even, Math.min(m, MIN_SEND)));
       left -= out[i]!;
     });
     return out;
-  }
-  return null;
+  };
+  const aim = (out: number[]) => out.every((v, i) => v >= marches[i]! || v >= AIM_SEND);
+  const lower = bands.length > 1 ? bands.slice(0, -1) : bands;
+  let fallback: number[] | null = null;
+  for (const top of lower) { const out = spread(top); if (out && aim(out)) return out; fallback = out ?? fallback; }
+  if (fallback) return fallback; // lower tiers only, some under 100k but none under 50k
+  return spread(bands[bands.length - 1]!); // everyone shares
 }
 
 export function peopleOf(entries: Entry[]): People {
@@ -265,7 +271,8 @@ export function peopleOf(entries: Entry[]): People {
  *    size (less the captain's own march when that setting is on) and at most 8 people with the captain:
  *    either as close to the rally size as possible, or strongest first.
  * 4. If players of a building's type are still waiting, up to 8 people go in by sharing the rally size:
- *    the strongest send in full and the weakest 3 (or more if needed) share what is left, never under 10k.
+ *    only lower tiers send less, sharing evenly and widening tier by tier to keep 100k+ each (down to 50k if
+ *    they must). The top tier sends less only when the lower tiers cannot fit. Nobody is asked for under 50k.
  * 5. Buildings of the same troop type even out: one under 6 people takes the weakest from one over 6.
  * 6. Second troop types (same tier, under the captain's super reinforcement): a building still under 6 takes
  *    waiting players whose second type matches, then players from a building with more than 6 whose second
@@ -342,7 +349,7 @@ export function autoSort(all: Entry[], s: Settings): Plan {
       const alt = new Set(b.alt ?? []);
       const mOf = (e: Entry) => (alt.has(e.id) ? e.altMarch ?? 0 : e.march);
       const order = (g: Entry[]) => [...g].sort((x, y) => y.tier - x.tier || mOf(y) - mOf(x) || y.den - x.den);
-      const fit = (g: Entry[]) => { const o = order(g); const r = share(o.map(mOf), room); return r ? g.map((e) => r[o.indexOf(e)]!) : null; };
+      const fit = (g: Entry[]) => { const o = order(g); const r = share(o.map(mOf), o.map((e) => e.tier), room); return r ? g.map((e) => r[o.indexOf(e)]!) : null; };
       let sends = fit(group);
       const added: Entry[] = [];
       for (const e of cands) {
@@ -363,7 +370,7 @@ export function autoSort(all: Entry[], s: Settings): Plan {
     // Buildings of the same troop type share players: one under 6 takes the weakest from one over 6.
     const resend = (b: Building) => {
       const ms = b.members.map((id) => byId.get(id)!).sort((x, y) => y.tier - x.tier || mIn(b, y) - mIn(b, x) || y.den - x.den);
-      const sends = share(ms.map((e) => mIn(b, e)), roomFor(byId.get(b.captain!)!, s.capCounts));
+      const sends = share(ms.map((e) => mIn(b, e)), ms.map((e) => e.tier), roomFor(byId.get(b.captain!)!, s.capCounts));
       if (!sends) return false;
       b.send = undefined;
       ms.forEach((e, k) => { if (sends[k]! < mIn(b, e)) (b.send ??= {})[e.id] = sends[k]!; });

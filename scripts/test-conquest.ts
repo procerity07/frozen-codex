@@ -98,24 +98,24 @@ test('auto-sort: tight fill gets closer than strongest-first', () => {
   const p = autoSort([...caps, ...pool], { ...S, fill: 'tight' });
   const l = loadOf(hallTight, p.people, true);
   assert.equal(l.used, 1500, 'rally used exactly'); assert.ok(Object.keys(hallTight.send ?? {}).length >= 2, 'some send less');
-  for (const v of Object.values(hallTight.send ?? {})) assert.ok(v >= 10 && Number.isInteger(v), 'sends are whole thousands, at least 10k');
+  for (const v of Object.values(hallTight.send ?? {})) assert.ok(v >= 50 && Number.isInteger(v), 'sends are whole thousands, at least 50k');
   const hallStrong = autoSort([...caps, ...pool], { ...S, fill: 'strong' }).shifts[0].buildings.find((b) => b.id === 'hall')!;
   assert.equal(hallStrong.members.length, 3);
 });
-test('smaller marches: only when players are waiting, never below 10k, max 8 people', () => {
+test('smaller marches: only when players are waiting, never below 50k, max 8 people', () => {
   const full = autoSort([e('C', 'Archer', 12, 300, 2000), e('a', 'Archer', 9, 400), e('b', 'Archer', 9, 400)], S).shifts[0].buildings[0]!;
   assert.equal(full.send, undefined, 'room for everyone: full marches');
   const many = autoSort([e('C', 'Archer', 12, 300, 1100), ...Array.from({ length: 12 }, (_, i) => e('a' + i, 'Archer', 9, 300))], S);
   const h = many.shifts[0].buildings[0]!;
   assert.equal(h.members.length, 7, '8 people with the captain'); assert.equal(many.shifts[0].reserves.length, 5);
   assert.ok(loadOf(h, many.people, true).used <= 1100);
-  for (const v of Object.values(h.send!)) assert.ok(v >= 10);
+  for (const v of Object.values(h.send!)) assert.ok(v >= 50);
   assert.ok(mailText(many, S).includes('(send '), 'mail says how much to send');
   assert.ok(findInPlan(many, Object.keys(h.send!)[0]!)[0]!.includes('send '), 'find yourself says how much to send');
   const moved = movePerson(many, 0, h.members[0]!, { kind: 'reserve' });
   assert.equal(moved.shifts[0].buildings[0]!.send?.[h.members[0]!], undefined, 'moving someone clears their smaller march');
-  const tiny = autoSort([e('C', 'Archer', 12, 300, 340), ...Array.from({ length: 6 }, (_, i) => e('a' + i, 'Archer', 9, 300))], S).shifts[0].buildings[0]!;
-  assert.equal(tiny.members.length, 4, '40k of room: four at 10k, never under 10k');
+  const tiny = autoSort([e('C', 'Archer', 12, 300, 500), ...Array.from({ length: 6 }, (_, i) => e('a' + i, 'Archer', 9, 300))], S).shifts[0].buildings[0]!;
+  assert.equal(tiny.members.length, 4, '200k of room: four at 50k, never under 50k');
   assert.equal(roomFor({ rally: 1500, march: 500 }, true), 1000); assert.equal(roomFor({ rally: 1500, march: 500 }, false), 1500);
 });
 test('tight fill uses exact marches, not just 10k steps', () => {
@@ -191,17 +191,29 @@ test('second troop type at the same tier', () => {
   const back = movePerson(out, 0, who, { kind: 'member', b: ab.id });
   assert.ok(back.shifts[0].buildings.find((b) => b.id === ab.id)!.alt!.includes(who));
 });
-test('smaller marches come from the weakest 3; tiny sends top a building off', () => {
-  // Room 1600 for 7: four strong (T12, 250k) send in full; three weak (T9, 250k) share the last 600k.
+test('smaller marches: lower tiers share evenly, top tiers send in full', () => {
+  // Room 1600 for 7: four T12 (250k) send in full; the T9s share the last 600k evenly.
   const r = [e('C', 'Cavalry', 13, 400, 2000), ...['s1', 's2', 's3', 's4'].map((id) => e(id, 'Cavalry', 12, 250)), ...['w1', 'w2', 'w3', 'w4'].map((id) => e(id, 'Cavalry', 9, 250))];
   const p = autoSort(r, S); const b = p.shifts[0].buildings[0]!;
   assert.equal(b.members.length, 7);
-  for (const id of ['s1', 's2', 's3', 's4']) assert.equal(b.send?.[id], undefined, `${id} (strong) sends in full`);
+  for (const id of ['s1', 's2', 's3', 's4']) assert.equal(b.send?.[id], undefined, `${id} (top tier) sends in full`);
   const weak = b.members.filter((m) => m.startsWith('w'));
-  assert.equal(weak.length, 3); for (const id of weak) assert.equal(b.send?.[id], 200, 'the weakest 3 share the rest evenly');
+  assert.equal(weak.length, 3); for (const id of weak) assert.equal(b.send?.[id], 200, 'the lower tier shares evenly');
   assert.equal(loadOf(b, p.people, true).used, 2000, 'filled to the rally size');
-  // 60k left over and someone waiting: they go in with a small march (under the old 100k floor).
-  const t = autoSort([e('C', 'Archer', 13, 300, 1200), ...Array.from({ length: 4 }, (_, i) => e('a' + i, 'Archer', 12, 210)), e('z', 'Archer', 9, 200)], S).shifts[0].buildings[0]!;
-  assert.ok(t.members.includes('z')); assert.equal(1 + t.members.length, 6);
+  // Only one lower-tier player and 60k left: they send 60k (over the 50k floor); the top tier keeps full marches.
+  const t = autoSort([e('C', 'Archer', 13, 300, 1200), ...Array.from({ length: 4 }, (_, i) => e('a' + i, 'Archer', 12, 210)), e('z', 'Archer', 9, 200)], S);
+  const tb = t.shifts[0].buildings[0]!;
+  assert.ok(tb.members.includes('z')); assert.equal(1 + tb.members.length, 6);
+  assert.deepEqual(tb.send, { z: 60 }, 'only the lower tier sends less');
+  assert.equal(loadOf(tb, t.people, true).used, 1200);
+  // 30k left: too little for anyone below 50k, so the top tier shares too.
+  const v = autoSort([e('C', 'Archer', 13, 300, 1170), ...Array.from({ length: 4 }, (_, i) => e('a' + i, 'Archer', 12, 210)), e('z', 'Archer', 9, 200)], S).shifts[0].buildings[0]!;
+  assert.ok(v.members.includes('z')); for (const x of Object.values(v.send ?? {})) assert.ok(x >= 50);
+  // Three tiers: T9 alone cannot keep 100k, T9 + T10 can, so T11 sends in full.
+  const u = autoSort([e('C', 'Infantry', 13, 300, 1600), e('h1', 'Infantry', 11, 300), e('h2', 'Infantry', 11, 300), e('m1', 'Infantry', 10, 300), e('m2', 'Infantry', 10, 300), e('l1', 'Infantry', 9, 300), e('l2', 'Infantry', 9, 300)], S);
+  const ub = u.shifts[0].buildings[0]!;
+  assert.equal(ub.members.length, 6);
+  assert.equal(ub.send?.h1, undefined); assert.equal(ub.send?.h2, undefined);
+  for (const id of ['m1', 'm2', 'l1', 'l2']) assert.equal(ub.send?.[id], 175, `${id} shares evenly`);
 });
 console.log(`conquest: ${n} tests passed`);
