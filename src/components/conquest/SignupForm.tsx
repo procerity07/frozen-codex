@@ -91,7 +91,7 @@ export function SignupForm({ settings, initial, submitLabel, busy, onSubmit }: {
         <Text style={type.caption}>Under a captain's super reinforcement everyone in the building gets the captain's stats, so these troops can fill a building of that type when it is short.</Text>
         {draft.alt ? (
           <>
-            <Field label={`March size with ${draft.alt}`} value={altMarch} onChangeText={setAltMarch} placeholder="e.g. 250k" autoCapitalize="none" />
+            <Field label={`March size with ${draft.alt}`} value={altMarch} onChangeText={setAltMarch} placeholder="e.g. 250,000" autoCapitalize="none" />
             {draft.altMarch ? <Text style={type.caption}>{`Read as ${fmtTroops(draft.altMarch)}.`}</Text> : null}
           </>
         ) : null}

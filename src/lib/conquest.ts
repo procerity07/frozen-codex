@@ -87,10 +87,9 @@ export function parseTroops(text: string): number {
   const k = m[2] === 'm' ? n * 1000 : m[2] === 'k' ? n : n >= 10_000 ? n / 1000 : n;
   return Math.max(0, Math.min(99_999, Math.round(k)));
 }
-/** 350 → "350k", 1900 → "1.9m", 1650 → "1.65m". */
+/** Thousands to the full number with commas: 350 → "350,000", 1900 → "1,900,000". */
 export function fmtTroops(k: number): string {
-  if (k >= 1000) return `${Math.round(k / 10) / 100}m`;
-  return `${Math.round(k)}k`;
+  return String(Math.round(k * 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 // ---------- time ----------
@@ -225,33 +224,37 @@ export const troopIn = (b: Building, id: string, people: People) => (b.alt?.incl
 export const sendOf = (b: Building, id: string, people: People) => b.send?.[id] ?? marchIn(b, id, people);
 
 /**
- * Fits marches into `room`, in whole thousands. Only lower tiers send less, sharing evenly (a march smaller
- * than the even share sends in full): the lowest tier first, widening tier by tier to keep everyone at 100k
- * or more. If the lower tiers cannot keep 100k they go down to 50k; the top tier sends less only if the
- * lower tiers cannot fit even then. Returns what each sends, or null if they cannot all send MIN_SEND.
+ * Fits marches into `room`, in whole thousands. Marches shrink from the lowest tier first: that tier comes down
+ * evenly (the biggest marches first, so they end up level) as far as 100k, then the next tier up, and so on.
+ * If that is not enough, the lower tiers go down to 50k. The top tier sends less only after that.
+ * Returns what each sends, or null if they cannot all send MIN_SEND.
  */
 function share(marches: number[], tiers: number[], room: number): number[] | null {
-  if (marches.reduce((a, m) => a + m, 0) <= room) return [...marches];
+  let need = marches.reduce((a, m) => a + m, 0) - room;
+  const out = [...marches];
+  if (need <= 0) return out;
   const bands = [...new Set(tiers)].sort((x, y) => x - y);
-  const spread = (top: number): number[] | null => {
-    const inSet = tiers.map((t) => t <= top);
-    let left = room - marches.reduce((a, m, i) => a + (inSet[i] ? 0 : m), 0);
-    const set = marches.map((m, i) => [m, i] as const).filter(([, i]) => inSet[i]).sort((x, y) => x[0] - y[0]);
-    if (set.reduce((a, [m]) => a + Math.min(m, MIN_SEND), 0) > left) return null;
-    const out = [...marches];
-    set.forEach(([m, i], k) => {
-      const even = Math.floor(left / (set.length - k));
-      out[i] = Math.min(m, Math.max(even, Math.min(m, MIN_SEND)));
-      left -= out[i]!;
-    });
-    return out;
-  };
-  const aim = (out: number[]) => out.every((v, i) => v >= marches[i]! || v >= AIM_SEND);
   const lower = bands.length > 1 ? bands.slice(0, -1) : bands;
-  let fallback: number[] | null = null;
-  for (const top of lower) { const out = spread(top); if (out && aim(out)) return out; fallback = out ?? fallback; }
-  if (fallback) return fallback; // lower tiers only, some under 100k but none under 50k
-  return spread(bands[bands.length - 1]!); // everyone shares
+  const top = bands.length > 1 ? [bands[bands.length - 1]!] : [];
+  // Brings one tier's sends down by up to `need`, levelling from the top, never below `floor`.
+  const cut = (tier: number, floor: number) => {
+    const ids = out.map((_, i) => i).filter((i) => tiers[i] === tier && out[i]! > floor).sort((x, y) => out[y]! - out[x]!);
+    const room = ids.reduce((a, i) => a + out[i]! - floor, 0);
+    if (!ids.length || need <= 0) return;
+    if (room <= need) { for (const i of ids) out[i] = floor; need -= room; return; }
+    // Level L with sum(max(0, out - L)) = need, rounded down to whole thousands so it always fits.
+    let level = floor;
+    for (let k = 1; k <= ids.length; k++) {
+      const head = ids.slice(0, k).reduce((a, i) => a + out[i]!, 0);
+      const l = (head - need) / k;
+      const next = k < ids.length ? out[ids[k]!]! : floor;
+      if (l >= next) { level = Math.max(floor, Math.floor(l)); break; }
+    }
+    for (const i of ids) if (out[i]! > level) { need -= out[i]! - level; out[i] = level; }
+  };
+  for (const floor of [AIM_SEND, MIN_SEND]) for (const t of lower) cut(t, floor);
+  for (const floor of [AIM_SEND, MIN_SEND]) for (const t of top) cut(t, floor);
+  return need <= 0 ? out : null;
 }
 
 export function peopleOf(entries: Entry[]): People {
@@ -271,8 +274,8 @@ export function peopleOf(entries: Entry[]): People {
  *    size (less the captain's own march when that setting is on) and at most 8 people with the captain:
  *    either as close to the rally size as possible, or strongest first.
  * 4. If players of a building's type are still waiting, up to 8 people go in by sharing the rally size:
- *    only lower tiers send less, sharing evenly and widening tier by tier to keep 100k+ each (down to 50k if
- *    they must). The top tier sends less only when the lower tiers cannot fit. Nobody is asked for under 50k.
+ *    the lowest tier sends less first (levelled evenly, down to 100k), then the next tier up; then the lower
+ *    tiers down to 50k; the top tier only after that. Nobody is asked for under 50k.
  * 5. Buildings of the same troop type even out: one under 6 people takes the weakest from one over 6.
  * 6. Second troop types (same tier, under the captain's super reinforcement): a building still under 6 takes
  *    waiting players whose second type matches, then players from a building with more than 6 whose second
@@ -329,7 +332,9 @@ export function autoSort(all: Entry[], s: Settings): Plan {
     const byId = new Map(pool.map((e) => [e.id, e]));
     const fill = (b: Building) => {
       const cap = byId.get(b.captain!)!;
-      const cands = pool.filter((e) => !used.has(e.id) && e.troop === b.troop).sort(strongest);
+      // With more players than places, only the strongest compete for the places left in this troop type.
+      const places = (MAX_PER_BUILDING - 1) * byRally.filter((x) => x.troop === b.troop && !x.members.length).length;
+      const cands = pool.filter((e) => !used.has(e.id) && e.troop === b.troop).sort(strongest).slice(0, Math.max(places, MAX_PER_BUILDING - 1));
       const room = roomFor(cap, s.capCounts);
       const max = MAX_PER_BUILDING - 1;
       const pick = s.fill === 'strong' ? strongestFit(cands, room, max) : tightest(cands, room, max);

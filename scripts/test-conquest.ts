@@ -15,7 +15,7 @@ test('troop numbers', () => {
   assert.equal(parseTroops('350k'), 350); assert.equal(parseTroops('1.9m'), 1900); assert.equal(parseTroops('1,900,000'), 1900);
   assert.equal(parseTroops('350'), 350); assert.equal(parseTroops('abc'), 0);
   assert.equal(parseTroops('1,9m'), 1900, 'decimal comma'); assert.equal(parseTroops('1.900.000'), 1900); assert.equal(parseTroops('350.000'), 350);
-  assert.equal(fmtTroops(350), '350k'); assert.equal(fmtTroops(1900), '1.9m'); assert.equal(fmtTroops(1650), '1.65m');
+  assert.equal(fmtTroops(350), '350,000'); assert.equal(fmtTroops(1900), '1,900,000'); assert.equal(fmtTroops(1650), '1,650,000'); assert.equal(fmtTroops(0), '0');
 });
 test('times', () => {
   assert.equal(shiftTimes(S, 0), '12:00 – 15:00 UTC'); assert.equal(shiftTimes(S, 1), '15:00 – 18:00 UTC');
@@ -191,8 +191,8 @@ test('second troop type at the same tier', () => {
   const back = movePerson(out, 0, who, { kind: 'member', b: ab.id });
   assert.ok(back.shifts[0].buildings.find((b) => b.id === ab.id)!.alt!.includes(who));
 });
-test('smaller marches: lower tiers share evenly, top tiers send in full', () => {
-  // Room 1600 for 7: four T12 (250k) send in full; the T9s share the last 600k evenly.
+test('smaller marches: lowest tier first, top tier sends in full', () => {
+  // Room 1600 for 7: four T12 (250k) send in full; the T9s come down evenly.
   const r = [e('C', 'Cavalry', 13, 400, 2000), ...['s1', 's2', 's3', 's4'].map((id) => e(id, 'Cavalry', 12, 250)), ...['w1', 'w2', 'w3', 'w4'].map((id) => e(id, 'Cavalry', 9, 250))];
   const p = autoSort(r, S); const b = p.shifts[0].buildings[0]!;
   assert.equal(b.members.length, 7);
@@ -209,11 +209,16 @@ test('smaller marches: lower tiers share evenly, top tiers send in full', () => 
   // 30k left: too little for anyone below 50k, so the top tier shares too.
   const v = autoSort([e('C', 'Archer', 13, 300, 1170), ...Array.from({ length: 4 }, (_, i) => e('a' + i, 'Archer', 12, 210)), e('z', 'Archer', 9, 200)], S).shifts[0].buildings[0]!;
   assert.ok(v.members.includes('z')); for (const x of Object.values(v.send ?? {})) assert.ok(x >= 50);
-  // Three tiers: T9 alone cannot keep 100k, T9 + T10 can, so T11 sends in full.
+  // Three tiers, 500k too much: the T9s come down to 100k first, then the T10s give the last 100k; T11 sends in full.
   const u = autoSort([e('C', 'Infantry', 13, 300, 1600), e('h1', 'Infantry', 11, 300), e('h2', 'Infantry', 11, 300), e('m1', 'Infantry', 10, 300), e('m2', 'Infantry', 10, 300), e('l1', 'Infantry', 9, 300), e('l2', 'Infantry', 9, 300)], S);
   const ub = u.shifts[0].buildings[0]!;
   assert.equal(ub.members.length, 6);
   assert.equal(ub.send?.h1, undefined); assert.equal(ub.send?.h2, undefined);
-  for (const id of ['m1', 'm2', 'l1', 'l2']) assert.equal(ub.send?.[id], 175, `${id} shares evenly`);
+  assert.equal(ub.send?.l1, 100); assert.equal(ub.send?.l2, 100); assert.equal(ub.send?.m1, 250); assert.equal(ub.send?.m2, 250);
+  // A lower tier is never left on a full march while a higher tier is cut.
+  const w = autoSort([e('C', 'Infantry', 13, 300, 1930), e('t1', 'Infantry', 12, 366), e('t2', 'Infantry', 12, 362), e('d', 'Infantry', 11, 334), e('h', 'Infantry', 11, 324), e('y', 'Infantry', 8, 172), e('g', 'Infantry', 8, 166), e('c', 'Infantry', 8, 162)], S).shifts[0].buildings[0]!;
+  assert.equal(w.members.length, 7);
+  for (const id of ['y', 'g', 'c']) assert.equal(w.send?.[id], 100, 'T8s come down first');
+  assert.equal(w.send?.t1, undefined); assert.equal(w.send?.t2, undefined);
 });
 console.log(`conquest: ${n} tests passed`);
