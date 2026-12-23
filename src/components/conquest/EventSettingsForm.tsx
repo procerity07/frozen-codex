@@ -65,7 +65,7 @@ export function EventSettingsForm({ initial, submitLabel, busy, onSubmit }: { in
 
       <Card style={{ gap: space.md }}>
         <Text style={type.heading}>Spire layout</Text>
-        <Text style={type.bodySecondary}>Chosen once, so a Spire keeps the same troop type in both shifts.</Text>
+        <Text style={type.bodySecondary}>Chosen once, so every building keeps the same troop type in both shifts. The Hall of Might only changes if a shift has no captain of its type.</Text>
         <Row style={{ flexWrap: 'wrap' }}>{LAYOUTS.map(([id, t, x]) => <Choice key={id} title={t} text={x} on={s.layout === id} onPress={() => upd({ layout: id })} />)}</Row>
       </Card>
 

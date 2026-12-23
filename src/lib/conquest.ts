@@ -302,13 +302,16 @@ export function peopleOf(entries: Entry[]): People {
  *    waiting players whose second type matches, then players from a building with more than 6 whose second
  *    type matches. After that, spare room takes waiting players whose second type matches, up to 8.
  * 7. Everyone left over is in reserves for that shift.
- * The shift with more sign-ups is sorted first; the other shift keeps its Spires' troop types.
+ * The shift with more sign-ups is sorted first; the other shift keeps each building's troop type, the Hall included.
  */
 export function autoSort(all: Entry[], s: Settings): Plan {
   const types = spireTypes(all, s.layout);
-  const sortShift = (i: 0 | 1, lock: Partial<Record<BuildingId, Troop>> = {}): ShiftPlan => {
+  const sortShift = (i: 0 | 1, locked: Partial<Record<BuildingId, Troop>> = {}): ShiftPlan => {
     const pool = all.filter((e) => e.shifts[i]);
     const caps = pool.filter((e) => e.captain && e.rally > 0).sort((a, b) => captainScore(b, s.rank) - captainScore(a, s.rank));
+    // The Hall must never stand empty: with no captain of its type in this shift, it picks freely here.
+    const lock = { ...locked };
+    if (lock.hall && !caps.some((c) => c.troop === lock.hall)) delete lock.hall;
     const used = new Set<string>();
     const take = (e: Entry | undefined) => { if (e) used.add(e.id); return e ?? null; };
     // A building only goes to a troop type with players to fill it (6 people each). The buildings whose type is
@@ -453,13 +456,13 @@ export function autoSort(all: Entry[], s: Settings): Plan {
     const reserves = pool.filter((e) => !used.has(e.id)).sort(strongest).map((e) => e.id);
     return { buildings, reserves };
   };
-  // Each Spire keeps the same troop type in both shifts: the shift with more sign-ups picks, the other follows.
-  // The Hall of Might still takes the best captain of each shift, whatever their type.
+  // Every building keeps the same troop type in both shifts: the shift with more sign-ups picks, the other follows.
+  // Only exception: the Hall changes type when the other shift has no captain of its type.
   const busy = (i: 0 | 1) => all.filter((e) => e.shifts[i]).length;
   const first: 0 | 1 = busy(1) > busy(0) ? 1 : 0;
   const a = sortShift(first);
   const lock: Partial<Record<BuildingId, Troop>> = {};
-  for (const b of a.buildings) if (b.troop && b.id !== 'hall') lock[b.id] = b.troop;
+  for (const b of a.buildings) if (b.troop) lock[b.id] = b.troop;
   const b = sortShift(first === 0 ? 1 : 0, lock);
   return { shifts: first === 0 ? [a, b] : [b, a], people: peopleOf(all), at: Date.now() };
 }

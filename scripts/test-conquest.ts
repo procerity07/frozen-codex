@@ -265,7 +265,7 @@ test('dates, times and numbers that do not exist are refused', () => {
   assert.equal(parseTroops('1,000'), 1); assert.equal(parseTroops('185,000'), 185); assert.equal(parseTroops('1,900,000'), 1900); assert.equal(parseTroops('185'), 185);
 });
 
-test('each Spire keeps the same troop type in both shifts', () => {
+test('every building keeps the same troop type in both shifts', () => {
   let r = 7; const rnd = () => ((r = (r * 48271) % 2147483647) / 2147483647);
   for (let k = 0; k < 300; k++) {
     const es: Entry[] = Array.from({ length: 20 + Math.floor(rnd() * 90) }, (_, i) => { const cap = rnd() < 0.25; const troop = (['Infantry', 'Cavalry', 'Archer'] as const)[Math.floor(rnd() * 3)]!;
@@ -275,7 +275,11 @@ test('each Spire keeps the same troop type in both shifts', () => {
       const p = autoSort(es, { ...S, layout });
       for (const b of p.shifts[0].buildings) {
         const o = p.shifts[1].buildings.find((x) => x.id === b.id)!;
-        if (b.id !== 'hall' && b.captain && o.captain) assert.equal(o.troop, b.troop, `${layout} ${b.id}`);
+        const capsIn = (i: 0 | 1) => es.filter((e) => e.shifts[i] && e.captain && e.rally > 0);
+        // The Hall may only change type when one shift has no captain of the other shift's Hall type.
+        const hallMayChange = b.id === 'hall' && (!capsIn(1).some((c) => c.troop === b.troop) || !capsIn(0).some((c) => c.troop === o.troop));
+        if (b.captain && o.captain && !hallMayChange) assert.equal(o.troop, b.troop, `${layout} ${b.id}`);
+        if (b.id === 'hall') for (const [i, x] of [[0, b], [1, o]] as const) if (capsIn(i).length) assert.ok(x.captain, 'the Hall always has a captain when anyone can captain');
       }
     }
   }
