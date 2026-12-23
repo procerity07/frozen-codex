@@ -302,10 +302,11 @@ export function peopleOf(entries: Entry[]): People {
  *    waiting players whose second type matches, then players from a building with more than 6 whose second
  *    type matches. After that, spare room takes waiting players whose second type matches, up to 8.
  * 7. Everyone left over is in reserves for that shift.
+ * The shift with more sign-ups is sorted first; the other shift keeps its Spires' troop types.
  */
 export function autoSort(all: Entry[], s: Settings): Plan {
   const types = spireTypes(all, s.layout);
-  const sortShift = (i: 0 | 1): ShiftPlan => {
+  const sortShift = (i: 0 | 1, lock: Partial<Record<BuildingId, Troop>> = {}): ShiftPlan => {
     const pool = all.filter((e) => e.shifts[i]);
     const caps = pool.filter((e) => e.captain && e.rally > 0).sort((a, b) => captainScore(b, s.rank) - captainScore(a, s.rank));
     const used = new Set<string>();
@@ -315,7 +316,7 @@ export function autoSort(all: Entry[], s: Settings): Plan {
     // types and keep the one where the most buildings can reach 6; ties keep the best captains, best on the Hall.
     const players = (t: Troop) => pool.filter((e) => e.troop === t).length;
     const ids = ['hall', 'n', 'e', 's', 'w'] as const;
-    const fixedType = (id: BuildingId): Troop | null => (id === 'hall' ? null : types[id as 'n']);
+    const fixedType = (id: BuildingId): Troop | null => lock[id] ?? (id === 'hall' ? null : types[id as 'n']);
     const capsOf = (t: Troop) => caps.filter((c) => c.troop === t);
     // altTo[u][t]: players of main type u who can also send type t.
     const altTo = Object.fromEntries(TROOPS.map((u) => [u, Object.fromEntries(TROOPS.map((t) => [t, pool.filter((e) => e.troop === u && e.alt === t && !e.captain && (e.altMarch ?? 0) > 0).length]))])) as Record<Troop, Record<Troop, number>>;
@@ -452,7 +453,15 @@ export function autoSort(all: Entry[], s: Settings): Plan {
     const reserves = pool.filter((e) => !used.has(e.id)).sort(strongest).map((e) => e.id);
     return { buildings, reserves };
   };
-  return { shifts: [sortShift(0), sortShift(1)], people: peopleOf(all), at: Date.now() };
+  // Each Spire keeps the same troop type in both shifts: the shift with more sign-ups picks, the other follows.
+  // The Hall of Might still takes the best captain of each shift, whatever their type.
+  const busy = (i: 0 | 1) => all.filter((e) => e.shifts[i]).length;
+  const first: 0 | 1 = busy(1) > busy(0) ? 1 : 0;
+  const a = sortShift(first);
+  const lock: Partial<Record<BuildingId, Troop>> = {};
+  for (const b of a.buildings) if (b.troop && b.id !== 'hall') lock[b.id] = b.troop;
+  const b = sortShift(first === 0 ? 1 : 0, lock);
+  return { shifts: first === 0 ? [a, b] : [b, a], people: peopleOf(all), at: Date.now() };
 }
 
 /** Troops in a building: joiners' marches, plus the captain's when that setting is on. */

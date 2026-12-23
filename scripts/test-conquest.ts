@@ -265,6 +265,22 @@ test('dates, times and numbers that do not exist are refused', () => {
   assert.equal(parseTroops('1,000'), 1); assert.equal(parseTroops('185,000'), 185); assert.equal(parseTroops('1,900,000'), 1900); assert.equal(parseTroops('185'), 185);
 });
 
+test('each Spire keeps the same troop type in both shifts', () => {
+  let r = 7; const rnd = () => ((r = (r * 48271) % 2147483647) / 2147483647);
+  for (let k = 0; k < 300; k++) {
+    const es: Entry[] = Array.from({ length: 20 + Math.floor(rnd() * 90) }, (_, i) => { const cap = rnd() < 0.25; const troop = (['Infantry', 'Cavalry', 'Archer'] as const)[Math.floor(rnd() * 3)]!;
+      return { id: 'p' + i, name: 'P' + i, tag: '', troop, tier: 8 + Math.floor(rnd() * 6), march: 100 + Math.floor(rnd() * 300), den: cap ? 40 : 0, captain: cap, rally: cap ? 1400 + Math.floor(rnd() * 1200) : 0,
+        shifts: [[true, true], [true, false], [false, true]][Math.floor(rnd() * 3)] as [boolean, boolean], ready: [true, true] }; });
+    for (const layout of ['type', 'double', 'manual'] as const) {
+      const p = autoSort(es, { ...S, layout });
+      for (const b of p.shifts[0].buildings) {
+        const o = p.shifts[1].buildings.find((x) => x.id === b.id)!;
+        if (b.id !== 'hall' && b.captain && o.captain) assert.equal(o.troop, b.troop, `${layout} ${b.id}`);
+      }
+    }
+  }
+});
+
 test('the plan copies in two parts, one per shift', () => {
   const p = autoSort(roster, S);
   const [m1, m2] = mailParts(p, S), [b1, b2] = bulletinParts(p, S);
