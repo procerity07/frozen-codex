@@ -1,6 +1,6 @@
 {
-  "version": 226,
-  "publishedAt": "2026-12-24T13:48:46.905Z",
+  "version": 227,
+  "publishedAt": "2026-12-24T22:34:24.656Z",
   "packs": {
     "heroes": [
       {
@@ -17176,16 +17176,16 @@
         ]
       },
       {
-        "id": "enhance-rune-22-26",
+        "id": "enhance-rune-23-26",
         "category": "Runes",
         "activity": "equipment",
-        "title": "Rune Enhance +21 → +22 to +25 → +26",
+        "title": "Rune Enhance +22 → +23 to +25 → +26",
         "status": "verify",
         "priority": 1,
-        "detail": "The 1★ Rune Essence needed for each step, +21 → +22 to +25 → +26, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +22 17,000 · +23 20,000 · +24 24,000 · +25 27,000 · +26 30,000.",
+        "detail": "The 1★ Rune Essence needed for each step, +22 → +23 to +25 → +26, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +23 20,000 · +24 24,000 · +25 27,000 · +26 30,000.",
         "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Rune → tap a piece at +21 to +25 → Enhance.",
+        "where": "Lord Info → Rune → tap a piece at +22 to +25 → Enhance.",
         "capture": [
           "The piece's name and star rating",
           "The current and next Enhance level (for example +15 → +16)",
@@ -17200,7 +17200,7 @@
         ],
         "match": {
           "equipKind": "rune",
-          "equipLevelMin": 21,
+          "equipLevelMin": 22,
           "equipLevelMax": 25
         },
         "legacyIds": [
@@ -17208,7 +17208,6 @@
         ],
         "added": "2026-12-21",
         "dataKeys": [
-          "rune.enhance.22.essence",
           "rune.enhance.23.essence",
           "rune.enhance.24.essence",
           "rune.enhance.25.essence",
@@ -19002,6 +19001,7 @@
       "research.war-rage.levels",
       "resource-supply.recurrence",
       "royal-arms-race.recurrence",
+      "rune.enhance.22.essence",
       "rune.enhance.27.essence",
       "rune.enhance.28.essence",
       "scorching-front.recurrence",

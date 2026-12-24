@@ -396,6 +396,7 @@ export const runeInGame = [
   'In-game (5★ Accuracy Rune): +14 → +15 takes 27.7% → 31.6% (power 315,000 → 375,000).',
   'In-game (7★ Strength Rune): +15 → +16 takes 57.1% → 61.7% (power 494,000 → 564,000); +16 → +17 takes 61.7% → 66.2% (power 566,000 → 646,000).',
   'In-game (7★ Charge Rune): +17 → +18 takes 66.2% → 71.4% (power 645,000 → 755,000).',
+  'In-game (8★ Strength Rune): +21 → +22 needs 170,000 bar points (17,000 1★ Rune Essence, matching the table); power 1,291,000 → 1,451,000; each stat +119.6% → +127.1%.',
   'In-game (8★ Accuracy Rune): +26 → +27 needs 330,000 bar points (33,000 1★ Rune Essence, matching the table); power 2,156,000 → 2,326,000; each stat +162.8% → +172.1%.',
   'In-game (8★ Accuracy Rune): +27 → +28 needs 360,000 bar points (36,000 1★ Rune Essence, matching the table); power 2,326,000 → 2,496,000; each stat +172.1% → +181.4%.',
   'In-game Magic Infusion 8★ → 9★ (Accuracy Rune +27, Archer stats): 3,500 of a 4★ green crystal, 1,500 of a 1★ green crystal, 200 of a 4★ green ornate crystal and 1 matching 4★ rune scroll; each stat +172.1% → +222.1%. Enhance level is kept. Item names not confirmed.',
