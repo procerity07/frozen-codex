@@ -12,6 +12,8 @@ import { AutoWhatsNew } from '@/components/domain/Dashboard';
 import { CodexHomeCard } from '@/components/domain/BuildTheCodex';
 import { KingdomBanner } from '@/components/home/KingdomBanner';
 import { TodaysFocus } from '@/components/home/TodaysFocus';
+import { DailyBriefing } from '@/components/strategy/DailyBriefing';
+import { useStrategyConfigured } from '@/components/strategy/useStrategy';
 import { ActiveEvents } from '@/components/home/ActiveEvents';
 import { ChecklistSection } from '@/components/home/ChecklistSection';
 import { WarCouncil } from '@/components/home/WarCouncil';
@@ -37,9 +39,11 @@ export default function HomeScreen() {
   const bannerBottom = useRef(400);
   useFocusEffect(useCallback(() => { setBannerVisible(true); return () => setBannerVisible(false); }, [setBannerVisible]));
 
+  // Once Personal Strategy is set up, the Daily Briefing takes Today's Focus's place (it includes its items).
+  const strategyOn = useStrategyConfigured();
   const render = (id: HomeSection): ReactElement | null => {
     switch (id) {
-      case 'focus': return <TodaysFocus key={id} />;
+      case 'focus': return strategyOn ? <DailyBriefing key={id} /> : <TodaysFocus key={id} />;
       case 'events': return <ActiveEvents key={id} />;
       case 'checklist': return <ChecklistSection key={id} />;
       case 'council': return <WarCouncil key={id} limit={desktop ? 5 : 3} />;

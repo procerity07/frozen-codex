@@ -5,18 +5,26 @@ import { palette, space, type } from '@/theme';
 import { Card, CollapsibleSection } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { eventPrep } from '@/lib/eventPrep';
+import { useStrategyView } from '@/components/strategy/useStrategy';
 
 /** "Use today / save for later" checklist for this week's Ace Lord or Arms Race. */
 export function EventPrepCard({ now, inline }: { now: Date; inline?: boolean }) {
   const anchor = useAppStore((s) => s.aceLordAnchorWeek);
   const p = eventPrep(now, anchor);
+  // With Personal Strategy set up, today's list only shows what it allows; the rest is listed as kept.
+  const view = useStrategyView();
+  const verdict = new Map(view.items.map((v) => [v.item.id, v.verdict]));
+  const todayItems = p.today?.items ?? [];
+  const allowed = view.configured ? todayItems.filter((i) => ['use', 'check'].includes(verdict.get(i.id) ?? 'use')) : todayItems;
+  const kept = view.configured ? todayItems.filter((i) => !allowed.includes(i)) : [];
   const names = (list: { label: string }[]) => list.map((i) => i.label).join(', ');
   const body = (
       <Card>
         {p.today ? (
           <View style={{ marginBottom: space.sm }}>
             <Text style={[type.heading, { color: palette.success }]}>Use today · Day {p.today.day} {p.today.label}</Text>
-            <Text style={[type.body, { fontWeight: '600' }]}>{p.today.items.length ? names(p.today.items) : 'No saved items score today.'}</Text>
+            <Text style={[type.body, { fontWeight: '600' }]}>{allowed.length ? names(allowed) : todayItems.length ? 'Nothing: your strategy keeps today\'s scoring items.' : 'No saved items score today.'}</Text>
+            {kept.length ? <Text style={type.caption}>Kept by your strategy: {names(kept)}</Text> : null}
           </View>
         ) : null}
         {p.holdBack.length ? (

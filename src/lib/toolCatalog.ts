@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, FlaskConical, Gauge, Gift, LayoutGrid, Library, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Users } from 'lucide-react-native';
+import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, FlaskConical, Gauge, Gift, LayoutGrid, Library, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, Users } from 'lucide-react-native';
 
 export interface Tool { label: string; sub: string; icon: LucideIcon; href: Href; keys?: string }
 export type WorkshopArt = 'kingdom-development' | 'royal-armoury' | 'heroes-formations' | 'alliance' | 'events' | 'item-codex' | 'knowledge-library' | 'time-calculator';
@@ -52,6 +52,7 @@ export const GROUPS: ToolGroup[] = [
     { label: 'Build the Codex', sub: 'Send screenshots of missing game data', icon: Database, href: '/tools/build-the-codex', keys: 'missing unverified data gaps contribute screenshot help verify community' },
   ] },
   { title: 'Planning & Calculators', art: 'time-calculator', blurb: 'Time calculator with your speed bonuses', tools: [
+    { label: 'Personal Strategy', sub: 'What to save and spend for your events, with a daily briefing', icon: Target, href: '/tools/strategy' as Href, keys: 'strategy save spend saving spending protect reserve briefing ace lord arms race readiness plan' },
     { label: 'Time calculator', sub: 'Any build, research, training or healing time with your speed bonuses', icon: Gauge, href: '/tools/bonuses', keys: 'time duration speed calculator bonus buff temporary preset research healing training construction my bonuses' },
   ] },
 ];

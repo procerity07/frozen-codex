@@ -18,6 +18,8 @@ import { haptic } from '@/components/ui';
 import { palette, radius, space, tint, type } from '@/theme';
 import { Empty, Section, TextAction } from './Section';
 import { CODEX_SPOT } from '@/components/domain/codexArt';
+import { applyStrategyToCouncil } from '@/lib/strategy/adapters';
+import { useStrategyView } from '@/components/strategy/useStrategy';
 
 const VIOLET = '#A78BFA';
 const KIND_COLOR: Record<CouncilKind, string> = { use: palette.success, save: palette.gold, prepare: VIOLET, unknown: palette.textSecondary };
@@ -43,7 +45,9 @@ export function WarCouncil({ limit = 3 }: { limit?: number }) {
   // Today's Focus covers immediate actions: a "use today" tip for an event it already lists is left out here.
   // Save and prepare advice has its own later deadline, so it always stays.
   const focusEvents = new Set(useFocusItems().filter((f) => f.ref.kind === 'event').map((f) => f.ref.id));
-  const items = rawItems.filter((x) => !(x.kind === 'use' && focusEvents.has(x.event.id)));
+  // With Personal Strategy set up, advice follows it (items it protects are shown as saved, with its reason).
+  const view = useStrategyView();
+  const items = applyStrategyToCouncil(rawItems, view).filter((x) => !(x.kind === 'use' && focusEvents.has(x.event.id)));
   const shown = all ? items : items.slice(0, limit);
   const counts = (['use', 'save', 'prepare'] as const).map((k) => [k, items.filter((x) => x.kind === k).length] as const).filter(([, n]) => n);
   return (

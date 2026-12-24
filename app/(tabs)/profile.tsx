@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { KeepScreen } from '@/components/keep/KeepScreen';
 import { AvatarPicker, ProfileAvatar } from '@/components/domain/ProfileAvatar';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
+import { StrategyCard } from '@/components/strategy/StrategyCard';
 import { Screen } from '@/components/ui';
 import { space } from '@/theme';
 
@@ -24,6 +25,7 @@ export default function ProfileScreen() {
         <View style={{ flex: 1, alignItems: 'flex-start' }}><ProfileSwitcher /></View>
         <AvatarPicker visible={avatarOpen} onClose={() => setAvatarOpen(false)} />
       </View>
+      <StrategyCard />
       <KeepScreen />
     </Screen>
   );
