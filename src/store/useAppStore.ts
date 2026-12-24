@@ -1,3 +1,4 @@
+import { DEFAULT_STRATEGY, normaliseStrategy, type BriefingState, type StrategySettings } from '@/lib/strategy/types';
 import { EMPTY_BONUS_SETTINGS, type BonusSettings } from '@/lib/bonuses';
 import { EMPTY_PREFS, type CodexPrefs } from '@/lib/codex';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -148,6 +149,12 @@ export interface AppState {
   homeFocus: Record<string, { s: 'done' | 'dismissed'; exp: number }>;
   setFocusState: (id: string, s: 'done' | 'dismissed' | null, exp: number) => void;
   restoreFocus: () => void;
+  /** Personal Strategy settings (per profile). Advice built from them is never stored. */
+  strategy: StrategySettings;
+  setStrategy: (p: Partial<StrategySettings>) => void;
+  /** Daily briefing items marked done, dismissed or snoozed (per profile). Each entry expires. */
+  briefingState: BriefingState;
+  setBriefingItem: (id: string, s: 'done' | 'dismissed' | 'snoozed' | null, exp: number, sig?: string) => void;
   /** Home layout and goal pins (per profile). */
   homeLayout: HomeLayout;
   /** Favourite heroes (per profile). Independent of ownership: any hero can be a favourite. */
@@ -307,6 +314,8 @@ export const defaultState: PersistedState = {
   keepSnap: null as KeepSnapshot | null,
   railCollapsed: false,
   homeFocus: {} as Record<string, { s: 'done' | 'dismissed'; exp: number }>,
+  strategy: DEFAULT_STRATEGY as StrategySettings,
+  briefingState: {} as BriefingState,
   homeLayout: DEFAULT_LAYOUT,
   favouriteHeroes: [] as string[],
   favouriteEvents: [] as string[],
@@ -363,6 +372,13 @@ export const useAppStore = create<AppState>()(
         const next = Object.fromEntries(Object.entries(get().homeFocus ?? {}).filter(([k, v]) => v.exp > now && k !== id));
         if (st) next[id] = { s: st, exp };
         set({ homeFocus: next });
+      },
+      setStrategy: (p) => set({ strategy: normaliseStrategy({ ...normaliseStrategy(get().strategy), ...p }) }),
+      setBriefingItem: (id, st, exp, sig) => {
+        const now = Date.now();
+        const next: BriefingState = Object.fromEntries(Object.entries(get().briefingState ?? {}).filter(([k, v]) => v.exp > now && k !== id));
+        if (st) next[id] = sig ? { s: st, exp, sig } : { s: st, exp };
+        set({ briefingState: next });
       },
       restoreFocus: () => set({ homeFocus: Object.fromEntries(Object.entries(get().homeFocus ?? {}).filter(([, v]) => v.s === 'done' && v.exp > Date.now())) }),
       setHomeLayout: (p) => set({ homeLayout: normaliseLayout({ ...normaliseLayout(get().homeLayout), ...p }) }),

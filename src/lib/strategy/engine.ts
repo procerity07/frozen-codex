@@ -301,7 +301,7 @@ export function evaluateStrategy(inp: StrategyInput): StrategyView {
     if (automationOn(s, 'spend-on-start')) { mode = 'spending'; modeReason = `${CYCLE_NAME[cycle]} week: one of your selected events is running.${unsure}`; }
     else { mode = 'custom'; modeReason = `${CYCLE_NAME[cycle]} is running, but automatic spending mode is off. Set a mode yourself.`; }
   } else if (!selected.length) { mode = 'protected'; modeReason = 'None of the weekly cycles is set to spend, so items stay protected.'; }
-  else if (next && next.start - t <= DAY) { mode = 'preparing'; modeReason = `${CYCLE_NAME[next.cycle]} starts at the next reset.${unsure}`; }
+  else if (next && next.start - t <= DAY && automationOn(s, 'prep-day-before')) { mode = 'preparing'; modeReason = `${CYCLE_NAME[next.cycle]} starts at the next reset.${unsure}`; }
   else if (!automationOn(s, 'save-after-end')) { mode = 'custom'; modeReason = 'Automatic saving mode is off. Set a mode yourself.'; }
   else { mode = 'saving'; modeReason = `${CYCLE_NAME[cycle]} week isn't one you spend in, so items are saved for ${next ? CYCLE_NAME[next.cycle] : 'your next event'}.${unsure}`; }
 

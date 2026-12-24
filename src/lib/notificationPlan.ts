@@ -9,6 +9,8 @@ import { upcomingStarts, type AllianceTime } from '@/lib/allianceTimes';
 import { dailyResetTimes, utcReminderTimes, weeklyTriggers, type Reminder } from '@/lib/reminders';
 import { todayThemes, upcomingEventStarts, type Anchors } from '@/lib/schedule';
 import { utcDayOfWeek } from '@/lib/time';
+import { planStrategy } from '@/lib/strategy/notify';
+import type { StrategySettings } from '@/lib/strategy/types';
 
 export type PlannedTrigger = { kind: 'date'; at: number } | { kind: 'weekly'; weekday: number; hour: number; minute: number };
 export interface PlannedNotification {
@@ -20,7 +22,7 @@ export interface PlannedNotification {
 }
 
 /** Id prefixes the manager owns. Anything scheduled under these and not in the plan is removed. */
-export const MANAGED_PREFIXES = ['evt:', 'reset:', 'rem:', 'tip:', 'end:', 'daily-reset'] as const;
+export const MANAGED_PREFIXES = ['evt:', 'reset:', 'rem:', 'tip:', 'end:', 'daily-reset', 'strat:'] as const;
 export const isManaged = (id: string) => MANAGED_PREFIXES.some((p) => id.startsWith(p));
 
 /** A fingerprint of what a notification says and when it rings; a scheduled one with a different fingerprint is replaced. */
@@ -34,6 +36,8 @@ export interface PlanState extends Anchors {
   alarmLeadMinutes: number;
   allianceTimes: Record<string, AllianceTime>;
   reminders: Reminder[];
+  /** Personal Strategy settings of the active profile (optional strategy notifications). */
+  strategy?: Partial<StrategySettings> | null;
 }
 
 const EVENT_DAYS = 28;
@@ -127,6 +131,7 @@ export function planAll(events: GameEvent[], st: PlanState, now: Date): PlannedN
     ...st.reminders.flatMap((r) => planReminder(r, now)),
     ...planThemeTips(st, events, now),
     ...planEndingSoon(st, events, now),
+    ...planStrategy(st.strategy, st, events, now),
   ];
 }
 

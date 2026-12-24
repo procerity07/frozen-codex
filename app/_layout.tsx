@@ -158,9 +158,9 @@ export default function RootLayout() {
     top();
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') top(); });
     // Any change that moves alarms (cycle or rotation week, alarms on/off, lead time, alliance times, reminders,
-    // a backup or share code, switching profile) re-syncs them shortly after.
+    // a backup or share code, switching profile, Personal Strategy settings) re-syncs them shortly after.
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const pick = (x: ReturnType<typeof useAppStore.getState>) => [x.aceLordAnchorWeek, x.rotationAnchorWeek, x.alarms, x.alarmLeadMinutes, x.allianceTimes, x.reminders, x.activeProfile];
+    const pick = (x: ReturnType<typeof useAppStore.getState>) => [x.aceLordAnchorWeek, x.rotationAnchorWeek, x.alarms, x.alarmLeadMinutes, x.allianceTimes, x.reminders, x.activeProfile, x.strategy];
     let prev = pick(useAppStore.getState());
     const unsub = useAppStore.subscribe((x) => {
       const next = pick(x);

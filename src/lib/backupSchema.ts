@@ -6,7 +6,8 @@
  */
 import { DEFAULT_LAYOUT, type HomeLayout } from '@/lib/homeLayout';
 import { DEFAULT_ART_PREFS } from '@/lib/artPrefs';
-import type { Hero } from '@/types/game';
+import type { BagDayKey, Hero } from '@/types/game';
+import { DEFAULT_BRIEFING, DEFAULT_STRATEGY, MODES, normaliseStrategy, PARTICIPATIONS, PRESETS, RULE_KINDS, TROOP_PICKS, type AutomationRule, type BriefingPrefs, type ItemRule, type NotifyKey, type Override, type Reserve, type StrategySettings, type TroopPrefs } from '@/lib/strategy/types';
 import { clampEntry, type RosterEntry } from '@/lib/roster';
 import { migrateHive, type Hive } from '@/lib/hive';
 import { cleanAllianceTime, type AllianceTime } from '@/lib/allianceTimes';
@@ -87,6 +88,33 @@ export const obj = <T extends object>(shape: { [K in keyof T]-?: Schema<T[K]> },
     else { c.warn(`${sub(c, k as string).path}: missing, entry skipped`); return undefined; }
   }
   return out as T;
+};
+
+// ---- Personal Strategy ----
+const DAY_KEY = /^(AL[1-7]|AR[1-6])$/;
+const HHMM_24 = /^([01]\d|2[0-3]):[0-5]\d$/;
+const t24 = str(5, HHMM_24);
+const itemRule = obj<ItemRule>({ kind: oneOf(RULE_KINDS), event: str(80), day: str(3, DAY_KEY) as Schema<BagDayKey> }, undefined, ['event', 'day']);
+const reserve = obj<Reserve>({ qty: num(0, 1e9, false), unit: oneOf(['count', 'minutes', 'hours', 'days'] as const) });
+const override = obj<Override>({ id: str(60), mode: (v, c) => (v === null ? null : oneOf(MODES)(v, c)), item: str(100), allow: bool, until: num(0, 1e14), end: oneOf(['time', 'reset', 'event-start', 'event-end'] as const), set: num(0, 1e14) }, undefined, ['mode', 'item', 'allow']);
+const notifyKeys = Object.keys(DEFAULT_BRIEFING.notify) as NotifyKey[];
+const strategySchema: Schema<StrategySettings> = (v, c) => {
+  const r = obj<StrategySettings>({
+    v: num(1, 1) as Schema<1>, configured: bool, preset: oneOf(PRESETS),
+    troop: obj<TroopPrefs>({ style: oneOf(['mixed', 'none', 'single'] as const), second: (x, cc) => (x === null ? null : oneOf(TROOP_PICKS)(x, cc)), order: arr(oneOf(TROOP_PICKS), 3) }, DEFAULT_STRATEGY.troop),
+    events: rec(oneOf(PARTICIPATIONS), 300, 80), freeRewards: bool,
+    categoryRules: rec(itemRule, 50, 40), itemRules: rec(itemRule, 500, 100), reserves: rec(reserve, 500, 100),
+    overrides: arr(override, 20), priorities: arr(oneOf(['heroes', 'buildings', 'research', 'equipment', 'troops', 'dragon'] as const), 6),
+    briefing: obj<BriefingPrefs>({
+      logins: arr(t24, 4), bedtime: t24, quiet: obj({ on: bool, from: t24, to: t24 }, DEFAULT_BRIEFING.quiet), briefingAt: t24,
+      notify: obj(Object.fromEntries(notifyKeys.map((k) => [k, bool])) as { [K in NotifyKey]: Schema<boolean> }, DEFAULT_BRIEFING.notify), maxPerDay: num(0, 10),
+    }, DEFAULT_BRIEFING),
+    automations: arr(obj<AutomationRule>({ id: str(60), template: str(60), on: bool, params: rec((x, cc) => (typeof x === 'number' ? num(-1e9, 1e9, false)(x, cc) : str(100)(x, cc)), 10, 40) }, undefined, ['params']), 30),
+    targets: rec(num(0, 1e12), 13, 3) as Schema<Partial<Record<BagDayKey, number>>>, durations: rec(num(0, 600), 50, 40), setAt: num(0, 1e14),
+  }, DEFAULT_STRATEGY)(v, c);
+  if (!r) return r;
+  for (const k of Object.keys(r.targets)) if (!DAY_KEY.test(k)) delete (r.targets as Record<string, number>)[k];
+  return normaliseStrategy(r);
 };
 
 // ---- Field schemas ----
@@ -263,6 +291,8 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     keepSnap: ((v: unknown, c: Ctx) => (v === null ? null : obj<KeepSnapshot>({ citadel: nullNum, buildings: rec(num(0, 100)), heroes: rec(obj({ s: num(0, 20), e: num(0, 20) })), power: nullNum, goalsDone: arr(str(60), 500) })(v, c))) as Schema<KeepSnapshot | null>,
     avatarHero: (v: unknown) => (v === undefined ? undefined : typeof v === 'string' && /^[a-z0-9-]{1,60}$/.test(v) ? v : null),
     homeFocus: rec(obj({ s: oneOf(['done', 'dismissed'] as const), exp: num(0, 1e14) }), 500, 200),
+    strategy: strategySchema,
+    briefingState: rec(obj({ s: oneOf(['done', 'dismissed', 'snoozed'] as const), exp: num(0, 1e14), sig: str(200) }, undefined, ['sig']), 500, 200),
     favouriteHeroes: arr(str(80), 500),
     favouriteEvents: arr(str(80), 200),
     eventThemes: rec(str(80), 200),
