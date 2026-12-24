@@ -4,7 +4,7 @@ export const cycleDays: CycleEventDays[] = [
   {
     eventId: 'ace-lord',
     days: [
-      { day: 1, weekday: 'Mon', theme: 'Heroes Assemble (Hero Upgrade)', scoring: ['Recruit items: Timeless Scroll 20,000 · Deluxe Recruit Ticket 10,000', 'Hero shards: 5★ Omni 30,000 · 4★ Omni 10,000 · 3★ Omni 3,000 · 2★ Hero Shard 750', 'Bond Gifts: T1 75 · T2 375 · T3 750 · T4 9,375 · T5 18,750', 'Mythic Hero Choice Cards, Realm Cards and Hero Plaza exchanges give 0'] },
+      { day: 1, weekday: 'Mon', theme: 'Heroes Assemble (Hero Upgrade)', scoring: ['Recruit items: Timeless Scroll 20,000 · Deluxe Recruit Ticket 10,000', 'Hero shards: 5★ 30,000 · 4★ 10,000 · 3★ 3,000 · 2★ 750 each. Omni Hero Shards, shards from regular 3★–5★ hero cards and shards from recruiting all count; Mythic and Ace hero cards give 0', 'Bond Gifts: T1 75 · T2 375 · T3 750 · T4 9,375 · T5 18,750', 'Mythic Hero Choice Cards, Realm Cards and Hero Plaza exchanges give 0'] },
       { day: 2, weekday: 'Tue', theme: 'Path to Development (Build & Research)', scoring: ['+5 points per 1 power from Construction (in-game)', '+5 points per 1 power from Research (in-game)'] },
       { day: 3, weekday: 'Wed', theme: 'Daily Activity (Stamina/AP & Gathering)', scoring: ['+600 per 1 Stamina used (in-game)', '+400 per 1 AP used', '+2 per 20 Food or 20 Wood, 4 Stone or 1 Iron gathered; +1 per 10 Sapphire', '+20,000 per Lucky Star Coin obtained'] },
       { day: 4, weekday: 'Thu', theme: 'Training Master (Training Speedup)', scoring: ['+15 per 1 minute of Training Speedup (in-game)', '+20,000 per Lucky Star Coin obtained (in-game)', 'Daily rank: 100,000+ points needed; top 3 / top 1% get 10× 20K-food items, 60 Dragon Military + 60 Dragon Civil 500-pt items, 10× 60m speedups, 10 chests; top 5% 8 / 30 / 30 / 8 / 8', 'Total rank (all 7 days): 500,000+ points needed; top 3 and top 0.5% get a hero puzzle piece, 80 Hero Choice Cards, a frame, 15,000-Diamond chest, 8× 25K Iron, 50× 60m; top 1% 60 cards; top 3% 40 cards + 8,000 Diamonds; top 5% 30 + 6,000; top 10% 15 + 5,000; top 20% 10 + 4,000; top 30% 8 + 3,500'] },
@@ -16,7 +16,7 @@ export const cycleDays: CycleEventDays[] = [
   {
     eventId: 'arms-race',
     days: [
-      { day: 1, weekday: 'Mon', theme: 'Hero Upgrade', scoring: ['5★ Omni Hero Shard 20,000 · 4★ 8,000 · 3★ 2,000 · 2★ Hero Shard 500', 'Bond Gifts T1 75 · T2 375 · T3 750 · T4 9,375 · T5 18,750', 'Mythic Hero Choice Cards, Realm Cards and Hero Plaza exchanges: 0'] },
+      { day: 1, weekday: 'Mon', theme: 'Hero Upgrade', scoring: ['Hero shards: 5★ 20,000 · 4★ 8,000 · 3★ 2,000 · 2★ 500 each. Omni Hero Shards, shards from regular 3★–5★ hero cards and shards from recruiting all count', 'Bond Gifts T1 75 · T2 375 · T3 750 · T4 9,375 · T5 18,750', 'Mythic Hero Choice Cards, Realm Cards and Hero Plaza exchanges: 0'] },
       { day: 2, weekday: 'Tue', theme: 'Development + Rune & Holystone', scoring: ['Construction/Research power', 'Rune & Holystone materials'] },
       { day: 3, weekday: 'Wed', theme: 'Enhance Gear', scoring: ['Gear Essence spent', 'Forbidden Treasures overlap'] },
       { day: 4, weekday: 'Thu', theme: 'Dragon Points & Totem', scoring: ['Dragon EXP', 'Totem materials'] },
@@ -123,18 +123,18 @@ export const aceCards: RealmAgeCard[] = [
   { card: 'Ace Hero Choice Card III', minWeeks: 22, heroes: ['Apan', 'Norris', 'Patty', 'Angelita'] },
 ];
 
-const b = (id: string, label: string, group: BagItem['group'], unit: string, points: BagItem['points'], verifiedDays?: BagItem['verifiedDays']): BagItem =>
-  ({ id, label, group, unit, points, confidence: 'estimate', verifiedDays });
+const b = (id: string, label: string, group: BagItem['group'], unit: string, points: BagItem['points'], verifiedDays?: BagItem['verifiedDays'], note?: string): BagItem =>
+  ({ id, label, group, unit, points, confidence: 'estimate', verifiedDays, ...(note ? { note } : {}) });
 
 /**
  * Bag Hoard point values per day. Keys: AL = Ace Lord, AR = Arms Race.
  * Values are modelled from community spreadsheets and must be refreshed via the OTA data pack.
  */
 export const bagItems: BagItem[] = [
-  b('omni5', '5-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 30000, AR1: 20000 }, ['AL1', 'AR1']),
-  b('omni4', '4-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 10000, AR1: 8000 }, ['AL1', 'AR1']),
-  b('omni3', '3-Star Omni Hero Shard', 'Shards', 'shard', { AL1: 3000, AR1: 2000 }, ['AL1', 'AR1']),
-  b('omni2', '2-Star Hero Shard', 'Shards', 'shard', { AL1: 750, AR1: 500 }, ['AL1', 'AR1']),
+  b('omni5', '5★ Hero Shards', 'Shards', 'shard', { AL1: 30000, AR1: 20000 }, ['AL1', 'AR1'], 'Any 5★ hero shard counts: 5★ Omni Hero Shards, shards from regular 5★ hero cards, and shards from recruiting. Mythic and Ace hero cards give no points.'),
+  b('omni4', '4★ Hero Shards', 'Shards', 'shard', { AL1: 10000, AR1: 8000 }, ['AL1', 'AR1'], 'Any 4★ hero shard counts: 4★ Omni Hero Shards, shards from regular 4★ hero cards, and shards from recruiting. Mythic and Ace hero cards give no points.'),
+  b('omni3', '3★ Hero Shards', 'Shards', 'shard', { AL1: 3000, AR1: 2000 }, ['AL1', 'AR1'], 'Any 3★ hero shard counts: 3★ Omni Hero Shards, shards from regular 3★ hero cards, and shards from recruiting. Mythic and Ace hero cards give no points.'),
+  b('omni2', '2★ Hero Shards', 'Shards', 'shard', { AL1: 750, AR1: 500 }, ['AL1', 'AR1'], 'Any 2★ hero shard counts, including shards from recruiting.'),
   b('timeless', 'Timeless Heroes Recruitment Scroll', 'Scrolls', 'scroll', { AL1: 20000 }, ['AL1']),
   b('deluxe', 'Deluxe Recruit Ticket', 'Scrolls', 'ticket', { AL1: 10000 }, ['AL1']),
   b('bond1', 'T1 Bond Gift', 'Bond', 'gift', { AL1: 75, AR1: 75 }, ['AL1', 'AR1']),

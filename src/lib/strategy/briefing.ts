@@ -5,7 +5,7 @@
  */
 import type { ChecklistTemplateItem } from '@/types/game';
 import type { FocusItem } from '@/lib/homeFocus';
-import { formatQty } from './catalog';
+import { CATEGORY_LABEL, formatQty, type CategoryId } from './catalog';
 import { CYCLE_NAME, ruleFor, type ItemVerdict, type StrategyView } from './engine';
 import { MODE_LABEL, RULE_LABEL, type BriefingPrefs, type BriefingState } from './types';
 
@@ -103,6 +103,19 @@ function ruleText(view: StrategyView, v: ItemVerdict): string {
   return parts.join(' · ');
 }
 
+/** Items in a short list: a type with several items is named once ("Hero shards (5★, 4★, 3★)"), up to four entries. */
+export function groupNames(list: ItemVerdict[], max = 4): string {
+  const order: string[] = []; const by = new Map<string, ItemVerdict[]>();
+  for (const v of list) { const c = v.item.category; if (!by.has(c)) { by.set(c, []); order.push(c); } by.get(c)!.push(v); }
+  const parts = order.map((c) => {
+    const vs = by.get(c)!;
+    if (vs.length === 1) return vs[0]!.item.name;
+    const stars = vs.map((v) => /^(\d★)/.exec(v.item.name)?.[1]).filter(Boolean);
+    return stars.length === vs.length ? `${CATEGORY_LABEL[c as CategoryId]} (${stars.join(', ')})` : CATEGORY_LABEL[c as CategoryId];
+  });
+  return `${parts.slice(0, max).join(', ')}${parts.length > max ? ` and ${parts.length - max} more` : ''}`;
+}
+
 export function buildBriefing(inp: BriefingInput): Briefing {
   const { view, now } = inp;
   const t = now.getTime();
@@ -148,7 +161,7 @@ export function buildBriefing(inp: BriefingInput): Briefing {
     const n = list[0]!.next!;
     items.push({
       id: `save:${k}`, section: 'save', rank: 50 + i, title: `Save for ${n.label}`,
-      why: `${list.slice(0, 4).map((v) => v.item.name).join(', ')}${list.length > 4 ? ` and ${list.length - 4} more` : ''}. ${fmtDays(n.date - t).replace(/^in /, 'Starts in ')}.`,
+      why: `${groupNames(list)}. ${fmtDays(n.date - t).replace(/^in /, 'Starts in ')}.`,
       action: { label: 'See rules', href: '/tools/strategy?tab=items' }, minutes: 0, spends: false, sig: list.map((v) => v.item.id).join(','), boundary: reset, confidence: 'community',
     });
   });

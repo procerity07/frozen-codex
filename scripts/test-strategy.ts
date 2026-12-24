@@ -260,6 +260,7 @@ test('derived data is never stored: evaluateStrategy is pure and repeatable', ()
 
 /* ------------------------------------------------------------------ simpler Personal Strategy */
 import { applyMilestones } from '../src/lib/strategy/engine';
+import { groupNames } from '../src/lib/strategy/briefing';
 import { categorySummary, dayState, headline, itemRulesIn, overallState, planSummary, protectedItems, protectRule, recommended, setCategoryProtection, tabFor } from '../src/lib/strategy/summary';
 import { readiness as ready2 } from '../src/lib/strategy/readiness';
 
@@ -352,4 +353,14 @@ test('briefing detail level: old saves default to standard and survive backup', 
   const r2 = validateBackup<Record<string, unknown>>({ app: 'frozen-codex', schema: 1, profile: { strategy: d, troopFocus: 'Cavalry', bagInventory: {}, castles: [], checklist: { dateKey: '', done: {} }, favouriteEvents: [] } }, []);
   assert.equal((r2.data.strategy as StrategySettings).briefing.detail, 'compact');
 });
+test('hero shards read simply and are grouped in save lines', () => {
+  const v = view('2026-12-30T09:00Z', accept);
+  const shards = v.items.filter((x) => x.item.category === 'shards');
+  assert.deepEqual(shards.map((x) => x.item.name), ['5★ Hero Shards', '4★ Hero Shards', '3★ Hero Shards', '2★ Hero Shards']);
+  assert.match(shards[0]!.item.note ?? '', /regular 5★ hero cards.*Mythic and Ace hero cards give no points/);
+  assert.equal(groupNames(shards), 'Hero shards (5★, 4★, 3★, 2★)');
+  const save = v.items.filter((x) => x.verdict === 'save');
+  assert.ok(!/Omni/.test(groupNames(save)));
+});
 console.log(`strategy: ${sc.length} scenarios (${invariants} item checks) and ${n} tests passed`);
+
