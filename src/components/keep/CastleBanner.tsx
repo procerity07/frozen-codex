@@ -91,7 +91,8 @@ function Snow({ width, height }: { width: number; height: number }) {
   const flakes = useMemo(() => Array.from({ length: Math.max(10, Math.min(28, Math.round(width / 50))) }, (_, i) => ({
     x: (i * 97) % 100, size: 1.5 + ((i * 37) % 3), dur: 9000 + ((i * 1311) % 7000), delay: (i * 733) % 9000, drift: ((i % 5) - 2) * 6,
   })), [width]);
-  const t = useRef(flakes.map(() => new Animated.Value(0))).current;
+  // One value per possible flake (at most 28), so a wider window (rotation, resize) never runs out.
+  const t = useRef(Array.from({ length: 28 }, () => new Animated.Value(0))).current;
   const host = useRef<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
   const [visible, setVisible] = useState(true);
   useEffect(() => {

@@ -64,7 +64,12 @@ export interface BriefingPrefs {
   notify: Record<NotifyKey, boolean>;
   /** Most strategy notifications on one day. */
   maxPerDay: number;
+  /** How much the Home briefing shows. Older saves have none: 'standard'. */
+  detail: BriefingDetail;
 }
+export type BriefingDetail = 'compact' | 'standard' | 'detailed';
+export const DETAIL_LABEL: Record<BriefingDetail, string> = { compact: 'Compact', standard: 'Standard', detailed: 'Detailed' };
+export const DETAIL_HELP: Record<BriefingDetail, string> = { compact: 'Essential priorities only.', standard: 'Recommendations with short explanations.', detailed: 'Everything your strategy knows, with every section open.' };
 
 export type ProgressPriority = 'heroes' | 'buildings' | 'research' | 'equipment' | 'troops' | 'dragon';
 
@@ -103,7 +108,7 @@ export type BriefingState = Record<string, { s: 'done' | 'dismissed' | 'snoozed'
 export const DEFAULT_BRIEFING: BriefingPrefs = {
   logins: ['08:00', '19:00'], bedtime: '23:00', quiet: { on: true, from: '23:00', to: '07:00' }, briefingAt: '08:00',
   notify: { briefing: false, mode: false, scoring: false, upcoming: false, expiry: false, target: false, tomorrow: false, evening: false, tasks: false },
-  maxPerDay: 3,
+  maxPerDay: 3, detail: 'standard',
 };
 
 export const DEFAULT_STRATEGY: StrategySettings = {
@@ -125,12 +130,12 @@ export const PRESET_HELP: Record<Preset, string> = {
   custom: 'Your own per-event and per-item rules decide.',
 };
 export const PARTICIPATION_LABEL: Record<Participation, string> = {
-  normal: 'Participate normally', 'save-for': 'Save specifically for this event', 'free-only': 'Free rewards only',
-  'no-spend': 'Ignore spending recommendations', hidden: 'Hide from my recommendations', global: 'Follow my strategy',
+  normal: 'I play it normally', 'save-for': 'I save for this event', 'free-only': 'Free rewards only',
+  'no-spend': 'No spending advice', hidden: 'Hide from my advice', global: 'Follow my strategy',
 };
 export const RULE_LABEL: Record<ItemRuleKind, string> = {
   global: 'Follow my strategy', always: 'Always available', 'ace-lord': 'Ace Lord only', 'arms-race': 'Arms Race only', event: 'One event only',
-  day: 'One scoring day only', overlap: 'Only on confirmed overlaps', never: 'Never recommend spending', protected: 'Manually protected',
+  day: 'One scoring day only', overlap: 'Only on confirmed overlaps', never: 'Never recommend spending', protected: 'Protect this item',
 };
 export const MODE_LABEL: Record<Mode, string> = { saving: 'Saving mode', preparing: 'Preparation mode', spending: 'Spending mode', protected: 'Protected mode', custom: 'Custom strategy mode' };
 export const MODES: Mode[] = ['saving', 'preparing', 'spending', 'protected', 'custom'];
@@ -138,7 +143,7 @@ export const PRESETS: Preset[] = ['ace-lord', 'arms-race', 'both', 'max-score', 
 export const PARTICIPATIONS: Participation[] = ['global', 'normal', 'save-for', 'free-only', 'no-spend', 'hidden'];
 export const RULE_KINDS: ItemRuleKind[] = ['global', 'always', 'ace-lord', 'arms-race', 'event', 'day', 'overlap', 'never', 'protected'];
 export const NOTIFY_LABEL: Record<NotifyKey, string> = {
-  briefing: 'Daily personal briefing', mode: 'Saving or spending mode changes', scoring: 'Scoring day changes in your events', upcoming: 'Your selected events starting',
+  briefing: 'Daily personal briefing', mode: 'When you switch between saving and spending', scoring: 'Scoring day changes in your events', upcoming: 'Your selected events starting',
   expiry: 'Protected items about to expire', target: 'Readiness targets reached', tomorrow: "Tomorrow's preparation", evening: 'Evening summary', tasks: 'Important unfinished tasks',
 };
 export const PRIORITY_LABEL: Record<ProgressPriority, string> = { heroes: 'Heroes', buildings: 'Buildings', research: 'Research', equipment: 'Equipment', troops: 'Troops', dragon: 'Dragon' };

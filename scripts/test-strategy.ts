@@ -257,4 +257,99 @@ test('derived data is never stored: evaluateStrategy is pure and repeatable', ()
   const y = JSON.stringify(view('2027-01-07T09:00Z', accept).items.map((i) => [i.item.id, i.verdict, i.recommend]));
   assert.equal(x, y);
 });
+
+/* ------------------------------------------------------------------ simpler Personal Strategy */
+import { applyMilestones } from '../src/lib/strategy/engine';
+import { categorySummary, dayState, headline, itemRulesIn, overallState, planSummary, protectedItems, protectRule, recommended, setCategoryProtection, tabFor } from '../src/lib/strategy/summary';
+import { readiness as ready2 } from '../src/lib/strategy/readiness';
+
+test('milestones: no target gives no amount; a target gives just enough, best points first', () => {
+  const none = view('2027-01-04T09:00Z', S({ preset: 'milestones' }));
+  assert.ok(!none.items.some((x) => x.verdict === 'use' && !x.expiresAt), 'no firm amounts without a target');
+  assert.ok(none.items.some((x) => x.verdict === 'check' && /set a points target/.test(x.reason)));
+  // AL1: omni5 30,000 each (40 owned), bond5 18,750 each. Target 100,000 → 4 omni5, nothing else.
+  const t = view('2027-01-04T09:00Z', S({ preset: 'milestones', targets: { AL1: 100000 } }));
+  const o = t.items.find((x) => x.item.id === 'omni5')!;
+  assert.equal(o.verdict, 'use'); assert.equal(o.recommend, 4);
+  assert.equal(t.items.find((x) => x.item.id === 'bond5')!.verdict, 'save');
+  // Unknown quantity: no made-up number.
+  const u = view('2027-01-04T09:00Z', S({ preset: 'milestones', targets: { AL1: 100000 } }), { bond5: 2 });
+  assert.ok(u.items.filter((x) => x.verdict === 'use').every((x) => x.recommend !== null));
+  assert.ok(u.items.some((x) => x.verdict === 'check' && /Enter how many/.test(x.reason)));
+  assert.equal(applyMilestones([], S({ preset: 'both' }), 'AL1').length, 0);
+});
+test('headline and next priority read like the plan', () => {
+  assert.equal(headline(view('2026-12-30T09:00Z', accept)), 'Saving for Ace Lord');
+  assert.equal(headline(view('2027-01-03T12:00Z', accept)), 'Preparing for Ace Lord');
+  assert.equal(headline(view('2027-01-05T09:00Z', accept)), 'Spending in Ace Lord');
+  assert.equal(headline(view('2027-01-05T09:00Z', S({ preset: 'save-all' }))), 'Saving everything');
+});
+test('protected count and category summaries', () => {
+  const s = S({ preset: 'ace-lord', categoryRules: { shards: { kind: 'ace-lord' } }, itemRules: { bond5: { kind: 'never' } }, reserves: { omni5: { qty: 2, unit: 'count' } } });
+  assert.equal(protectedItems(s).length, 5); // 4 shards + T5 bond gift
+  assert.equal(categorySummary(s, 'shards'), '4 protected · 1 with an amount to keep');
+  assert.equal(categorySummary(s, 'bond'), '1 never spent');
+  assert.equal(categorySummary(s, 'speedups'), 'Following my strategy');
+});
+test('setup protection follows the play style and never overwrites silently', () => {
+  assert.deepEqual(protectRule('ace-lord'), { kind: 'ace-lord' }); assert.deepEqual(protectRule('both'), { kind: 'protected' });
+  const base = S({ preset: 'ace-lord' });
+  const on = setCategoryProtection(base, 'speedups', true, 'ace-lord');
+  assert.deepEqual(on.next!.categoryRules.speedups, { kind: 'ace-lord' });
+  const custom = S({ categoryRules: { speedups: { kind: 'arms-race' } } });
+  const ask = setCategoryProtection(custom, 'speedups', true, 'ace-lord');
+  assert.equal(ask.next, null); assert.ok(ask.replaces);
+  assert.deepEqual(setCategoryProtection(custom, 'speedups', true, 'ace-lord', true).next!.categoryRules.speedups, { kind: 'ace-lord' });
+  // Turning off removes only a holding rule.
+  assert.ok(!setCategoryProtection(on.next!, 'speedups', false, 'ace-lord').next!.categoryRules.speedups);
+  const always = S({ categoryRules: { speedups: { kind: 'always' } } });
+  assert.deepEqual(setCategoryProtection(always, 'speedups', false, 'ace-lord').next!.categoryRules.speedups, { kind: 'always' });
+  assert.deepEqual(itemRulesIn(S({ itemRules: { omni5: { kind: 'never' } } }), 'shards').map((i) => i.id), ['omni5']);
+});
+test('recommended settings: keeps the chosen strategy, never replaces rules, invents nothing', () => {
+  const fresh = S({ preset: 'ace-lord' });
+  const r = recommended(fresh, { troop: 'Cavalry', cycleConfirmed: false, trackedItems: ['speedUniversal', 'omni5'], goals: 0 });
+  assert.equal(r.patch.preset, undefined); assert.equal(r.patch.troop, undefined);
+  assert.deepEqual(Object.keys(r.patch.categoryRules!).sort(), ['shards', 'speedups']);
+  assert.ok(r.lines.some((l) => /Cavalry/.test(l))); assert.ok(r.lines.some((l) => /isn't confirmed/.test(l)));
+  const withRules = S({ preset: 'ace-lord', itemRules: { omni5: { kind: 'never' } }, reserves: { speedUniversal: { qty: 7, unit: 'days' } } });
+  const r2 = recommended(withRules, { troop: 'All', cycleConfirmed: true, trackedItems: ['omni5'], goals: 0 });
+  assert.equal(r2.patch.categoryRules, undefined); assert.equal(r2.patch.reserves, undefined);
+  assert.ok(r2.lines.some((l) => /stay as they are/.test(l))); assert.ok(r2.lines.some((l) => /no preference/.test(l)));
+  assert.equal(recommended(S({ preset: 'custom' }), { troop: 'All', cycleConfirmed: true, trackedItems: ['omni5'], goals: 0 }).patch.categoryRules, undefined);
+  assert.equal(r.patch.briefing!.notify.briefing, false, 'notifications stay off');
+});
+test('old tab links open the matching new section', () => {
+  assert.deepEqual(tabFor('items'), { tab: 'plan', open: 'resources' }); assert.deepEqual(tabFor('readiness'), { tab: 'overview', open: 'readiness' });
+  assert.deepEqual(tabFor('rules'), { tab: 'settings', open: 'automatic' }); assert.deepEqual(tabFor('briefing'), { tab: 'settings', open: 'briefing' });
+  assert.equal(tabFor('strategy').tab, 'plan'); assert.equal(tabFor(undefined).tab, 'overview'); assert.equal(tabFor('nonsense').tab, 'overview');
+});
+test('readiness labels only when the data supports them', () => {
+  const s = S({ ...accept, targets: { AL4: 600000, AL1: 100000 } });
+  const r = ready2(s, { speedUniversal: 20160, speedTrain: 30000, omni5: 1 }, 'AL');
+  const d4 = r.days.find((d) => d.key === 'AL4')!, d1 = r.days.find((d) => d.key === 'AL1')!;
+  assert.equal(dayState(d4), 'ready');
+  assert.equal(dayState(d1), 'unknown', 'other AL1 items not entered');
+  assert.equal(overallState(r).state, 'unknown');
+  assert.equal(overallState(ready2(S(accept), whale, 'AL')).days, 0, 'no targets, no label');
+  const half = ready2(S({ targets: { AL4: 600000 } }), { speedUniversal: 20000, speedTrain: 0 }, 'AL');
+  assert.equal(dayState(half.days.find((d) => d.key === 'AL4')!), 'partial');
+});
+test('summary: saving mode has nothing to use; save list names categories', () => {
+  const v = view('2026-12-30T09:00Z', accept);
+  const sm = planSummary(v);
+  assert.equal(sm.use, null); assert.match(sm.save ?? '', /Speedups|Hero shards/);
+  const sp = planSummary(view('2027-01-07T09:00Z', accept));
+  assert.match(sp.use ?? '', /Speedups/);
+});
+test('briefing detail level: old saves default to standard and survive backup', () => {
+  const old = JSON.parse(JSON.stringify(accept)); delete old.briefing.detail;
+  assert.equal(normaliseStrategy(old).briefing.detail, 'standard');
+  const r = validateBackup<Record<string, unknown>>({ app: 'frozen-codex', schema: 1, profile: { strategy: old, troopFocus: 'Cavalry', bagInventory: {}, castles: [], checklist: { dateKey: '', done: {} }, favouriteEvents: [] } }, []);
+  assert.equal((r.data.strategy as StrategySettings).briefing.detail, 'standard');
+  assert.deepEqual((r.data.strategy as StrategySettings).reserves, accept.reserves, 'reserves untouched');
+  const d = S({ ...accept, briefing: { ...DEFAULT_BRIEFING, detail: 'compact' } });
+  const r2 = validateBackup<Record<string, unknown>>({ app: 'frozen-codex', schema: 1, profile: { strategy: d, troopFocus: 'Cavalry', bagInventory: {}, castles: [], checklist: { dateKey: '', done: {} }, favouriteEvents: [] } }, []);
+  assert.equal((r2.data.strategy as StrategySettings).briefing.detail, 'compact');
+});
 console.log(`strategy: ${sc.length} scenarios (${invariants} item checks) and ${n} tests passed`);

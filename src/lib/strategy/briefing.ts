@@ -6,8 +6,8 @@
 import type { ChecklistTemplateItem } from '@/types/game';
 import type { FocusItem } from '@/lib/homeFocus';
 import { formatQty } from './catalog';
-import { CYCLE_NAME, type ItemVerdict, type StrategyView } from './engine';
-import { MODE_LABEL, type BriefingPrefs, type BriefingState } from './types';
+import { CYCLE_NAME, ruleFor, type ItemVerdict, type StrategyView } from './engine';
+import { MODE_LABEL, RULE_LABEL, type BriefingPrefs, type BriefingState } from './types';
 
 export type BriefSection = 'urgent' | 'today' | 'save' | 'tomorrow' | 'progress' | 'alliance' | 'done';
 export const SECTION_LABEL: Record<BriefSection, string> = {
@@ -32,6 +32,8 @@ export interface BriefItem {
   /** When a done or dismissed mark for it should run out (ms). */
   boundary: number;
   confidence: 'verified' | 'community' | 'estimate' | 'player' | 'unknown';
+  /** The player's rule that applies to the item, in plain words (item advice only). */
+  rule?: string;
 }
 
 export type DayPart = 'first' | 'later' | 'evening' | 'night';
@@ -94,6 +96,13 @@ function fmtDays(ms: number) {
 
 const conf = (v: ItemVerdict, key: string | null): BriefItem['confidence'] => (v.estimate ? 'estimate' : v.item.confidence === 'verified' || (key && v.item.verifiedDays.includes(key as never)) ? 'verified' : v.item.confidence === 'estimate' ? 'estimate' : 'community');
 
+function ruleText(view: StrategyView, v: ItemVerdict): string {
+  const { rule, level } = ruleFor(view.settings, v.item);
+  const parts = [level === 6 ? 'Follows your strategy' : `${level === 3 ? 'Item' : 'Category'} rule: ${RULE_LABEL[rule.kind]}`];
+  if (v.reserve) parts.push(`always keep ${formatQty(v.item, v.reserve)}`);
+  return parts.join(' · ');
+}
+
 export function buildBriefing(inp: BriefingInput): Briefing {
   const { view, now } = inp;
   const t = now.getTime();
@@ -120,11 +129,11 @@ export function buildBriefing(inp: BriefingInput): Briefing {
     id: `use:${v.item.id}:${view.week.key}`, section: 'today', rank: 10 + i,
     title: v.recommend !== null ? `Use ${formatQty(v.item, v.recommend)} of ${v.item.name}` : `Use your ${v.item.name}`,
     why: v.reason, action: { label: 'Points planner', href: `/event/${view.week.cycle}` }, minutes: USE_MINUTES, spends: true,
-    sig: `${v.recommend ?? '?'}:${v.reserve}`, boundary: reset, confidence: conf(v, view.week.key),
+    sig: `${v.recommend ?? '?'}:${v.reserve}`, boundary: reset, confidence: conf(v, view.week.key), rule: ruleText(view, v),
   }));
   v2.filter((v) => v.verdict === 'check').forEach((v, i) => items.push({
     id: `check:${v.item.id}:${view.week.key}`, section: 'today', rank: 40 + i, title: `Check in-game before using ${v.item.name}`, why: v.reason,
-    action: { label: 'Points planner', href: `/event/${view.week.cycle}` }, minutes: USE_MINUTES, spends: true, sig: `${v.available ?? '?'}`, boundary: reset, confidence: 'estimate',
+    action: { label: 'Points planner', href: `/event/${view.week.cycle}` }, minutes: USE_MINUTES, spends: true, sig: `${v.available ?? '?'}`, boundary: reset, confidence: v.estimate ? 'estimate' : 'unknown', rule: ruleText(view, v),
   }));
   for (const f of inp.focus) {
     if (f.priority === 1) continue;

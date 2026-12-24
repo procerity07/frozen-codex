@@ -167,7 +167,7 @@ function allowedOn(item: StrategyItem, d: Date, inp: StrategyInput, s: StrategyS
   const cyc = cycleOf(d, inp.anchors);
   const { rule, level } = ruleFor(s, item);
   if (rule.kind === 'never') return { ok: false, why: 'You chose never to spend this.', level: 1 };
-  if (rule.kind === 'protected') return { ok: false, why: 'Manually protected.', level: 1 };
+  if (rule.kind === 'protected') return { ok: false, why: 'Protected by your plan.', level: 1 };
   if (ov?.item === item.id && ov.until > d.getTime()) {
     return ov.allow ? { ok: true, why: 'Allowed by your temporary override.', level: 2 } : { ok: false, why: 'Held by your temporary override.', level: 2 };
   }
@@ -228,15 +228,15 @@ export function evaluateItem(item: StrategyItem, inp: StrategyInput, s: Strategy
     const live = inp.liveEnds?.find((x) => x.eventId === item.expiresWith);
     const { rule } = ruleFor(s, item);
     const held = rule.kind === 'never' || rule.kind === 'protected';
-    if (!live) return { ...base, verdict: held ? 'protected' : 'idle', reason: held ? 'Manually protected.' : 'Its event is not running now.', level: held ? 1 : 8 };
-    if (held) return { ...base, verdict: 'protected', reason: `Manually protected, but it is lost when the event ends (${fmtDate(live.end)}).`, level: 1, expiresAt: live.end };
+    if (!live) return { ...base, verdict: held ? 'protected' : 'idle', reason: held ? 'Protected by your plan.' : 'Its event is not running now.', level: held ? 1 : 8 };
+    if (held) return { ...base, verdict: 'protected', reason: `Protected by your plan, but it is lost when the event ends (${fmtDate(live.end)}).`, level: 1, expiresAt: live.end };
     return { ...base, verdict: 'use', reason: 'Lost when its event ends, so use it before then.', level: 8, expiresAt: live.end, recommend: available, remaining: available === null ? null : owned! - available };
   }
   if (item.scoresOnObtain) return { ...base, verdict: 'idle', reason: 'Scores when you obtain it, not when you use it: nothing to save.', level: 8 };
   if (!Object.keys(item.points).length) {
     const { rule } = ruleFor(s, item);
     const held = rule.kind === 'never' || rule.kind === 'protected';
-    return { ...base, verdict: held ? 'protected' : reserve > 0 ? 'reserve' : 'idle', reason: held ? 'Manually protected.' : reserve > 0 ? `Keeping your reserve of ${formatQty(item, reserve)}. Frozen Codex has no point values for it.` : 'Frozen Codex has no point values for this item, so it gives no spending advice.', level: held ? 1 : 8 };
+    return { ...base, verdict: held ? 'protected' : reserve > 0 ? 'reserve' : 'idle', reason: held ? 'Protected by your plan.' : reserve > 0 ? `Keeping your reserve of ${formatQty(item, reserve)}. Frozen Codex has no point values for it.` : 'Frozen Codex has no point values for this item, so it gives no spending advice.', level: held ? 1 : 8 };
   }
 
   const today = allowedOn(item, now, inp, s, ctx.ov);
@@ -306,7 +306,7 @@ export function evaluateStrategy(inp: StrategyInput): StrategyView {
   else { mode = 'saving'; modeReason = `${CYCLE_NAME[cycle]} week isn't one you spend in, so items are saved for ${next ? CYCLE_NAME[next.cycle] : 'your next event'}.${unsure}`; }
 
   const ctx = { key, certain, ov, mode };
-  const items = (inp.items ?? strategyItems()).map((it) => evaluateItem(it, inp, s, ctx));
+  const items = applyMilestones((inp.items ?? strategyItems()).map((it) => evaluateItem(it, inp, s, ctx)), s, key);
   // Custom mode for a custom preset: the week isn't one you spend in, but your own rules allow something today.
   if (s.configured && !modeOv && s.preset === 'custom' && mode === 'saving' && items.some((x) => x.verdict === 'use' && x.level <= 4)) {
     mode = 'custom'; modeReason = 'Your own item rules allow some spending this week.';
@@ -322,6 +322,28 @@ export function evaluateStrategy(inp: StrategyInput): StrategyView {
     tomorrow: { key: tKey, cycle: tCycle, label: dayLabel(tKey), selected: selected.includes(tCycle) },
     items, overlaps: { today: overlapsOn(now, key, inp), tomorrow: overlapsOn(tomorrowD, tKey, inp) }, conflicts, override: ov,
   };
+}
+
+/**
+ * Minimum reward milestones: only what is needed to reach the player's own points target for today, best points
+ * per unit first. Without a target (or with an unknown quantity) there is no amount to give, so it says so.
+ */
+export function applyMilestones(items: ItemVerdict[], s: StrategySettings, key: BagDayKey | null): ItemVerdict[] {
+  if (s.preset !== 'milestones' || !key) return items;
+  const target = s.targets[key];
+  let need = target && target > 0 ? target : null;
+  const order = items.filter((v) => v.verdict === 'use' && !v.expiresAt && v.level !== 2).sort((a, b) => (b.pointsToday ?? 0) - (a.pointsToday ?? 0));
+  const out = new Map<string, ItemVerdict>();
+  for (const v of order) {
+    const pts = v.pointsToday ?? 0;
+    if (need === null) { out.set(v.item.id, { ...v, verdict: 'check', recommend: null, remaining: v.owned, reason: `Minimum milestones: set a points target for ${shortDay(key)} in Readiness to see how much to use.` }); continue; }
+    if (need <= 0) { out.set(v.item.id, { ...v, verdict: 'save', recommend: null, remaining: v.owned, reason: 'Your target for today is already covered by other items, so keep this.' }); continue; }
+    if (v.available === null) { out.set(v.item.id, { ...v, verdict: 'check', recommend: null, remaining: null, reason: 'Enter how many you have to see whether it is needed for your target today.' }); need = null; continue; }
+    const n = Math.min(v.available, Math.ceil(need / pts));
+    need -= n * pts;
+    out.set(v.item.id, { ...v, recommend: n, remaining: (v.owned ?? 0) - n, reason: `Use ${formatQty(v.item, n)} towards your target of ${target!.toLocaleString('en-US')} points today. ${v.reserve ? `Keeping your reserve of ${formatQty(v.item, v.reserve)}.` : ''}`.trim() });
+  }
+  return items.map((v) => out.get(v.item.id) ?? v);
 }
 
 /** Rule clashes the player should resolve. Nothing is changed automatically. */

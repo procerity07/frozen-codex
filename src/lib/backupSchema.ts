@@ -107,7 +107,7 @@ const strategySchema: Schema<StrategySettings> = (v, c) => {
     overrides: arr(override, 20), priorities: arr(oneOf(['heroes', 'buildings', 'research', 'equipment', 'troops', 'dragon'] as const), 6),
     briefing: obj<BriefingPrefs>({
       logins: arr(t24, 4), bedtime: t24, quiet: obj({ on: bool, from: t24, to: t24 }, DEFAULT_BRIEFING.quiet), briefingAt: t24,
-      notify: obj(Object.fromEntries(notifyKeys.map((k) => [k, bool])) as { [K in NotifyKey]: Schema<boolean> }, DEFAULT_BRIEFING.notify), maxPerDay: num(0, 10),
+      notify: obj(Object.fromEntries(notifyKeys.map((k) => [k, bool])) as { [K in NotifyKey]: Schema<boolean> }, DEFAULT_BRIEFING.notify), maxPerDay: num(0, 10), detail: oneOf(['compact', 'standard', 'detailed'] as const),
     }, DEFAULT_BRIEFING),
     automations: arr(obj<AutomationRule>({ id: str(60), template: str(60), on: bool, params: rec((x, cc) => (typeof x === 'number' ? num(-1e9, 1e9, false)(x, cc) : str(100)(x, cc)), 10, 40) }, undefined, ['params']), 30),
     targets: rec(num(0, 1e12), 13, 3) as Schema<Partial<Record<BagDayKey, number>>>, durations: rec(num(0, 600), 50, 40), setAt: num(0, 1e14),

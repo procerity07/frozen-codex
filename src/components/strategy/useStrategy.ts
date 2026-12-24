@@ -9,10 +9,10 @@ import { todayEventRows } from '@/lib/todayEvents';
 import { evaluateStrategy, type StrategyView } from '@/lib/strategy/engine';
 import { buildBriefing, type Briefing } from '@/lib/strategy/briefing';
 import { applyStrategyToFocus } from '@/lib/strategy/adapters';
-import { normaliseStrategy } from '@/lib/strategy/types';
+import { normaliseStrategy, type StrategySettings } from '@/lib/strategy/types';
 import { useFocusItems } from '@/components/home/TodaysFocus';
 
-export function useStrategyView(): StrategyView {
+export function useStrategyView(preview?: Partial<StrategySettings>): StrategyView {
   const now = useNow(30_000);
   const events = useEvents();
   const s = useAppStore(useShallow((x) => ({ al: x.aceLordAnchorWeek, rot: x.rotationAnchorWeek, confirmed: x.cycleConfirmed, strategy: x.strategy, troop: x.troopFocus, inv: x.bagInventory, alliance: x.allianceTimes })));
@@ -20,14 +20,14 @@ export function useStrategyView(): StrategyView {
     const anchors = { aceLordAnchorWeek: s.al, rotationAnchorWeek: s.rot };
     // Live events and when they end, for expiry warnings on event items.
     const liveEnds = todayEventRows(events, now, anchors, s.alliance).filter((r) => r.start.getTime() <= now.getTime() && r.end.getTime() > now.getTime()).map((r) => ({ eventId: r.ev.id, end: r.end.getTime() }));
-    return evaluateStrategy({ now, anchors, cycleConfirmed: !!s.confirmed, events, settings: s.strategy, troopFocus: s.troop, inventory: s.inv ?? {}, liveEnds });
-  }, [now, events, s.al, s.rot, s.confirmed, s.strategy, s.troop, s.inv, s.alliance]);
+    return evaluateStrategy({ now, anchors, cycleConfirmed: !!s.confirmed, events, settings: preview ? { ...normaliseStrategy(s.strategy), ...preview } : s.strategy, troopFocus: s.troop, inventory: s.inv ?? {}, liveEnds });
+  }, [now, events, s.al, s.rot, s.confirmed, s.strategy, s.troop, s.inv, s.alliance, preview]);
 }
 
 export const useStrategyConfigured = () => useAppStore((x) => normaliseStrategy(x.strategy).configured);
 
-export function useBriefing(): { view: StrategyView; briefing: Briefing } {
-  const view = useStrategyView();
+export function useBriefing(preview?: Partial<StrategySettings>): { view: StrategyView; briefing: Briefing } {
+  const view = useStrategyView(preview);
   const focus = useFocusItems();
   const now = useNow(30_000);
   const st = useAppStore(useShallow((x) => ({ state: x.briefingState, checklist: x.checklist, castles: x.castles, troop: x.troopFocus })));
