@@ -43,12 +43,14 @@ export interface StrategyItem {
   expiresWith?: string;
   bag?: BagItem;
   currency?: EventCurrency;
+  /** What counts as this item, in plain words. */
+  note?: string;
 }
 
 const fromBag = (b: BagItem): StrategyItem => ({
   id: b.id, name: b.label.replace(' (per point)', ''), category: BAG_CATEGORY[b.id] ?? 'arcane', unit: b.unit,
   reserveUnits: b.unit === 'minute' ? ['minutes', 'hours', 'days'] : ['count'], points: b.points, confidence: b.confidence,
-  verifiedDays: b.verifiedDays ?? [], scoresOnObtain: !!b.scoresOnObtain, bag: b,
+  verifiedDays: b.verifiedDays ?? [], scoresOnObtain: !!b.scoresOnObtain, bag: b, ...(b.note ? { note: b.note } : {}),
 });
 
 /** Diamonds: listed so players can keep a reserve; the app has no per-diamond point table, so no spending advice. */

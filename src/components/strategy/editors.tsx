@@ -259,6 +259,7 @@ export function ItemRow({ v, open, onToggle }: { v: ItemVerdict; open: boolean; 
       </Pressable>
       {open ? (
         <View style={{ marginTop: space.sm, gap: space.xs, paddingLeft: 24 }}>
+          {v.item.note ? <Text style={[type.caption, { color: palette.textSecondary }]}>{v.item.note}</Text> : null}
           <Text style={type.caption}>You have {num(v.owned)} · always keep {v.reserve ? formatQty(v.item, v.reserve) : 'nothing set'}{v.available !== null ? ` · can spare ${formatQty(v.item, v.available)}` : ''}</Text>
           {v.verdict === 'use' && v.recommend !== null ? <Text style={[type.caption, { color: palette.success }]}>Use {formatQty(v.item, v.recommend)} today, leaving {num(v.remaining)}</Text> : null}
           <Row style={{ flexWrap: 'wrap' }}>

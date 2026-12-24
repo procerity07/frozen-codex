@@ -302,6 +302,8 @@ export interface BagItem {
   verifiedDays?: BagDayKey[];
   /** Points come when the item is obtained, not when it is used, so there is nothing to save or use. */
   scoresOnObtain?: boolean;
+  /** Plain-words note on what counts as this item (shown with the item's advice). */
+  note?: string;
 }
 
 export type BagDayKey =

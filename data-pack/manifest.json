@@ -1,6 +1,6 @@
 {
-  "version": 225,
-  "publishedAt": "2026-12-24T04:37:59.019Z",
+  "version": 226,
+  "publishedAt": "2026-12-24T13:48:46.905Z",
   "packs": {
     "heroes": [
       {
@@ -10411,7 +10411,7 @@
         ],
         "currencies": [],
         "tips": [
-          "Save hero shards and Bond Gifts for Day 1: a single 5★ Omni Hero Shard is worth 20,000 points.",
+          "Save hero shards and Bond Gifts for Day 1: a single 5★ hero shard is worth 20,000 points, whether it is an Omni Hero Shard or comes from a regular 5★ hero card or recruiting.",
           "Day 2 runs two races at once: Development (every minute of build, research or training speedup = 15 points) and Rune (rune materials; a rune scroll alone finishes it). Gathering and Alliance Defense also run today.",
           "Days 6–7 are diamond spending only: buy what you need in the Diamond Shop then, not earlier.",
           "Aim for the top % ranks each day: they are the only way to get Ace Hero cards."
@@ -10436,7 +10436,7 @@
         ],
         "summary": "Daily-themed personal race in the opposite week to Ace Lord. Each day has its own points and phases; the daily rank rewards are the only source of Ace Hero cards.",
         "rules": [
-          "Day 1 Hero Upgrade points: 5★ Omni Hero Shard 20,000 · 4★ Omni Hero Shard 8,000 · 3★ Omni Hero Shard 2,000 · 2★ Hero Shard 500 · T1 Bond Gift 75 · T2 Bond Gift 375 · T3 Bond Gift 750 · T4 Bond Gift 9,375 · T5 Bond Gift 18,750",
+          "Day 1 Hero Upgrade points: 5★ hero shard 20,000 · 4★ hero shard 8,000 · 3★ hero shard 2,000 · 2★ hero shard 500 (Omni Hero Shards, shards from regular 3★–5★ hero cards and shards from recruiting all count) · T1 Bond Gift 75 · T2 Bond Gift 375 · T3 Bond Gift 750 · T4 Bond Gift 9,375 · T5 Bond Gift 18,750",
           "Day 1, no points for: Mythic Hero Choice Cards · Realm Cards · Hero Plaza exchanges",
           "Day 2 Development points: Build Speedup per minute 15 · Research Speedup per minute 15 · Training Speedup per minute 15",
           "Day 2 Rune points: 1★ Rune Essence 100 · Rune Energy Spinel 1,000 · Rune Energy Crystal 5,000 · Troop Rune Essence 100 · Troop Rune Energy Spinel 1,000 · Troop Rune Energy Crystal 3,000 · 3★ Rune 5,000 · 4★ Rune 50,000 · 5★ Rune 200,000 · Runic Arcane Core 50,000 · Troop Runic Arcane Core 50,000 · Rune Energy Stone 1,000 · Rune scrolls (Titan Curse, Star Scourge, Wind Breaker, Fortress Curse) 7,500,000",
