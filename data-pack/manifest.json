@@ -1,6 +1,6 @@
 {
-  "version": 224,
-  "publishedAt": "2026-12-24T04:34:16.444Z",
+  "version": 225,
+  "publishedAt": "2026-12-24T04:37:59.019Z",
   "packs": {
     "heroes": [
       {
@@ -16677,33 +16677,6 @@
         ]
       },
       {
-        "id": "scoring-al4",
-        "category": "Events",
-        "activity": "event",
-        "title": "Ace Lord D4 · Training: confirm point values",
-        "status": "verify",
-        "priority": 1,
-        "detail": "Points per item are estimated for: Universal Speedup.",
-        "evidence": "Universal Speedup: 15 per minute",
-        "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
-        "where": "Ace Lord → Day 4 → tap the (i) or the points list.",
-        "capture": [
-          "The day number and its theme",
-          "Each item with its points",
-          "The whole list (scroll and take more than one if needed)"
-        ],
-        "shots": "One to three screenshots, to show the whole list.",
-        "records": [
-          "bag-points",
-          "bag:AL4",
-          "event:ace-lord"
-        ],
-        "added": "2026-12-14",
-        "dataKeys": [
-          "aceLord.day4.points"
-        ]
-      },
-      {
         "id": "scoring-al5",
         "category": "Events",
         "activity": "event",
@@ -18703,6 +18676,7 @@
       "ace-lord.recurrence",
       "aceLord.day1.points",
       "aceLord.day2.points",
+      "aceLord.day4.points",
       "alliance-conquest.recurrence",
       "alliance-defense.recurrence",
       "alliance-party.recurrence",

@@ -148,8 +148,8 @@ export const bagItems: BagItem[] = [
   b('speedResearch', 'Research Speedup', 'Speedups', 'minute', { AR2: 15 }, ['AR2']),
   // Ace Lord Day 4: +15 per 1-min Training Speedup (in-game, 2026-12-24).
   b('speedTrain', 'Training Speedup', 'Speedups', 'minute', { AL4: 15, AL7: 15, AR2: 15 }, ['AL4', 'AR2']),
-  // Unverified: the Day 4 screen lists only Training Speedup, so a Universal Speedup used on training may not score.
-  b('speedUniversal', 'Universal Speedup', 'Speedups', 'minute', { AL4: 15, AL7: 15 }),
+  // Ace Lord Day 4: Universal Speedups used on training score like Training Speedups (in-game, 2026-12-24).
+  b('speedUniversal', 'Universal Speedup', 'Speedups', 'minute', { AL4: 15, AL7: 15 }, ['AL4']),
   { ...b('draconicExp', 'Draconic Holy Water', 'Dragon', 'water', { AL5: 100, AR5: 100 }, ['AR5']), scoresOnObtain: true },
   b('refineCrest', 'Refinement Crest', 'Dragon', 'crest', { AL5: 1200 }),
   b('dragonExp', 'Dragon EXP', 'Dragon', '100 EXP', { AR4: 15 }),
