@@ -20,7 +20,7 @@ export const guideMeta: GuideMeta[] = [
   { id: 'arena', authorId: 'frozen-codex', topics: ['combat'], keywords: ['mesdi', 'portal', 'trial turret', 'royal arena', 'apex'], added: '2026-11-24' },
   { id: 'glory', authorId: 'frozen-codex', topics: ['equipment'], tools: ['equipment'], keywords: ['gear', 'refinement', 'crest', 'glory'], added: '2026-11-23' },
   { id: 'institute', authorId: 'frozen-codex', topics: ['research'], keywords: ['institute', 'research', 'tree'], added: '2026-11-23' },
-  { id: 'dragon', authorId: 'frozen-codex', topics: ['dragon'], events: ['improve-draconic-stone', 'draconic-stone-and-glory-event'], keywords: ['dragon', 'draconic', 'stone', 'altar'], added: '2026-11-23' },
+  { id: 'dragon', authorId: 'frozen-codex', contentVersion: 2, contentUpdated: '2026-12-24', topics: ['dragon'], events: ['improve-draconic-stone', 'draconic-stone-and-glory-event'], keywords: ['dragon', 'draconic', 'stone', 'altar'], added: '2026-11-23' },
   { id: 'global-teleport-cost', authorId: 'frozen-codex', topics: ['migration', 'alliance'], subjects: ['migration'], keywords: ['migration', 'migrate', 'global teleport', 'immigration', 'cost', 'alliance coins', 'citadel'], added: '2026-12-20' },
   { id: 'hive-planner', authorId: 'frozen-codex', contentVersion: 2, contentUpdated: '2026-12-17', topics: ['hive', 'codex', 'alliance'], subjects: ['hive'], tools: ['hive'], keywords: ['hive', 'map', 'castle', 'layout'], added: '2026-12-12' },
 
