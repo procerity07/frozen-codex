@@ -7,7 +7,7 @@ export const cycleDays: CycleEventDays[] = [
       { day: 1, weekday: 'Mon', theme: 'Heroes Assemble (Hero Upgrade)', scoring: ['Recruit items: Timeless Scroll 20,000 · Deluxe Recruit Ticket 10,000', 'Hero shards: 5★ Omni 30,000 · 4★ Omni 10,000 · 3★ Omni 3,000 · 2★ Hero Shard 750', 'Bond Gifts: T1 75 · T2 375 · T3 750 · T4 9,375 · T5 18,750', 'Mythic Hero Choice Cards, Realm Cards and Hero Plaza exchanges give 0'] },
       { day: 2, weekday: 'Tue', theme: 'Path to Development (Build & Research)', scoring: ['+5 points per 1 power from Construction (in-game)', '+5 points per 1 power from Research (in-game)'] },
       { day: 3, weekday: 'Wed', theme: 'Daily Activity (Stamina/AP & Gathering)', scoring: ['+600 per 1 Stamina used (in-game)', '+400 per 1 AP used', '+2 per 20 Food or 20 Wood, 4 Stone or 1 Iron gathered; +1 per 10 Sapphire', '+20,000 per Lucky Star Coin obtained'] },
-      { day: 4, weekday: 'Thu', theme: 'Training Master (Training Speedup)', scoring: ['Training speedups (in-game)', 'Lucky Star Coins obtained (in-game)', 'Daily rank: 100,000+ points needed; top 3 / top 1% get 10× 20K-food items, 60 Dragon Military + 60 Dragon Civil 500-pt items, 10× 60m speedups, 10 chests; top 5% 8 / 30 / 30 / 8 / 8', 'Total rank (all 7 days): 500,000+ points needed; top 3 and top 0.5% get a hero puzzle piece, 80 Hero Choice Cards, a frame, 15,000-Diamond chest, 8× 25K Iron, 50× 60m; top 1% 60 cards; top 3% 40 cards + 8,000 Diamonds; top 5% 30 + 6,000; top 10% 15 + 5,000; top 20% 10 + 4,000; top 30% 8 + 3,500'] },
+      { day: 4, weekday: 'Thu', theme: 'Training Master (Training Speedup)', scoring: ['+15 per 1 minute of Training Speedup (in-game)', '+20,000 per Lucky Star Coin obtained (in-game)', 'Daily rank: 100,000+ points needed; top 3 / top 1% get 10× 20K-food items, 60 Dragon Military + 60 Dragon Civil 500-pt items, 10× 60m speedups, 10 chests; top 5% 8 / 30 / 30 / 8 / 8', 'Total rank (all 7 days): 500,000+ points needed; top 3 and top 0.5% get a hero puzzle piece, 80 Hero Choice Cards, a frame, 15,000-Diamond chest, 8× 25K Iron, 50× 60m; top 1% 60 cards; top 3% 40 cards + 8,000 Diamonds; top 5% 30 + 6,000; top 10% 15 + 5,000; top 20% 10 + 4,000; top 30% 8 + 3,500'] },
       { day: 5, weekday: 'Fri', theme: 'Draconic Stone & Precision Crafted', scoring: ['Draconic Stone: Common 20,000 · Uncommon 100,000 · Superb 400,000 · Epic 1,000,000 · Legendary 2,000,000 (in-game)', 'Draconic Stone Shard: Common 200 · Uncommon 1,000 · Superb 4,000 · Epic 10,000 · Legendary 20,000', 'Draconic Holy Water 100 · Dragon Language Energy Stone 2,000 · Refinement Crest 1,200 · Lucky Star Coin 20,000 · salvaging 0', 'Phases (lower than other days): 20,000 / 40,000 / 80,000 / 150,000 (6x 60m speedups, 150K Food, 150K Wood each) · 300,000 500-Diamond chest + 30% boost · 600,000 2 Radiant Hero Choice Card I, 1,000-Diamond chest, 30% boost, 30,000 Stone, 10,000 Iron'] },
       { day: 6, weekday: 'Sat', theme: 'Supreme Power', scoring: ['Enhancement material: 1★ Gear, Rune, Troop Rune, Totem or Holystone Essence +100 each · salvaging +0', 'Ascension material: Energy Spinel +1,000 · Energy Crystal +5,000', 'Arcane Core: Totem, Gear, Runic, Troop Runic or Holy Stone Arcane Core +50,000 each', 'Spell / rune / holystone scrolls +7,500,000 each: Bear Totem Warlord, Eagle Totem Skydome, Wolf Totem Torrent; Wild Song (weapon), Barrier (shield), Sighing (chest), Mistwhisper (helmet), Thorn (ring), Tracing Gale (boots); Titan Curse (Strength), Star Scourge (Accuracy), Wind Breaker (Charge), Fortress Curse (Troop); Strength, Eternal and Life Holystone Scrolls'] },
       { day: 7, weekday: 'Sun', theme: 'Path of Eternity', scoring: ['Upgrade building: +5 per 1 power from Construction', 'Research: +5 per 1 power from Research', 'Training Speedup: +15 per 1 minute'] },
@@ -37,7 +37,7 @@ export const royalArmsRace: RoyalArmsRaceSlot[] = [
 /**
  * Ace Lord Day 1 (Heroes Assemble) phases — confirmed from in-game screenshots (2026-11-23).
  * Day 3 (Daily Activity) also uses the same thresholds and rewards (in-game, 2026-11-25).
- * Day 4 (Training Master): same thresholds; phases 1–4 give 6x 60m speedups + 150K Food + 150K Wood, phase 5 a 200-Diamond chest + 30% boost, phase 6 2 Hero Choice Cards + 500-Diamond chest + 30% boost + 30,000 Stone + Iron (in-game, 2026-11-26).
+ * Day 4 (Training Master): same thresholds; phases 1–4 give 6x 60m speedups + 150K Food + 150K Wood, phase 5 a 200-Diamond chest + 30% boost, phase 6 2 Hero Choice Cards + 500-Diamond chest + 30% boost + 30,000 Stone + 10,000 Iron (in-game, 2026-11-26; points per item 2026-12-24).
  * Day 2 (Path to Development) uses the same point thresholds; its phases 1–4 give 6x 60m speedups (in-game, 2026-11-24).
  * Wiki: Days 2–4 share the 600,000 top phase; Day 6 tops out at 800,000 and Day 7 runs 30,000 to 1,200,000.
  */
@@ -72,7 +72,7 @@ export const aceLordDayPhases: Record<number, PhaseReward[]> = {
     { phase: 3, points: 60000, reward: '6x 60m Speedup, 150,000 Food, 150,000 Wood' },
     { phase: 4, points: 120000, reward: '6x 60m Speedup, 150,000 Food, 150,000 Wood' },
     { phase: 5, points: 300000, reward: '200-Diamond chest, 1x 30% boost, 150,000 Food, 150,000 Wood' },
-    { phase: 6, points: 600000, reward: '2x Radiant Hero Choice Card I (Monica or Boyd shard this week), 500-Diamond chest, 1x 30% boost, 30,000 Stone, Iron' },
+    { phase: 6, points: 600000, reward: '2x Radiant Hero Choice Card I (Monica or Boyd shard this week), 500-Diamond chest, 1x 30% boost, 30,000 Stone, 10,000 Iron' },
   ],
   6: [
     { phase: 1, points: 25000, reward: '6x 60m Speedup, 150,000 Food, 150,000 Wood (estimated)' },
@@ -146,8 +146,10 @@ export const bagItems: BagItem[] = [
   b('ap', 'Action Points (per point)', 'AP & Stamina', 'AP', { AL3: 400 }),
   b('speedBuild', 'Build Speedup', 'Speedups', 'minute', { AR2: 15 }, ['AR2']),
   b('speedResearch', 'Research Speedup', 'Speedups', 'minute', { AR2: 15 }, ['AR2']),
-  b('speedTrain', 'Training Speedup', 'Speedups', 'minute', { AL4: 30, AL7: 15, AR2: 15 }, ['AR2']),
-  b('speedUniversal', 'Universal Speedup', 'Speedups', 'minute', { AL4: 30, AL7: 15 }),
+  // Ace Lord Day 4: +15 per 1-min Training Speedup (in-game, 2026-12-24).
+  b('speedTrain', 'Training Speedup', 'Speedups', 'minute', { AL4: 15, AL7: 15, AR2: 15 }, ['AL4', 'AR2']),
+  // Unverified: the Day 4 screen lists only Training Speedup, so a Universal Speedup used on training may not score.
+  b('speedUniversal', 'Universal Speedup', 'Speedups', 'minute', { AL4: 15, AL7: 15 }),
   { ...b('draconicExp', 'Draconic Holy Water', 'Dragon', 'water', { AL5: 100, AR5: 100 }, ['AR5']), scoresOnObtain: true },
   b('refineCrest', 'Refinement Crest', 'Dragon', 'crest', { AL5: 1200 }),
   b('dragonExp', 'Dragon EXP', 'Dragon', '100 EXP', { AR4: 15 }),

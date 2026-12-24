@@ -1,6 +1,6 @@
 {
-  "version": 223,
-  "publishedAt": "2026-12-21T16:10:04.180Z",
+  "version": 224,
+  "publishedAt": "2026-12-24T04:34:16.444Z",
   "packs": {
     "heroes": [
       {
@@ -16683,8 +16683,8 @@
         "title": "Ace Lord D4 · Training: confirm point values",
         "status": "verify",
         "priority": 1,
-        "detail": "Points per item are estimated for: Training Speedup, Universal Speedup.",
-        "evidence": "Training Speedup: 30 per minute · Universal Speedup: 30 per minute",
+        "detail": "Points per item are estimated for: Universal Speedup.",
+        "evidence": "Universal Speedup: 15 per minute",
         "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
         "where": "Ace Lord → Day 4 → tap the (i) or the points list.",
         "capture": [
