@@ -1,6 +1,6 @@
 {
-  "version": 227,
-  "publishedAt": "2026-12-24T22:34:24.656Z",
+  "version": 228,
+  "publishedAt": "2026-12-25T09:01:15.973Z",
   "packs": {
     "heroes": [
       {
@@ -17452,16 +17452,16 @@
         ]
       },
       {
-        "id": "enhance-totem-19-23",
+        "id": "enhance-totem-19",
         "category": "Totems",
         "activity": "equipment",
-        "title": "Totem Enhance +18 → +19 to +22 → +23",
+        "title": "Totem Enhance +18 → +19",
         "status": "verify",
         "priority": 1,
-        "detail": "The 1★ Totem Essence needed for each step, +18 → +19 to +22 → +23, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +19 10,450 · +20 15,250 · +21 16,000 · +22 20,000 · +23 24,000.",
+        "detail": "The 1★ Totem Essence needed for this step is estimated. A screenshot of it helps.",
+        "evidence": "Estimated 1★ Essence: +19 10,450.",
         "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Totem → tap a piece at +18 to +22 → Enhance.",
+        "where": "Lord Info → Totem → tap a piece at +18 → Enhance.",
         "capture": [
           "The piece's name and star rating",
           "The current and next Enhance level (for example +15 → +16)",
@@ -17477,31 +17477,27 @@
         "match": {
           "equipKind": "totem",
           "equipLevelMin": 18,
-          "equipLevelMax": 22
+          "equipLevelMax": 18
         },
         "legacyIds": [
           "enhance-totem"
         ],
         "added": "2026-12-21",
         "dataKeys": [
-          "totem.enhance.19.essence",
-          "totem.enhance.20.essence",
-          "totem.enhance.21.essence",
-          "totem.enhance.22.essence",
-          "totem.enhance.23.essence"
+          "totem.enhance.19.essence"
         ]
       },
       {
-        "id": "enhance-totem-24-26",
+        "id": "enhance-totem-21-25",
         "category": "Totems",
         "activity": "equipment",
-        "title": "Totem Enhance +23 → +24 to +25 → +26",
+        "title": "Totem Enhance +20 → +21 to +24 → +25",
         "status": "verify",
         "priority": 1,
-        "detail": "The 1★ Totem Essence needed for each step, +23 → +24 to +25 → +26, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +24 28,000 · +25 32,000 · +26 36,000.",
+        "detail": "The 1★ Totem Essence needed for each step, +20 → +21 to +24 → +25, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +21 16,000 · +22 20,000 · +23 24,000 · +24 28,000 · +25 32,000.",
         "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Totem → tap a piece at +23 to +25 → Enhance.",
+        "where": "Lord Info → Totem → tap a piece at +20 to +24 → Enhance.",
         "capture": [
           "The piece's name and star rating",
           "The current and next Enhance level (for example +15 → +16)",
@@ -17516,7 +17512,47 @@
         ],
         "match": {
           "equipKind": "totem",
-          "equipLevelMin": 23,
+          "equipLevelMin": 20,
+          "equipLevelMax": 24
+        },
+        "legacyIds": [
+          "enhance-totem"
+        ],
+        "added": "2026-12-21",
+        "dataKeys": [
+          "totem.enhance.21.essence",
+          "totem.enhance.22.essence",
+          "totem.enhance.23.essence",
+          "totem.enhance.24.essence",
+          "totem.enhance.25.essence"
+        ]
+      },
+      {
+        "id": "enhance-totem-26",
+        "category": "Totems",
+        "activity": "equipment",
+        "title": "Totem Enhance +25 → +26",
+        "status": "verify",
+        "priority": 2,
+        "detail": "The 1★ Totem Essence needed for this step is estimated. A screenshot of it helps.",
+        "evidence": "Estimated 1★ Essence: +26 36,000.",
+        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Totem → tap a piece at +25 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "totem",
+          "enhance:totem"
+        ],
+        "match": {
+          "equipKind": "totem",
+          "equipLevelMin": 25,
           "equipLevelMax": 25
         },
         "legacyIds": [
@@ -17524,8 +17560,6 @@
         ],
         "added": "2026-12-21",
         "dataKeys": [
-          "totem.enhance.24.essence",
-          "totem.enhance.25.essence",
           "totem.enhance.26.essence"
         ]
       },
@@ -19014,6 +19048,7 @@
       "top-up-rewards.recurrence",
       "totem.enhance.17.essence",
       "totem.enhance.18.essence",
+      "totem.enhance.20.essence",
       "totem.enhance.27.essence",
       "totem.enhance.28.essence",
       "tundra-ruins.recurrence",

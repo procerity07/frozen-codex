@@ -410,6 +410,7 @@ export const runeInGame = [
 export const totemInGame = [
   'In-game (8★ Eagle Totem): +26 → +27 needs 340,000 bar points (34,000 1★ Totem Essence); power 2,520,000 → 2,720,000; each stat +189.2% → +201.2%.',
   'In-game (8★ Eagle Totem): +27 → +28 needs 350,000 bar points (35,000 1★ Totem Essence); power 2,720,000 → 2,920,000; each stat +201.2% → +213.2%.',
+  'In-game (7★ Bear Totem): +19 → +20 needs 152,500 bar points (15,250 1★ Totem Essence, matching the table); power 1,085,000 → 1,285,000; each stat +90.7% → +97.7%.',
   'In-game (6★ Wolf Totem): +16 → +17 needs 60,000 bar points (6,000 1★ Totem Essence, matching the table); power 649,000 → 759,000; each stat +57% → +62.4%.',
   'In-game Magic Infusion 8★ → 9★ (Eagle Totem +30, Archer stats): 4,000 of a 4★ blue crystal, 1,600 of a 1★ blue crystal, 225 of a 4★ blue ornate crystal and 1 matching 4★ totem scroll; each stat +237.2% → +287%. Enhance level is kept. Item names not confirmed.',
   'In-game Magic Infusion 9★ → 10★ (Bear Totem +35, Infantry stats): 6,000 of the 4★ blue crystal, 3,200 of the 1★ blue crystal, 675 of the 4★ blue ornate crystal and 3 matching 4★ totem scrolls; each stat +347% → +447%. Enhance level is kept. Item names not confirmed.',
