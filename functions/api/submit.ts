@@ -46,8 +46,18 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     allowed_mentions: { parse: [] },
   }));
   files.forEach((f, i) => out.append(`files[${i}]`, new Blob([bodies[i]!], { type: f.type }), f.name || `screenshot-${i + 1}.jpg`));
-  const res = await fetch(env.DISCORD_WEBHOOK_URL, { method: 'POST', body: out });
-  if (!res.ok) return json(502, { error: 'Could not deliver it right now. Try again later.' });
+  let res: Response;
+  try {
+    res = await fetch(env.DISCORD_WEBHOOK_URL, { method: 'POST', body: out });
+  } catch {
+    return json(502, { error: 'Could not deliver it right now. Try again later.', reason: 'Discord could not be reached' });
+  }
+  if (!res.ok) {
+    // Discord's status and its short error code (never the webhook address), so delivery problems can be diagnosed.
+    let code = '';
+    try { const b = (await res.json()) as { code?: unknown; message?: unknown }; code = [b.code, b.message].filter((v) => typeof v === 'number' || typeof v === 'string').join(' ').slice(0, 120); } catch { /* not JSON */ }
+    return json(502, { error: 'Could not deliver it right now. Try again later.', reason: `Discord answered ${res.status}${code ? ` (${code})` : ''}` });
+  }
   return json(200, { ok: true });
 };
 
