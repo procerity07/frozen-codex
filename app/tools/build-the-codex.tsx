@@ -6,6 +6,7 @@ import { palette, space, type } from '@/theme';
 import { Badge, Card, Chip, ChipRow, Field, Row, Screen, SectionHeader } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { useDesktop } from '@/lib/layout';
+import { DiscordLink } from '@/components/domain/DiscordLink';
 import { CODEX_CATEGORIES, forYou, varied, mostWanted, openRequests, recentlyCompleted, SNOOZE_DAYS, STATUS_LABEL, type CodexCategory, type CodexRequest } from '@/lib/codex';
 import { CodexSubmitSheet, ContributionThanks, STATUS_COLOR, useCodex, useContributions, useProfileHints } from '@/components/domain/BuildTheCodex';
 import { contributionSummary, CONTRIBUTION_TEXT, isThanked, type Contribution } from '@/lib/contributions';
@@ -116,6 +117,7 @@ export default function BuildTheCodex() {
         </Row>
         {prefs.off ? <Text style={[type.caption, { marginTop: space.xs }]}>Suggestions are off: Home and tool screens won't show requests. You can still send from this page.</Text> : null}
       </Card>
+      <DiscordLink label="Not sure what to send? Ask the community on Discord" />
       {picked && picked.status !== 'done' ? <CodexSubmitSheet request={picked} onClose={() => setPicked(null)} /> : null}
     </Screen>
   );

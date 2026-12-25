@@ -5,7 +5,8 @@ import { ShareAccount } from '@/components/domain/ShareAccount';
 import { TroopEmblem } from '@/components/ui';
 import type { TroopFocus } from '@/types/game';
 import Constants from 'expo-constants';
-import { Bell, ChevronDown, ChevronRight, Database, Download, Heart, Languages, Link2, LifeBuoy, RefreshCw, Save, Settings2, Smartphone, Sparkles, Upload, User, type LucideIcon } from 'lucide-react-native';
+import { Bell, ChevronDown, ChevronRight, Database, Download, Heart, Languages, Link2, LifeBuoy, MessagesSquare, RefreshCw, Save, Settings2, Smartphone, Sparkles, Upload, User, type LucideIcon } from 'lucide-react-native';
+import { openDiscord } from '@/components/domain/DiscordLink';
 import { palette, space, type } from '@/theme';
 import { TranslateCard } from '@/components/domain/TranslateCard';
 import { Badge, Button, Card, Chip, ChipRow, CollapsibleSection, Field, NumberField, Row, Screen, SectionHeader, Stat } from '@/components/ui';
@@ -355,6 +356,12 @@ export default function SettingsScreen() {
         <Text style={[type.caption, { marginTop: space.sm }]}>Nothing leaves this device unless you link devices.</Text>
       </>) : null}
       </CollapsibleSection>
+
+      <Card style={{ marginTop: space.lg }}>
+        <Text style={type.body}>Join the community</Text>
+        <Text style={type.caption}>Ask questions, share ideas and report problems on the Frozen Codex Discord. You need a Discord account; the app shares nothing with Discord.</Text>
+        <View style={{ marginTop: space.md }}><Button icon={MessagesSquare} variant="secondary" label="Join the Discord" onPress={openDiscord} /></View>
+      </Card>
 
       {Platform.OS === 'web' ? (
         <Card style={{ marginTop: space.lg }}>

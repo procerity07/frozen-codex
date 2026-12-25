@@ -3,6 +3,7 @@ import { listHeroes } from '@/db/repo';
 import { Stack, router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ItemGuide } from '@/components/domain/ItemGuide';
+import { DiscordLink } from '@/components/domain/DiscordLink';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { BookOpenCheck, ChevronLeft, Compass, Feather, Library, Package, ShoppingCart, Users } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
@@ -126,7 +127,7 @@ export default function GuidesScreen() {
       : detail === 'series' ? <SeriesPage id={params.series!} />
       : detail === 'topic' ? <TopicPage id={params.topic!} />
       : tab === 'topics' ? <Topics /> : tab === 'authors' ? <Authors /> : tab === 'mine' ? <MyLibrary initial={params.shelf} /> : tab === 'contribute' ? <Contribute /> : tab === 'browse' ? <Browse autoFocus={params.focus === '1'} /> : <Discover />;
-    body = <Screen scrollTop wide>{detail || tab === 'browse' ? <BackLink /> : null}{page}</Screen>;
+    body = <Screen scrollTop wide>{detail || tab === 'browse' ? <BackLink /> : null}{page}<DiscordLink /></Screen>;
   }
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
