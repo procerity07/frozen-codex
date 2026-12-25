@@ -1,6 +1,6 @@
 {
-  "version": 228,
-  "publishedAt": "2026-12-25T09:01:15.973Z",
+  "version": 229,
+  "publishedAt": "2026-12-25T09:03:28.011Z",
   "packs": {
     "heroes": [
       {
@@ -17681,16 +17681,16 @@
         ]
       },
       {
-        "id": "enhance-holystone-16-19",
+        "id": "enhance-holystone-17-19",
         "category": "Equipment",
         "activity": "equipment",
-        "title": "Holystone Enhance +15 → +16 to +18 → +19",
+        "title": "Holystone Enhance +16 → +17 to +18 → +19",
         "status": "verify",
         "priority": 1,
-        "detail": "The 1★ Holystone Essence needed for each step, +15 → +16 to +18 → +19, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +16 5,600 · +17 7,600 · +18 10,300 · +19 14,000.",
+        "detail": "The 1★ Holystone Essence needed for each step, +16 → +17 to +18 → +19, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +17 7,600 · +18 10,300 · +19 14,100.",
         "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Holystone → tap a piece at +15 to +18 → Enhance.",
+        "where": "Lord Info → Holystone → tap a piece at +16 to +18 → Enhance.",
         "capture": [
           "The piece's name and star rating",
           "The current and next Enhance level (for example +15 → +16)",
@@ -17705,7 +17705,7 @@
         ],
         "match": {
           "equipKind": "holystone",
-          "equipLevelMin": 15,
+          "equipLevelMin": 16,
           "equipLevelMax": 18
         },
         "legacyIds": [
@@ -17713,7 +17713,6 @@
         ],
         "added": "2026-12-21",
         "dataKeys": [
-          "holystone.enhance.16.essence",
           "holystone.enhance.17.essence",
           "holystone.enhance.18.essence",
           "holystone.enhance.19.essence"
@@ -18999,6 +18998,7 @@
       "holystone.enhance.13.essence",
       "holystone.enhance.14.essence",
       "holystone.enhance.15.essence",
+      "holystone.enhance.16.essence",
       "holystone.enhance.2.essence",
       "holystone.enhance.20.essence",
       "holystone.enhance.3.essence",
