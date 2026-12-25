@@ -1,6 +1,6 @@
 {
-  "version": 229,
-  "publishedAt": "2026-12-25T09:03:28.011Z",
+  "version": 230,
+  "publishedAt": "2026-12-25T09:04:49.620Z",
   "packs": {
     "heroes": [
       {
@@ -16650,60 +16650,6 @@
         ]
       },
       {
-        "id": "scoring-al3",
-        "category": "Events",
-        "activity": "event",
-        "title": "Ace Lord D3 · Stamina/AP: confirm point values",
-        "status": "verify",
-        "priority": 1,
-        "detail": "Points per item are estimated for: Action Points (per point).",
-        "evidence": "Action Points (per point): 400 per AP",
-        "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
-        "where": "Ace Lord → Day 3 → tap the (i) or the points list.",
-        "capture": [
-          "The day number and its theme",
-          "Each item with its points",
-          "The whole list (scroll and take more than one if needed)"
-        ],
-        "shots": "One to three screenshots, to show the whole list.",
-        "records": [
-          "bag-points",
-          "bag:AL3",
-          "event:ace-lord"
-        ],
-        "added": "2026-12-14",
-        "dataKeys": [
-          "aceLord.day3.points"
-        ]
-      },
-      {
-        "id": "scoring-al5",
-        "category": "Events",
-        "activity": "event",
-        "title": "Ace Lord D5 · Draconic & Crest: confirm point values",
-        "status": "verify",
-        "priority": 1,
-        "detail": "Points per item are estimated for: Draconic Holy Water, Refinement Crest.",
-        "evidence": "Draconic Holy Water: 100 per water · Refinement Crest: 1,200 per crest",
-        "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
-        "where": "Ace Lord → Day 5 → tap the (i) or the points list.",
-        "capture": [
-          "The day number and its theme",
-          "Each item with its points",
-          "The whole list (scroll and take more than one if needed)"
-        ],
-        "shots": "One to three screenshots, to show the whole list.",
-        "records": [
-          "bag-points",
-          "bag:AL5",
-          "event:ace-lord"
-        ],
-        "added": "2026-12-14",
-        "dataKeys": [
-          "aceLord.day5.points"
-        ]
-      },
-      {
         "id": "scoring-al6",
         "category": "Events",
         "activity": "event",
@@ -18708,7 +18654,9 @@
       "ace-lord.recurrence",
       "aceLord.day1.points",
       "aceLord.day2.points",
+      "aceLord.day3.points",
       "aceLord.day4.points",
+      "aceLord.day5.points",
       "alliance-conquest.recurrence",
       "alliance-defense.recurrence",
       "alliance-party.recurrence",
