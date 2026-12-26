@@ -8,12 +8,12 @@ import { applyEventAlarm } from '@/services/eventAlarms';
 import { showMessage } from '@/components/ui/showMessage';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
-import { anchorFor, cleanAllianceTime, currentSlot, plannedStart, runEvery, timeForWeek, upcomingStarts, type AllianceTime } from '@/lib/allianceTimes';
+import { anchorFor, cleanAllianceTime, currentSlot, isoIn, plannedStart, runEvery, swapDay, timeNow, upcomingStarts, type AllianceTime } from '@/lib/allianceTimes';
+import { normalizeTime } from '@/lib/reminders';
 import { formatDuration } from '@/lib/time';
 import { scheduleAllianceEventAlarm } from '@/services/notifications';
 
 const WEEK: Weekday[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const dayLabel = (iso: string) => { const d = new Date(`${iso}T12:00:00Z`); return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()]} ${d.getUTCDate()}`; };
 
 /** Oblivion War battle slots (UTC, 1 hour each), as offered in-game. */
@@ -37,14 +37,14 @@ export function AllianceTimeCard({ ev }: { ev: GameEvent }) {
   const [days, setDays] = useState<Weekday[]>(saved?.days ?? defaultDays);
   const [date, setDate] = useState<string>(saved?.date ?? '');
   const [dateTime, setDateTime] = useState(saved?.dateTime ?? '');
-  // Events that don't run every week swap per run, counted from the next one.
-  const nextRun = (d?: Weekday[]) => (runEvery(ev, d) === 1 ? now : upcomingStarts(ev, { time: '23:59', zone: 'utc', anchorWeek: 0, days: d }, now, anchors)[0] ?? now);
-  const [slot, setSlot] = useState<'A' | 'B'>(saved ? currentSlot(saved, nextRun(saved.days), runEvery(ev, saved.days)) : 'A');
+  const [slot, setSlot] = useState<'A' | 'B'>(saved ? currentSlot(saved, swapDay(ev, saved, now, anchors), runEvery(ev)) : 'A');
 
   const save = () => {
     const sameDays = days.length === ev.days.length && days.every((d) => ev.days.includes(d));
     const own = sameDays ? undefined : days;
-    const at = cleanAllianceTime({ time, altTime: alternate ? alt : undefined, zone, anchorWeek: anchorFor(nextRun(own), slot, runEvery(ev, own)), days: own, date: date || undefined, dateTime: dateTime || undefined });
+    // Events that don't run every week swap per run, counted from the next one at the chosen time.
+    const first = swapDay(ev, { time: normalizeTime(alternate && slot === 'B' ? alt : time) ?? '23:59', zone, days: own, anchorWeek: 0 }, now, anchors);
+    const at = cleanAllianceTime({ time, altTime: alternate ? alt : undefined, zone, anchorWeek: anchorFor(first, slot, runEvery(ev)), days: own, date: date || undefined, dateTime: dateTime || undefined });
     if (!at) { Alert.alert('Check the time', 'Use 24-hour time, for example 19:00.'); return; }
     if (!days.length && !date) { Alert.alert('Pick a day', 'Choose at least one day, or plan a specific date.'); return; }
     if (dateTime && !at.dateTime) { Alert.alert('Check the planned time', 'Use 24-hour time, for example 20:30.'); return; }
@@ -65,7 +65,7 @@ export function AllianceTimeCard({ ev }: { ev: GameEvent }) {
       {!editing && saved ? (
         <>
           <Text style={[type.body, { marginTop: space.sm }]}>
-            {saved.altTime ? `Alternates ${runEvery(ev, saved.days) === 1 ? 'weekly' : 'each run'}: ${saved.time} / ${saved.altTime} ${zoneLabel(saved.zone)}. ${runEvery(ev, saved.days) === 1 ? 'This week' : 'Next run'}: ${timeForWeek(saved, nextRun(saved.days), runEvery(ev, saved.days))}.` : `${saved.time} ${zoneLabel(saved.zone)}`}
+            {saved.altTime ? `Alternates ${runEvery(ev) === 1 ? 'weekly' : 'each run'}: ${saved.time} / ${saved.altTime} ${zoneLabel(saved.zone)}. ${runEvery(ev) === 1 ? 'This week' : 'Next run'}: ${timeNow(ev, saved, now, anchors)}.` : `${saved.time} ${zoneLabel(saved.zone)}`}
           </Text>
           <Text style={[type.caption, { marginTop: 2 }]}>{`Days: ${(saved.days ?? ev.days).join(', ')}${saved.days ? ' (your alliance)' : ''}`}</Text>
           {saved.date ? <Text style={[type.caption, { marginTop: 2, color: palette.gold }]}>{`Planned: ${dayLabel(saved.date)} at ${saved.dateTime ?? saved.time} ${zoneLabel(saved.zone)}${(plannedStart(saved)?.getTime() ?? 0) < now.getTime() ? ' (passed)' : ''}`}</Text> : null}
@@ -125,7 +125,7 @@ export function AllianceTimeCard({ ev }: { ev: GameEvent }) {
           <Text style={[type.caption, { marginTop: space.md }]}>Plan a specific date (optional)</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
             <Chip label="None" active={!date} onPress={() => setDate('')} />
-            {Array.from({ length: 14 }, (_, i) => isoDay(new Date(now.getTime() + i * 86_400_000))).map((iso) => (
+            {Array.from({ length: 14 }, (_, i) => isoIn(new Date(now.getTime() + i * 86_400_000), zone)).map((iso) => (
               <Chip key={iso} label={dayLabel(iso)} active={date === iso} onPress={() => setDate(iso)} />
             ))}
           </View>

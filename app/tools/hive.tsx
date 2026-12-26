@@ -2,7 +2,7 @@ import { RelatedGuides } from '@/components/library/RelatedGuides';
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { HiveSnapshot, type HiveSnapshotHandle } from '@/components/domain/HiveSnapshot';
 import * as Clipboard from 'expo-clipboard';
-import { relocationRows, relocationText } from '@/lib/hive';
+import { relocationRows, relocationText, undoHive } from '@/lib/hive';
 import { downloadHiveImage, printRelocation } from '@/lib/hiveImage';
 import { useDesktop } from '@/lib/layout';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
@@ -303,7 +303,7 @@ export default function HivePlanner() {
   const [moving, setMoving] = useState<HivePiece | null>(null);
   const [panel, setPanel] = useState<'none' | 'settings' | 'members' | 'import'>('none');
   const [query, setQuery] = useState('');
-  const [history, setHistory] = useState<Hive[]>([]);
+  const [history, setHistory] = useState<{ before: Hive; after: Hive }[]>([]);
   // Desktop keyboard: Esc cancels; Ctrl/Cmd+Z undo and +/- zoom only after the map was last clicked. Not while typing.
   const keys = useRef({ undo: () => {}, step: (_f: number, _at?: { x: number; y: number }) => {}, cancel: () => {}, busy: (): boolean => false });
   useEffect(() => {
@@ -423,11 +423,13 @@ export default function HivePlanner() {
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete', style: 'destructive', onPress: () => { removeHive(hive.id); openPlan(null); setHistory([]); setPanel('none'); } },
   ]);
-  const commit = (next: Hive) => { setHistory((hs) => [...hs.slice(-(UNDO_MAX - 1)), hive]); saveHive(next); };
-  const undo = () => { const prev = history[history.length - 1]; if (!prev || prev.id !== hive.id) { setHistory([]); return; } haptic(); setHistory((hs) => hs.slice(0, -1));
+  const commit = (next: Hive) => { setHistory((hs) => [...hs.slice(-(UNDO_MAX - 1)), { before: hive, after: next }]); saveHive(next); };
+  const undo = () => { const last = history[history.length - 1]; if (!last || last.before.id !== hive.id) { setHistory([]); return; } haptic(); setHistory((hs) => hs.slice(0, -1));
     // Only the map goes back: names, colours and the member list aren't map changes.
+    // Changes made meanwhile in another tab or on a linked device stay.
+    const prev = undoHive(hive, last.before, last.after);
     saveHive({ ...prev, name: hive.name, legend: hive.legend, members: hive.members, yDown: hive.yDown, outpostTiles: hive.outpostTiles, dark: hive.dark, flat: hive.flat }); };
-  const canUndo = history.length > 0 && history[history.length - 1]!.id === hive.id;
+  const canUndo = history.length > 0 && history[history.length - 1]!.before.id === hive.id;
   const m = hive.dark ? MAP.dark : MAP.light;
   // What to show: the plan's pieces, or (empty plan) the grass just south of the forest.
   const extent = (() => {
@@ -817,7 +819,7 @@ export default function HivePlanner() {
               onPress={() => { if (mouse.current.moved) return; const t = tileAtPoint(touch.current.x, touch.current.y); if (Number.isFinite(t.col) && Number.isFinite(t.row)) tapTile(t.col, t.row); }}>
               {/* Only the on-screen window of the map is one SVG (with the same coordinates via viewBox): a single
                   map-sized SVG gets tens of thousands of pixels wide zoomed in, and phone browsers then draw it wrong. */}
-              <Svg width={vis.x1 - vis.x0} height={vis.y1 - vis.y0} viewBox={`${vis.x0} ${vis.y0} ${vis.x1 - vis.x0} ${vis.y1 - vis.y0}`} pointerEvents="none" style={{ position: 'absolute', left: vis.x0, top: vis.y0 }}>
+              <Svg width={Math.max(0, vis.x1 - vis.x0)} height={Math.max(0, vis.y1 - vis.y0)} viewBox={`${vis.x0} ${vis.y0} ${Math.max(0, vis.x1 - vis.x0)} ${Math.max(0, vis.y1 - vis.y0)}`} pointerEvents="none" style={{ position: 'absolute', left: vis.x0, top: vis.y0 }}>
                 <Defs>
                   <Pattern id="terrainHatch" patternUnits="userSpaceOnUse" width={8} height={8} patternTransform="rotate(45)">
                     <Line x1={0} y1={0} x2={0} y2={8} stroke={TERRAIN_EDGE} strokeWidth={2} strokeOpacity={0.6} />
@@ -972,7 +974,8 @@ export default function HivePlanner() {
           </View>
         </ScrollView>
       </ScrollView>
-      {view.w > 0 ? (() => {
+      {/* Not when only a strip of map is left (small phones with a form open): it would cover the form's buttons. */}
+      {view.w > 0 && view.h >= 150 ? (() => {
         // Overview: the whole map with the forest, the hive and a box for the part on screen. Tap to jump there.
         const MW = 180, k = MW / W, MH = H * k;
         const pt = (c: number, r: number) => `${((c - r + hive.rows) * A * k).toFixed(1)},${(((c + r) * A) / 2 * k).toFixed(1)}`;

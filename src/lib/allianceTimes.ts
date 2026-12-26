@@ -1,7 +1,7 @@
 /** Event start times chosen by your alliance (pure logic, testable in Node). */
 import type { GameEvent, Weekday } from '@/types/game';
 import { isEventOn, type Anchors } from '@/lib/schedule';
-import { weekIndex } from '@/lib/time';
+import { utcWeekStart, weekIndex } from '@/lib/time';
 import { normalizeTime, parseTime } from '@/lib/reminders';
 
 export interface AllianceTime {
@@ -26,8 +26,7 @@ export const isAllianceTimed = (eventId: string) => (ALLIANCE_TIMED_EVENTS as re
 const DAY_MS = 86_400_000;
 
 /** How many weeks lie between two runs: events of one cycle week run every second week, so swapping by calendar week would always give the same time. */
-export function runEvery(ev: Pick<GameEvent, 'cycleWeek' | 'rotationWeek' | 'fortnight'>, days?: Weekday[]): number {
-  if (days?.length) return 1;
+export function runEvery(ev: Pick<GameEvent, 'cycleWeek' | 'rotationWeek' | 'fortnight'>): number {
   return ev.rotationWeek ? 4 : ev.cycleWeek === 'Ace Lord' || ev.cycleWeek === 'Arms Race' || ev.fortnight ? 2 : 1;
 }
 
@@ -63,7 +62,15 @@ function startOnGameDay(day: Date, hhmm: string, zone: AllianceTime['zone']): Da
   }
   return startAt(day, hhmm, zone);
 }
-const isoIn = (d: Date, zone: AllianceTime['zone']) => (zone === 'utc' ? d.toISOString().slice(0, 10) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+/** The calendar date of a moment in the chosen zone ("YYYY-MM-DD"). */
+export const isoIn = (d: Date, zone: AllianceTime['zone']) => (zone === 'utc' ? d.toISOString().slice(0, 10) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+
+/** Whether the event runs at all in the game week of `day`. An alliance picks its days, not the weeks. */
+function runsInWeekOf(ev: GameEvent, day: Date, anchors: Anchors): boolean {
+  if (!ev.days.length && !ev.window) return true;
+  const monday = utcWeekStart(day).getTime() + DAY_MS / 2;
+  return [0, 1, 2, 3, 4, 5, 6].some((i) => isEventOn(ev, new Date(monday + i * DAY_MS), anchors));
+}
 
 /** The planned one-off run, if one is set. */
 export function plannedStart(at: AllianceTime): Date | null {
@@ -78,20 +85,28 @@ export function plannedStart(at: AllianceTime): Date | null {
  */
 export function upcomingStarts(ev: GameEvent, at: AllianceTime, now: Date, anchors: Anchors, days = 42): Date[] {
   const out: Date[] = [];
-  const every = runEvery(ev, at.days);
+  const every = runEvery(ev);
   const planned = plannedStart(at);
   const plannedDay = planned ? at.date : null;
   for (let i = -1; i <= days; i++) {
     const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i, 12));
-    const on = at.days?.length ? at.days.includes(WD[day.getUTCDay()]!) : isEventOn(ev, day, anchors);
+    const on = at.days?.length ? at.days.includes(WD[day.getUTCDay()]!) && runsInWeekOf(ev, day, anchors) : isEventOn(ev, day, anchors);
     if (!on) continue;
     const start = startOnGameDay(day, timeForWeek(at, day, every), at.zone);
     if (start && plannedDay && isoIn(start, at.zone) === plannedDay) continue;
     if (start && start.getTime() >= now.getTime()) out.push(start);
   }
   if (planned && planned.getTime() >= now.getTime()) out.push(planned);
-  return out.sort((a, b) => a.getTime() - b.getTime());
+  // On a clock-change day two game days can point at the same local time.
+  return out.sort((a, b) => a.getTime() - b.getTime()).filter((d, i, l) => d.getTime() !== l[i - 1]?.getTime());
 }
+
+/** The day whose time counts now: today for events that run every week, else the next regular run at that time. */
+export function swapDay(ev: GameEvent, at: Pick<AllianceTime, 'time' | 'altTime' | 'zone' | 'days' | 'anchorWeek'>, now: Date, anchors: Anchors): Date {
+  return runEvery(ev) === 1 ? now : upcomingStarts(ev, { time: at.time, altTime: at.altTime, zone: at.zone, days: at.days, anchorWeek: at.anchorWeek }, now, anchors)[0] ?? now;
+}
+/** The start time to show for an event now (see swapDay). */
+export const timeNow = (ev: GameEvent, at: AllianceTime, now: Date, anchors: Anchors) => timeForWeek(at, swapDay(ev, at, now, anchors), runEvery(ev));
 
 /** Validates user input; null when the main time is invalid. A blank or invalid second time turns alternation off. */
 export function cleanAllianceTime(raw: { time: string; altTime?: string; zone: AllianceTime['zone']; anchorWeek: number; days?: Weekday[]; date?: string; dateTime?: string }): AllianceTime | null {

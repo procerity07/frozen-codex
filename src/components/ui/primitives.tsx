@@ -118,7 +118,7 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', disabl
       style={({ pressed }) => [s.button, compact && s.buttonCompact, { backgroundColor: bg }, variant === 'secondary' && { borderWidth: 1, borderColor: palette.borderStrong }, (pressed || disabled) && { opacity: disabled ? 0.4 : 0.85, transform: [{ scale: disabled ? 1 : 0.97 }] }]}
     >
       {Icon ? <Icon size={16} color={fg} strokeWidth={2.2} /> : null}
-      <Text style={[s.buttonText, { color: fg }]}>{label}</Text>
+      <Text style={[s.buttonText, { color: fg, flexShrink: 1, minWidth: 0 }]}>{label}</Text>
     </Pressable>
   );
 }

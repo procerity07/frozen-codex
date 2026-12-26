@@ -1,4 +1,5 @@
 import type { Element, GameEvent, GiftCode, Hero, Rarity, SophiaQuestion, UnitType } from '@/types/game';
+import { pastExpiry } from '@/lib/giftCodes';
 import { ftsQuery, fuzzyScore } from '@/lib/fuzzy';
 import { normalizeHero } from '@/lib/heroData';
 import { useAppStore } from '@/store/useAppStore';
@@ -117,7 +118,7 @@ export async function listGiftCodes(): Promise<GiftCode[]> {
   }
   const mine = new Map(useAppStore.getState().myCodes.map((c) => [c.code, c]));
   const fromApp = rows.filter((r) => (r.source !== 'user' && r.source !== 'moved') || mine.has(r.code))
-    .map((r): GiftCode => ({ code: r.code, rewards: r.rewards, addedOn: r.added_on, status: r.status as GiftCode['status'], userAdded: mine.has(r.code) }));
+    .map((r): GiftCode => ({ code: r.code, rewards: r.rewards, addedOn: r.added_on, status: r.status === 'unknown' && pastExpiry(r.rewards, r.added_on, new Date()) ? 'expired' : (r.status as GiftCode['status']), userAdded: mine.has(r.code) }));
   const known = new Set(rows.map((r) => r.code));
   const added = [...mine.values()].filter((c) => !known.has(c.code)).map((c): GiftCode => ({ ...c, status: 'active', userAdded: true }));
   return [...fromApp, ...added].sort((x, y) => (x.addedOn < y.addedOn ? 1 : x.addedOn > y.addedOn ? -1 : 0));

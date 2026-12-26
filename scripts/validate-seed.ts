@@ -13,7 +13,8 @@ import { cleanSourceNotes } from '../src/lib/text';
 import { packContent } from './pack-content';
 import { readFileSync as readPackFile } from 'node:fs';
 import { cycleForDate as tCycle, rotationWeek as tRotation, weekIndex as tWeekIndex } from '../src/lib/time';
-import { anchorFor, cleanAllianceTime, currentSlot, runEvery, timeForWeek, upcomingStarts } from '../src/lib/allianceTimes';
+import { pastExpiry } from '../src/lib/giftCodes';
+import { anchorFor, cleanAllianceTime, currentSlot, runEvery, swapDay, timeForWeek, timeNow, upcomingStarts } from '../src/lib/allianceTimes';
 import { autoLayout, inForest, tileOf, zoneOf, coordsOf, exportCode, importCode, migrateHive, removeStray, clearMoved, relocationText, relocationRows, MAX_OUTPOSTS, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
 import { nextOccurrence, weeklyTriggers, normalizeTime, describeDays } from '../src/lib/reminders';
 /* Validates seed integrity, runs the real migrations + seeder on SQLite, and exercises search + calculators. */
@@ -34,7 +35,7 @@ import { ftsQuery, fuzzyScore } from '../src/lib/fuzzy';
 import { bagPoints, colExchange, phaseProgress, planCitadel, reKillPoints, bondExpBetween, bondGiftPlan, curioCost } from '../src/lib/calculators';
 import { cycleForDate, nextUtcOccurrence, rotationWeek, weekIndex, msUntilUtcMidnight } from '../src/lib/time';
 import { doubleDipPlan } from '../src/lib/planner';
-import { eventsOn, todayThemes } from '../src/lib/schedule';
+import { eventsOn, isEventOn, todayThemes } from '../src/lib/schedule';
 import { parseManifest } from '../src/db/ota-parse';
 import { nodeDb } from './sqlite-adapter';
 
@@ -556,7 +557,19 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   // Events that run every second week swap per run, whichever time is chosen for the next run and whether this is a run week or not.
   const scourge = seed.events.find((e) => e.id === 'undead-scourge')!;
   const every = runEvery(scourge);
-  ok(every === 2 && runEvery(gate) === 1 && runEvery(scourge, ['Tue']) === 1, 'how often an event runs');
+  ok(every === 2 && runEvery(gate) === 1, 'how often an event runs');
+  // An alliance picking its own days changes the days, not the weeks; swapping counts from the next run at the chosen time.
+  const allWeeks = cleanAllianceTime({ time: '19:00', zone: 'utc', anchorWeek: 0 })!;
+  const thu = upcomingStarts(scourge, { ...allWeeks, days: ['Thu'] }, tue, a0, 56);
+  ok(thu.length === 4 && thu.every((d) => isEventOn(scourge, d, a0)), 'own days keep to the weeks the event runs');
+  for (const offset of [0, 1, 2, 3, 5, 8, 13]) for (const days of [undefined, ['Thu'] as const, ['Tue', 'Wed'] as const]) for (const slot of ['A', 'B'] as const) {
+    const at0 = new Date(tue.getTime() + offset * 86_400_000 + 20 * 3_600_000), base = { time: '18:00', altTime: '19:00', zone: 'utc' as const, days: days ? [...days] : undefined };
+    const first = swapDay(scourge, { ...base, time: slot === 'A' ? '18:00' : '19:00', altTime: undefined, anchorWeek: 0 }, at0, a0);
+    const at = cleanAllianceTime({ ...base, anchorWeek: anchorFor(first, slot, runEvery(scourge)) })!;
+    const want = slot === 'A' ? '18:00' : '19:00';
+    ok(timeNow(scourge, at, at0, a0) === want && upcomingStarts(scourge, at, at0, a0)[0]!.toISOString().slice(11, 16) === want, `the time picked for the next run is the next start (day ${offset}, ${days ?? 'usual'}, ${slot})`);
+  }
+  ok(pastExpiry('Expires December 03rd', '2026-11-28', new Date('2026-12-26')) && !pastExpiry('Expires December 28th', '2026-12-20', new Date('2026-12-26')) && !pastExpiry('Expires January 05th', '2026-12-20', new Date('2027-01-05T20:00:00Z')) && pastExpiry('Expires January 05th', '2026-12-20', new Date('2027-01-06T01:00:00Z')) && !pastExpiry('50 gems', '2026-12-20', new Date()), 'codes whose noted last day has passed');
   for (const from of [tue, nextWeek]) for (const slot of ['A', 'B'] as const) {
     const first = upcomingStarts(scourge, cleanAllianceTime({ time: '23:59', zone: 'utc', anchorWeek: 0 })!, from, a0)[0]!;
     const two = cleanAllianceTime({ time: '19:00', altTime: '21:00', zone: 'utc', anchorWeek: anchorFor(first, slot, every) })!;

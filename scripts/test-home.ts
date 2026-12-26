@@ -163,7 +163,7 @@ t('expired focus entries are pruned on write', () => {
 // ------------------------------------------------------------------ Shared clocks and wiring
 t('one timer per interval', () => {
   const src = readFileSync(join(root, 'src/store/useNow.ts'), 'utf8');
-  assert.ok(src.includes('clocks.get(ms)') && src.includes('clearInterval(cur.id)'));
+  assert.ok(src.includes('clocks.get(ms)') && src.includes('cur.stop()') && src.includes('clearInterval(id)'));
 });
 t('Home keeps every feature reachable', () => {
   const home = readFileSync(join(root, 'app/(tabs)/index.tsx'), 'utf8');

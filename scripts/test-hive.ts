@@ -1,6 +1,6 @@
 /** Hive auto layout: 20 areas round the map (forest sides, corners, open ground) and the rules every layout must keep. */
 import assert from 'node:assert/strict';
-import { autoLayout, newHive, tileOf, inForest, outpostAreas, MAX_OUTPOSTS, type Hive, canPlace, addTerrain, toggleTerrainTile, terrainAt, exportCode, importCode, migrateHive } from '../src/lib/hive';
+import { autoLayout, newHive, tileOf, inForest, outpostAreas, MAX_OUTPOSTS, type Hive, canPlace, addTerrain, toggleTerrainTile, terrainAt, exportCode, importCode, migrateHive, undoHive } from '../src/lib/hive';
 
 let n = 0; const t = (name: string, f: () => void) => { f(); n++; console.log(`ok ${name}`); };
 const w0 = newHive('f'); const hall = tileOf(w0, 267, 533); const hc = Math.round(hall.col), hr = Math.round(hall.row);
@@ -134,5 +134,17 @@ t('terrain travels in share codes and backups', () => {
   const restored = migrateHive(JSON.parse(JSON.stringify(h)));
   assert.equal(restored.terrain?.length, 2);
   assert.equal(terrainAt(restored, tbox.col0, tbox.row0)?.name, 'Mountain');
+});
+t('undo takes back one change and keeps what another tab or device changed since', () => {
+  const p = (id: string, col: number, name = id) => ({ id, kind: 'member' as const, col, row: 0, size: 2, name });
+  const h0 = { ...w0, pieces: [p('old', 0)] }, h1 = { ...h0, pieces: [...h0.pieces, p('ann', 4)] };
+  assert.deepEqual(undoHive(h1, h0, h1).pieces, h0.pieces);
+  const other = { ...h1, pieces: [...h1.pieces, p('bob', 8), p('eve', 12)] };
+  assert.deepEqual(undoHive(other, h0, h1).pieces.map((x) => x.id), ['old', 'bob', 'eve']);
+  const moved = { ...h0, pieces: [p('old', 20)] };
+  assert.deepEqual(undoHive({ ...moved, pieces: [...moved.pieces, p('bob', 8)] }, h0, moved).pieces.map((x) => [x.id, x.col]), [['old', 0], ['bob', 8]]);
+  const removed = { ...h0, pieces: [] };
+  assert.deepEqual(undoHive({ ...removed, pieces: [p('bob', 8)] }, h0, removed).pieces.map((x) => x.id), ['bob', 'old']);
+  assert.deepEqual(undoHive({ ...h1, pieces: [p('old', 0), p('ann', 30)] }, h0, h1).pieces.map((x) => [x.id, x.col]), [['old', 0], ['ann', 30]]);
 });
 console.log(`Hive: ${n} tests passed (slowest layout ${slowest} ms)`);

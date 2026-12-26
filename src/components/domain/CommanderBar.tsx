@@ -30,7 +30,7 @@ function CommanderBarImpl() {
   // Home's banner already shows the reset and cycle: keep their space (no jumping) but hide them while it's visible.
   const dup = useUi((s) => s.homeBannerVisible);
   const width = useWindowDimensions().width;
-  const narrow = width < 360;
+  const narrow = width < 375;
   // Room for the Settings cog on phones: drop the small "server" / "reset" captions under 420 px.
   const tight = !desktop && width < 420;
   const folded = useUi((s) => s.barCompact) && !desktop;
@@ -71,9 +71,10 @@ function CommanderBarImpl() {
             <TroopEmblem type={focus} size={14} />
           </Pressable>
         ) : null}
-        <View style={[st.cycle, { borderColor: cycle === 'Ace Lord' ? palette.goldLine : palette.cyanLine }, hide]} {...a11yHide}>
+        {/* Phones, once the troop row has folded into its round button: no room for both this and Settings. */}
+        {folded && tight ? null : <View style={[st.cycle, { borderColor: cycle === 'Ace Lord' ? palette.goldLine : palette.cyanLine }, hide]} {...a11yHide}>
           <Text style={[st.cycleText, { color: cycle === 'Ace Lord' ? palette.gold : palette.cyan }]} numberOfLines={1}>{cycle}</Text>
-        </View>
+        </View>}
         {/* Phones only: the desktop sidebar has its own Settings link. */}
         {desktop ? null : <SettingsButton />}
       </View>

@@ -14,11 +14,17 @@ config.resolver.assetExts.push('wasm');
 const tabVfs = path.resolve(__dirname, 'src/db/webTabVfs.js');
 const sqliteWeb = path.join('expo-sqlite', 'web') + path.sep;
 
+// Web: the build asks for each React Native part by its own path. Pressable gets screen reader states (see the file).
+const webPressable = path.resolve(__dirname, 'src/i18n/webPressable.tsx');
+
 const upstream = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const from = context.originModulePath || '';
   if (moduleName === 'react-native' && !from.startsWith(skip) && appDirs.some((d) => from.startsWith(d))) {
     return { type: 'sourceFile', filePath: shim };
+  }
+  if (/^react-native-web\/dist\/(exports|cjs\/exports)\/Pressable$/.test(moduleName) && !from.startsWith(skip) && appDirs.some((d) => from.startsWith(d))) {
+    return { type: 'sourceFile', filePath: webPressable };
   }
   if (moduleName === './wa-sqlite/AccessHandlePoolVFS' && from.includes(sqliteWeb)) {
     return { type: 'sourceFile', filePath: tabVfs };

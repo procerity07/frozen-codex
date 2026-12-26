@@ -9,6 +9,7 @@ import { toggleEventAlarm } from '@/services/eventAlarms';
 import { useAppStore } from '@/store/useAppStore';
 import { SmartReminders } from '@/components/domain/SmartReminders';
 import { useNow } from '@/store/useNow';
+import { timeNow } from '@/lib/allianceTimes';
 import { DAY_LABELS, describeDays, nextOccurrence, normalizeTime, type Reminder } from '@/lib/reminders';
 import { formatDuration } from '@/lib/time';
 import { cancelEventAlarm, cancelReminder, ensurePermission, scheduleReminder } from '@/services/notifications';
@@ -32,6 +33,15 @@ export default function RemindersScreen() {
   const alarms = useAppStore((s) => s.alarms);
   const setAlarm = useAppStore((s) => s.setAlarm);
   const lead = useAppStore((s) => s.alarmLeadMinutes);
+  const allianceTimes = useAppStore((s) => s.allianceTimes);
+  const aceLordAnchorWeek = useAppStore((s) => s.aceLordAnchorWeek);
+  const rotationAnchorWeek = useAppStore((s) => s.rotationAnchorWeek);
+  /** When the alarm's event starts: the alliance's own days and time when set. */
+  const when = (e: (typeof events)[number]) => {
+    const at = allianceTimes[e.id];
+    if (!at) return `${e.days.join(', ') || 'Varies'} · ${e.startUtc} UTC`;
+    return `${(at.days ?? e.days).join(', ') || 'Varies'} · ${timeNow(e, at, now, { aceLordAnchorWeek, rotationAnchorWeek })} ${at.zone === 'utc' ? 'UTC' : 'your time'}`;
+  };
   const eventAlarms = events.filter((e) => alarms[e.id]);
 
   const persist = async (r: Reminder) => {
@@ -66,7 +76,7 @@ export default function RemindersScreen() {
           <Row style={{ justifyContent: 'space-between' }}>
             <Pressable style={{ flex: 1 }} onPress={() => router.push(`/event/${e.id}`)}>
               <Text style={type.heading}>{e.name}</Text>
-              <Text style={type.caption}>{e.days.join(', ') || 'Varies'} · {e.startUtc} UTC</Text>
+              <Text style={type.caption}>{when(e)}</Text>
             </Pressable>
             <IconButton icon={Trash} label="Cancel alarm" color={palette.danger} onPress={() => { toggleEventAlarm(e, false).catch(() => undefined); }} />
           </Row>

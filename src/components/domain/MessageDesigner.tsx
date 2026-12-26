@@ -86,21 +86,23 @@ function Designer({ draftKey }: { draftKey: string }) {
   useEffect(() => {
     let on = true;
     AsyncStorage.getItem(draftKey).then((v) => {
-      const o = v ? (JSON.parse(v) as { code?: unknown; text?: unknown; name?: unknown }) : null;
+      const o = v ? (JSON.parse(v) as { code?: unknown; text?: unknown; name?: unknown; values?: unknown }) : null;
       if (!on || typeof o?.code !== 'string') return;
       // Text with a tag the game doesn't know (or something like "< 100k") can't be read as formatting: keep it as typed.
       let back: Draft;
       try { back = parseMessage(o.code); } catch { const text = typeof o.text === 'string' ? o.text : o.code; back = { text, ink: Array.from({ length: text.length }, () => ({})) }; }
       setDraft((cur) => (cur.text ? cur : back));
       if (typeof o.name === 'string') setName(o.name);
+      const kept = o.values && typeof o.values === 'object' ? Object.entries(o.values).filter((e): e is [string, string] => typeof e[1] === 'string') : [];
+      if (kept.length) setValues((cur) => (Object.keys(cur).length ? cur : Object.fromEntries(kept)));
     }).catch(() => undefined).finally(() => { if (on) setRestored(true); });
     return () => { on = false; };
   }, [draftKey]);
   useEffect(() => {
     if (!restored) return;
-    const t = setTimeout(() => { (d.text ? AsyncStorage.setItem(draftKey, JSON.stringify({ code: stored, text: d.text, name })) : AsyncStorage.removeItem(draftKey)).catch(() => undefined); }, 300);
+    const t = setTimeout(() => { (d.text ? AsyncStorage.setItem(draftKey, JSON.stringify({ code: stored, text: d.text, name, values })) : AsyncStorage.removeItem(draftKey)).catch(() => undefined); }, 300);
     return () => clearTimeout(t);
-  }, [restored, draftKey, d.text, stored, name]);
+  }, [restored, draftKey, d.text, stored, name, values]);
   function change(next: Draft) {
     past.current = [...past.current.slice(-29), d];
     future.current = [];
@@ -246,7 +248,7 @@ function Designer({ draftKey }: { draftKey: string }) {
           {!saved.length ? <Text style={type.body}>Save a message from Create to reuse it here.</Text> : null}
           {saved.map((item, i) => (
             <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-              <View style={{ flex: 1 }}><Button variant="secondary" label={item.name} onPress={() => load(item.code, item.name)} /></View>
+              <View style={{ flex: 1, minWidth: 0 }}><Button variant="secondary" label={item.name} onPress={() => load(item.code, item.name)} /></View>
               <IconButton icon={Trash2} label={`Delete ${item.name}`} onPress={() => remove(item)} />
             </View>
           ))}

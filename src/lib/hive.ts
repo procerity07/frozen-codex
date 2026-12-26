@@ -1371,3 +1371,30 @@ export function relocationText(h: Hive): string {
     ...(buildings.length ? ['', 'Alliance buildings', ...buildings.map((r) => `${r.name} → X:${r.x} Y:${r.y}`)] : []),
   ].join('\n');
 }
+
+/**
+ * Undoes one map change (`before` to `after`). When the plan changed elsewhere since (another tab, a linked device),
+ * only what that one change touched goes back and everything else stays.
+ */
+export function undoHive(now: Hive, before: Hive, after: Hive): Hive {
+  const key = (v: unknown) => JSON.stringify(v ?? null);
+  const list = <T extends { id: string }>(cur: T[] = [], was: T[] = [], did: T[] = []): T[] => {
+    if (key(cur) === key(did)) return was;
+    const w = new Map(was.map((x) => [x.id, x])), d = new Map(did.map((x) => [x.id, x])), c = new Map(cur.map((x) => [x.id, x]));
+    const out: T[] = [];
+    for (const x of cur) {
+      if (key(w.get(x.id)) === key(d.get(x.id)) || key(x) !== key(d.get(x.id))) { out.push(x); continue; } // not touched by this change, or changed again since
+      const old = w.get(x.id);
+      if (old) out.push(old);
+    }
+    for (const x of was) if (!d.has(x.id) && !c.has(x.id)) out.push(x); // removed by this change
+    return out;
+  };
+  const same = (['cols', 'rows', 'ref', 'world'] as const).every((k) => key(now[k]) === key(after[k]));
+  return {
+    ...(same ? before : now),
+    pieces: list(now.pieces, before.pieces, after.pieces),
+    stray: list(now.stray, before.stray, after.stray), others: list(now.others, before.others, after.others), terrain: list(now.terrain, before.terrain, after.terrain),
+    moved: now.moved,
+  };
+}

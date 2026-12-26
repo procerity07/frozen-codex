@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, useWindowDimensions } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { BookOpen, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, FolderPlus, Lightbulb, ListTree, Minus, Pencil, Plus, Share2, StickyNote, TriangleAlert, Wrench } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
@@ -35,6 +35,8 @@ export function GuideReader({ e, resume, section }: { e: LibEntry; resume?: bool
   const [prefs, setPrefs] = useLibPrefs();
   const layout = useWebLayout();
   const sideToc = layout === 'wide' || layout === 'compact';
+  // Small phones: the arrow alone, so every button fits.
+  const small = useWindowDimensions().width < 390;
   const scale = prefs.textScale;
   const version = contentVersion(e);
   const progress = lib.progress[id];
@@ -98,7 +100,7 @@ export function GuideReader({ e, resume, section }: { e: LibEntry; resume?: bool
     <View style={{ backgroundColor: palette.bg, borderBottomWidth: 1, borderBottomColor: palette.border }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, paddingVertical: 4, gap: 2 }}>
         <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back to the library" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6, paddingRight: 8 }}>
-          <ChevronLeft size={18} color={palette.cyan} /><Text style={[type.caption, { color: palette.cyan, fontWeight: '700' }]}>Library</Text>
+          <ChevronLeft size={18} color={palette.cyan} /><Text style={[type.caption, { color: palette.cyan, fontWeight: '700' }]}>{small ? '' : 'Library'}</Text>
         </Pressable>
         <View style={{ flex: 1 }} />
         <ToolButton label="Smaller text" onPress={() => setPrefs({ textScale: SCALES[Math.max(0, SCALES.indexOf(scale) - 1)] ?? 1 })} disabled={scale <= SCALES[0]!}><Minus size={16} color={palette.text} /></ToolButton>
@@ -164,7 +166,7 @@ export function GuideReader({ e, resume, section }: { e: LibEntry; resume?: bool
 function ToolButton({ children, onPress, label, active, disabled }: { children: React.ReactNode; onPress: () => void; label: string; active?: boolean; disabled?: boolean }) {
   return (
     <Pressable onPress={() => { haptic(); onPress(); }} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active, disabled: !!disabled }} hitSlop={4}
-      style={({ pressed }) => ({ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : pressed ? 0.6 : 1, backgroundColor: active ? palette.goldDim : 'transparent' })}>
+      style={({ pressed }) => ({ width: 36, height: 36, borderRadius: 18, flexShrink: 1, minWidth: 28, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : pressed ? 0.6 : 1, backgroundColor: active ? palette.goldDim : 'transparent' })}>
       {children}
     </Pressable>
   );
