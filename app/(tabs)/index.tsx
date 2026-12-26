@@ -22,6 +22,7 @@ import { CompactShortcuts, MyTools } from '@/components/home/MyTools';
 import { RealmInfo } from '@/components/home/RealmInfo';
 import { CustomiseHome } from '@/components/home/CustomiseHome';
 import { ThankYouNote } from '@/components/home/ThankYouNote';
+import { DiscordPopup } from '@/components/home/DiscordPopup';
 
 /**
  * Home: a daily command centre built around four questions. What is happening today (Living Kingdom, Active
@@ -58,6 +59,7 @@ export default function HomeScreen() {
     <Screen scrollTop wide onScroll={(e) => setBannerVisible(e.nativeEvent.contentOffset.y < bannerBottom.current - 40)}>
       <UpdateBanner />
       <AutoWhatsNew />
+      <DiscordPopup />
       <View onLayout={(e) => { bannerBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}><KingdomBanner onCustomise={() => setCustomise(true)} /></View>
       <ThankYouNote />
       {layout.compactShortcuts ? <CompactShortcuts max={desktop ? 6 : 4} /> : null}

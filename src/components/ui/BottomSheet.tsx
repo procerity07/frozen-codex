@@ -25,7 +25,7 @@ export function BottomSheet({ visible, onClose, title, subtitle, children, heigh
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Pressable style={st.scrim} onPress={onClose} accessibilityLabel="Close" />
-      <Animated.View style={[st.sheet, desktop ? st.dialog : null, scroll ? { maxHeight: height * heightRatio } : { height: height * heightRatio }, { paddingBottom: (keyboard ? 0 : insets.bottom) + space.md, bottom: keyboard, transform: [{ translateY: y }] }, keyboard && scroll ? { maxHeight: Math.min(height * heightRatio, height - keyboard - insets.top - 24) } : null]}>
+      <Animated.View style={[st.sheet, desktop ? st.dialog : null, scroll ? { maxHeight: height * heightRatio } : { height: height * heightRatio }, { paddingBottom: (keyboard ? 0 : insets.bottom) + space.md, bottom: desktop ? 'auto' : keyboard, transform: [{ translateY: y }] }, keyboard && scroll ? { maxHeight: Math.min(height * heightRatio, height - keyboard - insets.top - 24) } : null]}>
         {desktop ? null : <View style={st.grabber} />}
         <View style={st.header}>
           <View style={{ flex: 1 }}>
