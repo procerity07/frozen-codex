@@ -25,5 +25,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Add new database tables
         run: npx wrangler d1 execute frozen-codex-sync --remote --file=migrations-3-conquest.sql
+      - name: Add the daily count table
+        run: npx wrangler d1 execute frozen-codex-sync --remote --file=migrations-4-usage.sql
       - name: Deploy
         run: npx wrangler deploy

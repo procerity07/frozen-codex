@@ -229,6 +229,12 @@ export default function SettingsScreen() {
         <View style={{ marginTop: space.sm }}><Button compact variant="secondary" label="Show the tour again" onPress={() => { router.navigate('/'); setTimeout(() => useUi.getState().openTour(), 300); }} /></View>
       </Card>
       <FeedbackCard />
+      {syncAvailable() ? (
+        <Row style={{ alignItems: 'center', gap: space.md, marginTop: space.lg }}>
+          <Text style={[type.caption, { flex: 1 }]}>Anonymous visit count. Counts one visit a day, so we know how many people use Frozen Codex. Nothing about you or your progress is sent.</Text>
+          <Switch value={s.usageCount} onValueChange={s.setUsageCount} accessibilityLabel="Anonymous visit count" trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+        </Row>
+      ) : null}
       </CollapsibleSection>
 
       <CollapsibleSection id="settings.backup" title="Backup & Transfer" icon={Upload} subtitle="Link devices, save or restore progress" initiallyOpen={params.section === 'backup'} forceOpen={params.section === 'backup'}>
@@ -353,7 +359,7 @@ export default function SettingsScreen() {
           }} /></View>
         </Row>
         </Card>
-        <Text style={[type.caption, { marginTop: space.sm }]}>Nothing leaves this device unless you link devices.</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>Your progress never leaves this device unless you link devices.</Text>
       </>) : null}
       </CollapsibleSection>
 

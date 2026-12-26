@@ -1,6 +1,7 @@
 import '@/lib/webAlert';
 import { useEffect, useState } from 'react';
 import { startAutoSync } from '@/services/deviceSync';
+import { sendDailyCount } from '@/services/usageCount';
 import { ActivityIndicator, AppState, Image, Platform, Pressable, Text, UIManager, View } from 'react-native';
 import { Stack, router, usePathname } from 'expo-router';
 import * as Font from 'expo-font';
@@ -142,6 +143,14 @@ export default function RootLayout() {
     };
     sync();
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') sync(); });
+    return () => sub.remove();
+  }, [state]);
+
+  // The anonymous daily count: at most once a day, and only while its Settings switch is on.
+  useEffect(() => {
+    if (state !== 'ready') return;
+    void sendDailyCount();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') void sendDailyCount(); });
     return () => sub.remove();
   }, [state]);
 

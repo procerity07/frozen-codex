@@ -4,9 +4,12 @@
  * blob is encrypted on the device, so this server never sees a name, a key or readable game data.
  */
 import { cleanConquest, handleConquest } from './conquest';
+import { dailyUsage, handleCount } from './usage';
 
 interface Env {
   DB: D1Database;
+  /** Optional: where the daily totals are posted (see usage.ts). */
+  STATS_WEBHOOK_URL?: string;
   /** Optional Cloudflare rate-limit binding (see wrangler.toml). Without it the worker still runs, just unlimited. */
   WRITE_LIMITER?: { limit(o: { key: string }): Promise<{ success: boolean }> };
 }
@@ -32,6 +35,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const path = new URL(req.url).pathname;
     if (path === '/v1/cl' || path.startsWith('/v1/cl/')) return handleConquest(req, env, path, json);
+    if (path === '/v1/count') return handleCount(req, env, json);
     const m = path.match(/^\/v1\/box\/([^/]+)$/);
     if (!m) return json({ error: 'not found' }, 404);
     const id = m[1];
@@ -87,5 +91,6 @@ export default {
   async scheduled(_e: ScheduledController, env: Env): Promise<void> {
     await env.DB.prepare('DELETE FROM boxes WHERE updated < ?').bind(Date.now() - KEEP_DAYS * 86_400_000).run();
     await cleanConquest(env);
+    await dailyUsage(env);
   },
 };

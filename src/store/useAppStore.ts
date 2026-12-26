@@ -133,6 +133,9 @@ export interface AppState {
   avatarHero: string | null;
   /** Website: the sidebar is collapsed to icons. */
   railCollapsed: boolean;
+  /** Share the anonymous daily count (src/lib/usageCount.ts), and the last UTC day this device was counted. */
+  usageCount: boolean;
+  usageCountedDay: string;
   /** The Royal Keep (per profile): identity extras, cosmetics, court, preferences. */
   keep: KeepProfile;
   /** Royal Council goals added in The Royal Keep (the Citadel, equipment and hero wishlist goals stay where they were). */
@@ -199,6 +202,8 @@ export interface AppState {
   recordChronicle: (events: ChronEvent[], snap: KeepSnapshot) => void;
   clearChronicle: () => void;
   setRailCollapsed: (v: boolean) => void;
+  setUsageCount: (on: boolean) => void;
+  setUsageCountedDay: (day: string) => void;
   setAlarm: (eventId: string, on: boolean) => void;
   setAlarmLead: (m: number) => void;
   setManifestUrl: (u: string) => void;
@@ -313,6 +318,8 @@ export const defaultState: PersistedState = {
   chronicle: [] as ChronEvent[],
   keepSnap: null as KeepSnapshot | null,
   railCollapsed: false,
+  usageCount: true,
+  usageCountedDay: '',
   homeFocus: {} as Record<string, { s: 'done' | 'dismissed'; exp: number }>,
   strategy: DEFAULT_STRATEGY as StrategySettings,
   briefingState: {} as BriefingState,
@@ -332,7 +339,7 @@ export const PROFILE_META = ['profiles', 'activeProfile', 'profileData'] as cons
 /** Shared by every profile on this device: app settings, alerts and reminders (phone alarms can't belong to one profile). */
 /** Most tools Home has room for (one more tile is "All tools"). Starring is capped at the same number. */
 export const MAX_FAVOURITES = 7;
-export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'openSections', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs', 'armouryPrefs', 'eventMotion', 'kingdomMotion', 'artPrefs', 'cycleConfirmed', 'railCollapsed'] as const;
+export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'openSections', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs', 'armouryPrefs', 'eventMotion', 'kingdomMotion', 'artPrefs', 'cycleConfirmed', 'railCollapsed', 'usageCount', 'usageCountedDay'] as const;
 /** Everything that belongs to one game account. */
 export const PROFILE_KEYS = (Object.keys(defaultState) as (keyof PersistedState)[])
   .filter((k) => !(PROFILE_META as readonly string[]).includes(k) && !(DEVICE_KEYS as readonly string[]).includes(k));
@@ -435,6 +442,8 @@ export const useAppStore = create<AppState>()(
       confirmCycle: () => set({ cycleConfirmed: true }),
       setAvatarHero: (id) => set({ avatarHero: id && /^[a-z0-9-]{1,60}$/.test(id) ? id : null }),
       setRailCollapsed: (railCollapsed) => set({ railCollapsed }),
+      setUsageCount: (usageCount) => set({ usageCount }),
+      setUsageCountedDay: (usageCountedDay) => set({ usageCountedDay }),
       setKeep: (k) => set({ keep: { ...DEFAULT_KEEP, ...get().keep, ...k } }),
       setKeepGoals: (keepGoals) => set({ keepGoals }),
       setKeepOverride: (key, o) => { const next = { ...get().keepOverrides }; if (o) next[key] = o; else delete next[key]; set({ keepOverrides: next }); },

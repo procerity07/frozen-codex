@@ -283,6 +283,8 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     kingdomMotion: oneOf(['auto', 'on', 'off'] as const),
     cycleConfirmed: bool,
     railCollapsed: bool,
+    usageCount: bool,
+    usageCountedDay: str(10, /^(\d{4}-\d{2}-\d{2})?$/),
     keep: obj<KeepProfile>({ title: str(40), crest: str(40), frame: str(40), court: arr(str(60, /^[a-z0-9-]+$/), 5), pinned: arr(str(60), 3), allianceName: str(60), allianceTag: str(8), power: nullNum, markers: bool, setupDone: bool, folded: arr(str(40), 40), hidden: arr(str(40), 20) }, DEFAULT_KEEP),
     keepGoals: arr(obj<KeepGoal>({ id: str(40), kind: oneOf(['building', 'hero-stars', 'collection', 'power', 'custom'] as const), name: str(120), ref: str(60), target: num(0, 1e13), current: num(0, 1e13), priority: ((v: unknown) => (v === 1 || v === 2 || v === 3 ? v : 2)) as Schema<1 | 2 | 3>, deadline: str(10, /^\d{4}-\d{2}-\d{2}$/), notes: str(500), created: str(40), completed: str(40), archived: bool }, undefined, ['ref', 'current', 'deadline', 'notes', 'completed', 'archived']), 200),
     keepOverrides: rec(obj<CostOverride>({ v: num(0, 1e15), note: str(200), at: str(40) }, undefined, ['note']), 2000, 80),

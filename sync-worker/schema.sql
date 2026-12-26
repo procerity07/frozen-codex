@@ -25,3 +25,10 @@ CREATE TABLE IF NOT EXISTS cl_signups (
   updated INTEGER NOT NULL,
   PRIMARY KEY (event_id, sid_hash)
 );
+CREATE TABLE IF NOT EXISTS usage_daily (
+  day TEXT NOT NULL,
+  platform TEXT NOT NULL,
+  version TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, platform, version)
+);
