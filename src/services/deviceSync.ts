@@ -9,7 +9,7 @@ import { AppState, Platform } from 'react-native';
 import { heroes } from '@/data/seed';
 import { inFrontTab, oneTabAtATime, onOtherTabChange } from '@/lib/otherTabs';
 import { BACKUP_SCHEMA, validateBackup } from '@/lib/backupSchema';
-import { SYNC_PROTOCOL, upgradeSeen, upgradeUnits, unitKey, codeFromBytes, dropOldTombstones, fingerprint, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '@/lib/syncCore';
+import { SYNC_PROTOCOL, upgradeDeletions, upgradeSeen, upgradeUnits, unitKey, codeFromBytes, dropOldTombstones, fingerprint, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '@/lib/syncCore';
 import { saveRecovery } from '@/services/backup';
 import { listHeroes } from '@/db/repo';
 import { defaultState, PROFILE_KEYS, selectPersisted, useAppStore, type PersistedState } from '@/store/useAppStore';
@@ -34,6 +34,8 @@ export interface LinkInfo {
   /** Last known difference between the link store's clock and this device's. */
   offset?: number;
   lastSync?: string;
+  /** Items kept online that don't fit in this device's lists. */
+  hidden?: number;
   lastError?: string;
 }
 
@@ -202,14 +204,17 @@ async function fetchRemote(code: string): Promise<Remote | null> {
 }
 
 /** After an app update, the record of the last sync is converted to the current format (see upgradeSeen). */
-function normalizeSeen(link: LinkInfo, current: Record<string, unknown>, times: Record<string, number>, st: PersistedState): LinkInfo['seen'] {
-  return (link.proto ?? 1) >= SYNC_PROTOCOL ? link.seen : upgradeSeen(link.seen, current, times, st as unknown as Record<string, unknown>);
+function normalizeSeen(link: LinkInfo, current: Record<string, unknown>, times: Record<string, number>, st: PersistedState, now: number): LinkInfo['seen'] {
+  return (link.proto ?? 1) >= SYNC_PROTOCOL ? link.seen : upgradeSeen(link.seen, current, times, st as unknown as Record<string, unknown>, now);
   // upgradeSeen itself only changes records still in the old format.
 }
 
 function profileUnits(st: PersistedState): Record<string, unknown> {
   return splitUnits(st as unknown as Record<string, unknown>, PROFILE_KEYS);
 }
+
+/** Sections whose lists have a limit. */
+const canOverflow = (u: string) => u.includes('/') && ['library', 'keepGoals', 'mailDesigns', 'armouryPlans', 'formations', 'hives'].includes(unitKey(u));
 
 let applying = false;
 const lastRecovery = new Map<string, number>();
@@ -226,7 +231,10 @@ type ApplyResult = { status: 'applied'; now: Record<string, unknown> } | { statu
  * switched profile (`moved`) or changed something (`stale`) since `before` was taken; the caller then starts again.
  */
 async function applyMerged(merged: Units, profileId: string, before: string, same: Set<string>): Promise<ApplyResult> {
-  const wanted = liveValues(merged);
+  // What this device already shows comes first, so a full list never swaps it for hidden items.
+  const all = liveValues(merged);
+  const shown = profileUnits(useAppStore.getState());
+  const wanted = Object.fromEntries([...Object.entries(all).filter(([u]) => u in shown), ...Object.entries(all).filter(([u]) => !(u in shown))]);
   const known = await knownHeroes();
   const st0 = useAppStore.getState();
   const current0 = profileUnits(st0);
@@ -315,12 +323,15 @@ async function doSync(): Promise<void> {
         const startedAt = storeNow();
         const journal = editSnapshot(link.profileId, id);
         const times = unitTimes([...new Set([...Object.keys(current), ...Object.keys(link.seen)])], journal);
-        const seen = stampLocal(current, normalizeSeen(link, current, times, st), startedAt, times);
+        const seen = stampLocal(current, normalizeSeen(link, current, times, st, startedAt), startedAt, times);
         const local: Units = {};
+        const old = found ? upgradeDeletions(link.seen, link.proto ?? 1, current, found.units, times, st as unknown as Record<string, unknown>) : { drop: new Set<string>(), gone: {} };
+        for (const [u, t] of Object.entries(old.gone)) local[u] = { t: Math.min(t, startedAt) };
         // Neither side changed since the last sync: the online copy stays as it is, even if this device keeps the
         // same thing in a tidied-up form (hive plans are put in a fixed order when loaded).
         const same = new Set<string>();
         for (const [u, s] of Object.entries(seen)) {
+          if (old.drop.has(u)) continue;
           const online = found?.units[u];
           if (u in current && online && 'v' in online && online.t === s.t && s.f === link.seen[u]?.f && fingerprint(online.v) === (s.r ?? s.f)) { same.add(u); continue; }
           if (u in current) local[u] = { t: s.t, v: current[u] };
@@ -342,7 +353,9 @@ async function doSync(): Promise<void> {
           const f = r.v !== undefined && u in applied.now ? fingerprint(applied.now[u]) : online;
           nextSeen[u] = { f, t: r.t, ...(f !== online ? { r: online } : {}), ...(r.v !== undefined && !(u in applied.now) ? { keep: true } : {}) };
         }
-        link = { ...link, seen: nextSeen };
+        // Kept online but not shown here: usually more than a list can hold.
+        const hidden = Object.entries(nextSeen).filter(([u, s]) => s.keep && canOverflow(u)).length;
+        link = { ...link, seen: nextSeen, proto: SYNC_PROTOCOL, hidden: hidden || undefined };
         await saveLink(link);
         let rev = remote.rev;
         // Data saved in an older format is written back in the current one even when nothing else changed.

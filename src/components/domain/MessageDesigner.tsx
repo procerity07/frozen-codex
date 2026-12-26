@@ -183,7 +183,7 @@ function Designer({ draftKey }: { draftKey: string }) {
   function remove(item: (typeof saved)[number]) {
     Alert.alert(`Delete ${item.name}?`, 'This saved design is removed from this profile.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => useAppStore.setState({ mailDesigns: useAppStore.getState().mailDesigns.filter((x) => x !== item) }) },
+      { text: 'Delete', style: 'destructive', onPress: () => useAppStore.setState({ mailDesigns: useAppStore.getState().mailDesigns.filter((x, i, l) => i !== l.findIndex((y) => y.name === item.name && y.code === item.code)) }) },
     ]);
   }
   async function copy(text: string, label: string) {

@@ -200,6 +200,8 @@ export function joinUnits(units: Record<string, unknown>, keys: readonly string[
   const nested: [string, string, string, unknown][] = [];
   const scalarsNested: [string, string, unknown][] = [];
   for (const [u, v] of Object.entries(units)) {
+    // Names that would change JavaScript's own objects are never ours.
+    if (/__proto__|\.(constructor|prototype)(\/|$)/.test(u)) continue;
     const slash = u.indexOf('/');
     const dot0 = u.indexOf('.');
     if (slash < 0 && dot0 > 0) { scalarsNested.push([u.slice(0, dot0), u.slice(dot0 + 1), v]); continue; }
@@ -331,8 +333,10 @@ export function stripViewPrefs(units: Units): Units {
 /** Brings the record of what was last synced into the current format after an upgrade, so values that were
  *  only split into smaller units (not edited) aren't mistaken for new edits. Units with a recorded edit are left
  *  for stampLocal to treat as edits. */
-export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: boolean }>, current: Record<string, unknown>, editTimes: Record<string, number>, legacy: Record<string, unknown> = {}): Record<string, { f: string; t: number; keep?: boolean }> {
+export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: boolean }>, current: Record<string, unknown>, editTimes: Record<string, number>, legacy: Record<string, unknown> = {}, now = Infinity): Record<string, { f: string; t: number; keep?: boolean }> {
   const out = { ...seen };
+  // The old format noted one edit time for the whole section: what was changed in it counts from then.
+  const since = (n: string, t: number) => { const e = editTimes[n]; return e !== undefined && e <= now ? Math.max(t, e - 1) : t; };
   for (const n of BY_ITEM_ADDED) {
     const old = seen[n];
     if (!old) continue;
@@ -340,7 +344,7 @@ export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: 
     for (const [u, v] of Object.entries(current)) {
       if (unitKey(u) !== n || u in seen || u in editTimes) continue;
       const unchanged = n in legacy && fingerprint(legacy[n]) === old.f;
-      out[u] = unchanged ? { f: fingerprint(v), t: old.t } : { f: '~', t: old.t };
+      out[u] = unchanged ? { f: fingerprint(v), t: old.t } : { f: '~', t: since(n, old.t) };
     }
   }
   for (const n of [...NESTED, ...LISTS]) {
@@ -355,10 +359,34 @@ export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: 
       // value changed: every value counts as changed just after the last sync, so it beats what was synced then
       // but loses to anything another device changed since.
       const unchanged = n in legacy && fingerprint(legacy[n]) === old.f;
-      out[u] = unchanged ? { f: fingerprint(v), t: old.t } : { f: '~', t: old.t };
+      out[u] = unchanged ? { f: fingerprint(v), t: old.t } : { f: '~', t: since(n, old.t) };
     }
   }
   return out;
+}
+
+/**
+ * Deletions made while a section was still one unit, worked out once, when this device first syncs in the new format
+ * (a missing entry would otherwise look new and come back). `drop`: entries this device still has that were deleted
+ * elsewhere. `gone`: entries still online that were deleted here, with the time. Where both sides changed the
+ * section, nothing is taken as deleted.
+ */
+export function upgradeDeletions(seen: Record<string, { f: string; t: number; r?: string }>, protocol: number, current: Record<string, unknown>, online: Units, editTimes: Record<string, number>, legacy: Record<string, unknown>): { drop: Set<string>; gone: Record<string, number> } {
+  const drop = new Set<string>(); const gone: Record<string, number> = {};
+  const split: [string, number][] = [...BY_ITEM_ADDED.map((n): [string, number] => [n, n === 'wishlist' || n === 'formations' || n === 'relocated' ? 3 : 4]), ...LISTS.map((n): [string, number] => [n, 4]), ...Object.entries(NESTED_SINCE)];
+  for (const [n, first] of split) {
+    const old = seen[n];
+    // `r`: this device couldn't show everything in it, so something missing here may never have been deleted.
+    if (protocol >= first || !old || old.r || Object.keys(seen).some((k) => k !== n && unitKey(k) === n)) continue;
+    const edited = Object.keys(editTimes).some((k) => unitKey(k) === n);
+    if (!edited && fingerprint(legacy[n]) === old.f) {
+      for (const u of Object.keys(current)) if (u !== n && unitKey(u) === n && !(u in online)) drop.add(u);
+    } else {
+      // Same change time as at this device's last sync: it was here then.
+      for (const [u, r] of Object.entries(online)) if (u !== n && unitKey(u) === n && r.v !== undefined && r.t === old.t && !(u in current)) gone[u] = Math.max(editTimes[u] ?? editTimes[n] ?? 0, old.t + 1);
+    }
+  }
+  return { drop, gone };
 }
 
 /** The newest version of every unit from both sides. Ties go to the larger fingerprint so every device picks the same one. */

@@ -1,6 +1,6 @@
 /** Checks device linking: codes, keys, locking, and merging between two devices. */
 import assert from 'node:assert/strict';
-import { changeTime, unitKey, codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, SYNC_PROTOCOL, upgradeUnits, upgradeSeen, stripViewPrefs, type Units } from '../src/lib/syncCore';
+import { changeTime, unitKey, codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, SYNC_PROTOCOL, upgradeUnits, upgradeDeletions, upgradeSeen, stripViewPrefs, type Units } from '../src/lib/syncCore';
 
 let passed = 0;
 function ok(cond: unknown, msg: string) {
@@ -354,6 +354,28 @@ ok(fingerprint(hv) === fingerprint(hv2), 'switching a hive view does not count a
   ok(Object.values(stampLocal(cur, upgradeSeen(oldSeen, cur, {}, base), 9_000)).every((r) => r.t === 700), 'updating the app is not an edit to any list');
   const cur2 = splitUnits(a as unknown as D, K); const st2 = stampLocal(cur2, upgradeSeen(oldSeen, cur2, { 'library.notes/n1': 5_000 }, a as unknown as D), 9_000, { 'library.notes/n1': 5_000 });
   ok(st2['library.notes/n1']!.t === 5_000 && st2['library.notes/n0']!.t <= 701, 'a note written just before the update is still sent');
+}
+
+// Deletions made just before a device updates to format 4 stay deleted; when both sides changed a list, nothing is dropped.
+{
+  const K = ['keepGoals', 'library'];
+  const g = (...ids: string[]) => ({ keepGoals: ids.map((id) => ({ id })), library: { notes: Object.fromEntries(ids.map((id) => [id, { text: id }])) } });
+  const seen = (d: Record<string, unknown>, t: number) => Object.fromEntries(K.map((k) => [k, { f: fingerprint(d[k]), t }]));
+  const online = (d: Record<string, unknown>, t: number) => upgradeUnits(Object.fromEntries(K.map((k) => [k, { t, v: d[k] }])), 3);
+  const all = g('a', 'b'), less = g('b'), more = g('a', 'b', 'c');
+  const elsewhere = upgradeDeletions(seen(all, 100), 3, splitUnits(all, K), online(less, 200), {}, all);
+  ok([...elsewhere.drop].sort().join() === 'keepGoals/a,library.notes/a' && !Object.keys(elsewhere.gone).length, 'an entry deleted on an updated device does not come back from one that updates later');
+  const here = upgradeDeletions(seen(all, 100), 3, splitUnits(less, K), online(all, 100), { keepGoals: 150 }, less);
+  ok(here.gone['keepGoals/a'] === 150 && here.gone['library.notes/a'] === 101 && !here.drop.size, 'an unsent deletion is sent after updating');
+  const both = upgradeDeletions(seen(all, 100), 3, splitUnits(less, K), online(more, 200), { keepGoals: 150, library: 150 }, less);
+  ok(!both.drop.size && !Object.keys(both.gone).length, 'when both devices changed a list, nothing counts as deleted');
+  const pending = upgradeDeletions(seen(all, 100), 3, splitUnits(all, K), online(less, 90), { keepGoals: 150, 'library.notes/a': 150 }, all);
+  ok(!pending.drop.size, 'an edit still waiting to be sent is never taken as a deletion');
+  ok(!upgradeDeletions(seen(all, 100), 4, splitUnits(all, K), online(less, 200), {}, all).drop.size, 'only done once, when updating');
+  const old = upgradeSeen(seen(all, 100), splitUnits(more, K), { keepGoals: 500 }, more, 1_000);
+  ok(stampLocal(splitUnits(more, K), old, 1_000, { keepGoals: 500 })['keepGoals/a']!.t === 500, 'an unsent edit keeps the time it was made');
+  joinUnits(JSON.parse('{"library.__proto__/polluted":1,"library.constructor/polluted":1}') as Record<string, unknown>, K);
+  ok(!('polluted' in {}) && !('polluted' in Object), 'odd names in linked data cannot change the app itself');
 }
 
 console.log(`Device link checks passed: ${passed}`);
