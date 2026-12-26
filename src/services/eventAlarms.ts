@@ -10,6 +10,7 @@ import { cancelEventAlarm, ensurePermission, scheduleAllianceEventAlarm, schedul
  */
 /** Returns how many notifications were scheduled (0 when the alarm is off or no start falls in the next 4 weeks). */
 export async function applyEventAlarm(event: GameEvent): Promise<number> {
+  if (Platform.OS === 'web') return 0; // the website has no alarms to move
   const s = useAppStore.getState();
   if (!s.alarms[event.id]) { await cancelEventAlarm(event.id); return 0; }
   const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };

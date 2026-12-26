@@ -11,7 +11,7 @@ import {
   isRelevant, materialName, planProgress, scopeNeed, setActivePlan, setInv, targetFor, updatePlan,
   type ArmouryPlan, type EquipKind, type PlanTarget,
 } from '@/lib/armoury';
-import { ArmHeading, MaterialCards, useEquip, useNum } from './parts';
+import { ArmHeading, LevelBox, MaterialCards, useEquip, useNum } from './parts';
 import type { TroopFocus } from '@/types/game';
 
 export type PlannerTab = 'plan' | 'saved' | 'inventory';
@@ -91,8 +91,7 @@ function DraftPlanner({ focus, wide, onSaved, start }: { focus: TroopFocus; wide
               <View key={k} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 4, borderTopWidth: 1, borderTopColor: palette.border, gap: 6 }}>
                 <Text style={[type.body, { flex: 2 }]} numberOfLines={1}>{p.kind === 'gear' ? p.item : p.name}</Text>
                 <Text style={[type.body, { flex: 1, textAlign: 'center', color: lv === undefined ? palette.textMuted : palette.text }]} noTranslate>{lv === undefined ? 'not entered' : `+${lv}${st ? ` ${st}★` : ''}`}</Text>
-                <TextInput value={String(tgt(k))} onChangeText={(t) => { const x = parseInt(t.replace(/[^0-9]/g, ''), 10); setT(k, { lv: Number.isNaN(x) ? undefined : Math.min(dataTop(p.kind), x) }); }} keyboardType="number-pad" accessibilityLabel={`${p.name} planned level`}
-                  style={{ flex: 1, borderWidth: 1, borderColor: palette.amethystLine, borderRadius: 8, paddingVertical: 5, color: palette.text, backgroundColor: palette.bg, textAlign: 'center', fontWeight: '700' }} />
+                <LevelBox value={tgt(k)} onChange={(lv) => setT(k, { lv })} label={`${p.name} planned`} max={dataTop(p.kind)} highlight={palette.amethystLine} />
                 <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
                   <Pressable onPress={() => setT(k, { st: ts === undefined ? undefined : ts - 1 < STAR_START[p.kind] ? undefined : ts - 1 })} hitSlop={6} accessibilityLabel={`${p.name}: planned stars one less`}><Text style={[type.heading, { paddingHorizontal: 6, color: palette.textSecondary }]}>−</Text></Pressable>
                   <Text style={[type.caption, { color: ts ? palette.warning : palette.textMuted }]}>{ts ? `${ts}★` : '—'}</Text>

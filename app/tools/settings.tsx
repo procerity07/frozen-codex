@@ -38,6 +38,16 @@ function withDeviceSettings(data: Partial<PersistedState>): Partial<PersistedSta
   return out as Partial<PersistedState>;
 }
 
+/** Reminders, alarms, alliance times and added gift codes from a backup, for whichever of them this device has none of
+ *  (a new phone, or a cleared browser). Anything already set here is kept. */
+function fillEmptyDeviceLists(data: Partial<PersistedState>): void {
+  const cur = selectPersisted(useAppStore.getState()) as unknown as Record<string, unknown>;
+  const empty = (v: unknown) => !v || (typeof v === 'object' && !Object.values(v).some(Boolean));
+  const add: Record<string, unknown> = {};
+  for (const k of ['reminders', 'alarms', 'allianceTimes', 'myCodes'] as const) if (empty(cur[k]) && !empty(data[k])) add[k] = data[k];
+  if (Object.keys(add).length) useAppStore.setState(add as Partial<PersistedState>);
+}
+
 type BackupOption = 'link' | 'save' | 'restore' | 'advanced';
 
 /** One choice in Backup & Transfer: tap to show its steps underneath. */
@@ -263,12 +273,13 @@ export default function SettingsScreen() {
               // The profile this choice is for, checked again before anything is written.
               const pid = useAppStore.getState().activeProfile;
               const moved = () => Alert.alert('Import stopped', 'You switched profile, so nothing was changed. Open the profile you want and import again.');
-              Alert.alert('Where should this backup go?', `Into a new profile keeps your current one. Replacing overwrites the profile you are using now. This device's own settings stay as they are.${fixed}`, [
+              Alert.alert('Where should this backup go?', `Into a new profile keeps your current one. Replacing overwrites the profile you are using now. This device's own settings stay as they are. Reminders, alarms, alliance times and added gift codes come back only if this device has none.${fixed}`, [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'New profile', onPress: () => {
                   // One step that only ever adds a profile; at the limit nothing changes.
                   const id = useAppStore.getState().restoreAsNewProfile(String(data.realm?.lordName ?? ''), data);
-                  if (!id) Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the My Castle tab first. Nothing was changed.`);
+                  if (id) fillEmptyDeviceLists(data);
+                  else Alert.alert('Too many profiles', `You already have ${MAX_PROFILES}. Delete one on the My Castle tab first. Nothing was changed.`);
                 } },
                 { text: 'Replace this one', style: 'destructive', onPress: () => {
                   const st = useAppStore.getState();
@@ -279,6 +290,7 @@ export default function SettingsScreen() {
                     .then(() => {
                       if (useAppStore.getState().activeProfile !== pid) { moved(); return; }
                       useAppStore.getState().importState(withDeviceSettings(data));
+                      fillEmptyDeviceLists(data);
                       setRecovery({ profileName: name, savedAt: new Date().toISOString() });
                     })
                     .catch(() => Alert.alert('Import stopped', 'Could not save a copy of your current profile first, so nothing was changed.'));

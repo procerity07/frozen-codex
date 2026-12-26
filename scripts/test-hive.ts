@@ -9,6 +9,15 @@ const key = (c: number, r: number) => c * 1000 + r;
 const box = (dc: number, dr: number) => ({ col0: hc + dc, row0: hr + dr, col1: hc + dc + S, row1: hr + dr + S });
 const withMembers = (k: number): Hive => ({ ...w0, members: Array.from({ length: k }, (_, i) => `P${i + 1}`) });
 
+t('a plan code still imports with text around it, and oversized codes are refused', () => {
+  const h = { ...newHive('a'), name: 'Hi {there} "x"', members: ['A}b'] };
+  const back = importCode(`Here you go: ${exportCode(h)}\nSent from my phone {ok}`, 'b');
+  assert.equal(back.name, h.name); assert.deepEqual(back.members, h.members);
+  assert.throws(() => importCode('FCHIVE2:{"n":"x"', 'b'), /incomplete/);
+  assert.throws(() => importCode('FCHIVE2:' + 'x'.repeat(300_000), 'b'), /too big/);
+  assert.throws(() => importCode(`FCHIVE2:{"p":[${Array(3000).fill('["m",1,1]').join(',')}]}`, 'b'), /too many/);
+});
+
 function rules(h: Hive, want: number) {
   const P = h.pieces; const g = new Set<number>();
   for (const a of outpostAreas(h)) for (let c = a.col0; c <= a.col1; c++) for (let r = a.row0; r <= a.row1; r++) g.add(key(c, r));

@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Text, View, TextInput, Pressable } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { palette, space, type } from '@/theme';
@@ -39,10 +40,10 @@ const presets = [
 
 export function MailGen() {
   const profile = useAppStore((s) => s.activeProfile);
-  return <Designer key={profile} />;
+  return <Designer key={profile} draftKey={`frozen-codex-message-draft:${profile}`} />;
 }
 
-function Designer() {
+function Designer({ draftKey }: { draftKey: string }) {
   const desktop = useDesktop();
   const saved = useAppStore((s) => s.mailDesigns);
   const [tab, setTab] = useState('Create');
@@ -79,6 +80,24 @@ function Designer() {
   const invalid = game && !!tagError;
   const parts = invalid ? [] : splitMessage(filled, limit, render, gameLength);
   const stored = encode(absorbed, 'Mail');
+  // The unfinished message is kept on this device, so a reload or closed app doesn't lose it.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    let on = true;
+    AsyncStorage.getItem(draftKey).then((v) => {
+      const o = v ? (JSON.parse(v) as { code?: unknown; name?: unknown }) : null;
+      if (!on || typeof o?.code !== 'string') return;
+      const back = parseMessage(o.code);
+      setDraft((cur) => (cur.text ? cur : back));
+      if (typeof o.name === 'string') setName(o.name);
+    }).catch(() => undefined).finally(() => { if (on) setRestored(true); });
+    return () => { on = false; };
+  }, [draftKey]);
+  useEffect(() => {
+    if (!restored) return;
+    const t = setTimeout(() => { (d.text ? AsyncStorage.setItem(draftKey, JSON.stringify({ code: stored, name })) : AsyncStorage.removeItem(draftKey)).catch(() => undefined); }, 300);
+    return () => clearTimeout(t);
+  }, [restored, draftKey, d.text, stored, name]);
   function change(next: Draft) {
     past.current = [...past.current.slice(-29), d];
     future.current = [];

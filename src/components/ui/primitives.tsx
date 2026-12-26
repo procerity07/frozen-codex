@@ -170,13 +170,14 @@ export function Field(props: TextInputProps & { label?: string }) {
  *  when they finish: blank means 0, and the value is held between `min` and `max`. */
 /** Number box. Whole numbers by default (troops, resources, levels); pass `decimal` for bonuses such as 12.5%.
  *  `min` / `max` hold the value inside the field's valid range. */
-export function NumberField({ label, value, onChange, suffix, width, min = 0, max = Number.MAX_SAFE_INTEGER, decimal = false }: { label?: string; value: number; onChange: (n: number) => void; suffix?: string; width?: number; min?: number; max?: number; decimal?: boolean }) {
+export function NumberField({ label, value, onChange, suffix, width, min = 0, max = Number.MAX_SAFE_INTEGER, decimal = false, zero = false }: { label?: string; /** Leave undefined for something not entered yet: a typed 0 is then saved and shown. */ value: number | undefined; onChange: (n: number) => void; suffix?: string; width?: number; min?: number; max?: number; decimal?: boolean; /** Show a saved 0 as 0, where 0 and "not entered" mean different things. */ zero?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
   const read = (t: string) => parseNumberText(t, { decimal, negative: min < 0 });
   const bad = draft !== null && draft.trim() !== '' && read(draft) === null;
   const commit = () => {
     if (draft === null) return;
+    if (draft.trim() === '' && value === undefined) { setDraft(null); return; } // still not entered
     // Blank means 0 (or the lowest allowed); text that isn't a clear number is dropped and the old value kept.
     const n = draft.trim() === '' ? Math.max(min, 0) : read(draft);
     setDraft(null);
@@ -189,7 +190,7 @@ export function NumberField({ label, value, onChange, suffix, width, min = 0, ma
       {label ? <Text style={type.caption} numberOfLines={1}>{label}</Text> : null}
       <View style={s.numberWrap}>
         <TextInput
-          value={draft ?? (value ? String(value) : '')}
+          value={draft ?? (value || (zero && value === 0) ? String(value) : '')}
           onChangeText={(t) => {
             // Only the draft changes while typing; the saved value changes when you finish (leave the box or press
             // Done), and only if the text is a valid number. A half-typed or wrong entry never replaces it.
@@ -198,7 +199,7 @@ export function NumberField({ label, value, onChange, suffix, width, min = 0, ma
           onBlur={commit}
           onSubmitEditing={commit}
           keyboardType={decimal ? 'decimal-pad' : 'numbers-and-punctuation'}
-          placeholder="0"
+          placeholder={zero ? '–' : '0'}
           placeholderTextColor={palette.textMuted}
           selectionColor={palette.cyan}
           accessibilityHint={decimal ? 'Number, decimals allowed. 1.5K, 2M and 1B also work.' : 'Whole number. 1.5K, 2M and 1B also work.'}
@@ -206,7 +207,7 @@ export function NumberField({ label, value, onChange, suffix, width, min = 0, ma
         />
         {suffix ? <Text style={s.suffix}>{suffix}</Text> : null}
       </View>
-      {bad ? <Text style={[type.caption, { color: palette.danger }]} numberOfLines={2}>{decimal ? 'Not a number' : 'Whole numbers only'} (1.5K, 2M also work). Until fixed, {value.toLocaleString()} is kept.</Text> : null}
+      {bad ? <Text style={[type.caption, { color: palette.danger }]} numberOfLines={2}>{decimal ? 'Not a number' : 'Whole numbers only'} (1.5K, 2M also work). {value === undefined ? '' : ` Until fixed, ${value.toLocaleString()} is kept.`}</Text> : null}
     </View>
   );
 }

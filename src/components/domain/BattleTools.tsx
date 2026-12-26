@@ -44,7 +44,7 @@ export function ColCalc() {
           <Stat label="Power required" value={fmtFull(r.powerNeeded)} />
           <Stat label={`T${tier} troops`} value={fmtFull(r.troopsNeeded)} color={palette.cyan} align="right" />
         </Row>
-        <Text style={[type.caption, { marginTop: space.sm }]}>{r.pointsPerTroop.toFixed(4)} pts per T{tier} troop · power per troop {troopPowerByTier[tier - 1]} (estimate)</Text>
+        <Text style={[type.caption, { marginTop: space.sm }]}>{r.pointsPerTroop.toFixed(4)} pts per T{tier} troop · power per troop {troopPowerByTier[tier - 1]} (community wiki)</Text>
         {target !== COL_PERSONAL_TARGET ? null : <View style={{ marginTop: space.sm }}><Badge label="12,000 = personal milestone" color={palette.gold} /></View>}
       </Card>
     </>
