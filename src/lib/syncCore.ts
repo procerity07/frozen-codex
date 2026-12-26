@@ -117,16 +117,38 @@ export interface Unit { t: number; v?: unknown }
 export type Units = Record<string, Unit>;
 
 /** Parts where each item is synced on its own, so two devices editing different heroes or hives don't clash. */
-const BY_ITEM = ['roster', 'hives', 'curioChoice', 'soulficeChoice', 'speedups', 'myStats', 'savedCalcs', 'cooldowns', 'bagInventory', 'wishlist', 'formations', 'relocated'] as const;
+const BY_ITEM = ['roster', 'hives', 'curioChoice', 'soulficeChoice', 'speedups', 'myStats', 'savedCalcs', 'cooldowns', 'bagInventory', 'wishlist', 'formations', 'relocated', 'armouryInventory', 'keepOverrides', 'trophies', 'eventProgress'] as const;
 
-/** Keys added to BY_ITEM in protocol 3; older data held each as one unit. */
-const BY_ITEM_V3 = ['wishlist', 'formations', 'relocated'] as const;
+/** Keys added to BY_ITEM in protocols 3 and 4; older data held each as one unit. */
+const BY_ITEM_ADDED = ['wishlist', 'formations', 'relocated', 'armouryInventory', 'keepOverrides', 'trophies', 'eventProgress'] as const;
+
+/** Lists synced one entry at a time (protocol 4): "keepGoals/<id>", with the order kept in the unit "keepGoals". */
+const LISTS = ['keepGoals', 'mailDesigns', 'armouryPlans'] as const;
+type ListKey = (typeof LISTS)[number];
+const isList = (k: string): k is ListKey => (LISTS as readonly string[]).includes(k);
+/** A list's entries with a steady id for each. Saved messages have none, so theirs comes from what they hold. */
+function listEntries(k: ListKey, v: unknown): [string, unknown][] {
+  const list = k === 'armouryPlans' ? (isMap(v) ? v.plans : null) : v;
+  if (!Array.isArray(list)) return [];
+  const used = new Set<string>();
+  return list.flatMap((x): [string, unknown][] => {
+    if (!isMap(x)) return [];
+    const own = k === 'mailDesigns' ? fingerprint([x.name, x.code]) : x.id;
+    if (typeof own !== 'string' || !own) return [];
+    let id = own;
+    for (let i = 2; used.has(id); i++) id = `${own}#${i}`;
+    used.add(id);
+    return [[id, x]];
+  });
+}
 
 /** Relocation ticks are synced one castle at a time: "relocated/<hiveId>|<castle>". */
 const TICK = '|';
 
 /** Keys whose nested lists are synced entry by entry too (e.g. each building level on its own). */
-const NESTED = ['citadel'] as const;
+const NESTED = ['citadel', 'library'] as const;
+/** The protocol each of those was first split in. */
+const NESTED_SINCE: Record<string, number> = { citadel: 2, library: 4 };
 const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** The top-level key a unit belongs to: "citadel.equipLevels/x" → "citadel". */
@@ -152,6 +174,10 @@ export function splitUnits(data: Record<string, unknown>, keys: readonly string[
       } else if (v && typeof v === 'object') {
         for (const [id, item] of Object.entries(v as Record<string, unknown>)) out[`${k}/${id}`] = item;
       }
+    } else if (isList(k)) {
+      const entries = listEntries(k, v);
+      for (const [id, x] of entries) out[`${k}/${id}`] = x;
+      out[k] = { _ids: entries.map(([id]) => id), ...(k === 'armouryPlans' && isMap(v) && v.active !== undefined ? { active: v.active } : {}) };
     } else if ((NESTED as readonly string[]).includes(k) && isMap(v)) {
       const maps: string[] = [];
       for (const [f, fv] of Object.entries(v)) {
@@ -170,6 +196,7 @@ export function joinUnits(units: Record<string, unknown>, keys: readonly string[
   const out: Record<string, unknown> = {};
   for (const k of keys) if ((BY_ITEM as readonly string[]).includes(k)) out[k] = k === 'hives' ? [] : {};
   const hives: { _order: number }[] = [];
+  const lists: Partial<Record<ListKey, Record<string, unknown>>> = {};
   const nested: [string, string, string, unknown][] = [];
   const scalarsNested: [string, string, unknown][] = [];
   for (const [u, v] of Object.entries(units)) {
@@ -178,6 +205,7 @@ export function joinUnits(units: Record<string, unknown>, keys: readonly string[
     if (slash < 0 && dot0 > 0) { scalarsNested.push([u.slice(0, dot0), u.slice(dot0 + 1), v]); continue; }
     if (slash < 0) {
       if (!keys.includes(u)) continue;
+      if (isList(u)) { lists[u] ??= {}; continue; }
       if ((NESTED as readonly string[]).includes(u) && isMap(v) && Array.isArray(v._maps)) {
         const { _maps, ...scalars } = v as Record<string, unknown> & { _maps: string[] };
         const obj: Record<string, unknown> = { ...scalars };
@@ -191,12 +219,21 @@ export function joinUnits(units: Record<string, unknown>, keys: readonly string[
     const k = u.slice(0, slash);
     if (!keys.includes(k)) continue;
     if (k === 'hives') hives.push(v as { _order: number });
+    else if (isList(k)) (lists[k] ??= {})[u.slice(slash + 1)] = v;
     else if (k === 'relocated') {
       const rest = u.slice(slash + 1); const bar = rest.indexOf(TICK);
       if (bar <= 0 || v !== true) continue;
       const m = out.relocated as Record<string, string[]>; (m[rest.slice(0, bar)] ??= []).push(rest.slice(bar + 1));
     }
     else (out[k] as Record<string, unknown>)[u.slice(slash + 1)] = v;
+  }
+  for (const [k, items] of Object.entries(lists) as [ListKey, Record<string, unknown>][]) {
+    const base = isMap(units[k]) ? (units[k] as { _ids?: unknown; active?: unknown }) : {};
+    const order = Array.isArray(base._ids) ? (base._ids as string[]) : [];
+    // In the saved order; entries another device added meanwhile go last.
+    const at = new Map(order.map((id, i) => [id, i]));
+    const list = Object.keys(items).sort((a, b) => (at.get(a) ?? order.length) - (at.get(b) ?? order.length) || (a < b ? -1 : 1)).map((id) => items[id]);
+    out[k] = k === 'armouryPlans' ? { plans: list, ...(base.active !== undefined ? { active: base.active } : {}) } : list;
   }
   for (const [k, f, v] of scalarsNested) {
     if (keys.includes(k) && isMap(out[k])) (out[k] as Record<string, unknown>)[f] = v;
@@ -244,8 +281,9 @@ export function stampLocal(current: Record<string, unknown>, seen: Record<string
 }
 
 /** Version of the synced data format. 1 = whole Citadel in one unit (app 2.0.0-2.0.2); 2 = Citadel split into
- *  single settings and entries; 3 = wish list, saved marches and relocation ticks split per item. Older data is converted on reading, keeping each value's change time. */
-export const SYNC_PROTOCOL = 3;
+ *  single settings and entries; 3 = wish list, saved marches and relocation ticks split per item;
+ *  4 = the guide library, goals, saved messages, Armoury plans and counts, own costs, achievements and event scores split per item. Older data is converted on reading, keeping each value's change time. */
+export const SYNC_PROTOCOL = 4;
 
 /** Converts units saved in an older format to the current one, keeping change times, so a newer value saved in
  *  the old format still beats an older value saved in the new one. */
@@ -255,8 +293,12 @@ export function upgradeUnits(units: Units, protocol: number): Units {
   const out: Units = {};
   const legacy: [string, Unit][] = [];
   for (const [u, r] of Object.entries(units)) {
-    if (protocol < 2 && (NESTED as readonly string[]).includes(u) && isMap(r.v)) legacy.push([u, r]);
-    else if ((BY_ITEM_V3 as readonly string[]).includes(u)) {
+    if (protocol < (NESTED_SINCE[u] ?? 0) && isMap(r.v)) legacy.push([u, r]);
+    else if (protocol < 4 && isList(u)) {
+      // Old whole list: each entry becomes its own unit with the old change time.
+      if (r.v !== undefined) for (const [k, v] of Object.entries(splitUnits({ [u]: r.v }, [u]))) if (!out[k] || r.t > out[k]!.t) out[k] = { t: r.t, v };
+    }
+    else if ((BY_ITEM_ADDED as readonly string[]).includes(u)) {
       // Old whole-map unit: each item becomes its own unit with the old change time (newer per-item units win).
       if (isMap(r.v)) for (const [k, v] of Object.entries(splitUnits({ [u]: r.v }, [u]))) if (!out[k] || r.t > out[k]!.t) out[k] = { t: r.t, v };
     } else if (!out[u] || r.t > out[u]!.t) out[u] = r;
@@ -291,7 +333,7 @@ export function stripViewPrefs(units: Units): Units {
  *  for stampLocal to treat as edits. */
 export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: boolean }>, current: Record<string, unknown>, editTimes: Record<string, number>, legacy: Record<string, unknown> = {}): Record<string, { f: string; t: number; keep?: boolean }> {
   const out = { ...seen };
-  for (const n of BY_ITEM_V3) {
+  for (const n of BY_ITEM_ADDED) {
     const old = seen[n];
     if (!old) continue;
     delete out[n];
@@ -301,9 +343,9 @@ export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: 
       out[u] = unchanged ? { f: fingerprint(v), t: old.t } : { f: '~', t: old.t };
     }
   }
-  for (const n of NESTED) {
+  for (const n of [...NESTED, ...LISTS]) {
     const old = seen[n];
-    // Only a record from the old format: the whole Citadel as one unit, nothing split out.
+    // Only a record from the old format: the whole Citadel (or library, or list) as one unit, nothing split out.
     if (!old || Object.keys(seen).some((k) => k !== n && unitKey(k) === n)) continue;
     for (const [u, v] of Object.entries(current)) {
       if (u !== n && unitKey(u) !== n) continue;

@@ -1,4 +1,5 @@
 /** Checks device linking: codes, keys, locking, and merging between two devices. */
+import assert from 'node:assert/strict';
 import { changeTime, unitKey, codeFromBytes, CODE_CHARS, dropOldTombstones, fingerprint, formatCode, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, SYNC_PROTOCOL, upgradeUnits, upgradeSeen, stripViewPrefs, type Units } from '../src/lib/syncCore';
 
 let passed = 0;
@@ -320,6 +321,39 @@ ok(fingerprint(hv) === fingerprint(hv2), 'switching a hive view does not count a
   const a = splitUnits({ hives: [{ id: 'h1', name: 'A', pieces: [], moved: [{ id: 'x' }] }] }, ['hives']);
   const b = splitUnits({ hives: [{ id: 'h1', name: 'A', pieces: [] }] }, ['hives']);
   ok(fingerprint(a) === fingerprint(b), 'dismissing the moves report is not a change to sync');
+}
+
+// Protocol 4: guide library, goals, saved messages and Armoury plans are synced entry by entry.
+{
+  const K = ['library', 'keepGoals', 'mailDesigns', 'armouryPlans', 'armouryInventory'];
+  type D = Record<string, unknown>;
+  const base: D = {
+    library: { bookmarks: { 'g.a/b': 1 }, progress: {}, notes: { n0: { g: 'g', text: 'old', t: 1 } }, thanks: { g: ['x'] } },
+    keepGoals: [{ id: 'z', name: 'Z' }, { id: 'a', name: 'A' }], mailDesigns: [{ name: 'M', code: 'c' }, { name: 'M', code: 'c' }],
+    armouryPlans: { plans: [{ id: 'p1', name: 'P' }], active: 'p1' }, armouryInventory: { ess: { n: 5, t: 1 } },
+  };
+  const units = (d: D, seen: Record<string, { f: string; t: number }>, now: number): Units => { const c = splitUnits(d, K); return Object.fromEntries(Object.entries(stampLocal(c, seen, now)).map(([u, r]) => [u, u in c ? { t: r.t, v: c[u] } : { t: r.t }])); };
+  const seenOf = (u: Units) => Object.fromEntries(Object.entries(u).map(([k, r]) => [k, { f: r.v === undefined ? '-' : fingerprint(r.v), t: r.t }]));
+  const same = (x: unknown, y: unknown) => { try { assert.deepStrictEqual(x, y); return true; } catch { return false; } };
+  ok(same(joinUnits(splitUnits(base, K), K), base), 'splitting and joining changes nothing, order and doubles included');
+  const shared = units(base, {}, 100); const seen = seenOf(shared);
+  const copy = () => JSON.parse(JSON.stringify(base)) as { library: { notes: D; progress: D }; keepGoals: D[]; mailDesigns: D[]; armouryPlans: { plans: D[]; active?: string } };
+  const a = copy(); a.library.notes.n1 = { g: 'g', text: 'mine', t: 2 }; a.keepGoals.push({ id: 'phone', name: 'Phone' }); a.mailDesigns.push({ name: 'New', code: 'x' }); a.armouryPlans.plans.push({ id: 'p2', name: 'Q' });
+  const b = copy(); b.library.progress.g = { p: 3 }; b.keepGoals.splice(0, 1); b.keepGoals.push({ id: 'pc', name: 'PC' }); b.mailDesigns.push({ name: 'Other', code: 'y' }); b.armouryPlans.plans[0]!.name = 'Renamed';
+  const ua = units(a as unknown as D, seen, 200), ub = units(b as unknown as D, seen, 300);
+  const m1 = joinUnits(liveValues(mergeUnits(ua, ub)), K) as unknown as typeof a, m2 = joinUnits(liveValues(mergeUnits(ub, ua)), K);
+  ok(!!m1.library.notes.n1 && !!m1.library.notes.n0 && !!m1.library.progress.g, 'a note on one device and reading progress on another are both kept');
+  ok(m1.keepGoals.map((g) => g.id).join() === 'a,pc,phone', 'goals added on two devices are both kept, a deleted one stays deleted');
+  ok(m1.mailDesigns.length === 4 && m1.armouryPlans.plans.map((p) => p.name).join() === 'Renamed,Q' && m1.armouryPlans.active === 'p1', 'saved messages and Armoury plans from both devices are kept');
+  ok(same(m1, m2), 'both devices end up with the same lists in the same order');
+  // From the previous format: nothing lost, nothing mistaken for an edit.
+  const old: Units = Object.fromEntries(['library', 'keepGoals', 'mailDesigns', 'armouryPlans', 'armouryInventory'].map((k) => [k, { t: 700, v: base[k] }]));
+  const up = upgradeUnits(old, 3);
+  ok(Object.values(up).every((u) => u.t === 700) && same(joinUnits(liveValues(up), K), base), 'data saved by the previous version arrives whole, with its change times');
+  const cur = splitUnits(base, K); const oldSeen = seenOf(old);
+  ok(Object.values(stampLocal(cur, upgradeSeen(oldSeen, cur, {}, base), 9_000)).every((r) => r.t === 700), 'updating the app is not an edit to any list');
+  const cur2 = splitUnits(a as unknown as D, K); const st2 = stampLocal(cur2, upgradeSeen(oldSeen, cur2, { 'library.notes/n1': 5_000 }, a as unknown as D), 9_000, { 'library.notes/n1': 5_000 });
+  ok(st2['library.notes/n1']!.t === 5_000 && st2['library.notes/n0']!.t <= 701, 'a note written just before the update is still sent');
 }
 
 console.log(`Device link checks passed: ${passed}`);

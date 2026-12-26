@@ -26,7 +26,9 @@ async function readChannel(channel: string | undefined, file: string, label: str
   // First run: only remember where we are, don't flood issues with old posts.
   const fresh = last === '0' && label === 'official-post' ? msgs.slice(-3) : msgs;
   console.log(`${msgs.length} new message(s), reporting ${fresh.length}.`);
-  for (const m of fresh) {
+  // Posts are only marked as read once their issue exists, so a failed one is tried again next time.
+  let done = msgs[msgs.length - 1]?.id;
+  for (const [i, m] of fresh.entries()) {
     // Only real posts (type 0 default, 19 reply); skip system notices such as "channel followed" (type 12).
     if (m.type !== undefined && m.type !== 0 && m.type !== 19) continue;
     const text = [m.content, ...(m.embeds ?? []).map((e) => [e.title, e.description].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n').trim();
@@ -36,9 +38,10 @@ async function readChannel(channel: string | undefined, file: string, label: str
     if (gh && repo) {
       const r = await fetch(`https://api.github.com/repos/${repo}/issues`, { method: 'POST', headers: { Authorization: `Bearer ${gh}`, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ title: `${prefix}: ${firstLine}`, body, labels: [label] }) });
       console.log(`issue for ${m.id}: ${r.status}`);
+      if (!r.ok) { process.exitCode = 1; done = i ? fresh[i - 1]!.id : msgs[msgs.indexOf(m) - 1]?.id; break; }
     } else console.log(body);
   }
-  if (msgs.length) writeFileSync(stateFile, JSON.stringify({ lastId: msgs[msgs.length - 1]!.id }, null, 2) + '\n');
+  if (done) writeFileSync(stateFile, JSON.stringify({ lastId: done }, null, 2) + '\n');
 }
 
 void main();

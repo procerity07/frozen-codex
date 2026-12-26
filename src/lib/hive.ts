@@ -360,9 +360,14 @@ function offsets(radius: number): [number, number][] {
   return list;
 }
 
+/** A plan where more pieces than this don't fit is damaged: the rest wait to be placed by hand, because searching for a
+ *  spot for each would freeze the page. */
+const MAX_SEARCHES = 200;
+
 function placeOld(out: Hive, p: Partial<HivePiece> & { kind: PieceKind; col: number; row: number }): Hive {
   const direct = putPiece(out, p);
   if (direct) return direct;
+  if ((out.moved?.length ?? 0) + (out.stray?.length ?? 0) >= MAX_SEARCHES) return p.kind === 'member' && !p.name?.trim() ? out : { ...out, stray: [...(out.stray ?? []), { ...cleanPiece(p), reason: 'no free space nearby' }] };
   const placed = placeMoved(out, p);
   if (placed.pieces.length <= out.pieces.length) return placed; // dropped (no name) or kept aside
   // Note where it went.

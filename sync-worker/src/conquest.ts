@@ -16,8 +16,8 @@ const SECRET = /^[A-Za-z0-9_-]{20,64}$/;
 const HASH = /^[0-9a-f]{64}$/;
 const LIMIT = { settings: 4_000, signup: 2_000, draft: 120_000, pub: 120_000, live: 20_000 };
 const MAX_SIGNUPS = 300;
-/** Room a leader has for adding people by hand when members have filled the event. */
-const MAX_WITH_LEADER = 400;
+/** Room a leader has for adding people by hand when members have filled the event. More would not fit in a saved plan. */
+const MAX_WITH_LEADER = 310;
 /** Events nobody has opened or changed for 90 days are removed with their sign-ups. */
 export const CL_KEEP_DAYS = 90;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';

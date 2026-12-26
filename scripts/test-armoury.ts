@@ -239,7 +239,7 @@ t('older backups restore unchanged; new armoury data round-trips and is cleaned'
 t('device linking carries plans and inventory with the profile, not the prefs', () => {
   const plans = createPlan('p', { 'gear.Gear.Ring': { lv: 10 } }, 'p')(EMPTY_PLANS);
   const units = splitUnits({ armouryPlans: plans, armouryInventory: { 'gear:essence': { n: 3, t: 1 } }, armouryPrefs: { section: 'gear' } }, PROFILE_KEYS);
-  assert.ok('armouryPlans' in units && 'armouryInventory' in units && !('armouryPrefs' in units));
+  assert.ok('armouryPlans' in units && 'armouryInventory/gear:essence' in units && !('armouryPrefs' in units));
   assert.deepEqual((joinUnits(units, PROFILE_KEYS) as { armouryPlans: ArmouryPlans }).armouryPlans, plans);
 });
 

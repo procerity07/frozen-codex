@@ -85,9 +85,11 @@ function Designer({ draftKey }: { draftKey: string }) {
   useEffect(() => {
     let on = true;
     AsyncStorage.getItem(draftKey).then((v) => {
-      const o = v ? (JSON.parse(v) as { code?: unknown; name?: unknown }) : null;
+      const o = v ? (JSON.parse(v) as { code?: unknown; text?: unknown; name?: unknown }) : null;
       if (!on || typeof o?.code !== 'string') return;
-      const back = parseMessage(o.code);
+      // Text with a tag the game doesn't know (or something like "< 100k") can't be read as formatting: keep it as typed.
+      let back: Draft;
+      try { back = parseMessage(o.code); } catch { const text = typeof o.text === 'string' ? o.text : o.code; back = { text, ink: Array.from({ length: text.length }, () => ({})) }; }
       setDraft((cur) => (cur.text ? cur : back));
       if (typeof o.name === 'string') setName(o.name);
     }).catch(() => undefined).finally(() => { if (on) setRestored(true); });
@@ -95,7 +97,7 @@ function Designer({ draftKey }: { draftKey: string }) {
   }, [draftKey]);
   useEffect(() => {
     if (!restored) return;
-    const t = setTimeout(() => { (d.text ? AsyncStorage.setItem(draftKey, JSON.stringify({ code: stored, name })) : AsyncStorage.removeItem(draftKey)).catch(() => undefined); }, 300);
+    const t = setTimeout(() => { (d.text ? AsyncStorage.setItem(draftKey, JSON.stringify({ code: stored, text: d.text, name })) : AsyncStorage.removeItem(draftKey)).catch(() => undefined); }, 300);
     return () => clearTimeout(t);
   }, [restored, draftKey, d.text, stored, name]);
   function change(next: Draft) {

@@ -29,6 +29,8 @@ jobs:
       - name: Check code sites
         run: npx tsx scripts/check-codes.ts
       - name: Read new official Discord posts (if set up)
+        # A Discord problem must not stop new gift codes from being saved below.
+        continue-on-error: true
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}

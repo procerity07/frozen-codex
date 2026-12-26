@@ -46,6 +46,13 @@ function fillEmptyDeviceLists(data: Partial<PersistedState>): void {
   const add: Record<string, unknown> = {};
   for (const k of ['reminders', 'alarms', 'allianceTimes', 'myCodes'] as const) if (empty(cur[k]) && !empty(data[k])) add[k] = data[k];
   if (Object.keys(add).length) useAppStore.setState(add as Partial<PersistedState>);
+  // A new phone hasn't been asked about notifications yet, and without them the alarms would look on but never ring.
+  if ((add.reminders || add.alarms) && Platform.OS !== 'web') {
+    ensurePermission().then((ok) => {
+      if (ok) { refreshAlarms(useLiveData.getState().events, useAppStore.getState()).catch(() => undefined); return; }
+      Alert.alert('Notifications are off', 'Your alarms and reminders are back, but they can\'t ring until you allow notifications for Frozen Codex in your phone settings.');
+    }).catch(() => undefined);
+  }
 }
 
 type BackupOption = 'link' | 'save' | 'restore' | 'advanced';
