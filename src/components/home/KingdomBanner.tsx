@@ -8,7 +8,7 @@ import { BottomSheet, Button } from '@/components/ui';
 import { memo, useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { CalendarSync, Gift, Hourglass, Pause, Pencil, Play, SlidersHorizontal } from 'lucide-react-native';
+import { CalendarSync, Hourglass, Pause, Pencil, Play, SlidersHorizontal } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/store/useAppStore';
@@ -21,7 +21,6 @@ import { motionLabel, motionWanted, toggleMotion } from '@/lib/sceneMotion';
 import { palette, radius, space, type } from '@/theme';
 import { KINGDOM_RATIO } from './kingdomAssets';
 import { KingdomArt } from './KingdomArt';
-import { ChristmasLights, isChristmasDay } from './ChristmasLights';
 import { useKingdomPhase, useStillsPreferred } from './useKingdomClock';
 
 const NAVY = '#0A1428';
@@ -43,8 +42,6 @@ export const KingdomBanner = memo(function KingdomBanner({ onCustomise }: { onCu
   // Before the first layout, estimate the content width (window minus the desktop sidebar and gutters).
   const width = w || Math.max(320, winW - 290);
 
-  const xmas = isChristmasDay(useNow(60_000));
-  const lights = xmas ? <ChristmasLights count={desktop ? 22 : 12} motion={motion} /> : null;
   const art = <KingdomArt phase={phase} motion={motion} instant={reduced} onPlaying={setPlaying} onFailed={() => setFailed(true)} />;
   // One discreet menu for the secondary controls: Customise Home, Edit castle, scenery motion and the tour.
   const [menu, setMenu] = useState(false);
@@ -76,7 +73,6 @@ export const KingdomBanner = memo(function KingdomBanner({ onCustomise }: { onCu
       <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ minHeight: h, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: GOLD_BORDER, backgroundColor: NAVY, marginBottom: space.md, justifyContent: 'center' }}>
         {art}
         <Fade dir="x" />
-        {lights}
         <View style={{ maxWidth: '55%', minWidth: 280, paddingHorizontal: space.xl, paddingVertical: space.lg }}><Copy big /></View>
         {toggle}
       </View>
@@ -88,7 +84,6 @@ export const KingdomBanner = memo(function KingdomBanner({ onCustomise }: { onCu
       <View style={{ width: '100%', aspectRatio: KINGDOM_RATIO / 1.2, minHeight: 120, maxHeight: 180 }}>
         {art}
         <Fade dir="y" />
-        {lights}
         {toggle}
       </View>
       <View style={{ paddingHorizontal: space.md, paddingBottom: space.md, marginTop: -space.sm }}><Copy /></View>
@@ -118,24 +113,17 @@ function Copy({ big }: { big?: boolean }) {
   const s = useAppStore(useShallow((x) => ({ name: x.realm?.lordName?.trim() || x.profiles.find((p) => p.id === x.activeProfile)?.name, citadel: x.citadel, troopFocus: x.troopFocus, anchor: x.aceLordAnchorWeek, realm: x.realm?.number, heroes: Object.keys(x.roster ?? {}).length, confirmed: x.cycleConfirmed })));
   const day = useNow(60_000);
   const returning = !!s.citadel?.levelSet || s.heroes > 0;
-  const base = welcome({ name: s.name, citadelLevel: s.citadel?.from, citadelSet: s.citadel?.levelSet, troopFocus: s.troopFocus, cycle: s.confirmed ? cycleForDate(day, s.anchor) : undefined, hour: day.getHours(), realm: s.realm, returning });
-  // Christmas Day: the greeting becomes a Christmas wish (the rest of the banner is unchanged).
-  const xmas = isChristmasDay(day);
-  const w = xmas ? (base.heading ? { ...base, greeting: 'MERRY CHRISTMAS' } : { ...base, greeting: 'Merry Christmas from Frozen Codex' }) : base;
+  const w = welcome({ name: s.name, citadelLevel: s.citadel?.from, citadelSet: s.citadel?.levelSet, troopFocus: s.troopFocus, cycle: s.confirmed ? cycleForDate(day, s.anchor) : undefined, hour: day.getHours(), realm: s.realm, returning });
   return (
     <View style={{ gap: 4 }}>
       {w.heading ? (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            {xmas ? <Gift size={13} color={palette.gold} /> : null}
-            <Text style={[type.caption, { color: palette.gold, letterSpacing: 3, fontWeight: '700' }]}>{w.greeting}</Text>
-          </View>
+          <Text style={[type.caption, { color: palette.gold, letterSpacing: 3, fontWeight: '700' }]}>{w.greeting}</Text>
           <Text accessibilityRole="header" style={{ fontFamily: 'Cinzel_700Bold', color: IVORY, fontSize: big ? 38 : 28, lineHeight: big ? 46 : 34 }}>{w.heading}</Text>
         </>
       ) : (
         <Text accessibilityRole="header" style={{ fontFamily: 'Cinzel_700Bold', color: IVORY, fontSize: big ? 30 : 22, lineHeight: big ? 38 : 30 }}>{w.greeting}</Text>
       )}
-      {xmas ? <Text style={[type.body, { color: IVORY }]}>Wishing you and your alliance a very merry Christmas. Thank you for being part of the kingdom this year.</Text> : null}
       {w.meta.length ? <Text style={[type.body, { color: palette.text, opacity: 0.92 }]}>{w.meta.join('  ·  ')}</Text> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: space.md }}>
         <ResetLine />
