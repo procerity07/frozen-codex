@@ -4,6 +4,7 @@ import { EMPTY_PREFS, type CodexPrefs } from '@/lib/codex';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { onOtherTabChange } from '@/lib/otherTabs';
 import type { TroopFocus } from '@/types/game';
 import type { RosterEntry } from '@/lib/roster';
 import type { Reminder } from '@/lib/reminders';
@@ -532,6 +533,9 @@ export const useAppStore = create<AppState>()(
     },
   ),
 );
+
+// Website: a change made in another tab is loaded here, so an older copy in this tab never replaces it.
+onOtherTabChange('frozen-codex-profile', (v) => { if (v) void useAppStore.persist.rehydrate(); });
 
 /** What a backup holds: this profile's data plus the device settings, without the other profiles. */
 export function selectPersisted(s: AppState): PersistedState {

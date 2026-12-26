@@ -7,6 +7,7 @@ import Constants from 'expo-constants';
 import { uuid } from 'expo-modules-core';
 import { AppState, Platform } from 'react-native';
 import { heroes } from '@/data/seed';
+import { inOneTab, oneTabAtATime, onOtherTabChange } from '@/lib/otherTabs';
 import { BACKUP_SCHEMA, validateBackup } from '@/lib/backupSchema';
 import { SYNC_PROTOCOL, upgradeSeen, upgradeUnits, unitKey, codeFromBytes, dropOldTombstones, fingerprint, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '@/lib/syncCore';
 import { saveRecovery } from '@/services/backup';
@@ -54,6 +55,9 @@ async function saveLink(l: LinkInfo | null) {
   if (l) await AsyncStorage.setItem(LINK_KEY, JSON.stringify(l)); else await AsyncStorage.removeItem(LINK_KEY);
   emit();
 }
+
+// Website: linking, unlinking or syncing in another tab counts here too.
+onOtherTabChange(LINK_KEY, (v) => { try { cached = v ? (JSON.parse(v) as LinkInfo) : null; emit(); } catch { /* keep the copy in use */ } });
 
 /** 16 random bytes from the system's secure random source. */
 function randomBytes(n: number): Uint8Array {
@@ -260,7 +264,7 @@ async function applyMerged(merged: Units, profileId: string, before: string): Pr
 /** Linking, joining, syncing and unlinking all run one at a time through this queue. */
 let chain: Promise<unknown> = Promise.resolve();
 function serial<T>(fn: () => Promise<T>): Promise<T> {
-  const p = chain.then(fn);
+  const p = chain.then(() => oneTabAtATime('frozen-codex-sync-run', fn));
   chain = p.catch(() => undefined);
   return p;
 }
@@ -419,6 +423,13 @@ let started = false;
 export function startAutoSync(): void {
   if (started || !syncAvailable()) return;
   started = true;
+  // Website: one tab does the syncing for all of them; when it is closed, the next one carries on from what it saved.
+  inOneTab('frozen-codex-sync', (web) => {
+    if (web) { cached = undefined; edits = null; editsLoaded = false; editsLoading = null; }
+    runAutoSync();
+  });
+}
+function runAutoSync(): void {
   loadEdits().catch(() => undefined);
   // Pending edit times are written as soon as the app goes to the background.
   AppState.addEventListener('change', (s) => { if (s !== 'active' && editsDirty) flushEdits().catch(() => undefined); });

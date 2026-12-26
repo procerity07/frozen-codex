@@ -10,11 +10,18 @@ const skip = path.resolve(__dirname, 'src/i18n') + path.sep;
 // Web: expo-sqlite runs SQLite as WebAssembly.
 config.resolver.assetExts.push('wasm');
 
+// Web: lets several tabs be open at once (each gets its own copy of the game data).
+const tabVfs = path.resolve(__dirname, 'src/db/webTabVfs.js');
+const sqliteWeb = path.join('expo-sqlite', 'web') + path.sep;
+
 const upstream = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const from = context.originModulePath || '';
   if (moduleName === 'react-native' && !from.startsWith(skip) && appDirs.some((d) => from.startsWith(d))) {
     return { type: 'sourceFile', filePath: shim };
+  }
+  if (moduleName === './wa-sqlite/AccessHandlePoolVFS' && from.includes(sqliteWeb)) {
+    return { type: 'sourceFile', filePath: tabVfs };
   }
   return upstream ? upstream(context, moduleName, platform) : context.resolveRequest(context, moduleName, platform);
 };

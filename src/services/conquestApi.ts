@@ -6,6 +6,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { create } from 'zustand';
+import { onOtherTabChange } from '@/lib/otherTabs';
 import { cleanSignup, type Entry, type Live, type Plan, type Settings, type Signup } from '@/lib/conquest';
 
 const extra = Constants.expoConfig?.extra as { syncUrl?: string; conquestUrl?: string } | undefined;
@@ -107,17 +108,19 @@ interface ConquestState {
 const save = (s: Pick<ConquestState, 'lead' | 'mine' | 'last'>) => { AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => undefined); };
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
+/** Reads the saved copy, keeping only entries in the right shape. */
+function parse(text: string | null): Pick<ConquestState, 'lead' | 'mine' | 'last'> {
+  const raw = JSON.parse(text ?? '{}');
+  const pick = <T,>(o: unknown, ok: (v: Record<string, unknown>) => boolean) => (isObj(o) ? Object.fromEntries(Object.entries(o).filter(([k, v]) => /^[A-Za-z0-9]{6}$/.test(k) && isObj(v) && ok(v))) as T : ({} as T));
+  return { lead: pick(raw.lead, (v) => typeof v.key === 'string'), mine: pick(raw.mine, (v) => typeof v.sid === 'string'), last: isObj(raw.last) ? (raw.last as Partial<Signup>) : null };
+}
+
 export const useConquest = create<ConquestState>((set, get) => ({
   loaded: false, lead: {}, mine: {}, last: null,
   load: async () => {
     if (get().loaded) return;
     try {
-      const raw = JSON.parse((await AsyncStorage.getItem(KEY)) ?? '{}');
-      const pick = <T,>(o: unknown, ok: (v: Record<string, unknown>) => boolean) => (isObj(o) ? Object.fromEntries(Object.entries(o).filter(([k, v]) => /^[A-Za-z0-9]{6}$/.test(k) && isObj(v) && ok(v))) as T : ({} as T));
-      set({
-        lead: pick(raw.lead, (v) => typeof v.key === 'string'), mine: pick(raw.mine, (v) => typeof v.sid === 'string'),
-        last: isObj(raw.last) ? (raw.last as Partial<Signup>) : null, loaded: true,
-      });
+      set({ ...parse(await AsyncStorage.getItem(KEY)), loaded: true });
     } catch { set({ loaded: true }); }
   },
   rememberLead: (id, key, r) => { const lead = { ...get().lead, [id]: { ...r, key } }; set({ lead }); save({ ...get(), lead }); },
@@ -125,3 +128,6 @@ export const useConquest = create<ConquestState>((set, get) => ({
   forget: (id) => { const lead = { ...get().lead }; const mine = { ...get().mine }; delete lead[id]; delete mine[id]; set({ lead, mine }); save({ ...get(), lead, mine }); },
   setLast: (s) => { const last = { ...s, shifts: [false, false] as [boolean, boolean], ready: [false, false] as [boolean, boolean] }; set({ last }); save({ ...get(), last }); },
 }));
+
+// Website: events saved in another tab are kept, not replaced by this tab's older list.
+onOtherTabChange(KEY, (v) => { try { useConquest.setState(parse(v)); } catch { /* keep this tab's list */ } });
