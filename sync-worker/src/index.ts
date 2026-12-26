@@ -4,12 +4,9 @@
  * blob is encrypted on the device, so this server never sees a name, a key or readable game data.
  */
 import { cleanConquest, handleConquest } from './conquest';
+import { allowed, caller, type Limits } from './limits';
 
-interface Env {
-  DB: D1Database;
-  /** Optional Cloudflare rate-limit binding (see wrangler.toml). Without it the worker still runs, just unlimited. */
-  WRITE_LIMITER?: { limit(o: { key: string }): Promise<{ success: boolean }> };
-}
+interface Env extends Limits { DB: D1Database }
 
 const MAX_BYTES = 1_000_000;
 /** Links no device has read or saved for a year are removed. */
@@ -31,6 +28,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const path = new URL(req.url).pathname;
+    if (!(await allowed(env.READ_LIMITER, caller(req)))) return json({ error: 'slow down' }, 429);
     if (path === '/v1/cl' || path.startsWith('/v1/cl/')) return handleConquest(req, env, path, json);
     const m = path.match(/^\/v1\/box\/([^/]+)$/);
     if (!m) return json({ error: 'not found' }, 404);
@@ -47,16 +45,14 @@ export default {
     }
 
     if (req.method === 'DELETE') {
+      if (!(await allowed(env.WRITE_LIMITER, caller(req)))) return json({ error: 'slow down' }, 429);
       await env.DB.prepare('DELETE FROM boxes WHERE id = ?').bind(id).run();
       return new Response(null, { status: 204, headers: cors });
     }
 
     if (req.method === 'PUT') {
       // Writes (which can create new rows) are limited per address, so one client can't fill the database.
-      if (env.WRITE_LIMITER) {
-        const ip = req.headers.get('CF-Connecting-IP') ?? 'unknown';
-        if (!(await env.WRITE_LIMITER.limit({ key: ip })).success) return json({ error: 'slow down' }, 429);
-      }
+      if (!(await allowed(env.WRITE_LIMITER, caller(req)))) return json({ error: 'slow down' }, 429);
       const declared = Number(req.headers.get('Content-Length') ?? 0);
       if (declared > MAX_BYTES) return json({ error: 'too large' }, 413);
       const text = await req.text();
@@ -70,6 +66,7 @@ export default {
       if (typeof rev !== 'number' || !Number.isSafeInteger(rev) || rev < 0 || typeof body.data !== 'string' || !body.data) return json({ error: 'bad body' }, 400);
       const proto = body.proto === undefined ? 1 : body.proto;
       if (typeof proto !== 'number' || !Number.isSafeInteger(proto) || proto < 1 || proto > 1000) return json({ error: 'bad body' }, 400);
+      if (rev === 0 && !(await allowed(env.NEW_LIMITER, caller(req)))) return json({ error: 'slow down' }, 429);
       const now = Date.now();
       // Only writes on top of the version the device last saw, so two devices never overwrite each other, and
       // never from an app older than the one that last saved (it could not read the newer format correctly).

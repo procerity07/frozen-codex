@@ -8,7 +8,7 @@ import { PlanBoard } from '@/components/conquest/PlanBoard';
 import { SignupForm } from '@/components/conquest/SignupForm';
 import { palette, space, type } from '@/theme';
 import { buildingName, fmtTroops, shiftTimes, type Signup } from '@/lib/conquest';
-import { ApiError, conquestApi, useConquest, type EventView } from '@/services/conquestApi';
+import { ApiError, acceptLeaderKey, conquestApi, useConquest, type EventView } from '@/services/conquestApi';
 
 /** One Conquest of Lords event. Leaders (with the leader key) organise; everyone else signs up and sees the plan. */
 export default function ConquestEvent() {
@@ -24,10 +24,10 @@ export default function ConquestEvent() {
 
   // A leader link (?k=…) is remembered on this device and then taken out of the address bar.
   useEffect(() => {
-    void store.load().then(() => {
+    void store.load().then(async () => {
       const k = /^[A-Za-z0-9]{20,64}/.exec(String(params.k ?? ''))?.[0];
       if (k) {
-        useConquest.getState().rememberLead(id, k, { title: 'Conquest of Lords', date: '', at: Date.now() });
+        await acceptLeaderKey(id, k);
         router.replace(`/cl/${id}`);
       }
     });

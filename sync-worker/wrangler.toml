@@ -10,10 +10,26 @@ database_id = "84b4e80c-93e0-496b-bb7d-3c24e539c8ca"
 [triggers]
 crons = ["17 3 * * *"]
 
-# Per-address limit on writes (PUT). Remove this block to run without rate limiting.
+# Per-address limits (see src/limits.ts). Remove these blocks to run without rate limiting.
 [[ratelimits]]
 name = "WRITE_LIMITER"
 namespace_id = "1001"
   [ratelimits.simple]
   limit = 30
+  period = 60
+
+# New events and new device links: these are what fill the database.
+[[ratelimits]]
+name = "NEW_LIMITER"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Every request. Loose, because a whole alliance can share one mobile network address.
+[[ratelimits]]
+name = "READ_LIMITER"
+namespace_id = "1003"
+  [ratelimits.simple]
+  limit = 600
   period = 60

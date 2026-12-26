@@ -7,7 +7,7 @@ import { showMessage } from '@/components/ui/showMessage';
 import { EventSettingsForm } from '@/components/conquest/EventSettingsForm';
 import { palette, space, type } from '@/theme';
 import { DEFAULT_SETTINGS, type Settings } from '@/lib/conquest';
-import { conquestApi, useConquest } from '@/services/conquestApi';
+import { acceptLeaderKey, conquestApi, useConquest } from '@/services/conquestApi';
 
 /** Finds an event id (and leader key) in a pasted link or message, or a bare id. */
 function readLink(t: string): { id: string; key?: string } | null {
@@ -31,10 +31,10 @@ export default function ConquestHome() {
       router.push(`/cl/${r.id}`);
     } catch (e) { showMessage("Couldn't create the event", (e as Error).message); } finally { setBusy(false); }
   };
-  const open = () => {
+  const open = async () => {
     const r = readLink(link);
     if (!r) { showMessage('Not a planner link', 'Paste the whole link your organiser shared, for example frozen-codex.pages.dev/cl/7Kq2Ab.'); return; }
-    if (r.key) rememberLead(r.id, r.key, { title: 'Conquest of Lords', date: '', at: Date.now() });
+    if (r.key) await acceptLeaderKey(r.id, r.key);
     router.push(`/cl/${r.id}`);
   };
   const row = (id: string, title: string, sub: string) => (
@@ -72,7 +72,7 @@ export default function ConquestHome() {
         <Card style={{ gap: space.sm }}>
           <Text style={type.heading}>Got a link?</Text>
           <Field label="Paste the planner link" value={link} onChangeText={setLink} placeholder="frozen-codex.pages.dev/cl/…" autoCapitalize="none" autoCorrect={false} />
-          <Button variant="secondary" label="Open" onPress={open} disabled={!link.trim()} />
+          <Button variant="secondary" label="Open" onPress={() => { void open(); }} disabled={!link.trim()} />
         </Card>
         {leading.length ? <View style={{ gap: space.sm }}><SectionHeader title="Events you lead" />{leading.map(([id, r]) => row(id, r.title || 'Conquest of Lords', r.date || 'Leader'))}</View> : null}
         {joined.length ? <View style={{ gap: space.sm }}><SectionHeader title="Events you signed up to" />{joined.map(([id, r]) => row(id, r.title || 'Conquest of Lords', r.date || ''))}</View> : null}

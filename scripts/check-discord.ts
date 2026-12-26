@@ -10,7 +10,7 @@ interface Msg { id: string; type?: number; webhook_id?: string; timestamp: strin
 
 async function main() {
   await readChannel(process.env.DISCORD_CHANNEL_ID, 'discord-last.json', 'official-post', 'Official post');
-  await readChannel(process.env.DISCORD_DROP_CHANNEL_ID, 'discord-drop-last.json', 'submission', 'Player submission');
+  // Player submissions are never copied here: these issues are public, and players send them to the app maker only.
 }
 
 async function readChannel(channel: string | undefined, file: string, label: string, prefix: string) {

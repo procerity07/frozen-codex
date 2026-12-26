@@ -26,10 +26,12 @@ jobs:
     timeout-minutes: 45
     env:
       EXPO_NO_TELEMETRY: '1'
-      # Optional: with this repository secret set, every release is also sent to installed apps over the air.
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      # Optional: with this repository secret set, each release's player notes are posted to Discord #release-notes.
-      DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+      # Only whether each optional secret is set. The secrets themselves go to the one step that uses them, so
+      # nothing else (such as a package's install script) can read them.
+      # EXPO_TOKEN: every release is also sent to installed apps over the air.
+      HAS_EXPO_TOKEN: ${{ secrets.EXPO_TOKEN != '' }}
+      # DISCORD_RELEASE_WEBHOOK: each release's player notes are posted to Discord #release-notes.
+      HAS_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK != '' }}
 
     steps:
       - name: Free runner disk space for NDK & New Architecture C++ build
@@ -184,8 +186,10 @@ jobs:
       - name: Post the release note to Discord (#release-notes)
         # Only player-facing Release-Note lines are posted; anything that looks confidential is dropped
         # (scripts/discord-release-post.ts). Skipped when nothing is for players or the webhook isn't set.
-        if: github.ref == 'refs/heads/main' && steps.publish.outputs.version != '' && env.DISCORD_RELEASE_WEBHOOK != ''
+        if: github.ref == 'refs/heads/main' && steps.publish.outputs.version != '' && env.HAS_RELEASE_WEBHOOK == 'true'
         continue-on-error: true
+        env:
+          DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
         run: |
           npx tsx scripts/discord-release-post.ts "${{ steps.publish.outputs.previous }}" "${{ steps.publish.outputs.version }}" > discord-post.json
           if [ -s discord-post.json ]; then
@@ -196,10 +200,12 @@ jobs:
           fi
 
       - name: Send the new code to installed apps (over the air)
-        if: github.ref == 'refs/heads/main' && env.EXPO_TOKEN != ''
+        if: github.ref == 'refs/heads/main' && env.HAS_EXPO_TOKEN == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           # Apps on the same major.minor version get this code the next time they open, without a new APK.
-          npx -y eas-cli@latest update --channel production --environment production --platform android \
+          npx -y eas-cli@28.5.0 update --channel production --environment production --platform android \
             --message "v${{ steps.version.outputs.version }}" --non-interactive
 
       - name: Keep only the 5 newest releases

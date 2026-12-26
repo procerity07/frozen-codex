@@ -495,9 +495,14 @@ export function exportCode(h: Hive): string {
     ...(h.terrain?.length ? { tr: h.terrain.map((x) => [x.name, x.col0, x.row0, x.col1, x.row1]) } : {}) });
 }
 
+/** Far more than a full 100-member plan needs; bigger codes would freeze the page. */
+const MAX_CODE = 200_000;
+const MAX_CODE_PIECES = 2_000;
+
 /** Reads a shared code (tile codes and first-version square codes). Throws a readable error when invalid. */
 export function importCode(text: string, id: string): Hive {
   const t = text.trim();
+  if (t.length > MAX_CODE) throw new Error('This code is too big for a hive plan.');
   const i2 = t.indexOf(PREFIX2);
   const i1 = t.indexOf(PREFIX1);
   if (i2 < 0 && i1 < 0) throw new Error('This is not a hive plan code.');
@@ -515,6 +520,7 @@ export function importCode(text: string, id: string): Hive {
     const cells = Array.from({ length: cols * rows }, (_, i) => ({ kind: old[grid[i] ?? '.'] ?? 'empty', name: names[i], color: colors[i] }));
     return migrateHive({ id, name: raw.n, cols, rows, cells, ref: raw.ref, yDown: raw.yd, members: raw.l, legend: raw.lg, outpostTiles: raw.ot });
   }
+  if ([raw.p, raw.s, raw.o, raw.tr].some((l) => Array.isArray(l) && l.length > MAX_CODE_PIECES)) throw new Error('This code has too many pieces for a hive plan.');
   const pieces = (Array.isArray(raw.p) ? raw.p : []).map((x) => {
     const a = Array.isArray(x) ? x : [];
     return { kind: FROM_CODE[String(a[0])], col: Number(a[1]), row: Number(a[2]), name: typeof a[3] === 'string' ? a[3] : undefined, color: a[4] || undefined };
