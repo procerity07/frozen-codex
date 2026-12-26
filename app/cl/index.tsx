@@ -9,9 +9,9 @@ import { palette, space, type } from '@/theme';
 import { DEFAULT_SETTINGS, type Settings } from '@/lib/conquest';
 import { conquestApi, useConquest } from '@/services/conquestApi';
 
-/** Finds an event id (and leader key) in a pasted link, or a bare id. */
+/** Finds an event id (and leader key) in a pasted link or message, or a bare id. */
 function readLink(t: string): { id: string; key?: string } | null {
-  const m = t.trim().match(/(?:\/cl\/)?([A-Za-z0-9]{6})(?:\?k=([A-Za-z0-9_-]{20,64}))?\s*$/);
+  const m = t.match(/\/cl\/([A-Za-z0-9]{6})(?![A-Za-z0-9])(?:\?k=([A-Za-z0-9_-]{20,64}))?/) ?? t.trim().match(/^([A-Za-z0-9]{6})(?:\?k=([A-Za-z0-9_-]{20,64}))?$/);
   return m ? { id: m[1]!, key: m[2] } : null;
 }
 

@@ -1,9 +1,11 @@
 /**
  * Website only, used by the SQLite worker in place of expo-sqlite's own file store (see metro.config.js).
  * A browser lets one tab at a time open the database files, so each open tab uses its own copy: the first tab
- * the normal one, others a numbered copy that is reused later. It holds game data; progress is saved elsewhere.
+ * the normal one, others a numbered copy that is reused later. Where the browser allows no files (some private
+ * windows), the copy is kept in memory. It holds game data; progress is saved elsewhere.
  */
 import { AccessHandlePoolVFS as Base } from '../../node_modules/expo-sqlite/web/wa-sqlite/AccessHandlePoolVFS.js';
+import { MemoryVFS } from '../../node_modules/expo-sqlite/web/wa-sqlite/MemoryVFS.js';
 
 const MAX_TABS = 20;
 /** Long enough for a tab that is just being reloaded or closed to let go of the main copy. */
@@ -25,7 +27,6 @@ async function hold(name, wait) {
 
 export class AccessHandlePoolVFS extends Base {
   static async create(name, module) {
-    let last;
     for (let i = 1; i <= MAX_TABS; i++) {
       const folder = i === 1 ? name : `${name}-tab${i}`;
       const release = await hold(`frozen-codex-db-${i}`, i === 1 ? WAIT_MS : 0);
@@ -37,13 +38,12 @@ export class AccessHandlePoolVFS extends Base {
         await vfs.isReady();
         return vfs;
       } catch (e) {
-        last = e;
         await vfs.close();
-        // Only "another tab has these files" moves on to the next copy; any other problem is reported.
-        if (e?.name !== 'NoModificationAllowedError') throw e;
+        // Only "another tab has these files" moves on to the next copy; otherwise files can't be used here.
+        if (e?.name !== 'NoModificationAllowedError') break;
       }
     }
-    throw last ?? new Error('Too many Frozen Codex tabs are open. Close one and try again.');
+    return MemoryVFS.create(name, module);
   }
 
   async close() {

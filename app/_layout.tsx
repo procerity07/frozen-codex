@@ -12,7 +12,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import { getDb } from '@/db/client';
-import { useAppStore } from '@/store/useAppStore';
+import { profileUnreadable, useAppStore } from '@/store/useAppStore';
 import { palette, space, type } from '@/theme';
 import { Button } from '@/components/ui';
 import { Home } from 'lucide-react-native';
@@ -232,7 +232,7 @@ export default function RootLayout() {
 /** Resolves once the saved profile has loaded, so first-run setup never flashes for existing users. */
 function waitForProfile(): Promise<void> {
   if (useAppStore.persist.hasHydrated()) return Promise.resolve();
-  return new Promise((resolve) => {
+  return Promise.race([profileUnreadable, new Promise<void>((resolve) => {
     const unsub = useAppStore.persist.onFinishHydration(() => { unsub(); resolve(); });
-  });
+  })]);
 }

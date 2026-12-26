@@ -525,6 +525,7 @@ export const useAppStore = create<AppState>()(
         return st as AppState;
       },
       storage: createJSONStorage(() => AsyncStorage),
+      onRehydrateStorage: () => (_state, error) => { if (error && typeof document !== 'undefined') void openWithoutSaved(); },
       partialize: (s) => {
         const out: Record<string, unknown> = {};
         for (const k of Object.keys(defaultState) as (keyof PersistedState)[]) out[k] = s[k];
@@ -536,6 +537,19 @@ export const useAppStore = create<AppState>()(
 
 // Website: a change made in another tab is loaded here, so an older copy in this tab never replaces it.
 onOtherTabChange('frozen-codex-profile', (v) => { if (v) void useAppStore.persist.rehydrate(); });
+
+// Website: when the browser blocks saved data, or the saved copy is damaged, the site still opens instead of loading
+// forever. A damaged copy is set aside first, so the next change doesn't replace the only one.
+let savedUnreadable: () => void = () => undefined;
+/** Resolves if the saved profile can't be read (website only). */
+export const profileUnreadable = new Promise<void>((resolve) => { savedUnreadable = resolve; });
+async function openWithoutSaved() {
+  try {
+    const raw = await AsyncStorage.getItem('frozen-codex-profile');
+    if (raw) await AsyncStorage.setItem('frozen-codex-profile-damaged', raw);
+  } catch { /* saved data is blocked: nothing to set aside */ }
+  savedUnreadable();
+}
 
 /** What a backup holds: this profile's data plus the device settings, without the other profiles. */
 export function selectPersisted(s: AppState): PersistedState {
