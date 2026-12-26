@@ -72,7 +72,7 @@ export function parseMessage(source: string): Draft {
 
 /** The draft with any tags typed into its text read as formatting (on top of the styling already applied). */
 export function absorbTags(d: Draft): Draft {
-  return d.text.includes('<') ? parseMessage(encode(d, 'Mail')) : d;
+  return d.text.includes('<') ? parseMessage(encode(d, 'Bulletin')) : d;
 }
 
 export function edit(d: Draft, text: string, range?: { start: number; end: number }, forward = false): Draft {
@@ -126,7 +126,8 @@ export function encode(d: Draft, dest: Destination, spaced = false): string {
   return runs(source)
     .map(({ text, ink }) => {
       if (dest === 'Discord') return ink.bold || ink.heading ? text.replace(/\S(?:[^\n]*\S)?/g, '**$&**') : text;
-      let s = text.replace(/\n/g, '<br>');
+      // Alliance mail rejects <br> ("invalid character"), so it gets normal line breaks.
+      let s = dest === 'Mail' ? text : text.replace(/\n/g, '<br>');
       const sp = spaced ? ' ' : '';
       if (ink.color) s = '<color' + (spaced ? ' ' : '=') + ink.color + '>' + s + '</color>';
       if (ink.bold) s = '<b' + sp + '>' + s + '</b' + sp + '>';

@@ -3,21 +3,25 @@ import { absorbTags, gameLength, hasMassMention, edit, encode, fillFields, parse
 import { validateBackup } from '../src/lib/backupSchema';
 import { heroes } from '../src/data/seed';
 
-const mail = (text: ReturnType<typeof parseMessage>) => encode(text, 'Mail');
+const code = (text: ReturnType<typeof parseMessage>) => encode(text, 'Bulletin');
 const original = '<style h3><color #00FF00>Shield</color ></style><br><b>{TIME}</b>';
 const template = parseMessage(original);
 const filled = fillFields(template, { '{TIME}': '18:00 UTC' });
-assert.equal(mail(filled), '<style h3><color=#00FF00>Shield</color></style><br><b>18:00 UTC</b>');
+assert.equal(code(filled), '<style h3><color=#00FF00>Shield</color></style><br><b>18:00 UTC</b>');
+// Alliance mail rejects <br>: it gets normal line breaks, also inside styled text, and reads back the same.
+assert.equal(encode(filled, 'Mail', true), '<style h3><color #00FF00>Shield</color></style>\n<b >18:00 UTC</b >');
+assert.equal(encode(parseMessage('<b>a<br>b</b>'), 'Mail', true), '<b >a\nb</b >');
+assert.deepEqual(parseMessage(encode(filled, 'Mail', true)), filled);
 assert.equal(encode(filled, 'Chat'), 'Shield\n18:00 UTC');
 assert.equal(encode(filled, 'Discord'), '**Shield**\n**18:00 UTC**');
 assert.equal(encode(filled, 'Plain'), filled.text);
 assert.equal(encode(template, 'Bulletin', true), original.replace('</color >', '</color>').replace('<b>', '<b >').replace('</b>', '</b >'));
-assert.equal(mail(edit(parseMessage('<b>Hi</b>'), 'Hi!')), '<b>Hi!</b>');
+assert.equal(code(edit(parseMessage('<b>Hi</b>'), 'Hi!')), '<b>Hi!</b>');
 for (const bad of ['<color=#000>bad</color>', '<script>', 'x</b>'])
   assert.throws(() => parseMessage(bad));
 // Forgiving like the game: an open tag runs to the end; closing tags out of order still work.
-assert.equal(mail(parseMessage('<b>x')), '<b>x</b>');
-assert.equal(mail(parseMessage('<b><style h3>x</b></style>')), '<style h3><b>x</b></style>');
+assert.equal(code(parseMessage('<b>x')), '<b>x</b>');
+assert.equal(code(parseMessage('<b><style h3>x</b></style>')), '<style h3><b>x</b></style>');
 // Every tag in the community formatting guide reads and saves.
 for (const ok of [
   '<color #FFFFFF>Please pay attention to</color><color #FF000B>THIS PLAYER!',
@@ -43,11 +47,11 @@ assert.throws(() => absorbTags({ text: 'a <blink>b', ink: [] }), /does not know 
 assert.equal(gameLength('Привет'), 12);
 assert.ok(splitMessage(parseMessage('Привет мир Привет мир'), 14, (x) => encode(x, 'Plain'), gameLength).every((p) => gameLength(p) <= 14));
 const long = parseMessage('<b>Shield now 🛡️<br>Hold until midnight</b>');
-const parts = splitMessage(long, 20, mail);
+const parts = splitMessage(long, 20, code);
 assert.ok(parts.length > 1 && parts.every((s) => s.length <= 20));
 assert.equal(parts.map((s) => parseMessage(s).text).join(''), long.text);
-assert.deepEqual(splitMessage(long, 4, mail), []);
-const mailDesigns = [{ name: 'Reminder', code: mail(template) }];
+assert.deepEqual(splitMessage(long, 4, code), []);
+const mailDesigns = [{ name: 'Reminder', code: code(template) }];
 const profile = {
   mailDesigns,
   troopFocus: 'All',
@@ -75,20 +79,20 @@ for (const n of [4, 20, 40, 80, 120]) {
 for (const unit of ['👩🏽‍🚀', '🇬🇧', 'é', '守', '👨‍👩‍👧‍👦', '🏳️‍🌈']) {
   const d = parseMessage('<b>' + unit.repeat(5) + '</b>');
   assert.deepEqual(
-    splitMessage(d, 7 + unit.length * 2, mail).map((x) => parseMessage(x).text),
+    splitMessage(d, 7 + unit.length * 2, code).map((x) => parseMessage(x).text),
     [unit + unit, unit + unit, unit],
   );
-  assert.deepEqual(splitMessage(d, 6 + unit.length, mail), []);
+  assert.deepEqual(splitMessage(d, 6 + unit.length, code), []);
 }
 assert.equal(
   encode(parseMessage('<b><color=#ff0000>Red</color><color=#00ff00>Green</color></b>'), 'Discord'),
   '**RedGreen**',
 );
 const aa = parseMessage('<b>A</b>A');
-assert.equal(mail(edit(aa, 'A', { start: 0, end: 1 })), 'A');
-assert.equal(mail(edit(aa, 'A', { start: 1, end: 2 })), '<b>A</b>');
-assert.equal(mail(edit(aa, 'A', { start: 1, end: 1 })), 'A');
-assert.equal(mail(edit(aa, 'A', { start: 1, end: 1 }, true)), '<b>A</b>');
+assert.equal(code(edit(aa, 'A', { start: 0, end: 1 })), 'A');
+assert.equal(code(edit(aa, 'A', { start: 1, end: 2 })), '<b>A</b>');
+assert.equal(code(edit(aa, 'A', { start: 1, end: 1 })), 'A');
+assert.equal(code(edit(aa, 'A', { start: 1, end: 1 }, true)), '<b>A</b>');
 assert.ok(hasMassMention('@everyone!') && hasMassMention('Rally @here'));
 assert.ok(!hasMassMention('Meet @hereafter'));
 console.log('Boundary, grapheme, emphasis, selection and mention checks passed');

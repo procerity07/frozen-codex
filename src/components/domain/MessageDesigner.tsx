@@ -57,7 +57,7 @@ function Designer({ draftKey }: { draftKey: string }) {
   const [limits, setLimits] = useState<Partial<Record<Destination, string>>>({});
   const [values, setValues] = useState<Record<string, string>>({});
   const [custom, setCustom] = useState('');
-  const [spaced, setSpaced] = useState(false);
+  const [spacedPick, setSpaced] = useState<boolean | null>(null);
   const [inputs, setInputs] = useState({ tag: '', time: '', target: '', extra: '' });
   const selection = useRef({ start: 0, end: 0 });
   const forwardDelete = useRef(false);
@@ -65,6 +65,8 @@ function Designer({ draftKey }: { draftKey: string }) {
     future = useRef<Draft[]>([]);
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const game = dest === 'Mail' || dest === 'Bulletin';
+  // Mail starts on the spaced form (<b >), as the Conquest planner's mail does; bulletins keep the plain one.
+  const spaced = spacedPick ?? dest === 'Mail';
   const fields = [...new Set(d.text.match(/\{[A-Z][A-Z0-9_]{0,31}\}/g) ?? [])];
   // Tags typed straight into the message are read as formatting.
   let absorbed = d;
@@ -80,7 +82,7 @@ function Designer({ draftKey }: { draftKey: string }) {
   const limit = Number(limits[dest] || 0);
   const invalid = game && !!tagError;
   const parts = invalid ? [] : splitMessage(filled, limit, render, gameLength);
-  const stored = encode(absorbed, 'Mail');
+  const stored = encode(absorbed, 'Bulletin');
   // The unfinished message is kept on this device, so a reload or closed app doesn't lose it.
   const [restored, setRestored] = useState(false);
   useEffect(() => {
