@@ -981,7 +981,7 @@ export default function HivePlanner() {
         const pt = (c: number, r: number) => `${((c - r + hive.rows) * A * k).toFixed(1)},${(((c + r) * A) / 2 * k).toFixed(1)}`;
         const q4 = (c0: number, r0: number, c1: number, r1: number) => `${pt(c0, r0)} ${pt(c1, r0)} ${pt(c1, r1)} ${pt(c0, r1)}`;
         const vx = Math.max(0, view.x * k), vy = Math.max(0, view.y * k);
-        const vw = Math.min(MW - vx, Math.max(3, view.w * k)), vh = Math.min(MH - vy, Math.max(3, view.h * k));
+        const vw = Math.max(0, Math.min(MW - vx, Math.max(3, view.w * k))), vh = Math.max(0, Math.min(MH - vy, Math.max(3, view.h * k)));
         return (
           <Pressable ref={miniRef} accessibilityLabel="Map overview: tap to jump there" onPress={(e) => {
               // Position inside the overview: measured from its box on the web (locationX can be relative to a child there).
