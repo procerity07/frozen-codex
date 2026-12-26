@@ -31,7 +31,14 @@ export function usePlan(target: number) {
   return useMemo(() => roadPlan({ levels: citadelLevels, costs: buildingCosts, names: BUILDING_NAMES, citadel, buildingLevels: bl, target, bonuses, overrides }), [citadel, bl, bonuses, overrides, target]);
 }
 
+/** Starts again when the profile or its saved target changes. */
 export const RoadToNextCastle = memo(function RoadToNextCastle() {
+  const profile = useAppStore((s) => s.activeProfile);
+  const to = useAppStore((s) => s.citadel.to);
+  return <Road key={`${profile}:${to}`} />;
+});
+
+function Road() {
   const citadel = useCitadelLevel();
   const saved = useAppStore((s) => s.citadel.to);
   const min = (citadel ?? 0) + 1;
@@ -81,7 +88,7 @@ export const RoadToNextCastle = memo(function RoadToNextCastle() {
       <StepSheet step={open} onClose={() => setOpen(null)} />
     </View>
   );
-});
+}
 const stepBtn = { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: palette.border, alignItems: 'center' as const, justifyContent: 'center' as const };
 
 function StepRow({ s, n, onPress }: { s: RoadStep; n: number; onPress: () => void }) {

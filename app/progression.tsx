@@ -483,7 +483,7 @@ function DragonView({ focus, part }: { focus: TroopFocus; part: 'summary' | 'det
         {dragonExpItems.map((i) => (
           <Row key={i.name} style={{ marginBottom: space.sm }}>
             <View style={{ flex: 1 }}><Text style={type.body}>{i.name}</Text><Text style={type.caption}>{`${fmtFull(i.exp)} EXP each`}</Text></View>
-            <NumberField value={counts[i.name] ?? 0} onChange={(n) => setCounts({ ...counts, [i.name]: n })} width={100} />
+            <NumberField name={i.name} value={counts[i.name] ?? 0} onChange={(n) => setCounts({ ...counts, [i.name]: n })} width={100} />
           </Row>
         ))}
         <Stat label="Total Dragon EXP" value={fmtFull(total)} color={palette.cyan} />

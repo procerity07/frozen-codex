@@ -31,6 +31,8 @@ export function TrainingCalc() {
   const [troop, setTroop] = useState<TroopType>(focus === 'All' ? 'Infantry' : focus);
   const [tier, setTier] = useState(Number(saved.trainingUi?.tier ?? 10));
   const s = saved.training ?? {};
+  /** A copy without one value, for boxes that were emptied. */
+  const without = (o: Record<string, number>, k: string) => { const { [k]: _gone, ...rest } = o; return rest; };
   const set = (k: string, v: number) => save('training', { ...s, [k]: v });
   const costKey = (k: keyof TroopCost) => `${troop}-${tier}-${k}`;
   const per: TroopCost = { ...blankCost, ...Object.fromEntries((Object.keys(blankCost) as (keyof TroopCost)[]).map((k) => [k, saved.trainingCosts?.[costKey(k)] ?? 0])) };
@@ -72,8 +74,8 @@ export function TrainingCalc() {
       <SectionHeader title="Cost of ONE troop (before bonuses)" subtitle="From the training screen in-game" />
       <Card>
         <Text style={[type.caption, { marginBottom: space.sm, color: palette.warning }]}>Enter the cost and time for 1 troop with no speed or cost boosts active, so they are not counted twice.</Text>
-        <Row>{(['food', 'wood'] as const).map((k) => <NumberField key={k} label={LABEL[k]} value={saved.trainingCosts?.[costKey(k)]} zero onChange={(v) => setPer(k, v)} />)}</Row>
-        <Row style={{ marginTop: space.sm }}>{(['stone', 'iron'] as const).map((k) => <NumberField key={k} label={LABEL[k]} value={saved.trainingCosts?.[costKey(k)]} zero onChange={(v) => setPer(k, v)} />)}</Row>
+        <Row>{(['food', 'wood'] as const).map((k) => <NumberField key={k} label={LABEL[k]} value={saved.trainingCosts?.[costKey(k)]} zero onClear={() => save('trainingCosts', without(saved.trainingCosts ?? {}, costKey(k)))} onChange={(v) => setPer(k, v)} />)}</Row>
+        <Row style={{ marginTop: space.sm }}>{(['stone', 'iron'] as const).map((k) => <NumberField key={k} label={LABEL[k]} value={saved.trainingCosts?.[costKey(k)]} zero onClear={() => save('trainingCosts', without(saved.trainingCosts ?? {}, costKey(k)))} onChange={(v) => setPer(k, v)} />)}</Row>
         {filled && missingNote ? <Text style={[type.caption, { marginTop: space.sm, color: palette.warning }]}>{missingNote}</Text> : null}
         <View style={{ marginTop: space.sm }}><NumberField label="Training time per troop (seconds)" value={per.seconds} onChange={(v) => setPer('seconds', v)} suffix="s" /></View>
       </Card>
@@ -104,8 +106,8 @@ export function TrainingCalc() {
 
       <SectionHeader title="How many can I afford?" subtitle="Enter what you have" />
       <Card>
-        <Row>{(['haveFood', 'haveWood'] as const).map((k) => <NumberField key={k} label={k === 'haveFood' ? 'Food' : 'Wood'} value={s[k]} zero onChange={(v) => set(k, v)} />)}</Row>
-        <Row style={{ marginTop: space.sm }}>{(['haveStone', 'haveIron'] as const).map((k) => <NumberField key={k} label={k === 'haveStone' ? 'Stone' : 'Iron'} value={s[k]} zero onChange={(v) => set(k, v)} />)}</Row>
+        <Row>{(['haveFood', 'haveWood'] as const).map((k) => <NumberField key={k} label={k === 'haveFood' ? 'Food' : 'Wood'} value={s[k]} zero onClear={() => save('training', without(s, k))} onChange={(v) => set(k, v)} />)}</Row>
+        <Row style={{ marginTop: space.sm }}>{(['haveStone', 'haveIron'] as const).map((k) => <NumberField key={k} label={k === 'haveStone' ? 'Stone' : 'Iron'} value={s[k]} zero onClear={() => save('training', without(s, k))} onChange={(v) => set(k, v)} />)}</Row>
         <Text style={[type.heading, { marginTop: space.md, color: palette.success }]}>{!filled ? 'Enter the cost of one troop first' : Number.isFinite(canAfford) ? `${missing.length ? 'At most ' : ''}${fmtFull(canAfford)} ${TROOP_TIERS[troop][tier - 1]}` : missing.length ? 'Enter every resource cost to see how many you can afford' : 'No limit: with your cost cut, training uses no resources'}</Text>
         {filled && missing.length && Number.isFinite(canAfford) ? <Text style={[type.caption, { color: palette.warning }]}>Upper limit: {missing.map((k) => LABEL[k]).join(', ')} cost not entered.</Text> : null}
       </Card>

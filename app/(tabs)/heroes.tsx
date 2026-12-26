@@ -416,7 +416,7 @@ function Bonds() {
               <Text style={type.body}>T{g.tier} {g.name}</Text>
               <Text style={type.caption}>{fmtFull(g.exp)} EXP each{g.sameElementExp ? ` · ${fmtFull(g.sameElementExp)} to a same-element hero` : ''}</Text>
             </View>
-            <NumberField value={owned[g.tier] ?? 0} onChange={(n) => setOwned({ ...owned, [g.tier]: n })} width={100} />
+            <NumberField name={`Tier ${g.tier} gifts`} value={owned[g.tier] ?? 0} onChange={(n) => setOwned({ ...owned, [g.tier]: n })} width={100} />
           </Row>
         ))}
         <Text style={[type.caption, { marginTop: space.sm }]}>

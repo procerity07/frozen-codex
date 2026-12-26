@@ -227,7 +227,13 @@ function PlanTab({ id, view, entries, busy, save, edit, setEdit }: { id: string;
   const at = pick ? spotOf(plan.shifts[pick.shift], pick.id) : null;
   const move = (to: Spot) => { if (!pick) return; change(movePerson(plan, pick.shift, pick.id, to, s.capCounts)); setPick(null); haptic(); };
   const published = !!view.pub;
-  const changedSincePub = published && JSON.stringify(view.pub?.shifts) !== JSON.stringify(plan.shifts);
+  // Someone renamed or with a new troop type also needs publishing again.
+  const shown = (p?: Plan['people'][string]) => JSON.stringify(p ? [p.name, p.tag, p.troop, p.tier] : null);
+  const changedSincePub = published && (JSON.stringify(view.pub?.shifts) !== JSON.stringify(plan.shifts) || Object.keys(plan.people).some((k) => shown(plan.people[k]) !== shown(view.pub?.people[k])));
+  // "Not here" belongs to the captain it was set for: a new captain starts as here.
+  const captains = (p: Plan | null) => new Map(([0, 1] as const).flatMap((i) => (p?.shifts[i].buildings ?? []).map((b) => [absentKey(i, b.id as BuildingId), b.captain] as const)));
+  const was = captains(view.pub), now = captains(plan);
+  const absent = (view.live?.absent ?? []).filter((k) => was.get(k) === now.get(k));
 
   return (
     <View style={{ gap: space.md }}>
@@ -236,7 +242,7 @@ function PlanTab({ id, view, entries, busy, save, edit, setEdit }: { id: string;
         <Text style={type.caption}>Tap anyone to move them, make them captain or send them to reserves.</Text>
         <Row style={{ flexWrap: 'wrap' }}>
           <Button variant="gold" label={busy ? 'Saving…' : published ? 'Publish changes' : 'Publish plan'} disabled={busy} onPress={() => {
-            const go = async () => { if (await save({ draft: plan, pub: plan }, 'The plan is published. Members see it on the sign-up link.')) setEdit(null); };
+            const go = async () => { if (await save({ draft: plan, pub: plan, ...(view.live && absent.length !== view.live.absent.length ? { live: { ...view.live, absent, at: Date.now() } } : {}) }, 'The plan is published. Members see it on the sign-up link.')) setEdit(null); };
             const empty = ([0, 1] as const).flatMap((i) => plan.shifts[i].buildings.filter((b) => !b.captain && (b.id === 'hall' || b.members.length)).map((b) => `Shift ${i + 1} ${buildingName(b.id)}`));
             if (empty.length) confirm('Publish without a captain?', `${empty.join(', ')} ${empty.length > 1 ? 'have' : 'has'} no captain. Publish anyway?`, () => overwriteOk(() => { void go(); }));
             else overwriteOk(() => { void go(); });
@@ -263,7 +269,7 @@ function PlanTab({ id, view, entries, busy, save, edit, setEdit }: { id: string;
           <Button icon={Copy} variant="secondary" label="Copy plan link" onPress={() => { void copy(eventLink(id), 'The plan link'); }} />
         </Row>
       </Card>
-      <PlanBoard plan={plan} settings={s} live={view.live} showLoad find={false} onPick={(shift, pid) => setPick({ shift, id: pid })} />
+      <PlanBoard plan={plan} settings={s} live={view.live ? { ...view.live, absent } : null} showLoad find={false} onPick={(shift, pid) => setPick({ shift, id: pid })} />
       <BottomSheet visible={!!pick} onClose={() => setPick(null)} title={person ? `Move ${person.name}` : 'Move'} subtitle={pick && person ? `Shift ${pick.shift + 1} · T${person.tier} ${person.troop} · march ${fmtTroops(person.march)}${person.alt && person.altMarch ? ` · also ${person.alt} ${fmtTroops(person.altMarch)}` : ''}${person.rally ? ` · rally ${fmtTroops(person.rally)}` : ''}` : undefined} heightRatio={0.7}>
         {pick ? (
           <View style={{ gap: space.sm }}>

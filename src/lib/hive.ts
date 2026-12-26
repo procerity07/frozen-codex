@@ -336,9 +336,12 @@ function territory(h: Hive, kind: 'outpost' | 'fort', span: number): { col0: num
 export function normalizeLegend(raw: unknown): Record<HiveColor, string> {
   const r = (typeof raw === 'object' && raw ? raw : {}) as Record<string, unknown>;
   const out = { ...DEFAULT_LEGEND };
+  // A plan still holding most of the first version's names is that old; one or two of them were chosen by the player.
+  const changed = HIVE_COLORS.filter((c) => OLD_DEFAULTS[c] !== DEFAULT_LEGEND[c]);
+  const old = changed.filter((c) => r[c] === OLD_DEFAULTS[c]).length >= 3;
   for (const c of HIVE_COLORS) {
     const v = typeof r[c] === 'string' ? (r[c] as string).trim() : '';
-    if (v && v !== OLD_DEFAULTS[c]) out[c] = v.slice(0, 24);
+    if (v && !(old && v === OLD_DEFAULTS[c])) out[c] = v.slice(0, 24);
   }
   return out;
 }

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Text, View, TextInput, Pressable } from 'react-native';
+import { Alert, Text, View, TextInput, Pressable } from 'react-native';
+import { Trash2 } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { palette, space, type } from '@/theme';
-import { Button, Chip, Field, Card, hapticSuccess } from '@/components/ui';
+import { Button, Chip, Field, Card, IconButton, hapticSuccess } from '@/components/ui';
 import { useDesktop } from '@/lib/layout';
 import { useAppStore } from '@/store/useAppStore';
 import { mailTemplates } from '@/lib/mailTemplates';
@@ -179,6 +180,12 @@ function Designer({ draftKey }: { draftKey: string }) {
     useAppStore.setState({ mailDesigns: [...saved, { name: name.trim(), code: stored }] });
     tell('Saved in My Designs.');
   }
+  function remove(item: (typeof saved)[number]) {
+    Alert.alert(`Delete ${item.name}?`, 'This saved design is removed from this profile.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => useAppStore.setState({ mailDesigns: useAppStore.getState().mailDesigns.filter((x) => x !== item) }) },
+    ]);
+  }
   async function copy(text: string, label: string) {
     try {
       await Clipboard.setStringAsync(text);
@@ -238,7 +245,10 @@ function Designer({ draftKey }: { draftKey: string }) {
           <Text style={type.heading}>Saved in this profile · {saved.length}/50</Text>
           {!saved.length ? <Text style={type.body}>Save a message from Create to reuse it here.</Text> : null}
           {saved.map((item, i) => (
-            <Button key={i} variant="secondary" label={item.name} onPress={() => load(item.code, item.name)} />
+            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              <View style={{ flex: 1 }}><Button variant="secondary" label={item.name} onPress={() => load(item.code, item.name)} /></View>
+              <IconButton icon={Trash2} label={`Delete ${item.name}`} onPress={() => remove(item)} />
+            </View>
           ))}
           <Text style={type.caption}>Open a design and change its name to save a new version.</Text>
         </Card>

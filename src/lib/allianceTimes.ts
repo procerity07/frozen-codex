@@ -14,7 +14,7 @@ export interface AllianceTime {
   zone: 'utc' | 'local';
   /** Days your alliance runs it on (game/UTC days). Omitted = the event's normal days. */
   days?: Weekday[];
-  /** One planned run on a chosen date ("YYYY-MM-DD", game/UTC date) at `dateTime` (or the usual time). */
+  /** One planned run on a chosen date ("YYYY-MM-DD", in `zone`) at `dateTime` (or the usual time). */
   date?: string;
   dateTime?: string;
 }
@@ -25,17 +25,23 @@ export const isAllianceTimed = (eventId: string) => (ALLIANCE_TIMED_EVENTS as re
 
 const DAY_MS = 86_400_000;
 
-/** The time that applies in the week containing `d`. */
-export function timeForWeek(at: AllianceTime, d: Date): string {
+/** How many weeks lie between two runs: events of one cycle week run every second week, so swapping by calendar week would always give the same time. */
+export function runEvery(ev: Pick<GameEvent, 'cycleWeek' | 'rotationWeek' | 'fortnight'>, days?: Weekday[]): number {
+  if (days?.length) return 1;
+  return ev.rotationWeek ? 4 : ev.cycleWeek === 'Ace Lord' || ev.cycleWeek === 'Arms Race' || ev.fortnight ? 2 : 1;
+}
+
+/** The time that applies in the week containing `d`. `every` = weeks between runs (see runEvery). */
+export function timeForWeek(at: AllianceTime, d: Date, every = 1): string {
   if (!at.altTime) return at.time;
-  return ((weekIndex(d) - at.anchorWeek) % 2 + 2) % 2 === 0 ? at.time : at.altTime;
+  return (Math.floor((weekIndex(d) - at.anchorWeek) / every) % 2 + 2) % 2 === 0 ? at.time : at.altTime;
 }
 
 /** Which of the two times this week uses: 'A' (time) or 'B' (altTime). */
-export const currentSlot = (at: AllianceTime, now: Date): 'A' | 'B' => (at.altTime && timeForWeek(at, now) === at.altTime && at.altTime !== at.time ? 'B' : 'A');
+export const currentSlot = (at: AllianceTime, now: Date, every = 1): 'A' | 'B' => (at.altTime && timeForWeek(at, now, every) === at.altTime && at.altTime !== at.time ? 'B' : 'A');
 
 /** Makes `slot` the time used in the week of `now`. */
-export const anchorFor = (now: Date, slot: 'A' | 'B') => weekIndex(now) + (slot === 'A' ? 0 : 1);
+export const anchorFor = (now: Date, slot: 'A' | 'B', every = 1) => weekIndex(now) + (slot === 'A' ? 0 : every);
 
 const WD: Weekday[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -46,6 +52,18 @@ function startAt(day: Date, hhmm: string, zone: AllianceTime['zone']): Date | nu
     ? new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), t[0], t[1]))
     : new Date(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), t[0], t[1]);
 }
+
+/** Start on a game (UTC) day. A local time falls on the local date whose moment lies in that game day: 19:00 in Los Angeles on game Tuesday is Monday evening there. */
+function startOnGameDay(day: Date, hhmm: string, zone: AllianceTime['zone']): Date | null {
+  if (zone === 'utc') return startAt(day, hhmm, zone);
+  const iso = day.toISOString().slice(0, 10);
+  for (const i of [0, -1, 1]) {
+    const s = startAt(new Date(day.getTime() + i * DAY_MS), hhmm, zone);
+    if (s && s.toISOString().slice(0, 10) === iso) return s;
+  }
+  return startAt(day, hhmm, zone);
+}
+const isoIn = (d: Date, zone: AllianceTime['zone']) => (zone === 'utc' ? d.toISOString().slice(0, 10) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
 
 /** The planned one-off run, if one is set. */
 export function plannedStart(at: AllianceTime): Date | null {
@@ -60,14 +78,15 @@ export function plannedStart(at: AllianceTime): Date | null {
  */
 export function upcomingStarts(ev: GameEvent, at: AllianceTime, now: Date, anchors: Anchors, days = 42): Date[] {
   const out: Date[] = [];
+  const every = runEvery(ev, at.days);
   const planned = plannedStart(at);
   const plannedDay = planned ? at.date : null;
   for (let i = -1; i <= days; i++) {
     const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i, 12));
-    if (plannedDay && day.toISOString().slice(0, 10) === plannedDay) continue;
     const on = at.days?.length ? at.days.includes(WD[day.getUTCDay()]!) : isEventOn(ev, day, anchors);
     if (!on) continue;
-    const start = startAt(day, timeForWeek(at, day), at.zone);
+    const start = startOnGameDay(day, timeForWeek(at, day, every), at.zone);
+    if (start && plannedDay && isoIn(start, at.zone) === plannedDay) continue;
     if (start && start.getTime() >= now.getTime()) out.push(start);
   }
   if (planned && planned.getTime() >= now.getTime()) out.push(planned);

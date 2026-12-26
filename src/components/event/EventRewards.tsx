@@ -33,7 +33,7 @@ function Milestones() {
       <Panel>
         <Text style={[type.caption, { color: palette.textSecondary }]}>Your score for {selected.label} (optional)</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm, marginTop: 4 }}>
-          <NumberField value={score} onChange={(n) => setScore(selected.scoreKey, n)} width={160} max={1e15} />
+          <NumberField name="Your score" value={score} onChange={(n) => setScore(selected.scoreKey, n)} width={160} max={1e15} />
           {score > 0 && savedHere?.score !== score ? <TextAction label="Save progress" onPress={() => save(key, score)} /> : null}
           {savedHere && !confirmClear ? <TextAction label="Clear saved" onPress={() => setConfirmClear(true)} /> : null}
           {savedHere && confirmClear ? (

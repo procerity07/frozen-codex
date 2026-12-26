@@ -53,6 +53,7 @@ export function planHeroUpgrade(hero: Hero, cur: RosterEntry, target: Partial<Ro
   if (t.enhancement >= SPECIALTY.enhancement && t.level >= SPECIALTY.level && !(cur.enhancement >= SPECIALTY.enhancement && cur.level >= SPECIALTY.level)) notes.push('Unlocks Hero Specialty (+8 and Lv. 350).');
   const cap = levelCap(t.stars);
   if (target.level && cap && target.level > cap) notes.push(`${t.stars}★ heroes cap at Lv. ${cap}.`);
+  if (t.bond > bondLevels.length + 1 && t.bond > cur.bond) notes.push(`Bond EXP past Lv. ${bondLevels.length + 1} isn't known yet, so it's not included.`);
   // Evolution books needed: each band (above Lv. N up to the next band) the levels pass through.
   const books = EVOLUTION_BOOKS.filter((b, i) => {
     const top = EVOLUTION_BOOKS[i + 1]?.above ?? 400;

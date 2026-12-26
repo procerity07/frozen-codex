@@ -63,7 +63,7 @@ export function RePoints() {
           <Row key={i} style={{ marginTop: space.sm }}>
             <Text style={[type.body, { width: 40 }]}>T{i + 1}</Text>
             <Text style={[type.numberSmall, { flex: 1 }]}>{reKillPointsByTier[i]} pts each</Text>
-            <NumberField value={k} onChange={(n) => setKills(kills.map((x, j) => (j === i ? n : x)))} width={120} />
+            <NumberField name={`T${i + 1} kills`} value={k} onChange={(n) => setKills(kills.map((x, j) => (j === i ? n : x)))} width={120} />
           </Row>
         ))}
       </Card>

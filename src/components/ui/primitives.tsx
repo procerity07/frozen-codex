@@ -124,7 +124,7 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', disabl
 
 export function IconButton({ icon: Icon, onPress, label, color = palette.textSecondary, active }: { icon: LucideIcon; onPress: () => void; label: string; color?: string; active?: boolean }) {
   return (
-    <Pressable onPress={() => { haptic(); onPress(); }} accessibilityLabel={label} hitSlop={8} style={({ pressed }) => [s.iconBtn, active && { backgroundColor: palette.cyanDim, borderColor: palette.cyanLine }, pressed && { opacity: 0.6 }]}>
+    <Pressable onPress={() => { haptic(); onPress(); }} accessibilityRole="button" accessibilityLabel={label} hitSlop={8} style={({ pressed }) => [s.iconBtn, active && { backgroundColor: palette.cyanDim, borderColor: palette.cyanLine }, pressed && { opacity: 0.6 }]}>
       <Icon size={18} color={active ? palette.cyan : color} strokeWidth={2} />
     </Pressable>
   );
@@ -160,7 +160,7 @@ export function Field(props: TextInputProps & { label?: string }) {
   return (
     <View style={{ gap: 4, flex: 1, minWidth: 0 }}>
       {label ? <Text style={type.caption}>{label}</Text> : null}
-      <TextInput placeholderTextColor={palette.textMuted} style={[s.input, style]} selectionColor={palette.cyan} {...rest} />
+      <TextInput accessibilityLabel={label || rest.placeholder} placeholderTextColor={palette.textMuted} style={[s.input, style]} selectionColor={palette.cyan} {...rest} />
     </View>
   );
 }
@@ -170,7 +170,7 @@ export function Field(props: TextInputProps & { label?: string }) {
  *  when they finish: blank means 0, and the value is held between `min` and `max`. */
 /** Number box. Whole numbers by default (troops, resources, levels); pass `decimal` for bonuses such as 12.5%.
  *  `min` / `max` hold the value inside the field's valid range. */
-export function NumberField({ label, value, onChange, suffix, width, min = 0, max = Number.MAX_SAFE_INTEGER, decimal = false, zero = false }: { label?: string; /** Leave undefined for something not entered yet: a typed 0 is then saved and shown. */ value: number | undefined; onChange: (n: number) => void; suffix?: string; width?: number; min?: number; max?: number; decimal?: boolean; /** Show a saved 0 as 0, where 0 and "not entered" mean different things. */ zero?: boolean }) {
+export function NumberField({ label, name, value, onChange, onClear, suffix, width, min = 0, max = Number.MAX_SAFE_INTEGER, decimal = false, zero = false }: { label?: string; /** Read out by screen readers when there is no visible label. */ name?: string; /** Called instead of saving 0 when the box is emptied, for values where "not entered" differs from 0. */ onClear?: () => void; /** Leave undefined for something not entered yet: a typed 0 is then saved and shown. */ value: number | undefined; onChange: (n: number) => void; suffix?: string; width?: number; min?: number; max?: number; decimal?: boolean; /** Show a saved 0 as 0, where 0 and "not entered" mean different things. */ zero?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
   const read = (t: string) => parseNumberText(t, { decimal, negative: min < 0 });
@@ -178,6 +178,7 @@ export function NumberField({ label, value, onChange, suffix, width, min = 0, ma
   const commit = () => {
     if (draft === null) return;
     if (draft.trim() === '' && value === undefined) { setDraft(null); return; } // still not entered
+    if (draft.trim() === '' && onClear) { setDraft(null); onClear(); return; }
     // Blank means 0 (or the lowest allowed); text that isn't a clear number is dropped and the old value kept.
     const n = draft.trim() === '' ? Math.max(min, 0) : read(draft);
     setDraft(null);
@@ -190,6 +191,7 @@ export function NumberField({ label, value, onChange, suffix, width, min = 0, ma
       {label ? <Text style={type.caption} numberOfLines={1}>{label}</Text> : null}
       <View style={s.numberWrap}>
         <TextInput
+          accessibilityLabel={label ?? name}
           value={draft ?? (value || (zero && value === 0) ? String(value) : '')}
           onChangeText={(t) => {
             // Only the draft changes while typing; the saved value changes when you finish (leave the box or press
@@ -221,11 +223,11 @@ export function Stepper({ label, value, min, max, onChange, format, step = 1 }: 
     <View style={{ gap: 4, flex: 1 }}>
       <Text style={type.caption} numberOfLines={1}>{label}</Text>
       <View style={s.stepper}>
-        <Pressable onPress={() => set(value - step)} disabled={value <= min} hitSlop={6} accessibilityLabel={`Decrease ${label}`} style={[s.stepBtn, value <= min && { opacity: 0.35 }]}>
+        <Pressable onPress={() => set(value - step)} disabled={value <= min} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Decrease ${label}`} style={[s.stepBtn, value <= min && { opacity: 0.35 }]}>
           <Text style={s.stepGlyph}>{'\u2212'}</Text>
         </Pressable>
         <Text style={[type.number, { flex: 1, textAlign: 'center' }]} numberOfLines={1}>{format ? format(value) : value}</Text>
-        <Pressable onPress={() => set(value + step)} disabled={value >= max} hitSlop={6} accessibilityLabel={`Increase ${label}`} style={[s.stepBtn, value >= max && { opacity: 0.35 }]}>
+        <Pressable onPress={() => set(value + step)} disabled={value >= max} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Increase ${label}`} style={[s.stepBtn, value >= max && { opacity: 0.35 }]}>
           <Text style={s.stepGlyph}>+</Text>
         </Pressable>
       </View>

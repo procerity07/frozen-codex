@@ -272,7 +272,7 @@ export function ItemRow({ v, open, onToggle }: { v: ItemVerdict; open: boolean; 
           </Row>
           <Text style={type.caption}>Always keep this amount</Text>
           <Row style={{ flexWrap: 'wrap' }}>
-            <NumberField value={r?.qty ?? 0} onChange={(n) => { const next = { ...s.reserves }; if (n > 0) next[v.item.id] = { qty: n, unit: r?.unit ?? units[0]! }; else delete next[v.item.id]; set({ reserves: next }); }} width={110} decimal={units[0] !== 'count'} />
+            <NumberField name="Always keep" value={r?.qty ?? 0} onChange={(n) => { const next = { ...s.reserves }; if (n > 0) next[v.item.id] = { qty: n, unit: r?.unit ?? units[0]! }; else delete next[v.item.id]; set({ reserves: next }); }} width={110} decimal={units[0] !== 'count'} />
             {units.length > 1 ? <ChipRow>{units.map((u) => <Chip key={u} label={u} active={(r?.unit ?? units[0]) === u} onPress={() => set({ reserves: { ...s.reserves, [v.item.id]: { qty: r?.qty ?? 0, unit: u } } })} />)}</ChipRow> : null}
           </Row>
           <Text style={type.caption}>Rule for this item{!own && level === 4 ? ` (now from its category: ${RULE_LABEL[rule.kind]})` : ''}</Text>
@@ -330,7 +330,7 @@ export function ReadinessPanel() {
                 {d.missing ? <Text style={[type.caption, { color: palette.gold }]}>{d.missing.toLocaleString('en-US')} points short{d.cover ? ` · about ${coverText(d)}` : ''}</Text> : null}
                 <Text style={type.caption}>Your target for this day</Text>
                 <Row style={{ flexWrap: 'wrap' }} gap={6}>
-                  <NumberField value={d.target ?? 0} onChange={(n) => setTarget(d.key, n)} width={130} suffix="pts" />
+                  <NumberField name="Your target for this day" value={d.target ?? 0} onChange={(n) => setTarget(d.key, n)} width={130} suffix="pts" />
                   <ChipRow>{d.phases.slice(-3).map((p) => <Chip key={p.phase} label={`Phase ${p.phase} · ${(p.points / 1000).toLocaleString('en-US')}K`} active={d.target === p.points} onPress={() => setTarget(d.key, p.points)} />)}</ChipRow>
                 </Row>
               </View>
@@ -421,7 +421,7 @@ export function DurationsEditor() {
       {checklistTemplate.map((t) => (
         <Row key={t.id} style={{ justifyContent: 'space-between', paddingVertical: 2 }}>
           <Text style={[type.body, { flex: 1 }]} numberOfLines={2}>{t.label}</Text>
-          <NumberField value={s.durations[t.id] ?? TASK_MINUTES[t.id] ?? 2} onChange={(n) => set({ durations: { ...s.durations, [t.id]: n } })} width={90} suffix="min" max={600} />
+          <NumberField name={`Minutes for ${t.label}`} value={s.durations[t.id] ?? TASK_MINUTES[t.id] ?? 2} onChange={(n) => set({ durations: { ...s.durations, [t.id]: n } })} width={90} suffix="min" max={600} />
         </Row>
       ))}
     </View>

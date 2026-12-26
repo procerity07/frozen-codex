@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Button, Card, Screen, Segmented, hapticSuccess } from '@/components/ui';
 import { showMessage } from '@/components/ui/showMessage';
@@ -98,7 +98,11 @@ function Member({ id, view, sid, reload }: { id: string; view: EventView; sid?: 
       hapticSuccess(); setEditing(false); await reload();
     } catch (e) { showMessage("Couldn't send your sign-up", (e as Error).message); } finally { setBusy(false); }
   };
-  const withdraw = async () => {
+  const withdraw = () => Alert.alert('Withdraw your sign-up?', 'You are taken off the list. You can sign up again while sign-ups are open.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Withdraw', style: 'destructive', onPress: () => { void doWithdraw(); } },
+  ]);
+  const doWithdraw = async () => {
     if (!sid) return;
     try { await conquestApi.withdraw(id, sid); await reload(); setEditing(true); } catch (e) { showMessage("Couldn't withdraw", (e as Error).message); }
   };

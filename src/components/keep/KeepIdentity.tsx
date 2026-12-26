@@ -72,16 +72,18 @@ export function KeepProfileEditor({ visible, onClose }: { visible: boolean; onCl
   const st = useAppStore.getState();
   const cos = unlockedCosmetics(have ?? {});
   const [avatar, setAvatar] = useState(false);
-  const [cit, setCit] = useState(citadel === null ? '' : String(citadel));
-  const [pow, setPow] = useState(keep.power === null ? '' : String(keep.power));
+  const [first] = useState({ cit: citadel === null ? '' : String(citadel), pow: keep.power === null ? '' : String(keep.power) });
+  const [cit, setCit] = useState(first.cit);
+  const [pow, setPow] = useState(first.pow);
   const powErr = pow.trim() !== '' && toNum(pow) === null ? 'Enter a number, such as 245M' : '';
   const save = () => {
     const c = toNum(cit);
-    if (c !== null && c >= 1 && c <= CITADEL_MAX && c !== citadel) {
+    // Only what was typed here is saved.
+    if (cit !== first.cit && c !== null && c >= 1 && c <= CITADEL_MAX && c !== citadel) {
       const cur = useAppStore.getState().citadel;
       st.setCitadel({ from: Math.floor(c), levelSet: true, to: Math.max(cur.to, Math.min(CITADEL_MAX, Math.floor(c) + 1)) });
     }
-    if (!powErr) st.setKeep({ power: toNum(pow) }); // unclear text never replaces the saved number
+    if (pow !== first.pow && !powErr) st.setKeep({ power: toNum(pow) }); // unclear text never replaces the saved number
     onClose();
   };
   const citErr = cit.trim() !== '' && (toNum(cit) === null || toNum(cit)! < 1 || toNum(cit)! > CITADEL_MAX) ? `Enter 1–${CITADEL_MAX}` : '';

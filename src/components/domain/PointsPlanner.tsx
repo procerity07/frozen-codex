@@ -134,7 +134,7 @@ export function PointsPlanner({ prefix, initialDay }: { prefix: 'AL' | 'AR'; ini
                   <Text style={type.body}>{i.label}</Text>
                   <Text style={type.caption}>{i.points[day] ? `${fmtFull(i.points[day]!)} pts / ${i.unit}${i.verifiedDays?.includes(day) ? ' · in-game' : ''}` : 'No points today'}</Text>
                 </View>
-                <NumberField value={inv[i.id] ?? 0} onChange={(n) => setQty(i.id, n)} width={110} />
+                <NumberField name={i.label} value={inv[i.id] ?? 0} onChange={(n) => setQty(i.id, n)} width={110} />
               </Row>
             ))}
           </Accordion>

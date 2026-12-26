@@ -14,7 +14,7 @@ import { twoWeekCalendar, royalArmsRaceDays } from '@/lib/schedule';
 import { keyFor } from '@/lib/eventPrep';
 import { bagItems } from '@/data/seed';
 import { formatDuration, utcWeekStart } from '@/lib/time';
-import { timeForWeek } from '@/lib/allianceTimes';
+import { runEvery, timeForWeek } from '@/lib/allianceTimes';
 
 const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const BIG = new Set(['Alliance', 'Cross-Realm War']);
@@ -108,7 +108,7 @@ export function WeekOverview() {
           return (
             <Pressable key={e.id} onPress={() => router.push(`/event/${e.id}`)} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5 }}>
               <Text style={[type.body, { flex: 1 }]}>{e.name}</Text>
-              <Text style={type.caption}>{(at.days?.length ? at.days.join(', ') + ' ' : '')}{timeForWeek(at, now)} {at.zone === 'utc' ? 'UTC' : 'local'}</Text>
+              <Text style={type.caption}>{(at.days?.length ? at.days.join(', ') + ' ' : '')}{timeForWeek(at, now, runEvery(e, at.days))} {at.zone === 'utc' ? 'UTC' : 'local'}</Text>
             </Pressable>
           );
         }) : <Text style={type.caption}>None set. Open an alliance event (e.g. Oblivion War) to save your alliance's time.</Text>}

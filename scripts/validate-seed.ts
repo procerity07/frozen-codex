@@ -13,7 +13,7 @@ import { cleanSourceNotes } from '../src/lib/text';
 import { packContent } from './pack-content';
 import { readFileSync as readPackFile } from 'node:fs';
 import { cycleForDate as tCycle, rotationWeek as tRotation, weekIndex as tWeekIndex } from '../src/lib/time';
-import { anchorFor, cleanAllianceTime, timeForWeek, upcomingStarts } from '../src/lib/allianceTimes';
+import { anchorFor, cleanAllianceTime, currentSlot, runEvery, timeForWeek, upcomingStarts } from '../src/lib/allianceTimes';
 import { autoLayout, inForest, tileOf, zoneOf, coordsOf, exportCode, importCode, migrateHive, removeStray, clearMoved, relocationText, relocationRows, MAX_OUTPOSTS, newHive, smallHive, parseMembers, pieceAt, putPiece, resize, unplaced } from '../src/lib/hive';
 import { nextOccurrence, weeklyTriggers, normalizeTime, describeDays } from '../src/lib/reminders';
 /* Validates seed integrity, runs the real migrations + seeder on SQLite, and exercises search + calculators. */
@@ -491,7 +491,9 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   const xy = (hv: typeof h, n: string) => { const q = hv.pieces.find((p) => p.name === n)!; const c = coordsOf(hv, q.col, q.row); return c.x + ':' + c.y; };
   ok(xy(back, 'Crisa') === xy(coloured, 'Crisa') && back.world === true && back.pieces.find((p) => p.name === 'FarmA')?.color === 'green' && back.legend.green === 'Farms' && back.members.length === 3 && back.pieces.filter((p) => p.kind === 'fort').length === 1, 'hive share code round-trips');
   ok(resize(h, 5, 5).pieces.every((p) => p.col + p.size <= 5) && resize(h, 99, 1).cols === 60 && resize(h, 1, 1).rows === 2, 'hive resize clamps and drops pieces outside');
-  ok(normalizeLegend({ gold: 'R4 / R5', red: 'My leaders' }).gold === 'Alliance member' && normalizeLegend({ red: 'My leaders' }).red === 'My leaders', 'old default labels upgrade; custom labels kept');
+  const firstNames = { gold: 'R4 / R5', red: 'My leaders', orange: 'Fighter', purple: 'Support', pink: 'Ally / guest' };
+  ok(normalizeLegend({ ...newHive('n', 'n').legend, purple: 'Support', red: 'Rally leader' }).purple === 'Support', 'a name the player chose stays, even if the first version used it');
+  ok(normalizeLegend(firstNames).gold === 'Alliance member' && normalizeLegend(firstNames).red === 'My leaders' && normalizeLegend({ red: 'My leaders' }).red === 'My leaders', 'old default labels upgrade; custom labels kept');
   { const o = putPiece(newHive('o'), { kind: 'outpost', col: 4, row: 4 })!; ok(o.pieces[0]!.size === 2 && pieceAt(o, 5, 5)?.kind === 'outpost' && !pieceAt(o, 6, 4), 'outposts cover 2x2 tiles'); }
   { let w = newHive('w'); const hw = tileOf(w, 267, 533); const c = Math.round(hw.col) + 26, r = Math.round(hw.row); w = putPiece(w, { kind: 'member', col: c + 1, row: r, name: 'Z' })!;
     const saved = JSON.parse(JSON.stringify(w)); saved.pieces.push({ id: 'op', kind: 'outpost', col: c, row: r, size: 1 });
@@ -551,6 +553,24 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   ok(upcomingStarts(gate, alt, tue, a0, 14).slice(0, 4).map((d) => d.toISOString().slice(11, 16)).join() === '19:00,19:00,21:00,21:00', 'alternating times across two weeks');
   const thisWeekB = cleanAllianceTime({ time: '19:00', altTime: '21:00', zone: 'utc', anchorWeek: anchorFor(tue, 'B') })!;
   ok(timeForWeek(thisWeekB, tue) === '21:00', 'choose which time applies this week');
+  // Events that run every second week swap per run, whichever time is chosen for the next run and whether this is a run week or not.
+  const scourge = seed.events.find((e) => e.id === 'undead-scourge')!;
+  const every = runEvery(scourge);
+  ok(every === 2 && runEvery(gate) === 1 && runEvery(scourge, ['Tue']) === 1, 'how often an event runs');
+  for (const from of [tue, nextWeek]) for (const slot of ['A', 'B'] as const) {
+    const first = upcomingStarts(scourge, cleanAllianceTime({ time: '23:59', zone: 'utc', anchorWeek: 0 })!, from, a0)[0]!;
+    const two = cleanAllianceTime({ time: '19:00', altTime: '21:00', zone: 'utc', anchorWeek: anchorFor(first, slot, every) })!;
+    const byWeek = upcomingStarts(scourge, two, from, a0, 56).filter((d) => d.getUTCDay() === 2).map((d) => d.getUTCHours());
+    ok(byWeek.slice(0, 4).join() === (slot === 'A' ? '19,21,19,21' : '21,19,21,19') && currentSlot(two, first, every) === slot, `an every-second-week event swaps each run (${slot})`);
+  }
+  // Local times stay inside the game (UTC) day, on both sides of the world.
+  const tzBefore = process.env.TZ;
+  for (const [tz, time] of [['America/Los_Angeles', '19:00'], ['America/New_York', '22:00'], ['Asia/Tokyo', '03:00'], ['Europe/London', '19:00'], ['Pacific/Auckland', '08:00']] as const) {
+    process.env.TZ = tz;
+    const got = upcomingStarts(gate, cleanAllianceTime({ time, zone: 'local', anchorWeek: 0 })!, tue, a0, 20);
+    ok(got.length >= 5 && got.every((d) => ['Tue', 'Fri'].includes(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()]!) && `${String(d.getHours()).padStart(2, '0')}:00` === time), `local time on the right game day (${tz})`);
+  }
+  if (tzBefore === undefined) delete process.env.TZ; else process.env.TZ = tzBefore;
   const ownDays = cleanAllianceTime({ time: '19:00', zone: 'utc', anchorWeek: 0, days: ['Wed', 'Sat'] })!;
   ok(upcomingStarts(gate, ownDays, tue, a0, 7).map((d) => d.getUTCDay()).join() === '3,6', 'alliance can choose its own days');
   const planDay = new Date(tue.getTime() + 2 * 864e5).toISOString().slice(0, 10);

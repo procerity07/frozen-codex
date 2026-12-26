@@ -148,7 +148,7 @@ export default function CitadelPlanner() {
           <Row key={k} style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: palette.border, alignItems: 'center' }}>
             <Text style={[type.body, { flex: 1.3 }]} numberOfLines={1}>{LABEL[k]}</Text>
             <Text style={[type.numberSmall, { flex: 1, textAlign: 'right' }]}>{fmt(grand[k])}</Text>
-            <View style={{ width: 110, paddingLeft: space.sm }}>{mode === 'ignore' ? <Text style={[type.caption, { textAlign: 'right' }]}>Ignored</Text> : <NumberField value={owned[k]} zero onChange={(n) => setHave(k, n)} />}</View>
+            <View style={{ width: 110, paddingLeft: space.sm }}>{mode === 'ignore' ? <Text style={[type.caption, { textAlign: 'right' }]}>Ignored</Text> : <NumberField name={LABEL[k]} value={owned[k]} zero onClear={() => { const { [k]: _gone, ...rest } = mode === 'once' ? once ?? {} : c.owned; if (mode === 'once') setOnce(rest); else setOwned(rest); }} onChange={(n) => setHave(k, n)} />}</View>
             {(() => { const r = mode === 'ignore' ? grand[k] : short(k); return <Text style={[type.numberSmall, { flex: 1, textAlign: 'right', color: r === undefined ? palette.textSecondary : r ? palette.danger : palette.success }]}>{r === undefined ? 'Not entered' : r ? fmt(r) : '✓'}</Text>; })()}
           </Row>
         ))}

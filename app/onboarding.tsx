@@ -1,3 +1,4 @@
+import { CITADEL_MAX } from '@/data/seed/progression';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
@@ -9,7 +10,6 @@ import { defaultState, useAppStore } from '@/store/useAppStore';
 import type { TroopFocus } from '@/types/game';
 import { CURRENT_VERSION } from '@/services/appUpdate';
 
-const CITADEL_MAX = 40;
 
 const TROOPS: { value: TroopFocus; label: string }[] = [
   { value: 'Infantry', label: 'Infantry' }, { value: 'Cavalry', label: 'Cavalry' }, { value: 'Archer', label: 'Archer' }, { value: 'All', label: "I'm not sure yet" },

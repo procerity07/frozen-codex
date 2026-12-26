@@ -116,7 +116,8 @@ export function KeepScreen() {
         <CastleEvolutionButton />
         <KeepShare />
       </View>
-      <KeepProfileEditor visible={edit} onClose={() => setEdit(false)} />
+      {/* Made fresh each time it opens, so it never shows or saves another profile's (or an older) level and power. */}
+      {edit ? <KeepProfileEditor visible onClose={() => setEdit(false)} /> : null}
     </View>
   );
   const development = <Panel id="development" title="Current Development" icon={Target} foldable={false}><CurrentDevelopment wide={wide} /></Panel>;

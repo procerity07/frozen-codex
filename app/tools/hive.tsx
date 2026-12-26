@@ -400,7 +400,8 @@ export default function HivePlanner() {
     if (hives.length >= MAX_HIVES && !hives.some((x) => x.id === h.id)) { showMessage('Too many hive plans', `You can keep ${MAX_HIVES}. Delete one you no longer need first.`); return; }
     saveHive(h); openPlan(h.id);
   };
-  const create = () => { const h = newHive(newId(), hives.length ? `Hive ${hives.length + 1}` : 'Main hive'); addPlan(h); };
+  const freeName = () => { let n = hives.length + 1; while (hives.some((x) => x.name === `Hive ${n}`)) n++; return `Hive ${n}`; };
+  const create = () => { const h = newHive(newId(), hives.length ? freeName() : 'Main hive'); addPlan(h); };
 
   if (!hive) {
     return (

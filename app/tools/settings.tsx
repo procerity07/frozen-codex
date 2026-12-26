@@ -164,7 +164,7 @@ export default function SettingsScreen() {
       <SmartReminders />
       </CollapsibleSection>
 
-      <CollapsibleSection title="Language & display" icon={Languages} subtitle="Language and hero portraits" initiallyOpen={false}>
+      <CollapsibleSection title="Language & display" icon={Languages} subtitle={Platform.OS === 'web' ? "Hero portraits. For other languages, use your browser's Translate" : 'Language and hero portraits'} initiallyOpen={false}>
       <TranslateCard />
             <Card>
         <Row style={{ justifyContent: 'space-between' }}>
