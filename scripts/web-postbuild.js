@@ -17,3 +17,12 @@ if (fs.existsSync(from)) {
   }
   console.log(`web-postbuild: moved assets/node_modules -> assets/nm, updated ${n} files`);
 }
+
+// After an update, a phone can be left with a wrong copy of a page file (the host answers a missing file with
+// index.html), which shows as a blank page. This fetches fresh copies and reloads, at most once a minute.
+const recover = `(function(){var busy=false;function fix(){if(busy)return;var k='fc-page-reload',t=0;try{t=+sessionStorage.getItem(k)||0;if(Date.now()-t<60000)return;sessionStorage.setItem(k,String(Date.now()));}catch(e){return;}busy=true;var s=[].map.call(document.scripts,function(x){return x.src;}).filter(function(u){return u.indexOf('/_expo/static/')>0;});Promise.all(s.map(function(u){return fetch(u,{cache:'reload'}).catch(function(){});})).then(function(){location.reload();});}window.addEventListener('error',function(e){var el=e.target;if(el&&el.tagName==='SCRIPT'&&String(el.src).indexOf('/_expo/static/')>0)return fix();if(/token '?<|got '<'|Requiring unknown module/.test(String(e.message)))fix();},true);})();`;
+const page = path.join(out, 'index.html');
+const html = fs.readFileSync(page, 'utf8');
+if (!html.includes('<head>')) throw new Error('web-postbuild: no <head> in index.html');
+fs.writeFileSync(page, html.replace('<head>', () => `<head>\n    <script>${recover}</script>`));
+console.log('web-postbuild: added page recovery script');

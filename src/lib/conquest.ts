@@ -102,7 +102,7 @@ export interface Live { absent: string[]; holdMin: number; at: number }
 
 export const READY_CHECKS = ['Speed-ups and resources saved for retraining', 'I will be online at the start of my shift'] as const;
 
-export const DEFAULT_SETTINGS: Settings = { title: 'Conquest of Lords', date: '', start: '12:00', closeDays: 2, closesAt: null, layout: 'type', rank: 'tier', fill: 'tight', capCounts: true };
+export const DEFAULT_SETTINGS: Settings = { title: 'Conquest of Lords', date: '', start: '12:00', closeDays: 1, closesAt: null, layout: 'type', rank: 'tier', fill: 'tight', capCounts: true };
 
 // ---------- numbers ----------
 
