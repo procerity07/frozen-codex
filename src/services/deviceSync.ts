@@ -7,7 +7,7 @@ import Constants from 'expo-constants';
 import { uuid } from 'expo-modules-core';
 import { AppState, Platform } from 'react-native';
 import { heroes } from '@/data/seed';
-import { inOneTab, oneTabAtATime, onOtherTabChange } from '@/lib/otherTabs';
+import { inFrontTab, oneTabAtATime, onOtherTabChange } from '@/lib/otherTabs';
 import { BACKUP_SCHEMA, validateBackup } from '@/lib/backupSchema';
 import { SYNC_PROTOCOL, upgradeSeen, upgradeUnits, unitKey, codeFromBytes, dropOldTombstones, fingerprint, joinUnits, keysFromCode, liveValues, mergeUnits, normalizeCode, open, seal, splitUnits, stampLocal, type Units } from '@/lib/syncCore';
 import { saveRecovery } from '@/services/backup';
@@ -19,12 +19,15 @@ const LINK_KEY = 'frozen-codex-link';
 export const SYNC_URL: string = ((Constants.expoConfig?.extra as { syncUrl?: string } | undefined)?.syncUrl ?? '').replace(/\/+$/, '');
 export const syncAvailable = () => SYNC_URL.length > 0;
 
+/** `f`: this device's copy. `r`: the online copy, when this device keeps the same thing in a tidied-up form. */
+type Seen = Record<string, { f: string; t: number; r?: string; keep?: boolean }>;
+
 export interface LinkInfo {
   code: string;
   /** The profile on this device that is linked. */
   profileId: string;
   /** Fingerprint and change time of each unit at the last sync. */
-  seen: Record<string, { f: string; t: number; keep?: boolean }>;
+  seen: Seen;
   rev: number;
   /** Sync format of `seen` (missing = 1). */
   proto?: number;
@@ -102,6 +105,8 @@ let editsLoaded = false;
 let editsDirty = false;
 let editsTimer: ReturnType<typeof setTimeout> | undefined;
 let editsLoading: Promise<void> | null = null;
+/** Website: true after another tab took over syncing; that tab keeps the journal now. */
+let handedOver = false;
 /** Loads the saved journal once; syncing waits for this, so saved offline edit times are always used. */
 function loadEdits(): Promise<void> {
   editsLoading ??= (async () => {
@@ -129,6 +134,7 @@ function loadEdits(): Promise<void> {
 let editsWrite: Promise<void> = Promise.resolve();
 function flushEdits(): Promise<void> {
   clearTimeout(editsTimer);
+  if (handedOver) return editsWrite;
   if (!editsLoaded) { editsDirty = true; return editsWrite; }
   editsDirty = false;
   editsWrite = editsWrite.then(() => AsyncStorage.setItem(EDITS_KEY, JSON.stringify(edits))).catch(() => { editsDirty = true; });
@@ -213,20 +219,20 @@ async function knownHeroes() {
   try { const list = await listHeroes(); return list.length ? list : heroes; } catch { return heroes; }
 }
 
-type ApplyResult = { status: 'applied'; dropped: string[] } | { status: 'stale' | 'moved' };
+type ApplyResult = { status: 'applied'; now: Record<string, unknown> } | { status: 'stale' } | { status: 'moved' };
 
 /**
  * Puts merged data into the app. Everything is checked like a backup first. Nothing is applied if the player
  * switched profile (`moved`) or changed something (`stale`) since `before` was taken; the caller then starts again.
  */
-async function applyMerged(merged: Units, profileId: string, before: string): Promise<ApplyResult> {
+async function applyMerged(merged: Units, profileId: string, before: string, same: Set<string>): Promise<ApplyResult> {
   const wanted = liveValues(merged);
   const known = await knownHeroes();
   const st0 = useAppStore.getState();
   const current0 = profileUnits(st0);
   const changed = new Set<string>();
   for (const u of new Set([...Object.keys(current0), ...Object.keys(wanted)])) {
-    if (fingerprint(current0[u]) !== fingerprint(wanted[u])) changed.add(unitKey(u));
+    if (!same.has(u) && fingerprint(current0[u]) !== fingerprint(wanted[u])) changed.add(unitKey(u));
   }
   let checked: Record<string, unknown> = {};
   if (changed.size) {
@@ -256,15 +262,15 @@ async function applyMerged(merged: Units, profileId: string, before: string): Pr
     applying = true;
     try { useAppStore.setState(patch as Partial<PersistedState>); } finally { applying = false; }
   }
-  // Units the check refused (for example a hero this device doesn't know yet) are kept online, never deleted.
-  const after = profileUnits(useAppStore.getState());
-  return { status: 'applied', dropped: Object.keys(wanted).filter((u) => !(u in after)) };
+  return { status: 'applied', now: profileUnits(useAppStore.getState()) };
 }
 
 /** Linking, joining, syncing and unlinking all run one at a time through this queue. */
 let chain: Promise<unknown> = Promise.resolve();
+/** Website: this tab was paused in the middle of a sync and another tab took over, so it must not save any more. */
+let runLost = false;
 function serial<T>(fn: () => Promise<T>): Promise<T> {
-  const p = chain.then(() => oneTabAtATime('frozen-codex-sync-run', fn));
+  const p = chain.then(() => { runLost = false; return oneTabAtATime('frozen-codex-sync-run', fn, () => { runLost = true; }); });
   chain = p.catch(() => undefined);
   return p;
 }
@@ -274,7 +280,7 @@ export let unlinkNotice = '';
 export function clearUnlinkNotice() { unlinkNotice = ''; }
 
 /** True while `link` is still this device's link (it wasn't unlinked or replaced meanwhile). */
-async function stillLinked(link: LinkInfo) { return (await getLink())?.code === link.code; }
+async function stillLinked(link: LinkInfo) { return (await getLink())?.code === link.code && !runLost; }
 
 /** Sends this device's changes and gets the other devices' changes. Safe to call often. */
 export function syncNow(): Promise<void> {
@@ -311,22 +317,31 @@ async function doSync(): Promise<void> {
         const times = unitTimes([...new Set([...Object.keys(current), ...Object.keys(link.seen)])], journal);
         const seen = stampLocal(current, normalizeSeen(link, current, times, st), startedAt, times);
         const local: Units = {};
+        // Neither side changed since the last sync: the online copy stays as it is, even if this device keeps the
+        // same thing in a tidied-up form (hive plans are put in a fixed order when loaded).
+        const same = new Set<string>();
         for (const [u, s] of Object.entries(seen)) {
+          const online = found?.units[u];
+          if (u in current && online && 'v' in online && online.t === s.t && s.f === link.seen[u]?.f && fingerprint(online.v) === (s.r ?? s.f)) { same.add(u); continue; }
           if (u in current) local[u] = { t: s.t, v: current[u] };
           // Kept units this device can't show aren't deletions: leave the online copy alone.
           else if (!link.seen[u]?.keep) local[u] = { t: s.t };
         }
         const remote = found ?? { rev: 0, protocol: SYNC_PROTOCOL, units: {} };
         const merged = dropOldTombstones(mergeUnits(remote.units, local), storeNow());
-        const applied = await applyMerged(merged, link.profileId, before);
+        const applied = await applyMerged(merged, link.profileId, before, same);
         if (applied.status === 'moved') return;
         if (applied.status === 'stale') continue; // The player changed something meanwhile: start again with it.
         if (!(await stillLinked(link))) return;
         // Remember what was just applied with its real change times, before uploading. If the upload is refused
         // (another device saved first) or the app closes, downloaded values are never mistaken for new local edits.
-        const dropped = new Set(applied.status === 'applied' ? applied.dropped : []);
         const nextSeen: LinkInfo['seen'] = {};
-        for (const [u, r] of Object.entries(merged)) nextSeen[u] = { f: r.v === undefined ? '-' : fingerprint(r.v), t: r.t, ...(dropped.has(u) ? { keep: true } : {}) };
+        for (const [u, r] of Object.entries(merged)) {
+          const online = r.v === undefined ? '-' : fingerprint(r.v);
+          // Units the check refused (for example a hero this device doesn't know yet) are kept online, never deleted.
+          const f = r.v !== undefined && u in applied.now ? fingerprint(applied.now[u]) : online;
+          nextSeen[u] = { f, t: r.t, ...(f !== online ? { r: online } : {}), ...(r.v !== undefined && !(u in applied.now) ? { keep: true } : {}) };
+        }
         link = { ...link, seen: nextSeen };
         await saveLink(link);
         let rev = remote.rev;
@@ -349,7 +364,7 @@ async function doSync(): Promise<void> {
       throw new Error('Your data kept changing while syncing. Try Sync now again in a moment.');
     } catch (e) {
       const cur = await getLink();
-      if (cur && link && cur.code === link.code) await saveLink({ ...cur, lastError: e instanceof Error ? e.message : String(e) });
+      if (cur && link && !runLost && cur.code === link.code) await saveLink({ ...cur, lastError: e instanceof Error ? e.message : String(e) });
       throw e;
     } finally {
       busy = false; emit();
@@ -423,19 +438,22 @@ let started = false;
 export function startAutoSync(): void {
   if (started || !syncAvailable()) return;
   started = true;
-  // Website: one tab does the syncing for all of them; when it is closed, the next one carries on from what it saved.
-  inOneTab('frozen-codex-sync', (web) => {
-    if (web) { cached = undefined; edits = null; editsLoaded = false; editsLoading = null; }
-    runAutoSync();
-  });
+  // Website: the tab in front does the syncing for all of them, carrying on from what the last one saved.
+  let stop: () => void = () => undefined;
+  inFrontTab('frozen-codex-sync', (web) => {
+    if (web) { cached = undefined; edits = null; editsLoaded = false; editsDirty = false; editsLoading = null; handedOver = false; }
+    stop = runAutoSync();
+  }, () => { stop(); handedOver = true; clearTimeout(editsTimer); });
 }
-function runAutoSync(): void {
+function runAutoSync(): () => void {
   loadEdits().catch(() => undefined);
   // Pending edit times are written as soon as the app goes to the background.
-  AppState.addEventListener('change', (s) => { if (s !== 'active' && editsDirty) flushEdits().catch(() => undefined); });
+  const ends: (() => void)[] = [];
+  const on = (f: (s: string) => void) => { const h = AppState.addEventListener('change', f); ends.push(() => h?.remove()); };
+  on((s) => { if (s !== 'active' && editsDirty) flushEdits().catch(() => undefined); });
   const quiet = () => { syncNow().catch(() => undefined); };
   let timer: ReturnType<typeof setTimeout> | undefined;
-  useAppStore.subscribe((now, prev) => {
+  ends.push(() => clearTimeout(timer), useAppStore.subscribe((now, prev) => {
     if (applying || !cached) return;
     // Only real edits to the linked profile; switching profile isn't an edit.
     if (now.activeProfile !== prev.activeProfile || now.activeProfile !== cached.profileId) return;
@@ -448,9 +466,15 @@ function runAutoSync(): void {
     noteEdit(cached.profileId, keysFromCode(cached.code).id, changed);
     clearTimeout(timer);
     timer = setTimeout(quiet, 3000);
-  });
-  AppState.addEventListener('change', (s) => { if (s === 'active') quiet(); });
-  if (Platform.OS === 'web' && typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) quiet(); });
-  setInterval(() => { if (AppState.currentState === 'active' || Platform.OS === 'web') quiet(); }, 60_000);
+  }));
+  on((s) => { if (s === 'active') quiet(); });
+  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    const shown = () => { if (!document.hidden) quiet(); };
+    document.addEventListener('visibilitychange', shown);
+    ends.push(() => document.removeEventListener('visibilitychange', shown));
+  }
+  const every = setInterval(() => { if (AppState.currentState === 'active' || Platform.OS === 'web') quiet(); }, 60_000);
+  ends.push(() => clearInterval(every));
   getLink().then(quiet).catch(() => undefined);
+  return () => { for (const end of ends) end(); };
 }

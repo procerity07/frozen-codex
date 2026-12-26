@@ -318,6 +318,9 @@ export interface SophiaQuestion {
   keywords: string[];
 }
 
+/** A gift code the player added by hand. */
+export interface MyCode { code: string; rewards: string; addedOn: string }
+
 export interface GiftCode {
   code: string;
   rewards: string;

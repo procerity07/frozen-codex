@@ -222,16 +222,19 @@ export function fingerprint(v: unknown): string {
  * Marks what changed on this device since the last sync.
  * `seen` holds each unit's fingerprint and time from the last sync. Returns the new record.
  */
-export function stampLocal(current: Record<string, unknown>, seen: Record<string, { f: string; t: number }>, now: number, editTimes: Record<string, number> = {}): Record<string, { f: string; t: number }> {
+export function stampLocal(current: Record<string, unknown>, seen: Record<string, { f: string; t: number; r?: string }>, now: number, editTimes: Record<string, number> = {}): Record<string, { f: string; t: number; r?: string }> {
   // A change gets the time the player made it (from the edit journal, by section) when known, else `now`;
   // always later than that unit's previous change, but never pushed past other devices' newer edits.
   const when = (u: string) => {
     const e = editTimes[u];
     // '~' marks a value that may have changed before an app update, at an unknown time (see upgradeSeen).
     if (e === undefined && seen[u]?.f === '~') return seen[u]!.t + 1;
+    // Older versions noted a hive plan's online form, not the tidied-up form kept here: without a recorded edit
+    // that isn't a new change, so it must not beat another device's newer one.
+    if (e === undefined && u.startsWith('hives/') && seen[u] && seen[u]!.f !== '-') return seen[u]!.t + 1;
     return Math.max(e !== undefined && e <= now ? e : now, (seen[u]?.t ?? 0) + 1);
   };
-  const next: Record<string, { f: string; t: number }> = {};
+  const next: Record<string, { f: string; t: number; r?: string }> = {};
   for (const [u, v] of Object.entries(current)) {
     const f = fingerprint(v);
     next[u] = seen[u]?.f === f ? seen[u]! : { f, t: when(u) };

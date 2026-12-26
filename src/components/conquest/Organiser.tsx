@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, Share, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
@@ -41,6 +41,9 @@ export function Organiser({ id, leaderKey, view, reload, setView }: { id: string
   const [busy, setBusy] = useState(false);
   const s = view.settings;
   const entries = useMemo(() => view.signups ?? [], [view.signups]);
+  // Unsaved plan moves live here, so looking at another tab doesn't lose them.
+  const [edit, setEdit] = useState<PlanEdit | null>(null);
+  const settingsBase = useRef(JSON.stringify(s));
 
   /** Saves on top of the version we hold; on a clash, reloads and says so. */
   const save = async (patch: Parameters<typeof conquestApi.save>[3], done?: string) => {
@@ -59,14 +62,19 @@ export function Organiser({ id, leaderKey, view, reload, setView }: { id: string
 
   return (
     <View style={{ gap: space.lg }}>
-      <Segmented options={TABS} value={tab} onChange={(t) => { haptic(); setTab(t); }} />
+      <Segmented options={TABS} value={tab} onChange={(t) => { haptic(); if (t !== tab) settingsBase.current = JSON.stringify(s); setTab(t); }} />
       {tab === 'Sign-ups' ? <SignupsTab id={id} leaderKey={leaderKey} view={view} entries={entries} reload={reload} goPlan={() => setTab('Plan')} /> : null}
-      {tab === 'Plan' ? <PlanTab view={view} entries={entries} busy={busy} save={save} id={id} /> : null}
+      {tab === 'Plan' ? <PlanTab view={view} entries={entries} busy={busy} save={save} id={id} edit={edit} setEdit={setEdit} /> : null}
       {tab === 'Battle day' ? <BattleTab view={view} busy={busy} save={save} /> : null}
       {tab === 'Event' ? (
         <View style={{ gap: space.md }}>
           <Links id={id} leaderKey={leaderKey} />
-          <EventSettingsForm initial={s} submitLabel="Save changes" busy={busy} onSubmit={(settings) => { void save({ settings }, 'Event updated.'); }} />
+          <EventSettingsForm initial={s} submitLabel="Save changes" busy={busy} onSubmit={(settings) => {
+            const go = async () => { if (await save({ settings }, 'Event updated.')) settingsBase.current = JSON.stringify(settings); };
+            // The screen refreshes by itself, but this form keeps what was typed: never replace another leader's change unasked.
+            if (JSON.stringify(s) !== settingsBase.current) confirm('Settings changed by another leader', 'Someone else saved new event settings while you had this open. Save yours over theirs?', () => { void go(); });
+            else void go();
+          }} />
           <Card style={{ gap: space.sm }}>
             <Text style={type.heading}>Delete this event</Text>
             <Text style={type.bodySecondary}>Removes the event, every sign-up and the plan for everyone. This can't be undone.</Text>
@@ -109,6 +117,8 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
   const s = view.settings;
   const [filter, setFilter] = useState<Filter>('all');
   const [adding, setAdding] = useState<Entry | 'new' | null>(null);
+  /** Kept until the sign-up is confirmed, so trying again after a lost connection doesn't add the person twice. */
+  const newToken = useRef('');
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [shown, setShown] = useState(50);
@@ -124,9 +134,8 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
   const addOrEdit = async (data: Signup) => {
     setBusy(true);
     try {
-      // A leader edit of someone else's sign-up replaces it: the old row goes, a new one is made with the leader key.
-      if (adding && adding !== 'new') await conquestApi.dropSignup(id, leaderKey, adding.id);
-      await conquestApi.signup(id, conquestApi.newToken(), data, leaderKey);
+      if (adding && adding !== 'new') await conquestApi.editSignup(id, leaderKey, adding.id, data);
+      else { newToken.current ||= conquestApi.newToken(); await conquestApi.signup(id, newToken.current, data, leaderKey); newToken.current = ''; }
       setAdding(null); hapticSuccess(); await reload();
     } catch (e) { showMessage("Couldn't save", (e as Error).message); } finally { setBusy(false); }
   };
@@ -151,7 +160,7 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
       ) : null}
       <Row style={{ flexWrap: 'wrap' }}>
         <Button icon={Wand2} variant="gold" label={view.draft ? 'Open the plan' : 'Auto-sort into a plan'} onPress={goPlan} />
-        <Button icon={UserPlus} variant="secondary" label="Add someone" onPress={() => setAdding('new')} />
+        <Button icon={UserPlus} variant="secondary" label="Add someone" onPress={() => { newToken.current = ''; setAdding('new'); }} />
         <Button icon={RefreshCw} variant="secondary" label={refreshing ? 'Checking…' : 'Check for new sign-ups'} onPress={async () => { setRefreshing(true); await reload().catch(() => undefined); setRefreshing(false); }} />
       </Row>
       <ChipRow>
@@ -184,15 +193,24 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
 
 // ---------- Plan ----------
 
-function PlanTab({ id, view, entries, busy, save }: { id: string; view: EventView; entries: Entry[]; busy: boolean; save: (p: Parameters<typeof conquestApi.save>[3], done?: string) => Promise<boolean> }) {
+/** Plan moves not saved yet, and the saved draft they started from (to notice another leader's save). */
+interface PlanEdit { plan: Plan; base: string }
+
+function PlanTab({ id, view, entries, busy, save, edit, setEdit }: { id: string; edit: PlanEdit | null; setEdit: (e: PlanEdit | null) => void; view: EventView; entries: Entry[]; busy: boolean; save: (p: Parameters<typeof conquestApi.save>[3], done?: string) => Promise<boolean> }) {
   const s = view.settings;
-  const [plan, setPlan] = useState<Plan | null>(() => (view.draft ? refreshPeople(view.draft, entries, s.capCounts) : null));
-  const [dirty, setDirty] = useState(false);
+  const saved = edit?.plan ?? view.draft;
+  const plan = useMemo(() => (saved ? refreshPeople(saved, entries, s.capCounts) : null), [saved, entries, s.capCounts]);
+  const dirty = !!edit;
+  const change = (p: Plan) => setEdit({ plan: p, base: edit?.base ?? JSON.stringify(view.draft ?? null) });
+  /** Runs `go` now, or after asking when another leader saved a plan since these moves were started. */
+  const overwriteOk = (go: () => void) => {
+    if (edit && JSON.stringify(view.draft ?? null) !== edit.base) confirm('Plan changed by another leader', 'Someone else saved the plan while you were changing it. Save yours over theirs?', go);
+    else go();
+  };
   const [pick, setPick] = useState<{ shift: 0 | 1; id: string } | null>(null);
-  useEffect(() => { if (view.draft && !dirty) setPlan(refreshPeople(view.draft, entries, s.capCounts)); }, [view.draft, entries]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sort = () => {
-    const go = () => { setPlan(autoSort(entries, s)); setDirty(true); hapticSuccess(); };
+    const go = () => { change(autoSort(entries, s)); hapticSuccess(); };
     if (plan) confirm('Auto-sort again?', 'This replaces the current plan, including moves made by hand.', go); else go();
   };
   if (!entries.length) return <Card><Text style={type.bodySecondary}>Nobody has signed up yet. Once people sign up, auto-sort builds the plan here.</Text></Card>;
@@ -207,7 +225,7 @@ function PlanTab({ id, view, entries, busy, save }: { id: string; view: EventVie
   }
   const person = pick ? plan.people[pick.id] : undefined;
   const at = pick ? spotOf(plan.shifts[pick.shift], pick.id) : null;
-  const move = (to: Spot) => { if (!pick) return; setPlan(movePerson(plan, pick.shift, pick.id, to, s.capCounts)); setDirty(true); setPick(null); haptic(); };
+  const move = (to: Spot) => { if (!pick) return; change(movePerson(plan, pick.shift, pick.id, to, s.capCounts)); setPick(null); haptic(); };
   const published = !!view.pub;
   const changedSincePub = published && JSON.stringify(view.pub?.shifts) !== JSON.stringify(plan.shifts);
 
@@ -218,12 +236,12 @@ function PlanTab({ id, view, entries, busy, save }: { id: string; view: EventVie
         <Text style={type.caption}>Tap anyone to move them, make them captain or send them to reserves.</Text>
         <Row style={{ flexWrap: 'wrap' }}>
           <Button variant="gold" label={busy ? 'Saving…' : published ? 'Publish changes' : 'Publish plan'} disabled={busy} onPress={() => {
-            const go = async () => { if (await save({ draft: plan, pub: plan }, 'The plan is published. Members see it on the sign-up link.')) setDirty(false); };
+            const go = async () => { if (await save({ draft: plan, pub: plan }, 'The plan is published. Members see it on the sign-up link.')) setEdit(null); };
             const empty = ([0, 1] as const).flatMap((i) => plan.shifts[i].buildings.filter((b) => !b.captain && (b.id === 'hall' || b.members.length)).map((b) => `Shift ${i + 1} ${buildingName(b.id)}`));
-            if (empty.length) confirm('Publish without a captain?', `${empty.join(', ')} ${empty.length > 1 ? 'have' : 'has'} no captain. Publish anyway?`, () => { void go(); });
-            else void go();
+            if (empty.length) confirm('Publish without a captain?', `${empty.join(', ')} ${empty.length > 1 ? 'have' : 'has'} no captain. Publish anyway?`, () => overwriteOk(() => { void go(); }));
+            else overwriteOk(() => { void go(); });
           }} />
-          <Button variant="secondary" label="Save draft" disabled={busy || !dirty} onPress={async () => { if (await save({ draft: plan }, 'Draft saved. Members don\'t see it until you publish.')) setDirty(false); }} />
+          <Button variant="secondary" label="Save draft" disabled={busy || !dirty} onPress={() => overwriteOk(() => { void save({ draft: plan }, 'Draft saved. Members don\'t see it until you publish.').then((ok) => { if (ok) setEdit(null); }); })} />
           <Button icon={Wand2} variant="secondary" label="Auto-sort again" onPress={sort} />
           {(() => {
             // Two parts, one per shift, so each fits a post.

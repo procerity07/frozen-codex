@@ -13,6 +13,8 @@ import { Box, BoxSelect, Flag, Mountain, Copy, Download, Hand, LayoutGrid, Maxim
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
+import { MAX_HIVES } from '@/lib/backupSchema';
+import { showMessage } from '@/components/ui/showMessage';
 import {
   canPlace, inForest, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
   CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, unplaced,
@@ -390,7 +392,12 @@ export default function HivePlanner() {
   });
   useEffect(() => () => retry.current.forEach(clearTimeout), []);
 
-  const create = () => { const h = newHive(newId(), hives.length ? `Hive ${hives.length + 1}` : 'Main hive'); saveHive(h); setActiveId(h.id); };
+  /** Adds a plan, unless there are already as many as backups and linked devices can hold. */
+  const addPlan = (h: Hive) => {
+    if (hives.length >= MAX_HIVES && !hives.some((x) => x.id === h.id)) { showMessage('Too many hive plans', `You can keep ${MAX_HIVES}. Delete one you no longer need first.`); return; }
+    saveHive(h); setActiveId(h.id);
+  };
+  const create = () => { const h = newHive(newId(), hives.length ? `Hive ${hives.length + 1}` : 'Main hive'); addPlan(h); };
 
   if (!hive) {
     return (
@@ -402,7 +409,7 @@ export default function HivePlanner() {
           <Button icon={Download} variant="secondary" label="Import a shared plan" onPress={() => setPanel('import')} />
         </View>
         <RelatedGuides tool="hive" title="How to use the Hive Planner" />
-        <ImportSheet open={panel === 'import'} onClose={() => setPanel('none')} onImport={(h) => { saveHive(h); setActiveId(h.id); }} />
+        <ImportSheet open={panel === 'import'} onClose={() => setPanel('none')} onImport={addPlan} />
       </Screen>
     );
   }
@@ -1011,7 +1018,7 @@ export default function HivePlanner() {
       <SettingsSheet open={panel === 'settings'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
         onImport={() => setPanel('import')} onGoTo={goTo}
         onDelete={deletePlan} />
-      <ImportSheet open={panel === 'import'} onClose={() => setPanel('none')} onImport={(h) => { saveHive(h); setActiveId(h.id); }} />
+      <ImportSheet open={panel === 'import'} onClose={() => setPanel('none')} onImport={addPlan} />
     </View>
     {desktop && panelOpen ? <DesktopMembersPanel hive={hive} waiting={waiting} onGoTo={goTo} onPlace={(p) => setMoving(p)} onOpenMembers={() => setPanel('members')} q={query} setQ={setQuery} /> : null}
     </View>

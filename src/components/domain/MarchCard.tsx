@@ -7,6 +7,8 @@ import { Button, Card, Chip, Row, CollapsibleSection, DetailView, haptic } from 
 import { MARCH_TYPES, recommendMarch, type MarchMode, type MarchType } from '@/lib/march';
 import type { RosterEntry } from '@/lib/roster';
 import { useAppStore } from '@/store/useAppStore';
+import { MAX_MARCHES } from '@/lib/backupSchema';
+import { showMessage } from '@/components/ui/showMessage';
 import { elementColors, palette, space, type } from '@/theme';
 import type { Hero } from '@/types/game';
 
@@ -20,6 +22,7 @@ export function MarchCard({ heroes, roster }: { heroes: Hero[]; roster: Record<s
   const formations = useAppStore((s) => s.formations);
   const saveFormation = useAppStore((s) => s.saveFormation);
   const save = () => {
+    if (Object.keys(formations).length >= MAX_MARCHES) { showMessage('Too many saved marches', `You can keep ${MAX_MARCHES}. Delete one you no longer need first.`); return; }
     const n = Object.values(formations).filter((f) => f.troop === troop).length;
     saveFormation(`f${Date.now()}`, { name: `${troop} march${n ? ` ${n + 1}` : ''}`, troop, heroIds: plan.picks.map((p) => p.hero.id) });
     haptic();

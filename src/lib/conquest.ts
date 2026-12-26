@@ -136,6 +136,14 @@ export function computeClosesAt(s: Pick<Settings, 'date' | 'start' | 'closeDays'
   const t = holdStart(s);
   return t === null || !s.closeDays ? null : t - s.closeDays * 86_400_000;
 }
+/** The closing time to save. A new event whose chosen closing time has already passed stays open until the battle
+ *  starts, or nobody could sign up. An edit that leaves the date, start and choice alone keeps its closing time. */
+export function closingTime(s: Settings, before: Settings | null, now = Date.now()): number | null {
+  if (before && before.date === s.date && before.start === s.start && before.closeDays === s.closeDays) return before.closesAt;
+  const t = computeClosesAt(s);
+  const start = holdStart(s);
+  return !before && t !== null && t <= now && start !== null && start > now ? start : t;
+}
 const hhmm = (ms: number) => new Date(ms).toISOString().slice(11, 16);
 /** "12:00 – 15:00 UTC" for shift 0 or 1. */
 export function shiftTimes(s: Settings, shift: 0 | 1): string {

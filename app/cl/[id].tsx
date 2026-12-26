@@ -8,7 +8,7 @@ import { PlanBoard } from '@/components/conquest/PlanBoard';
 import { SignupForm } from '@/components/conquest/SignupForm';
 import { palette, space, type } from '@/theme';
 import { buildingName, fmtTroops, shiftTimes, type Signup } from '@/lib/conquest';
-import { conquestApi, useConquest, type EventView } from '@/services/conquestApi';
+import { ApiError, conquestApi, useConquest, type EventView } from '@/services/conquestApi';
 
 /** One Conquest of Lords event. Leaders (with the leader key) organise; everyone else signs up and sees the plan. */
 export default function ConquestEvent() {
@@ -25,8 +25,9 @@ export default function ConquestEvent() {
   // A leader link (?k=…) is remembered on this device and then taken out of the address bar.
   useEffect(() => {
     void store.load().then(() => {
-      if (params.k && /^[A-Za-z0-9_-]{20,64}$/.test(params.k)) {
-        useConquest.getState().rememberLead(id, params.k, { title: 'Conquest of Lords', date: '', at: Date.now() });
+      const k = /^[A-Za-z0-9]{20,64}/.exec(String(params.k ?? ''))?.[0];
+      if (k) {
+        useConquest.getState().rememberLead(id, k, { title: 'Conquest of Lords', date: '', at: Date.now() });
         router.replace(`/cl/${id}`);
       }
     });
@@ -87,8 +88,12 @@ function Member({ id, view, sid, reload }: { id: string; view: EventView; sid?: 
     setBusy(true);
     try {
       const token = sid ?? conquestApi.newToken();
-      await conquestApi.signup(id, token, data);
+      // Remembered before sending: if the answer gets lost, trying again changes the same sign-up instead of adding a second.
       store.rememberMine(id, token, { title: s.title, date: s.date, at: Date.now() });
+      try { await conquestApi.signup(id, token, data); } catch (e) {
+        if (!sid && e instanceof ApiError && e.status >= 400 && e.status < 500) store.forgetMine(id);
+        throw e;
+      }
       store.setLast(data);
       hapticSuccess(); setEditing(false); await reload();
     } catch (e) { showMessage("Couldn't send your sign-up", (e as Error).message); } finally { setBusy(false); }

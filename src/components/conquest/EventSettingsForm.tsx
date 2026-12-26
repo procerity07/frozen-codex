@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { Button, Card, Field, Row, haptic } from '@/components/ui';
 import { palette, radius, space, type } from '@/theme';
-import { computeClosesAt, holdStart, shiftTimes, type Fill, type Layout, type Rank, type Settings } from '@/lib/conquest';
+import { closingTime, computeClosesAt, holdStart, shiftTimes, type Fill, type Layout, type Rank, type Settings } from '@/lib/conquest';
 import { LookSettings } from './LookSettings';
 
 function Choice({ title, text, on, onPress }: { title: string; text: string; on: boolean; onPress: () => void }) {
@@ -31,16 +31,18 @@ const FILLS: [Fill, string, string][] = [
 ];
 
 /** Event date, time and the auto-sort rules. */
-export function EventSettingsForm({ initial, submitLabel, busy, onSubmit }: { initial: Settings; submitLabel: string; busy?: boolean; onSubmit: (s: Settings) => void }) {
+export function EventSettingsForm({ initial, isNew, submitLabel, busy, onSubmit }: { initial: Settings; isNew?: boolean; submitLabel: string; busy?: boolean; onSubmit: (s: Settings) => void }) {
   const [s, setS] = useState<Settings>(initial);
   const [error, setError] = useState('');
   const upd = (p: Partial<Settings>) => setS({ ...s, ...p });
   const submit = () => {
     if (holdStart(s) === null) { setError('Add the battle date (YYYY-MM-DD) and the hold start time (HH:MM, UTC).'); return; }
     setError('');
-    onSubmit({ ...s, title: s.title.trim() || 'Conquest of Lords', closesAt: computeClosesAt(s) });
+    onSubmit({ ...s, title: s.title.trim() || 'Conquest of Lords', closesAt: closingTime(s, isNew ? null : initial) });
   };
-  const closes = computeClosesAt(s);
+  const closes = closingTime(s, isNew ? null : initial);
+  const late = !!closes && closes !== computeClosesAt(s);
+  const when = closes ? new Date(closes).toISOString().slice(0, 16).replace('T', ' ') : '';
   return (
     <View style={{ gap: space.md }}>
       <Card style={{ gap: space.md }}>
@@ -60,7 +62,7 @@ export function EventSettingsForm({ initial, submitLabel, busy, onSubmit }: { in
           <View style={{ flexGrow: 1, flexBasis: 200, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border }}><Text style={[type.body, { fontWeight: '600' }]}>Shift 1</Text><Text style={type.caption}>{shiftTimes(s, 0)}</Text></View>
           <View style={{ flexGrow: 1, flexBasis: 200, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border }}><Text style={[type.body, { fontWeight: '600' }]}>Shift 2</Text><Text style={type.caption}>{shiftTimes(s, 1)}</Text></View>
         </Row>
-        <Text style={type.caption}>{`Two 3-hour shifts cover the 6 hours in a row that win the Hall of Might.${closes ? ` Sign-ups close ${new Date(closes).toISOString().slice(0, 16).replace('T', ' ')} UTC.` : ''}`}</Text>
+        <Text style={type.caption}>{`Two 3-hour shifts cover the 6 hours in a row that win the Hall of Might.${closes ? late ? ` ${s.closeDays} day${s.closeDays > 1 ? 's' : ''} before has already passed, so sign-ups stay open until the battle starts: ${when} UTC.` : ` Sign-ups close ${when} UTC.${closes <= Date.now() ? ' That has already passed, so members can\'t sign up.' : ''}` : ''}`}</Text>
       </Card>
 
       <Card style={{ gap: space.md }}>

@@ -36,6 +36,7 @@ const WORDS: Record<number, string> = {
   403: 'This needs the leader link.',
   404: 'This event was not found. It may have been deleted, or the link is wrong.',
   409: 'Someone else changed this at the same time. It has been reloaded: check and try again.',
+  410: 'This sign-up was removed in the meantime. Check the list.',
   413: 'That is too much to save at once.',
   423: 'Sign-ups for this event have closed. Ask your organiser to add you.',
   429: 'Too many changes in a short time. Wait a minute and try again.',
@@ -84,6 +85,8 @@ export const conquestApi = {
   signup: (id: string, sid: string, data: Signup, key?: string) => call<{ id: string }>(`/${id}/s/${sid}`, { method: 'PUT', body: { data }, key }),
   withdraw: (id: string, sid: string) => call(`/${id}/s/${sid}`, { method: 'DELETE' }),
   dropSignup: (id: string, key: string, signupId: string) => call(`/${id}/r/${signupId}`, { method: 'DELETE', key }),
+  /** A leader changing someone's sign-up. It keeps its id, so the person stays in the plan. */
+  editSignup: (id: string, key: string, signupId: string, data: Signup) => call(`/${id}/r/${signupId}`, { method: 'PUT', key, body: { data } }),
   newToken: randomToken,
 };
 
@@ -103,6 +106,7 @@ interface ConquestState {
   rememberLead: (id: string, key: string, r: Remembered) => void;
   rememberMine: (id: string, sid: string, r: Remembered) => void;
   forget: (id: string) => void;
+  forgetMine: (id: string) => void;
   setLast: (s: Signup) => void;
 }
 const save = (s: Pick<ConquestState, 'lead' | 'mine' | 'last'>) => { AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => undefined); };
@@ -125,6 +129,7 @@ export const useConquest = create<ConquestState>((set, get) => ({
   },
   rememberLead: (id, key, r) => { const lead = { ...get().lead, [id]: { ...r, key } }; set({ lead }); save({ ...get(), lead }); },
   rememberMine: (id, sid, r) => { const mine = { ...get().mine, [id]: { ...r, sid } }; set({ mine }); save({ ...get(), mine }); },
+  forgetMine: (id) => { const mine = { ...get().mine }; delete mine[id]; set({ mine }); save({ ...get(), mine }); },
   forget: (id) => { const lead = { ...get().lead }; const mine = { ...get().mine }; delete lead[id]; delete mine[id]; set({ lead, mine }); save({ ...get(), lead, mine }); },
   setLast: (s) => { const last = { ...s, shifts: [false, false] as [boolean, boolean], ready: [false, false] as [boolean, boolean] }; set({ last }); save({ ...get(), last }); },
 }));

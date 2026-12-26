@@ -14,7 +14,7 @@ import { DEFAULT_KEEP, type ChronEvent, type CostOverride, type KeepGoal, type K
 import { appendChronicle } from '@/lib/keep/chronicle';
 import { weekIndex } from '@/lib/time';
 import type { BuildBonuses, ResourceKey } from '@/lib/calculators';
-import type { CurioQuality } from '@/types/game';
+import type { CurioQuality, MyCode } from '@/types/game';
 import { DEFAULT_LAYOUT, move, normaliseLayout, simplifyLayout, type HomeLayout } from '@/lib/homeLayout';
 import { DEFAULT_ART_PREFS, type ArtPrefs } from '@/lib/artPrefs';
 import type { EventMotion } from '@/lib/sceneMotion';
@@ -39,6 +39,8 @@ export interface AppState {
   checklist: { dateKey: string; done: Record<string, boolean> };
   cooldowns: Record<string, number>;
   claimedCodes: string[];
+  /** Gift codes the player added by hand. */
+  myCodes: MyCode[];
   aceLordAnchorWeek: number;
   rotationAnchorWeek: number;
   alarms: Record<string, boolean>;
@@ -259,6 +261,7 @@ export const defaultState: PersistedState = {
   checklist: { dateKey: '', done: {} },
   cooldowns: {},
   claimedCodes: [],
+  myCodes: [] as MyCode[],
   aceLordAnchorWeek: weekIndex(now),
   rotationAnchorWeek: weekIndex(now),
   alarms: {},
@@ -333,7 +336,7 @@ export const PROFILE_META = ['profiles', 'activeProfile', 'profileData'] as cons
 /** Shared by every profile on this device: app settings, alerts and reminders (phone alarms can't belong to one profile). */
 /** Most tools Home has room for (one more tile is "All tools"). Starring is capped at the same number. */
 export const MAX_FAVOURITES = 7;
-export const DEVICE_KEYS = ['manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'openSections', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs', 'armouryPrefs', 'eventMotion', 'kingdomMotion', 'artPrefs', 'cycleConfirmed', 'railCollapsed'] as const;
+export const DEVICE_KEYS = ['myCodes', 'manifestUrl', 'dismissedUpdate', 'showPortraits', 'hapticsOn', 'openSections', 'favouriteTools', 'favouritesSet', 'onboarded', 'seenWhatsNew', 'setupHidden', 'tourDone', 'translateMode', 'alarms', 'alarmLeadMinutes', 'reminders', 'allianceTimes', 'aceLordAnchorWeek', 'rotationAnchorWeek', 'codexPrefs', 'bonusSettings', 'libraryPrefs', 'armouryPrefs', 'eventMotion', 'kingdomMotion', 'artPrefs', 'cycleConfirmed', 'railCollapsed'] as const;
 /** Everything that belongs to one game account. */
 export const PROFILE_KEYS = (Object.keys(defaultState) as (keyof PersistedState)[])
   .filter((k) => !(PROFILE_META as readonly string[]).includes(k) && !(DEVICE_KEYS as readonly string[]).includes(k));
@@ -347,6 +350,9 @@ function pickProfile(s: Partial<PersistedState>): Partial<PersistedState> {
 function freshProfile(): Partial<PersistedState> {
   return pickProfile(defaultState);
 }
+
+/** Raise with a new step in `migrate`. Open website tabs on an older version reload when they see a newer one. */
+const STORE_VERSION = 4;
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -454,7 +460,7 @@ export const useAppStore = create<AppState>()(
       importState: (data) => {
         const keep: Record<string, unknown> = {};
         for (const k of PROFILE_META) keep[k] = get()[k];
-        set({ ...defaultState, ...data, ...keep, onboarded: true });
+        set({ ...defaultState, myCodes: get().myCodes, ...data, ...keep, onboarded: true }); // Older backups have no added codes: keep this device's.
       },
       addProfile: (name) => {
         if (get().profiles.length >= MAX_PROFILES) return get().activeProfile;
@@ -514,7 +520,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'frozen-codex-profile',
-      version: 4,
+      version: STORE_VERSION,
       // v2: the "Game Guides" tool became "The Codex Library". v3: tools renamed for the Royal Workshop (kept in step with RENAMED in toolCatalog). v4: shorter Home.
       migrate: (persisted, from) => {
         const st = (persisted ?? {}) as Partial<PersistedState>;
@@ -536,7 +542,19 @@ export const useAppStore = create<AppState>()(
 );
 
 // Website: a change made in another tab is loaded here, so an older copy in this tab never replaces it.
-onOtherTabChange('frozen-codex-profile', (v) => { if (v) void useAppStore.persist.rehydrate(); });
+onOtherTabChange('frozen-codex-profile', (v) => {
+  if (!v) return;
+  // Saved by a newer version of the site in another tab: load that version here instead of saving in the old format.
+  if (Number(/"version":(\d+)\}$/.exec(v)?.[1] ?? 0) > STORE_VERSION) { reloadOnce(); return; }
+  void useAppStore.persist.rehydrate();
+});
+function reloadOnce() {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem('fc-newer-reload') ?? 0) < 60_000) return;
+    sessionStorage.setItem('fc-newer-reload', String(Date.now()));
+  } catch { return; }
+  window.location.reload();
+}
 
 // Website: when the browser blocks saved data, or the saved copy is damaged, the site still opens instead of loading
 // forever. A damaged copy is set aside first, so the next change doesn't replace the only one.

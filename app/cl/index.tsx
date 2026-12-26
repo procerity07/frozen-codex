@@ -11,7 +11,7 @@ import { conquestApi, useConquest } from '@/services/conquestApi';
 
 /** Finds an event id (and leader key) in a pasted link or message, or a bare id. */
 function readLink(t: string): { id: string; key?: string } | null {
-  const m = t.match(/\/cl\/([A-Za-z0-9]{6})(?![A-Za-z0-9])(?:\?k=([A-Za-z0-9_-]{20,64}))?/) ?? t.trim().match(/^([A-Za-z0-9]{6})(?:\?k=([A-Za-z0-9_-]{20,64}))?$/);
+  const m = t.match(/\/cl\/([A-Za-z0-9]{6})(?![A-Za-z0-9])(?:\?k=([A-Za-z0-9]{20,64}))?/) ?? t.trim().match(/^([A-Za-z0-9]{6})(?:\?k=([A-Za-z0-9]{20,64}))?$/);
   return m ? { id: m[1]!, key: m[2] } : null;
 }
 
@@ -59,7 +59,7 @@ export default function ConquestHome() {
         {creating ? (
           <View style={{ gap: space.md }}>
             <SectionHeader title="New event" subtitle="You get a link for members and a private leader link." />
-            <EventSettingsForm initial={DEFAULT_SETTINGS} submitLabel="Create event" busy={busy} onSubmit={(s) => { void create(s); }} />
+            <EventSettingsForm initial={DEFAULT_SETTINGS} isNew submitLabel="Create event" busy={busy} onSubmit={(s) => { void create(s); }} />
             <Button variant="ghost" label="Cancel" onPress={() => setCreating(false)} />
           </View>
         ) : (

@@ -1,7 +1,7 @@
 /** Checks the Conquest of Lords planner rules (src/lib/conquest.ts). Run: npx tsx scripts/test-conquest.ts */
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_SETTINGS, autoSort, holdStart, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText, bulletinText, mailParts, bulletinParts, cleanLook, gameLength, DEFAULT_LOOK,
+  DEFAULT_SETTINGS, autoSort, closingTime, holdStart, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText, bulletinText, mailParts, bulletinParts, cleanLook, gameLength, DEFAULT_LOOK,
   missingFields, movePerson, parseTroops, refreshPeople, roomFor, shiftTimes, spireTypes, spotOf, suggestStandIn, type Entry, type Settings,
 } from '../src/lib/conquest';
 
@@ -16,6 +16,21 @@ test('troop numbers', () => {
   assert.equal(parseTroops('350'), 350); assert.equal(parseTroops('abc'), 0);
   assert.equal(parseTroops('1,9m'), 1900, 'decimal comma'); assert.equal(parseTroops('1.900.000'), 1900); assert.equal(parseTroops('350.000'), 350);
   assert.equal(fmtTroops(350), '350,000'); assert.equal(fmtTroops(1900), '1,900,000'); assert.equal(fmtTroops(1650), '1,650,000'); assert.equal(fmtTroops(0), '0');
+});
+test('closing time', () => {
+  const now = Date.parse('2027-01-01T15:00:00Z'), start = holdStart(S)!;
+  assert.equal(closingTime(S, null, now), start, 'a new event made too late for its closing time stays open until the battle');
+  assert.equal(closingTime(S, null, now - 86_400_000), start - 86_400_000, 'normally it closes a day before');
+  assert.equal(closingTime({ ...S, closeDays: 0 }, null, now), null, 'stay open');
+  assert.equal(closingTime(S, null, start + 1), start - 86_400_000, 'a battle in the past is closed');
+  const short = { ...S, closesAt: start };
+  assert.equal(closingTime({ ...short, title: 'x' }, short, now), start, 'renaming keeps the closing time');
+  assert.equal(closingTime({ ...S, closeDays: 1 }, { ...S, closeDays: 0 }, now), start - 86_400_000, 'a leader can still close sign-ups now');
+});
+test('a plan stays the same when checked against the same sign-ups', () => {
+  const list = [e('a', 'Infantry', 11, 300, 1900), e('b', 'Cavalry', 11, 320, 1700), e('c', 'Archer', 10, 280, 1500), ...Array.from({ length: 40 }, (_, i) => e(`m${i}`, (['Infantry', 'Cavalry', 'Archer'] as const)[i % 3]!, 8 + (i % 4), 200 + i * 5))];
+  const p = autoSort(list, S);
+  assert.equal(JSON.stringify(refreshPeople(p, list, S.capCounts).shifts), JSON.stringify(p.shifts));
 });
 test('times', () => {
   assert.equal(shiftTimes(S, 0), '12:00 – 15:00 UTC'); assert.equal(shiftTimes(S, 1), '15:00 – 18:00 UTC');

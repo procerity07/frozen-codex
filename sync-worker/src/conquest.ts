@@ -155,10 +155,19 @@ export async function handleConquest(req: Request, env: ClEnv, path: string, jso
     return json({ id: h });
   }
 
-  // A leader removing someone's sign-up by its id (the hash they see in the list).
+  // A leader changing or removing someone's sign-up by its id (the hash they see in the list). A changed sign-up
+  // keeps its id, so the person stays in the plan and can still change it from their own device.
   if (sub === 'r') {
     if (!leader) return json({ error: 'leader key needed' }, 403);
-    if (req.method !== 'DELETE' || !token || !HASH.test(token)) return json({ error: 'bad request' }, 400);
+    if ((req.method !== 'DELETE' && req.method !== 'PUT') || !token || !HASH.test(token)) return json({ error: 'bad request' }, 400);
+    if (req.method === 'PUT') {
+      const data = objText(body.data, LIMIT.signup);
+      if (!data) return json({ error: 'bad sign-up' }, 400);
+      const r = await env.DB.prepare('UPDATE cl_signups SET data = ?, updated = ? WHERE event_id = ? AND sid_hash = ?').bind(data, now, id, token).run();
+      if (r.meta.changes !== 1) return json({ error: 'gone' }, 410);
+      await env.DB.prepare('UPDATE cl_events SET updated = ? WHERE id = ?').bind(now, id).run();
+      return json({ id: token });
+    }
     await env.DB.prepare('DELETE FROM cl_signups WHERE event_id = ? AND sid_hash = ?').bind(id, token).run();
     return json({ ok: true });
   }

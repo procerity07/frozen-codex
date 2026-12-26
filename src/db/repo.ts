@@ -1,6 +1,7 @@
 import type { Element, GameEvent, GiftCode, Hero, Rarity, SophiaQuestion, UnitType } from '@/types/game';
 import { ftsQuery, fuzzyScore } from '@/lib/fuzzy';
 import { normalizeHero } from '@/lib/heroData';
+import { useAppStore } from '@/store/useAppStore';
 import { getDb, IS_WEB } from './client';
 
 const like = (q: string) => `%${q.trim().replace(/[%_]/g, '')}%`;
@@ -98,27 +99,39 @@ export async function countSophia(): Promise<number> {
   return (await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM sophia'))?.n ?? 0;
 }
 
+/**
+ * Every code: the ones in the app's data plus the ones the player added. Added codes are kept with the player's
+ * saved data; older versions kept them in this database, so any found here are moved over once (source 'moved').
+ */
 export async function listGiftCodes(): Promise<GiftCode[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<{ code: string; rewards: string; added_on: string; status: string; source: string }>(
     'SELECT * FROM gift_codes ORDER BY added_on DESC',
   );
-  return rows.map((r) => ({ code: r.code, rewards: r.rewards, addedOn: r.added_on, status: r.status as GiftCode['status'], userAdded: r.source === 'user' }));
+  const old = rows.filter((r) => r.source === 'user');
+  if (old.length) {
+    const have = new Set(useAppStore.getState().myCodes.map((c) => c.code));
+    const move = old.filter((r) => !have.has(r.code)).map((r) => ({ code: r.code, rewards: r.rewards, addedOn: r.added_on }));
+    if (move.length) useAppStore.setState({ myCodes: [...useAppStore.getState().myCodes, ...move] });
+    await db.runAsync("UPDATE gift_codes SET source = 'moved' WHERE source = 'user'");
+  }
+  const mine = new Map(useAppStore.getState().myCodes.map((c) => [c.code, c]));
+  const fromApp = rows.filter((r) => (r.source !== 'user' && r.source !== 'moved') || mine.has(r.code))
+    .map((r): GiftCode => ({ code: r.code, rewards: r.rewards, addedOn: r.added_on, status: r.status as GiftCode['status'], userAdded: mine.has(r.code) }));
+  const known = new Set(rows.map((r) => r.code));
+  const added = [...mine.values()].filter((c) => !known.has(c.code)).map((c): GiftCode => ({ ...c, status: 'active', userAdded: true }));
+  return [...fromApp, ...added].sort((x, y) => (x.addedOn < y.addedOn ? 1 : x.addedOn > y.addedOn ? -1 : 0));
 }
 
 export async function addGiftCode(code: string, rewards: string): Promise<void> {
-  const db = await getDb();
-  const clean = code.replace(/\s+/g, '').toUpperCase();
-  if (!clean) return;
-  await db.runAsync(
-    'INSERT OR IGNORE INTO gift_codes (code, rewards, added_on, status, source) VALUES (?, ?, ?, ?, ?)',
-    clean, rewards || 'User added', new Date().toISOString().slice(0, 10), 'active', 'user',
-  );
+  const clean = code.replace(/\s+/g, '').toUpperCase().slice(0, 60);
+  if (!clean || (await listGiftCodes()).some((c) => c.code === clean)) return;
+  const mine = { code: clean, rewards: (rewards || 'User added').slice(0, 200), addedOn: new Date().toISOString().slice(0, 10) };
+  useAppStore.setState({ myCodes: [...useAppStore.getState().myCodes, mine] });
 }
 
 export async function removeGiftCode(code: string): Promise<void> {
-  const db = await getDb();
-  await db.runAsync("DELETE FROM gift_codes WHERE code = ? AND source = 'user'", code);
+  useAppStore.setState({ myCodes: useAppStore.getState().myCodes.filter((c) => c.code !== code) });
 }
 
 export async function getMeta(key: string): Promise<string | null> {
@@ -134,5 +147,5 @@ export async function setMeta(key: string, value: string): Promise<void> {
 export async function dbStats(): Promise<{ heroes: number; events: number; sophia: number; codes: number }> {
   const db = await getDb();
   const n = async (t: string) => (await db.getFirstAsync<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t}`))?.n ?? 0;
-  return { heroes: await n('heroes'), events: await n('events'), sophia: await n('sophia'), codes: await n('gift_codes') };
+  return { heroes: await n('heroes'), events: await n('events'), sophia: await n('sophia'), codes: (await listGiftCodes()).length };
 }

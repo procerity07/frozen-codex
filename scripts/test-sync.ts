@@ -128,6 +128,11 @@ ok(!('h9' in pc.data.roster), 'a hero removed on one device is removed on the ot
 store = sync(pc, store, 4102);
 ok(!('h9' in pc.data.roster), 'a removed hero does not come back on the next sync');
 
+// A hive plan kept in a tidied-up form is not a new edit unless the player really changed it.
+const tidied = stampLocal({ 'hives/T': { id: 'T', tidy: 1 } }, { 'hives/T': { f: 'online-form', t: 500 } }, 9_000);
+ok(tidied['hives/T']!.t === 501, 'a tidied-up hive plan does not beat a newer edit from another device');
+ok(stampLocal({ 'hives/T': { id: 'T', tidy: 1 } }, { 'hives/T': { f: 'online-form', t: 500 } }, 9_000, { 'hives/T': 8_000 })['hives/T']!.t === 8_000, 'a real hive edit keeps the time it was made');
+
 // A device that was offline with old data does not bring deleted things back.
 const tablet: Dev = { data: clone(phone.data), seen: clone(phone.seen) };
 tablet.data.hives = [...tablet.data.hives, { id: 'A', name: 'First' }];

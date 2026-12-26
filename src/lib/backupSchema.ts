@@ -6,7 +6,7 @@
  */
 import { DEFAULT_LAYOUT, type HomeLayout } from '@/lib/homeLayout';
 import { DEFAULT_ART_PREFS } from '@/lib/artPrefs';
-import type { BagDayKey, Hero } from '@/types/game';
+import type { BagDayKey, Hero, MyCode } from '@/types/game';
 import { DEFAULT_BRIEFING, DEFAULT_STRATEGY, MODES, normaliseStrategy, PARTICIPATIONS, PRESETS, RULE_KINDS, TROOP_PICKS, type AutomationRule, type BriefingPrefs, type ItemRule, type NotifyKey, type Override, type Reserve, type StrategySettings, type TroopPrefs } from '@/lib/strategy/types';
 import { clampEntry, type RosterEntry } from '@/lib/roster';
 import { migrateHive, type Hive } from '@/lib/hive';
@@ -59,6 +59,10 @@ export const arr = <T>(item: Schema<T>, max = 1000): Schema<T[]> => (v, c) => {
   v.slice(0, max).forEach((x, i) => { const r = item(x, sub(c, i)); if (r !== undefined) out.push(r); });
   return out;
 };
+/** The most of each that can be saved. Backups and linked devices keep this many, so saving stops there too. */
+export const MAX_MARCHES = 200;
+export const MAX_HIVES = 200;
+
 /** Object used as a map (string keys); bad entries are dropped. */
 export const rec = <T>(value: Schema<T>, maxKeys = 2000, keyMax = 100): Schema<Record<string, T>> => (v, c) => {
   if (!isObj(v)) { if (v !== undefined) c.warn(`${c.path}: not an object`); return undefined; }
@@ -229,6 +233,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     checklist: obj({ dateKey: str(20), done: rec(bool) }, { dateKey: '', done: {} }),
     cooldowns: rec(num(0, 1e14)),
     claimedCodes: arr(str(60), 2000),
+    myCodes: arr(obj<MyCode>({ code: str(60), rewards: str(200), addedOn: str(20) }), 500),
     aceLordAnchorWeek: week,
     rotationAnchorWeek: week,
     alarms: rec(bool),
@@ -249,7 +254,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     setupHidden: bool,
     tourDone: bool,
     reminders: arr(reminder, 100),
-    hives: arr(hive, 50),
+    hives: arr(hive, MAX_HIVES),
     mailDesigns: arr(obj<{name:string; code:string}>({ name: str(60), code: str(16000) }), 50),
     allianceTimes: rec(allianceTime, 100),
     translateMode: str(20),
@@ -272,7 +277,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     codexPrefs: obj<{ off: boolean; snoozeUntil: number; dismissed: Record<string, number>; submitted: Record<string, string>; sentTitles: Record<string, string>; sent: Record<string, { title: string; category: string; keys: string[]; at: string; dataVersion: number }>; thanked: string[] }>({ off: bool, snoozeUntil: num(0, 1e14), dismissed: rec(num(-1, 1e14), 500), submitted: rec(str(40), 500), sentTitles: rec(str(200), 500),
       sent: rec(obj({ title: str(200), category: str(40), keys: arr(str(80), 60), at: str(40), dataVersion: num(0, 1e9) }), 500), thanked: arr(str(100), 2000) },
       { off: false, snoozeUntil: 0, dismissed: {}, submitted: {}, sentTitles: {}, sent: {}, thanked: [] }, ['sentTitles', 'sent', 'thanked']),
-    formations: rec(obj({ name: str(60), troop: str(20), heroIds: arr(str(80), 5), at: num(0, 1e14, false) }), 30),
+    formations: rec(obj({ name: str(60), troop: str(20), heroIds: arr(str(80), 5), at: num(0, 1e14, false) }), MAX_MARCHES),
     soulficeChoice: rec(soulfice, 500),
     library,
     libraryPrefs,
