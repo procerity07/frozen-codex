@@ -378,4 +378,36 @@ ok(fingerprint(hv) === fingerprint(hv2), 'switching a hive view does not count a
   ok(!('polluted' in {}) && !('polluted' in Object), 'odd names in linked data cannot change the app itself');
 }
 
+// Also entry by entry: claimed codes, favourites, castles, daily ticks and the active Armoury plan.
+{
+  const K = ['claimedCodes', 'favouriteHeroes', 'favouriteEvents', 'bonusBase', 'castles', 'checklist', 'eventThemes', 'myStatsAt', 'homeFocus', 'briefingState', 'armouryPlans'];
+  type D = { claimedCodes: string[]; favouriteHeroes: string[]; favouriteEvents: string[]; bonusBase: string[]; castles: { id: string; name: string; kind: string }[]; checklist: { dateKey: string; done: Record<string, boolean> }; eventThemes: Record<string, string>; myStatsAt: Record<string, number>; homeFocus: Record<string, unknown>; briefingState: Record<string, unknown>; armouryPlans: { plans: { id: string }[]; active?: string } };
+  const base: D = {
+    claimedCodes: ['OLD', 'A.B/C'], favouriteHeroes: ['saya', 'ace'], favouriteEvents: ['duel'], bonusBase: ['x'], castles: [{ id: 'main', name: 'Main', kind: 'main' }, { id: 'f1', name: 'Farm', kind: 'farm' }],
+    checklist: { dateKey: '2026-12-26', done: { 'main:a': true, 'main:b': false } }, eventThemes: { 'e:1': 'T' }, myStatsAt: { atk: 5 }, homeFocus: { h: { s: 'done', exp: 9 } }, briefingState: {}, armouryPlans: { plans: [{ id: 'p1' }, { id: 'p2' }] },
+  };
+  const val = (d: D) => d as unknown as Record<string, unknown>;
+  const stamp = (d: D, seen: Record<string, { f: string; t: number }>, now: number): Units => { const c = splitUnits(val(d), K); return Object.fromEntries(Object.entries(stampLocal(c, seen, now)).map(([u, r]) => [u, u in c ? { t: r.t, v: c[u] } : { t: r.t }])); };
+  const seenOf = (u: Units) => Object.fromEntries(Object.entries(u).map(([k, r]) => [k, { f: r.v === undefined ? '-' : fingerprint(r.v), t: r.t }]));
+  const back = (u: Units) => joinUnits(liveValues(u), K) as unknown as D;
+  const copy = () => JSON.parse(JSON.stringify(base)) as D;
+  assert.deepStrictEqual(back(stamp(base, {}, 1)), base); ok(true, 'splitting and joining these changes nothing');
+  assert.deepStrictEqual(back(upgradeUnits(Object.fromEntries(K.map((k) => [k, { t: 7, v: val(base)[k] }])), 3)), base); ok(true, 'and data from the previous version arrives whole');
+  const seen = seenOf(stamp(base, {}, 100));
+  const a = copy(); a.claimedCodes.push('GIFTA'); a.favouriteHeroes = ['ace']; a.castles.push({ id: 'f2', name: 'Two', kind: 'farm' }); a.checklist.done['main:b'] = true; a.eventThemes['e:2'] = 'U'; a.armouryPlans.active = 'p1';
+  const b = copy(); b.claimedCodes.push('GIFTB'); b.favouriteHeroes.push('gina'); b.castles.splice(1, 1); b.checklist.done['main:c'] = true; b.myStatsAt.def = 6; b.armouryPlans.plans.push({ id: 'p3' });
+  const ua = stamp(a, seen, 200), ub = stamp(b, seen, 300), m = back(mergeUnits(ua, ub));
+  assert.deepStrictEqual(m, back(mergeUnits(ub, ua))); ok(true, 'both devices end up the same');
+  ok(m.claimedCodes.join() === 'OLD,A.B/C,GIFTB,GIFTA' && m.favouriteHeroes.join() === 'ace,gina', 'codes claimed and favourites changed on two devices are all kept');
+  ok(m.castles.map((c) => c.id).join() === 'main,f2' && !!m.eventThemes['e:2'] && m.myStatsAt.def === 6, 'castles, themes and dates from both devices are kept');
+  ok(m.checklist.done['main:b'] === true && m.checklist.done['main:c'] === true && m.checklist.done['main:a'] === true, 'daily ticks from both devices are kept');
+  ok(m.armouryPlans.active === 'p1' && m.armouryPlans.plans.length === 3, 'the active Armoury plan stays active when the other device adds a plan');
+  // A new day: yesterday's ticks never come back, and starting the day on both devices keeps both ticks.
+  const d1 = copy(); d1.checklist = { dateKey: '2026-12-27', done: { 'main:a': true } };
+  const d2 = copy(); d2.checklist = { dateKey: '2026-12-27', done: { 'main:b': true } };
+  assert.deepStrictEqual(back(mergeUnits(stamp(d1, seen, 400), stamp(d2, seen, 500))).checklist, { dateKey: '2026-12-27', done: { 'main:a': true, 'main:b': true } }); ok(true, 'a new day started on two devices keeps both ticks');
+  const late = copy(); late.checklist.done['main:z'] = true;
+  assert.deepStrictEqual(back(mergeUnits(stamp(d1, seen, 400), stamp(late, seen, 600))).checklist, d1.checklist); ok(true, "yesterday's ticks sent late don't replace today's");
+}
+
 console.log(`Device link checks passed: ${passed}`);

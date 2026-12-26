@@ -33,13 +33,14 @@ export function SectionHeader({ title, subtitle, icon: Icon, right }: { title: s
   );
 }
 
-export function Chip({ label, active, onPress, color = palette.cyan, leading }: { label: string; active?: boolean; onPress?: () => void; color?: string; leading?: ReactNode }) {
+export function Chip({ label, active, onPress, color = palette.cyan, leading, disabled }: { label: string; active?: boolean; onPress?: () => void; color?: string; leading?: ReactNode; disabled?: boolean }) {
   return (
     <Pressable
       onPress={() => { haptic(); onPress?.(); }}
+      disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ selected: !!active }}
-      style={({ pressed }) => [s.chip, active && { backgroundColor: tint(color, 0.16), borderColor: color }, pressed && { opacity: 0.7 }]}
+      accessibilityState={{ selected: !!active, ...(disabled ? { disabled } : {}) }}
+      style={({ pressed }) => [s.chip, active && { backgroundColor: tint(color, 0.16), borderColor: color }, (pressed || disabled) && { opacity: 0.7 }]}
     >
       {leading}
       <Text style={[s.chipText, active && { color: palette.text }]}>{label}</Text>

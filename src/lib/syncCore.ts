@@ -117,21 +117,23 @@ export interface Unit { t: number; v?: unknown }
 export type Units = Record<string, Unit>;
 
 /** Parts where each item is synced on its own, so two devices editing different heroes or hives don't clash. */
-const BY_ITEM = ['roster', 'hives', 'curioChoice', 'soulficeChoice', 'speedups', 'myStats', 'savedCalcs', 'cooldowns', 'bagInventory', 'wishlist', 'formations', 'relocated', 'armouryInventory', 'keepOverrides', 'trophies', 'eventProgress'] as const;
+const BY_ITEM = ['roster', 'hives', 'curioChoice', 'soulficeChoice', 'speedups', 'myStats', 'savedCalcs', 'cooldowns', 'bagInventory', 'wishlist', 'formations', 'relocated', 'armouryInventory', 'keepOverrides', 'trophies', 'eventProgress', 'eventThemes', 'myStatsAt', 'homeFocus', 'briefingState', 'checklist'] as const;
 
 /** Keys added to BY_ITEM in protocols 3 and 4; older data held each as one unit. */
-const BY_ITEM_ADDED = ['wishlist', 'formations', 'relocated', 'armouryInventory', 'keepOverrides', 'trophies', 'eventProgress'] as const;
+const BY_ITEM_ADDED = ['wishlist', 'formations', 'relocated', 'armouryInventory', 'keepOverrides', 'trophies', 'eventProgress', 'eventThemes', 'myStatsAt', 'homeFocus', 'briefingState', 'checklist'] as const;
 
 /** Lists synced one entry at a time (protocol 4): "keepGoals/<id>", with the order kept in the unit "keepGoals". */
-const LISTS = ['keepGoals', 'mailDesigns', 'armouryPlans'] as const;
+const LISTS = ['keepGoals', 'mailDesigns', 'armouryPlans', 'castles', 'claimedCodes', 'favouriteHeroes', 'favouriteEvents', 'bonusBase'] as const;
 type ListKey = (typeof LISTS)[number];
 const isList = (k: string): k is ListKey => (LISTS as readonly string[]).includes(k);
-/** A list's entries with a steady id for each. Saved messages have none, so theirs comes from what they hold. */
+/** A list's entries with a steady id for each. Saved messages have none, so theirs comes from what they hold;
+ *  a plain text (a gift code, a hero's name) is its own id. */
 function listEntries(k: ListKey, v: unknown): [string, unknown][] {
   const list = k === 'armouryPlans' ? (isMap(v) ? v.plans : null) : v;
   if (!Array.isArray(list)) return [];
   const used = new Set<string>();
   return list.flatMap((x): [string, unknown][] => {
+    if (typeof x === 'string' && x && !used.has(x)) { used.add(x); return [[x, x]]; }
     if (!isMap(x)) return [];
     const own = k === 'mailDesigns' ? fingerprint([x.name, x.code]) : x.id;
     if (typeof own !== 'string' || !own) return [];
@@ -141,6 +143,10 @@ function listEntries(k: ListKey, v: unknown): [string, unknown][] {
     return [[id, x]];
   });
 }
+
+/** Daily checklist ticks are synced one at a time: "checklist/<day 0-6>|<castle>:<item>" holding the date and the tick.
+ *  With only seven days in the name, old days are written over instead of piling up. */
+const checkDay = (date: string) => { const t = Date.parse(date); return Number.isFinite(t) ? Math.floor(t / 86_400_000) % 7 : 0; };
 
 /** Relocation ticks are synced one castle at a time: "relocated/<hiveId>|<castle>". */
 const TICK = '|';
@@ -169,6 +175,8 @@ export function splitUnits(data: Record<string, unknown>, keys: readonly string[
           const { dark: _d, flat: _f, moved: _m, ...plan } = h as typeof h & { moved?: unknown };
           out[`hives/${h.id}`] = { ...plan, _order: i };
         });
+      } else if (k === 'checklist') {
+        if (isMap(v) && isMap(v.done) && typeof v.dateKey === 'string') for (const [id, on] of Object.entries(v.done)) out[`checklist/${checkDay(v.dateKey)}${TICK}${id}`] = { d: v.dateKey, on };
       } else if (k === 'relocated' && isMap(v)) {
         for (const [hid, list] of Object.entries(v)) if (Array.isArray(list)) for (const c of list) out[`relocated/${hid}${TICK}${c}`] = true;
       } else if (v && typeof v === 'object') {
@@ -177,7 +185,8 @@ export function splitUnits(data: Record<string, unknown>, keys: readonly string[
     } else if (isList(k)) {
       const entries = listEntries(k, v);
       for (const [id, x] of entries) out[`${k}/${id}`] = x;
-      out[k] = { _ids: entries.map(([id]) => id), ...(k === 'armouryPlans' && isMap(v) && v.active !== undefined ? { active: v.active } : {}) };
+      out[k] = { _ids: entries.map(([id]) => id) };
+      if (k === 'armouryPlans' && isMap(v) && v.active !== undefined) out['armouryPlans.active'] = v.active;
     } else if ((NESTED as readonly string[]).includes(k) && isMap(v)) {
       const maps: string[] = [];
       for (const [f, fv] of Object.entries(v)) {
@@ -194,7 +203,7 @@ export function splitUnits(data: Record<string, unknown>, keys: readonly string[
  *  per-item keys in `keys`, are returned. */
 export function joinUnits(units: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const k of keys) if ((BY_ITEM as readonly string[]).includes(k)) out[k] = k === 'hives' ? [] : {};
+  for (const k of keys) if ((BY_ITEM as readonly string[]).includes(k)) out[k] = k === 'hives' ? [] : k === 'checklist' ? { dateKey: '', done: {} } : {};
   const hives: { _order: number }[] = [];
   const lists: Partial<Record<ListKey, Record<string, unknown>>> = {};
   const nested: [string, string, string, unknown][] = [];
@@ -222,6 +231,13 @@ export function joinUnits(units: Record<string, unknown>, keys: readonly string[
     if (!keys.includes(k)) continue;
     if (k === 'hives') hives.push(v as { _order: number });
     else if (isList(k)) (lists[k] ??= {})[u.slice(slash + 1)] = v;
+    else if (k === 'checklist') {
+      // Only the newest day counts.
+      const rest = u.slice(slash + 1); const bar = rest.indexOf(TICK); const c = out.checklist as { dateKey: string; done: Record<string, unknown> };
+      if (bar <= 0 || !isMap(v) || typeof v.d !== 'string' || v.d < c.dateKey) continue;
+      if (v.d > c.dateKey) { c.dateKey = v.d; c.done = {}; }
+      c.done[rest.slice(bar + 1)] = v.on;
+    }
     else if (k === 'relocated') {
       const rest = u.slice(slash + 1); const bar = rest.indexOf(TICK);
       if (bar <= 0 || v !== true) continue;
@@ -230,12 +246,12 @@ export function joinUnits(units: Record<string, unknown>, keys: readonly string[
     else (out[k] as Record<string, unknown>)[u.slice(slash + 1)] = v;
   }
   for (const [k, items] of Object.entries(lists) as [ListKey, Record<string, unknown>][]) {
-    const base = isMap(units[k]) ? (units[k] as { _ids?: unknown; active?: unknown }) : {};
+    const base = isMap(units[k]) ? (units[k] as { _ids?: unknown }) : {};
     const order = Array.isArray(base._ids) ? (base._ids as string[]) : [];
     // In the saved order; entries another device added meanwhile go last.
     const at = new Map(order.map((id, i) => [id, i]));
     const list = Object.keys(items).sort((a, b) => (at.get(a) ?? order.length) - (at.get(b) ?? order.length) || (a < b ? -1 : 1)).map((id) => items[id]);
-    out[k] = k === 'armouryPlans' ? { plans: list, ...(base.active !== undefined ? { active: base.active } : {}) } : list;
+    out[k] = k === 'armouryPlans' ? { plans: list } : list;
   }
   for (const [k, f, v] of scalarsNested) {
     if (keys.includes(k) && isMap(out[k])) (out[k] as Record<string, unknown>)[f] = v;
@@ -284,7 +300,8 @@ export function stampLocal(current: Record<string, unknown>, seen: Record<string
 
 /** Version of the synced data format. 1 = whole Citadel in one unit (app 2.0.0-2.0.2); 2 = Citadel split into
  *  single settings and entries; 3 = wish list, saved marches and relocation ticks split per item;
- *  4 = the guide library, goals, saved messages, Armoury plans and counts, own costs, achievements and event scores split per item. Older data is converted on reading, keeping each value's change time. */
+ *  4 = the guide library, goals, saved messages, Armoury plans and counts, own costs, achievements,
+ *  event scores, claimed codes, favourites, castles and daily ticks split per item. Older data is converted on reading, keeping each value's change time. */
 export const SYNC_PROTOCOL = 4;
 
 /** Converts units saved in an older format to the current one, keeping change times, so a newer value saved in

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Platform, Pressable, Share, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
@@ -55,7 +55,7 @@ export function Organiser({ id, leaderKey, view, reload, setView }: { id: string
       return true;
     } catch (e) {
       showMessage("Couldn't save", (e as Error).message);
-      if (e instanceof ApiError && e.status === 409) await reload();
+      if (e instanceof ApiError && e.status === 409) await reload().catch(() => undefined);
       return false;
     } finally { setBusy(false); }
   };
@@ -65,7 +65,7 @@ export function Organiser({ id, leaderKey, view, reload, setView }: { id: string
       <Segmented options={TABS} value={tab} onChange={(t) => { haptic(); if (t !== tab) settingsBase.current = JSON.stringify(s); setTab(t); }} />
       {tab === 'Sign-ups' ? <SignupsTab id={id} leaderKey={leaderKey} view={view} entries={entries} reload={reload} goPlan={() => setTab('Plan')} /> : null}
       {tab === 'Plan' ? <PlanTab view={view} entries={entries} busy={busy} save={save} id={id} edit={edit} setEdit={setEdit} /> : null}
-      {tab === 'Battle day' ? <BattleTab view={view} busy={busy} save={save} /> : null}
+      {tab === 'Battle day' ? <BattleTab view={view} busy={busy} save={save} setEdit={setEdit} /> : null}
       {tab === 'Event' ? (
         <View style={{ gap: space.md }}>
           <Links id={id} leaderKey={leaderKey} />
@@ -136,11 +136,12 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
     try {
       if (adding && adding !== 'new') await conquestApi.editSignup(id, leaderKey, adding.id, data);
       else { newToken.current ||= conquestApi.newToken(); await conquestApi.signup(id, newToken.current, data, leaderKey); newToken.current = ''; }
-      setAdding(null); hapticSuccess(); await reload();
+      setAdding(null); hapticSuccess();
+      await reload().catch(() => showMessage('Saved', "But the list couldn't be refreshed. It updates by itself within a minute, or tap Check for new sign-ups."));
     } catch (e) { showMessage("Couldn't save", (e as Error).message); } finally { setBusy(false); }
   };
   const drop = (e: Entry) => confirm(`Remove ${e.name}?`, 'Their sign-up is deleted. They can sign up again while sign-ups are open.', async () => {
-    try { await conquestApi.dropSignup(id, leaderKey, e.id); await reload(); } catch (err) { showMessage("Couldn't remove", (err as Error).message); }
+    try { await conquestApi.dropSignup(id, leaderKey, e.id); await reload().catch(() => showMessage('Removed', "But the list couldn't be refreshed. It updates by itself within a minute.")); } catch (err) { showMessage("Couldn't remove", (err as Error).message); }
   });
 
   return (
@@ -196,12 +197,14 @@ function SignupsTab({ id, leaderKey, view, entries, reload, goPlan }: { id: stri
 /** Plan moves not saved yet, and the saved draft they started from (to notice another leader's save). */
 interface PlanEdit { plan: Plan; base: string }
 
-function PlanTab({ id, view, entries, busy, save, edit, setEdit }: { id: string; edit: PlanEdit | null; setEdit: (e: PlanEdit | null) => void; view: EventView; entries: Entry[]; busy: boolean; save: (p: Parameters<typeof conquestApi.save>[3], done?: string) => Promise<boolean> }) {
+function PlanTab({ id, view, entries, busy, save, edit, setEdit }: { id: string; edit: PlanEdit | null; setEdit: Dispatch<SetStateAction<PlanEdit | null>>; view: EventView; entries: Entry[]; busy: boolean; save: (p: Parameters<typeof conquestApi.save>[3], done?: string) => Promise<boolean> }) {
   const s = view.settings;
   const saved = edit?.plan ?? view.draft;
   const plan = useMemo(() => (saved ? refreshPeople(saved, entries, s.capCounts) : null), [saved, entries, s.capCounts]);
   const dirty = !!edit;
   const change = (p: Plan) => setEdit({ plan: p, base: edit?.base ?? JSON.stringify(view.draft ?? null) });
+  /** After a save: moves made while it was sending stay, as changes on top of what was saved. */
+  const saveDone = (sent: Plan) => setEdit((e) => (!e || e === edit ? null : { ...e, base: JSON.stringify(sent) }));
   /** Runs `go` now, or after asking when another leader saved a plan since these moves were started. */
   const overwriteOk = (go: () => void) => {
     if (edit && JSON.stringify(view.draft ?? null) !== edit.base) confirm('Plan changed by another leader', 'Someone else saved the plan while you were changing it. Save yours over theirs?', go);
@@ -227,8 +230,8 @@ function PlanTab({ id, view, entries, busy, save, edit, setEdit }: { id: string;
   const at = pick ? spotOf(plan.shifts[pick.shift], pick.id) : null;
   const move = (to: Spot) => { if (!pick) return; change(movePerson(plan, pick.shift, pick.id, to, s.capCounts)); setPick(null); haptic(); };
   const published = !!view.pub;
-  // Someone renamed or with a new troop type also needs publishing again.
-  const shown = (p?: Plan['people'][string]) => JSON.stringify(p ? [p.name, p.tag, p.troop, p.tier] : null);
+  // Someone renamed, or with a new troop type or march size, also needs publishing again.
+  const shown = (p?: Plan['people'][string]) => JSON.stringify(p ? [p.name, p.tag, p.troop, p.tier, p.march, p.rally, p.alt ?? null, p.altMarch ?? null] : null);
   const changedSincePub = published && (JSON.stringify(view.pub?.shifts) !== JSON.stringify(plan.shifts) || Object.keys(plan.people).some((k) => shown(plan.people[k]) !== shown(view.pub?.people[k])));
   // "Not here" belongs to the captain it was set for: a new captain starts as here.
   const captains = (p: Plan | null) => new Map(([0, 1] as const).flatMap((i) => (p?.shifts[i].buildings ?? []).map((b) => [absentKey(i, b.id as BuildingId), b.captain] as const)));
@@ -242,12 +245,12 @@ function PlanTab({ id, view, entries, busy, save, edit, setEdit }: { id: string;
         <Text style={type.caption}>Tap anyone to move them, make them captain or send them to reserves.</Text>
         <Row style={{ flexWrap: 'wrap' }}>
           <Button variant="gold" label={busy ? 'Saving…' : published ? 'Publish changes' : 'Publish plan'} disabled={busy} onPress={() => {
-            const go = async () => { if (await save({ draft: plan, pub: plan, ...(view.live && absent.length !== view.live.absent.length ? { live: { ...view.live, absent, at: Date.now() } } : {}) }, 'The plan is published. Members see it on the sign-up link.')) setEdit(null); };
+            const go = async () => { if (await save({ draft: plan, pub: plan, ...(view.live && absent.length !== view.live.absent.length ? { live: { ...view.live, absent, at: Date.now() } } : {}) }, 'The plan is published. Members see it on the sign-up link.')) saveDone(plan); };
             const empty = ([0, 1] as const).flatMap((i) => plan.shifts[i].buildings.filter((b) => !b.captain && (b.id === 'hall' || b.members.length)).map((b) => `Shift ${i + 1} ${buildingName(b.id)}`));
             if (empty.length) confirm('Publish without a captain?', `${empty.join(', ')} ${empty.length > 1 ? 'have' : 'has'} no captain. Publish anyway?`, () => overwriteOk(() => { void go(); }));
             else overwriteOk(() => { void go(); });
           }} />
-          <Button variant="secondary" label="Save draft" disabled={busy || !dirty} onPress={() => overwriteOk(() => { void save({ draft: plan }, 'Draft saved. Members don\'t see it until you publish.').then((ok) => { if (ok) setEdit(null); }); })} />
+          <Button variant="secondary" label="Save draft" disabled={busy || !dirty} onPress={() => overwriteOk(() => { void save({ draft: plan }, 'Draft saved. Members don\'t see it until you publish.').then((ok) => { if (ok) saveDone(plan); }); })} />
           <Button icon={Wand2} variant="secondary" label="Auto-sort again" onPress={sort} />
           {(() => {
             // Two parts, one per shift, so each fits a post.
@@ -299,7 +302,7 @@ function PlanTab({ id, view, entries, busy, save, edit, setEdit }: { id: string;
 
 // ---------- Battle day ----------
 
-function BattleTab({ view, busy, save }: { view: EventView; busy: boolean; save: (p: Parameters<typeof conquestApi.save>[3], done?: string) => Promise<boolean> }) {
+function BattleTab({ view, busy, save, setEdit }: { view: EventView; busy: boolean; setEdit: Dispatch<SetStateAction<PlanEdit | null>>; save: (p: Parameters<typeof conquestApi.save>[3], done?: string) => Promise<boolean> }) {
   const s = view.settings;
   const plan = view.pub;
   const now = currentShift(s, Date.now());
@@ -354,8 +357,8 @@ function BattleTab({ view, busy, save }: { view: EventView; busy: boolean; save:
               <Text style={[type.body, { fontWeight: '600' }]}>{`Captain: ${plan.people[b.captain!]?.name ?? '?'}`}</Text>
               <Text style={type.caption}>{b.members.length ? `Reinforcing: ${b.members.map((m) => plan.people[m]?.name).join(', ')}` : 'Holds alone'}</Text>
               <Row>
-                <View style={{ flex: 1 }}><Chip label="Here" active={!gone} color={palette.success} onPress={() => { if (gone) void setLive({ absent: live.absent.filter((x) => x !== k) }); }} /></View>
-                <View style={{ flex: 1 }}><Chip label="Not here" active={gone} color={palette.danger} onPress={() => { if (!gone) void setLive({ absent: [...live.absent, k] }); }} /></View>
+                <View style={{ flex: 1 }}><Chip label="Here" disabled={busy} active={!gone} color={palette.success} onPress={() => { if (gone) void setLive({ absent: live.absent.filter((x) => x !== k) }); }} /></View>
+                <View style={{ flex: 1 }}><Chip label="Not here" disabled={busy} active={gone} color={palette.danger} onPress={() => { if (!gone) void setLive({ absent: [...live.absent, k] }); }} /></View>
               </Row>
               {gone ? (
                 <View style={{ gap: space.xs }}>
@@ -363,8 +366,12 @@ function BattleTab({ view, busy, save }: { view: EventView; busy: boolean; save:
                   {stand ? (
                     <Button variant="gold" label={`Make ${plan.people[stand]?.name} captain`} disabled={busy} onPress={async () => {
                       const next = movePerson(plan, shift, stand, { kind: 'captain', b: b.id as BuildingId }, s.capCounts);
-                      const draft = view.draft ? movePerson(view.draft, shift, stand, { kind: 'captain', b: b.id as BuildingId }, s.capCounts) : next;
-                      await save({ pub: next, draft, live: { ...live, absent: live.absent.filter((x) => x !== k), at: Date.now() } }, `${plan.people[stand]?.name} is now captain. The plan link shows the change.`);
+                      const swap = (p: Plan) => movePerson(p, shift, stand, { kind: 'captain', b: b.id as BuildingId }, s.capCounts);
+                      const draft = view.draft ? swap(view.draft) : next;
+                      const before = JSON.stringify(view.draft ?? null);
+                      const ok = await save({ pub: next, draft, live: { ...live, absent: live.absent.filter((x) => x !== k), at: Date.now() } }, `${plan.people[stand]?.name} is now captain. The plan link shows the change.`);
+                      // Plan moves not saved yet get the same swap, so publishing them later keeps the new captain.
+                      if (ok) setEdit((e) => (e ? { plan: swap(e.plan), base: e.base === before ? JSON.stringify(draft) : e.base } : e));
                     }} />
                   ) : <Text style={[type.caption, { color: palette.warning }]}>{`No ${b.troop ?? ''} reserve on this shift. Move someone in the Plan tab.`}</Text>}
                 </View>

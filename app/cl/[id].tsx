@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Button, Card, Screen, Segmented, hapticSuccess } from '@/components/ui';
@@ -33,10 +33,15 @@ export default function ConquestEvent() {
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** Refreshes can overlap a save or each other: an older answer never replaces a newer one. */
+  const asked = useRef(0), shownFrom = useRef(0);
   const reload = useCallback(async () => {
+    const turn = ++asked.current;
     const st = useConquest.getState();
     const v = await conquestApi.get(id, { key: st.lead[id]?.key, sid: st.mine[id]?.sid });
-    setView(v); setError('');
+    if (turn < shownFrom.current) return;
+    shownFrom.current = turn;
+    setView((cur) => (cur && cur.rev > v.rev && cur.leader === v.leader ? cur : v)); setError('');
     const label = { title: v.settings.title, date: v.settings.date, at: Date.now() };
     if (v.leader && st.lead[id]) st.rememberLead(id, st.lead[id]!.key, label);
     if (st.mine[id]) st.rememberMine(id, st.mine[id]!.sid, label);
@@ -95,7 +100,8 @@ function Member({ id, view, sid, reload }: { id: string; view: EventView; sid?: 
         throw e;
       }
       store.setLast(data);
-      hapticSuccess(); setEditing(false); await reload();
+      hapticSuccess(); setEditing(false);
+      await reload().catch(() => showMessage('Your sign-up is sent', "But the page couldn't be refreshed. It updates by itself within a minute."));
     } catch (e) { showMessage("Couldn't send your sign-up", (e as Error).message); } finally { setBusy(false); }
   };
   const withdraw = () => Alert.alert('Withdraw your sign-up?', 'You are taken off the list. You can sign up again while sign-ups are open.', [
@@ -104,7 +110,11 @@ function Member({ id, view, sid, reload }: { id: string; view: EventView; sid?: 
   ]);
   const doWithdraw = async () => {
     if (!sid) return;
-    try { await conquestApi.withdraw(id, sid); await reload(); setEditing(true); } catch (e) { showMessage("Couldn't withdraw", (e as Error).message); }
+    try {
+      await conquestApi.withdraw(id, sid);
+      store.forgetMine(id); setEditing(true);
+      await reload().catch(() => showMessage('You are off the list', "But the page couldn't be refreshed. It updates by itself within a minute."));
+    } catch (e) { showMessage("Couldn't withdraw", (e as Error).message); }
   };
   const m = view.mine;
 

@@ -46,11 +46,18 @@ let busy = false;
 function emit() { for (const f of listeners) f(cached ?? null, busy); }
 export function onLinkChange(f: Listener): () => void { listeners.add(f); return () => { listeners.delete(f); }; }
 
+/** The saved link if it is whole; a damaged one counts as not linked. */
+function asLink(v: unknown): LinkInfo | null {
+  const l = v as Partial<LinkInfo> | null;
+  return l && typeof l === 'object' && typeof l.code === 'string' && normalizeCode(l.code) && typeof l.profileId === 'string' && !!l.seen && typeof l.seen === 'object'
+    ? ({ ...l, rev: typeof l.rev === 'number' ? l.rev : 0 } as LinkInfo) : null;
+}
+
 export async function getLink(): Promise<LinkInfo | null> {
   if (cached !== undefined) return cached;
   try {
     const raw = await AsyncStorage.getItem(LINK_KEY);
-    cached = raw ? (JSON.parse(raw) as LinkInfo) : null;
+    cached = raw ? asLink(JSON.parse(raw)) : null;
     if (cached?.offset && !clockOffset) clockOffset = cached.offset;
   } catch { cached = null; }
   return cached;
@@ -62,7 +69,7 @@ async function saveLink(l: LinkInfo | null) {
 }
 
 // Website: linking, unlinking or syncing in another tab counts here too.
-onOtherTabChange(LINK_KEY, (v) => { try { cached = v ? (JSON.parse(v) as LinkInfo) : null; emit(); } catch { /* keep the copy in use */ } });
+onOtherTabChange(LINK_KEY, (v) => { try { cached = v ? asLink(JSON.parse(v)) : null; emit(); } catch { /* keep the copy in use */ } });
 
 /** 16 random bytes from the system's secure random source. */
 function randomBytes(n: number): Uint8Array {
@@ -214,7 +221,7 @@ function profileUnits(st: PersistedState): Record<string, unknown> {
 }
 
 /** Sections whose lists have a limit. */
-const canOverflow = (u: string) => u.includes('/') && ['library', 'keepGoals', 'mailDesigns', 'armouryPlans', 'formations', 'hives'].includes(unitKey(u));
+const canOverflow = (u: string) => u.includes('/') && ['library', 'keepGoals', 'mailDesigns', 'armouryPlans', 'formations', 'hives', 'castles'].includes(unitKey(u));
 
 let applying = false;
 const lastRecovery = new Map<string, number>();
@@ -285,7 +292,11 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 let pendingSync: Promise<void> | null = null;
 /** Set when this device was unlinked because the online copy was deleted elsewhere. */
 export let unlinkNotice = '';
-export function clearUnlinkNotice() { unlinkNotice = ''; }
+const NOTICE_KEY = 'frozen-codex-unlinked';
+function setUnlinkNotice(text: string) { unlinkNotice = text; (text ? AsyncStorage.setItem(NOTICE_KEY, text) : AsyncStorage.removeItem(NOTICE_KEY)).catch(() => undefined); }
+export function clearUnlinkNotice() { setUnlinkNotice(''); emit(); }
+// Kept after closing the app, until it is tapped or a device is linked again.
+AsyncStorage.getItem(NOTICE_KEY).then((t) => { if (t && !unlinkNotice) { unlinkNotice = t; emit(); } }).catch(() => undefined);
 
 /** True while `link` is still this device's link (it wasn't unlinked or replaced meanwhile). */
 async function stillLinked(link: LinkInfo) { return (await getLink())?.code === link.code && !runLost; }
@@ -312,7 +323,7 @@ async function doSync(): Promise<void> {
         if (!(await stillLinked(link))) return;
         if (!found && link.rev > 0) {
           // Another device chose "Unlink and delete online copy": stop here instead of uploading it again.
-          unlinkNotice = 'The online copy was deleted from another device, so this device was unlinked. Your data is still here.';
+          setUnlinkNotice('The online copy was deleted from another device, so this device was unlinked. Your data is still here.');
           await saveLink(null);
           return;
         }
@@ -391,7 +402,7 @@ export function createLink(): Promise<string> { return serial(createLinkNow); }
 async function createLinkNow(): Promise<string> {
   if (!syncAvailable()) throw new Error('Linking is not available in this version.');
   const code = newCode();
-  unlinkNotice = '';
+  setUnlinkNotice('');
   // Settings still at their starting values count as oldest, so they never replace real data from a device linked later.
   const defaults = profileUnits(defaultState);
   const seen: LinkInfo['seen'] = {};
@@ -423,7 +434,7 @@ async function joinLinkNow(text: string): Promise<void> {
   const defaults = profileUnits(defaultState);
   const seen: LinkInfo['seen'] = {};
   for (const [u, v] of Object.entries(profileUnits(useAppStore.getState()))) seen[u] = { f: fingerprint(v), t: u in defaults && fingerprint(defaults[u]) === fingerprint(v) ? 0 : 1 };
-  unlinkNotice = '';
+  setUnlinkNotice('');
   await saveLink({ code, profileId, seen, rev: remote.rev, proto: SYNC_PROTOCOL });
   try { await doSync(); } catch (e) { await saveLink(null); throw e; }
 }

@@ -14,7 +14,7 @@ const enc = new TextEncoder();
 const EVENT_ID = /^[A-Za-z0-9]{6}$/;
 const SECRET = /^[A-Za-z0-9_-]{20,64}$/;
 const HASH = /^[0-9a-f]{64}$/;
-const LIMIT = { settings: 4_000, signup: 2_000, draft: 120_000, pub: 120_000, live: 20_000 };
+const LIMIT = { settings: 4_000, signup: 2_000, draft: 140_000, pub: 140_000, live: 20_000 };
 const MAX_SIGNUPS = 300;
 /** Room a leader has for adding people by hand when members have filled the event. More would not fit in a saved plan. */
 const MAX_WITH_LEADER = 310;
@@ -58,9 +58,9 @@ export async function handleConquest(req: Request, env: ClEnv, path: string, jso
   if (write && !(await allowed(env.WRITE_LIMITER, `cl:${caller(req)}`))) return json({ error: 'slow down' }, 429);
   let body: Record<string, unknown> = {};
   if (req.method === 'POST' || req.method === 'PUT') {
-    if (Number(req.headers.get('Content-Length') ?? 0) > 300_000) return json({ error: 'too large' }, 413);
+    if (Number(req.headers.get('Content-Length') ?? 0) > 320_000) return json({ error: 'too large' }, 413);
     const text = await req.text();
-    if (bytes(text) > 300_000) return json({ error: 'too large' }, 413);
+    if (bytes(text) > 320_000) return json({ error: 'too large' }, 413);
     try { const p = JSON.parse(text || '{}'); if (!p || typeof p !== 'object' || Array.isArray(p)) throw 0; body = p; } catch { return json({ error: 'bad json' }, 400); }
   }
   const now = Date.now();
