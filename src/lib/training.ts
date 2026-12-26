@@ -22,7 +22,7 @@ export interface TrainingInput {
   /** Total training speed bonus in % (research, heroes, buffs, VIP…). */
   speedPct: number;
   /** Training cost reduction in %. */
-  costCutPct: number;
+  costCutPct: CostCut;
   /** Troops per training batch (training capacity). 0 = not set. */
   capacity: number;
 }
@@ -31,10 +31,13 @@ export interface TrainingResult { food: number; wood: number; stone: number; iro
 
 const n = (x: number) => (Number.isFinite(x) && x > 0 ? x : 0);
 
+/** One cut for everything, or one per resource. */
+export type CostCut = number | Partial<Record<(typeof RESOURCES)[number], number>>;
+const cutOf = (c: CostCut, k: (typeof RESOURCES)[number]) => 1 - Math.min(100, n(typeof c === 'number' ? c : c[k] ?? 0)) / 100;
+
 export function trainingCost(i: TrainingInput, tier: number): TrainingResult {
   const count = Math.floor(n(i.count));
-  const cut = Math.min(100, n(i.costCutPct)) / 100;
-  const res = (k: (typeof RESOURCES)[number]) => Math.ceil(n(i.perTroop[k]) * count * (1 - cut));
+  const res = (k: (typeof RESOURCES)[number]) => Math.ceil(n(i.perTroop[k]) * count * cutOf(i.costCutPct, k));
   return {
     food: res('food'), wood: res('wood'), stone: res('stone'), iron: res('iron'),
     // Speed bonuses divide time: +100% speed halves it.
@@ -45,11 +48,10 @@ export function trainingCost(i: TrainingInput, tier: number): TrainingResult {
 }
 
 /** How many troops a stock of resources can pay for. */
-export function affordable(stock: Partial<Record<(typeof RESOURCES)[number], number>>, perTroop: TroopCost, costCutPct: number): number {
-  const cut = 1 - Math.min(100, n(costCutPct)) / 100;
+export function affordable(stock: Partial<Record<(typeof RESOURCES)[number], number>>, perTroop: TroopCost, costCutPct: CostCut): number {
   let best = Infinity;
   for (const k of RESOURCES) {
-    const each = n(perTroop[k]) * cut;
+    const each = n(perTroop[k]) * cutOf(costCutPct, k);
     if (each > 0) best = Math.min(best, Math.floor(n(stock[k] ?? 0) / each));
   }
   // Infinity when no resource costs anything (e.g. a 100% cost cut): resources set no limit.

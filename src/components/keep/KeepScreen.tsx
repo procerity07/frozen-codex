@@ -1,4 +1,5 @@
 /** The Royal Keep: the My Castle home. Desktop: banner + overview across, then a 65/35 split. Phone: one column. */
+import { perProfile } from '@/components/perProfile';
 import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
@@ -101,7 +102,7 @@ function CurrentDevelopment({ wide }: { wide: boolean }) {
   );
 }
 
-export function KeepScreen() {
+export const KeepScreen = perProfile(function KeepPage() {
   const { width } = useWindowDimensions();
   const [contentW, setW] = useState(0);
   const cw = contentW || width;
@@ -158,4 +159,4 @@ export function KeepScreen() {
       )}
     </View>
   );
-}
+});

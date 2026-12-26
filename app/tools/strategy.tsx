@@ -3,6 +3,7 @@
  * My plan and Settings. Old tab links (strategy, items, readiness, briefing, rules) open the matching section.
  * A three-step setup runs only when the player asks for it.
  */
+import { perProfile } from '@/components/perProfile';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
@@ -25,7 +26,7 @@ import { useAppStore } from '@/store/useAppStore';
 const TABS: MainTab[] = ['overview', 'plan', 'settings'];
 const TAB_LABEL: Record<MainTab, string> = { overview: 'Overview', plan: 'My plan', settings: 'Settings' };
 
-export default function StrategyScreen() {
+function StrategyScreen() {
   const params = useLocalSearchParams<{ tab?: string; item?: string; setup?: string }>();
   const [s] = useStrategy();
   const start = tabFor(params.tab);
@@ -46,6 +47,7 @@ export default function StrategyScreen() {
     </Screen>
   );
 }
+export default perProfile(StrategyScreen);
 
 function Intro({ onStart }: { onStart: () => void }) {
   return (

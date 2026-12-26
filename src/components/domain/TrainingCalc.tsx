@@ -50,10 +50,14 @@ export function TrainingCalc() {
   // Shared bonuses: the typed values, recorded Lord Details training speed (if chosen) and custom/temporary bonuses.
   const speedR = useResolved('trainSpeed', [{ label: 'Training speed you entered', value: s.speedPct ?? 0, origin: 'planner' }]);
   const cutR = useResolved('trainCost', [{ label: 'Cost cut you entered', value: s.costCutPct ?? 0, origin: 'planner' }, ...(costDown ? [{ label: 'Cost Down talent', value: COST_DOWN_PCT, origin: 'planner' as const }] : [])]);
-  const totalCut = Math.min(100, cutR.total);
+  // A bonus can cut one resource only, so each resource has its own cut.
+  const cuts = Object.fromEntries(RESOURCES.map((k) => [k, Math.min(100, cutR.byResource?.[k] ?? cutR.total)])) as Record<(typeof RESOURCES)[number], number>;
+  const cutKinds = [...new Set(Object.values(cuts))];
+  const cutText = cutKinds.length === 1 ? `−${cutKinds[0]}%` : RESOURCES.filter((k) => cuts[k]).map((k) => `${LABEL[k]} −${cuts[k]}%`).join(', ');
+  const anyCut = cutKinds.some((x) => x > 0);
   const speedPct = speedR.total;
-  const r = trainingCost({ count: s.count ?? 0, perTroop: per, speedPct, costCutPct: totalCut, capacity: s.capacity ?? 0 }, tier);
-  const canAfford = affordable({ food: s.haveFood, wood: s.haveWood, stone: s.haveStone, iron: s.haveIron }, per, totalCut);
+  const r = trainingCost({ count: s.count ?? 0, perTroop: per, speedPct, costCutPct: cuts, capacity: s.capacity ?? 0 }, tier);
+  const canAfford = affordable({ food: s.haveFood, wood: s.haveWood, stone: s.haveStone, iron: s.haveIron }, per, cuts);
   // Costs never typed in are unknown, not free: results then show a known minimum. A cost typed as 0 counts.
   const missing = RESOURCES.filter((k) => saved.trainingCosts?.[costKey(k)] === undefined);
   const filled = missing.length < RESOURCES.length;
@@ -98,7 +102,7 @@ export function TrainingCalc() {
               <Stat label="Power gained" value={fmtFull(r.power)} color={palette.gold} align="right" />
             </Row>
             {missing.length ? <Text style={[type.caption, { marginTop: space.sm, color: palette.warning }]}>Known minimum: {missing.map((k) => LABEL[k]).join(', ')} not entered, so not counted.</Text> : null}
-            {totalCut ? <Text style={[type.caption, { marginTop: space.sm }]}>Includes −{totalCut}% cost{costDown ? ' (with Cost Down)' : ''}.</Text> : null}
+            {anyCut ? <Text style={[type.caption, { marginTop: space.sm }]}>Includes {cutText} cost{costDown ? ' (with Cost Down)' : ''}.</Text> : null}
             {r.batches ? <Text style={[type.caption, { marginTop: space.sm }]}>{r.batches} batch{r.batches > 1 ? 'es' : ''} at your training capacity.</Text> : null}
           </>
         )}
@@ -116,10 +120,10 @@ export function TrainingCalc() {
         <Card style={{ padding: space.md }}>
           <Text style={type.heading}>Boosts used in this result</Text>
           <Row style={{ justifyContent: 'space-between', marginTop: 4 }}><Text style={type.bodySecondary}>Training speed bonus</Text><Text style={type.number}>{`+${speedPct}%`}</Text></Row>
-          <Row style={{ justifyContent: 'space-between' }}><Text style={type.bodySecondary}>Resource cost cut</Text><Text style={type.number}>{`−${totalCut}%${costDown ? ' (with Cost Down)' : ''}`}</Text></Row>
+          <Row style={{ justifyContent: 'space-between' }}><Text style={type.bodySecondary}>Resource cost cut</Text><Text style={type.number}>{`${cutText}${costDown ? ' (with Cost Down)' : ''}`}</Text></Row>
           {s.capacity ? <Row style={{ justifyContent: 'space-between' }}><Text style={type.bodySecondary}>Batch size</Text><Text style={type.number}>{fmtFull(s.capacity)}</Text></Row> : null}
           <Row style={{ justifyContent: 'space-between', marginTop: space.sm }}>
-            <Text style={[type.caption, { color: speedPct || totalCut ? palette.success : palette.textMuted, flex: 1 }]}>{s.speedPct || totalCut ? 'Using your saved boosts. Check temporary talents are still on in-game.' : 'No boosts saved.'}</Text>
+            <Text style={[type.caption, { color: speedPct || anyCut ? palette.success : palette.textMuted, flex: 1 }]}>{s.speedPct || anyCut ? 'Using your saved boosts. Check temporary talents are still on in-game.' : 'No boosts saved.'}</Text>
             <Pressable accessibilityRole="button" onPress={() => useAppStore.setState((st) => ({ openSections: { ...st.openSections, 'training.boosts': true } }))} hitSlop={8}><Text style={[type.body, { color: palette.cyan }]}>Edit boosts</Text></Pressable>
           </Row>
         </Card>

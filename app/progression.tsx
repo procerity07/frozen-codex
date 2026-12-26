@@ -34,6 +34,7 @@ const TOOL_LABEL: Record<View_, string> = { 'Citadel & Buildings': 'Building ref
 const relevant = (focus: TroopFocus, f: TroopFocus | string) => focus === 'All' || f === focus || f === 'All';
 
 export default function ProgressionScreen() {
+  const profile = useAppStore((s) => s.activeProfile);
   const params = useLocalSearchParams<{ view?: string; armoury?: string }>();
   const [view, setView] = useState<View_>('Citadel & Buildings');
   useEffect(() => { if (params.view && (VIEWS as readonly string[]).includes(params.view)) setView(params.view as View_); }, [params.view]);
@@ -44,7 +45,7 @@ export default function ProgressionScreen() {
       <Stack.Screen options={{ title: TITLE[view] }} />
       {view === 'Citadel & Buildings' ? <DevTabs current="reference" /> : null}
       {view === 'Citadel & Buildings' && <DetailView essential={<MyProgressCard />} advanced={<CitadelView />} advancedLabel="Citadel levels, building costs and what each building does" />}
-      {view === 'Equipment' && <RoyalArmoury initial={params.armoury} detailed={(k) => (k === 'gear' ? <GearView focus={focus} /> : k === 'rune' ? <RunesView focus={focus} /> : k === 'totem' ? <TotemsView focus={focus} /> : <HolystonesView />)} />}
+      {view === 'Equipment' && <RoyalArmoury key={profile} initial={params.armoury} detailed={(k) => (k === 'gear' ? <GearView focus={focus} /> : k === 'rune' ? <RunesView focus={focus} /> : k === 'totem' ? <TotemsView focus={focus} /> : <HolystonesView />)} />}
       {view === 'Dragon & Glory' && <DetailView essential={<DragonView focus={focus} part="summary" />} advanced={<><DragonView focus={focus} part="details" /><GloryView focus={focus} /></>} advancedLabel="Draconic Stones, Lair cost cuts and Building Glory" />}
       <CodexAsk records={view === 'Equipment' ? ['gear', 'rune', 'totem', 'holystone'] : view === 'Dragon & Glory' ? ['dragon', 'glory'] : ['citadel', 'buildings']} />
     </Screen>
@@ -239,7 +240,9 @@ function gapCost(rows: UpgradeCostRow[], have: number[], goal: number) {
 
 /** Your Citadel level, the next upgrade's requirements and what you're short of (uses the Citadel Planner inputs). */
 function MyProgressCard() {
-  const c = useAppStore((s) => s.citadel);
+  const saved = useAppStore((s) => s.citadel);
+  // Older versions could save a target above the highest level.
+  const c = useMemo(() => (saved.to > CITADEL_MAX ? { ...saved, to: CITADEL_MAX } : saved), [saved]);
   const levels = c.buildingLevels ?? {};
   const next = citadelLevels.find((l) => l.level === c.from + 1);
   const eff = useEffectiveBuild().bonuses;

@@ -26,7 +26,16 @@ export default function Onboarding() {
   // Starts empty for new players so they type their own level; returning players see theirs.
   const [citadelText, setCitadelText] = useState(s.citadel.from !== defaultState.citadel.from ? String(s.citadel.from) : '');
 
+  // Saved when the box is left, not while typing, so clearing it to retype never saves half a number.
+  const saveCitadel = () => {
+    const n = Number(citadelText);
+    if (!citadelText || n < 1) return;
+    const from = Math.min(CITADEL_MAX, n);
+    if (from !== s.citadel.from || !s.citadel.levelSet) s.setCitadel({ from, to: Math.min(CITADEL_MAX, Math.max(from + 1, s.citadel.to)) });
+  };
+
   const finish = () => {
+    saveCitadel();
     s.setOnboarded(true);
     s.setSeenWhatsNew(CURRENT_VERSION);
     router.replace('/');
@@ -45,15 +54,7 @@ export default function Onboarding() {
           <Text style={[type.body, { fontWeight: '600', marginTop: space.lg }]}>What's your Citadel level?</Text>
           <View style={{ marginTop: space.xs }}>
             <Field value={citadelText} keyboardType="number-pad" placeholder="Enter your level" maxLength={2}
-              onChangeText={(t) => {
-                const clean = t.replace(/[^0-9]/g, '');
-                setCitadelText(clean);
-                const n = Number(clean);
-                if (clean && n >= 1) {
-                  const from = Math.min(CITADEL_MAX, n);
-                  s.setCitadel({ from, to: s.citadel.to > from ? Math.min(CITADEL_MAX, s.citadel.to) : Math.min(CITADEL_MAX, from + 1) });
-                }
-              }} />
+              onChangeText={(t) => setCitadelText(t.replace(/[^0-9]/g, ''))} onBlur={saveCitadel} />
           </View>
 
           <Text style={[type.body, { fontWeight: '600', marginTop: space.md }]}>What's your main troop type?</Text>

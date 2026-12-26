@@ -39,7 +39,7 @@ export default function MyBuildings() {
       <DevTabs current="buildings" />
       <Card>
         <Row style={{ gap: space.md, alignItems: 'flex-end' }}>
-          <Stepper label="Citadel level" value={citadel} min={1} max={CITADEL_MAX} onChange={(n) => set({ from: n, to: Math.max(n + 1, c.to) })} />
+          <Stepper label="Citadel level" value={citadel} min={1} max={CITADEL_MAX} onChange={(n) => set({ from: n, to: Math.min(CITADEL_MAX, Math.max(n + 1, c.to)) })} />
           <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Calculator} label="Citadel Planner" onPress={() => router.push('/tools/citadel')} /></View>
         </Row>
         {!citadelIsSet(c) ? <View style={{ marginTop: space.sm }}><Button compact label={`My Citadel is level ${citadel}`} onPress={() => set({ from: citadel })} /></View> : null}
@@ -83,7 +83,7 @@ export default function MyBuildings() {
               <Stepper label={r.lv === undefined ? 'Level (guess)' : 'Level'} value={r.lv ?? Math.min(citadel, r.b.maxLevel)} min={0} max={r.b.maxLevel} onChange={(n) => setLevel(r.b.id, n)} />
             </View>
           </Row>
-          {r.next ? <Text style={[type.caption, { marginTop: 6, color: palette.textMuted }]}>{`Next Lv. ${r.next.level}${r.next.seconds != null ? ` · ${formatDurationShort(r.next.seconds)}` : ''} · ${costLine(r.next.cost)}`}</Text> : null}
+          {r.next ? <Text style={[type.caption, { marginTop: 6, color: palette.textMuted }]}>{`Next Lv. ${r.next.level} (base, before your bonuses)${r.next.seconds != null ? ` · ${formatDurationShort(r.next.seconds)}` : ''} · ${costLine(r.next.cost)}`}</Text> : null}
         </Card>
       ))}
       <CodexAsk records={['buildings', 'glory']} />

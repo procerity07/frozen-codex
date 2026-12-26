@@ -1,6 +1,6 @@
 import { displayName } from '@/lib/kingdom';
 /** Kingdom identity over the castle banner, and the editor for it (every field optional). */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Castle, Crown, Flower2, Pencil, Shield, TowerControl } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
@@ -72,11 +72,14 @@ export function KeepProfileEditor({ visible, onClose }: { visible: boolean; onCl
   const st = useAppStore.getState();
   const cos = unlockedCosmetics(have ?? {});
   const [avatar, setAvatar] = useState(false);
-  const [first] = useState({ cit: citadel === null ? '' : String(citadel), pow: keep.power === null ? '' : String(keep.power) });
+  const [profile] = useState(st.activeProfile);
+  const [first, setFirst] = useState({ cit: citadel === null ? '' : String(citadel), pow: keep.power === null ? '' : String(keep.power) });
   const [cit, setCit] = useState(first.cit);
   const [pow, setPow] = useState(first.pow);
   const powErr = pow.trim() !== '' && toNum(pow) === null ? 'Enter a number, such as 245M' : '';
+  // Also saved when a box is left, or the page is closed with Back.
   const save = () => {
+    if (useAppStore.getState().activeProfile !== profile) return;
     const c = toNum(cit);
     // Only what was typed here is saved.
     if (cit !== first.cit && c !== null && c >= 1 && c <= CITADEL_MAX && c !== citadel) {
@@ -84,11 +87,15 @@ export function KeepProfileEditor({ visible, onClose }: { visible: boolean; onCl
       st.setCitadel({ from: Math.floor(c), levelSet: true, to: Math.max(cur.to, Math.min(CITADEL_MAX, Math.floor(c) + 1)) });
     }
     if (pow !== first.pow && !powErr) st.setKeep({ power: toNum(pow) }); // unclear text never replaces the saved number
-    onClose();
+    setFirst({ cit, pow: powErr ? first.pow : pow });
   };
+  const latest = useRef(save);
+  latest.current = save;
+  useEffect(() => () => latest.current(), []);
+  const close = () => { save(); onClose(); };
   const citErr = cit.trim() !== '' && (toNum(cit) === null || toNum(cit)! < 1 || toNum(cit)! > CITADEL_MAX) ? `Enter 1–${CITADEL_MAX}` : '';
   return (
-    <BottomSheet visible={visible} onClose={save} title="Kingdom profile" subtitle="Every field is optional and stays on this device" heightRatio={0.9}>
+    <BottomSheet visible={visible} onClose={close} title="Kingdom profile" subtitle="Every field is optional and stays on this device" heightRatio={0.9}>
       <View style={{ gap: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <ProfileAvatar size={64} />
@@ -97,19 +104,19 @@ export function KeepProfileEditor({ visible, onClose }: { visible: boolean; onCl
         <AvatarPicker visible={avatar} onClose={() => setAvatar(false)} />
         <Field label="Lord name" value={realm.lordName} maxLength={60} onChangeText={(v) => st.setRealm({ lordName: v })} placeholder="As shown in game" />
         <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <Field label="Kingdom number" value={realm.number} maxLength={20} keyboardType="number-pad" onChangeText={(v) => st.setRealm({ number: v.replace(/[^0-9]/g, '') })} />
-          <Field label={`Citadel level${citErr ? ` (${citErr})` : ''}`} value={cit} keyboardType="number-pad" onChangeText={setCit} placeholder="Not set" />
+          <Field label="Kingdom number" value={realm.number} maxLength={20} keyboardType="number-pad" onChangeText={(v) => { const n = v.replace(/[^0-9]/g, ''); st.setRealm({ number: n, server: n }); }} />
+          <Field label={`Citadel level${citErr ? ` (${citErr})` : ''}`} value={cit} keyboardType="number-pad" onChangeText={setCit} onBlur={save} placeholder="Not set" />
         </View>
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <View style={{ width: 96 }}><Field label="Alliance tag" value={keep.allianceTag} maxLength={8} autoCapitalize="characters" onChangeText={(v) => st.setKeep({ allianceTag: v })} /></View>
           <Field label="Alliance name" value={keep.allianceName} maxLength={60} onChangeText={(v) => st.setKeep({ allianceName: v })} />
         </View>
-        <Field label={`Power (from your Lord profile)${powErr ? ` · ${powErr}` : ''}`} value={pow} keyboardType="numbers-and-punctuation" onChangeText={setPow} placeholder="Not entered" />
+        <Field label={`Power (from your Lord profile)${powErr ? ` · ${powErr}` : ''}`} value={pow} keyboardType="numbers-and-punctuation" onChangeText={setPow} onBlur={save} placeholder="Not entered" />
         <Picker label="Title" none="No title" options={cos.titles} names={TITLES} value={keep.title} onPick={(v) => st.setKeep({ title: v })} />
         <Picker label="Crest" none="Shield" options={cos.crests} names={CRESTS} value={keep.crest} onPick={(v) => st.setKeep({ crest: v })} />
         <Picker label="Portrait frame" none="Plain" options={cos.frames} names={FRAMES} value={keep.frame} onPick={(v) => st.setKeep({ frame: v })} />
         <Text style={type.caption}>Titles, crests and frames unlock with Kingdom achievements. They are Frozen Codex cosmetics, not in-game rewards.</Text>
-        <Button label="Done" onPress={save} disabled={!!citErr || !!powErr} />
+        <Button label="Done" onPress={close} disabled={!!citErr || !!powErr} />
       </View>
     </BottomSheet>
   );

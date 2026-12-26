@@ -1,3 +1,4 @@
+import { perProfile } from '@/components/perProfile';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Platform, Pressable, Switch, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -45,7 +46,7 @@ function Editor({ initial, onSave, onCancel }: { initial?: CustomBonus; onSave: 
   );
 }
 
-export default function Bonuses() {
+function Bonuses() {
   const params = useLocalSearchParams<{ cat?: string }>();
   const settings = useBonusSettings();
   const setSettings = useAppStore((s) => s.setBonusSettings);
@@ -73,8 +74,8 @@ export default function Bonuses() {
         <ChipRow>{SPEEDS.map((c) => <Chip key={c} label={CATEGORY[c].label} active={c === cat} onPress={() => setCat(c)} />)}</ChipRow>
         <Row gap={space.sm} style={{ marginTop: space.sm }}>
           <View style={{ flex: 1 }}><NumberField label="Days" value={d} onChange={setD} max={999} /></View>
-          <View style={{ flex: 1 }}><NumberField label="Hours" value={h} onChange={setH} max={23} /></View>
-          <View style={{ flex: 1 }}><NumberField label="Minutes" value={m} onChange={setM} max={59} /></View>
+          <View style={{ flex: 1 }}><NumberField label="Hours" value={h} onChange={setH} max={9999} /></View>
+          <View style={{ flex: 1 }}><NumberField label="Minutes" value={m} onChange={setM} max={99999} /></View>
         </Row>
         <Text style={[type.caption, { marginTop: space.xs }]}>Enter the time without bonuses (the base time).</Text>
         {dur && base > 0 ? (
@@ -132,3 +133,4 @@ export default function Bonuses() {
     </Screen>
   );
 }
+export default perProfile(Bonuses);

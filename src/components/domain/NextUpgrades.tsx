@@ -18,8 +18,8 @@ export function NextUpgrades({ unsetHint }: { unsetHint: string }) {
   const c = useAppStore((s) => s.citadel);
   const eff = useEffectiveBuild().bonuses;
   const from = Math.min(Math.max(1, c.from || 1), CITADEL_MAX);
-  if (from >= CITADEL_MAX) return null;
   const ignoreOwned = useAppStore((x) => x.resourceUse === 'ignore');
+  if (from >= CITADEL_MAX) return null;
   const tips = recommendUpgrades(citadelLevels, from, c.buildingLevels, buildingCosts, ignoreOwned ? {} : c.owned, eff, BUILDING_NAME);
   if (!tips.length) return null;
   return (<>

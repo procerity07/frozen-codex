@@ -14,7 +14,10 @@ import { formatDurationShort } from '@/lib/time';
 /** Cost to take one owned hero to a target level / enhancement / bond. */
 export function HeroUpgradePlanner({ hero, entry }: { hero: Hero; entry: RosterEntry }) {
   const cap = levelCap(entry.stars) ?? 400;
-  const [lv, setLv] = useState(Math.min(cap, Math.max(entry.level, [31, 71, 131, 211, 310, 350, 400].find((x) => x > entry.level) ?? cap)));
+  const goal = Math.min(cap, Math.max(entry.level, [31, 71, 131, 211, 310, 350, 400].find((x) => x > entry.level) ?? cap));
+  const [lv, setLv] = useState(goal);
+  // Levelled past the target: aim for the next one.
+  if (lv < entry.level && goal > lv) setLv(goal);
   const [enh, setEnh] = useState(Math.min(maxEnhancement(entry.stars), Math.max(entry.enhancement, 5)));
   const [bond, setBond] = useState(entry.bond);
   const p = planHeroUpgrade(hero, entry, { level: lv, enhancement: enh, bond });

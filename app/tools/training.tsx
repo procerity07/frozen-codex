@@ -1,9 +1,10 @@
+import { perProfile } from '@/components/perProfile';
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { Stack } from 'expo-router';
 import { Screen } from '@/components/ui';
 import { TrainingCalc } from '@/components/domain/TrainingCalc';
 
-export default function TrainingScreen() {
+function TrainingScreen() {
   return (
     <Screen wide>
       <Stack.Screen options={{ title: 'Troop training' }} />
@@ -12,3 +13,4 @@ export default function TrainingScreen() {
     </Screen>
   );
 }
+export default perProfile(TrainingScreen);

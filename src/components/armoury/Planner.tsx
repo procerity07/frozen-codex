@@ -5,6 +5,7 @@ import { Archive, Copy, Pencil, Star, Trash2 } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { Badge, Button, Card, Chip, hapticSuccess } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
+import { parseNumberText } from '@/lib/numberText';
 import { fmtFull } from '@/lib/calculators';
 import {
   ALL_PIECES, KINDS, KIND_LABEL, MATERIALS, PIECE_BY_KEY, PLAN_LIMITS, STAR_START, STAR_TOP, clearInv, createPlan, dataTop, deletePlan, duplicatePlan,
@@ -201,6 +202,8 @@ export function Inventory() {
   const setPrefs = useAppStore((s) => s.setArmouryPrefs);
   const [bulk, setBulk] = useState<Record<string, string>>({});
   const bulkCount = Object.keys(bulk).length;
+  const bad = (t?: string) => !!t?.trim() && parseNumberText(t) === null;
+  const wrong = Object.values(bulk).some(bad);
   return (
     <View>
       <ArmHeading>Material inventory</ArmHeading>
@@ -221,15 +224,16 @@ export function Inventory() {
                   <Text style={type.body}>{m.name}</Text>
                   <Text style={[type.caption, { fontSize: 11 }]}>{cur ? `Updated ${new Date(cur.t).toLocaleDateString()}` : 'Not entered'}</Text>
                 </View>
-                <TextInput value={v} onChangeText={(t) => setBulk((b) => ({ ...b, [m.id]: t.replace(/[^0-9]/g, '') }))} keyboardType="number-pad" placeholder="—" placeholderTextColor={palette.textMuted} accessibilityLabel={`${m.name} owned`}
-                  style={{ width: 130, borderWidth: 1, borderColor: bulk[m.id] !== undefined ? palette.amethyst : palette.border, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'right' }} />
+                <TextInput value={v} onChangeText={(t) => setBulk((b) => ({ ...b, [m.id]: t }))} keyboardType="numbers-and-punctuation" placeholder="—" placeholderTextColor={palette.textMuted} accessibilityLabel={`${m.name} owned`}
+                  style={{ width: 130, borderWidth: 1, borderColor: bad(bulk[m.id]) ? palette.danger : bulk[m.id] !== undefined ? palette.amethyst : palette.border, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 8, color: palette.text, backgroundColor: palette.surface, textAlign: 'right' }} />
               </View>
             );
           })}
         </View>
       ))}
+      {wrong ? <Text style={[type.caption, { marginTop: space.sm, color: palette.danger }]}>Whole numbers only (1.5K, 2M also work). Fix the red box to save.</Text> : null}
       <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.md }}>
-        <View style={{ flex: 1 }}><Button label={bulkCount ? `Save ${bulkCount} change${bulkCount === 1 ? '' : 's'}` : 'No changes'} disabled={!bulkCount} onPress={() => { let o = (x: typeof inv) => x; for (const [id, t] of Object.entries(bulk)) { const prev = o; const f = setInv(id, t === '' ? undefined : Number(t)); o = (x) => f(prev(x)); } op(o); setBulk({}); hapticSuccess(); }} /></View>
+        <View style={{ flex: 1 }}><Button label={bulkCount ? `Save ${bulkCount} change${bulkCount === 1 ? '' : 's'}` : 'No changes'} disabled={!bulkCount || wrong} onPress={() => { let o = (x: typeof inv) => x; for (const [id, t] of Object.entries(bulk)) { const prev = o; const f = setInv(id, t.trim() === '' ? undefined : parseNumberText(t) ?? undefined); o = (x) => f(prev(x)); } op(o); setBulk({}); hapticSuccess(); }} /></View>
         <View style={{ flex: 1 }}><Button variant="secondary" label="Discard" disabled={!bulkCount} onPress={() => setBulk({})} /></View>
       </View>
       <View style={{ height: space.md, backgroundColor: tint(palette.amethyst, 0) }} />

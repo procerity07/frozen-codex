@@ -1,3 +1,4 @@
+import { perProfile } from '@/components/perProfile';
 import { memo, useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -62,7 +63,7 @@ const Row = memo(function Row({ hero, entry, onSet, onRemove }: { hero: Hero; en
 });
 
 /** Add or update many heroes at once: tick the ones you own and set stars, enhancement, level and bond inline. */
-export default function RosterSetup() {
+function RosterSetup() {
   const roster = useAppStore((s) => s.roster);
   const setEntry = useAppStore((s) => s.setRosterEntry);
   const remove = useAppStore((s) => s.removeFromRoster);
@@ -226,3 +227,4 @@ export default function RosterSetup() {
     </View>
   );
 }
+export default perProfile(RosterSetup);

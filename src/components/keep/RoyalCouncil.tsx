@@ -7,6 +7,7 @@ import { Alert, Platform, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Archive, ArrowDown, ArrowUp, Check, Pencil, Pin, Plus, RotateCcw, Trash2 } from 'lucide-react-native';
 import { useAppStore } from '@/store/useAppStore';
+import { parseNumberText } from '@/lib/numberText';
 import { palette, radius, space, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, ProgressBar } from '@/components/ui';
 import { TextAction } from '@/components/home/Section';
@@ -103,7 +104,10 @@ function GoalEditor({ goal, onClose }: { goal: KeepGoal | null; onClose: () => v
   const [g, setG] = useState<KeepGoal>(() => goal ?? { id: newGoalId(Date.now()), kind: 'building', name: '', target: 0, priority: 2, created: new Date().toISOString() });
   const [q, setQ] = useState('');
   const [dl, setDl] = useState(goal?.deadline ?? '');
-  const dlOk = dl === '' || /^\d{4}-\d{2}-\d{2}$/.test(dl);
+  const dlOk = dl === '' || (/^\d{4}-\d{2}-\d{2}$/.test(dl) && new Date(`${dl}T12:00:00Z`).toJSON()?.slice(0, 10) === dl);
+  const [target, setTarget] = useState(g.target ? String(g.target) : '');
+  const [current, setCurrent] = useState(g.current !== undefined ? String(g.current) : '');
+  const bad = (t: string) => t.trim() !== '' && parseNumberText(t) === null;
   const refs = useMemo(() => (g.kind === 'building' ? buildings.filter((b) => b.id !== 'citadel').map((b) => ({ id: b.id, name: b.name, max: b.maxLevel }))
     : g.kind === 'hero-stars' ? heroes.filter((h) => !q || h.name.toLowerCase().includes(q.toLowerCase())).slice(0, 24).map((h) => ({ id: h.id, name: h.name, max: 10 })) : []), [g.kind, q]);
   const p = goalProgress(g, { buildings: bl, roster, owned: Object.keys(roster).length, power });
@@ -117,7 +121,6 @@ function GoalEditor({ goal, onClose }: { goal: KeepGoal | null; onClose: () => v
   const name = g.name.trim() || autoName();
   const ok = !!name && g.target > 0 && (g.kind === 'custom' || g.kind === 'collection' || g.kind === 'power' || !!g.ref);
   const save = () => { const out = { ...g, name, deadline: dl || undefined }; setGoals(goal ? goals.map((x) => (x.id === g.id ? out : x)) : [...goals, out]); onClose(); };
-  const num = (t: string) => Math.max(0, Number(t.replace(/[^0-9]/g, '')) || 0);
   return (
     <BottomSheet visible onClose={onClose} title={goal ? 'Edit goal' : 'New goal'} heightRatio={0.9}>
       <View style={{ gap: space.md }}>
@@ -125,8 +128,8 @@ function GoalEditor({ goal, onClose }: { goal: KeepGoal | null; onClose: () => v
         {g.kind === 'hero-stars' ? <Field placeholder="Search heroes" value={q} onChangeText={setQ} /> : null}
         {refs.length ? <ChipRow>{refs.map((r) => <Chip key={r.id} label={r.name} active={g.ref === r.id} onPress={() => setG({ ...g, ref: r.id })} />)}</ChipRow> : null}
         <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <Field label="Target" keyboardType="number-pad" value={g.target ? String(g.target) : ''} onChangeText={(t) => setG({ ...g, target: num(t) })} />
-          {g.kind === 'custom' ? <Field label="Current" keyboardType="number-pad" value={g.current !== undefined ? String(g.current) : ''} onChangeText={(t) => setG({ ...g, current: t ? num(t) : undefined })} /> : null}
+          <Field label={`Target${bad(target) ? ' · enter a number, such as 245M' : ''}`} keyboardType="numbers-and-punctuation" value={target} onChangeText={(t) => { setTarget(t); setG({ ...g, target: parseNumberText(t) ?? 0 }); }} />
+          {g.kind === 'custom' ? <Field label={`Current${bad(current) ? ' · enter a number' : ''}`} keyboardType="numbers-and-punctuation" value={current} onChangeText={(t) => { setCurrent(t); setG({ ...g, current: parseNumberText(t) ?? undefined }); }} /> : null}
         </View>
         <Text style={type.caption}>{g.kind === 'custom' ? 'Update the current value yourself.' : p.current === null ? 'Current value: not entered yet (it updates when you enter it).' : `Current value from your data: ${p.current.toLocaleString('en-US')}`}</Text>
         <Field label="Name" placeholder={autoName() || 'e.g. Save 500 speedups'} value={g.name} maxLength={120} onChangeText={(t) => setG({ ...g, name: t })} />
@@ -136,7 +139,7 @@ function GoalEditor({ goal, onClose }: { goal: KeepGoal | null; onClose: () => v
         </View>
         <Field label="Deadline (optional, YYYY-MM-DD)" value={dl} maxLength={10} onChangeText={setDl} placeholder="2027-02-01" />
         <Field label="Notes (optional)" value={g.notes ?? ''} maxLength={500} multiline onChangeText={(t) => setG({ ...g, notes: t || undefined })} />
-        <Button label={goal ? 'Save goal' : 'Add goal'} disabled={!ok || !dlOk} onPress={save} />
+        <Button label={goal ? 'Save goal' : 'Add goal'} disabled={!ok || !dlOk || bad(current)} onPress={save} />
       </View>
     </BottomSheet>
   );

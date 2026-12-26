@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { AlertTriangle, CheckCircle2, ChevronRight, Circle, Lock, Minus, Plus, HelpCircle } from 'lucide-react-native';
 import { useAppStore } from '@/store/useAppStore';
+import { parseNumberText } from '@/lib/numberText';
 import { palette, radius, space, type } from '@/theme';
 import { Badge, BottomSheet, Button, Chip, ChipRow, Field } from '@/components/ui';
 import { TextAction } from '@/components/home/Section';
@@ -155,11 +156,12 @@ function StepSheet({ step, onClose }: { step: RoadStep | null; onClose: () => vo
       )}
       {edit ? (
         <View style={{ gap: space.sm, marginTop: space.md, padding: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: palette.goldLine }}>
-          <Field label={edit.k === 'seconds' ? 'Build time shown in game (seconds)' : `${RES_LABEL[edit.k] ?? edit.k} shown in game`} keyboardType="number-pad" value={edit.v} onChangeText={(v) => setEdit({ ...edit, v: v.replace(/[^0-9]/g, '') })} />
+          <Field label={edit.k === 'seconds' ? 'Build time shown in game (seconds)' : `${RES_LABEL[edit.k] ?? edit.k} shown in game`} keyboardType="numbers-and-punctuation" value={edit.v} onChangeText={(v) => setEdit({ ...edit, v })} />
+          {edit.v.trim() !== '' && parseNumberText(edit.v) === null ? <Text style={[type.caption, { color: palette.danger }]}>Whole numbers only (1.5K, 2M also work).</Text> : null}
           <Field label="Note (optional)" value={edit.note} maxLength={200} onChangeText={(note) => setEdit({ ...edit, note })} />
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <View style={{ flex: 1 }}><Button compact variant="secondary" label="Cancel" onPress={() => setEdit(null)} /></View>
-            <View style={{ flex: 1 }}><Button compact label="Save" disabled={edit.v === ''} onPress={() => { set(overrideKey(step.building, step.level, edit.k), { v: Number(edit.v), note: edit.note.trim() || undefined, at: new Date().toISOString() }); setEdit(null); }} /></View>
+            <View style={{ flex: 1 }}><Button compact label="Save" disabled={parseNumberText(edit.v) === null} onPress={() => { set(overrideKey(step.building, step.level, edit.k), { v: parseNumberText(edit.v) ?? 0, note: edit.note.trim() || undefined, at: new Date().toISOString() }); setEdit(null); }} /></View>
           </View>
         </View>
       ) : null}

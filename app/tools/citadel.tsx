@@ -1,3 +1,4 @@
+import { perProfile } from '@/components/perProfile';
 import { KeepLink } from '@/components/keep/KeepLink';
 import { BonusPanel, useEffectiveBuild } from '@/components/domain/BonusPanel';
 import { PersonalBonusesPanel } from '@/components/domain/PersonalBonusesPanel';
@@ -21,7 +22,7 @@ import { DevTabs } from '@/components/domain/DevTabs';
 
 const LABEL: Record<ResourceKey, string> = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Iron', ancientTome: 'Ancient Tome', astronomyTome: 'Astronomy Tome', gloryCodex: 'Glory Codex', goldStatue: 'Gold Statue', silverStatue: 'Silver Statue', apocalypseCodex: 'Apocalypse Codex' };
 
-export default function CitadelPlanner() {
+function CitadelPlanner() {
   const c = useAppStore((s) => s.citadel);
   const set = useAppStore((s) => s.setCitadel);
   const use = useAppStore((s) => s.resourceUse);
@@ -88,7 +89,7 @@ export default function CitadelPlanner() {
 <Split left={<>
       <Card>
         <Row style={{ gap: space.md }}>
-          <Stepper label="Current Citadel" value={from} min={1} max={CITADEL_MAX} onChange={(n) => set({ from: n, to: Math.max(n + 1, c.to) })} />
+          <Stepper label="Current Citadel" value={from} min={1} max={CITADEL_MAX} onChange={(n) => set({ from: n, to: Math.min(CITADEL_MAX, Math.max(n + 1, c.to)) })} />
           <Stepper label="Target Citadel" value={to} min={Math.min(from + 1, CITADEL_MAX)} max={CITADEL_MAX} onChange={(n) => set({ to: n })} />
         </Row>
         {atMax ? <Text style={[type.caption, { marginTop: space.sm, color: palette.success }]}>{`Citadel ${CITADEL_MAX} is the maximum level.`}</Text> : null}
@@ -256,3 +257,4 @@ export default function CitadelPlanner() {
     </Screen>
   );
 }
+export default perProfile(CitadelPlanner);

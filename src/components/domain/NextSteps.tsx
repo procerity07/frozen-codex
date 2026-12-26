@@ -28,7 +28,7 @@ export function useNextSteps(): Step[] {
   const levels = c.buildingLevels ?? {};
   if (next && citadelIsSet(c) && Object.keys(levels).length) {
     const short = next.requires.map((r) => ({ id: BUILDING_ID[r.building], need: r.level, name: r.building })).filter((r) => r.id && (levels[r.id] ?? 0) < r.need);
-    if (short.length) for (const r of short.slice(0, 2)) steps.push({ key: `b.${r.id}`, title: `Upgrade the ${r.name || buildingName(r.id!)} to Lv. ${r.need}`, detail: `Citadel Lv. ${next.level} needs it · yours is Lv. ${levels[r.id!] ?? 0}`, go: () => router.push('/tools/buildings') });
+    if (short.length) for (const r of short.slice(0, 2)) steps.push({ key: `b.${r.id}`, title: `Upgrade the ${r.name || buildingName(r.id!)} to Lv. ${r.need}`, detail: `Citadel Lv. ${next.level} needs it · ${levels[r.id!] === undefined ? "yours isn't entered" : `yours is Lv. ${levels[r.id!]}`}`, go: () => router.push('/tools/buildings') });
     else steps.push({ key: 'citadel', title: `Upgrade your Citadel to Lv. ${next.level}`, detail: 'All the buildings it needs are ready. Check you have the resources.', go: () => router.push('/progression' as never) });
   }
 

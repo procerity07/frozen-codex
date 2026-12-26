@@ -1,3 +1,4 @@
+import { perProfile } from '@/components/perProfile';
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { InfoLines } from '@/components/domain/GameUI';
 import { useEffect, useState } from 'react';
@@ -67,7 +68,7 @@ function Match3Section({ hero, m3 }: { hero: Hero; m3: Match3Skill }) {
   );
 }
 
-export default function HeroDetail() {
+function HeroDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [hero, setHero] = useState<Hero | null | undefined>(undefined);
   const dataVersion = useDataVersion();
@@ -255,3 +256,4 @@ export default function HeroDetail() {
     </Screen>
   );
 }
+export default perProfile(HeroDetail);

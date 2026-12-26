@@ -7,7 +7,7 @@ import type { KeepGoal } from '@/lib/keep/types';
 import { useEffect, useState } from 'react';
 import type { Hero } from '@/types/game';
 import { listHeroes } from '@/db/repo';
-import { citadelLevels } from '@/data/seed';
+import { CITADEL_MAX, citadelLevels } from '@/data/seed';
 import { maxEnhancement } from '@/lib/roster';
 import { BUILDING_ID } from '@/lib/calculators';
 import { EQUIP_NAME, PIECES, pieceKey } from '@/lib/equipFocus';
@@ -30,13 +30,15 @@ export function useGoalRows(): GoalRow[] {
   const keep = useAppStore((s) => s.keep);
   const [heroes, setHeroes] = useState<Hero[]>([]);
   useEffect(() => { if (Object.keys(wish).length) listHeroes().then(setHeroes).catch(() => undefined); }, [Object.keys(wish).length]);
+  // Older versions could save a target above the highest level.
+  const to = Math.min(CITADEL_MAX, c.to);
   const rows: GoalRow[] = [];
-  if (c.levelSet && c.to > c.from) {
+  if (c.levelSet && to > c.from) {
     const next = citadelLevels.find((l) => l.level === c.from + 1);
     const req = next?.requires ?? [];
     const met = req.filter((r) => (c.buildingLevels?.[BUILDING_ID[r.building] ?? ''] ?? 0) >= r.level).length;
     rows.push({
-      key: 'citadel', kind: 'citadel', icon: Castle, color: palette.gold, title: `Reach Citadel ${c.to}`, href: '/tools/citadel',
+      key: 'citadel', kind: 'citadel', icon: Castle, color: palette.gold, title: `Reach Citadel ${to}`, href: '/tools/citadel',
       detail: req.length ? `Citadel ${c.from} now · ${met} of ${req.length} building requirements met for Citadel ${c.from + 1}` : `Citadel ${c.from} now`,
       ratio: req.length ? met / req.length : 0,
     });
