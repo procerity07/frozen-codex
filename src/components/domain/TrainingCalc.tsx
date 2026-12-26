@@ -80,7 +80,7 @@ export function TrainingCalc() {
 
       <SectionHeader title="How many to train?" />
       <Card>
-        <NumberField label="Troops to train" value={s.count ?? 0} onChange={(v) => set('count', v)} />
+        <View><NumberField label="Troops to train" value={s.count ?? 0} onChange={(v) => set('count', v)} /></View>
         <ChipRow>{AMOUNTS.map((a) => <Chip key={a} label={fmtFull(a)} active={s.count === a} onPress={() => set('count', a)} />)}</ChipRow>
       </Card>
 </>} right={<>
