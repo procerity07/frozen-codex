@@ -6,10 +6,9 @@
  * leader holding the event's leader key can read the sign-ups, change the settings, save the draft plan,
  * publish it and update battle day. The server stores hashes of keys and tokens, never the keys themselves.
  */
-export interface ClEnv {
-  DB: D1Database;
-  WRITE_LIMITER?: { limit(o: { key: string }): Promise<{ success: boolean }> };
-}
+import { allowed, caller, type Limits } from './limits';
+
+export interface ClEnv extends Limits { DB: D1Database }
 
 const enc = new TextEncoder();
 const EVENT_ID = /^[A-Za-z0-9]{6}$/;
@@ -17,6 +16,8 @@ const SECRET = /^[A-Za-z0-9_-]{20,64}$/;
 const HASH = /^[0-9a-f]{64}$/;
 const LIMIT = { settings: 4_000, signup: 2_000, draft: 120_000, pub: 120_000, live: 20_000 };
 const MAX_SIGNUPS = 300;
+/** Room a leader has for adding people by hand when members have filled the event. */
+const MAX_WITH_LEADER = 400;
 /** Events nobody has opened or changed for 90 days are removed with their sign-ups. */
 export const CL_KEEP_DAYS = 90;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
@@ -36,6 +37,12 @@ function objText(v: unknown, max: number): string | null {
   const t = JSON.stringify(v);
   return bytes(t) <= max ? t : null;
 }
+/** A sign-up the planner can show: an object with a name and a troop type. Anything else would take a place nobody can see. */
+function signupText(v: unknown): string | null {
+  const o = v as { name?: unknown; troop?: unknown } | null | undefined;
+  if (typeof o?.name !== 'string' || !o.name.trim() || !['Infantry', 'Cavalry', 'Archer'].includes(o.troop as string)) return null;
+  return objText(v, LIMIT.signup);
+}
 /** settings.closesAt: when member sign-ups stop being accepted (ms since 1970), if the leader set one. */
 function closesAt(settings: string): number | null {
   try { const n = (JSON.parse(settings) as { closesAt?: unknown }).closesAt; return typeof n === 'number' && Number.isFinite(n) ? n : null; } catch { return null; }
@@ -47,11 +54,8 @@ export async function handleConquest(req: Request, env: ClEnv, path: string, jso
   const key = req.headers.get('X-Key') ?? '';
   const write = req.method !== 'GET';
 
-  if (write && env.WRITE_LIMITER) {
-    // Its own budget, so the planner and "Link my devices" don't use up each other's writes.
-    const ip = req.headers.get('CF-Connecting-IP') ?? 'unknown';
-    if (!(await env.WRITE_LIMITER.limit({ key: `cl:${ip}` })).success) return json({ error: 'slow down' }, 429);
-  }
+  // Its own budget, so the planner and "Link my devices" don't use up each other's writes.
+  if (write && !(await allowed(env.WRITE_LIMITER, `cl:${caller(req)}`))) return json({ error: 'slow down' }, 429);
   let body: Record<string, unknown> = {};
   if (req.method === 'POST' || req.method === 'PUT') {
     if (Number(req.headers.get('Content-Length') ?? 0) > 300_000) return json({ error: 'too large' }, 413);
@@ -66,6 +70,7 @@ export async function handleConquest(req: Request, env: ClEnv, path: string, jso
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
     const settings = objText(body.settings, LIMIT.settings);
     if (!settings) return json({ error: 'bad settings' }, 400);
+    if (!(await allowed(env.NEW_LIMITER, `cl:${caller(req)}`))) return json({ error: 'slow down' }, 429);
     const leaderKey = random(24);
     const keyHash = await sha(leaderKey);
     for (let i = 0; i < 5; i++) {
@@ -141,12 +146,12 @@ export async function handleConquest(req: Request, env: ClEnv, path: string, jso
     if (req.method !== 'PUT') return json({ error: 'method' }, 405);
     const close = closesAt(ev.settings);
     if (!leader && close !== null && now > close) return json({ error: 'closed' }, 423);
-    const data = objText(body.data, LIMIT.signup);
+    const data = signupText(body.data);
     if (!data) return json({ error: 'bad sign-up' }, 400);
     const exists = await env.DB.prepare('SELECT 1 AS x FROM cl_signups WHERE event_id = ? AND sid_hash = ?').bind(id, h).first();
     if (!exists) {
       const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM cl_signups WHERE event_id = ?').bind(id).first<{ n: number }>())?.n ?? 0;
-      if (n >= MAX_SIGNUPS) return json({ error: 'full' }, 409);
+      if (n >= (leader ? MAX_WITH_LEADER : MAX_SIGNUPS)) return json({ error: 'full' }, 409);
     }
     await env.DB.batch([
       env.DB.prepare('INSERT INTO cl_signups (event_id, sid_hash, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT (event_id, sid_hash) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind(id, h, data, now),
@@ -161,7 +166,7 @@ export async function handleConquest(req: Request, env: ClEnv, path: string, jso
     if (!leader) return json({ error: 'leader key needed' }, 403);
     if ((req.method !== 'DELETE' && req.method !== 'PUT') || !token || !HASH.test(token)) return json({ error: 'bad request' }, 400);
     if (req.method === 'PUT') {
-      const data = objText(body.data, LIMIT.signup);
+      const data = signupText(body.data);
       if (!data) return json({ error: 'bad sign-up' }, 400);
       const r = await env.DB.prepare('UPDATE cl_signups SET data = ?, updated = ? WHERE event_id = ? AND sid_hash = ?').bind(data, now, id, token).run();
       if (r.meta.changes !== 1) return json({ error: 'gone' }, 410);

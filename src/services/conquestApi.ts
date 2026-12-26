@@ -7,7 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { create } from 'zustand';
 import { onOtherTabChange } from '@/lib/otherTabs';
-import { cleanSignup, type Entry, type Live, type Plan, type Settings, type Signup } from '@/lib/conquest';
+import { checkLive, checkPlan, cleanSettings, cleanSignup, type Entry, type Live, type Plan, type Settings, type Signup } from '@/lib/conquest';
 
 const extra = Constants.expoConfig?.extra as { syncUrl?: string; conquestUrl?: string } | undefined;
 /** The worker's address. A web build can point elsewhere with EXPO_PUBLIC_CONQUEST_URL (for local testing). */
@@ -76,7 +76,7 @@ export const conquestApi = {
   async get(id: string, opts: { key?: string; sid?: string } = {}): Promise<EventView> {
     const v = await call<Omit<EventView, 'signups'> & { signups?: { id: string; data: unknown; updated: number }[] }>(`/${id}`, opts);
     const signups = v.signups?.flatMap((r) => { const s = cleanSignup(r.data); return s ? [{ ...s, id: r.id, updated: r.updated }] : []; });
-    return { ...v, mine: v.mine ? cleanSignup(v.mine) : v.mine, signups };
+    return { ...v, settings: cleanSettings(v.settings), pub: checkPlan(v.pub), live: checkLive(v.live), ...('draft' in v ? { draft: checkPlan(v.draft) } : {}), mine: v.mine ? cleanSignup(v.mine) : v.mine, signups };
   },
   save: (id: string, key: string, rev: number, patch: Partial<{ settings: Settings; draft: Plan | null; pub: Plan | null; live: Live | null }>) =>
     call<{ rev: number }>(`/${id}`, { method: 'PUT', key, body: { rev, ...patch } }),
@@ -115,7 +115,8 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 /** Reads the saved copy, keeping only entries in the right shape. */
 function parse(text: string | null): Pick<ConquestState, 'lead' | 'mine' | 'last'> {
   const raw = JSON.parse(text ?? '{}');
-  const pick = <T,>(o: unknown, ok: (v: Record<string, unknown>) => boolean) => (isObj(o) ? Object.fromEntries(Object.entries(o).filter(([k, v]) => /^[A-Za-z0-9]{6}$/.test(k) && isObj(v) && ok(v))) as T : ({} as T));
+  const label = (v: Record<string, unknown>) => ({ ...v, title: typeof v.title === 'string' ? v.title : 'Conquest of Lords', date: typeof v.date === 'string' ? v.date : '', at: typeof v.at === 'number' ? v.at : 0 });
+  const pick = <T,>(o: unknown, ok: (v: Record<string, unknown>) => boolean) => (isObj(o) ? Object.fromEntries(Object.entries(o).flatMap(([k, v]) => (/^[A-Za-z0-9]{6}$/.test(k) && isObj(v) && ok(v) ? [[k, label(v)]] : []))) as T : ({} as T));
   return { lead: pick(raw.lead, (v) => typeof v.key === 'string'), mine: pick(raw.mine, (v) => typeof v.sid === 'string'), last: isObj(raw.last) ? (raw.last as Partial<Signup>) : null };
 }
 
@@ -133,6 +134,16 @@ export const useConquest = create<ConquestState>((set, get) => ({
   forget: (id) => { const lead = { ...get().lead }; const mine = { ...get().mine }; delete lead[id]; delete mine[id]; set({ lead, mine }); save({ ...get(), lead, mine }); },
   setLast: (s) => { const last = { ...s, shifts: [false, false] as [boolean, boolean], ready: [false, false] as [boolean, boolean] }; set({ last }); save({ ...get(), last }); },
 }));
+
+/** Remembers a leader key from a link. When this device already has a different key for the event, the new one only
+ *  replaces it if the server says it works: the saved one may be the only copy. */
+export async function acceptLeaderKey(id: string, key: string): Promise<void> {
+  await useConquest.getState().load();
+  const had = useConquest.getState().lead[id];
+  if (had?.key === key) return;
+  if (had && !(await conquestApi.get(id, { key }).then((v) => v.leader, () => false))) return;
+  useConquest.getState().rememberLead(id, key, { title: had?.title ?? 'Conquest of Lords', date: had?.date ?? '', at: Date.now() });
+}
 
 // Website: events saved in another tab are kept, not replaced by this tab's older list.
 onOtherTabChange(KEY, (v) => { try { useConquest.setState(parse(v)); } catch { /* keep this tab's list */ } });

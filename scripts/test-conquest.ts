@@ -1,7 +1,7 @@
 /** Checks the Conquest of Lords planner rules (src/lib/conquest.ts). Run: npx tsx scripts/test-conquest.ts */
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_SETTINGS, autoSort, closingTime, holdStart, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText, bulletinText, mailParts, bulletinParts, cleanLook, gameLength, DEFAULT_LOOK,
+  DEFAULT_SETTINGS, autoSort, checkLive, checkPlan, cleanSettings, closingTime, holdStart, captainScore, cleanSignup, computeClosesAt, currentShift, findInPlan, fmtTroops, gaps, loadOf, mailText, bulletinText, mailParts, bulletinParts, cleanLook, gameLength, DEFAULT_LOOK,
   missingFields, movePerson, parseTroops, refreshPeople, roomFor, shiftTimes, spireTypes, spotOf, suggestStandIn, type Entry, type Settings,
 } from '../src/lib/conquest';
 
@@ -16,6 +16,15 @@ test('troop numbers', () => {
   assert.equal(parseTroops('350'), 350); assert.equal(parseTroops('abc'), 0);
   assert.equal(parseTroops('1,9m'), 1900, 'decimal comma'); assert.equal(parseTroops('1.900.000'), 1900); assert.equal(parseTroops('350.000'), 350);
   assert.equal(fmtTroops(350), '350,000'); assert.equal(fmtTroops(1900), '1,900,000'); assert.equal(fmtTroops(1650), '1,650,000'); assert.equal(fmtTroops(0), '0');
+});
+test('a damaged event from the server still opens', () => {
+  const c = cleanSettings({ title: { a: 1 }, date: 5, closesAt: 1e300, layout: 'x', closeDays: 'y' });
+  assert.equal(c.title, 'Conquest of Lords'); assert.equal(c.date, ''); assert.equal(c.closesAt, null); assert.equal(c.layout, 'type');
+  assert.equal(JSON.stringify(cleanSettings(S)), JSON.stringify(S), 'good settings are untouched');
+  const p = JSON.parse(JSON.stringify(autoSort([e('a', 'Infantry', 11, 300, 1900), e('b', 'Cavalry', 11, 320)], S)));
+  assert.equal(checkPlan(p), p, 'a real plan passes');
+  for (const bad of [null, 5, {}, { ...p, people: { a: { name: {} } } }, { ...p, shifts: [p.shifts[0]] }, { ...p, shifts: [{ buildings: [{ id: 'zz' }], reserves: [] }, p.shifts[1]] }]) assert.equal(checkPlan(bad), null);
+  assert.equal(checkLive({ absent: 'x', holdMin: 1 }), null); assert.ok(checkLive({ absent: [], holdMin: 10, at: 1 }));
 });
 test('closing time', () => {
   const now = Date.parse('2027-01-01T15:00:00Z'), start = holdStart(S)!;

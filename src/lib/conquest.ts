@@ -183,6 +183,39 @@ export function cleanSignup(v: unknown): Signup | null {
   };
 }
 
+/** Event settings from anywhere, with defaults for anything missing or odd, so a damaged event still opens. */
+export function cleanSettings(v: unknown): Settings {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const D = DEFAULT_SETTINGS;
+  const one = <T extends string>(x: unknown, list: readonly T[], d: T): T => (list.includes(x as T) ? (x as T) : d);
+  return {
+    title: text(o.title, 40) || D.title, date: text(o.date, 10), start: typeof o.start === 'string' ? text(o.start, 5) : D.start,
+    closeDays: o.closeDays === undefined ? D.closeDays : clampInt(o.closeDays, 0, 30),
+    // Beyond this, dates can't be shown.
+    closesAt: typeof o.closesAt === 'number' && Math.abs(o.closesAt) < 8e15 ? o.closesAt : null,
+    layout: one(o.layout, ['type', 'double', 'manual'], D.layout), rank: one(o.rank, ['tier', 'rally'], D.rank), fill: one(o.fill, ['tight', 'strong'], D.fill),
+    capCounts: typeof o.capCounts === 'boolean' ? o.capCounts : D.capCounts,
+    ...(o.look === undefined ? {} : { look: cleanLook(o.look) }),
+  };
+}
+const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const texts = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === 'string');
+const orText = (v: unknown) => v === undefined || v === null || typeof v === 'string';
+const orNum = (v: unknown) => v === undefined || v === null || typeof v === 'number';
+/** The plan if every part has the right shape, else null. */
+export function checkPlan(v: unknown): Plan | null {
+  if (!isMap(v) || !isMap(v.people) || !Array.isArray(v.shifts) || v.shifts.length !== 2) return null;
+  const okShift = (s: unknown) => isMap(s) && texts(s.reserves) && Array.isArray(s.buildings) && s.buildings.every((b) => isMap(b)
+    && BUILDINGS.some((x) => x.id === b.id) && orText(b.troop) && orText(b.captain) && texts(b.members)
+    && (b.alt == null || texts(b.alt)) && (b.send == null || (isMap(b.send) && Object.values(b.send).every((n) => typeof n === 'number'))));
+  const okPerson = (p: unknown) => isMap(p) && typeof p.name === 'string' && orText(p.tag) && orText(p.troop) && orText(p.alt) && orNum(p.tier) && orNum(p.march) && orNum(p.rally) && orNum(p.altMarch);
+  return v.shifts.every(okShift) && Object.values(v.people).every(okPerson) ? (v as unknown as Plan) : null;
+}
+/** The battle-day status if it has the right shape, else null. */
+export function checkLive(v: unknown): Live | null {
+  return isMap(v) && texts(v.absent) && typeof v.holdMin === 'number' ? (v as unknown as Live) : null;
+}
+
 /** What is missing from a sign-up form, in words. Empty when it can be sent. */
 export function missingFields(s: Partial<Signup>): string[] {
   const m: string[] = [];
