@@ -72,8 +72,8 @@ export function TrainingCalc() {
       <SectionHeader title="Cost of ONE troop (before bonuses)" subtitle="From the training screen in-game" />
       <Card>
         <Text style={[type.caption, { marginBottom: space.sm, color: palette.warning }]}>Enter the cost and time for 1 troop with no speed or cost boosts active, so they are not counted twice.</Text>
-        <Row>{(['food', 'wood'] as const).map((k) => <NumberField key={k} label={LABEL[k]} value={per[k]} onChange={(v) => setPer(k, v)} />)}</Row>
-        <Row style={{ marginTop: space.sm }}>{(['stone', 'iron'] as const).map((k) => <NumberField key={k} label={LABEL[k]} value={per[k]} onChange={(v) => setPer(k, v)} />)}</Row>
+        <Row>{(['food', 'wood'] as const).map((k) => <NumberField key={k} label={LABEL[k]} value={saved.trainingCosts?.[costKey(k)]} zero onChange={(v) => setPer(k, v)} />)}</Row>
+        <Row style={{ marginTop: space.sm }}>{(['stone', 'iron'] as const).map((k) => <NumberField key={k} label={LABEL[k]} value={saved.trainingCosts?.[costKey(k)]} zero onChange={(v) => setPer(k, v)} />)}</Row>
         {filled && missingNote ? <Text style={[type.caption, { marginTop: space.sm, color: palette.warning }]}>{missingNote}</Text> : null}
         <View style={{ marginTop: space.sm }}><NumberField label="Training time per troop (seconds)" value={per.seconds} onChange={(v) => setPer('seconds', v)} suffix="s" /></View>
       </Card>
@@ -104,8 +104,8 @@ export function TrainingCalc() {
 
       <SectionHeader title="How many can I afford?" subtitle="Enter what you have" />
       <Card>
-        <Row>{(['haveFood', 'haveWood'] as const).map((k) => <NumberField key={k} label={k === 'haveFood' ? 'Food' : 'Wood'} value={s[k] ?? 0} onChange={(v) => set(k, v)} />)}</Row>
-        <Row style={{ marginTop: space.sm }}>{(['haveStone', 'haveIron'] as const).map((k) => <NumberField key={k} label={k === 'haveStone' ? 'Stone' : 'Iron'} value={s[k] ?? 0} onChange={(v) => set(k, v)} />)}</Row>
+        <Row>{(['haveFood', 'haveWood'] as const).map((k) => <NumberField key={k} label={k === 'haveFood' ? 'Food' : 'Wood'} value={s[k]} zero onChange={(v) => set(k, v)} />)}</Row>
+        <Row style={{ marginTop: space.sm }}>{(['haveStone', 'haveIron'] as const).map((k) => <NumberField key={k} label={k === 'haveStone' ? 'Stone' : 'Iron'} value={s[k]} zero onChange={(v) => set(k, v)} />)}</Row>
         <Text style={[type.heading, { marginTop: space.md, color: palette.success }]}>{!filled ? 'Enter the cost of one troop first' : Number.isFinite(canAfford) ? `${missing.length ? 'At most ' : ''}${fmtFull(canAfford)} ${TROOP_TIERS[troop][tier - 1]}` : missing.length ? 'Enter every resource cost to see how many you can afford' : 'No limit: with your cost cut, training uses no resources'}</Text>
         {filled && missing.length && Number.isFinite(canAfford) ? <Text style={[type.caption, { color: palette.warning }]}>Upper limit: {missing.map((k) => LABEL[k]).join(', ')} cost not entered.</Text> : null}
       </Card>

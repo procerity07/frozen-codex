@@ -1,3 +1,4 @@
+import { TIER_POWER } from './training';
 import { applyCost } from '@/lib/modifiers';
 import type { BagDayKey, BagItem, CitadelLevel, CurioStarCost, PhaseReward, ResourceCost, BondLevel, BondGift } from '@/types/game';
 
@@ -27,8 +28,8 @@ export function phaseProgress(points: number, phases: PhaseReward[]): PhaseProgr
 
 /* -------------------------- CoL point exchange -------------------------- */
 
-/** Power per troop by tier (T1..T12). Community estimates. */
-export const troopPowerByTier = [2, 3, 5, 8, 12, 17, 23, 30, 38, 47, 57, 68] as const;
+/** Power per troop by tier (T1..T13), from the community wiki's troop pages: the same table as Troop Training. */
+export const troopPowerByTier = TIER_POWER;
 /** Realm Expedition foreign kill points by tier (T1..T12), from the community wiki Realm Expedition page. */
 export const reKillPointsByTier = [0, 1, 2, 4, 6, 12, 18, 25, 30, 45, 80, 100] as const;
 
@@ -41,7 +42,7 @@ export interface ColExchange { powerNeeded: number; troopsNeeded: number; points
 /** How many troops of `tier` must be lost (or killed) to earn `targetPoints` in Conquest of Lords. */
 export function colExchange(targetPoints: number, tier: number, mode: 'lost' | 'killed'): ColExchange {
   const perM = mode === 'lost' ? COL_POINTS_PER_M_LOST : COL_POINTS_PER_M_KILLED;
-  const power = troopPowerByTier[Math.min(11, Math.max(0, tier - 1))]!;
+  const power = troopPowerByTier[Math.min(troopPowerByTier.length - 1, Math.max(0, tier - 1))]!;
   const powerNeeded = Math.ceil((targetPoints / perM) * 1_000_000);
   return { powerNeeded, troopsNeeded: Math.ceil(powerNeeded / power), pointsPerTroop: (power / 1_000_000) * perM };
 }

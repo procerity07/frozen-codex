@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useEvents } from '@/store/useLiveData';
 import { BellPlus, Pencil, Trash } from 'lucide-react-native';
@@ -35,6 +35,8 @@ export default function RemindersScreen() {
   const eventAlarms = events.filter((e) => alarms[e.id]);
 
   const persist = async (r: Reminder) => {
+    // The website can't send notifications: the reminder is kept as a countdown.
+    if (Platform.OS === 'web') { save(r); return true; }
     if (r.enabled && !(await ensurePermission())) {
       Alert.alert('Notifications are off', 'Allow notifications for Frozen Codex in Android settings to get reminders.');
       return false;
@@ -76,7 +78,8 @@ export default function RemindersScreen() {
 
       <SectionHeader title="My reminders" subtitle="Your own alarms for anything" />
       <Text style={type.bodySecondary}>Shop resets, alliance help, a farm castle, anything. Game time is UTC; local time follows your phone.</Text>
-      <Text style={[type.caption, { marginTop: space.sm }]}>Not getting reminders? In Android Settings → Apps → Frozen Codex → Battery, choose Unrestricted. Some phones (e.g. Samsung, Xiaomi) block notifications from apps they put to sleep.</Text>
+      {Platform.OS === 'web' ? <Text style={[type.caption, { marginTop: space.sm, color: palette.warning }]}>The website shows your reminders with a countdown but can't notify you. For notifications, set them in the Android app.</Text> : null}
+      {Platform.OS === 'web' ? null : <Text style={[type.caption, { marginTop: space.sm }]}>Not getting reminders? In Android Settings → Apps → Frozen Codex → Battery, choose Unrestricted. Some phones (e.g. Samsung, Xiaomi) block notifications from apps they put to sleep.</Text>}
 
       {draft ? (
         <Card>

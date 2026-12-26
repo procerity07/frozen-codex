@@ -9,6 +9,7 @@ import { palette, space, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field } from '@/components/ui';
 import { AvatarPicker, ProfileAvatar } from '@/components/domain/ProfileAvatar';
 import { CITADEL_MAX } from '@/data/seed';
+import { parseNumberText } from '@/lib/numberText';
 import { CRESTS, FRAMES, TITLES, unlockedCosmetics } from '@/lib/keep/achievements';
 import { useKeep, useCitadelLevel } from './useKeepData';
 
@@ -61,7 +62,7 @@ export function KeepIdentity({ compact, onEdit }: { compact: boolean; onEdit: ()
   );
 }
 
-const toNum = (t: string): number | null => { const n = Number(t.replace(/[^0-9.]/g, '')); return t.trim() === '' || !Number.isFinite(n) ? null : n; };
+const toNum = (t: string): number | null => parseNumberText(t);
 
 export function KeepProfileEditor({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const keep = useKeep();
@@ -73,13 +74,14 @@ export function KeepProfileEditor({ visible, onClose }: { visible: boolean; onCl
   const [avatar, setAvatar] = useState(false);
   const [cit, setCit] = useState(citadel === null ? '' : String(citadel));
   const [pow, setPow] = useState(keep.power === null ? '' : String(keep.power));
+  const powErr = pow.trim() !== '' && toNum(pow) === null ? 'Enter a number, such as 245M' : '';
   const save = () => {
     const c = toNum(cit);
     if (c !== null && c >= 1 && c <= CITADEL_MAX && c !== citadel) {
       const cur = useAppStore.getState().citadel;
       st.setCitadel({ from: Math.floor(c), levelSet: true, to: Math.max(cur.to, Math.min(CITADEL_MAX, Math.floor(c) + 1)) });
     }
-    st.setKeep({ power: toNum(pow) });
+    if (!powErr) st.setKeep({ power: toNum(pow) }); // unclear text never replaces the saved number
     onClose();
   };
   const citErr = cit.trim() !== '' && (toNum(cit) === null || toNum(cit)! < 1 || toNum(cit)! > CITADEL_MAX) ? `Enter 1–${CITADEL_MAX}` : '';
@@ -100,12 +102,12 @@ export function KeepProfileEditor({ visible, onClose }: { visible: boolean; onCl
           <View style={{ width: 96 }}><Field label="Alliance tag" value={keep.allianceTag} maxLength={8} autoCapitalize="characters" onChangeText={(v) => st.setKeep({ allianceTag: v })} /></View>
           <Field label="Alliance name" value={keep.allianceName} maxLength={60} onChangeText={(v) => st.setKeep({ allianceName: v })} />
         </View>
-        <Field label="Power (from your Lord profile)" value={pow} keyboardType="number-pad" onChangeText={setPow} placeholder="Not entered" />
+        <Field label={`Power (from your Lord profile)${powErr ? ` · ${powErr}` : ''}`} value={pow} keyboardType="numbers-and-punctuation" onChangeText={setPow} placeholder="Not entered" />
         <Picker label="Title" none="No title" options={cos.titles} names={TITLES} value={keep.title} onPick={(v) => st.setKeep({ title: v })} />
         <Picker label="Crest" none="Shield" options={cos.crests} names={CRESTS} value={keep.crest} onPick={(v) => st.setKeep({ crest: v })} />
         <Picker label="Portrait frame" none="Plain" options={cos.frames} names={FRAMES} value={keep.frame} onPick={(v) => st.setKeep({ frame: v })} />
         <Text style={type.caption}>Titles, crests and frames unlock with Kingdom achievements. They are Frozen Codex cosmetics, not in-game rewards.</Text>
-        <Button label="Done" onPress={save} disabled={!!citErr} />
+        <Button label="Done" onPress={save} disabled={!!citErr || !!powErr} />
       </View>
     </BottomSheet>
   );

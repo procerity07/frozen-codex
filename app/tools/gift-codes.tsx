@@ -85,7 +85,7 @@ export default function GiftCodeVault() {
           return (
             <View key={c.code} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: palette.surface, borderWidth: 1, borderColor: copied === c.code ? palette.cyan : palette.border, borderRadius: radius.lg, padding: space.md, marginBottom: space.sm }}>
               <Pressable onPress={() => { copy(c.code).catch(() => undefined); }} style={{ flex: 1 }} accessibilityLabel={`Copy code ${c.code}`}>
-                <Row gap={6}>
+                <Row gap={6} style={{ flexWrap: 'wrap' }}>
                   <Text style={[type.title, { fontVariant: ['tabular-nums'], letterSpacing: 0.5, color: isClaimed ? palette.textMuted : palette.text }]}>{c.code}</Text>
                   {c.userAdded ? <Badge label="Added" color={palette.cyan} /> : null}
                   {c.status === 'active' ? <Badge label="Working" color={palette.success} /> : c.status === 'expired' ? <Badge label="Probably expired" color={palette.textMuted} /> : isNew(c) ? <Badge label="New – unverified" color={palette.gold} /> : null}

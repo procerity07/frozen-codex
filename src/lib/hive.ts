@@ -499,6 +499,19 @@ export function exportCode(h: Hive): string {
 const MAX_CODE = 200_000;
 const MAX_CODE_PIECES = 2_000;
 
+/** The JSON object at the start of `t`, without anything pasted after it (such as a chat signature). */
+function firstObject(t: string): string {
+  let depth = 0, quoted = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quoted) { if (c === '\\') i++; else if (c === '"') quoted = false; }
+    else if (c === '"') quoted = true;
+    else if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) return t.slice(0, i + 1);
+  }
+  return t;
+}
+
 /** Reads a shared code (tile codes and first-version square codes). Throws a readable error when invalid. */
 export function importCode(text: string, id: string): Hive {
   const t = text.trim();
@@ -508,7 +521,7 @@ export function importCode(text: string, id: string): Hive {
   if (i2 < 0 && i1 < 0) throw new Error('This is not a hive plan code.');
   const start = i2 >= 0 ? i2 + PREFIX2.length : i1 + PREFIX1.length;
   let raw: Record<string, unknown>;
-  try { raw = JSON.parse(t.slice(start)) as Record<string, unknown>; } catch { throw new Error('The code is incomplete. Copy the whole message.'); }
+  try { raw = JSON.parse(firstObject(t.slice(start))) as Record<string, unknown>; } catch { throw new Error('The code is incomplete. Copy the whole message.'); }
   if (i2 < 0) {
     // First-version code: squares.
     const cols = clamp(Number(raw.c), 1, 30);

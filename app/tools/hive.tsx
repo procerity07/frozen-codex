@@ -5,7 +5,7 @@ import * as Clipboard from 'expo-clipboard';
 import { relocationRows, relocationText } from '@/lib/hive';
 import { downloadHiveImage, printRelocation } from '@/lib/hiveImage';
 import { useDesktop } from '@/lib/layout';
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import Svg, { Circle, Defs, G, Line, Path, Pattern, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { useIsFocused } from 'expo-router';
@@ -14,6 +14,7 @@ import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { MAX_HIVES } from '@/lib/backupSchema';
+import { shareText } from '@/components/ui/shareText';
 import { showMessage } from '@/components/ui/showMessage';
 import {
   canPlace, inForest, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
@@ -392,10 +393,12 @@ export default function HivePlanner() {
   });
   useEffect(() => () => retry.current.forEach(clearTimeout), []);
 
+  /** Shows another plan. Anything half-done on the old one (a move, an area being drawn) is dropped, not carried over. */
+  const openPlan = (id: string | null) => { setMoving(null); setEditing(null); setArea(null); setPendingOther(null); setActiveId(id); };
   /** Adds a plan, unless there are already as many as backups and linked devices can hold. */
   const addPlan = (h: Hive) => {
     if (hives.length >= MAX_HIVES && !hives.some((x) => x.id === h.id)) { showMessage('Too many hive plans', `You can keep ${MAX_HIVES}. Delete one you no longer need first.`); return; }
-    saveHive(h); setActiveId(h.id);
+    saveHive(h); openPlan(h.id);
   };
   const create = () => { const h = newHive(newId(), hives.length ? `Hive ${hives.length + 1}` : 'Main hive'); addPlan(h); };
 
@@ -417,10 +420,12 @@ export default function HivePlanner() {
   /** Saves a map change and remembers the previous version for Undo. */
   const deletePlan = () => Alert.alert('Delete this plan?', `"${hive.name}" will be removed from this device. This can't be undone.`, [
     { text: 'Cancel', style: 'cancel' },
-    { text: 'Delete', style: 'destructive', onPress: () => { removeHive(hive.id); setActiveId(null); setHistory([]); setPanel('none'); } },
+    { text: 'Delete', style: 'destructive', onPress: () => { removeHive(hive.id); openPlan(null); setHistory([]); setPanel('none'); } },
   ]);
   const commit = (next: Hive) => { setHistory((hs) => [...hs.slice(-(UNDO_MAX - 1)), hive]); saveHive(next); };
-  const undo = () => { const prev = history[history.length - 1]; if (!prev || prev.id !== hive.id) { setHistory([]); return; } haptic(); setHistory((hs) => hs.slice(0, -1)); saveHive(prev); };
+  const undo = () => { const prev = history[history.length - 1]; if (!prev || prev.id !== hive.id) { setHistory([]); return; } haptic(); setHistory((hs) => hs.slice(0, -1));
+    // Only the map goes back: names, colours and the member list aren't map changes.
+    saveHive({ ...prev, name: hive.name, legend: hive.legend, members: hive.members, yDown: hive.yDown, outpostTiles: hive.outpostTiles, dark: hive.dark, flat: hive.flat }); };
   const canUndo = history.length > 0 && history[history.length - 1]!.id === hive.id;
   const m = hive.dark ? MAP.dark : MAP.light;
   // What to show: the plan's pieces, or (empty plan) the grass just south of the forest.
@@ -644,7 +649,7 @@ export default function HivePlanner() {
       {/* Scrolls when space is short (keyboard open), so the box being typed in stays above the keyboard. */}
       <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: space.sm }} keyboardShouldPersistTaps="handled">
         <ChipRow>
-          {hives.map((h) => <Chip key={h.id} label={h.name} active={h.id === hive.id} onPress={() => setActiveId(h.id)} />)}
+          {hives.map((h) => <Chip key={h.id} label={h.name} active={h.id === hive.id} onPress={() => openPlan(h.id)} />)}
           <Chip label="+ New" onPress={create} />
           <Chip label="Delete" leading={<Trash size={14} color={palette.danger} />} onPress={deletePlan} />
         </ChipRow>
@@ -655,7 +660,7 @@ export default function HivePlanner() {
           </View>}
           {desktop ? null : <IconPill icon={Users} label={`${waiting.length}`} a11y={`Members, ${waiting.length} not placed`} onPress={() => setPanel('members')} />}
           <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} />
-          <IconPill icon={Share2} a11y="Share plan" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
+          <IconPill icon={Share2} a11y="Share plan" onPress={() => { void shareText(exportCode(hive), 'The plan code is'); }} />
         </Row>}
         <Row style={{ marginTop: space.xs, alignItems: 'center', flexWrap: 'wrap', rowGap: space.xs }}>
           <IconPill icon={ZoomOut} a11y="Zoom out" onPress={() => step(1 / 1.25)} />
@@ -670,7 +675,7 @@ export default function HivePlanner() {
           <IconPill icon={Undo2} label="Undo" onPress={undo} disabled={!canUndo} />
           {desktop ? <>
           <IconPill icon={Settings2} a11y="Plan settings" onPress={() => setPanel('settings')} />
-          <IconPill icon={Share2} a11y="Share plan" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
+          <IconPill icon={Share2} a11y="Share plan" onPress={() => { void shareText(exportCode(hive), 'The plan code is'); }} />
           <IconPill icon={panelOpen ? PanelRightClose : PanelRightOpen} label={panelOpen ? 'Hide members' : 'Members'} a11y={panelOpen ? 'Hide the members panel' : 'Show the members panel'} onPress={() => setPanelOpen(!panelOpen)} />
           </> : null}
         </Row>
@@ -1009,7 +1014,7 @@ export default function HivePlanner() {
           </View>
         </View>
       ) : null}
-      <MembersSheet open={panel === 'members'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
+      <MembersSheet key={hive.id} open={panel === 'members'} hive={hive} onClose={() => setPanel('none')} onSave={saveHive}
         onTemplate={(h) => Alert.alert('Build a full hive?', 'This lays out a full hive around the middle of the screen (anything already there is replaced) and places your members in list order. Undo brings the old layout back.', [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Build', onPress: () => { setPanel('none'); setBusy(true); setTimeout(() => { let r: ReturnType<typeof applyTemplate>; try { r = applyTemplate(h, centerTile(), defOpts); } finally { setBusy(false); } if (r.ok) commit(r.hive); else Alert.alert('No room here', 'Scroll to open grass, away from the forest, and try again.'); }, 30); } },
@@ -1114,7 +1119,6 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
       {existing ? (
         <View style={{ marginTop: space.sm, gap: 4 }}>
           <Button compact variant="ghost" icon={Move} label="Move" onPress={() => onMove(existing)} />
-          <Button compact variant="ghost" icon={LayoutGrid} label="Use this as the coordinate reference" onPress={() => onSave({ ...hive, ref: { col, row, x: c.x, y: c.y } })} />
         </View>
       ) : null}
     </BottomSheet>
@@ -1151,7 +1155,7 @@ function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { ope
           <>
             <Row style={{ flexWrap: 'wrap' }}>
               <View style={{ flex: 1, minWidth: 140 }}><Button icon={Copy} variant="secondary" label="Copy instructions" onPress={() => copy(text, 'Paste it into alliance chat or Discord.')} /></View>
-              <View style={{ flex: 1, minWidth: 140 }}><Button icon={Share2} variant="secondary" label="Share" onPress={() => { Share.share({ message: text }).catch(() => undefined); }} /></View>
+              <View style={{ flex: 1, minWidth: 140 }}><Button icon={Share2} variant="secondary" label="Share" onPress={() => { void shareText(text, 'The instructions are'); }} /></View>
             </Row>
             <Row style={{ flexWrap: 'wrap', marginTop: space.sm }}>
                 {Platform.OS === 'web' ? <View style={{ flex: 1, minWidth: 140 }}><Button variant="secondary" label="Print list" onPress={() => { if (!printRelocation(text)) Alert.alert('Could not print', 'Allow pop-ups for this site and try again.'); }} /></View> : null}
@@ -1203,7 +1207,7 @@ function SettingsSheet({ open, hive, onClose, onSave, onDelete, onImport, onGoTo
   const [go, setGo] = useState({ x: CENTER.x, y: CENTER.y + 2 * (ZONE.forest.to + 6) });
   return (
     <BottomSheet visible={open} onClose={onClose} title="Plan settings">
-      <Field label="Plan name" value={hive.name} onChangeText={(name) => set({ name })} />
+      <View style={{ flex: 1, gap: 4 }}><Text style={type.caption}>Plan name</Text><NameBox value={hive.name} onChange={(name) => set({ name })} max={40} label="Plan name" /></View>
       <SectionHeader title="Go to X:Y" subtitle="Jump the map to a spot from the game" />
       <Row>
         <NumberField label={`X (${MAP_X.min}–${MAP_X.max})`} value={go.x} onChange={(x) => setGo((g) => ({ ...g, x: x || 0 }))} min={MAP_X.min} max={MAP_X.max} />
@@ -1227,16 +1231,22 @@ function SettingsSheet({ open, hive, onClose, onSave, onDelete, onImport, onGoTo
       {HIVE_COLORS.map((k) => (
         <Row key={k} style={{ marginBottom: 6, alignItems: 'center' }}>
           <View style={[st.dot, { backgroundColor: HIVE_COLOR_HEX[k], width: 14, height: 14 }]} />
-          <TextInput value={hive.legend[k]} onChangeText={(v) => set({ legend: { ...hive.legend, [k]: v.slice(0, 24) } })} style={[type.body, st.legendInput]} placeholderTextColor={palette.textMuted} />
+          <NameBox value={hive.legend[k]} onChange={(v) => set({ legend: { ...hive.legend, [k]: v } })} max={24} label={`Meaning of ${k}`} />
         </Row>
       ))}
       <View style={{ marginTop: space.lg, gap: space.sm }}>
-        <Button icon={Copy} variant="secondary" label="Share plan code" onPress={() => { Share.share({ message: exportCode(hive) }).catch(() => undefined); }} />
+        <Button icon={Copy} variant="secondary" label="Share plan code" onPress={() => { void shareText(exportCode(hive), 'The plan code is'); }} />
         <Button icon={Download} variant="secondary" label="Import a shared plan" onPress={onImport} />
         <Button icon={Trash} variant="ghost" label="Delete this plan" onPress={onDelete} />
       </View>
     </BottomSheet>
   );
+}
+
+/** Name box: saves as you type but keeps showing exactly what was typed, so spaces and an empty box are fine. */
+function NameBox({ value, onChange, max, label }: { value: string; onChange: (v: string) => void; max: number; label: string }) {
+  const [text, setText] = useState<string | null>(null);
+  return <TextInput value={text ?? value} onChangeText={(v) => { const t = v.slice(0, max); setText(t); onChange(t); }} onBlur={() => setText(null)} accessibilityLabel={label} style={[type.body, st.legendInput]} />;
 }
 
 function ImportSheet({ open, onClose, onImport }: { open: boolean; onClose: () => void; onImport: (h: Hive) => void }) {

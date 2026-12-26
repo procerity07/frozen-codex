@@ -5,6 +5,8 @@ import { Check, ClipboardPaste, Copy, ScanText, Wand2 } from 'lucide-react-nativ
 import * as Clipboard from 'expo-clipboard';
 import { heroes as allHeroes } from '@/data/seed';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, haptic } from '@/components/ui';
+import { parseNumberText } from '@/lib/numberText';
+import { showMessage } from '@/components/ui/showMessage';
 import { parseHeroScan, type ScanMatch } from '@/lib/heroScan';
 import { loadAccountCode, makeAccountCode } from '@/lib/shareAll';
 import { canScan, scanScreenshots } from '@/services/ocr';
@@ -116,12 +118,13 @@ export default function RosterSetup() {
     merge(out); setScan(null); setMsg(`${upd} heroes updated${n - upd ? `, ${n - upd} added` : ''}. Heroes not in the screenshots were left as they were.`);
   };
   const applyFill = () => {
-    const lv = Number(fill.level.replace(/\D/g, ''));
+    const lv = parseNumberText(fill.level);
+    if (fill.level.trim() && lv === null) { showMessage('Check the level', 'Enter a whole number, for example 131. Nothing was changed.'); return; }
     const out: Record<string, RosterEntry> = {};
     for (const h of list) {
       const cur = roster[h.id];
       if (!cur) continue;
-      out[h.id] = clampEntry(h, { ...cur, ...(fill.level ? { level: lv } : {}), ...(fill.enhancement >= 0 ? { enhancement: fill.enhancement } : {}), ...(fill.stars ? { stars: fill.stars } : {}) });
+      out[h.id] = clampEntry(h, { ...cur, ...(lv !== null ? { level: lv } : {}), ...(fill.enhancement >= 0 ? { enhancement: fill.enhancement } : {}), ...(fill.stars ? { stars: fill.stars } : {}) });
     }
     merge(out); setSheet(null); setMsg(`Updated ${Object.keys(out).length} owned heroes in this list.`);
   };

@@ -14,7 +14,7 @@ import { SoulficeCard } from '@/components/domain/SoulficeCard';
 import { CurioCard } from '@/components/domain/CurioCard';
 import { HeroUpgradePlanner } from '@/components/domain/UpgradeTools';
 import { elementColors, palette, rarityColors, rarityLabels, space, tint, type } from '@/theme';
-import { Badge, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, RarityStars, Row, Screen, CollapsibleSection, MoreText, TroopEmblem, FadeView } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, ConfidenceNote, ElementEmblem, EmptyState, RarityStars, Row, Screen, CollapsibleSection, MoreText, TroopEmblem, FadeView } from '@/components/ui';
 import { combatRoleLabel, isFieldVerified, skillsCheckedInGame } from '@/lib/heroData';
 import { GameTabs } from '@/components/domain/GameUI';
 import { MyHeroCard } from '@/components/domain/MyHeroCard';
@@ -80,7 +80,7 @@ export default function HeroDetail() {
   const tab = tabPick === 'bonds' && hero && hero.rarity < 5 ? 'info' : tabPick;
 
   if (hero === undefined) return <Screen scrollTop><Stack.Screen options={{ title: '' }} /></Screen>;
-  if (!hero) return <Screen><Stack.Screen options={{ title: 'Not found' }} /><EmptyState title="Hero not found" /></Screen>;
+  if (!hero) return <Screen><Stack.Screen options={{ title: 'Not found' }} /><EmptyState title="Hero not found" body="It may have been renamed or removed in a data update." /><Button variant="secondary" label="Back to Heroes" onPress={() => router.replace('/heroes')} /></Screen>;
   const entry = rawEntry ? clampEntry(hero, rawEntry) : undefined;
 
   const rc = rarityColors[hero.rarity];
