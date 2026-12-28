@@ -136,7 +136,8 @@ export function encode(d: Draft, dest: Destination, spaced = false): string {
   const source = dest === 'Discord' ? { text: d.text, ink: d.ink.map((i) => ({ bold: !!(i.bold || i.heading) })) } : d;
   return runs(source)
     .map(({ text: raw, ink }) => {
-      const text = dest === 'Discord' ? plainEmojis(raw) : raw;
+      // Mail doesn't play the game's emoji codes (player test, 28 Dec 2026), so it gets normal emojis like Discord.
+      const text = dest === 'Discord' || dest === 'Mail' ? plainEmojis(raw) : raw;
       if (dest === 'Discord') return ink.bold || ink.heading ? text.replace(/\S(?:[^\n]*\S)?/g, '**$&**') : text;
       // Alliance mail rejects <br> ("invalid character") and chat ignores it, so both get normal line breaks.
       let s = dest !== 'Bulletin' ? text : text.replace(/\n/g, '<br>');

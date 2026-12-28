@@ -474,7 +474,7 @@ function Designer({ draftKey }: { draftKey: string }) {
                           lineHeight: game && ink.heading ? (ink.size === 'h1' ? 32 : ink.size === 'h2' ? 28 : 26) : 21,
                         }}
                       >
-                        {game ? <WithSprites text={text} /> : plainEmojis(text)}
+                        {game && dest !== 'Mail' ? <WithSprites text={text} /> : plainEmojis(text)}
                       </Text>
                     ))}
               </Text>
@@ -486,6 +486,7 @@ function Designer({ draftKey }: { draftKey: string }) {
               <Text style={type.caption}>
                 Estimated UTF-16 counts. Game limits and formatting are unverified.
                 {game && filled.ink.some((i) => i.color === INVISIBLE) ? ' Faded text is invisible in the game.' : ''}
+                {dest === 'Mail' && plainEmojis(filled.text) !== filled.text ? ' Animations don\'t work in mail, so it gets normal emojis.' : ''}
               </Text>
               <Field
                 label="Optional limit per message"

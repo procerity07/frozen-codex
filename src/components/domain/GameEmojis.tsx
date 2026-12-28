@@ -84,7 +84,7 @@ export function EmojiPicker({ onInsert }: { onInsert: (tag: string) => void }) {
         ))}
       </View>
       <Text style={type.caption}>
-        Animations are confirmed in chat. Single emojis, mail and bulletins aren&apos;t tested yet. Discord and Plain get a normal emoji instead.
+        Animations work in chat, but not in mail. Single emojis and bulletins aren&apos;t tested yet. Mail, Discord and Plain get a normal emoji instead.
       </Text>
     </View>
   );
