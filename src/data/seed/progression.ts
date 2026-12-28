@@ -1,4 +1,4 @@
-import { ENHANCE_CONFIRMED } from './codexConfirmed';
+import { ENHANCE_CONFIRMED, HOLYSTONE_WIKI } from './codexConfirmed';
 import type {
   BuildingInfo, CitadelLevel, DraconicStone, DragonLairRow, GearSlot, GearStage, GloryBuilding, HolystoneSet, RuneSet, TotemSet, UpgradeCostRow,
 } from '@/types/game';
@@ -176,13 +176,14 @@ export const gearStages: GearStage[] = [
   { name: 'Refinement', material: 'Refinement Crests', description: 'Flat Lethality/HP bonuses. Crests score on Ace Lord Day 5.' },
   { name: 'Builders Set', material: 'Set pieces', description: 'Cuts the resource cost of building upgrades. In-game example (Dec 2026): −30% food, wood, stone and iron plus flat −14.4M food, −7.2M wood, −3.0M stone, −1.44M iron, and −30% Gold Statue cost. The Citadel upgrade screen says 7★ Builder gear raises the four resource cuts to −40%.' },
   { name: 'Tech Set', material: 'Set pieces', description: 'Cuts the resource cost of research by a flat amount and a percentage; at 6★ it also cuts Inscription costs (player guides). In-game example (Dec 2026, gear attributes window): research −18% food, wood, stone and iron plus flat −6M food, −12M wood, −1.2M stone, −300K iron, and −30% Inscription cost.' },
-  { name: 'Training Gear', material: 'Gear pieces', description: "Raises Training Speed. In-game (Dec 2026), each 3★ piece gives +2.5% Training Speed and 3,330 power: Recruitment Order, Recruit's Pocket Watch, Recruit's Coat, Apprentice Helmet, Inferior Ash Ring and Training Boots. Other star levels aren't confirmed yet." },
+  { name: 'Training Gear', material: 'Gear pieces', description: "Raises Training Speed. In-game (Dec 2026), each 3★ piece gives +2.5% Training Speed and 3,330 power: Recruitment Order, Recruit's Pocket Watch, Recruit's Coat, Apprentice Helmet, Inferior Ash Ring and Training Boots. From the community wiki, not yet checked in-game: each piece gives +5% at 4★, +15% at 5★, +25% at 6★ and +30% at 7★. Six pieces also raise Barracks Training Capacity by 300 at 5★, 1,000 at 6★ and 2,000 at 7★, and six 7★ pieces add +30% Training Speed." },
   { name: 'Enhancement Master', material: 'Gear Essence', description: 'An extra bonus that unlocks once enough gear pieces reach a set enhancement level (player guide).' },
 ];
 
 /**
  * Rune upgrade requirements.
  * All zeroes are placeholders — replace with verified costs.
+ * Levels 2–35 and 40: wiki Rune page. Levels 36–39 are estimates.
  * Keep the meaning of "level" consistent across every row.
  */
 const runeUpgradeCosts: UpgradeCostRow[] = [
@@ -228,7 +229,7 @@ const runeUpgradeCosts: UpgradeCostRow[] = [
   { level: 37, essence: 63000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 38, essence: 66000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 39, essence: 69000, spinel: 0, crystal: 0, arcaneCore: 0 },
-  { level: 40, essence: 72000, spinel: 0, crystal: 0, arcaneCore: 0 },
+  { level: 40, essence: 100_000, spinel: 0, crystal: 0, arcaneCore: 0 },
 ];
 
 /**
@@ -238,10 +239,10 @@ const runeUpgradeCosts: UpgradeCostRow[] = [
  * Level 1: zero placeholder; no cost supplied.
  * Level 13: 1,800 essence.
  * Level 21: 16,000 essence.
- * Levels 22–40: +4,000 essence per level (an extrapolation, not in-game values).
+ * Levels 2–28: wiki Totem page. Levels 29–40: +4,000 essence per level (an extrapolation, not in-game values).
  * In-game check (8★ Eagle Totem, Dec 2026): +26 → +27 needs 340,000 bar points (34,000 1★ Essence), power 2,520,000 → 2,720,000,
  * each stat +189.2% → +201.2%; +27 → +28 needs 350,000 (35,000), power 2,720,000 → 2,920,000, each stat +201.2% → +213.2%.
- * Levels 27 and 28 now use those values. The other extrapolated levels (22–26, 29–40) look too high and are not verified.
+ * Levels 27 and 28 match the wiki. The extrapolated levels (29–40) look too high and are not verified.
  *
  * Separate ascension requirements are not included.
  */
@@ -273,7 +274,7 @@ const totemUpgradeCosts: UpgradeCostRow[] = [
   { level: 23, essence: 24_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 24, essence: 28_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 25, essence: 32_000, spinel: 0, crystal: 0, arcaneCore: 0 },
-  { level: 26, essence: 36_000, spinel: 0, crystal: 0, arcaneCore: 0 },
+  { level: 26, essence: 33_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 27, essence: 34_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 28, essence: 35_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 29, essence: 48_000, spinel: 0, crystal: 0, arcaneCore: 0 },
@@ -296,7 +297,7 @@ const totemUpgradeCosts: UpgradeCostRow[] = [
  * Costs are measured in 1-star Gear Essence.
  *
  * Level 1: zero placeholder; no cost supplied.
- * Levels 36–40: +10,000 essence per level, as supplied.
+ * Levels 2–35: wiki Gear page. Levels 36–40: +10,000 essence per level, as supplied (not verified).
  * Separate ascension requirements are not included.
  */
 const gearUpgradeCosts: UpgradeCostRow[] = [
@@ -346,11 +347,11 @@ const gearUpgradeCosts: UpgradeCostRow[] = [
 ];
 
 /**
- * Holystone 1★ Essence for reaching `level`: the in-game amount where confirmed; between two confirmed levels a
- * geometric estimate (rounded to 100); past the last confirmed level the last known growth rate continues.
+ * Holystone 1★ Essence for reaching `level`: the in-game or wiki amount where known; between two known levels a
+ * geometric estimate (rounded to 100); past the last known level the last known growth rate continues.
  */
 export function holystoneEssence(level: number): number {
-  const known = ENHANCE_CONFIRMED.holystone;
+  const known: Record<number, number> = { ...HOLYSTONE_WIKI, ...ENHANCE_CONFIRMED.holystone };
   if (known[level] !== undefined) return known[level]!;
   const lv = Object.keys(known).map(Number).sort((a, b) => a - b);
   const lo = [...lv].reverse().find((l) => l < level); const hi = lv.find((l) => l > level);
@@ -508,15 +509,15 @@ export const draconicStones: DraconicStone[] = [
   { name: 'Wild', dragonLevel: 50, effect: 'Troop ATK · Troop DEF · Troop HP', focus: 'All' },
 ];
 
-/** Dragon EXP needed to reach each level (wiki Dragon's Lair page; Lv. 42 = 6,350,000 and Lv. 45 = 9,540,000 confirmed in-game). */
+/** Dragon EXP needed to reach each level (wiki Dragon Lair page, Lv. 55, 70 and 71 added 28 Dec 2026; Lv. 42 = 6,350,000 and Lv. 45 = 9,540,000 confirmed in-game). */
 export const dragonExpToLevel: Record<number, number> = {
   2: 1_000, 3: 1_500, 4: 1_500, 5: 2_000, 6: 3_000, 7: 3_500, 8: 4_500, 9: 6_000, 10: 8_500,
   11: 10_000, 12: 14_500, 13: 18_000, 14: 23_300, 15: 30_000, 16: 38_600, 17: 49_400, 18: 62_900, 19: 79_900, 20: 102_000,
   21: 128_000, 22: 160_000, 23: 200_000, 24: 249_000, 25: 309_000, 26: 381_000, 27: 469_000, 28: 574_000, 29: 700_000, 30: 851_000,
   31: 1_030_000, 32: 1_250_000, 33: 1_490_000, 34: 1_780_000, 35: 2_120_000, 36: 2_510_000, 37: 2_960_000, 38: 3_480_000, 39: 4_070_000, 40: 4_740_000,
   41: 5_500_000, 42: 6_350_000, 43: 7_310_000, 44: 8_370_000, 45: 9_540_000, 46: 10_900_000, 47: 12_300_000, 48: 13_800_000, 50: 17_200_000,
-  51: 19_100_000, 52: 21_100_000, 53: 23_200_000, 54: 25_400_000, 60: 39_700_000, 61: 42_100_000, 62: 50_000_000, 63: 60_000_000, 64: 70_000_000,
-  65: 80_000_000, 66: 90_000_000, 67: 100_000_000, 68: 110_000_000, 69: 120_000_000,
+  51: 19_100_000, 52: 21_100_000, 53: 23_200_000, 54: 25_400_000, 55: 27_700_000, 60: 39_700_000, 61: 42_100_000, 62: 50_000_000, 63: 60_000_000, 64: 70_000_000,
+  65: 80_000_000, 66: 90_000_000, 67: 100_000_000, 68: 110_000_000, 69: 120_000_000, 70: 130_000_000, 71: 140_000_000,
 };
 
 export const dragonLair: DragonLairRow[] = Array.from({ length: 40 }, (_, i) => {

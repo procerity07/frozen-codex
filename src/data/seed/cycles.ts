@@ -147,21 +147,21 @@ export const bagItems: BagItem[] = [
   b('speedBuild', 'Build Speedup', 'Speedups', 'minute', { AR2: 15 }, ['AR2']),
   b('speedResearch', 'Research Speedup', 'Speedups', 'minute', { AR2: 15 }, ['AR2']),
   // Ace Lord Day 4: +15 per 1-min Training Speedup (in-game, 2026-12-24).
-  b('speedTrain', 'Training Speedup', 'Speedups', 'minute', { AL4: 15, AL7: 15, AR2: 15 }, ['AL4', 'AR2']),
+  b('speedTrain', 'Training Speedup', 'Speedups', 'minute', { AL4: 15, AL7: 15, AR2: 15 }, ['AL4', 'AL7', 'AR2']),
   // Ace Lord Day 4: Universal Speedups used on training score like Training Speedups (in-game, 2026-12-24).
   b('speedUniversal', 'Universal Speedup', 'Speedups', 'minute', { AL4: 15, AL7: 15 }, ['AL4']),
   { ...b('draconicExp', 'Draconic Holy Water', 'Dragon', 'water', { AL5: 100, AR5: 100 }, ['AL5', 'AR5']), scoresOnObtain: true },
   b('refineCrest', 'Refinement Crest', 'Dragon', 'crest', { AL5: 1200 }, ['AL5']),
   b('dragonExp', 'Dragon EXP', 'Dragon', '100 EXP', { AR4: 15 }),
-  b('gearEssence', 'Gear Essence', 'Essences', 'essence', { AL6: 100, AR3: 100 }, ['AR3']),
-  b('gearSpinel', 'Gear Energy Spinel', 'Essences', 'spinel', { AL6: 1000, AR3: 1000 }, ['AR3']),
-  b('gearCrystal', 'Gear Energy Crystal', 'Essences', 'crystal', { AL6: 5000, AR3: 5000 }, ['AR3']),
-  b('runeEssence', 'Rune Essence', 'Essences', 'essence', { AL6: 100, AR2: 100 }, ['AR2']),
-  b('runeSpinel', 'Rune Spinel', 'Essences', 'spinel', { AL6: 1000, AR2: 1000 }, ['AR2']),
-  b('runeCrystal', 'Rune Crystal', 'Essences', 'crystal', { AL6: 5000, AR2: 5000 }, ['AR2']),
-  b('totemEssence', 'Totem Essence', 'Essences', 'essence', { AL6: 100, AR4: 100 }, ['AR4']),
-  b('holyEssence', 'Holystone Essence', 'Essences', 'essence', { AL6: 100 }),
-  b('arcaneCore', 'Arcane Core (Runic/Totemic)', 'Essences', 'core', { AL6: 50000, AR2: 50000 }, ['AR2']),
+  b('gearEssence', 'Gear Essence', 'Essences', 'essence', { AL6: 100, AR3: 100 }, ['AL6', 'AR3']),
+  b('gearSpinel', 'Gear Energy Spinel', 'Essences', 'spinel', { AL6: 1000, AR3: 1000 }, ['AL6', 'AR3']),
+  b('gearCrystal', 'Gear Energy Crystal', 'Essences', 'crystal', { AL6: 5000, AR3: 5000 }, ['AL6', 'AR3']),
+  b('runeEssence', 'Rune Essence', 'Essences', 'essence', { AL6: 100, AR2: 100 }, ['AL6', 'AR2']),
+  b('runeSpinel', 'Rune Spinel', 'Essences', 'spinel', { AL6: 1000, AR2: 1000 }, ['AL6', 'AR2']),
+  b('runeCrystal', 'Rune Crystal', 'Essences', 'crystal', { AL6: 5000, AR2: 5000 }, ['AL6', 'AR2']),
+  b('totemEssence', 'Totem Essence', 'Essences', 'essence', { AL6: 100, AR4: 100 }, ['AL6', 'AR4']),
+  b('holyEssence', 'Holystone Essence', 'Essences', 'essence', { AL6: 100 }, ['AL6']),
+  b('arcaneCore', 'Arcane Core (Runic/Totemic)', 'Essences', 'core', { AL6: 50000, AR2: 50000 }, ['AL6', 'AR2']),
 ];
 
 export const bagDayLabels: Record<string, string> = {

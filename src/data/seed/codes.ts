@@ -6,6 +6,10 @@ export const GIFT_CODE_URL = 'https://gevents.37games.com/gamecode/index.html?ga
 
 /** Codes publicly shared by the publisher; status is "unknown" until a user marks it. */
 const listedCodes: GiftCode[] = [
+  // Community wiki Gift Codes page (puzzlesandchaos.wiki.gg), read 28 Dec 2026. Not redeemed by us.
+  { code: 'PNCXMAS26', rewards: 'Expires January 22nd', addedOn: '2026-12-25', status: 'unknown' },
+  { code: 'PNCREDEC12', rewards: 'Expires January 8th', addedOn: '2026-12-24', status: 'unknown' },
+  { code: 'SNOWJOY', rewards: 'Expires January 8th', addedOn: '2026-12-19', status: 'unknown' },
   { code: 'PNC333', rewards: 'Diamonds, speedups', addedOn: '2024-01-15', status: 'unknown' },
   { code: 'PNC888', rewards: 'Diamonds, resources', addedOn: '2024-02-01', status: 'unknown' },
   { code: 'PNC168', rewards: 'Speedups, stamina', addedOn: '2024-03-10', status: 'unknown' },

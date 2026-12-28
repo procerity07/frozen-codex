@@ -1,14 +1,11 @@
 import type { BondGift, BondGroup, BondLevel, CurioStarCost } from '@/types/game';
 
 /**
- * Hero Bond levels 1–95 (community wiki Hero Bond page): Lv. 1 needs 1,000 EXP and Lv. 95 needs 330,000.
- * In-game values for Lv. 7, 18, 21, 23, 27, 30, 39, 40, 42, 44, 45, 47, 55, 70 and 71 are in BOND_IN_GAME; other levels are ESTIMATED in a straight line between known points.
+ * Hero Bond levels 1–98 (community wiki Hero Bond page): EXP from each level to the next, up to Lv. 99.
+ * In-game values for Lv. 7, 18, 21, 23, 27, 30, 39, 40, 42, 44, 45, 47, 55, 70 and 71 are in BOND_IN_GAME; other levels are from the wiki.
  * Each level also needs a minimum hero enhancement (e.g. Hero1 at Lv. 6, Hero6 at Lv. 56).
  * Titles: Stranger (Lv. 1) and Confidant (Lv. 80+) as supplied in the project brief; per-level bonuses are not verified.
  */
-const BOND_MAX = 95;
-const BOND_EXP_FIRST = 1000;
-const BOND_EXP_LAST = 330000;
 /**
  * EXP to the next level read from in-game Hero Favorability screens (player screenshots, Dec 2026): Edith, Boyd, Tania and Sodoma
  * for Lv. 45–71; Lylia, Tutanhet, Isabella, Rodriguez, Carvell and Sodoma for Lv. 7–40 (20 Dec 2026).
@@ -19,15 +16,23 @@ export const BOND_IN_GAME: Record<number, { exp: number; title: string }> = {
   23: { exp: 19_000, title: 'Familiar I' }, 27: { exp: 23_000, title: 'Familiar I' }, 30: { exp: 26_000, title: 'Familiar I' }, 39: { exp: 35_000, title: 'Familiar II' }, 40: { exp: 36_000, title: 'Familiar II' },
   42: { exp: 38_000, title: 'Friend' }, 44: { exp: 40_000, title: 'Friend' }, 45: { exp: 41_000, title: 'Friend' }, 47: { exp: 43_000, title: 'Friend' }, 55: { exp: 51_000, title: 'Friend' }, 70: { exp: 110_000, title: 'Intimate' }, 71: { exp: 115_000, title: 'Intimate' },
 };
-// Known points: the two wiki values and the in-game ones. Levels between them are estimated in a straight line.
-const BOND_ANCHORS: [number, number][] = [[1, BOND_EXP_FIRST], ...Object.entries(BOND_IN_GAME).map(([l, v]) => [Number(l), v.exp] as [number, number]), [BOND_MAX, BOND_EXP_LAST]];
-export const bondLevels: BondLevel[] = Array.from({ length: BOND_MAX }, (_, i) => {
+/**
+ * EXP to the next level from the wiki Hero Bond page (read 28 Dec 2026), index 0 = Lv. 1 → 2, last = Lv. 98 → 99.
+ * The wiki lists the EXP to reach each level, so its Lv. 8 row is Lv. 7 → 8 here. Read that way it agrees with all 15 in-game values.
+ */
+const BOND_WIKI = [
+  1_400, 1_800, 2_200, 2_600, 3_000, 3_500, 4_000, 4_500, 5_000, 6_000, 7_000, 8_000, 9_000, 10_000,
+  11_000, 12_000, 13_000, 14_000, 15_000, 16_000, 17_000, 18_000, 19_000, 20_000, 21_000, 22_000, 23_000, 24_000,
+  25_000, 26_000, 27_000, 28_000, 29_000, 30_000, 31_000, 32_000, 33_000, 34_000, 35_000, 36_000, 37_000, 38_000,
+  39_000, 40_000, 41_000, 42_000, 43_000, 44_000, 45_000, 46_000, 47_000, 48_000, 49_000, 50_000, 51_000, 52_000,
+  53_000, 54_000, 55_000, 60_000, 65_000, 70_000, 75_000, 80_000, 85_000, 90_000, 95_000, 100_000, 105_000, 110_000,
+  115_000, 120_000, 125_000, 130_000, 140_000, 150_000, 160_000, 170_000, 180_000, 190_000, 200_000, 210_000, 220_000, 230_000,
+  240_000, 250_000, 260_000, 270_000, 280_000, 290_000, 300_000, 310_000, 320_000, 330_000, 340_000, 350_000, 360_000, 370_000,
+];
+export const bondLevels: BondLevel[] = BOND_WIKI.map((exp, i) => {
   const level = i + 1;
-  const hi = BOND_ANCHORS.findIndex(([l]) => l >= level);
-  const [l1, e1] = BOND_ANCHORS[Math.max(0, hi - 1)]!; const [l2, e2] = BOND_ANCHORS[hi]!;
-  const exp = l2 === level ? e2 : Math.round((e1 + ((e2 - e1) * (level - l1)) / (l2 - l1)) / 100) * 100;
   const title = BOND_IN_GAME[level]?.title ?? (level >= 80 ? 'Confidant' : level === 1 ? 'Stranger' : '');
-  return { level, title, expToNext: exp, bonus: 'Not verified' };
+  return { level, title, expToNext: BOND_IN_GAME[level]?.exp ?? exp, bonus: 'Not verified' };
 });
 
 /** Wiki Hero Bond page: EXP per gift level; same-element gifts give more. Gift names are not given. */

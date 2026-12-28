@@ -1,6 +1,6 @@
 {
-  "version": 230,
-  "publishedAt": "2026-12-25T09:04:49.620Z",
+  "version": 231,
+  "publishedAt": "2026-12-28T10:49:53.985Z",
   "packs": {
     "heroes": [
       {
@@ -13356,6 +13356,24 @@
         "status": "unknown"
       },
       {
+        "code": "PNCXMAS26",
+        "rewards": "Expires January 22nd",
+        "addedOn": "2026-12-25",
+        "status": "unknown"
+      },
+      {
+        "code": "PNCREDEC12",
+        "rewards": "Expires January 8th",
+        "addedOn": "2026-12-24",
+        "status": "unknown"
+      },
+      {
+        "code": "SNOWJOY",
+        "rewards": "Expires January 8th",
+        "addedOn": "2026-12-19",
+        "status": "unknown"
+      },
+      {
         "code": "PNC333",
         "rewards": "Diamonds, speedups",
         "addedOn": "2024-01-15",
@@ -16602,6 +16620,28 @@
         ]
       },
       {
+        "id": "hero-bond-levels",
+        "category": "Heroes",
+        "title": "Hero Bond EXP, Lv. 1–99",
+        "activity": "hero",
+        "status": "done",
+        "completedOn": "2026-12-28",
+        "priority": 3,
+        "detail": "Every level now uses the community wiki, which agrees with all 15 levels checked in-game.",
+        "where": "Heroes → a hero → Favorability (Bond).",
+        "capture": [
+          "The hero's bond level number",
+          "The EXP bar with the amount needed"
+        ],
+        "records": [
+          "hero-bond"
+        ],
+        "added": "2026-12-14",
+        "dataKeys": [
+          "request.hero-bond-levels"
+        ]
+      },
+      {
         "id": "training-cost-stacking",
         "category": "Training",
         "title": "Training cost with a known cost reduction",
@@ -16650,41 +16690,14 @@
         ]
       },
       {
-        "id": "scoring-al6",
-        "category": "Events",
-        "activity": "event",
-        "title": "Ace Lord D6 · Essences: confirm point values",
-        "status": "verify",
-        "priority": 1,
-        "detail": "Points per item are estimated for: Gear Essence, Gear Energy Spinel, Gear Energy Crystal, Rune Essence, Rune Spinel, Rune Crystal, Totem Essence, Holystone Essence, Arcane Core (Runic/Totemic).",
-        "evidence": "Gear Essence: 100 per essence · Gear Energy Spinel: 1,000 per spinel · Gear Energy Crystal: 5,000 per crystal · Rune Essence: 100 per essence · Rune Spinel: 1,000 per spinel · Rune Crystal: 5,000 per crystal · Totem Essence: 100 per essence · Holystone Essence: 100 per essence · Arcane Core (Runic/Totemic): 50,000 per core",
-        "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
-        "where": "Ace Lord → Day 6 → tap the (i) or the points list.",
-        "capture": [
-          "The day number and its theme",
-          "Each item with its points",
-          "The whole list (scroll and take more than one if needed)"
-        ],
-        "shots": "One to three screenshots, to show the whole list.",
-        "records": [
-          "bag-points",
-          "bag:AL6",
-          "event:ace-lord"
-        ],
-        "added": "2026-12-14",
-        "dataKeys": [
-          "aceLord.day6.points"
-        ]
-      },
-      {
         "id": "scoring-al7",
         "category": "Events",
         "activity": "event",
         "title": "Ace Lord D7 · All Speedups: confirm point values",
         "status": "verify",
         "priority": 1,
-        "detail": "Points per item are estimated for: Training Speedup, Universal Speedup.",
-        "evidence": "Training Speedup: 15 per minute · Universal Speedup: 15 per minute",
+        "detail": "Points per item are estimated for: Universal Speedup.",
+        "evidence": "Universal Speedup: 15 per minute",
         "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
         "where": "Ace Lord → Day 7 → tap the (i) or the points list.",
         "capture": [
@@ -16731,169 +16744,16 @@
         ]
       },
       {
-        "id": "enhance-gear-16",
+        "id": "enhance-gear-36-40",
         "category": "Equipment",
         "activity": "equipment",
-        "title": "Gear Enhance +15 → +16",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Gear Essence needed for this step is estimated. A screenshot of it helps.",
-        "evidence": "Estimated 1★ Essence: +16 11,000.",
-        "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Gear → tap a piece at +15 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "gear",
-          "enhance:gear"
-        ],
-        "match": {
-          "equipKind": "gear",
-          "equipLevelMin": 15,
-          "equipLevelMax": 15
-        },
-        "legacyIds": [
-          "enhance-gear"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "gear.enhance.16.essence"
-        ]
-      },
-      {
-        "id": "enhance-gear-20-21",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Gear Enhance +19 → +20 and +20 → +21",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Gear Essence needed for each step, +19 → +20 and +20 → +21, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +20 38,000 · +21 43,000.",
-        "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Gear → tap a piece at +19 to +20 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "gear",
-          "enhance:gear"
-        ],
-        "match": {
-          "equipKind": "gear",
-          "equipLevelMin": 19,
-          "equipLevelMax": 20
-        },
-        "legacyIds": [
-          "enhance-gear"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "gear.enhance.20.essence",
-          "gear.enhance.21.essence"
-        ]
-      },
-      {
-        "id": "enhance-gear-23-27",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Gear Enhance +22 → +23 to +26 → +27",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Gear Essence needed for each step, +22 → +23 to +26 → +27, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +23 63,000 · +24 73,000 · +25 83,000 · +26 90,000 · +27 95,000.",
-        "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Gear → tap a piece at +22 to +26 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "gear",
-          "enhance:gear"
-        ],
-        "match": {
-          "equipKind": "gear",
-          "equipLevelMin": 22,
-          "equipLevelMax": 26
-        },
-        "legacyIds": [
-          "enhance-gear"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "gear.enhance.23.essence",
-          "gear.enhance.24.essence",
-          "gear.enhance.25.essence",
-          "gear.enhance.26.essence",
-          "gear.enhance.27.essence"
-        ]
-      },
-      {
-        "id": "enhance-gear-28-32",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Gear Enhance +27 → +28 to +31 → +32",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The 1★ Gear Essence needed for each step, +27 → +28 to +31 → +32, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +28 100,000 · +29 105,000 · +30 110,000 · +31 120,000 · +32 130,000.",
-        "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Gear → tap a piece at +27 to +31 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "gear",
-          "enhance:gear"
-        ],
-        "match": {
-          "equipKind": "gear",
-          "equipLevelMin": 27,
-          "equipLevelMax": 31
-        },
-        "legacyIds": [
-          "enhance-gear"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "gear.enhance.28.essence",
-          "gear.enhance.29.essence",
-          "gear.enhance.30.essence",
-          "gear.enhance.31.essence",
-          "gear.enhance.32.essence"
-        ]
-      },
-      {
-        "id": "enhance-gear-33-37",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Gear Enhance +32 → +33 to +36 → +37",
+        "title": "Gear Enhance +35 → +36 to +39 → +40",
         "status": "verify",
         "priority": 3,
-        "detail": "The 1★ Gear Essence needed for each step, +32 → +33 to +36 → +37, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +33 140,000 · +34 150,000 · +35 160,000 · +36 170,000 · +37 180,000.",
+        "detail": "The 1★ Gear Essence needed for each step, +35 → +36 to +39 → +40, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +36 170,000 · +37 180,000 · +38 190,000 · +39 200,000 · +40 210,000.",
         "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Gear → tap a piece at +32 to +36 → Enhance.",
+        "where": "Lord Info → Gear → tap a piece at +35 to +39 → Enhance.",
         "capture": [
           "The piece's name and star rating",
           "The current and next Enhance level (for example +15 → +16)",
@@ -16908,47 +16768,7 @@
         ],
         "match": {
           "equipKind": "gear",
-          "equipLevelMin": 32,
-          "equipLevelMax": 36
-        },
-        "legacyIds": [
-          "enhance-gear"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "gear.enhance.33.essence",
-          "gear.enhance.34.essence",
-          "gear.enhance.35.essence",
-          "gear.enhance.36.essence",
-          "gear.enhance.37.essence"
-        ]
-      },
-      {
-        "id": "enhance-gear-38-40",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Gear Enhance +37 → +38 to +39 → +40",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The 1★ Gear Essence needed for each step, +37 → +38 to +39 → +40, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +38 190,000 · +39 200,000 · +40 210,000.",
-        "why": "Replaces estimates in the Gear upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Gear → tap a piece at +37 to +39 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "gear",
-          "enhance:gear"
-        ],
-        "match": {
-          "equipKind": "gear",
-          "equipLevelMin": 37,
+          "equipLevelMin": 35,
           "equipLevelMax": 39
         },
         "legacyIds": [
@@ -16956,261 +16776,24 @@
         ],
         "added": "2026-12-21",
         "dataKeys": [
+          "gear.enhance.36.essence",
+          "gear.enhance.37.essence",
           "gear.enhance.38.essence",
           "gear.enhance.39.essence",
           "gear.enhance.40.essence"
         ]
       },
       {
-        "id": "enhance-rune-2-6",
+        "id": "enhance-rune-36-39",
         "category": "Runes",
         "activity": "equipment",
-        "title": "Rune Enhance +1 → +2 to +5 → +6",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Rune Essence needed for each step, +1 → +2 to +5 → +6, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +2 50 · +3 50 · +4 100 · +5 150 · +6 200.",
-        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Rune → tap a piece at +1 to +5 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "rune",
-          "enhance:rune"
-        ],
-        "match": {
-          "equipKind": "rune",
-          "equipLevelMin": 1,
-          "equipLevelMax": 5
-        },
-        "legacyIds": [
-          "enhance-rune"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "rune.enhance.2.essence",
-          "rune.enhance.3.essence",
-          "rune.enhance.4.essence",
-          "rune.enhance.5.essence",
-          "rune.enhance.6.essence"
-        ]
-      },
-      {
-        "id": "enhance-rune-7-11",
-        "category": "Runes",
-        "activity": "equipment",
-        "title": "Rune Enhance +6 → +7 to +10 → +11",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Rune Essence needed for each step, +6 → +7 to +10 → +11, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +7 300 · +8 400 · +9 550 · +10 700 · +11 900.",
-        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Rune → tap a piece at +6 to +10 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "rune",
-          "enhance:rune"
-        ],
-        "match": {
-          "equipKind": "rune",
-          "equipLevelMin": 6,
-          "equipLevelMax": 10
-        },
-        "legacyIds": [
-          "enhance-rune"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "rune.enhance.7.essence",
-          "rune.enhance.8.essence",
-          "rune.enhance.9.essence",
-          "rune.enhance.10.essence",
-          "rune.enhance.11.essence"
-        ]
-      },
-      {
-        "id": "enhance-rune-12-16",
-        "category": "Runes",
-        "activity": "equipment",
-        "title": "Rune Enhance +11 → +12 to +15 → +16",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Rune Essence needed for each step, +11 → +12 to +15 → +16, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +12 1,150 · +13 1,500 · +14 2,000 · +15 2,750 · +16 3,700.",
-        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Rune → tap a piece at +11 to +15 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "rune",
-          "enhance:rune"
-        ],
-        "match": {
-          "equipKind": "rune",
-          "equipLevelMin": 11,
-          "equipLevelMax": 15
-        },
-        "legacyIds": [
-          "enhance-rune"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "rune.enhance.12.essence",
-          "rune.enhance.13.essence",
-          "rune.enhance.14.essence",
-          "rune.enhance.15.essence",
-          "rune.enhance.16.essence"
-        ]
-      },
-      {
-        "id": "enhance-rune-17-21",
-        "category": "Runes",
-        "activity": "equipment",
-        "title": "Rune Enhance +16 → +17 to +20 → +21",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Rune Essence needed for each step, +16 → +17 to +20 → +21, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +17 5,000 · +18 6,700 · +19 8,700 · +20 12,700 · +21 14,000.",
-        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Rune → tap a piece at +16 to +20 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "rune",
-          "enhance:rune"
-        ],
-        "match": {
-          "equipKind": "rune",
-          "equipLevelMin": 16,
-          "equipLevelMax": 20
-        },
-        "legacyIds": [
-          "enhance-rune"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "rune.enhance.17.essence",
-          "rune.enhance.18.essence",
-          "rune.enhance.19.essence",
-          "rune.enhance.20.essence",
-          "rune.enhance.21.essence"
-        ]
-      },
-      {
-        "id": "enhance-rune-23-26",
-        "category": "Runes",
-        "activity": "equipment",
-        "title": "Rune Enhance +22 → +23 to +25 → +26",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Rune Essence needed for each step, +22 → +23 to +25 → +26, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +23 20,000 · +24 24,000 · +25 27,000 · +26 30,000.",
-        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Rune → tap a piece at +22 to +25 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "rune",
-          "enhance:rune"
-        ],
-        "match": {
-          "equipKind": "rune",
-          "equipLevelMin": 22,
-          "equipLevelMax": 25
-        },
-        "legacyIds": [
-          "enhance-rune"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "rune.enhance.23.essence",
-          "rune.enhance.24.essence",
-          "rune.enhance.25.essence",
-          "rune.enhance.26.essence"
-        ]
-      },
-      {
-        "id": "enhance-rune-29-33",
-        "category": "Runes",
-        "activity": "equipment",
-        "title": "Rune Enhance +28 → +29 to +32 → +33",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The 1★ Rune Essence needed for each step, +28 → +29 to +32 → +33, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +29 39,000 · +30 42,000 · +31 45,000 · +32 48,000 · +33 51,000.",
-        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Rune → tap a piece at +28 to +32 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "rune",
-          "enhance:rune"
-        ],
-        "match": {
-          "equipKind": "rune",
-          "equipLevelMin": 28,
-          "equipLevelMax": 32
-        },
-        "legacyIds": [
-          "enhance-rune"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "rune.enhance.29.essence",
-          "rune.enhance.30.essence",
-          "rune.enhance.31.essence",
-          "rune.enhance.32.essence",
-          "rune.enhance.33.essence"
-        ]
-      },
-      {
-        "id": "enhance-rune-34-38",
-        "category": "Runes",
-        "activity": "equipment",
-        "title": "Rune Enhance +33 → +34 to +37 → +38",
+        "title": "Rune Enhance +35 → +36 to +38 → +39",
         "status": "verify",
         "priority": 3,
-        "detail": "The 1★ Rune Essence needed for each step, +33 → +34 to +37 → +38, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +34 54,000 · +35 57,000 · +36 60,000 · +37 63,000 · +38 66,000.",
+        "detail": "The 1★ Rune Essence needed for each step, +35 → +36 to +38 → +39, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +36 60,000 · +37 63,000 · +38 66,000 · +39 69,000.",
         "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Rune → tap a piece at +33 to +37 → Enhance.",
+        "where": "Lord Info → Rune → tap a piece at +35 to +38 → Enhance.",
         "capture": [
           "The piece's name and star rating",
           "The current and next Enhance level (for example +15 → +16)",
@@ -17225,288 +16808,18 @@
         ],
         "match": {
           "equipKind": "rune",
-          "equipLevelMin": 33,
-          "equipLevelMax": 37
+          "equipLevelMin": 35,
+          "equipLevelMax": 38
         },
         "legacyIds": [
           "enhance-rune"
         ],
         "added": "2026-12-21",
         "dataKeys": [
-          "rune.enhance.34.essence",
-          "rune.enhance.35.essence",
           "rune.enhance.36.essence",
           "rune.enhance.37.essence",
-          "rune.enhance.38.essence"
-        ]
-      },
-      {
-        "id": "enhance-rune-39-40",
-        "category": "Runes",
-        "activity": "equipment",
-        "title": "Rune Enhance +38 → +39 and +39 → +40",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The 1★ Rune Essence needed for each step, +38 → +39 and +39 → +40, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +39 69,000 · +40 72,000.",
-        "why": "Replaces estimates in the Rune upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Rune → tap a piece at +38 to +39 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "rune",
-          "enhance:rune"
-        ],
-        "match": {
-          "equipKind": "rune",
-          "equipLevelMin": 38,
-          "equipLevelMax": 39
-        },
-        "legacyIds": [
-          "enhance-rune"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "rune.enhance.39.essence",
-          "rune.enhance.40.essence"
-        ]
-      },
-      {
-        "id": "enhance-totem-2-6",
-        "category": "Totems",
-        "activity": "equipment",
-        "title": "Totem Enhance +1 → +2 to +5 → +6",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Totem Essence needed for each step, +1 → +2 to +5 → +6, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +2 100 · +3 100 · +4 400 · +5 200 · +6 250.",
-        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Totem → tap a piece at +1 to +5 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "totem",
-          "enhance:totem"
-        ],
-        "match": {
-          "equipKind": "totem",
-          "equipLevelMin": 1,
-          "equipLevelMax": 5
-        },
-        "legacyIds": [
-          "enhance-totem"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "totem.enhance.2.essence",
-          "totem.enhance.3.essence",
-          "totem.enhance.4.essence",
-          "totem.enhance.5.essence",
-          "totem.enhance.6.essence"
-        ]
-      },
-      {
-        "id": "enhance-totem-7-11",
-        "category": "Totems",
-        "activity": "equipment",
-        "title": "Totem Enhance +6 → +7 to +10 → +11",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Totem Essence needed for each step, +6 → +7 to +10 → +11, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +7 400 · +8 500 · +9 700 · +10 850 · +11 1,100.",
-        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Totem → tap a piece at +6 to +10 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "totem",
-          "enhance:totem"
-        ],
-        "match": {
-          "equipKind": "totem",
-          "equipLevelMin": 6,
-          "equipLevelMax": 10
-        },
-        "legacyIds": [
-          "enhance-totem"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "totem.enhance.7.essence",
-          "totem.enhance.8.essence",
-          "totem.enhance.9.essence",
-          "totem.enhance.10.essence",
-          "totem.enhance.11.essence"
-        ]
-      },
-      {
-        "id": "enhance-totem-12-16",
-        "category": "Totems",
-        "activity": "equipment",
-        "title": "Totem Enhance +11 → +12 to +15 → +16",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Totem Essence needed for each step, +11 → +12 to +15 → +16, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +12 1,400 · +13 1,800 · +14 2,400 · +15 3,300 · +16 4,450.",
-        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Totem → tap a piece at +11 to +15 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "totem",
-          "enhance:totem"
-        ],
-        "match": {
-          "equipKind": "totem",
-          "equipLevelMin": 11,
-          "equipLevelMax": 15
-        },
-        "legacyIds": [
-          "enhance-totem"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "totem.enhance.12.essence",
-          "totem.enhance.13.essence",
-          "totem.enhance.14.essence",
-          "totem.enhance.15.essence",
-          "totem.enhance.16.essence"
-        ]
-      },
-      {
-        "id": "enhance-totem-19",
-        "category": "Totems",
-        "activity": "equipment",
-        "title": "Totem Enhance +18 → +19",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Totem Essence needed for this step is estimated. A screenshot of it helps.",
-        "evidence": "Estimated 1★ Essence: +19 10,450.",
-        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Totem → tap a piece at +18 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "totem",
-          "enhance:totem"
-        ],
-        "match": {
-          "equipKind": "totem",
-          "equipLevelMin": 18,
-          "equipLevelMax": 18
-        },
-        "legacyIds": [
-          "enhance-totem"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "totem.enhance.19.essence"
-        ]
-      },
-      {
-        "id": "enhance-totem-21-25",
-        "category": "Totems",
-        "activity": "equipment",
-        "title": "Totem Enhance +20 → +21 to +24 → +25",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Totem Essence needed for each step, +20 → +21 to +24 → +25, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +21 16,000 · +22 20,000 · +23 24,000 · +24 28,000 · +25 32,000.",
-        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Totem → tap a piece at +20 to +24 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "totem",
-          "enhance:totem"
-        ],
-        "match": {
-          "equipKind": "totem",
-          "equipLevelMin": 20,
-          "equipLevelMax": 24
-        },
-        "legacyIds": [
-          "enhance-totem"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "totem.enhance.21.essence",
-          "totem.enhance.22.essence",
-          "totem.enhance.23.essence",
-          "totem.enhance.24.essence",
-          "totem.enhance.25.essence"
-        ]
-      },
-      {
-        "id": "enhance-totem-26",
-        "category": "Totems",
-        "activity": "equipment",
-        "title": "Totem Enhance +25 → +26",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The 1★ Totem Essence needed for this step is estimated. A screenshot of it helps.",
-        "evidence": "Estimated 1★ Essence: +26 36,000.",
-        "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Totem → tap a piece at +25 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "totem",
-          "enhance:totem"
-        ],
-        "match": {
-          "equipKind": "totem",
-          "equipLevelMin": 25,
-          "equipLevelMax": 25
-        },
-        "legacyIds": [
-          "enhance-totem"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "totem.enhance.26.essence"
+          "rune.enhance.38.essence",
+          "rune.enhance.39.essence"
         ]
       },
       {
@@ -17624,44 +16937,6 @@
         "dataKeys": [
           "totem.enhance.39.essence",
           "totem.enhance.40.essence"
-        ]
-      },
-      {
-        "id": "enhance-holystone-17-19",
-        "category": "Equipment",
-        "activity": "equipment",
-        "title": "Holystone Enhance +16 → +17 to +18 → +19",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The 1★ Holystone Essence needed for each step, +16 → +17 to +18 → +19, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +17 7,600 · +18 10,300 · +19 14,100.",
-        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Holystone → tap a piece at +16 to +18 → Enhance.",
-        "capture": [
-          "The piece's name and star rating",
-          "The current and next Enhance level (for example +15 → +16)",
-          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
-          "Any other material shown and its amount"
-        ],
-        "shots": "One screenshot per level.",
-        "noSpend": true,
-        "records": [
-          "holystone",
-          "enhance:holystone"
-        ],
-        "match": {
-          "equipKind": "holystone",
-          "equipLevelMin": 16,
-          "equipLevelMax": 18
-        },
-        "legacyIds": [
-          "enhance-holystone"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "holystone.enhance.17.essence",
-          "holystone.enhance.18.essence",
-          "holystone.enhance.19.essence"
         ]
       },
       {
@@ -17858,744 +17133,6 @@
         ]
       },
       {
-        "id": "hero-bond-2-6",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 2–6",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The EXP each bond level needs is estimated for Lv. 2–6. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 2 1,500 · Lv. 3 2,000 · Lv. 4 2,500 · Lv. 5 3,000 · Lv. 6 3,500.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 2 and 6.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 1
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.2.exp",
-          "heroBond.3.exp",
-          "heroBond.4.exp",
-          "heroBond.5.exp",
-          "heroBond.6.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-8-12",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 8–12",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The EXP each bond level needs is estimated for Lv. 8–12. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 8 4,900 · Lv. 9 5,800 · Lv. 10 6,700 · Lv. 11 7,600 · Lv. 12 8,500.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 8 and 12.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 1
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.8.exp",
-          "heroBond.9.exp",
-          "heroBond.10.exp",
-          "heroBond.11.exp",
-          "heroBond.12.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-13-17",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 13–17",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The EXP each bond level needs is estimated for Lv. 13–17. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 13 9,500 · Lv. 14 10,400 · Lv. 15 11,300 · Lv. 16 12,200 · Lv. 17 13,100.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 13 and 17.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 1
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.13.exp",
-          "heroBond.14.exp",
-          "heroBond.15.exp",
-          "heroBond.16.exp",
-          "heroBond.17.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-19-20",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 19–20",
-        "status": "verify",
-        "priority": 1,
-        "detail": "The EXP each bond level needs is estimated for Lv. 19–20. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 19 15,000 · Lv. 20 16,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 19 and 20.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 1
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.19.exp",
-          "heroBond.20.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-22",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 22",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The EXP each bond level needs is estimated for Lv. 22. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 22 18,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is 22.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 1
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.22.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-24-26",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 24–26",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The EXP each bond level needs is estimated for Lv. 24–26. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 24 20,000 · Lv. 25 21,000 · Lv. 26 22,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 24 and 26.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 1
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.24.exp",
-          "heroBond.25.exp",
-          "heroBond.26.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-28-29",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 28–29",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The EXP each bond level needs is estimated for Lv. 28–29. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 28 24,000 · Lv. 29 25,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 28 and 29.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 1
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.28.exp",
-          "heroBond.29.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-31-35",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 31–35",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The EXP each bond level needs is estimated for Lv. 31–35. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 31 27,000 · Lv. 32 28,000 · Lv. 33 29,000 · Lv. 34 30,000 · Lv. 35 31,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 31 and 35.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.31.exp",
-          "heroBond.32.exp",
-          "heroBond.33.exp",
-          "heroBond.34.exp",
-          "heroBond.35.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-36-38",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 36–38",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The EXP each bond level needs is estimated for Lv. 36–38. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 36 32,000 · Lv. 37 33,000 · Lv. 38 34,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 36 and 38.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.36.exp",
-          "heroBond.37.exp",
-          "heroBond.38.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-41",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 41",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The EXP each bond level needs is estimated for Lv. 41. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 41 37,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is 41.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.41.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-43",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 43",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The EXP each bond level needs is estimated for Lv. 43. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 43 39,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is 43.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.43.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-46",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 46",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The EXP each bond level needs is estimated for Lv. 46. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 46 42,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is 46.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.46.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-48-52",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 48–52",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The EXP each bond level needs is estimated for Lv. 48–52. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 48 44,000 · Lv. 49 45,000 · Lv. 50 46,000 · Lv. 51 47,000 · Lv. 52 48,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 48 and 52.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.48.exp",
-          "heroBond.49.exp",
-          "heroBond.50.exp",
-          "heroBond.51.exp",
-          "heroBond.52.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-53-54",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 53–54",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The EXP each bond level needs is estimated for Lv. 53–54. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 53 49,000 · Lv. 54 50,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 53 and 54.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.53.exp",
-          "heroBond.54.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-56-60",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 56–60",
-        "status": "verify",
-        "priority": 2,
-        "detail": "The EXP each bond level needs is estimated for Lv. 56–60. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 56 54,900 · Lv. 57 58,900 · Lv. 58 62,800 · Lv. 59 66,700 · Lv. 60 70,700.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 56 and 60.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.56.exp",
-          "heroBond.57.exp",
-          "heroBond.58.exp",
-          "heroBond.59.exp",
-          "heroBond.60.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-61-65",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 61–65",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The EXP each bond level needs is estimated for Lv. 61–65. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 61 74,600 · Lv. 62 78,500 · Lv. 63 82,500 · Lv. 64 86,400 · Lv. 65 90,300.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 61 and 65.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.61.exp",
-          "heroBond.62.exp",
-          "heroBond.63.exp",
-          "heroBond.64.exp",
-          "heroBond.65.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-66-69",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 66–69",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The EXP each bond level needs is estimated for Lv. 66–69. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 66 94,300 · Lv. 67 98,200 · Lv. 68 102,100 · Lv. 69 106,100.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 66 and 69.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.66.exp",
-          "heroBond.67.exp",
-          "heroBond.68.exp",
-          "heroBond.69.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-72-76",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 72–76",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The EXP each bond level needs is estimated for Lv. 72–76. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 72 124,000 · Lv. 73 132,900 · Lv. 74 141,900 · Lv. 75 150,800 · Lv. 76 159,800.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 72 and 76.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.72.exp",
-          "heroBond.73.exp",
-          "heroBond.74.exp",
-          "heroBond.75.exp",
-          "heroBond.76.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-77-81",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 77–81",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The EXP each bond level needs is estimated for Lv. 77–81. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 77 168,800 · Lv. 78 177,700 · Lv. 79 186,700 · Lv. 80 195,600 · Lv. 81 204,600.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 77 and 81.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.77.exp",
-          "heroBond.78.exp",
-          "heroBond.79.exp",
-          "heroBond.80.exp",
-          "heroBond.81.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-82-86",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 82–86",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The EXP each bond level needs is estimated for Lv. 82–86. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 82 213,500 · Lv. 83 222,500 · Lv. 84 231,500 · Lv. 85 240,400 · Lv. 86 249,400.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 82 and 86.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.82.exp",
-          "heroBond.83.exp",
-          "heroBond.84.exp",
-          "heroBond.85.exp",
-          "heroBond.86.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-87-91",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 87–91",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The EXP each bond level needs is estimated for Lv. 87–91. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 87 258,300 · Lv. 88 267,300 · Lv. 89 276,300 · Lv. 90 285,200 · Lv. 91 294,200.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 87 and 91.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.87.exp",
-          "heroBond.88.exp",
-          "heroBond.89.exp",
-          "heroBond.90.exp",
-          "heroBond.91.exp"
-        ]
-      },
-      {
-        "id": "hero-bond-92-94",
-        "category": "Heroes",
-        "activity": "hero",
-        "title": "Hero Bond EXP, Lv. 92–94",
-        "status": "verify",
-        "priority": 3,
-        "detail": "The EXP each bond level needs is estimated for Lv. 92–94. Any hero at any one of these levels helps.",
-        "evidence": "Estimated EXP to the next level: Lv. 92 303,100 · Lv. 93 312,100 · Lv. 94 321,000.",
-        "why": "Replaces estimates in the Hero Bond costs on hero pages.",
-        "where": "Heroes → a hero → Favorability (Bond), while the hero's bond level is between 92 and 94.",
-        "capture": [
-          "The hero's bond level number",
-          "The EXP bar with the amount needed (for example 1,250 / 4,000)",
-          "The bond title under the bar (for example Familiar I)"
-        ],
-        "shots": "One screenshot per level. Several heroes at different levels are welcome in one send.",
-        "records": [
-          "hero-bond"
-        ],
-        "match": {
-          "heroStarsMin": 4
-        },
-        "legacyIds": [
-          "hero-bond-levels"
-        ],
-        "added": "2026-12-21",
-        "dataKeys": [
-          "heroBond.92.exp",
-          "heroBond.93.exp",
-          "heroBond.94.exp"
-        ]
-      },
-      {
         "id": "dragon-exp-49",
         "category": "Dragon",
         "title": "Dragon EXP for Lv. 49",
@@ -18621,14 +17158,14 @@
         ]
       },
       {
-        "id": "dragon-exp-55-59",
+        "id": "dragon-exp-56-59",
         "category": "Dragon",
-        "title": "Dragon EXP for Lv. 55–59",
+        "title": "Dragon EXP for Lv. 56–59",
         "status": "missing",
         "priority": 2,
         "detail": "The EXP needed to reach these dragon levels is not recorded.",
         "why": "Completes the Dragon's Lair level costs.",
-        "where": "Dragon's Lair → your dragon → Level Up, while the dragon is at Lv. 54 to 58.",
+        "where": "Dragon's Lair → your dragon → Level Up, while the dragon is at Lv. 55 to 58.",
         "capture": [
           "The dragon level",
           "The EXP bar with the amount needed (current / needed)"
@@ -18642,7 +17179,6 @@
         ],
         "added": "2026-12-21",
         "dataKeys": [
-          "dragon.55.expToLevel",
           "dragon.56.expToLevel",
           "dragon.57.expToLevel",
           "dragon.58.expToLevel",
@@ -18657,6 +17193,7 @@
       "aceLord.day3.points",
       "aceLord.day4.points",
       "aceLord.day5.points",
+      "aceLord.day6.points",
       "alliance-conquest.recurrence",
       "alliance-defense.recurrence",
       "alliance-party.recurrence",
@@ -18774,6 +17311,7 @@
       "dragon.52.expToLevel",
       "dragon.53.expToLevel",
       "dragon.54.expToLevel",
+      "dragon.55.expToLevel",
       "dragon.6.expToLevel",
       "dragon.60.expToLevel",
       "dragon.61.expToLevel",
@@ -18786,6 +17324,8 @@
       "dragon.68.expToLevel",
       "dragon.69.expToLevel",
       "dragon.7.expToLevel",
+      "dragon.70.expToLevel",
+      "dragon.71.expToLevel",
       "dragon.8.expToLevel",
       "dragon.9.expToLevel",
       "elemental-seal-i-ii-iii.recurrence",
@@ -18804,12 +17344,28 @@
       "gear.enhance.13.essence",
       "gear.enhance.14.essence",
       "gear.enhance.15.essence",
+      "gear.enhance.16.essence",
       "gear.enhance.17.essence",
       "gear.enhance.18.essence",
       "gear.enhance.19.essence",
       "gear.enhance.2.essence",
+      "gear.enhance.20.essence",
+      "gear.enhance.21.essence",
       "gear.enhance.22.essence",
+      "gear.enhance.23.essence",
+      "gear.enhance.24.essence",
+      "gear.enhance.25.essence",
+      "gear.enhance.26.essence",
+      "gear.enhance.27.essence",
+      "gear.enhance.28.essence",
+      "gear.enhance.29.essence",
       "gear.enhance.3.essence",
+      "gear.enhance.30.essence",
+      "gear.enhance.31.essence",
+      "gear.enhance.32.essence",
+      "gear.enhance.33.essence",
+      "gear.enhance.34.essence",
+      "gear.enhance.35.essence",
       "gear.enhance.4.essence",
       "gear.enhance.5.essence",
       "gear.enhance.6.essence",
@@ -18924,21 +17480,104 @@
       "hero.wu-kong.skills",
       "hero.ysera.skills",
       "hero.zumera.skills",
+      "heroBond.1.exp",
+      "heroBond.10.exp",
+      "heroBond.11.exp",
+      "heroBond.12.exp",
+      "heroBond.13.exp",
+      "heroBond.14.exp",
+      "heroBond.15.exp",
+      "heroBond.16.exp",
+      "heroBond.17.exp",
       "heroBond.18.exp",
+      "heroBond.19.exp",
+      "heroBond.2.exp",
+      "heroBond.20.exp",
       "heroBond.21.exp",
+      "heroBond.22.exp",
       "heroBond.23.exp",
+      "heroBond.24.exp",
+      "heroBond.25.exp",
+      "heroBond.26.exp",
       "heroBond.27.exp",
+      "heroBond.28.exp",
+      "heroBond.29.exp",
+      "heroBond.3.exp",
       "heroBond.30.exp",
+      "heroBond.31.exp",
+      "heroBond.32.exp",
+      "heroBond.33.exp",
+      "heroBond.34.exp",
+      "heroBond.35.exp",
+      "heroBond.36.exp",
+      "heroBond.37.exp",
+      "heroBond.38.exp",
       "heroBond.39.exp",
+      "heroBond.4.exp",
       "heroBond.40.exp",
+      "heroBond.41.exp",
       "heroBond.42.exp",
+      "heroBond.43.exp",
       "heroBond.44.exp",
       "heroBond.45.exp",
+      "heroBond.46.exp",
       "heroBond.47.exp",
+      "heroBond.48.exp",
+      "heroBond.49.exp",
+      "heroBond.5.exp",
+      "heroBond.50.exp",
+      "heroBond.51.exp",
+      "heroBond.52.exp",
+      "heroBond.53.exp",
+      "heroBond.54.exp",
       "heroBond.55.exp",
+      "heroBond.56.exp",
+      "heroBond.57.exp",
+      "heroBond.58.exp",
+      "heroBond.59.exp",
+      "heroBond.6.exp",
+      "heroBond.60.exp",
+      "heroBond.61.exp",
+      "heroBond.62.exp",
+      "heroBond.63.exp",
+      "heroBond.64.exp",
+      "heroBond.65.exp",
+      "heroBond.66.exp",
+      "heroBond.67.exp",
+      "heroBond.68.exp",
+      "heroBond.69.exp",
       "heroBond.7.exp",
       "heroBond.70.exp",
       "heroBond.71.exp",
+      "heroBond.72.exp",
+      "heroBond.73.exp",
+      "heroBond.74.exp",
+      "heroBond.75.exp",
+      "heroBond.76.exp",
+      "heroBond.77.exp",
+      "heroBond.78.exp",
+      "heroBond.79.exp",
+      "heroBond.8.exp",
+      "heroBond.80.exp",
+      "heroBond.81.exp",
+      "heroBond.82.exp",
+      "heroBond.83.exp",
+      "heroBond.84.exp",
+      "heroBond.85.exp",
+      "heroBond.86.exp",
+      "heroBond.87.exp",
+      "heroBond.88.exp",
+      "heroBond.89.exp",
+      "heroBond.9.exp",
+      "heroBond.90.exp",
+      "heroBond.91.exp",
+      "heroBond.92.exp",
+      "heroBond.93.exp",
+      "heroBond.94.exp",
+      "heroBond.95.exp",
+      "heroBond.96.exp",
+      "heroBond.97.exp",
+      "heroBond.98.exp",
       "holystone-upgrades.recurrence",
       "holystone.enhance.10.essence",
       "holystone.enhance.11.essence",
@@ -18947,6 +17586,9 @@
       "holystone.enhance.14.essence",
       "holystone.enhance.15.essence",
       "holystone.enhance.16.essence",
+      "holystone.enhance.17.essence",
+      "holystone.enhance.18.essence",
+      "holystone.enhance.19.essence",
       "holystone.enhance.2.essence",
       "holystone.enhance.20.essence",
       "holystone.enhance.3.essence",
@@ -18983,9 +17625,41 @@
       "research.war-rage.levels",
       "resource-supply.recurrence",
       "royal-arms-race.recurrence",
+      "rune.enhance.10.essence",
+      "rune.enhance.11.essence",
+      "rune.enhance.12.essence",
+      "rune.enhance.13.essence",
+      "rune.enhance.14.essence",
+      "rune.enhance.15.essence",
+      "rune.enhance.16.essence",
+      "rune.enhance.17.essence",
+      "rune.enhance.18.essence",
+      "rune.enhance.19.essence",
+      "rune.enhance.2.essence",
+      "rune.enhance.20.essence",
+      "rune.enhance.21.essence",
       "rune.enhance.22.essence",
+      "rune.enhance.23.essence",
+      "rune.enhance.24.essence",
+      "rune.enhance.25.essence",
+      "rune.enhance.26.essence",
       "rune.enhance.27.essence",
       "rune.enhance.28.essence",
+      "rune.enhance.29.essence",
+      "rune.enhance.3.essence",
+      "rune.enhance.30.essence",
+      "rune.enhance.31.essence",
+      "rune.enhance.32.essence",
+      "rune.enhance.33.essence",
+      "rune.enhance.34.essence",
+      "rune.enhance.35.essence",
+      "rune.enhance.4.essence",
+      "rune.enhance.40.essence",
+      "rune.enhance.5.essence",
+      "rune.enhance.6.essence",
+      "rune.enhance.7.essence",
+      "rune.enhance.8.essence",
+      "rune.enhance.9.essence",
       "scorching-front.recurrence",
       "secret-treasure-cabin.recurrence",
       "shadow-expedition.recurrence",
@@ -18994,11 +17668,33 @@
       "strike-out.recurrence",
       "timeless-heroes-limited-recruitment.recurrence",
       "top-up-rewards.recurrence",
+      "totem.enhance.10.essence",
+      "totem.enhance.11.essence",
+      "totem.enhance.12.essence",
+      "totem.enhance.13.essence",
+      "totem.enhance.14.essence",
+      "totem.enhance.15.essence",
+      "totem.enhance.16.essence",
       "totem.enhance.17.essence",
       "totem.enhance.18.essence",
+      "totem.enhance.19.essence",
+      "totem.enhance.2.essence",
       "totem.enhance.20.essence",
+      "totem.enhance.21.essence",
+      "totem.enhance.22.essence",
+      "totem.enhance.23.essence",
+      "totem.enhance.24.essence",
+      "totem.enhance.25.essence",
+      "totem.enhance.26.essence",
       "totem.enhance.27.essence",
       "totem.enhance.28.essence",
+      "totem.enhance.3.essence",
+      "totem.enhance.4.essence",
+      "totem.enhance.5.essence",
+      "totem.enhance.6.essence",
+      "totem.enhance.7.essence",
+      "totem.enhance.8.essence",
+      "totem.enhance.9.essence",
       "tundra-ruins.recurrence",
       "undead-scourge.recurrence",
       "wonder-house.recurrence"

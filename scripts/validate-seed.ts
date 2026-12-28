@@ -67,7 +67,7 @@ ok(seed.gloryBuildings.length === 14 && !seed.gloryBuildings.some((g) => g.build
 ok(ascendCosts.holystone!.start === 3 && Object.keys(ascendCosts.holystone!.steps).every((k) => Number(k) >= 3), 'holystones start at 3★ (no 2★ holystones in-game)');
 ok(seed.shops.length === 13, 'shops must be 13');
 for (const s of seed.shops) ok(new Set(s.items.map((x) => x.name)).size === s.items.length, `${s.id}: item names must be unique`);
-ok(seed.bondLevels.length === 95 && seed.bondLevels[0]!.expToNext === 1000 && seed.bondLevels[94]!.expToNext === 330000 && seed.bondLevels[0]!.title === 'Stranger' && seed.bondLevels[79]!.title === 'Confidant', 'bond levels match wiki endpoints');
+ok(seed.bondLevels.length === 98 && seed.bondLevels[0]!.expToNext === 1400 && seed.bondLevels[97]!.expToNext === 370000 && seed.bondLevels[0]!.title === 'Stranger' && seed.bondLevels[79]!.title === 'Confidant', 'bond levels match wiki endpoints');
 for (const e of seed.events) ok(/^\d{2}:\d{2}$/.test(e.startUtc), `event ${e.id} bad startUtc`);
 const allSeedText = JSON.stringify(seed);
 // Star ratings (★ ☆) are normal text in the game's notation; any other pictograph is treated as an emoji.
@@ -151,7 +151,7 @@ ok(!/\p{Extended_Pictographic}/u.test(allSeedText.replace(/[\u2605\u2606]/g, '')
   ok(seed.citadelLevels.every((l, i) => l.level === i + 1), 'citadel levels ordered 1-40');
   ok(seed.dragonExpToLevel[42] === 6_350_000, 'Dragon Lv. 42 EXP matches the in-game screen');
   ok(seed.draconicStones.length === 8 && seed.draconicStones.every((d) => !/not verified/i.test(d.effect)), 'every Draconic Stone type has its stats');
-  ok(bondExpBetween(seed.bondLevels, 1, 2) === 1000, 'bond exp L1');
+  ok(bondExpBetween(seed.bondLevels, 1, 2) === 1400, 'bond exp L1');
   ok(bondGiftPlan(seed.bondGifts, { 5: 1, 1: 100 }, 5050).shortfall === 0, 'bond gift plan');
   ok(curioCost(seed.curioStarCosts, 4, 6).spinel === 2500 && curioCost(seed.curioStarCosts, 4, 6).crystal === 100, 'curio cost');
 

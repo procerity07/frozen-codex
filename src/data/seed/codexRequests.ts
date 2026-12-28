@@ -3,7 +3,7 @@
  * Published in the online data pack, so requests can be added or closed without a new APK.
  *
  * Most requests are generated: each table is compared with what has been confirmed in-game
- * (codexConfirmed.ts, BOND_IN_GAME, verified flags), and only the levels still missing are asked for,
+ * or is on the community wiki (codexConfirmed.ts, verified flags), and only the levels still missing are asked for,
  * grouped into short runs of consecutive levels. Confirming a level removes it from the request on the
  * next data pack; a request with nothing left disappears. Nothing here is ever accepted automatically:
  * screenshots are checked by hand before any value changes.
@@ -16,10 +16,10 @@ import { andList, enhanceSteps, groupRuns, levelSpan, missingLevels } from '@/li
 import type { BagDayKey } from '@/types/game';
 import { bagDayLabels, bagItems } from './cycles';
 import { ascendCosts, dragonExpToLevel, gloryBuildings, research, upgradeTable } from './progression';
-import { BOND_IN_GAME, bondGroups, bondLevels } from './heroSystems';
+import { bondGroups } from './heroSystems';
 import { heroes } from './heroes';
 import { events } from './events';
-import { DRAGON_CONFIRMED, ENHANCE_CONFIRMED, ENHANCE_MAX } from './codexConfirmed';
+import { DRAGON_CONFIRMED, ENHANCE_CONFIRMED, ENHANCE_MAX, ENHANCE_WIKI } from './codexConfirmed';
 
 const ADDED = '2026-12-14';
 const ADDED_V2 = '2026-12-21';
@@ -54,6 +54,12 @@ const fixed: CodexRequest[] = [
     records: ['curio'], match: { heroStarsMin: 5 }, added: ADDED,
   },
   {
+    id: 'hero-bond-levels', category: 'Heroes', title: 'Hero Bond EXP, Lv. 1–99', activity: 'hero', status: 'done', completedOn: '2026-12-28', priority: 3,
+    detail: 'Every level now uses the community wiki, which agrees with all 15 levels checked in-game.',
+    where: 'Heroes → a hero → Favorability (Bond).', capture: ["The hero's bond level number", 'The EXP bar with the amount needed'],
+    records: ['hero-bond'], added: ADDED,
+  },
+  {
     id: 'training-cost-stacking', category: 'Training', title: 'Training cost with a known cost reduction', activity: 'training', status: 'verify', priority: 3,
     detail: 'The Training calculator adds training cost reductions together. The game might combine them another way, so the totals could be off.',
     why: 'Shows whether the Training calculator totals are right when several reductions are active.',
@@ -76,7 +82,7 @@ const fixed: CodexRequest[] = [
 const enhance: CodexRequest[] = (Object.keys(ENHANCE_CONFIRMED) as (keyof typeof ENHANCE_CONFIRMED)[]).flatMap((kind) => {
   const name = TYPE_NAME[kind]!;
   const table = upgradeTable(kind);
-  const known = Object.keys(ENHANCE_CONFIRMED[kind]).map(Number);
+  const known = [...Object.keys(ENHANCE_CONFIRMED[kind]).map(Number), ...ENHANCE_WIKI[kind]];
   return groupRuns(missingLevels(2, ENHANCE_MAX, known), 5).map(([a, b]): CodexRequest => {
     const est = table.filter((r) => r.level >= a && r.level <= b).map((r) => `+${r.level} ${n(r.essence)}`).join(' · ');
     const from = a === b ? `+${a - 1}` : `+${a - 1} to +${b - 1}`;
@@ -118,21 +124,8 @@ const ascend: CodexRequest[] = Object.entries(ascendCosts).flatMap(([kind, data]
   return out;
 });
 
-// ---------------------------------------------------------------- Hero Bond EXP, per level range
-const bondKnown = [1, 95, ...Object.keys(BOND_IN_GAME).map(Number)];
-const bondReq: CodexRequest[] = groupRuns(missingLevels(2, 94, bondKnown), 5).map(([a, b]) => ({
-  id: `hero-bond-${a}${a === b ? '' : `-${b}`}`, category: 'Heroes', activity: 'hero', title: `Hero Bond EXP, ${levelSpan(a, b)}`, status: 'verify', priority: a <= 20 ? 1 : a <= 60 ? 2 : 3,
-  detail: `The EXP each bond level needs is estimated for ${levelSpan(a, b)}. Any hero at any one of these levels helps.`,
-  evidence: `Estimated EXP to the next level: ${bondLevels.filter((l) => l.level >= a && l.level <= b).map((l) => `Lv. ${l.level} ${n(l.expToNext)}`).join(' · ')}.`,
-  why: 'Replaces estimates in the Hero Bond costs on hero pages.',
-  where: `Heroes → a hero → Favorability (Bond), while the hero's bond level is ${a === b ? a : `between ${a} and ${b}`}.`,
-  capture: ["The hero's bond level number", 'The EXP bar with the amount needed (for example 1,250 / 4,000)', 'The bond title under the bar (for example Familiar I)'],
-  shots: 'One screenshot per level. Several heroes at different levels are welcome in one send.',
-  records: ['hero-bond'], match: { heroStarsMin: a <= 30 ? 1 : 4 }, legacyIds: ['hero-bond-levels'], added: ADDED_V2,
-}));
-
 // ---------------------------------------------------------------- Dragon EXP
-const dragonMissing = missingLevels(2, 69, Object.keys(dragonExpToLevel).map(Number));
+const dragonMissing = missingLevels(2, 71, Object.keys(dragonExpToLevel).map(Number));
 const dragonRound = Object.entries(dragonExpToLevel).map(([l, e]) => [Number(l), e] as const)
   .filter(([l, e]) => l >= 62 && !DRAGON_CONFIRMED.includes(l) && e % 10_000_000 === 0).map(([l]) => l);
 const dragonReq = (levels: number[], status: CodexRequest['status'], detail: string, showValues = false): CodexRequest[] => groupRuns(levels, 5).map(([a, b]) => ({
@@ -233,9 +226,9 @@ const fortnights: CodexRequest[] = events.filter((e) => e.fortnight && e.fortnig
 // wiki are not asked for again. Anyone who finds a mistake uses "Report a mistake" on the event or hero page.
 void heroSkills; void bonds; void glory;
 /** Data pack version this built-in list matches. A downloaded list from an older pack never replaces it. Bump with the pack. */
-export const CODEX_PACK_VERSION = 223;
+export const CODEX_PACK_VERSION = 231;
 
 // Research data is verified (owner confirmed), so research costs are no longer asked for.
 void research_;
-export const codexRequests: CodexRequest[] = [...fixed, ...fortnights, ...scoring, ...enhance, ...ascend, ...bondReq, ...dragon]
+export const codexRequests: CodexRequest[] = [...fixed, ...fortnights, ...scoring, ...enhance, ...ascend, ...dragon]
   .map((r) => ({ ...r, dataKeys: r.dataKeys ?? keysForId(r.id) }));

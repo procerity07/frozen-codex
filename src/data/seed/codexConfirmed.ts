@@ -19,6 +19,17 @@ export const ENHANCE_CONFIRMED: Record<'gear' | 'rune' | 'totem' | 'holystone', 
   },
 };
 
+/**
+ * Enhance levels (the level reached) whose 1★ Essence cost is on the community wiki (Gear, Rune, Totem and Holystone pages,
+ * read 28 Dec 2026). The wiki agrees with every in-game value above. Not seen in-game; levels in neither list are estimates.
+ */
+const upTo = (max: number, ...more: number[]) => [...Array.from({ length: max - 1 }, (_, i) => i + 2), ...more];
+export const ENHANCE_WIKI: Record<keyof typeof ENHANCE_CONFIRMED, number[]> = {
+  gear: upTo(35), rune: upTo(35, 40), totem: upTo(28), holystone: upTo(20),
+};
+/** Wiki Holystone costs for the levels not seen in-game. */
+export const HOLYSTONE_WIKI: Record<number, number> = { 17: 7_500, 18: 10_100, 19: 13_100 };
+
 /** The highest Enhance level each kind can reach in the app's tables. */
 export const ENHANCE_MAX = 40;
 

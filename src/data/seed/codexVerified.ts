@@ -7,15 +7,16 @@
 import { bondKey, dragonKey, enhanceKey } from '@/lib/contributions';
 import type { BagDayKey } from '@/types/game';
 import { bagDayLabels, bagItems } from './cycles';
-import { ENHANCE_CONFIRMED } from './codexConfirmed';
+import { ENHANCE_CONFIRMED, ENHANCE_WIKI } from './codexConfirmed';
 import { events } from './events';
 import { heroes } from './heroes';
-import { BOND_IN_GAME, bondGroups } from './heroSystems';
+import { bondGroups, bondLevels } from './heroSystems';
 import { citadelLevels, dragonExpToLevel, gloryBuildings, research } from './progression';
 
 const keys: string[] = [
   ...Object.entries(ENHANCE_CONFIRMED).flatMap(([kind, lv]) => Object.keys(lv).map((l) => enhanceKey(kind, Number(l)))),
-  ...Object.keys(BOND_IN_GAME).map((l) => bondKey(Number(l))),
+  ...Object.entries(ENHANCE_WIKI).flatMap(([kind, lv]) => lv.map((l) => enhanceKey(kind, l))),
+  ...bondLevels.map((b) => bondKey(b.level)),
   ...Object.keys(dragonExpToLevel).map((l) => dragonKey(Number(l))),
   ...citadelLevels.map((c) => `citadel.${c.level}.requirements`),
   ...heroes.filter((h) => h.match3Skill || h.marchSkills?.length || h.civilSkills?.length).map((h) => `hero.${h.id}.skills`),
