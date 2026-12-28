@@ -15,6 +15,8 @@ export const SOURCES = [
   'https://progameguides.com/puzzles-chaos-frozen-castle/puzzles-and-chaos-codes',
   'https://www.destructoid.com/puzzles-and-chaos-codes/',
 ];
+/** The community wiki's Gift Codes page, as wiki text (tables with start and end dates). */
+export const WIKI_SOURCE = 'https://puzzlesandchaos.wiki.gg/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=Gift_Codes&format=json&formatversion=2';
 
 export interface AutoCode { code: string; rewards: string; addedOn: string; status: 'unknown' | 'expired'; source: string }
 
@@ -66,6 +68,30 @@ export function parseCodes(html: string): { active: Map<string, string>; expired
   return { active, expired };
 }
 
+/** Codes in the wiki's tables: code, start date, end date. Expired when under a "Past" heading or when the end date has passed. */
+export function parseWikiCodes(text: string, now = new Date()): { active: Map<string, string>; expired: Set<string> } {
+  const active = new Map<string, string>();
+  const expired = new Set<string>();
+  const today = now.toISOString().slice(0, 10);
+  for (const section of text.split(/^(?===[^=])/m)) {
+    const heading = /^==\s*(.*?)\s*==/.exec(section)?.[1] ?? '';
+    if (!/codes/i.test(heading)) continue;
+    const past = /past|expired|inactive/i.test(heading);
+    for (const row of section.split(/^\|-.*$/m).slice(1)) {
+      const cells = row.split(/^\||\|\|/m).slice(1).map((c) => c.replace(/\n\}[\s\S]*$/, '').trim());
+      const code = cells[0] ?? '';
+      if (!/^[A-Za-z0-9]{5,14}$/.test(code) || !/[A-Za-z]/.test(code) || STOP.has(code.toUpperCase())) continue;
+      const end = /^\d{4}-\d{2}-\d{2}$/.test(cells[2] ?? '') ? cells[2]! : '';
+      if (past || (end && end < today)) { expired.add(code); continue; }
+      const [, m, d] = end.split('-').map(Number);
+      const month = m ? MONTHS[m - 1] : undefined;
+      active.set(code, month && d ? `Expires ${month[0]!.toUpperCase()}${month.slice(1)} ${d}` : '');
+    }
+  }
+  expired.forEach((c) => active.delete(c));
+  return { active, expired };
+}
+
 /** Marks codes listed as expired. A mark is only taken back when every page could be read, one of them lists the code
  *  as active and none lists it as expired, so a page being down for a day can't bring an old code back. */
 export function markExpired(codes: AutoCode[], active: Set<string>, expired: Set<string>, allRead: boolean): void {
@@ -86,17 +112,24 @@ async function main() {
   const expiredAll = new Set<string>();
   const activeAll = new Set<string>();
   let reached = 0;
-  for (const url of SOURCES) {
+  const sources = [...SOURCES, WIKI_SOURCE];
+  for (const url of sources) {
     try {
       const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; FrozenCodexCodeChecker/1.0)' }, signal: AbortSignal.timeout(20000) });
       if (!res.ok) { console.log(`skip ${url}: HTTP ${res.status}`); continue; }
-      const { active, expired } = parseCodes(await res.text());
+      let found: ReturnType<typeof parseCodes>;
+      if (url === WIKI_SOURCE) {
+        const page = (await res.json()) as { query?: { pages?: { revisions?: { slots?: { main?: { content?: string } } }[] }[] } };
+        found = parseWikiCodes(page.query?.pages?.[0]?.revisions?.[0]?.slots?.main?.content ?? '');
+        if (!found.active.size && !found.expired.size) { console.log('skip wiki: no code tables found'); continue; }
+      } else found = parseCodes(await res.text());
+      const { active, expired } = found;
       reached++;
       console.log(`${url}: ${active.size} listed, ${expired.size} expired`);
       expired.forEach((c) => expiredAll.add(c));
       for (const [code, rewards] of active) {
         activeAll.add(code);
-        if (known.has(code) || byCode.has(code)) continue;
+        if (known.has(code.toUpperCase()) || byCode.has(code)) continue;
         const r0 = rewards || 'Found online, rewards not listed';
         const entry: AutoCode = { code, rewards: r0[0]!.toUpperCase() + r0.slice(1), addedOn: today, status: 'unknown', source: new URL(url).hostname };
         byCode.set(code, entry);
@@ -105,7 +138,7 @@ async function main() {
     } catch (e) { console.log(`skip ${url}: ${e instanceof Error ? e.message : e}`); }
   }
   // Mark expired; also expired codes from the hand-made list (handled in codes.ts via EXPIRED_ONLINE).
-  markExpired([...byCode.values()], activeAll, expiredAll, reached === SOURCES.length);
+  markExpired([...byCode.values()], activeAll, expiredAll, reached === sources.length);
   const knownExpired = [...expiredAll].filter((c) => known.has(c)).sort();
   const out = [...byCode.values()].sort((a, b) => b.addedOn.localeCompare(a.addedOn) || a.code.localeCompare(b.code));
   const payload = { checkedOn: today, sourcesReached: reached, expiredSeedCodes: knownExpired, codes: out };
