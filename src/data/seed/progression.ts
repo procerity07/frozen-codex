@@ -176,6 +176,7 @@ export const gearStages: GearStage[] = [
   { name: 'Refinement', material: 'Refinement Crests', description: 'Flat Lethality/HP bonuses. Crests score on Ace Lord Day 5.' },
   { name: 'Builders Set', material: 'Set pieces', description: 'Cuts the resource cost of building upgrades. In-game example (Dec 2026): −30% food, wood, stone and iron plus flat −14.4M food, −7.2M wood, −3.0M stone, −1.44M iron, and −30% Gold Statue cost. The Citadel upgrade screen says 7★ Builder gear raises the four resource cuts to −40%.' },
   { name: 'Tech Set', material: 'Set pieces', description: 'Cuts the resource cost of research by a flat amount and a percentage; at 6★ it also cuts Inscription costs (player guides). In-game example (Dec 2026, gear attributes window): research −18% food, wood, stone and iron plus flat −6M food, −12M wood, −1.2M stone, −300K iron, and −30% Inscription cost.' },
+  { name: 'Training Gear', material: 'Gear pieces', description: "Raises Training Speed. In-game (Dec 2026), each 3★ piece gives +2.5% Training Speed and 3,330 power: Recruitment Order, Recruit's Pocket Watch, Recruit's Coat, Apprentice Helmet, Inferior Ash Ring and Training Boots. Other star levels aren't confirmed yet." },
   { name: 'Enhancement Master', material: 'Gear Essence', description: 'An extra bonus that unlocks once enough gear pieces reach a set enhancement level (player guide).' },
 ];
 
