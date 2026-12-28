@@ -1,4 +1,5 @@
 import { graphemeSegments } from 'unicode-segmenter/grapheme';
+import { GAME_EMOJIS, LAST_EMOJI, readSprite, spriteTag } from './gameEmojis';
 // Community examples: https://docs.google.com/document/d/1R5sl2A5PSTj5XqoN4rvkiBw-jxPjIYyKD6xX4LaWF6g/edit
 export type Ink = {
   bold?: boolean;
@@ -15,6 +16,12 @@ export type Ink = {
 export type Draft = { text: string; ink: Ink[] }; // UTF-16 offsets match TextInput selections.
 export type Destination = 'Mail' | 'Bulletin' | 'Chat' | 'Discord' | 'Plain';
 export const hex = /^#[0-9a-f]{6}$/i;
+/** The one short colour the game's players use: it makes text fully invisible. */
+export const INVISIBLE = '#0000';
+/** Emoji codes stay in the text as typed, so they can be edited like any other text. */
+const SPRITES = /<sprite[^<>\n]*>/gi;
+/** The text with each emoji code swapped for a normal emoji (an animation becomes its first one). */
+export const plainEmojis = (text: string) => text.replace(SPRITES, (t) => { const s = readSprite(t); return s ? GAME_EMOJIS[s.from]! : t; });
 export const blank = (): Draft => ({ text: '', ink: [] });
 
 /** Characters as the game counts them: Russian (Cyrillic) letters count as 2. */
@@ -23,7 +30,7 @@ export const gameLength = (t: string) => [...t].reduce((n, ch) => n + (/[\u0400-
 /** What an opening tag does, or null if it is not one the game understands. Spaced forms like <b > work too. */
 function opening(part: string): { tag: string; effect: Ink } | null {
   const t = part.toLowerCase().replace(/\s+/g, ' ').replace(/ >$/, '>');
-  const color = /^<color(?:=| )(#[0-9a-f]{6})>$/i.exec(t)?.[1];
+  const color = /^<color(?:=| )(#[0-9a-f]{6}|#0000)>$/i.exec(t)?.[1];
   if (color) return { tag: 'color', effect: { color: color.toUpperCase() } };
   if (t === '<b>') return { tag: 'b', effect: { bold: true } };
   if (t === '<i>') return { tag: 'i', effect: { italic: true } };
@@ -63,8 +70,10 @@ export function parseMessage(source: string): Draft {
       ink = inkNow();
     } else {
       const br = /^<br\s*\/?>$/i.test(part);
-      if (tag && !br) throw Error('The game does not know the tag ' + part + '. Check the formatting guide.');
-      const text = br ? '\n' : part;
+      const sprite = tag ? readSprite(part) : null;
+      if (tag && !sprite && /^<sprite/i.test(part)) throw Error('Check ' + part + ': emoji numbers go from 0 to ' + LAST_EMOJI + ', lowest first.');
+      if (tag && !br && !sprite) throw Error('The game does not know the tag ' + part + '. Check the formatting guide.');
+      const text = br ? '\n' : sprite ? spriteTag(sprite) : part;
       out.text += text;
       for (let i = 0; i < text.length; i++) out.ink.push(ink);
     }
@@ -122,16 +131,17 @@ export function runs(d: Draft) {
 }
 
 export function encode(d: Draft, dest: Destination, spaced = false): string {
-  if (dest === 'Chat' || dest === 'Plain') return d.text;
+  if (dest === 'Plain') return plainEmojis(d.text);
   // Discord does not support game colours. Collapse adjacent emphasis before adding Markdown.
   const source = dest === 'Discord' ? { text: d.text, ink: d.ink.map((i) => ({ bold: !!(i.bold || i.heading) })) } : d;
   return runs(source)
-    .map(({ text, ink }) => {
+    .map(({ text: raw, ink }) => {
+      const text = dest === 'Discord' ? plainEmojis(raw) : raw;
       if (dest === 'Discord') return ink.bold || ink.heading ? text.replace(/\S(?:[^\n]*\S)?/g, '**$&**') : text;
-      // Alliance mail rejects <br> ("invalid character"), so it gets normal line breaks.
-      let s = dest === 'Mail' ? text : text.replace(/\n/g, '<br>');
+      // Alliance mail rejects <br> ("invalid character") and chat ignores it, so both get normal line breaks.
+      let s = dest !== 'Bulletin' ? text : text.replace(/\n/g, '<br>');
       const sp = spaced ? ' ' : '';
-      if (ink.color) s = '<color' + (spaced ? ' ' : '=') + ink.color + '>' + s + '</color>';
+      if (ink.color) s = '<color' + (spaced || ink.color === INVISIBLE ? ' ' : '=') + ink.color + '>' + s + '</color>';
       if (ink.bold) s = '<b' + sp + '>' + s + '</b' + sp + '>';
       // Italic and underline only show with the space inside the tag.
       if (ink.italic) s = '<i >' + s + '</i >';
@@ -158,6 +168,20 @@ export function fillFields(d: Draft, values: Record<string, string>): Draft {
   return { text: result.text + d.text.slice(offset), ink: result.ink.concat(d.ink.slice(offset)) };
 }
 
+/** Characters as a reader sees them, except that an emoji code stays in one piece. */
+function* pieces(text: string): Generator<{ index: number; segment: string }> {
+  let from = 0;
+  const plain = function* (end: number) {
+    for (const g of graphemeSegments(text.slice(from, end))) yield { index: from + g.index, segment: g.segment };
+  };
+  for (const m of text.matchAll(SPRITES)) {
+    yield* plain(m.index);
+    yield { index: m.index, segment: m[0] };
+    from = m.index + m[0].length;
+  }
+  yield* plain(text.length);
+}
+
 export function hasMassMention(text: string): boolean {
   return /@(?:everyone|here)\b/i.test(text);
 }
@@ -175,11 +199,11 @@ export function splitMessage(d: Draft, limit: number, render: (draft: Draft) => 
     if (end <= tokenStart) return;
     const token = slice(tokenStart, end);
     if (measure(token.text) > limit || measure(render(token)) > limit) {
-      for (const { index, segment } of graphemeSegments(token.text)) ends.push(tokenStart + index + segment.length);
+      for (const { index, segment } of pieces(token.text)) ends.push(tokenStart + index + segment.length);
     } else ends.push(end);
     tokenStart = end;
   }
-  for (const { index, segment } of graphemeSegments(d.text)) {
+  for (const { index, segment } of pieces(d.text)) {
     const space = /^\s/u.test(segment);
     if (space !== wasSpace || segment === '\n') addToken(index);
     if (segment === '\n') addToken(index + 1);

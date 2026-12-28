@@ -6,6 +6,7 @@ import * as Clipboard from 'expo-clipboard';
 import { palette, space, type } from '@/theme';
 import { Button, Chip, Field, Card, IconButton, hapticSuccess } from '@/components/ui';
 import { useDesktop } from '@/lib/layout';
+import { EmojiPicker, WithSprites } from './GameEmojis';
 import { useAppStore } from '@/store/useAppStore';
 import { mailTemplates } from '@/lib/mailTemplates';
 import {
@@ -16,8 +17,10 @@ import {
   fillFields,
   gameLength,
   hex,
+  INVISIBLE,
   hasMassMention,
   parseMessage,
+  plainEmojis,
   runs,
   splitMessage,
   type Destination,
@@ -57,6 +60,7 @@ function Designer({ draftKey }: { draftKey: string }) {
   const [limits, setLimits] = useState<Partial<Record<Destination, string>>>({});
   const [values, setValues] = useState<Record<string, string>>({});
   const [custom, setCustom] = useState('');
+  const [emojis, setEmojis] = useState(false);
   const [spacedPick, setSpacedPick] = useState<Partial<Record<Destination, boolean>>>({});
   const [inputs, setInputs] = useState({ tag: '', time: '', target: '', extra: '' });
   const selection = useRef({ start: 0, end: 0 });
@@ -64,9 +68,9 @@ function Designer({ draftKey }: { draftKey: string }) {
   const past = useRef<Draft[]>([]),
     future = useRef<Draft[]>([]);
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const game = dest === 'Mail' || dest === 'Bulletin';
-  // Chosen for each destination on its own. Mail starts on the spaced form (<b >), as the Conquest planner's mail does; bulletins keep the plain one.
-  const spaced = spacedPick[dest] ?? dest === 'Mail';
+  const game = dest === 'Mail' || dest === 'Bulletin' || dest === 'Chat';
+  // Chosen for each destination on its own. Mail and chat start on the spaced form (<b >), as in the players' guides; bulletins keep the plain one.
+  const spaced = spacedPick[dest] ?? dest !== 'Bulletin';
   const fields = [...new Set(d.text.match(/\{[A-Z][A-Z0-9_]{0,31}\}/g) ?? [])];
   // Tags typed straight into the message are read as formatting.
   let absorbed = d;
@@ -79,6 +83,7 @@ function Designer({ draftKey }: { draftKey: string }) {
   const filled = fillFields(absorbed, values);
   const render = (draft: Draft) => encode(draft, dest, spaced);
   const output = render(filled);
+  const visible = plainEmojis(filled.text).length;
   const limit = Number(limits[dest] || 0);
   const invalid = game && !!tagError;
   const parts = invalid ? [] : splitMessage(filled, limit, render, gameLength);
@@ -265,18 +270,18 @@ function Designer({ draftKey }: { draftKey: string }) {
           </Text>
           <Text style={type.body}>
             Select the words to style in Create, then pick a colour or a style. Clear style removes formatting
-            from the selection. You can also type these tags straight into the message. Mail is copied
+            from the selection. You can also type these tags straight into the message. Mail and chat are copied
             with {'<b >'} and bulletins with {'<b>'}: if bold doesn't show in the game, tap the other form above the preview.
             Italic and underline always have the space. The preview is an approximation.
           </Text>
           <Text noTranslate style={type.body}>
             {
-              '<b >Bold</b >   <i >Italic</i >   <u >Underline</u >\n<style h1>Biggest</style>  <style h2>Big</style>  <style h3>Heading</style>\n<color=#2ECC71>Green</color>  or  <color #2ECC71>Green</color>\n<rotate=20>Tilted</rotate>   <sub>low</sub>   <sup>high</sup>\n<br> Line break (bulletin and notice only)'
+              '<b >Bold</b >   <i >Italic</i >   <u >Underline</u >\n<style h1>Biggest</style>  <style h2>Big</style>  <style h3>Heading</style>\n<color=#2ECC71>Green</color>  or  <color #2ECC71>Green</color>\n<rotate=20>Tilted</rotate>   <sub>low</sub>   <sup>high</sup>\n<br> Line break (bulletin and notice only)\n<color #0000>Invisible</color>\n<sprite=5> Game emoji   <sprite anim=74,75,5> Animated emoji'
             }
           </Text>
           <Text style={type.body}>
             Based on PnC Alliance Bulletins &amp; Mail Examples. Support by destination and game limits are unverified.
-            Chat uses plain text. Discord uses bold for headings and drops colours.
+            Chat keeps the formatting (seen in the game). Discord uses bold for headings and drops colours.
           </Text>
           <Text style={type.body}>
             Type {'{TIME}'} or your own uppercase field in braces. Save the template once and fill the fields each time
@@ -368,12 +373,15 @@ function Designer({ draftKey }: { draftKey: string }) {
                   disabled={!hex.test(custom)}
                   onPress={() => format({ color: custom })}
                 />
+                <Button compact variant="secondary" label="Invisible" onPress={() => format({ color: INVISIBLE })} />
               </View>
               <View style={row}>
                 {['• ', '1. ', '⚔', '★', '◆', '\n─────\n', '{TIME}', '{EVENT}'].map((s) => (
                   <Chip key={s} label={s.trim()} onPress={() => insert(s)} />
                 ))}
+                <Chip label="Emojis and animations" active={emojis} onPress={() => setEmojis(!emojis)} />
               </View>
+              {emojis ? <EmojiPicker onInsert={insert} /> : null}
               {fields.map((k) => (
                 <Field
                   key={k}
@@ -457,7 +465,8 @@ function Designer({ draftKey }: { draftKey: string }) {
                         noTranslate
                         style={{
                           // Headings are green (h1), blue (h2) or orange (h3) in the game unless coloured.
-                          color: game ? (ink.color ?? (ink.heading ? (ink.size === 'h1' ? '#2ECC71' : ink.size === 'h2' ? '#3498DB' : '#E67E22') : palette.text)) : palette.text,
+                          opacity: game && ink.color === INVISIBLE ? 0.3 : 1,
+                          color: game ? ((ink.color === INVISIBLE ? palette.text : ink.color) ?? (ink.heading ? (ink.size === 'h1' ? '#2ECC71' : ink.size === 'h2' ? '#3498DB' : '#E67E22') : palette.text)) : palette.text,
                           fontWeight: (game || dest === 'Discord') && (ink.bold || ink.heading) ? 'bold' : 'normal',
                           fontStyle: game && ink.italic ? 'italic' : 'normal',
                           textDecorationLine: game && ink.underline ? 'underline' : 'none',
@@ -465,18 +474,18 @@ function Designer({ draftKey }: { draftKey: string }) {
                           lineHeight: game && ink.heading ? (ink.size === 'h1' ? 32 : ink.size === 'h2' ? 28 : 26) : 21,
                         }}
                       >
-                        {text}
+                        {game ? <WithSprites text={text} /> : plainEmojis(text)}
                       </Text>
                     ))}
               </Text>
               <Text style={type.caption}>
-                {filled.text.length} visible · {output.length} encoded · {output.length - filled.text.length} formatting
+                {visible} visible · {output.length} encoded · {output.length - visible} formatting
                 units
                 {gameLength(output) !== output.length ? ' · ' + gameLength(output) + ' as the game counts (Russian letters count 2)' : ''}
               </Text>
               <Text style={type.caption}>
                 Estimated UTF-16 counts. Game limits and formatting are unverified.
-                {dest === 'Chat' ? ' Chat uses plain text.' : ''}
+                {game && filled.ink.some((i) => i.color === INVISIBLE) ? ' Faded text is invisible in the game.' : ''}
               </Text>
               <Field
                 label="Optional limit per message"
