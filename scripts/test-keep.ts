@@ -7,7 +7,7 @@ import { CASTLE_STAGES, castleStage, nextCastleStage } from '../src/lib/keep/cas
 import { overrideKey, roadPlan, type RoadInput } from '../src/lib/keep/roadPlan';
 import { goalProgress, moveGoal, sortGoals } from '../src/lib/keep/goals';
 import { TROPHIES, evaluateTrophies, unlockedCosmetics, type KeepFacts } from '../src/lib/keep/achievements';
-import { appendChronicle, diffSnapshots, takeSnapshot } from '../src/lib/keep/chronicle';
+import { appendChronicle, diffSnapshots, mergeChronicle, notYetRecorded, takeSnapshot } from '../src/lib/keep/chronicle';
 import { chartable, heroGrowth, series } from '../src/lib/keep/stats';
 import { cardLines, cardText, type CardData } from '../src/lib/keep/shareCard';
 import { DEFAULT_KEEP, type KeepGoal } from '../src/lib/keep/types';
@@ -123,6 +123,11 @@ t('chronicle: appending the same entries twice adds them once; capped', () => {
   const once = appendChronicle([], ev); assert.equal(appendChronicle(once, ev).length, once.length);
   const many = Array.from({ length: 600 }, (_, i) => ({ id: `x${i}`, kind: 'goal' as const, at: ctx.now, text: '' }));
   assert.equal(appendChronicle([], many).length, 500);
+  // A linked device already recorded it, then a real change after it.
+  const twin = ev.map((e) => ({ ...e, id: `${e.id}b`, at: new Date(Date.parse(e.at) + 60_000).toISOString() }));
+  assert.equal(notYetRecorded(once, twin).length, 0); assert.equal(mergeChronicle([...twin, ...once]).length, once.length);
+  const down = diffSnapshots(snap({ citadel: 25 }), snap({ citadel: 24 }), ctx); assert.equal(notYetRecorded(once, down).length, 1);
+  assert.equal(notYetRecorded(appendChronicle(once, down), ev).length, 1, 'reaching it again after a correction is recorded');
 });
 t('statistics: only recorded points, at least two to chart', () => {
   const now = Date.parse('2026-12-17T00:00:00Z');

@@ -410,4 +410,42 @@ ok(fingerprint(hv) === fingerprint(hv2), 'switching a hive view does not count a
   assert.deepStrictEqual(back(mergeUnits(stamp(d1, seen, 400), stamp(late, seen, 600))).checklist, d1.checklist); ok(true, "yesterday's ticks sent late don't replace today's");
 }
 
+// Protocol 5: the Chronicle is synced entry by entry, so changes on two devices are both kept.
+{
+  type Ev = { id: string; kind: string; at: string; ref?: string; from?: number; to?: number; text: string };
+  const ev = (kind: string, ref: string | undefined, to: number, at: string): Ev => ({ id: `${kind}:${ref ?? ''}::${to}:${at}`, kind, at, ...(ref ? { ref } : {}), to, text: `${kind} ${to}` });
+  const K = ['chronicle', 'keepGoals'];
+  const val = (c: Ev[]) => ({ chronicle: c, keepGoals: [{ id: 'g2' }, { id: 'g1' }] }) as Record<string, unknown>;
+  const e1 = ev('building', 'wall', 20, '2026-12-01T10:00:00.000Z'), e2 = ev('citadel', undefined, 25, '2026-12-02T10:00:00.000Z');
+  const phone = ev('hero-stars', 'saya', 5, '2026-12-03T10:00:00.000Z'), pc = ev('power', undefined, 3_200_000, '2026-12-03T09:00:00.000Z');
+  const units = (c: Ev[], seen: Record<string, { f: string; t: number }>, now: number, edits = {}): Units => { const cur = splitUnits(val(c), K); return Object.fromEntries(Object.entries(stampLocal(cur, seen, now, edits)).map(([u, r]) => [u, u in cur ? { t: r.t, v: cur[u] } : { t: r.t }])); };
+  const seenOf = (u: Units) => Object.fromEntries(Object.entries(u).map(([k, r]) => [k, { f: r.v === undefined ? '-' : fingerprint(r.v), t: r.t }]));
+  const back = (u: Units) => (joinUnits(liveValues(u), K).chronicle as Ev[]);
+  const base = units([e2, e1], {}, 100), seen = seenOf(base);
+  assert.deepStrictEqual(back(base), [e2, e1]); ok(true, 'splitting and joining the Chronicle changes nothing');
+  const a = units([phone, e2, e1], seen, 200), b = units([pc, e2, e1], seen, 300);
+  assert.deepStrictEqual(back(mergeUnits(a, b)), [phone, pc, e2, e1]); assert.deepStrictEqual(back(mergeUnits(b, a)), [phone, pc, e2, e1]);
+  ok(true, 'entries from two devices are both kept, newest first');
+  ok(back(mergeUnits(units([], seen, 400), b)).map((x) => x.id).join() === pc.id, 'clearing the history clears it everywhere, except what another device added since');
+  const twin = { ...phone, id: `${phone.id}x`, at: '2026-12-03T10:02:00.000Z' };
+  ok(back(mergeUnits(a, units([twin, e2, e1], seen, 300))).filter((x) => x.kind === 'hero-stars').length === 1, 'one change noticed by both devices is listed once');
+  const many = Array.from({ length: 499 }, (_, i) => ev('building', `b${i}`, 5, new Date(Date.UTC(2026, 0, 1) + i * 60_000).toISOString()));
+  const full = back(mergeUnits(units([phone, ...many], {}, 200), units([pc, e2, e1], {}, 300)));
+  ok(full.length === 500 && full[0]!.id === phone.id && !full.some((x) => x.id === many[0]!.id), 'a full history drops the oldest entries, not the newest');
+  // From the previous version: the whole history was one unit.
+  const c4 = val([e2, e1]).chronicle, order = { _ids: ['g2', 'g1'] };
+  const old: Units = { chronicle: { t: 700, v: c4 }, keepGoals: { t: 600, v: order }, 'keepGoals/g1': { t: 600, v: { id: 'g1' } }, 'keepGoals/g2': { t: 650, v: { id: 'g2' } } };
+  const up = upgradeUnits(old, 4);
+  assert.deepStrictEqual(joinUnits(liveValues(up), K), val([e2, e1])); ok(up[`chronicle/${e1.id}`]!.t === 700 && up['keepGoals/g2']!.t === 650, 'format 4 data arrives whole, other lists untouched');
+  const s4 = seenOf(old), now4 = splitUnits(val([e2, e1]), K);
+  const calm = stampLocal(now4, upgradeSeen(s4, now4, {}, val([e2, e1]), 9_000, 4), 9_000);
+  ok(calm[`chronicle/${e1.id}`]!.t === 700 && calm.keepGoals!.t === 600 && calm['keepGoals/g2']!.t === 650, 'updating the app from format 4 is not an edit');
+  // The other device updated first and added an entry; this one updates later with an unsent entry of its own.
+  const mine = [phone, e2, e1], cur = splitUnits(val(mine), K), edits = { chronicle: 5_000 };
+  const later: Units = Object.fromEntries(Object.entries(stampLocal(cur, upgradeSeen(s4, cur, edits, val(mine), 9_000, 4), 9_000, edits)).map(([u, r]) => [u, { t: r.t, v: cur[u] }]));
+  const online: Units = { ...up, [`chronicle/${pc.id}`]: { t: 2_000, v: pc } };
+  const gone = upgradeDeletions(s4, 4, cur, online, edits, val(mine));
+  assert.deepStrictEqual(back(mergeUnits(online, later)), [phone, pc, e2, e1]); ok(!gone.drop.size && !Object.keys(gone.gone).length, 'devices updating one after the other lose no entries');
+}
+
 console.log(`Device link checks passed: ${passed}`);

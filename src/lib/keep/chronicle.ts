@@ -46,6 +46,30 @@ export function diffSnapshots(prev: KeepSnapshot | null, next: KeepSnapshot, ctx
   return out;
 }
 
+/** The same step reached twice: two linked devices can each notice one change. */
+export function sameStep(a: ChronEvent, b: ChronEvent): boolean {
+  if (a.kind !== b.kind || a.ref !== b.ref || !!a.correction !== !!b.correction) return false;
+  const step = a.kind === 'power' ? POWER_STEP : a.kind === 'building' && !a.correction ? MILESTONE_BUILDINGS : 1;
+  return Math.floor((a.to ?? 0) / step) === Math.floor((b.to ?? 0) / step);
+}
+const about = (e: ChronEvent) => `${e.kind}:${e.ref ?? ''}`;
+
+/** New entries that the latest entry about the same thing doesn't already cover (it may have come from a linked device). */
+export function notYetRecorded(list: ChronEvent[], add: ChronEvent[]): ChronEvent[] {
+  return add.filter((e) => { const last = list.find((x) => about(x) === about(e)); return !last || !sameStep(last, e); });
+}
+
+/** Entries from linked devices as one history: newest first, one entry where both noticed the same change within the hour. */
+export function mergeChronicle(list: ChronEvent[]): ChronEvent[] {
+  const out: ChronEvent[] = []; const last = new Map<string, ChronEvent>();
+  for (const e of [...list].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1))) {
+    const was = last.get(about(e));
+    if (was && sameStep(was, e) && Date.parse(e.at) - Date.parse(was.at) < 3_600_000) continue;
+    last.set(about(e), e); out.push(e);
+  }
+  return out.reverse().slice(0, CHRONICLE_MAX);
+}
+
 /** Adds entries newest first, skipping any id already present, capped at CHRONICLE_MAX. */
 export function appendChronicle(list: ChronEvent[], add: ChronEvent[]): ChronEvent[] {
   if (!add.length) return list;

@@ -212,7 +212,7 @@ async function fetchRemote(code: string): Promise<Remote | null> {
 
 /** After an app update, the record of the last sync is converted to the current format (see upgradeSeen). */
 function normalizeSeen(link: LinkInfo, current: Record<string, unknown>, times: Record<string, number>, st: PersistedState, now: number): LinkInfo['seen'] {
-  return (link.proto ?? 1) >= SYNC_PROTOCOL ? link.seen : upgradeSeen(link.seen, current, times, st as unknown as Record<string, unknown>, now);
+  return (link.proto ?? 1) >= SYNC_PROTOCOL ? link.seen : upgradeSeen(link.seen, current, times, st as unknown as Record<string, unknown>, now, link.proto ?? 1);
   // upgradeSeen itself only changes records still in the old format.
 }
 
@@ -361,8 +361,9 @@ async function doSync(): Promise<void> {
         for (const [u, r] of Object.entries(merged)) {
           const online = r.v === undefined ? '-' : fingerprint(r.v);
           // Units the check refused (for example a hero this device doesn't know yet) are kept online, never deleted.
+          // Except Chronicle entries past its limit or noticed twice: those are cleared online too.
           const f = r.v !== undefined && u in applied.now ? fingerprint(applied.now[u]) : online;
-          nextSeen[u] = { f, t: r.t, ...(f !== online ? { r: online } : {}), ...(r.v !== undefined && !(u in applied.now) ? { keep: true } : {}) };
+          nextSeen[u] = { f, t: r.t, ...(f !== online ? { r: online } : {}), ...(r.v !== undefined && !(u in applied.now) && unitKey(u) !== 'chronicle' ? { keep: true } : {}) };
         }
         // Kept online but not shown here: usually more than a list can hold.
         const hidden = Object.entries(nextSeen).filter(([u, s]) => s.keep && canOverflow(u)).length;

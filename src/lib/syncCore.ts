@@ -9,6 +9,8 @@
 import { gcm } from '@noble/ciphers/aes.js';
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
+import { mergeChronicle } from './keep/chronicle';
+import type { ChronEvent } from './keep/types';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 
 /** Crockford base32: no I, L, O or U, so codes are easy to read out and type. */
@@ -122,8 +124,9 @@ const BY_ITEM = ['roster', 'hives', 'curioChoice', 'soulficeChoice', 'speedups',
 /** Keys added to BY_ITEM in protocols 3 and 4; older data held each as one unit. */
 const BY_ITEM_ADDED = ['wishlist', 'formations', 'relocated', 'armouryInventory', 'keepOverrides', 'trophies', 'eventProgress', 'eventThemes', 'myStatsAt', 'homeFocus', 'briefingState', 'checklist'] as const;
 
-/** Lists synced one entry at a time (protocol 4): "keepGoals/<id>", with the order kept in the unit "keepGoals". */
-const LISTS = ['keepGoals', 'mailDesigns', 'armouryPlans', 'castles', 'claimedCodes', 'favouriteHeroes', 'favouriteEvents', 'bonusBase'] as const;
+/** Lists synced one entry at a time (protocol 4; the Chronicle since 5): "keepGoals/<id>", with the order kept in the unit "keepGoals". */
+const LISTS = ['keepGoals', 'mailDesigns', 'armouryPlans', 'castles', 'claimedCodes', 'favouriteHeroes', 'favouriteEvents', 'bonusBase', 'chronicle'] as const;
+const listSince = (k: string) => (k === 'chronicle' ? 5 : 4);
 type ListKey = (typeof LISTS)[number];
 const isList = (k: string): k is ListKey => (LISTS as readonly string[]).includes(k);
 /** A list's entries with a steady id for each. Saved messages have none, so theirs comes from what they hold;
@@ -185,7 +188,8 @@ export function splitUnits(data: Record<string, unknown>, keys: readonly string[
     } else if (isList(k)) {
       const entries = listEntries(k, v);
       for (const [id, x] of entries) out[`${k}/${id}`] = x;
-      out[k] = { _ids: entries.map(([id]) => id) };
+      // The Chronicle is ordered by date, so it needs no saved order.
+      out[k] = { _ids: k === 'chronicle' ? [] : entries.map(([id]) => id) };
       if (k === 'armouryPlans' && isMap(v) && v.active !== undefined) out['armouryPlans.active'] = v.active;
     } else if ((NESTED as readonly string[]).includes(k) && isMap(v)) {
       const maps: string[] = [];
@@ -251,7 +255,7 @@ export function joinUnits(units: Record<string, unknown>, keys: readonly string[
     // In the saved order; entries another device added meanwhile go last.
     const at = new Map(order.map((id, i) => [id, i]));
     const list = Object.keys(items).sort((a, b) => (at.get(a) ?? order.length) - (at.get(b) ?? order.length) || (a < b ? -1 : 1)).map((id) => items[id]);
-    out[k] = k === 'armouryPlans' ? { plans: list } : list;
+    out[k] = k === 'armouryPlans' ? { plans: list } : k === 'chronicle' ? mergeChronicle((list as ChronEvent[]).filter((e) => isMap(e) && typeof e.at === 'string' && typeof e.id === 'string')) : list;
   }
   for (const [k, f, v] of scalarsNested) {
     if (keys.includes(k) && isMap(out[k])) (out[k] as Record<string, unknown>)[f] = v;
@@ -301,8 +305,8 @@ export function stampLocal(current: Record<string, unknown>, seen: Record<string
 /** Version of the synced data format. 1 = whole Citadel in one unit (app 2.0.0-2.0.2); 2 = Citadel split into
  *  single settings and entries; 3 = wish list, saved marches and relocation ticks split per item;
  *  4 = the guide library, goals, saved messages, Armoury plans and counts, own costs, achievements,
- *  event scores, claimed codes, favourites, castles and daily ticks split per item. Older data is converted on reading, keeping each value's change time. */
-export const SYNC_PROTOCOL = 4;
+ *  event scores, claimed codes, favourites, castles and daily ticks split per item; 5 = Chronicle entries split. Older data is converted on reading, keeping each value's change time. */
+export const SYNC_PROTOCOL = 5;
 
 /** Converts units saved in an older format to the current one, keeping change times, so a newer value saved in
  *  the old format still beats an older value saved in the new one. */
@@ -313,7 +317,7 @@ export function upgradeUnits(units: Units, protocol: number): Units {
   const legacy: [string, Unit][] = [];
   for (const [u, r] of Object.entries(units)) {
     if (protocol < (NESTED_SINCE[u] ?? 0) && isMap(r.v)) legacy.push([u, r]);
-    else if (protocol < 4 && isList(u)) {
+    else if (isList(u) && protocol < listSince(u)) {
       // Old whole list: each entry becomes its own unit with the old change time.
       if (r.v !== undefined) for (const [k, v] of Object.entries(splitUnits({ [u]: r.v }, [u]))) if (!out[k] || r.t > out[k]!.t) out[k] = { t: r.t, v };
     }
@@ -350,7 +354,7 @@ export function stripViewPrefs(units: Units): Units {
 /** Brings the record of what was last synced into the current format after an upgrade, so values that were
  *  only split into smaller units (not edited) aren't mistaken for new edits. Units with a recorded edit are left
  *  for stampLocal to treat as edits. */
-export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: boolean }>, current: Record<string, unknown>, editTimes: Record<string, number>, legacy: Record<string, unknown> = {}, now = Infinity): Record<string, { f: string; t: number; keep?: boolean }> {
+export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: boolean }>, current: Record<string, unknown>, editTimes: Record<string, number>, legacy: Record<string, unknown> = {}, now = Infinity, protocol = 1): Record<string, { f: string; t: number; keep?: boolean }> {
   const out = { ...seen };
   // The old format noted one edit time for the whole section: what was changed in it counts from then.
   const since = (n: string, t: number) => { const e = editTimes[n]; return e !== undefined && e <= now ? Math.max(t, e - 1) : t; };
@@ -365,6 +369,7 @@ export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: 
     }
   }
   for (const n of [...NESTED, ...LISTS]) {
+    if (protocol >= (NESTED_SINCE[n] ?? listSince(n))) continue;
     const old = seen[n];
     // Only a record from the old format: the whole Citadel (or library, or list) as one unit, nothing split out.
     if (!old || Object.keys(seen).some((k) => k !== n && unitKey(k) === n)) continue;
@@ -390,7 +395,7 @@ export function upgradeSeen(seen: Record<string, { f: string; t: number; keep?: 
  */
 export function upgradeDeletions(seen: Record<string, { f: string; t: number; r?: string }>, protocol: number, current: Record<string, unknown>, online: Units, editTimes: Record<string, number>, legacy: Record<string, unknown>): { drop: Set<string>; gone: Record<string, number> } {
   const drop = new Set<string>(); const gone: Record<string, number> = {};
-  const split: [string, number][] = [...BY_ITEM_ADDED.map((n): [string, number] => [n, n === 'wishlist' || n === 'formations' || n === 'relocated' ? 3 : 4]), ...LISTS.map((n): [string, number] => [n, 4]), ...Object.entries(NESTED_SINCE)];
+  const split: [string, number][] = [...BY_ITEM_ADDED.map((n): [string, number] => [n, n === 'wishlist' || n === 'formations' || n === 'relocated' ? 3 : 4]), ...LISTS.map((n): [string, number] => [n, listSince(n)]), ...Object.entries(NESTED_SINCE)];
   for (const [n, first] of split) {
     const old = seen[n];
     // `r`: this device couldn't show everything in it, so something missing here may never have been deleted.
