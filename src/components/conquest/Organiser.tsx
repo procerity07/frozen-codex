@@ -7,7 +7,7 @@ import { Badge, BottomSheet, Button, Card, Chip, ChipRow, Row, Segmented, haptic
 import { showMessage } from '@/components/ui/showMessage';
 import { palette, radius, space, type } from '@/theme';
 import {
-  BUILDINGS, MAX_PER_BUILDING, absentKey, autoSort, buildingName, currentShift, fmtTroops, gaps, mailParts, bulletinParts, movePerson, refreshPeople, shiftTimes, spotOf, suggestStandIn,
+  BUILDINGS, MAX_PER_BUILDING, absentKey, autoSort, buildingName, computeClosesAt, currentShift, fmtTroops, gaps, mailParts, bulletinParts, movePerson, refreshPeople, shiftTimes, spotOf, suggestStandIn,
   type BuildingId, type Entry, type Live, type Plan, type Signup, type Spot,
 } from '@/lib/conquest';
 import { ApiError, conquestApi, eventLink, leaderLink, useConquest, type EventView } from '@/services/conquestApi';
@@ -69,6 +69,7 @@ export function Organiser({ id, leaderKey, view, reload, setView }: { id: string
       {tab === 'Event' ? (
         <View style={{ gap: space.md }}>
           <Links id={id} leaderKey={leaderKey} />
+          <SignupsOpen view={view} busy={busy} save={save} onSaved={(n) => { if (settingsBase.current === JSON.stringify(s)) settingsBase.current = JSON.stringify(n); }} />
           <EventSettingsForm initial={s} submitLabel="Save changes" busy={busy} onSubmit={(settings) => {
             const go = async () => { if (await save({ settings }, 'Event updated.')) settingsBase.current = JSON.stringify(settings); };
             // The screen refreshes by itself, but this form keeps what was typed: never replace another leader's change unasked.
@@ -88,13 +89,29 @@ export function Organiser({ id, leaderKey, view, reload, setView }: { id: string
   );
 }
 
+/** Closes sign-ups now, or opens them again, whatever closing time was chosen. */
+function SignupsOpen({ view, busy, save, onSaved }: { view: EventView; busy: boolean; save: (p: Parameters<typeof conquestApi.save>[3], done?: string) => Promise<boolean>; onSaved: (s: EventView['settings']) => void }) {
+  const s = view.settings;
+  const closed = s.closesAt !== null && s.closesAt <= Date.now();
+  const set = async (closesAt: number | null, done: string) => { const settings = { ...s, closesAt }; if (await save({ settings }, done)) onSaved(settings); };
+  return (
+    <Card style={{ gap: space.sm }}>
+      <Text style={type.heading}>{closed ? 'Sign-ups are closed' : 'Sign-ups are open'}</Text>
+      <Text style={type.bodySecondary}>{closed ? 'Members can\'t sign up or change their answers. Leaders can still add people.' : 'Close them early if you have everyone you need. You can open them again.'}</Text>
+      {closed
+        ? <Button variant="secondary" label="Open sign-ups again" disabled={busy} onPress={() => { const t = computeClosesAt(s); void set(t !== null && t > Date.now() ? t : null, 'Sign-ups are open again.'); }} />
+        : <Button variant="secondary" label="Close sign-ups now" disabled={busy} onPress={() => confirm('Close sign-ups now?', 'Members can no longer sign up or change their answers.', () => { void set(Date.now(), 'Sign-ups are closed.'); })} />}
+    </Card>
+  );
+}
+
 function Links({ id, leaderKey }: { id: string; leaderKey: string }) {
   return (
     <Card style={{ gap: space.md }}>
       <Text style={type.heading}>Your links</Text>
       {[
         ['Sign-up and plan', 'Everyone', 'Members sign up here. Once you publish, the same link shows the plan.', eventLink(id)],
-        ['Leader', 'Leaders only', 'Anyone with this link can see sign-ups and change the plan. Keep it to leaders.', leaderLink(id, leaderKey)],
+        ['Leader', 'Leaders only', 'Anyone with this link can see sign-ups and change the plan. Keep it to leaders. Save it somewhere safe too: without it, only this device can run the event, and backups don\'t include it.', leaderLink(id, leaderKey)],
       ].map(([title, who, text, url]) => (
         <View key={title} style={{ gap: 6 }}>
           <Row style={{ justifyContent: 'space-between' }}><Text style={[type.body, { fontWeight: '700' }]}>{title}</Text><Badge label={who!.toUpperCase()} /></Row>

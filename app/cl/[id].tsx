@@ -133,7 +133,7 @@ function Member({ id, view, sid, reload }: { id: string; view: EventView; sid?: 
           ) : <Text style={type.caption}>Sign-ups have closed. Ask your organiser to change anything.</Text>}
         </Card>
       ) : closed ? (
-        <Card style={{ gap: space.xs }}><Text style={type.heading}>Sign-ups have closed</Text><Text style={type.bodySecondary}>{`This link is fine, but sign-ups stopped on ${new Date(s.closesAt!).toISOString().slice(0, 16).replace('T', ' at ')} UTC. Your organiser can still add you, or open sign-ups again in the event settings.`}</Text></Card>
+        <Card style={{ gap: space.xs }}><Text style={type.heading}>Sign-ups have closed</Text><Text style={type.bodySecondary}>{`This link is fine, but sign-ups stopped on ${new Date(s.closesAt!).toISOString().slice(0, 16).replace('T', ' at ')} UTC. Your organiser can still add you, or open sign-ups again in the Event tab.`}</Text></Card>
       ) : (
         <>
           <Text style={type.bodySecondary}>{`Two 3-hour shifts hold the Hall of Might for the 6 hours that win.${s.closesAt ? ` Sign-ups close ${new Date(s.closesAt).toISOString().slice(0, 16).replace('T', ' ')} UTC.` : ''} ${view.count} signed up so far.`}</Text>

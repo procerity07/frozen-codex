@@ -41,7 +41,8 @@ export function EventSettingsForm({ initial, isNew, submitLabel, busy, onSubmit 
     onSubmit({ ...s, title: s.title.trim() || 'Conquest of Lords', closesAt: closingTime(s, isNew ? null : initial) });
   };
   const closes = closingTime(s, isNew ? null : initial);
-  const late = !!closes && closes !== computeClosesAt(s);
+  // A closing time that had already passed when the event was made was moved to the battle start.
+  const late = !!closes && s.closeDays > 0 && closes === holdStart(s);
   const when = closes ? new Date(closes).toISOString().slice(0, 16).replace('T', ' ') : '';
   return (
     <View style={{ gap: space.md }}>
@@ -55,7 +56,7 @@ export function EventSettingsForm({ initial, isNew, submitLabel, busy, onSubmit 
         <Text style={type.bodySecondary}>Sign-ups close</Text>
         <Row style={{ flexWrap: 'wrap' }}>
           {[3, 2, 1, 0].map((d) => (
-            <Choice key={d} title={d ? `${d} day${d > 1 ? 's' : ''} before` : 'Stay open'} text={d ? 'Members can still be added by leaders' : 'Until you close them'} on={s.closeDays === d} onPress={() => upd({ closeDays: d })} />
+            <Choice key={d} title={d ? `${d} day${d > 1 ? 's' : ''} before` : 'Stay open'} text={d ? 'Members can still be added by leaders' : isNew ? 'You can close them yourself any time in the Event tab' : 'Until you close them with the button above'} on={s.closeDays === d} onPress={() => upd({ closeDays: d })} />
           ))}
         </Row>
         <Row style={{ flexWrap: 'wrap' }}>

@@ -29,6 +29,7 @@ export default function ConquestHome() {
       const r = await conquestApi.create(settings);
       rememberLead(r.id, r.key, { title: settings.title, date: settings.date, at: Date.now() });
       router.push(`/cl/${r.id}`);
+      showMessage('Event created', 'Copy your leader link from the Event tab and keep it somewhere safe. Without it, only this device can run the event.');
     } catch (e) { showMessage("Couldn't create the event", (e as Error).message); } finally { setBusy(false); }
   };
   const open = async () => {
