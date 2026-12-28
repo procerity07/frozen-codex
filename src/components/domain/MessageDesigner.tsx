@@ -42,6 +42,8 @@ const presets = [
   ['Maintenance', 'Maintenance\n\nStarts at {TIME} UTC.\n{INSTRUCTIONS}'],
 ] as const;
 
+const SELECT_FIRST = 'Select text in the message first.';
+
 export function MailGen() {
   const profile = useAppStore((s) => s.activeProfile);
   return <Designer key={profile} draftKey={`frozen-codex-message-draft:${profile}`} />;
@@ -68,6 +70,21 @@ function Designer({ draftKey }: { draftKey: string }) {
   const past = useRef<Draft[]>([]),
     future = useRef<Draft[]>([]);
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
+  // Web: iPhone Safari drops the highlight when a style button is tapped. The last highlighted words are kept until
+  // the message box is touched or typed in again, so the style still lands on them.
+  const kept = useRef<{ start: number; end: number; text: string } | null>(null);
+  useEffect(() => {
+    if (typeof HTMLTextAreaElement === 'undefined') return;
+    const watch = (e: Event) => {
+      const el = input.current as unknown;
+      if (!(el instanceof HTMLTextAreaElement)) return;
+      if (e.target === el && (e.type === 'pointerdown' || e.type === 'touchstart' || e.type === 'keydown')) kept.current = null;
+      else if (el.selectionStart !== el.selectionEnd) kept.current = { start: el.selectionStart, end: el.selectionEnd, text: el.value };
+    };
+    const events = ['selectionchange', 'select', 'pointerdown', 'touchstart', 'keydown'];
+    for (const n of events) document.addEventListener(n, watch, true);
+    return () => { for (const n of events) document.removeEventListener(n, watch, true); };
+  }, []);
   const game = dest === 'Mail' || dest === 'Bulletin' || dest === 'Chat';
   // Chosen for each destination on its own. Mail and chat start on the spaced form (<b >), as in the players' guides; bulletins keep the plain one.
   const spaced = spacedPick[dest] ?? dest !== 'Bulletin';
@@ -153,9 +170,10 @@ function Designer({ draftKey }: { draftKey: string }) {
     return selection.current;
   }
   function format(style: Ink | null) {
-    const { start, end } = selected();
+    let { start, end } = selected();
+    if (start === end && kept.current?.text === d.text) ({ start, end } = kept.current);
     if (start === end || end > d.text.length) {
-      tell('Select text in the message first.');
+      tell(SELECT_FIRST);
       return;
     }
     const ink = d.ink.map((v, i) => (i >= start && i < end ? (style ? { ...v, ...style } : {}) : v));
@@ -204,6 +222,34 @@ function Designer({ draftKey }: { draftKey: string }) {
       setStatus('Clipboard unavailable. Select and copy the output manually.');
     }
   }
+  const preview = (
+    <Text
+      noTranslate
+      selectable
+      style={[type.body, { backgroundColor: palette.bg, padding: 12, borderRadius: 10, minHeight: 96 }]}
+    >
+      {!filled.text
+        ? 'Your preview will appear here.'
+        : runs(filled).map(({ text, ink }, i) => (
+            <Text
+              key={i}
+              noTranslate
+              style={{
+                // Headings are green (h1), blue (h2) or orange (h3) in the game unless coloured.
+                opacity: game && ink.color === INVISIBLE ? 0.3 : 1,
+                color: game ? ((ink.color === INVISIBLE ? palette.text : ink.color) ?? (ink.heading ? (ink.size === 'h1' ? '#2ECC71' : ink.size === 'h2' ? '#3498DB' : '#E67E22') : palette.text)) : palette.text,
+                fontWeight: (game || dest === 'Discord') && (ink.bold || ink.heading) ? 'bold' : 'normal',
+                fontStyle: game && ink.italic ? 'italic' : 'normal',
+                textDecorationLine: game && ink.underline ? 'underline' : 'none',
+                fontSize: game && ink.heading ? (ink.size === 'h1' ? 24 : ink.size === 'h2' ? 21 : 19) : game && (ink.sub || ink.sup) ? 11 : 14,
+                lineHeight: game && ink.heading ? (ink.size === 'h1' ? 32 : ink.size === 'h2' ? 28 : 26) : 21,
+              }}
+            >
+              {game && dest !== 'Mail' ? <WithSprites text={text} /> : plainEmojis(text)}
+            </Text>
+          ))}
+    </Text>
+  );
   return (
     <View style={stack}>
       <View style={row}>
@@ -334,6 +380,8 @@ function Designer({ draftKey }: { draftKey: string }) {
                   },
                 ]}
               />
+              {!desktop && (filled.ink.some((i) => Object.keys(i).length) || plainEmojis(filled.text) !== filled.text) ? preview : null}
+              {notice === SELECT_FIRST ? <Text accessibilityLiveRegion="polite" style={type.body}>{notice}</Text> : null}
               <View style={row}>
                 <Chip label="Bold" onPress={() => format({ bold: true })} />
                 <Chip label="Italic" onPress={() => format({ italic: true })} />
@@ -402,7 +450,7 @@ function Designer({ draftKey }: { draftKey: string }) {
                 maxLength={60}
               />
               <Button label="Save as new design" variant="secondary" onPress={save} />
-              {notice ? (
+              {notice && notice !== SELECT_FIRST ? (
                 <Text accessibilityLiveRegion="polite" style={type.body}>
                   {notice}
                 </Text>
@@ -452,32 +500,7 @@ function Designer({ draftKey }: { draftKey: string }) {
                   ))}
                 </View>
               ) : null}
-              <Text
-                noTranslate
-                selectable
-                style={[type.body, { backgroundColor: palette.bg, padding: 12, borderRadius: 10, minHeight: 96 }]}
-              >
-                {!filled.text
-                  ? 'Your preview will appear here.'
-                  : runs(filled).map(({ text, ink }, i) => (
-                      <Text
-                        key={i}
-                        noTranslate
-                        style={{
-                          // Headings are green (h1), blue (h2) or orange (h3) in the game unless coloured.
-                          opacity: game && ink.color === INVISIBLE ? 0.3 : 1,
-                          color: game ? ((ink.color === INVISIBLE ? palette.text : ink.color) ?? (ink.heading ? (ink.size === 'h1' ? '#2ECC71' : ink.size === 'h2' ? '#3498DB' : '#E67E22') : palette.text)) : palette.text,
-                          fontWeight: (game || dest === 'Discord') && (ink.bold || ink.heading) ? 'bold' : 'normal',
-                          fontStyle: game && ink.italic ? 'italic' : 'normal',
-                          textDecorationLine: game && ink.underline ? 'underline' : 'none',
-                          fontSize: game && ink.heading ? (ink.size === 'h1' ? 24 : ink.size === 'h2' ? 21 : 19) : game && (ink.sub || ink.sup) ? 11 : 14,
-                          lineHeight: game && ink.heading ? (ink.size === 'h1' ? 32 : ink.size === 'h2' ? 28 : 26) : 21,
-                        }}
-                      >
-                        {game && dest !== 'Mail' ? <WithSprites text={text} /> : plainEmojis(text)}
-                      </Text>
-                    ))}
-              </Text>
+              {preview}
               <Text style={type.caption}>
                 {visible} visible · {output.length} encoded · {output.length - visible} formatting
                 units
