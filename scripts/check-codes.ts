@@ -27,13 +27,14 @@ const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&#8211;|&ndash;/
 const strip = (s: string) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-/** "Expires November 27th" with no year: past if that date this year (or, in January, last December) is before today. */
+/** "Expires January 5th" with no year: still to come if the next such day is at most 150 days away, else it has passed. */
 export function isPast(month: string, day: number, now = new Date()): boolean {
   const m = MONTHS.indexOf(month.toLowerCase());
   if (m < 0) return false;
-  let y = now.getUTCFullYear();
-  if (m > now.getUTCMonth() + 1) y -= 1; // a date months ahead is really last year
-  return Date.UTC(y, m, day, 23, 59) < now.getTime();
+  const end = (y: number) => Date.UTC(y, m, day, 23, 59);
+  const y = now.getUTCFullYear();
+  const next = end(y) >= now.getTime() ? end(y) : end(y + 1);
+  return next - now.getTime() > 150 * 86_400_000;
 }
 
 /** Codes on one page: the first token of each list item / bold text, split into active and expired by headings. */
@@ -65,6 +66,15 @@ export function parseCodes(html: string): { active: Map<string, string>; expired
   return { active, expired };
 }
 
+/** Marks codes listed as expired. A mark is only taken back when every page could be read, one of them lists the code
+ *  as active and none lists it as expired, so a page being down for a day can't bring an old code back. */
+export function markExpired(codes: AutoCode[], active: Set<string>, expired: Set<string>, allRead: boolean): void {
+  for (const c of codes) {
+    if (expired.has(c.code)) c.status = 'expired';
+    else if (allRead && active.has(c.code)) c.status = 'unknown';
+  }
+}
+
 async function main() {
   const dry = process.argv.includes('--dry');
   const seedFile = join(__dirname, '..', 'src', 'data', 'seed', 'codes.ts');
@@ -74,6 +84,7 @@ async function main() {
   const byCode = new Map(auto.map((c) => [c.code, c]));
   const today = new Date().toISOString().slice(0, 10);
   const expiredAll = new Set<string>();
+  const activeAll = new Set<string>();
   let reached = 0;
   for (const url of SOURCES) {
     try {
@@ -84,6 +95,7 @@ async function main() {
       console.log(`${url}: ${active.size} listed, ${expired.size} expired`);
       expired.forEach((c) => expiredAll.add(c));
       for (const [code, rewards] of active) {
+        activeAll.add(code);
         if (known.has(code) || byCode.has(code)) continue;
         const r0 = rewards || 'Found online, rewards not listed';
         const entry: AutoCode = { code, rewards: r0[0]!.toUpperCase() + r0.slice(1), addedOn: today, status: 'unknown', source: new URL(url).hostname };
@@ -93,7 +105,7 @@ async function main() {
     } catch (e) { console.log(`skip ${url}: ${e instanceof Error ? e.message : e}`); }
   }
   // Mark expired; also expired codes from the hand-made list (handled in codes.ts via EXPIRED_ONLINE).
-  for (const c of byCode.values()) if (expiredAll.has(c.code)) c.status = 'expired';
+  markExpired([...byCode.values()], activeAll, expiredAll, reached === SOURCES.length);
   const knownExpired = [...expiredAll].filter((c) => known.has(c)).sort();
   const out = [...byCode.values()].sort((a, b) => b.addedOn.localeCompare(a.addedOn) || a.code.localeCompare(b.code));
   const payload = { checkedOn: today, sourcesReached: reached, expiredSeedCodes: knownExpired, codes: out };
