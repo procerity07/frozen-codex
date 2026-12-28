@@ -143,7 +143,7 @@ export function TrainingCalc() {
               <Text style={type.body}>Cost Down talent active (−{COST_DOWN_PCT}%)</Text>
               <Text style={type.caption}>Military talent: training and healing cost −25% for 60 min, 24 h cooldown. Added to your cost reduction above.</Text>
             </View>
-            <Switch value={costDown} onValueChange={(on) => set('costDown', on ? 1 : 0)} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+            <Switch accessibilityLabel="Cost Down talent active" value={costDown} onValueChange={(on) => set('costDown', on ? 1 : 0)} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
           </Row>
         </Pressable>
         <View style={{ marginTop: space.sm }}><NumberField label="Training capacity (troops per batch)" value={s.capacity ?? 0} onChange={(v) => set('capacity', v)} /></View>

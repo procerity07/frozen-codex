@@ -48,7 +48,9 @@ export function parseMessage(source: string): Draft {
   let ink: Ink = {};
   for (const part of source.replace(/\r\n?/g, '\n').split(/(<[^<>\n]*>)/g)) {
     if (!part) continue;
-    const open = part.startsWith('<') ? opening(part) : null;
+    // Only <word…> or </word> can be a tag: "<3", "< 100k" and "<->" are just text.
+    const tag = /^<\/?[a-z][^>]*>$/i.test(part);
+    const open = tag ? opening(part) : null;
     const close = /^<\/\s*(b|i|u|color|style|rotate|sub|sup)\s*>$/i.exec(part);
     if (open) {
       stack.push(open);
@@ -61,7 +63,7 @@ export function parseMessage(source: string): Draft {
       ink = inkNow();
     } else {
       const br = /^<br\s*\/?>$/i.test(part);
-      if (part.startsWith('<') && !br) throw Error('The game does not know the tag ' + part + '. Check the formatting guide.');
+      if (tag && !br) throw Error('The game does not know the tag ' + part + '. Check the formatting guide.');
       const text = br ? '\n' : part;
       out.text += text;
       for (let i = 0; i < text.length; i++) out.ink.push(ink);

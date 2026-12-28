@@ -5,7 +5,7 @@ import { buildCostOf, planCitadel, recommendUpgrades, type BuildBonuses } from '
 import { citadelLevels, buildingCosts } from '../src/data/seed/progression';
 import { trainingCost } from '../src/lib/training';
 import { canPublish } from '../src/lib/modifiers';
-import { formatMessage } from '../src/lib/submitFormat';
+import { formatMessage, NOTE_MAX, REQUEST_NOTE_MAX } from '../src/lib/submitFormat';
 import { validateBackup } from '../src/lib/backupSchema';
 import { DEVICE_KEYS, PROFILE_KEYS } from '../src/store/useAppStore';
 
@@ -96,6 +96,13 @@ t('send function message: new lines shown, old clients unchanged', () => {
   const c = formatMessage(f({ page: 'Build the Codex · x', request: 'citadel-35', activity: 'building', bonuses: 'active', recordedBonuses: 'cost −5%' })).content;
   assert.match(c, /\*\*Activity:\*\* building/); assert.match(c, /\*\*Bonuses:\*\* Bonuses were active/); assert.match(c, /Recorded bonuses \(shared by player\):\*\* cost −5%/);
   assert.doesNotMatch(formatMessage(f({ page: 'p', bonuses: 'weird' })).content, /Bonuses/);
+});
+t('a note that would be cut is refused, one at the limit is not', () => {
+  const f = (o: Record<string, string>) => formatMessage({ get: (k: string) => o[k] ?? null });
+  const lines = Array.from({ length: NOTE_MAX / 2 }, () => 'a').join('\r\n');
+  assert.equal(f({ page: 'p', note: lines }).tooLong, false); assert.equal(f({ page: 'p', note: 'a'.repeat(NOTE_MAX + 1) }).tooLong, true);
+  const full = { page: 'x'.repeat(120), request: 'x'.repeat(40), record: 'x'.repeat(100), category: 'Equipment', dataVersion: '186', activity: 'training', bonuses: 'active', recordedBonuses: 'x'.repeat(200), name: 'x'.repeat(40), version: '2026-12-28 649ed92 web' };
+  const r = f({ ...full, note: 'n'.repeat(REQUEST_NOTE_MAX) }); assert.equal(r.tooLong, false); assert.ok(r.content.endsWith('web'));
 });
 t('personal values never become publishable game data', () => {
   assert.equal(canPublish('verified'), true); assert.equal(canPublish('derived-accepted'), true);

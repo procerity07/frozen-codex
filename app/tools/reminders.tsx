@@ -136,7 +136,7 @@ export default function RemindersScreen() {
                 <Text style={type.caption}>{describeDays(r.days)} · {r.time} {r.zone === 'utc' ? 'UTC' : 'local'}</Text>
                 <Text style={[type.numberSmall, { marginTop: 4, color: next ? palette.cyan : palette.textMuted }]}>{next ? `in ${formatDuration(next.getTime() - now.getTime())}` : 'Off'}</Text>
               </View>
-              <Switch value={r.enabled} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text}
+              <Switch accessibilityLabel={r.title} value={r.enabled} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text}
                 onValueChange={(enabled) => { persist({ ...r, enabled }).catch(() => undefined); }} />
             </Row>
             <Row style={{ marginTop: space.sm, justifyContent: 'flex-end' }}>

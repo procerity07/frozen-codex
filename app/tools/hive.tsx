@@ -1230,7 +1230,7 @@ function SettingsSheet({ open, hive, onClose, onSave, onDelete, onImport, onGoTo
           <Text style={type.body}>Y goes up as you move down the plan</Text>
           <Text style={type.caption}>Check two castles in-game: if the lower one has the bigger Y, leave this on.</Text>
         </View>
-        <Switch value={hive.yDown} onValueChange={(yDown) => set({ yDown })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+        <Switch accessibilityLabel="Y goes up as you move down the plan" value={hive.yDown} onValueChange={(yDown) => set({ yDown })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
       </Row>
       <Row style={{ marginTop: space.sm }}>
         <NumberField label="Outpost territory (tiles wide)" min={2} max={40} value={hive.outpostTiles ?? DEFAULT_OUTPOST_TILES} onChange={(n) => set({ outpostTiles: Math.max(2, Math.min(40, n || DEFAULT_OUTPOST_TILES)) })} />

@@ -57,7 +57,7 @@ function Designer({ draftKey }: { draftKey: string }) {
   const [limits, setLimits] = useState<Partial<Record<Destination, string>>>({});
   const [values, setValues] = useState<Record<string, string>>({});
   const [custom, setCustom] = useState('');
-  const [spacedPick, setSpaced] = useState<boolean | null>(null);
+  const [spacedPick, setSpacedPick] = useState<Partial<Record<Destination, boolean>>>({});
   const [inputs, setInputs] = useState({ tag: '', time: '', target: '', extra: '' });
   const selection = useRef({ start: 0, end: 0 });
   const forwardDelete = useRef(false);
@@ -65,8 +65,8 @@ function Designer({ draftKey }: { draftKey: string }) {
     future = useRef<Draft[]>([]);
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const game = dest === 'Mail' || dest === 'Bulletin';
-  // Mail starts on the spaced form (<b >), as the Conquest planner's mail does; bulletins keep the plain one.
-  const spaced = spacedPick ?? dest === 'Mail';
+  // Chosen for each destination on its own. Mail starts on the spaced form (<b >), as the Conquest planner's mail does; bulletins keep the plain one.
+  const spaced = spacedPick[dest] ?? dest === 'Mail';
   const fields = [...new Set(d.text.match(/\{[A-Z][A-Z0-9_]{0,31}\}/g) ?? [])];
   // Tags typed straight into the message are read as formatting.
   let absorbed = d;
@@ -265,8 +265,9 @@ function Designer({ draftKey }: { draftKey: string }) {
           </Text>
           <Text style={type.body}>
             Select the words to style in Create, then pick a colour or a style. Clear style removes formatting
-            from the selection. You can also type these tags straight into the message. Bold, italic and underline
-            need the space inside the tag to show in the game. The preview is an approximation.
+            from the selection. You can also type these tags straight into the message. Mail is copied
+            with {'<b >'} and bulletins with {'<b>'}: if bold doesn't show in the game, tap the other form above the preview.
+            Italic and underline always have the space. The preview is an approximation.
           </Text>
           <Text noTranslate style={type.body}>
             {
@@ -436,7 +437,7 @@ function Designer({ draftKey }: { draftKey: string }) {
                       label={s}
                       active={spaced === !!i}
                       onPress={() => {
-                        setSpaced(!!i);
+                        setSpacedPick({ ...spacedPick, [dest]: !!i });
                         setStatus('');
                       }}
                     />

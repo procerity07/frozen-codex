@@ -35,7 +35,7 @@ function Editor({ initial, onSave, onCancel }: { initial?: CustomBonus; onSave: 
       {cost ? <ChipRow>{[undefined, ...COST_RESOURCES].map((r) => <Chip key={r ?? 'all'} label={r ?? 'All resources'} active={resource === r} onPress={() => setResource(r)} />)}</ChipRow> : null}
       <Row gap={space.sm} style={{ alignItems: 'center' }}>
         <Text style={[type.body, { flex: 1 }]}>Temporary (ends on its own)</Text>
-        <Switch value={temp} onValueChange={setTemp} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+        <Switch accessibilityLabel="Temporary (ends on its own)" value={temp} onValueChange={setTemp} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
       </Row>
       {temp ? <NumberField label="Lasts for" value={hours} onChange={setHours} suffix="h" max={24 * 365} /> : null}
       <Row gap={space.sm}>
@@ -101,7 +101,7 @@ function Bonuses() {
               <Text style={type.caption}>{CATEGORY[b.category].label}{b.expiresAt !== undefined ? (b.expiresAt > now ? ` · ${formatSeconds(Math.round((b.expiresAt - now) / 1000))} left` : ' · expired') : ''} · tap to edit</Text>
             </Pressable>
             <Badge label={b.expiresAt !== undefined ? 'Temporary' : 'Custom'} color={b.expiresAt !== undefined ? ORIGIN_COLOR.temporary : ORIGIN_COLOR.custom} />
-            <Switch value={b.enabled} onValueChange={(v) => setSettings({ ...settings, custom: settings.custom.map((x) => x.id === b.id ? { ...x, enabled: v } : x) })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+            <Switch accessibilityLabel={b.label} value={b.enabled} onValueChange={(v) => setSettings({ ...settings, custom: settings.custom.map((x) => x.id === b.id ? { ...x, enabled: v } : x) })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
             <Pressable onPress={() => setSettings({ ...settings, custom: settings.custom.filter((x) => x.id !== b.id) })} accessibilityLabel={`Remove ${b.label}`} hitSlop={8}><Trash2 size={16} color={palette.textMuted} /></Pressable>
           </Row>
         )) : <Text style={[type.caption, { paddingVertical: space.sm }]}>None yet.</Text>}

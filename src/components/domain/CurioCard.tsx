@@ -44,7 +44,7 @@ export function CurioCard({ hero }: { hero: Hero }) {
           <Text style={type.body}>I own it and it's equipped on {hero.name}</Text>
           <Text style={[type.caption, { color: equipped ? palette.success : palette.textSecondary }]}>{equipNote}</Text>
         </View>
-        <Switch value={equipped} disabled={!canEquip} onValueChange={(v) => set({ equipped: v })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+        <Switch accessibilityLabel={`I own it and it's equipped on ${hero.name}`} value={equipped} disabled={!canEquip} onValueChange={(v) => set({ equipped: v })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
       </Row>
       <Row style={{ flexWrap: 'wrap' }}>
         {curio ? <Chip label={curio.name} active={kind === 'exclusive'} onPress={() => set({ kind: 'exclusive' })} /> : null}

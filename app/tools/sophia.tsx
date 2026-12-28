@@ -36,6 +36,7 @@ export default function SophiaLookup() {
           <Search size={18} color={palette.cyan} />
           <TextInput
             ref={input}
+            accessibilityLabel="Search Sophia's Test"
             autoFocus
             value={q}
             onChangeText={setQ}

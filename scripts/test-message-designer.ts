@@ -96,3 +96,10 @@ assert.equal(code(edit(aa, 'A', { start: 1, end: 1 }, true)), '<b>A</b>');
 assert.ok(hasMassMention('@everyone!') && hasMassMention('Rally @here'));
 assert.ok(!hasMassMention('Meet @hereafter'));
 console.log('Boundary, grapheme, emphasis, selection and mention checks passed');
+
+// Ordinary text with < in it is text, not an unknown tag.
+for (const t of ['Rules:\n<3 to everyone', '< 100k troops: stay home', 'T10 <-> T11', 'power <5M']) {
+  for (const d of ['Mail', 'Bulletin'] as const) assert.equal(encode(parseMessage(t), d).replace(/<br>/g, '\n'), t);
+}
+assert.throws(() => parseMessage('<blink>x</blink>'));
+console.log('Text with < in it passed');

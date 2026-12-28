@@ -94,7 +94,7 @@ export function BonusPanel({ r, extra }: { r: Resolved; extra?: Resolved }) {
           {extra ? <><Text style={[type.caption, { marginTop: space.sm, color: palette.text }]}>Cost cuts</Text><Lines r={extra} sign="−" /></> : null}
           <Row gap={space.sm} style={{ alignItems: 'center', marginTop: space.sm }}>
             <Text style={[type.caption, { flex: 1 }]}>Use my recorded Lord Details totals (they replace the parts above that they already include)</Text>
-            <Switch value={settings.includeRecorded} onValueChange={(v) => setSettings({ ...settings, includeRecorded: v })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+            <Switch accessibilityLabel="Use my recorded Lord Details totals" value={settings.includeRecorded} onValueChange={(v) => setSettings({ ...settings, includeRecorded: v })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
           </Row>
           <Pressable onPress={() => router.push(`/tools/bonuses?cat=${r.category}` as Href)} accessibilityRole="link" style={{ marginTop: space.sm }}>
             <Text style={[type.body, { color: palette.cyan }]}>Add temporary or custom bonuses ›</Text>

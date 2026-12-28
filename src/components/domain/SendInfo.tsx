@@ -5,8 +5,9 @@ import { File as FsFile } from 'expo-file-system';
 import { ImagePlus, Send, X } from 'lucide-react-native';
 import { palette, radius, space, type } from '@/theme';
 import { Button, Field } from '@/components/ui';
-import { CURRENT_VERSION } from '@/services/appUpdate';
+import { VERSION_LABEL } from '@/services/appUpdate';
 import { getMeta } from '@/db/repo';
+import { NOTE_MAX, REQUEST_NOTE_MAX } from '@/lib/submitFormat';
 import { checkImage, MAX_SHOTS, submissionMeta, type CodexRequest } from '@/lib/codex';
 
 const ENDPOINT = 'https://frozen-codex.pages.dev/api/submit';
@@ -36,6 +37,8 @@ export function SendInfo({ page, onDone, request, bonus, prefix }: { page: strin
   const [name, setName] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [msg, setMsg] = useState('');
+  const room = Math.max(200, (request ? REQUEST_NOTE_MAX : NOTE_MAX) - (prefix ? prefix.length + 2 : 0));
+  const over = note.trim().length - room;
 
   const add = (incoming: Shot[]) => {
     const bad = incoming.map(checkImage).find(Boolean);
@@ -69,17 +72,18 @@ export function SendInfo({ page, onDone, request, bonus, prefix }: { page: strin
 
   const send = async () => {
     if (!files.length && !note.trim() && !prefix) { setState('error'); setMsg(request ? 'Add a screenshot first.' : 'Add a screenshot or a note first.'); return; }
+    if (over > 0) { setState('error'); setMsg(`Your note is ${over} characters too long. Shorten it, or send it in two parts.`); return; }
     setState('sending'); setMsg('');
     try {
       const fd = new FormData();
       if (request) {
-        const meta = submissionMeta(request, Number((await getMeta('ota_version').catch(() => null)) ?? 0), CURRENT_VERSION, Platform.OS, Date.now(), bonus);
+        const meta = submissionMeta(request, Number((await getMeta('ota_version').catch(() => null)) ?? 0), VERSION_LABEL, Platform.OS, Date.now(), bonus);
         for (const [k, v] of Object.entries(meta)) fd.append(k, v);
         if (name.trim()) fd.append('name', name.trim().slice(0, 40));
       } else {
-        fd.append('page', page); fd.append('version', `v${CURRENT_VERSION} ${Platform.OS}`);
+        fd.append('page', page); fd.append('version', `${VERSION_LABEL} ${Platform.OS}`);
       }
-      fd.append('note', prefix ? `${prefix}\n\n${note.trim()}`.trim().slice(0, 1500) : note.trim());
+      fd.append('note', prefix ? `${prefix}\n\n${note.trim()}`.trim() : note.trim());
       for (const f of files) {
         if (f.file) fd.append('files', f.file);
         // Phone app: Expo's fetch rejects React Native's { uri } file parts ("Unsupported FormDataPart
@@ -118,6 +122,7 @@ export function SendInfo({ page, onDone, request, bonus, prefix }: { page: strin
         ) : null}
       </ScrollView>
       <Field label="Note (optional)" value={note} onChangeText={setNote} multiline style={{ minHeight: 70, textAlignVertical: 'top' }} placeholder={request ? 'Anything that helps, e.g. which level this is' : 'e.g. Day 5 phases, or Lich Attack rank 4–10 is wrong'} />
+      {over > -200 ? <Text style={[type.caption, over > 0 ? { color: palette.danger } : null]}>{`${note.trim().length} of ${room} characters`}</Text> : null}
       {request ? <Field label="Your name for thanks (optional)" value={name} onChangeText={setName} placeholder="Leave empty to stay anonymous" /> : null}
       <Button icon={Send} label={state === 'sending' ? 'Sending…' : 'Send'} disabled={state === 'sending' || state === 'sent'} onPress={() => { void send(); }} />
       {msg ? <Text style={[type.caption, { color: state === 'error' ? palette.danger : palette.success }]}>{msg}</Text> : null}

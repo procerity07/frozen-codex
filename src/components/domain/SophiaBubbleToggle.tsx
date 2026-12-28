@@ -43,6 +43,7 @@ export function SophiaBubbleToggle() {
           <Text style={type.caption}>A small bubble over the game. Tap it, type 2–3 words, see the answer. Optional; off by default.</Text>
         </View>
         <Switch
+          accessibilityLabel="Floating quick search"
           value={on}
           onValueChange={(v) => { if (v) turnOn().catch(() => undefined); else { stopBubble(); setOn(false); } }}
           trackColor={{ true: palette.cyan, false: palette.border }}

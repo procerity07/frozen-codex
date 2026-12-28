@@ -3,7 +3,7 @@ import { WeekGrid } from '@/components/domain/WeekGrid';
 import { EventPoster } from '@/components/domain/EventPoster';
 import { useDesktop } from '@/lib/layout';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Bell, BellOff, Brain, Hourglass, ChevronDown, ChevronRight, Search, Star } from 'lucide-react-native';
 import type { EventCategory, GameEvent } from '@/types/game';
@@ -25,6 +25,8 @@ const VIEWS = ['This Week', 'Schedule', 'All Events'] as const;
 const CATS: EventCategory[] = ['Core Cycle', 'Weekly', 'Alliance', 'Cross-Realm War', 'Mini-Game', 'Recruitment & Seasonal'];
 
 export default function EventsScreen() {
+  // Three buttons side by side: on very small phones the words need the icons' room.
+  const tight = useWindowDimensions().width < 360;
   const [view, setView] = useState<(typeof VIEWS)[number]>('This Week');
   const params = useLocalSearchParams<{ view?: string }>();
   useEffect(() => {
@@ -36,9 +38,9 @@ export default function EventsScreen() {
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm }}>
         <Segmented options={VIEWS} value={view} onChange={setView} labels={{ 'This Week': 'Today', Schedule: 'Calendar' }} />
         <Row>
-          <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Brain} label="Sophia" onPress={() => router.push('/tools/sophia')} /></View>
-          <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Bell} label="Alarms" onPress={() => router.push('/tools/reminders')} /></View>
-          <View style={{ flex: 1 }}><Button compact variant="secondary" icon={Hourglass} label="Expiry" onPress={() => router.push('/tools/item-expiry')} /></View>
+          <View style={{ flex: 1 }}><Button compact variant="secondary" icon={tight ? undefined : Brain} label="Sophia" onPress={() => router.push('/tools/sophia')} /></View>
+          <View style={{ flex: 1 }}><Button compact variant="secondary" icon={tight ? undefined : Bell} label="Alarms" onPress={() => router.push('/tools/reminders')} /></View>
+          <View style={{ flex: 1 }}><Button compact variant="secondary" icon={tight ? undefined : Hourglass} label="Expiry" onPress={() => router.push('/tools/item-expiry')} /></View>
         </Row>
       </View>
       {view === 'This Week' ? <WeekOverview /> : view === 'Schedule' ? <CalendarView /> : <Registry />}

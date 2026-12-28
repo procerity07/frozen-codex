@@ -108,7 +108,7 @@ export function AllianceTimeCard({ ev }: { ev: GameEvent }) {
               <Text style={type.body}>{`Swaps between two times each ${runEvery(ev) === 1 ? 'week' : 'run'}`}</Text>
               <Text style={type.caption}>For alliances that alternate, {`e.g. 19:00 one ${runEvery(ev) === 1 ? 'week' : 'time'} and 21:00 the next.`}</Text>
             </View>
-            <Switch value={alternate} onValueChange={setAlternate} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+            <Switch accessibilityLabel={`Swaps between two times each ${runEvery(ev) === 1 ? 'week' : 'run'}`} value={alternate} onValueChange={setAlternate} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
           </Row>
           {alternate ? (
             <View style={{ marginTop: space.sm }}>

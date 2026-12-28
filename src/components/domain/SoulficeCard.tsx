@@ -42,7 +42,7 @@ export function SoulficeCard({ hero }: { hero: Hero }) {
             {hero.rarity < SOULFICE_EQUIP.stars ? `Needs a 5★+ hero at +3 and Lv. 300+. Shown for reference.` : !owned ? `Add ${hero.name} to My Heroes to track a Soulfice. Shown for reference.` : !canEquip ? `Needs ${hero.name} at 5★+, +3 and Lv. 300+ (now ${owned.stars}★ +${owned.enhancement}, Lv. ${owned.level}). Shown for reference.` : equipped ? 'Active for the whole account: works without the hero marching, and stacks with Soulfice on other heroes.' : 'Not equipped. Shown for reference.'}
           </Text>
         </View>
-        <Switch value={equipped} disabled={!canEquip} onValueChange={(v) => set({ equipped: v })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+        <Switch accessibilityLabel={`Soulfice equipped on ${hero.name}`} value={equipped} disabled={!canEquip} onValueChange={(v) => set({ equipped: v })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
       </Row>
 
       <Text style={[type.heading, { color: QUALITY_COLOR[quality] }]} noTranslate>{`${quality} ${kind} Soulfice +${enh}`}</Text>

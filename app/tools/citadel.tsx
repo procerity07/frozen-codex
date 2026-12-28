@@ -71,7 +71,7 @@ function CitadelPlanner() {
   // A plain function (not a component) so typing does not remount the input and close the keyboard.
   const boost = (k: 'civilSpeedPct' | 'builderGearPct' | 'vipPct' | 'institutePct' | 'costReductionPct', label: string, hint: string) => (
     <Row key={k} style={{ marginTop: space.sm, alignItems: 'flex-end' }}>
-      <Switch value={isOn(k)} onValueChange={() => toggle(k)} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+      <Switch accessibilityLabel={label} value={isOn(k)} onValueChange={() => toggle(k)} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
       <View style={{ flex: 1, opacity: isOn(k) ? 1 : 0.4 }}>
         <NumberField label={label} value={b[k] || 0} onChange={(n) => setB(k, n)} max={k === 'costReductionPct' ? 90 : 10000} decimal suffix="%" />
         <Text style={type.caption}>{hint}</Text>
@@ -109,7 +109,7 @@ function CitadelPlanner() {
             <Text style={type.body}>Include required buildings</Text>
             <Text style={type.caption}>Adds the Wall, War Hall and other upgrades each Citadel level needs.</Text>
           </View>
-          <Switch value={withBuildings} onValueChange={() => set({ skipBuildings: withBuildings })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+          <Switch accessibilityLabel="Include required buildings" value={withBuildings} onValueChange={() => set({ skipBuildings: withBuildings })} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
         </Row>
       </Card>
 
@@ -217,7 +217,7 @@ function CitadelPlanner() {
             <Text style={type.body}>Flat cut per upgrade</Text>
             <Text style={type.caption}>Heroes like William (Food/Wood) and Chloe (Stone/Iron) take a fixed amount off every upgrade.</Text>
           </View>
-          <Switch value={isOn('flatCut')} onValueChange={() => toggle('flatCut')} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+          <Switch accessibilityLabel="Flat cut per upgrade" value={isOn('flatCut')} onValueChange={() => toggle('flatCut')} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
         </Row>
         <View style={{ opacity: isOn('flatCut') ? 1 : 0.4 }}>
           <Row style={{ marginTop: space.sm }}>

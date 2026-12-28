@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Link, router, usePathname, type Href } from 'expo-router';
-import Constants from 'expo-constants';
 import { CalendarDays, Castle, Crown, Download, Heart, House, LayoutGrid, MessagesSquare, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ProfileSwitcher } from '@/components/domain/ProfileSwitcher';
 import { AvatarPicker, ProfileAvatar } from '@/components/domain/ProfileAvatar';
 import type { LucideIcon } from 'lucide-react-native';
+import { VERSION_LABEL } from '@/services/appUpdate';
 import { DISCORD_URL } from './DiscordLink';
 import { useAppStore } from '@/store/useAppStore';
 import { DEFAULT_FAVOURITES, findTool } from '@/lib/toolCatalog';
@@ -108,7 +108,7 @@ export function DesktopSidebar({ compact }: { compact: boolean }) {
             {compact ? null : <Text style={type.bodySecondary}>Support on Ko-fi</Text>}
           </Pressable>
           <CollapseButton compact={compact} />
-          {compact ? null : <Text style={[type.caption, { paddingHorizontal: space.md, marginTop: 4 }]}>{`Version ${Constants.expoConfig?.version ?? ''} · Fan-made`}</Text>}
+          {compact ? null : <Text style={[type.caption, { paddingHorizontal: space.md, marginTop: 4 }]}>{`Version ${VERSION_LABEL} · Fan-made`}</Text>}
         </View>
       </ScrollView>
     </View>

@@ -154,7 +154,7 @@ export function submissionMeta(r: CodexRequest, dataVersion: number, appVersion:
     record: r.records.join(', ').slice(0, 200),
     category: r.category,
     dataVersion: String(dataVersion),
-    version: `v${appVersion} ${platform}`.slice(0, 30),
+    version: `${appVersion} ${platform}`.slice(0, 30),
     date: new Date(now).toISOString(),
   };
 }

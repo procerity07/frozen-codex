@@ -25,9 +25,10 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   let form: FormData;
   try { form = await request.formData(); } catch { return json(400, { error: 'Could not read the upload.' }); }
   if (String(form.get('website') ?? '')) return json(200, { ok: true }); // honeypot for bots
-  const { page, note, content } = formatMessage(form);
+  const { page, note, content, tooLong } = formatMessage(form);
   const files = form.getAll('files').filter((f): f is File => typeof f !== 'string').slice(0, MAX_FILES);
   if (!note.trim() && !files.length) return json(400, { error: 'Add a screenshot or a note.' });
+  if (tooLong) return json(413, { error: 'Your note is too long. Shorten it, or send it in two parts.' });
   for (const f of files) {
     if (f.size > MAX_FILE) return json(413, { error: `${f.name} is too large (max 8 MB).` });
     if (!/^image\/(png|jpe?g|webp)$/.test(f.type)) return json(415, { error: `${f.name} is not an image.` });

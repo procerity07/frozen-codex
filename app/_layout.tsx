@@ -2,7 +2,7 @@ import '@/lib/webAlert';
 import { useEffect, useState } from 'react';
 import { startAutoSync } from '@/services/deviceSync';
 import { ActivityIndicator, AppState, Image, Platform, Pressable, Text, UIManager, View } from 'react-native';
-import { Stack, router, usePathname } from 'expo-router';
+import { Stack, router, useNavigationContainerRef, usePathname } from 'expo-router';
 import * as Font from 'expo-font';
 import { Cinzel_700Bold } from '@expo-google-fonts/cinzel/700Bold';
 import { StatusBar } from 'expo-status-bar';
@@ -84,9 +84,21 @@ function HomeButton() {
 const ALARM_REFRESH_EVERY_MS = 24 * 60 * 60 * 1000;
 
 /** Notes each tool screen opened, for "Continue where you left off" on Home. */
-function RecentToolTracker() {
+function RecentToolTracker({ ready }: { ready: boolean }) {
   const path = usePathname();
   useEffect(() => { useRecentTools.getState().note(path); }, [path]);
+  // Website: the browser tab and screen readers get each page's own title.
+  const nav = useNavigationContainerRef();
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const show = () => {
+      const t = nav.isReady() ? (nav.getCurrentOptions() as { title?: unknown } | null | undefined)?.title : undefined;
+      document.title = typeof t === 'string' && t ? `${t} · Frozen Codex` : 'Frozen Codex';
+    };
+    // The router doesn't say when a page sets its title (a hero's name comes from the database), so look a few times.
+    const timers = [0, 150, 600, 2000, 5000].map((ms) => setTimeout(show, ms));
+    return () => timers.forEach(clearTimeout);
+  }, [nav, path, ready]);
   // Website: Ctrl+K (Cmd+K on Mac) opens search from anywhere.
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
@@ -190,7 +202,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <View style={{ flex: 1, paddingBottom: keyboard }}>
         <StatusBar style="light" />
-        <RecentToolTracker />
+        <RecentToolTracker ready={state === 'ready'} />
         {state === 'ready' ? (
           <Stack
             screenOptions={{

@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import { needsNewApk, parseRelease, type ReleaseInfo } from '@/lib/appUpdate';
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { releaseRepo?: string };
@@ -6,6 +7,8 @@ export const RELEASE_REPO = extra.releaseRepo ?? 'procerity07/frozen-codex';
 
 /** Version baked into this APK by the build workflow (falls back to app.json's version). */
 export const CURRENT_VERSION: string = Constants.expoConfig?.version ?? '0.0.0';
+/** What to show and report: the app's number, or on the website the day and commit it was built from (see scripts/web-postbuild.js). */
+export const VERSION_LABEL: string = Platform.OS === 'web' ? (globalThis as { __fcBuild?: string }).__fcBuild || 'website' : `v${CURRENT_VERSION}`;
 
 export type UpdateCheck =
   | { status: 'update'; release: ReleaseInfo }

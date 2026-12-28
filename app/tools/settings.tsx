@@ -20,7 +20,7 @@ import { clearRecovery, exportProfile, exportRoster, importProfile, importRoster
 import { ensurePermission, refreshAlarms, scheduleDailyReset } from '@/services/notifications';
 import { SmartReminders } from '@/components/domain/SmartReminders';
 import { SEED_VERSION } from '@/data/seed';
-import { checkForAppUpdate, CURRENT_VERSION, type UpdateCheck } from '@/services/appUpdate';
+import { checkForAppUpdate, CURRENT_VERSION, VERSION_LABEL, type UpdateCheck } from '@/services/appUpdate';
 import { openDownload } from '@/components/domain/UpdateBanner';
 import { hasWhatsNew, WhatsNewSheet } from '@/components/domain/Dashboard';
 import { FeedbackCard } from '@/components/domain/FeedbackCard';
@@ -148,6 +148,7 @@ export default function SettingsScreen() {
             <Text style={type.caption}>{s.alarmLeadMinutes} min before 00:00 UTC</Text>
           </View>
           <Switch
+            accessibilityLabel="Daily reset reminder"
             value={resetAlarm}
             trackColor={{ true: palette.cyan, false: palette.border }}
             thumbColor={palette.text}
@@ -172,7 +173,7 @@ export default function SettingsScreen() {
             <Text style={type.body}>Show hero portraits</Text>
             <Text style={type.caption}>Show hero pictures. Turn off to show initials in small hero slots instead.</Text>
           </View>
-          <Switch value={s.showPortraits} onValueChange={s.setShowPortraits} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
+          <Switch accessibilityLabel="Show hero portraits" value={s.showPortraits} onValueChange={s.setShowPortraits} trackColor={{ true: palette.cyan, false: palette.border }} thumbColor={palette.text} />
         </Row>
       </Card>
       <Card>
@@ -391,7 +392,7 @@ export default function SettingsScreen() {
       ) : null}
 
       <Text style={[type.caption, { textAlign: 'center', marginTop: space.xl }]}>
-        Frozen Codex {Constants.expoConfig?.version ?? ''} · Unofficial fan companion, not affiliated with 37GAMES.
+        Frozen Codex {VERSION_LABEL} · Unofficial fan companion, not affiliated with 37GAMES.
       </Text>
       <Text style={[type.caption, { textAlign: 'center', marginTop: space.xs }]}>
         Hero portraits and Codex artwork are unofficial AI-assisted interpretations of player-supplied game screenshots. They may differ from the original artwork.

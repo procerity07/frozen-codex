@@ -4,7 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Bug, Copy, Flag, Lightbulb, MessageSquare } from 'lucide-react-native';
 import { palette, space, type } from '@/theme';
 import { BottomSheet, Button, Card, Field, Row, SectionHeader, Segmented } from '@/components/ui';
-import { CURRENT_VERSION, RELEASE_REPO } from '@/services/appUpdate';
+import { VERSION_LABEL, RELEASE_REPO } from '@/services/appUpdate';
 import { SendInfo } from '@/components/domain/SendInfo';
 
 type Kind = 'Suggestion' | 'Problem' | 'Wrong data';
@@ -21,7 +21,7 @@ export function FeedbackCard({ initialKind = 'Suggestion', subject, bare }: { in
     '---',
     `Type: ${kind}`,
     ...(subject ? [`Page: ${subject}`] : []),
-    `App version: v${CURRENT_VERSION}`,
+    `App version: ${VERSION_LABEL}`,
     `Device: ${Platform.OS} ${String(Platform.Version)}`,
   ].join('\n');
   const heading = () => `[${kind}] ${title.trim() || details.trim().slice(0, 60) || 'Feedback'}`;
