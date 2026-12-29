@@ -62,6 +62,9 @@ export const armsRaceDayPhases: Record<number, PhaseReward[]> = {
     { phase: 6, points: 300000, reward: '100 1★ Totem Essence, 10x 5,000 Stone, 4x 2,500 Iron' },
     { phase: 7, points: 450000, reward: '10x 20,000 Dragon EXP, 40x 500 Dragon Civil Pts, 10x 5,000 Stone, 4x 2,500 Iron' },
     { phase: 8, points: 625000, reward: '500 Diamonds, 10x 20,000 Dragon EXP, 40x 500 Dragon Military Pts, 10x 5,000 Stone, 4x 2,500 Iron' },
+    // Phases 9 and 10: community wiki.
+    { phase: 9, points: 1000000, reward: '30 Rune Energy Spinel, 100 1★ Rune Essence, 10x 5,000 Stone, 4x 2,500 Iron' },
+    { phase: 10, points: 1250000, reward: '2,000 Diamonds, Research Speed +30%, 24h Speedup, 10x 5,000 Stone, 4x 2,500 Iron' },
   ],
 };
 

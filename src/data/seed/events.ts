@@ -1,3 +1,4 @@
+import { EVENT_REWARD_TABLES } from './eventRewardTables';
 import type { CycleWeek, EventCategory, GameEvent, Weekday, Confidence } from '@/types/game';
 
 type E = Omit<GameEvent, 'id' | 'confidence' | 'startUtc' | 'durationHours' | 'featuredHeroes' | 'currencies' | 'tips' | 'rewards'> & {
@@ -14,6 +15,27 @@ const WEEK: Weekday[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const C = (c: EventCategory) => c;
 const W = (w: CycleWeek) => w;
 
+/** Arms Race point tables, day by day. The daily races ("Hero Upgrade (Event)" and so on) show their own day from here. */
+const ARMS_RACE_RULES = [
+  'Day 1 Hero Upgrade points: 5★ hero shard 20,000 · 4★ hero shard 8,000 · 3★ hero shard 2,000 · 2★ hero shard 500 (Omni Hero Shards, shards from regular 3★–5★ hero cards and shards from recruiting all count) · T1 Bond Gift 75 · T2 Bond Gift 375 · T3 Bond Gift 750 · T4 Bond Gift 9,375 · T5 Bond Gift 18,750',
+  'Day 1, no points for: Mythic Hero Choice Cards · Realm Cards · Hero Plaza exchanges',
+  'Day 2 Development points: Build Speedup per minute 15 · Research Speedup per minute 15 · Training Speedup per minute 15',
+  'Day 2 Rune points: 1★ Rune Essence 100 · Rune Energy Spinel 1,000 · Rune Energy Crystal 5,000 · Troop Rune Essence 100 · Troop Rune Energy Spinel 1,000 · Troop Rune Energy Crystal 3,000 · 3★ Rune 5,000 · 4★ Rune 50,000 · 5★ Rune 200,000 · Runic Arcane Core 50,000 · Troop Runic Arcane Core 50,000 · Rune Energy Stone 1,000 · Rune scrolls (Titan Curse, Star Scourge, Wind Breaker, Fortress Curse) 7,500,000',
+  'Day 2, no points for: Ascending runes · Salvaging runes for enhance materials',
+  'Day 3 Enhance Gear points: 1★ Gear Essence 100 · Gear Energy Spinel 1,000 · Gear Energy Crystal 5,000 · 3★ Combat Gear 30,000 · 4★ Combat Gear 150,000 · 5★ Combat Gear 500,000 · Gear Arcane Core 50,000 · Gear Energy Stone 1,000 · Gear Guardian Stone 10,000 · Gear rune scrolls (Wild Song, Barrier, Sighing, Mistwhisper, Thorn, Tracing Gale) 7,500,000 · Lucky Coin 20,000',
+  'Day 3 Forbidden Treasures points: 3★ Treasure 2,000 · 4★ Treasure 5,000 · 5★ Treasure 10,000 · 6★ Treasure 200,000 · 7★ Treasure 300,000 · Lucky Coin 20,000',
+  'Day 3, no points for: Ascending gear · Salvaging gear for enhance materials',
+  'Day 4 Dragon & Totem points: 100 Dragon Civil Pts 40 · 100 Dragon Military Pts 40 · 100 Adv. Dragon Military Pts 120 · 1★ Totem Essence 100 · Totem Energy Spinel 1,000 · Totem Energy Crystal 5,000 · 3★ Totem 15,000 · 4★ Totem 60,000 · 5★ Totem 300,000 · Totem Arcane Core 50,000 · Totem Energy Stone 1,000 · Totem spell scrolls (Bear Warlord, Eagle Skydome, Wolf Torrent) 7,500,000 · Lucky Coin 20,000',
+  'Day 4, no points for: Ascending totems · Salvaging totems for enhance materials',
+  'Day 5 Draconic Stone points: Common Draconic Stone 20,000 · Uncommon 100,000 · Superb 400,000 · Epic 1,000,000 · Legendary 2,000,000 · Common Draconic Stone Shard 200 · Uncommon Shard 1,000 · Superb Shard 4,000 · Epic Shard 10,000 · Legendary Shard 20,000 · Draconic Holy Water 100 · Dragon Language Energy Stone 2,000',
+  'Day 5 Glory and coin points: Mark of Glory 600 · Holy Emblem 3,000 · Lucky Coin 20,000',
+  'Day 5, no points for: Salvaging for enhance materials',
+  'Week plan: Day 1 Hero Upgrade · Day 2 Development and Rune & Holystone · Day 3 Enhance Gear (with Forbidden Treasures) · Day 4 Dragon Points & Totem · Day 5 Draconic Stone & Glory · Days 6–7 Consume Diamond',
+  'Rank rewards scale with how many times the event has run on your realm.',
+];
+/** One day's point tables, without the "Day N" in front. */
+const armsRaceDay = (starts: string[]) => ARMS_RACE_RULES.filter((r) => starts.some((x) => r.startsWith(x))).map((r) => r.replace(/^Day \d,? /, '').replace(/^no /, 'No '));
+
 const baseEvents: GameEvent[] = [
   // ---------------- A. Core 7-day alternating cycles ----------------
   ev({
@@ -27,29 +49,13 @@ const baseEvents: GameEvent[] = [
   ev({
     name: 'Arms Race', category: C('Core Cycle'), cadence: 'Bi-weekly (Arms Race Week)', cycleWeek: W('Arms Race'), days: WEEK,
     summary: 'Daily-themed personal race in the opposite week to Ace Lord. Each day has its own points and phases; the daily rank rewards are the only source of Ace Hero cards.',
-    rules: [
-      'Day 1 Hero Upgrade points: 5★ hero shard 20,000 · 4★ hero shard 8,000 · 3★ hero shard 2,000 · 2★ hero shard 500 (Omni Hero Shards, shards from regular 3★–5★ hero cards and shards from recruiting all count) · T1 Bond Gift 75 · T2 Bond Gift 375 · T3 Bond Gift 750 · T4 Bond Gift 9,375 · T5 Bond Gift 18,750',
-      'Day 1, no points for: Mythic Hero Choice Cards · Realm Cards · Hero Plaza exchanges',
-      'Day 2 Development points: Build Speedup per minute 15 · Research Speedup per minute 15 · Training Speedup per minute 15',
-      'Day 2 Rune points: 1★ Rune Essence 100 · Rune Energy Spinel 1,000 · Rune Energy Crystal 5,000 · Troop Rune Essence 100 · Troop Rune Energy Spinel 1,000 · Troop Rune Energy Crystal 3,000 · 3★ Rune 5,000 · 4★ Rune 50,000 · 5★ Rune 200,000 · Runic Arcane Core 50,000 · Troop Runic Arcane Core 50,000 · Rune Energy Stone 1,000 · Rune scrolls (Titan Curse, Star Scourge, Wind Breaker, Fortress Curse) 7,500,000',
-      'Day 2, no points for: Ascending runes · Salvaging runes for enhance materials',
-      'Day 3 Enhance Gear points: 1★ Gear Essence 100 · Gear Energy Spinel 1,000 · Gear Energy Crystal 5,000 · 3★ Combat Gear 30,000 · 4★ Combat Gear 150,000 · 5★ Combat Gear 500,000 · Gear Arcane Core 50,000 · Gear Energy Stone 1,000 · Gear Guardian Stone 10,000 · Gear rune scrolls (Wild Song, Barrier, Sighing, Mistwhisper, Thorn, Tracing Gale) 7,500,000 · Lucky Coin 20,000',
-      'Day 3 Forbidden Treasures points: 3★ Treasure 2,000 · 4★ Treasure 5,000 · 5★ Treasure 10,000 · 6★ Treasure 200,000 · 7★ Treasure 300,000 · Lucky Coin 20,000',
-      'Day 3, no points for: Ascending gear · Salvaging gear for enhance materials',
-      'Day 4 Dragon & Totem points: 100 Dragon Civil Pts 40 · 100 Dragon Military Pts 40 · 100 Adv. Dragon Military Pts 120 · 1★ Totem Essence 100 · Totem Energy Spinel 1,000 · Totem Energy Crystal 5,000 · 3★ Totem 15,000 · 4★ Totem 60,000 · 5★ Totem 300,000 · Totem Arcane Core 50,000 · Totem Energy Stone 1,000 · Totem spell scrolls (Bear Warlord, Eagle Skydome, Wolf Torrent) 7,500,000 · Lucky Coin 20,000',
-      'Day 4, no points for: Ascending totems · Salvaging totems for enhance materials',
-      'Day 5 Draconic Stone points: Common Draconic Stone 20,000 · Uncommon 100,000 · Superb 400,000 · Epic 1,000,000 · Legendary 2,000,000 · Common Draconic Stone Shard 200 · Uncommon Shard 1,000 · Superb Shard 4,000 · Epic Shard 10,000 · Legendary Shard 20,000 · Draconic Holy Water 100 · Dragon Language Energy Stone 2,000',
-      'Day 5 Glory and coin points: Mark of Glory 600 · Holy Emblem 3,000 · Lucky Coin 20,000',
-      'Day 5, no points for: Salvaging for enhance materials',
-      'Week plan: Day 1 Hero Upgrade · Day 2 Development and Rune & Holystone · Day 3 Enhance Gear (with Forbidden Treasures) · Day 4 Dragon Points & Totem · Day 5 Draconic Stone & Glory · Days 6–7 Consume Diamond',
-      'Rank rewards scale with how many times the event has run on your realm.',
-    ],
+    rules: ARMS_RACE_RULES,
     rewards: ['Ace Hero Choice Cards (from daily rank rewards)', 'Card pool: Apan, Norris, Patty, Angelita (realms over 22 weeks)'],
     rewardGroups: [
       {
-        title: 'Day 1 · Hero Upgrade', summary: 'All 8 phases at 625,000 · rank rewards need 1,250,000',
+        title: 'Day 1 · Hero Upgrade', summary: 'All 10 phases at 1,250,000 · rank rewards need 1,250,000',
         lines: [
-          'Phases: 12,000 points 1 Blitz Pass, 50 1★ Rune Essence, 10K Food ×10, 10K Wood ×10 · 24,000 points same as phase 1 · 44,000 points same as phase 1 · 60,000 points 150 1★ Rune Essence, 10K Food ×10, 10K Wood ×10 · 150,000 points 200 Diamonds, 100 1★ Gear Essence, 5,000 Stone ×10, 2,500 Iron ×4 · 300,000 points 100 1★ Totem Essence, 5,000 Stone ×10, 2,500 Iron ×4 · 450,000 points 20K Dragon EXP ×10, 500 Dragon Civil Pts ×40, Stone, Iron · 625,000 points 500 Diamonds, 20K Dragon EXP ×10, 500 Dragon Military Pts ×40, Stone, Iron',
+          'Phases: 12,000 points 1 Blitz Pass, 50 1★ Rune Essence, 10K Food ×10, 10K Wood ×10 · 24,000 points same as phase 1 · 44,000 points same as phase 1 · 60,000 points 150 1★ Rune Essence, 10K Food ×10, 10K Wood ×10 · 150,000 points 200 Diamonds, 100 1★ Gear Essence, 5,000 Stone ×10, 2,500 Iron ×4 · 300,000 points 100 1★ Totem Essence, 5,000 Stone ×10, 2,500 Iron ×4 · 450,000 points 20K Dragon EXP ×10, 500 Dragon Civil Pts ×40, Stone, Iron · 625,000 points 500 Diamonds, 20K Dragon EXP ×10, 500 Dragon Military Pts ×40, Stone, Iron · 1,000,000 points 30 Rune Energy Spinel, 100 1★ Rune Essence, 5,000 Stone ×10, 2,500 Iron ×4 · 1,250,000 points 2,000 Diamonds, Research Speed +30%, 24h Speedup, Stone, Iron (phases 9 and 10 from the wiki)',
           'Rank rewards (need 1,250,000 points): No.Top 1%: 15 cards, 5 EXP Potions, 8 speedups, 5 Food, 5 Wood · No.Top 2%: 12 cards, 3 potions, 6 speedups, 2 Food, 2 Wood · No.Top 5%: 10 cards, 3 potions, 4 speedups · No.Top 10%: 8 cards, 3 potions, 2 speedups · No.Top 30%: 6 cards, 1 potion, 2 speedups · No.Top 50%: 4 cards, 1 potion, 1 speedup · No.Top 75%: 3 cards, 1 potion, 1 speedup · No.Last 25%: 2 cards, 1 potion, 1 speedup',
           'Cards are Ace Hero I cards (Apan or Norris shard this week). Potions are 10K EXP Potions, speedups are 60m, Food and Wood are 150K packs.',
         ],
@@ -99,24 +105,43 @@ const baseEvents: GameEvent[] = [
     tips: ['Save hero shards and Bond Gifts for Day 1: a single 5★ hero shard is worth 20,000 points, whether it is an Omni Hero Shard or comes from a regular 5★ hero card or recruiting.', 'Day 2 runs two races at once: Development (every minute of build, research or training speedup = 15 points) and Rune (rune materials; a rune scroll alone finishes it). Gathering and Alliance Defense also run today.', 'Days 6–7 are diamond spending only: buy what you need in the Diamond Shop then, not earlier.', 'Aim for the top % ranks each day: they are the only way to get Ace Hero cards.'],
   }),
   ...[
-    ['Hero Upgrade (Event)', 'Points for hero EXP, enhancement and star-ups.'],
-    ['Development (Event)', 'Points for construction and research power gain.'],
-    ['Enhance Gear (Event)', 'Points for Gear Essence spent on enhancement.'],
-    ['Rune & Holystone (Event)', 'Points for obtaining rune/holystone essences, spinels and crystals.'],
-    ['Dragon Points & Totem (Event)', 'Points for Dragon EXP and Totem materials.'],
-    ['Draconic Stone & Glory (Event)', 'Points for Draconic Stone EXP and Marks of Glory.'],
+    ['Hero Upgrade (Event)', 'Monday of Arms Race week: points for hero shards and Bond Gifts. 10 phases up to 1,250,000.'],
+    ['Development (Event)', 'Tuesday of Arms Race week: points for building, research and training speedups. 10 phases up to 750,000.'],
+    ['Enhance Gear (Event)', 'Wednesday of Arms Race week: points for getting gear and gear materials. 10 phases up to 1,000,000.'],
+    ['Rune & Holystone (Event)', 'Tuesday of Arms Race week: points for getting runes and rune materials. Now shown in-game as Rune. 10 phases up to 1,000,000.'],
+    ['Dragon Points & Totem (Event)', 'Thursday of Arms Race week: points for dragon points, totems and totem materials. 10 phases up to 1,000,000.'],
+    ['Draconic Stone & Glory (Event)', 'Friday of Arms Race week: points for Draconic Stones, Marks of Glory and Holy Emblems. 10 phases up to 1,000,000.'],
     ['Curio (Event)', 'Points for Curio Spinels and Curio Crystals spent.'],
-    ['Consume Diamond (Event)', 'Points per diamond spent.'],
-    ['Dragon Crystal', 'Points for Dragon Crystal acquisition and use.'],
-    ['Royal Treasure', 'Sub-event chest track tied to cycle participation.'],
+    ['Consume Diamond (Event)', 'Saturday and Sunday of Arms Race week: 1 point per Diamond spent. 10 phases up to 56,250.'],
+    ['Dragon Crystal', 'Saturday of Arms Race week: points for getting Dragon Crystals.'],
+    ['Royal Treasure', 'Saturday of Ace Lord week: points for getting treasures.'],
   ].map(([name, summary]) => {
     // Wiki Events page: Consume Diamond usually runs Sat–Sun in Arms Race weeks; Curio usually runs Tuesday in Ace Lord weeks.
     const known: Record<string, Pick<GameEvent, 'days' | 'cycleWeek' | 'cadence'>> = {
+      'Hero Upgrade (Event)': { days: ['Mon'], cycleWeek: 'Arms Race', cadence: 'Monday in Arms Race weeks' },
+      'Development (Event)': { days: ['Tue'], cycleWeek: 'Arms Race', cadence: 'Tuesday in Arms Race weeks' },
+      'Rune & Holystone (Event)': { days: ['Tue'], cycleWeek: 'Arms Race', cadence: 'Tuesday in Arms Race weeks' },
+      'Enhance Gear (Event)': { days: ['Wed'], cycleWeek: 'Arms Race', cadence: 'Wednesday in Arms Race weeks' },
+      'Dragon Points & Totem (Event)': { days: ['Thu'], cycleWeek: 'Arms Race', cadence: 'Thursday in Arms Race weeks' },
+      'Draconic Stone & Glory (Event)': { days: ['Fri'], cycleWeek: 'Arms Race', cadence: 'Friday in Arms Race weeks' },
       'Consume Diamond (Event)': { days: ['Sat', 'Sun'], cycleWeek: 'Arms Race', cadence: 'Usually Sat–Sun in Arms Race weeks' },
+      'Dragon Crystal': { days: ['Sat'], cycleWeek: 'Arms Race', cadence: 'Usually Saturday in Arms Race weeks' },
+      'Royal Treasure': { days: ['Sat'], cycleWeek: 'Ace Lord', cadence: 'Usually Saturday in Ace Lord weeks' },
       'Curio (Event)': { days: ['Tue'], cycleWeek: 'Ace Lord', cadence: 'Usually Tuesday in Ace Lord weeks' },
     };
     // In-game point tables (screenshots 2026-11-24).
+    const oneDay = 'One day only, 00:00–24:00 UTC. It is that day’s race inside Arms Race.';
+    const ranks = 'Three reward tracks: phases for your own points, a personal rank, and a rank for your realm.';
     const extra: Record<string, Partial<E>> = {
+      'Hero Upgrade (Event)': { rules: [oneDay, ...armsRaceDay(['Day 1']), ranks], tips: ['Save hero shards and Bond Gifts for this Monday.'] },
+      'Development (Event)': { rules: [oneDay, ...armsRaceDay(['Day 2 Development']), 'Citadel Lv. 30+ points: Astronomy Tome 10,000 · Glory Codex 20,000', ranks], tips: ['Every minute of build, research or training speedup is 15 points, so a 60m Speedup is 900.', 'Rune runs on the same day.'] },
+      'Rune & Holystone (Event)': { rules: [oneDay, ...armsRaceDay(['Day 2 Rune', 'Day 2, no points']), ranks], tips: ['Get rune materials on this day; Development runs at the same time.'] },
+      'Enhance Gear (Event)': { rules: [oneDay, ...armsRaceDay(['Day 3 Enhance', 'Day 3, no points']), ranks], tips: ['Open saved gear chests and gear materials on this day. Forbidden Treasures runs at the same time.'] },
+      'Dragon Points & Totem (Event)': { rules: [oneDay, ...armsRaceDay(['Day 4']), ranks], tips: ['Open saved totem chests and dragon point items on this day.'] },
+      'Draconic Stone & Glory (Event)': { rules: [oneDay, ...armsRaceDay(['Day 5']), ranks], tips: ['Open saved Draconic Stones, Marks of Glory and Holy Emblems on this day.'] },
+      'Consume Diamond (Event)': { rules: ['One race across Saturday and Sunday. It is the Days 6–7 race inside Arms Race.', 'Points: 1 Diamond spent 1 · 1 Diamond spent at the Auction House 0', ranks], tips: ['Every other time the Diamond Redeem Shop is open too, and Diamonds spent there count.'] },
+      'Dragon Crystal': { rules: ['One day only, usually Saturday of Arms Race week.', 'Points: 1★ Dragon Crystal 1,000 · 2★ Dragon Crystal 8,000 · 3★ Dragon Crystal 64,000 · 4★ Dragon Crystal 512,000 (values from other events that count Dragon Crystals)', 'Fusing Dragon Crystals gives nothing: only new ones count.', 'The phase and rank tables for this event are not recorded yet. A screenshot would fill them in.'], tips: ['Save Dragon Crystal chests for this day.'] },
+      'Royal Treasure': { rules: ['One day only, usually Saturday of Ace Lord week.', 'Points: 3★ Treasure 2,000 · 4★ Treasure 5,000 · 5★ Treasure 10,000 · 6★ Treasure 200,000 · 7★ Treasure 300,000 (values from Forbidden Treasures)', 'The phase and rank tables for this event are not recorded yet. A screenshot would fill them in.'], tips: ['Save treasure chests for this day.'] },
       'Curio (Event)': {
         summary: 'Points for obtaining Curio materials and crafting Curios. Phases at 12,000 / 24,000 / 44,000 / 60,000 / 120,000 / 240,000 points.',
         rules: [
@@ -154,8 +179,26 @@ const baseEvents: GameEvent[] = [
     rewards: ['Lylia shards'], featuredHeroes: ['lylia'],
     tips: ['Can count for 2 events: a window whose theme matches the Ace Lord day theme may score in both. Check each event before spending.'],
   }),
-  ev({ name: 'Ancient Prologue Arms Race', category: C('Weekly'), cadence: 'Bi-weekly Thu (Ace Lord Week)', cycleWeek: W('Ace Lord'), days: ['Thu'], summary: 'Single-day race: acquire Holystone materials and Lucky Star Coins.', rules: ['Points from acquiring Holystone materials and obtaining Lucky Star Coins (in-game).', 'Phases: 8,640 / 17,280 / 31,680 / 43,200 (scroll + 3x 60m speedups + 10x 10K Food + 10x 10K Wood each) / 108,000 / 216,000 / 324,000 / 450,000 / 720,000 / 900,000.', 'Phase 5: 200 Diamonds, 20 Dragon EXP, 3x 30m speedups, stone and iron. Phase 6: 2 red hero cards, 10x 20K Food, 40 Dragon Military Pts 500-pt items. Phase 7: 3 red cards, 40 Dragon Civil 500-pt items. Phase 8: 500 Diamonds, 100 1★ Totem Essence. Phase 9: 5 red cards, 2x 10K Hero EXP books. Phase 10: 2,000 Diamonds, 30% boost, 24h speedup.', 'Personal rank needs 900,000+ points; rank 1 gets 30 Ace Hero I cards (choose an Ace Hero shard, e.g. Apan or Norris), 20 potions, 30x 60m, resources.'], rewards: ['Ace Hero I cards', 'Diamonds', 'Dragon Military Pts and Civil points', 'Holystone and essences'] }),
-  ev({ name: 'Forbidden Treasures Arms Race', category: C('Weekly'), cadence: 'Bi-weekly Wed (Arms Race Week)', cycleWeek: W('Arms Race'), days: ['Wed'], summary: 'Gear enhancement race paired with Arms Race Day 3.', rules: ['Gear Essence spent scores; overlaps Arms Race Day 3.'], rewards: ['Gear Essence', 'Gear Energy Spinels'] }),
+  ev({ name: 'Ancient Prologue Arms Race', category: C('Weekly'), cadence: 'Bi-weekly Thu (Ace Lord Week)', cycleWeek: W('Ace Lord'), days: ['Thu'], summary: 'Single-day race: acquire Holystone materials and Lucky Star Coins.', rules: [
+      'One day only, Thursday of Ace Lord week.',
+      'Points from acquiring Holystone materials and obtaining Lucky Star Coins (in-game).',
+      'Dragon Crystal points (wiki): 1★ Dragon Crystal 1,000 · 2★ Dragon Crystal 8,000 · 3★ Dragon Crystal 64,000 · 4★ Dragon Crystal 512,000',
+      'Holystone points (wiki): 1★ Holystone Essence 100 · 2★ Holystone Essence 500 · 3★ Holystone Essence 2,000 · 4★ Holystone Essence 5,000 · 5★ Holystone Essence 20,000 · Holystone Energy Spinel 1,000 · Holystone Energy Crystal 5,000 · 3★ Holystone 20,000 · 4★ Holystone 100,000 · 5★ Holystone 500,000',
+      'No points for: Ascending holystones · Salvaging holystones for enhance materials · Fusing Dragon Crystals',
+    ], rewards: ['Ace Hero I cards', 'Diamonds', 'Dragon Military Pts and Civil points', 'Holystone and essences'] }),
+  ev({ name: 'Forbidden Treasures Arms Race', category: C('Weekly'), cadence: 'Bi-weekly Wed (Arms Race Week)', cycleWeek: W('Arms Race'), days: ['Wed'], summary: 'Points for getting treasures and Lucky Coins, on the same day as Arms Race Day 3. 10 phases up to 500,000.', rules: [
+      'One day only, Wednesday of Arms Race week. It opens once your Museum is built.',
+      'Points: 3★ Treasure 2,000 · 4★ Treasure 5,000 · 5★ Treasure 10,000 · 6★ Treasure 200,000 · 7★ Treasure 300,000 · Lucky Coin 20,000',
+      'Gear does not count here: that is Enhance Gear, which runs on the same day.',
+    ], rewards: [
+      'Blitz Passes',
+      'Speedups',
+      'Diamonds',
+      'Epic Hero Covenants',
+    ], tips: [
+      'Riddle Silver Chest odds: 3★ treasure 37%, 5★ treasure 60%, 6★ treasure 3%.',
+      '25 Lucky Coins alone reach the last phase (500,000).',
+    ] }),
   ev({
     name: 'Army Expansion', category: C('Weekly'), cadence: 'Weekly Thursday', cycleWeek: W('Both'), days: ['Thu'],
     summary: 'Train soldiers for points: 10 phases from 100,000 to 2,000,000.',
@@ -219,10 +262,20 @@ const baseEvents: GameEvent[] = [
     tips: ['Iron and Stone score far more per unit (Iron ×1 = 1 point, Food ×20 = 1 point): send your gatherers to Iron and Stone tiles.', 'Lead gather marches with Gina.'],
     confidence: 'verified',
   }),
-  ev({ name: 'Diamond Redeem Shop', category: C('Weekly'), cadence: 'Every 4th weekend (Arms Race Week)', cycleWeek: W('Arms Race'), days: ['Sat', 'Sun'], rotationWeek: 4, summary: 'Spend diamonds / vouchers on Curio Scroll Chests and rare materials.', rules: ['There is no rules page in-game.', 'Limited stock per item.', 'Diamonds spent here count towards Arms Race Days 6–7 (Diamond Consumption).'], rewards: ['Curio Scroll Chests', 'Rare materials'], currencies: ['Diamonds', 'Redeem Vouchers'] }),
+  ev({ name: 'Diamond Redeem Shop', category: C('Weekly'), cadence: 'Every 4th weekend (Arms Race Week)', cycleWeek: W('Arms Race'), days: ['Sat', 'Sun'], rotationWeek: 4, summary: 'Spend diamonds / vouchers on Curio Scroll Chests and rare materials.', rules: [
+      'There is no rules page in-game.',
+      'Usually opens every other Arms Race, together with Consume Diamond.',
+      'Each item has a purchase limit, and some need a VIP level.',
+      'Diamonds spent here count towards Arms Race Days 6–7 (Diamond Consumption).',
+    ], rewards: ['Curio Scroll Chests', 'Rare materials'], currencies: ['Diamonds', 'Redeem Vouchers'] }),
 
   // ---------------- C. Alliance ----------------
-  ev({ name: 'Alliance Showdown', category: C('Alliance'), cadence: 'Every 4th week (Arms Race Week)', cycleWeek: W('Arms Race'), days: WEEK, rotationWeek: 2, summary: 'Shared alliance quest list across Novice, Adept, Master and Legend leagues.', rules: ['20+ members, Citadel Lv. 15+.', 'Rewards can still be claimed after it ends: in-game on Monday of the next (Ace Lord) week it showed "Reward expires in 2d 08:05", so claiming closes Wednesday 24:00 UTC.', 'Quests are shared — claim the ones you can complete.',
+  ev({ name: 'Alliance Showdown', category: C('Alliance'), cadence: 'Every 4th week (Arms Race Week)', cycleWeek: W('Arms Race'), days: WEEK, rotationWeek: 2, summary: 'Shared alliance quest list across Novice, Adept, Master and Legend leagues.', rules: ['Alliances need 20 or more members to sign up, and you need Citadel Lv. 15+ to accept quests. Sign-up closes 10 minutes before it starts.',
+    'If you join another alliance after it starts, you may not be able to take quests.',
+    'Groups by league, and everyone starts in Novice. Novice has 8 quests per member and 15 phases, Adept 9 and 20, Master 10 and 25, Legend 11 and 30.',
+    'The top 5 alliances in a group that reached Phase 8 move up a league. The bottom 5, and alliances that did not take part, move down.',
+    'The top 3 alliances in a group that reached Phase 8 also get rank rewards.',
+    'Rewards can still be claimed after it ends: in-game on Monday of the next (Ace Lord) week it showed "Reward expires in 2d 08:05", so claiming closes Wednesday 24:00 UTC.', 'Quests are shared — claim the ones you can complete.',
     'The Alliance Task board is shared: once a member accepts a task it disappears for everyone. Each player can have one active task at a time, alliance or personal (player guide).',
     'A failed, cancelled or expired task uses up the attempt for good. How many attempts you get, and how many more you can buy with Diamonds, depends on your alliance\u2019s league (player guide).',
     'Refresh timers: Alliance Tasks every 30 minutes (R4/R5 refresh them); Personal Tasks every 10 minutes (each player). Personal tasks are worth up to 240 points (player guide).',
@@ -232,7 +285,7 @@ const baseEvents: GameEvent[] = [
   ev({
     name: 'Undead Scourge', category: C('Alliance'), cadence: 'Bi-weekly, Tuesday and Thursday (Ace Lord Week)', cycleWeek: W('Ace Lord'), days: ['Tue', 'Thu'], durationHours: 23 + 50 / 60,
     summary: 'The alliance Leader or a Diplomat starts a 20-wave undead defence with 5-minute prep.',
-    rules: ['Schedule confirmed from the in-game Event Schedule (week of 23 Nov 2026).', 'Open Tuesday and Thursday, 00:00–23:50 UTC.', 'Started by the alliance Leader or a Diplomat; 5-minute prep.', '20 waves; no resources are lost and most wounded units are healed afterwards.', 'Arcane Barrier does NOT block undead attacks.', 'Failing twice stops attacks on your castle — reinforce allies for points.', 'The event ends once every ally has failed twice.', 'Alliance Fortress Boss defence at the end.'],
+    rules: ['Schedule confirmed from the in-game Event Schedule (week of 23 Nov 2026).', 'Open Tuesday and Thursday, 00:00–23:50 UTC.', 'Started by the alliance Leader or a Diplomat; 5-minute prep.', '20 waves; no resources are lost and most wounded units are healed afterwards.', 'Arcane Barrier does NOT block undead attacks.', 'Failing twice stops attacks on your castle — reinforce allies for points.', 'Players who reinforce get points only; the castle that defends gets the random rewards.', 'The event ends once every ally has failed twice.', 'Members who join after it starts get nothing, and leaving while rewards are handed out loses yours.', 'Alliance Fortress Boss defence at the end. If your alliance wins, everyone defending the Fortress gets extra rewards.'],
     rewards: ['Diamonds', 'Speedup 60-min', 'Dragon Civil Pts', '1★ Gear Essence', '1★ Rune Essence', '1★ Totem Essence', 'Alliance Coins'],
   }),
   ev({
@@ -490,8 +543,42 @@ const baseEvents: GameEvent[] = [
     ],
     confidence: 'verified',
   }),
-  ev({ name: 'Alliance Party', category: C('Alliance'), cadence: 'Twice weekly, Tuesday and Friday', cycleWeek: W('Both'), days: ['Tue', 'Fri'], summary: 'Alliance social event, open all day (00:00–24:00 UTC).', rules: ['Schedule confirmed from the in-game Event Schedule (week of 23 Nov 2026).', 'Runs Tuesday and Friday, 00:00–24:00 UTC.', 'Join the party for points and shared rewards.'], rewards: ['Diamond chest', 'Upgrade item', 'Gold orb', '150K Wood', '150K Food'] }),
-  ev({ name: 'Alliance Defense', category: C('Alliance'), cadence: 'Tuesday and Thursday (Arms Race Week)', cycleWeek: W('Arms Race'), days: ['Tue', 'Thu'], summary: 'Defend alliance territory against waves.', rules: ['Seen in the in-game Event Center on Tuesday 1 Dec and Thursday 3 Dec 2026 (Arms Race week), ending about 23:00 UTC.', 'Reinforce weaker members.'], rewards: ['Alliance Coins'] }),
+  ev({ name: 'Alliance Party', category: C('Alliance'), cadence: 'Twice weekly, Tuesday and Friday', cycleWeek: W('Both'), days: ['Tue', 'Fri'], summary: 'Alliance social event, open all day (00:00–24:00 UTC).', rules: [
+      'Schedule confirmed from the in-game Event Schedule (week of 23 Nov 2026).',
+      'Runs Tuesday and Friday, 00:00–24:00 UTC.',
+      'Alliances of Lv. 2 or higher can hold it. The Leader or a Recruiter starts it.',
+      'The party lasts 20 minutes. Surprise gifts keep appearing in the party scene, and each lord can pick up 15 at most.',
+      'Lords can also send mystery gifts for everyone in the alliance to pick up.',
+      'You can only join one party per event.',
+      'To join: Alliance page, then Alliance Event, then Alliance Party.',
+    ], rewards: [
+      'Diamond chest',
+      'Meteor Alloy',
+      'Complete Curio Craft Immediately',
+      'Gear, Rune, Totem and Holystone Energy Spinel',
+      'Upgrade item',
+      'Gold orb',
+      '150K Wood',
+      '150K Food',
+    ], tips: ['Agree a start time so everyone is online for the 20 minutes.'] }),
+  ev({ name: 'Alliance Defense', category: C('Alliance'), cadence: 'Tuesday and Thursday (Arms Race Week)', cycleWeek: W('Arms Race'), days: ['Tue', 'Thu'], summary: 'Your alliance hunts waves of monsters that appear near the officer who started it. More monsters beaten in 20 minutes means better rewards.', rules: [
+      'Seen in the in-game Event Center on Tuesday 1 Dec and Thursday 3 Dec 2026 (Arms Race week), ending about 23:00 UTC.',
+      'Alliances of Lv. 1 or higher can start it once per event. The Leader, a Recruiter or a Diplomat starts it by hand.',
+      'Strong monsters then appear several times near the castle of the officer who started it.',
+      'You have 20 minutes to beat as many monsters as you can.',
+      'The more your alliance beats, the better the rewards.',
+      'Your troops are not wounded or killed by these monsters.',
+      'Every march takes a fixed 30 seconds to arrive and 30 seconds to come back, wherever your castle is.',
+      'You must have been in the alliance for at least 1 day to take part.',
+    ], rewards: [
+      'Marks of Glory',
+      '1★ Rune Essence',
+      'Lord EXP',
+      'Food, Wood, Stone and Iron',
+    ], tips: [
+      'Agree a start time first: it can only be started once, and it lasts 20 minutes.',
+      'Keep your march queues free, and send each march out again as soon as it is back.',
+    ] }),
   ev({ name: 'Shadow Expedition', category: C('Alliance'), cadence: 'Every 4th week (Ace Lord Week)', cycleWeek: W('Ace Lord'), days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], rotationWeek: 3, summary: 'Four alliance squads fight through 13 Monster strongholds to take the Evil Dragon King Castle of the Shadow Dragon Valazur. Sign-up Sunday to Monday 24:00 UTC.',
     rules: [
       'Schedule confirmed from the in-game Event Schedule (week of 23 Nov 2026): sign-up Sunday to Monday 24:00 UTC; the Combat Phase runs to at least Friday.',
@@ -557,7 +644,16 @@ const baseEvents: GameEvent[] = [
   ev({
     name: 'Realm Expedition', category: C('Cross-Realm War'), cadence: 'Bi-weekly Saturday (Arms Race Week)', cycleWeek: W('Arms Race'), days: ['Sat'], startUtc: '10:00', durationHours: 24,
     summary: 'Teleport into enemy realms to pillage and kill.',
-    rules: ['Realm Hospital protects wounded.', '8,000 Diamond Mine gathering cap per Lord.', 'Foreign kill points: T1 0 · T2 1 · T3 2 · T4 4 · T5 6 · T6 12 · T7 18 · T8 25 · T9 30 · T10 45 · T11 80 · T12 100.', 'Personal points also come from gathering in a foreign Realm.'],
+    rules: [
+      'Starts Saturday 10:00 and ends Sunday 10:00 UTC, the week after Conquest of Lords, against the same realms.',
+      'Use Advanced or Random Teleports to enter an opposing realm, then gather there or attack castles.',
+      'Wounded troops go to the Realm Hospital.',
+      'Diamond Mines appear during the event. Each lord can gather 8,000 Diamonds from them in total.',
+      'Foreign kill points: T1 0 · T2 1 · T3 2 · T4 4 · T5 6 · T6 12 · T7 18 · T8 25 · T9 30 · T10 45 · T11 80 · T12 100.', 
+      'Gathering points in a foreign realm: 1,000 Food 2,000 · 1,000 Wood 2,000 · 1,000 Stone 10,000 · 1,000 Iron 40,000 · 1 Diamond 1,000',
+      'Points for a full Food, Wood, Stone or Iron site: Lv. 1 40,000 · Lv. 2 80,000 · Lv. 3 160,000 · Lv. 4 270,000 · Lv. 5 400,000 · Lv. 6 560,000 · Lv. 7 800,000',
+      'Points for a full Diamond Mine: Lv. 1 10,000 · Lv. 2 50,000 · Lv. 3 100,000 · Lv. 4 200,000 · Lv. 5 500,000',
+    ],
     rewards: ['Realm ranking chests', 'Diamonds'],
   }),
   ev({
@@ -740,10 +836,47 @@ const baseEvents: GameEvent[] = [
     tips: ['Claim the Obtain quests every day: unclaimed coins are lost at reset.', 'The 30 and 100 point chests give back 10 and 20 Lucky Coins, so keep flipping until you reach them.', 'Use Flip 10x when you have the coins: same odds, much quicker.', 'Every Lucky Coin you obtain on Arms Race Day 3 is also worth 20,000 points in Enhance Gear and Forbidden Treasures.'],
     confidence: 'verified',
   }),
-  ev({ name: 'Lucky Spin', category: C('Mini-Game'), cadence: 'Bi-weekly (newer realms)', cycleWeek: W('Both'), days: ['Wed', 'Thu', 'Fri'], summary: 'Roulette for hero shards.', rules: ['Available on newer realms.'], rewards: ['Freya', 'Eric'], featuredHeroes: ['freya', 'eric'] }),
-  ev({ name: "Glory's Gift Roulette", category: C('Mini-Game'), cadence: 'Bi-weekly Wed–Fri (Ace Lord Week)', cycleWeek: W('Ace Lord'), days: ['Wed', 'Thu', 'Fri'], summary: 'Roulette with Lucky Star Coins.', rules: ['Lucky Star Coins do NOT expire.', 'Free spins reset every day.'], rewards: ['Kanye', 'Selantia', 'Dimina'], featuredHeroes: ['kanye', 'selantia', 'dimina'], currencies: ['Lucky Star Coins'] }),
-  ev({ name: 'Tundra Ruins', category: C('Mini-Game'), cadence: 'Every 4th weekend (Arms Race Week)', cycleWeek: W('Arms Race'), days: ['Sat', 'Sun'], rotationWeek: 2, summary: 'Dig through ruins with Ice Picks.', rules: ['Ice Picks do NOT expire.'], rewards: ['Rare materials'], currencies: ['Ice Picks'] }),
-  ev({ name: 'Feast of Destiny', category: C('Mini-Game'), cadence: 'Every 4th week Mon–Wed (Ace Lord Week)', cycleWeek: W('Ace Lord'), days: ['Mon', 'Tue', 'Wed'], rotationWeek: 1, summary: 'Divination draws; alternates with Wonder House.', rules: ['Divination Crystals EXPIRE.'], rewards: ['Echo', 'Carvell'], featuredHeroes: ['echo', 'carvell'], currencies: ['Divination Crystals'] }),
+  ev({ name: 'Lucky Spin', category: C('Mini-Game'), cadence: 'Bi-weekly (newer realms)', cycleWeek: W('Both'), days: ['Wed', 'Thu', 'Fri'], summary: 'Wheel for Eric, Eris or Freya shards on newer realms.', rules: [
+      'Only on newer realms: when your realm is 8 weeks old it is replaced by Glory’s Gift Roulette.',
+      'Each spin costs an Eagle of Luck. You also get free spins that reset every day.',
+      'Pick your lucky hero (Eric, Eris or Freya). You can change it any time before the event ends.',
+      'Extra gifts unlock after a set number of spins. Claim them by hand from the chest at the top right.',
+      'Leftover Eagles of Luck are kept when the event ends. After the change they can be turned into Lucky Star Coins.',
+    ], rewards: [
+      'Freya',
+      'Eric',
+      'Eris',
+    ], featuredHeroes: ['freya', 'eric'] }),
+  ev({ name: "Glory's Gift Roulette", category: C('Mini-Game'), cadence: 'Bi-weekly Wed–Fri (Ace Lord Week)', cycleWeek: W('Ace Lord'), days: ['Wed', 'Thu', 'Fri'], summary: 'Wheel for Dimina, Kanye or Selantia shards, spun with Lucky Star Coins.', rules: [
+      'Lucky Star Coins do NOT expire.',
+      'Free spins reset every day.',
+      'Replaces Lucky Spin once your realm is 8 weeks old.',
+      'Pick your lucky hero (Dimina, Kanye or Selantia). You can change it any time before the event ends.',
+      'Extra gifts unlock after a set number of spins. Claim them by hand from the chest at the top right.',
+    ], rewards: ['Kanye', 'Selantia', 'Dimina'], featuredHeroes: ['kanye', 'selantia', 'dimina'], currencies: ['Lucky Star Coins'], tips: ['Buying Lucky Star Coins with Diamonds? The last Royal Arms Race window (from 16:00 UTC) is sometimes Diamond Consumption, so the spending can count twice.'] }),
+  ev({ name: 'Tundra Ruins', category: C('Mini-Game'), cadence: 'Every 4th weekend (Arms Race Week)', cycleWeek: W('Arms Race'), days: ['Sat', 'Sun'], rotationWeek: 2, summary: 'Crack ice blocks with Ice Picks to clear up to 50 levels.', rules: [
+      'Ice Picks do NOT expire.',
+      'There are 50 levels with 10 ice blocks each. Every block hides something.',
+      'Find the exit and the rest of that level cracks open for free, so you always get the whole level.',
+      'Higher levels need more Ice Picks per block.',
+      'Free Ice Picks each day from activity: 1 at 50, 1 at 100, 2 at 150 and 3 at 180 activity.',
+      'More Ice Picks cost 100 Diamonds each.',
+      'After certain levels you also open a bonus chest and choose one thing from it.',
+    ], rewards: ['Rare materials'], currencies: ['Ice Picks'], tips: [
+      'Every fifth level or so gives Ice Picks back (levels 4, 9, 14 and so on).',
+      'Reach 180 activity on both days for 14 free Ice Picks.',
+    ] }),
+  ev({ name: 'Feast of Destiny', category: C('Mini-Game'), cadence: 'Every 4th week Mon–Wed (Ace Lord Week)', cycleWeek: W('Ace Lord'), days: ['Mon', 'Tue', 'Wed'], rotationWeek: 1, summary: 'Build a pool of 12 rewards and draw them all with Divination Crystals; alternates with Wonder House.', rules: [
+      'Divination Crystals EXPIRE.',
+      'Choose 12 rewards for your own pool: 2 gold, 4 silver and 6 bronze. Each draw takes one of them.',
+      'When all 12 are drawn you can start a new round.',
+      'Each draw can also give back some Divination Crystals.',
+      'Free crystals each day from activity: 1 each at 25, 50, 75, 100, 120 and 140, then 2 at 160 and 2 at 180 (10 a day).',
+      'You also get 1 crystal per 100 Diamonds in packs you buy. Diamond chests and Monthly Card Diamonds do not count.',
+    ], rewards: ['Echo', 'Carvell'], featuredHeroes: ['echo', 'carvell'], currencies: ['Divination Crystals'], tips: [
+      'All 12 draws cost 493 crystals together, and the first 5 cost 54.',
+      'Use every crystal before the event ends.',
+    ] }),
   ev({ name: 'Wonder House', category: C('Mini-Game'), cadence: 'Every 4th week Mon–Wed (Ace Lord Week)', cycleWeek: W('Ace Lord'), days: ['Mon', 'Tue', 'Wed'], rotationWeek: 3, summary: 'Pick 9 rewards for your own prize pool, then draw them with Divination Crystals; alternates with Feast of Destiny.',
     rules: [
       'Select 9 rewards from the treasury to make your own prize pool, then spend Divination Crystals to draw from it.',
@@ -756,19 +889,59 @@ const baseEvents: GameEvent[] = [
     rewards: ['Echo', 'Carvell', '5★ Hero Shards', '5★ chests', '60m Speedups', 'Diamond chest'],
     tips: ['Hit 160 Daily Activity Pts every day of the event for 8 crystals a day.', 'Put the rewards you want most in the pool; you get all 9 eventually, so order only matters if you run out of crystals.', 'Spend every crystal before the event ends; leftovers are deleted.'],
     featuredHeroes: ['echo', 'carvell'], currencies: ['Divination Crystals'], confidence: 'verified' }),
-  ev({ name: 'Pyramid Event', category: C('Mini-Game'), cadence: 'Random (paired with AP Event)', cycleWeek: W('Random'), days: [], summary: 'Explore the pyramid with themed tools.', rules: ['Ancient Amulet, Frost Candlestick and Lava Lantern do NOT expire.'], rewards: ['Carvell'], featuredHeroes: ['carvell'], currencies: ['Ancient Amulet', 'Frost Candlestick', 'Lava Lantern'] }),
+  ev({ name: 'Pyramid Event', category: C('Mini-Game'), cadence: 'Random (paired with AP Event)', cycleWeek: W('Random'), days: [], summary: 'Draw through 4 tiers of rewards you choose yourself, up to a grand prize.', rules: [
+      'Ancient Amulet, Frost Candlestick and Lava Lantern do NOT expire.',
+      'Choose your rewards for each tier before you start.',
+      'There are 4 tiers. Win everything on a tier to unlock the next one.',
+      'On the last tier the grand prize is guaranteed after 200 draws.',
+      'Winning the grand prize resets everything. If it comes in the middle of a 10x draw, the draws left over are not used.',
+      'The name and the item change each time, for example Explore Pyramids (Ancient Amulet) or Secret Treasure Cabin (Frost Candlestick). The game is the same.',
+    ], rewards: ['Carvell'], featuredHeroes: ['carvell'], currencies: ['Ancient Amulet', 'Frost Candlestick', 'Lava Lantern'] }),
   ev({ name: 'Arcane Puzzle', category: C('Mini-Game'), cadence: 'Runs alongside Timeless Heroes Recruitment, ending Monday (seen in both week types)', cycleWeek: W('Both'), days: ['Fri', 'Sat', 'Sun'], summary: 'Puzzle board alongside Timeless Heroes Recruitment (Christmas tiles in December).', rules: ['Seen in the Festival Event tab on 4 Dec 2026 (Arms Race week), ending 7 Dec 00:00 UTC; also seen in Ace Lord week.', 'How it works (in-game): tap cards to put them in the slots below; 3 matching cards in the slots clear. Clear every card to beat the level; if the slots fill up, you fail.', 'Three tools: Discard moves the first 3 cards in the slots to a discard area (up to 4 stacks); Withdraw returns the last card you placed; Refresh shuffles every card on the field. Tools do not expire.', 'Attempts: up to 10; one comes back every 30 minutes.', 'Level rewards (in-game, 5 Dec 2026): L1 3 Speedups 10m · L2 3 Speedups 30m · L3 3 Speedups 60m · L4 1 Scroll, 100 Diamonds, 1 Speedup 60m · L5 2 Scrolls, 200 Diamonds, 2 Speedups 60m · L6 3 Scrolls, 300 Diamonds, 3 Speedups 60m · L7 4 Scrolls, 400 Diamonds, 3 Speedups 60m · L8 7 Scrolls, 600 Diamonds, 3 Speedups 60m · L9 8 Scrolls, 800 Diamonds, 3 Speedups 60m · L10 1 Special item, 800 Diamonds, 3 Speedups 60m · L11 10 Scrolls, 1,000 Diamonds, 4 Speedups 60m · L12 20 Scrolls, 1,000 Diamonds, 5 Speedups 60m · L13 1 Special item, 1,000 Diamonds, 6 Speedups 60m · L14 30 Scrolls, 1,000 Diamonds, 7 Speedups 60m · L15 1 Special item, 40 Scrolls, 8 Speedups 60m · L16 40 Scrolls, 1,000 Diamonds, 8 Speedups 60m · L17 1 Special item, 1,000 Diamonds, 8 Speedups 60m · L18 40 Scrolls, 1,000 Diamonds, 8 Speedups 60m · L19 40 Scrolls, 1,000 Diamonds, 8 Speedups 60m · L20 1 Special item, 40 Scrolls, 10 Speedups 60m', 'Notes: Scrolls are Timeless Heroes Recruitment Scrolls · Diamonds come as chests · L1–L3 give one each of Heal, Training and Research speedups', 'Special items: L10 Avatar Frame Selection Card: pick Set Sail, Arctic Crystal or Brew Miracle (permanent) or a 5,000-Diamond chest · L13 Nameplate Selection Card: pick Winter Rose, Consecrated Frost or Christmas Warmth (1★, permanent) or a 5,000-Diamond chest · L15 Basic Ambience Selection Card: pick Early Winter Snow, Flame Chalice or Knight’s Rose Sonnet (3★, permanent) or a 15,000-Diamond chest · L17 Ranger’s Snowboots, a 3★ treasure (Lv. 3: Archer HP +15%; full set Troop ATK, DEF and HP +75%) · L20 Basic March Selection Card: pick Tundra Giant Wolf, Master Brewer or Sharpclaw Dragon (3★, permanent) or a 15,000-Diamond chest'], rewards: ['Timeless Heroes Recruitment Scrolls', 'Diamonds', '60m Speedups', 'Selection cards (avatar frame, nameplate, ambience, march)', 'Ranger’s Snowboots (3★ treasure)'], currencies: ['Arcane Puzzle tools'] }),
-  ev({ name: "Dwarf's Treasury", category: C('Mini-Game'), cadence: 'Random', cycleWeek: W('Random'), days: [], summary: 'Treasure mini-game.', rules: ['Event-limited tools.'], rewards: ['Materials'] }),
-  ev({ name: 'Potion Hut', category: C('Mini-Game'), cadence: 'Random (with Ashen Lands)', cycleWeek: W('Random'), days: [], summary: 'Potion brewing mini-game.', rules: ['Paired with Ashen Lands Limited Recruitment.'], rewards: ['Ashen Lands Scrolls'] }),
-  ev({ name: 'Tower of Gemini', category: C('Mini-Game'), cadence: 'Random', cycleWeek: W('Random'), days: [], summary: 'Purchase / progression tower.', rules: ['Climb floors for escalating rewards.'], rewards: ['Hero shards', 'Materials'] }),
+  ev({ name: "Dwarf's Treasury", category: C('Mini-Game'), cadence: 'Random', cycleWeek: W('Random'), days: [], summary: 'Clear match-3 style stages with Stamina and spend Dwarf Coins in the Dwarven Shop.', rules: [
+      'Event-limited tools.',
+      'Clear a stage by collecting enough tiles of the right colours before you run out of moves.',
+      'If you fail a stage you can still go on to the next one.',
+      'The first 20 stages cost 1 Stamina per move. After that the Elite Stages cost 5 times as much.',
+      'It has also run as Soccer Cup Vault, with the same rules.',
+    ], rewards: ['Dwarf Coins for the Dwarven Shop'] }),
+  ev({ name: 'Potion Hut', category: C('Mini-Game'), cadence: 'Random (with Ashen Lands)', cycleWeek: W('Random'), days: [], summary: 'Potion sorting puzzle with 15 levels that gives Ashen Lands Recruitment Scrolls.', rules: [
+      'Paired with Ashen Lands Limited Recruitment.',
+      'Pour potions of the same colour together. When a bottle is all one colour, it goes into the cauldron of that colour.',
+      'A level is done when every potion is sorted.',
+      'Undo takes back one pour, up to your last finished potion.',
+      'Reveal shows 3 hidden layers.',
+      'Add Bottle gives you one more empty bottle.',
+    ], rewards: [
+      'Ashen Lands Recruitment Scrolls',
+      'Diamond chests',
+      'Speedups',
+    ] }),
+  ev({ name: 'Tower of Gemini', category: C('Mini-Game'), cadence: 'Random', cycleWeek: W('Random'), days: [], summary: 'Two-day quest list you do alone or split with a partner.', rules: [
+      'Pick Solo Mode or Duo Mode when you first open it.',
+      'In Solo Mode you do every quest yourself. In Duo Mode you share the list with one partner and the targets are a little higher.',
+      'Each quest has its own reward. The list changes a little between runs.',
+    ], rewards: [
+      'Diamond chests',
+      'Spinels and essences',
+      'Speedups',
+      'Trail skin',
+    ], tips: ['Two quests cost real Diamonds: spending 5,000 and topping up 4,000. The rest is normal play.'] }),
 
   // ---------------- F. Recruitment, AP/Stamina & seasonal ----------------
   ev({ name: 'Astrology', category: C('Recruitment & Seasonal'), cadence: 'Periodic (Rose Emblem version about monthly)', cycleWeek: W('Random'), days: [], summary: 'Primary source for Anastasia, Maxim, Tala, Valerius and Carvell.', rules: ['Summon Scrolls do NOT expire; sub-items salvage into Summon Scrolls.',
     'There are two kinds: one uses Summon Scrolls and a special one uses Rose Emblems. Leftover Rose Emblems turn into Summon Scrolls when it ends (player guides).',
     'Rose Emblem Astrology runs about monthly. Summon milestones give rewards, including 10 shards of the featured hero (e.g. Carvell) at 50 summons and ascension crates at 75 (player guide).',
+    'Daily quest points at 50, 100, 150 and 180 give 1 scroll each. Claim them the same day, or they are gone.',
+    'Mysterious Boxes per Monster Den: Lv. 7–14 gives 1, Lv. 15–28 gives 2 and Lv. 29+ gives 3, up to 50 boxes a day. A box holds a scroll 25% of the time.',
     'Scrolls also come from the event\u2019s daily quests, Monster Den Mysterious Boxes during the event, and 30 a day for 1,000 Diamonds each (player guide).'], rewards: ['Anastasia', 'Maxim', 'Tala', 'Valerius', 'Carvell'], featuredHeroes: ['anastasia', 'maxim', 'tala', 'valerius', 'carvell'], currencies: ['Astrology Summon Scrolls'] }),
-  ev({ name: 'Timeless Heroes Limited Recruitment', category: C('Recruitment & Seasonal'), cadence: 'Recurring, ends around the start of the week (seen in both week types)', cycleWeek: W('Both'), days: ['Fri', 'Sat', 'Sun', 'Mon'], summary: 'Wide 5-Star pool.', rules: ['In-game Event Center, Monday 7 Dec 2026 about 21:42 UTC: Time Left 02:17:41, so this run ends Tuesday 8 Dec 00:00 UTC (end of Monday).', 'In-game Event Center, Monday 21 Dec 2026 (Ace Lord week): Time Left 08:05:33, so this run ends Tuesday 22 Dec 00:00 UTC (end of Monday).', 'In-game: seen ending Monday in Ace Lord week (23 Nov 2026) and Arms Race week (ends 7 Dec 2026 00:00 UTC, shown on Friday with 2d 23h left).', 'Timeless Scrolls do NOT expire.'], rewards: ['Fiona', 'Neptune', 'Kaira', 'Sea Goddess', 'Wu Kong', 'Leona', 'Carvell', 'Edith', 'Tania', 'Freya', 'Eric', 'Eris', 'Rodriguez', 'Kujo Mamoru'], featuredHeroes: ['fiona', 'tania', 'eris', 'wu-kong'], currencies: ['Timeless Scrolls'] }),
-  ev({ name: 'Ashen Lands Limited Recruitment', category: C('Recruitment & Seasonal'), cadence: 'Random (with Potion Hut)', cycleWeek: W('Random'), days: [], summary: 'Limited banner.', rules: ['Unused scrolls salvage into Timeless Heroes Recruitment Scrolls.'], rewards: ['Limited heroes'], currencies: ['Ashen Lands Scrolls'] }),
+  ev({ name: 'Timeless Heroes Limited Recruitment', category: C('Recruitment & Seasonal'), cadence: 'Recurring, ends around the start of the week (seen in both week types)', cycleWeek: W('Both'), days: ['Fri', 'Sat', 'Sun', 'Mon'], summary: 'Recruitment for 5★ heroes with Timeless Scrolls. Four hero pools take turns.', rules: ['In-game Event Center, Monday 7 Dec 2026 about 21:42 UTC: Time Left 02:17:41, so this run ends Tuesday 8 Dec 00:00 UTC (end of Monday).', 'In-game Event Center, Monday 21 Dec 2026 (Ace Lord week): Time Left 08:05:33, so this run ends Tuesday 22 Dec 00:00 UTC (end of Monday).', 'In-game: seen ending Monday in Ace Lord week (23 Nov 2026) and Arms Race week (ends 7 Dec 2026 00:00 UTC, shown on Friday with 2d 23h left).', 'Timeless Scrolls do NOT expire. They come from Tundra Ruins and Arcane Puzzle.', 'If you recruit a hero you already own, you get their shards instead.', 'These recruits do not give recruitment points.'], rewards: ['Fiona', 'Neptune', 'Kaira', 'Sea Goddess', 'Wu Kong', 'Leona', 'Carvell', 'Edith', 'Tania', 'Freya', 'Eric', 'Eris', 'Rodriguez', 'Kujo Mamoru'], featuredHeroes: ['fiona', 'tania', 'eris', 'wu-kong'], currencies: ['Timeless Scrolls'] }),
+  ev({ name: 'Ashen Lands Limited Recruitment', category: C('Recruitment & Seasonal'), cadence: 'Random (with Potion Hut)', cycleWeek: W('Random'), days: [], summary: 'Short recruitment for 5★ heroes with Ashen Lands Recruitment Scrolls.', rules: [
+      'Unused scrolls salvage into Timeless Heroes Recruitment Scrolls.',
+      'The scrolls come from Potion Hut, which runs at the same time.',
+      'If you recruit a hero you already own, you get their shards instead.',
+      'These recruits do not give recruitment points.',
+    ], rewards: ['Limited heroes'], currencies: ['Ashen Lands Scrolls'] }),
   ev({
     name: 'Recruit Trial / Monthly Trial', category: C('Recruitment & Seasonal'), cadence: 'Monthly, alongside the Monthly Trial (featured heroes change each month)', cycleWeek: W('Random'), days: [],
     summary: 'Recruit with Trial Recruit Tickets for boosted chances at the month’s featured heroes. December 2026: Estelle (Ex. Featured), Sodoma and Eric (Featured).',
@@ -788,13 +961,66 @@ const baseEvents: GameEvent[] = [
     tips: ['Trial Recruit Tickets do not expire: save them for a month whose featured hero you want.', 'Every 100 recruits you choose 10 shards of a featured hero, so pick one hero and stick with it.', 'If you are close to a Daily Chest tier, finish it before the daily reset.'],
     confidence: 'verified',
   }),
-  ev({ name: 'AP Event — Visiting Bosses', category: C('Recruitment & Seasonal'), cadence: 'Random', cycleWeek: W('Random'), days: [], summary: 'Ode to Abundance, Visit the Blood\'s Oath, Puss in Boots\' Visit, Visit Swiftclaw.', rules: ['20 AP per attack = 2 visiting items + 1 chest + 0–1 key.', 'Visiting items EXPIRE.'], rewards: ['Kaios', 'Leona', 'Carvell'], featuredHeroes: ['kaios', 'leona', 'carvell'], currencies: ['AP Visiting items'] }),
-  ev({ name: 'Stamina Event', category: C('Recruitment & Seasonal'), cadence: 'Random', cycleWeek: W('Random'), days: [], summary: 'Stamina spend drops event items.', rules: ['Visiting drops EXPIRE.'], rewards: ['Neptune', 'Kaira', 'Sea Goddess', 'Wu Kong'], featuredHeroes: ['neptune', 'kaira', 'sea-goddess', 'wu-kong'], currencies: ['Stamina Event drops'] }),
-  ev({ name: 'Stamina Summon Event', category: C('Recruitment & Seasonal'), cadence: 'Random', cycleWeek: W('Random'), days: [], summary: 'Summon with stamina-earned scrolls.', rules: ['Summon Scroll / Shadow Hourglass do NOT expire.'], rewards: ['Hero shards'], currencies: ['Stamina Summon Hourglasses'] }),
-  ev({ name: 'Seasonal Combination Events', category: C('Recruitment & Seasonal'), cadence: 'Seasonal', cycleWeek: W('Random'), days: [], summary: 'Holiday combination event bundles.', rules: ['Combine seasonal tokens for rewards.'], rewards: ['Seasonal skins', 'Materials'] }),
-  ev({ name: 'Battle Pass', category: C('Recruitment & Seasonal'), cadence: 'Monthly season', cycleWeek: W('Both'), days: WEEK, summary: 'Free / Laureate / Legendary Medals tracks.', rules: ['Complete daily and weekly pass quests.'], rewards: ['Medal track rewards'] }),
-  ev({ name: 'Top Up Rewards', category: C('Recruitment & Seasonal'), cadence: 'Weekly', cycleWeek: W('Both'), days: WEEK, summary: 'Weekly purchase milestones.', rules: ['Spending thresholds unlock chests.'], rewards: ['Spender chests'] }),
-  ev({ name: 'Auction Frenzy', category: C('Recruitment & Seasonal'), cadence: 'Rare', cycleWeek: W('Random'), days: [], summary: 'Realm-wide auction.', rules: ['Highest bids win limited items.'], rewards: ['Rare items'] }),
+  ev({ name: 'AP Event — Visiting Bosses', category: C('Recruitment & Seasonal'), cadence: 'Random', cycleWeek: W('Random'), days: [], summary: 'Ode to Abundance, Visit the Blood\'s Oath, Puss in Boots\' Visit, Visit Swiftclaw.', rules: [
+      'One visit costs 20 AP and gives 2 visiting items, 1 chest and sometimes a key.',
+      'Visiting items EXPIRE.',
+      'You need 1 key to open 1 chest. You can get up to 10 keys a day from visits, on each of the 3 days.',
+      'The event shop sells 10 more keys for 10 visiting items each.',
+      'Every chest gives at least 1 chest item. Swap a chest item for 10 visiting items in the shop.',
+      'Lasts 3 days. The boss, the items and the top shop skins change each time.',
+    ], rewards: ['Kaios', 'Leona', 'Carvell'], featuredHeroes: ['kaios', 'leona', 'carvell'], currencies: ['AP Visiting items'], tips: [
+      'Skins cost 1,000 to 3,000 visiting items. The wiki works out that 40 chests give about 800, so 1,000 needs about 2,000 more AP and 3,000 about 22,000 more.',
+      'VIP 13 removes the daily AP limit.',
+    ] }),
+  ev({ name: 'Stamina Event', category: C('Recruitment & Seasonal'), cadence: 'Random', cycleWeek: W('Random'), days: [], summary: 'Hunt event monsters with Stamina and spend what they drop in the event shop.', rules: [
+      'Visiting drops EXPIRE.',
+      'Monsters go from Lv. 1 to Lv. 10. Lv. 1–4 cost 30 Stamina and Lv. 5–10 cost 60.',
+      'Lv. 1–4 drop 5 event items and Lv. 5–10 drop 10, so the drop per Stamina is the same.',
+      'A Lv. 10 monster is as strong as a Lv. 50 Monster Den.',
+      'Lasts 3 days, with a top 500 ranking.',
+      'Stamina Cost Down, for example from Fiona, and Hunt Focus lower the cost.',
+    ], rewards: ['Neptune', 'Kaira', 'Sea Goddess', 'Wu Kong'], featuredHeroes: ['neptune', 'kaira', 'sea-goddess', 'wu-kong'], currencies: ['Stamina Event drops'], tips: [
+      'Set your balanced talent page while you wait: Stamina comes back faster.',
+      'Beating Lv. 10 is not needed for event items; Lv. 5 drops as many.',
+    ] }),
+  ev({ name: 'Stamina Summon Event', category: C('Recruitment & Seasonal'), cadence: 'Random', cycleWeek: W('Random'), days: [], summary: 'Turn slabs into Summon Scrolls, summon monsters and beat them in a rally.', rules: [
+      'Summon Scroll / Shadow Hourglass do NOT expire.',
+      '10 slabs make 1 random Summon Scroll.',
+      'Slabs per day: up to 50 from daily quests, 30 from the Mesdi Portal and 5 from the Arena.',
+      'Normal scrolls summon the monster and Ancient scrolls summon the boss. You must start or join a rally to fight them.',
+      'A summoned monster stays for 1 hour.',
+      'Each fight costs 30 Stamina. In the Gargoyle version the monster is as strong as a Lv. 10 Monster Den and drops 30 statues; the boss is like Lv. 15 and drops 100.',
+      'Monsters stop dropping event items once the event ends.',
+      'Leftover Gargoyle Statues turn into 100 Iron each when the exchange shop closes.',
+    ], rewards: [
+      'Exchange shop items',
+      'Rank rewards',
+    ], currencies: ['Stamina Summon Hourglasses'] }),
+  ev({ name: 'Seasonal Combination Events', category: C('Recruitment & Seasonal'), cadence: 'Seasonal', cycleWeek: W('Random'), days: [], summary: 'Week-long holiday events with a mini-game, daily quests and a pass.', rules: [
+      'Runs Monday to Sunday around a holiday or season, usually about once a month.',
+      'Each one has a mini-game (Pinball, Dice Boardgame, Slot Machine or Fight), and most have a contest too.',
+      'Do daily quests for event points, then claim the pass and the repeat chests.',
+      '2026 so far: Valentines Day 9–15 Feb, Chinese New Year 16–22 Feb, Cherry Blossom Festival 23–29 Mar, Spring’s Flourishing Festival 30 Mar–5 Apr, Early Summer Dreamscape 25–30 May, Ocean Festival 15–21 Jun, Football Cup 6–12 Jul, Festive Moment 31 Aug–6 Sep, Masquerade Ball 14–20 Sep, Trick or treat 26 Oct–1 Nov, Season of Gratitude 23–29 Nov, Christmas Carnival 21–27 Dec.',
+    ], rewards: ['Seasonal skins', 'Materials'], tips: ['Most contests are like Ace Lord, so save the same things for them.'] }),
+  ev({ name: 'Battle Pass', category: C('Recruitment & Seasonal'), cadence: 'Monthly season', cycleWeek: W('Both'), days: WEEK, summary: 'Pass with a free track and two paid ones. Event items raise your pass level.', rules: [
+      'There is a 3-day version and a 14-day version.',
+      'Use event items to raise your pass. Each one has a chance to count 2, 5 or 10 times.',
+      '14-day version, event items per day: up to 25 from daily quests. Packs give more.',
+      '3-day version, event items per day: up to 50 from rallies on the event building, 30 from the Mesdi Portal and 5 from the Arena. Packs give more.',
+      'After the last day there is one more day to claim what you earned, but you cannot earn more.',
+      'The pass rewards can change a little each time.',
+    ], rewards: ['Medal track rewards'] }),
+  ev({ name: 'Top Up Rewards', category: C('Recruitment & Seasonal'), cadence: 'Weekly', cycleWeek: W('Both'), days: WEEK, summary: 'Extra rewards for Diamonds you buy with real money. The theme changes every week.', rules: [
+      'Counts Diamonds bought in packs during the event.',
+      'Usually runs Monday to Sunday. The theme goes round Curio, Riddle Chest, Dragon Crystal and Troop Rune.',
+      'The last step is usually 3,000,000, and 1,500,000 in the short Monday to Thursday runs.',
+    ], rewards: ['Spender chests'], tips: ['You never need this event: it only rewards spending.'] }),
+  ev({ name: 'Auction Frenzy', category: C('Recruitment & Seasonal'), cadence: 'Rare', cycleWeek: W('Random'), days: [], summary: 'A permanent skin is auctioned for Diamonds every day.', rules: [
+      'One item a day: a castle skin, an ambience or a march skin, all permanent.',
+      'The highest Diamond bid wins it.',
+      'Ran 1 Sep–5 Oct 2026, and before that in September 2025.',
+      'Winning bids in September 2026 went from 1,070,000 to 3,800,000.',
+    ], rewards: ['Permanent castle skins, ambiences and march skins'], tips: ['Diamonds spent at the Auction House give no points in Consume Diamond.'] }),
 ];
 
 /**
@@ -805,6 +1031,9 @@ const baseEvents: GameEvent[] = [
 /** Events taken out of the app (not in the game). Deleted from saved data and never re-added by updates. */
 export const REMOVED_EVENT_IDS = ['alliance-duel'];
 
-export const EVENT_DATA_REVISION = 105; // 105 = Event Center 21 Dec: Timeless Heroes end, Showdown reward window, Infernal Gate opened by alliance, Scorching Front end; // 104 = Fort Contest runs in Arms Race week; // 103 = Fort Contest on its own fortnight (week unconfirmed); // 102 = Frost Whisper Market: Mythic Hero Choice Card III costs 8; // 101 = Rally to the Snow Realm rules and Frost Whisper Market items (in-game); // 100 = Rally to the Snow Realm and Frost Whisper Market (Event Center 11 Dec); // 99 = Gear Enhancement uses the shared pass quests; // 98 = Gear Enhancement weekly pass (in-game); // 97 = Timeless Heroes run seen ending Tue 8 Dec 00:00 UTC (Event Center); // 96 = Alliance Trial Magnitude 9 start cost; // 95 = Alliance Trial Magnitude 10–12 and unlock rule (in-game); // 94 = Alliance Trial Magnitude 7–8 (in-game); // 93 = Alliance Trial Magnitude 5–6 (in-game); // 92 = Alliance Trial Magnitude 3–4 (in-game); // 91 = Evernight Frost Crown pass and Frostcrown Trial (Lexis); // 90 = Astrology: Rose Emblem version, milestones, scroll sources; // 89 = Royal Arms Race Celestial Hero Choice Card; // 88 = Alliance Showdown task board rules; // 87 = Royal Arms Race also called Lylia; Thursday training overlap; // 84 = Arcane Puzzle L10/L13 cards; // 83 = Fort Contest rules and rewards (in-game); // 82 = Arcane Puzzle levels 8–20 (in-game); // 81 = essence colours named (red Gear, green Rune, blue Totem, purple Holystone); // 80 = Arms Race Days 6–7, Diamond Consumption ranks, Elemental Seal III, Arcane Puzzle rules (in-game); // 74 = Elemental Seal phase lines split; // 73 = Reindeer Shop cost wording; // 72 = Arcane Puzzle festival event; // 71 = Elemental Seal II (in-game); // 70 = Arms Race Day 5 Draconic Stone & Glory (in-game); // 69 = Recruit Trial odds and daily chest (in-game); // 68 = Secret Treasure Cabin, Gingerbread, Reindeer Shop, Icebound Court (in-game); // 67 = Christmas events and Icebound Court from official Discord; // 66 = Royal Arms Race: themes and targets vary per window; // 65 = Monthly Trial rank rewards; // 64 = rules lines for Army Expansion, Gather Resources, Personal Activity; // 63 = Alliance Conquest points ranking, Refinement Crest name; // 62 = Alliance Conquest rules, grades and rewards (in-game); // 61 = Christmas festival events, Alliance Conquest sign-up, Alliance Defense Thu; // 60 = Arms Race Day 4, Army Expansion, Royal Arms Race points, Elemental Seal I (in-game); // 59 = Monthly Trial: Sacred Awakening rules and first-clear rewards; // 58 = Arms Race Day 3 Enhance Gear and Forbidden Treasures; Lucky Flip chests 150-600; // 57 = Lucky Flip odds, rewards and point chests (in-game); // 56 = limited-time festival events with date windows; // 55 = Gather Resources points and phases (in-game); // 54 = Arms Race Day 2 Development and Rune; Alliance Defense Tuesday; // 53 = Arms Race wording; // 52 = Arms Race restructured: rewards per day; // 51 = pass quest and Strike Out point wording; // 50 = clearer reward wording for list display; // 49 = Alliance Trial in-game rules (3 attempts a day, Citadel 12, Lv.2 alliance); // 48 = Alliance Trial rewards per Magnitude (collapsible), tips; // 47 = Alliance Trial tier 12 is the last; tiers are Magnitude 9 only; // 46 = Alliance Trial alliance tiers 1-12 (Magnitude 9); // 45 = Alliance Trial personal point tiers (Magnitude 9); // 44 = Alliance Trial Magnitude 1-2 bosses, costs, rewards (in-game); // 43 = Personal Activity phases (in-game), phase 7 needs spending; // 42 = weekly pass events (Resource Supply, Hero Upgrades, Improve Draconic Stone): quests, points, loop chests; // 41 = Event Center 30 Nov: Resource Supply every week, Hero Upgrades and Improve Draconic Stone week-long, Scorching Front registration; // 40 = Arms Race Day 1 rank rewards; // 39 = Arms Race Day 1 points and phases (in-game); // 38 = Scorching Front item names from tooltips; // 37 = Strike Out rotation is Tania/Edith/Kujo Mamoru; // 36 = Strike Out: Edith week of 28–29 Nov; // 35 = Strike Out phase 10 shards rotate Tania/Edith/Rodriguez; // 34 = Strike Out item names from tooltips; // 33 = Strike Out points and phases (in-game); // 32 = Lich Attack rules and rank rewards (in-game); EXP Potion name; // 31 = Scorching Front sessions, rules and rewards (in-game); // 30 = Alliance Duel removed (not in the game); // 29 = Royal Arms Race phases, Elemental Seal III rules and phases (in-game); // 28 = Ace Lord D4, Army Expansion, Ancient Prologue Arms Race (in-game); // 27 = Conquest of Lords realm trophies for Bronze/Silver; // 26 = Conquest of Lords realm trophies for Gold and Platinum; // 25 = Conquest of Lords Diamond rewards and realm trophies; // 24 = Conquest of Lords Platinum rewards; // 23 = Conquest of Lords Gold rewards; // 22 = Conquest of Lords point tables and Realm Quests; // 21 = Conquest of Lords Silver rewards complete; // 20 = Conquest of Lords Bronze/Silver rewards; // 19 = Conquest of Lords in-game intro and grade rules (6-hour hold); // 18 = Conquest of Lords personal reward tiers and point quests (in-game); // 17 = Conquest of Lords Sat 12:00–Sun 10:00 (in-game); // 16 = in-game Event Schedule: Royal Arms Race Thu–Sat, Oblivion War Wed–Sat; // 15 = Oblivion War full in-game rules, slots, points and leagues; // 14 = Ace Lord Day 3 points and phase rewards; // 13 = Infernal Gate damage reward tiers; // 12 = Alliance Duel removed from the schedule; 11 = Oblivion War registration Wed, battle Fri; 10 = Shadow Expedition in-game rules; 9 = Wonder House in-game rules; 8 = Infernal Gate in-game rules and kill rewards; 5 = Elemental Seal reward names; 6 = Undead Scourge preview rewards; 7 = Curio point table and Ace Lord Day 2 (in-game)
+export const EVENT_DATA_REVISION = 106; // 106 = fuller rules, points and reward tables for most events; Alliance Defense is a 20-minute monster hunt; // 105 = Event Center 21 Dec: Timeless Heroes end, Showdown reward window, Infernal Gate opened by alliance, Scorching Front end; // 104 = Fort Contest runs in Arms Race week; // 103 = Fort Contest on its own fortnight (week unconfirmed); // 102 = Frost Whisper Market: Mythic Hero Choice Card III costs 8; // 101 = Rally to the Snow Realm rules and Frost Whisper Market items (in-game); // 100 = Rally to the Snow Realm and Frost Whisper Market (Event Center 11 Dec); // 99 = Gear Enhancement uses the shared pass quests; // 98 = Gear Enhancement weekly pass (in-game); // 97 = Timeless Heroes run seen ending Tue 8 Dec 00:00 UTC (Event Center); // 96 = Alliance Trial Magnitude 9 start cost; // 95 = Alliance Trial Magnitude 10–12 and unlock rule (in-game); // 94 = Alliance Trial Magnitude 7–8 (in-game); // 93 = Alliance Trial Magnitude 5–6 (in-game); // 92 = Alliance Trial Magnitude 3–4 (in-game); // 91 = Evernight Frost Crown pass and Frostcrown Trial (Lexis); // 90 = Astrology: Rose Emblem version, milestones, scroll sources; // 89 = Royal Arms Race Celestial Hero Choice Card; // 88 = Alliance Showdown task board rules; // 87 = Royal Arms Race also called Lylia; Thursday training overlap; // 84 = Arcane Puzzle L10/L13 cards; // 83 = Fort Contest rules and rewards (in-game); // 82 = Arcane Puzzle levels 8–20 (in-game); // 81 = essence colours named (red Gear, green Rune, blue Totem, purple Holystone); // 80 = Arms Race Days 6–7, Diamond Consumption ranks, Elemental Seal III, Arcane Puzzle rules (in-game); // 74 = Elemental Seal phase lines split; // 73 = Reindeer Shop cost wording; // 72 = Arcane Puzzle festival event; // 71 = Elemental Seal II (in-game); // 70 = Arms Race Day 5 Draconic Stone & Glory (in-game); // 69 = Recruit Trial odds and daily chest (in-game); // 68 = Secret Treasure Cabin, Gingerbread, Reindeer Shop, Icebound Court (in-game); // 67 = Christmas events and Icebound Court from official Discord; // 66 = Royal Arms Race: themes and targets vary per window; // 65 = Monthly Trial rank rewards; // 64 = rules lines for Army Expansion, Gather Resources, Personal Activity; // 63 = Alliance Conquest points ranking, Refinement Crest name; // 62 = Alliance Conquest rules, grades and rewards (in-game); // 61 = Christmas festival events, Alliance Conquest sign-up, Alliance Defense Thu; // 60 = Arms Race Day 4, Army Expansion, Royal Arms Race points, Elemental Seal I (in-game); // 59 = Monthly Trial: Sacred Awakening rules and first-clear rewards; // 58 = Arms Race Day 3 Enhance Gear and Forbidden Treasures; Lucky Flip chests 150-600; // 57 = Lucky Flip odds, rewards and point chests (in-game); // 56 = limited-time festival events with date windows; // 55 = Gather Resources points and phases (in-game); // 54 = Arms Race Day 2 Development and Rune; Alliance Defense Tuesday; // 53 = Arms Race wording; // 52 = Arms Race restructured: rewards per day; // 51 = pass quest and Strike Out point wording; // 50 = clearer reward wording for list display; // 49 = Alliance Trial in-game rules (3 attempts a day, Citadel 12, Lv.2 alliance); // 48 = Alliance Trial rewards per Magnitude (collapsible), tips; // 47 = Alliance Trial tier 12 is the last; tiers are Magnitude 9 only; // 46 = Alliance Trial alliance tiers 1-12 (Magnitude 9); // 45 = Alliance Trial personal point tiers (Magnitude 9); // 44 = Alliance Trial Magnitude 1-2 bosses, costs, rewards (in-game); // 43 = Personal Activity phases (in-game), phase 7 needs spending; // 42 = weekly pass events (Resource Supply, Hero Upgrades, Improve Draconic Stone): quests, points, loop chests; // 41 = Event Center 30 Nov: Resource Supply every week, Hero Upgrades and Improve Draconic Stone week-long, Scorching Front registration; // 40 = Arms Race Day 1 rank rewards; // 39 = Arms Race Day 1 points and phases (in-game); // 38 = Scorching Front item names from tooltips; // 37 = Strike Out rotation is Tania/Edith/Kujo Mamoru; // 36 = Strike Out: Edith week of 28–29 Nov; // 35 = Strike Out phase 10 shards rotate Tania/Edith/Rodriguez; // 34 = Strike Out item names from tooltips; // 33 = Strike Out points and phases (in-game); // 32 = Lich Attack rules and rank rewards (in-game); EXP Potion name; // 31 = Scorching Front sessions, rules and rewards (in-game); // 30 = Alliance Duel removed (not in the game); // 29 = Royal Arms Race phases, Elemental Seal III rules and phases (in-game); // 28 = Ace Lord D4, Army Expansion, Ancient Prologue Arms Race (in-game); // 27 = Conquest of Lords realm trophies for Bronze/Silver; // 26 = Conquest of Lords realm trophies for Gold and Platinum; // 25 = Conquest of Lords Diamond rewards and realm trophies; // 24 = Conquest of Lords Platinum rewards; // 23 = Conquest of Lords Gold rewards; // 22 = Conquest of Lords point tables and Realm Quests; // 21 = Conquest of Lords Silver rewards complete; // 20 = Conquest of Lords Bronze/Silver rewards; // 19 = Conquest of Lords in-game intro and grade rules (6-hour hold); // 18 = Conquest of Lords personal reward tiers and point quests (in-game); // 17 = Conquest of Lords Sat 12:00–Sun 10:00 (in-game); // 16 = in-game Event Schedule: Royal Arms Race Thu–Sat, Oblivion War Wed–Sat; // 15 = Oblivion War full in-game rules, slots, points and leagues; // 14 = Ace Lord Day 3 points and phase rewards; // 13 = Infernal Gate damage reward tiers; // 12 = Alliance Duel removed from the schedule; 11 = Oblivion War registration Wed, battle Fri; 10 = Shadow Expedition in-game rules; 9 = Wonder House in-game rules; 8 = Infernal Gate in-game rules and kill rewards; 5 = Elemental Seal reward names; 6 = Undead Scourge preview rewards; 7 = Curio point table and Ace Lord Day 2 (in-game)
 
-export const events: GameEvent[] = baseEvents.map((e) => ({ ...e, revision: EVENT_DATA_REVISION }));
+export const events: GameEvent[] = baseEvents.map((e) => {
+  const tables = EVENT_REWARD_TABLES[e.id];
+  return { ...e, ...(tables ? { rewardGroups: [...(e.rewardGroups ?? []), ...tables] } : null), revision: EVENT_DATA_REVISION };
+});

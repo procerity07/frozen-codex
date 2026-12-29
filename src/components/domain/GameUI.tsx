@@ -60,12 +60,12 @@ export function PointRows({ rows }: { rows: { label: string; value?: string; lea
     <View style={st.rowsBox}>
       {rows.map((r, i) => (
         <View key={`${i}-${r.label}`} style={[st.row, i % 2 ? st.rowAlt : null]}>
-          {r.lead ? <Text style={[st.rowValue, { minWidth: 64, marginRight: space.sm, textAlign: 'left' }]} noTranslate>{r.lead}</Text> : null}
+          {r.lead ? <Text style={[st.rowValue, { minWidth: 64, maxWidth: '40%', marginRight: space.sm, textAlign: 'left' }]} noTranslate>{r.lead}</Text> : null}
           <View style={{ flex: 1 }}>
             {r.label ? <Text style={type.body}>{r.label}</Text> : null}
             {r.chips ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                {r.chips.map((c, k) => <View key={k} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: 'rgba(242,201,76,0.10)', borderWidth: 1, borderColor: 'rgba(242,201,76,0.25)' }}><Text style={[type.caption, { color: palette.text }]}>{c}</Text></View>)}
+                {r.chips.map((c, k) => <View key={k} style={{ maxWidth: '100%', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: 'rgba(242,201,76,0.10)', borderWidth: 1, borderColor: 'rgba(242,201,76,0.25)' }}><Text style={[type.caption, { color: palette.text }]}>{c}</Text></View>)}
               </View>
             ) : null}
             {r.note ? <Text style={[type.caption, { color: palette.textMuted }]}>{r.note}</Text> : null}

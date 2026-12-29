@@ -94,7 +94,8 @@ export function EventRewards() {
         <CollapsibleSection key={g.title} title={g.title} subtitle={g.summary} initiallyOpen={false}>
           <InfoLines lines={g.lines} panel={false} />
         </CollapsibleSection>
-      )) : caps.rewardRules.length ? <InfoLines lines={caps.rewardRules} /> : ev.rewards?.length ? <PointRows rows={ev.rewards.map((r) => ({ label: r }))} /> : null}
+      )) : null}
+      {caps.rewardRules.length ? <InfoLines lines={caps.rewardRules} /> : !groups.length && ev.rewards?.length ? <PointRows rows={ev.rewards.map((r) => ({ label: r }))} /> : null}
     </View>
   );
 }
