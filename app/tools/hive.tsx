@@ -1,5 +1,5 @@
 import { RelatedGuides } from '@/components/library/RelatedGuides';
-import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { HiveSnapshot, type HiveSnapshotHandle } from '@/components/domain/HiveSnapshot';
 import * as Clipboard from 'expo-clipboard';
 import { relocationRows, relocationText, undoHive } from '@/lib/hive';
@@ -7,7 +7,7 @@ import { downloadHiveImage, printRelocation } from '@/lib/hiveImage';
 import { useDesktop } from '@/lib/layout';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
-import Svg, { Circle, Defs, G, Line, Path, Pattern, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Image as SvgImage, Line, Path, Pattern, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { useIsFocused } from 'expo-router';
 import { Box, BoxSelect, Flag, Mountain, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, PanelRightClose, PanelRightOpen, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
@@ -101,7 +101,8 @@ const windows = (k: string, x: number, y: number, w: number, h: number, n: numbe
     })}
   </Fragment>
 );
-const ROOFS = ['#6B4BA6', '#D9772B', '#5B6FB5', '#C2562F'];
+/** Ready-made castle drawings (purple, orange, blue and red roofs). A castle is over 60 shapes, too slow to draw 100 times over. */
+const CASTLES = [require('../../assets/hive/castle-0.webp'), require('../../assets/hive/castle-1.webp'), require('../../assets/hive/castle-2.webp'), require('../../assets/hive/castle-3.webp')];
 const PLATE = '#8E969F';
 
 /**
@@ -112,7 +113,6 @@ const PLATE = '#8E969F';
 function building(kind: PieceKind, cx: number, cy: number, s: number, tag: string, key: string, seed: number) {
   const g = (els: React.ReactNode) => <Fragment key={key}>{els}</Fragment>;
   const at = (u: number, v: number) => [cx + (u - v) * s, cy + ((u + v) * s) / 2] as const;
-  const roof = ROOFS[seed % ROOFS.length]!;
   const glow = (k: string, r: number) => (
     <Polygon key={k} points={`${cx - s * r},${cy} ${cx},${cy - (s * r) / 2} ${cx + s * r},${cy} ${cx},${cy + (s * r) / 2}`} fill="#38BDF8" fillOpacity={0.28} stroke="#7DD3FC" strokeWidth={1.4} />
   );
@@ -123,25 +123,9 @@ function building(kind: PieceKind, cx: number, cy: number, s: number, tag: strin
     </Fragment>
   );
   if (kind === 'member') {
-    const [bx, by] = at(-0.45, -0.45), [lx, ly] = at(-0.45, 0.45), [rx, ry] = at(0.45, -0.45), [fx, fy] = at(0.45, 0.45);
-    const [hlx, hly] = at(-0.05, 0.3), [hrx, hry] = at(0.3, -0.05);
     return g(<>
-      {box('pl', cx, cy + s * 0.04, s * 0.72, s * 0.08, PLATE)}
-      {tower('tb', bx, by, s * 0.13, s * 0.55, STONE, roof)}
-      {box('w', cx, cy - s * 0.04, s * 0.58, s * 0.2, STONE)}
-      {crenels('wc', cx, cy - s * 0.04, s * 0.58, s * 0.2, STONE)}
-      {tower('tl', lx, ly, s * 0.13, s * 0.5, STONE, roof)}
-      {tower('tr', rx, ry, s * 0.13, s * 0.5, STONE, roof)}
-      {box('k', cx, cy - s * 0.2, s * 0.26, s * 0.62, '#C9CFD6')}
-      {windows('kw', cx, cy - s * 0.2, s * 0.26, s * 0.62, 2)}
-      {roofOn('kr', cx, cy - s * 0.2, s * 0.26, s * 0.62, s * 0.55, roof)}
+      <SvgImage href={CASTLES[seed % CASTLES.length]} x={cx - s * 1.1} y={cy - s * 1.45} width={s * 2.2} height={s * 2.05} preserveAspectRatio="none" />
       {banner('bn', cx, cy - s * 1.37)}
-      {box('hl', hlx, hly - s * 0.18, s * 0.2, s * 0.28, '#D3D8DE')}
-      {windows('hlw', hlx, hly - s * 0.18, s * 0.2, s * 0.28, 1)}
-      {roofOn('hlr', hlx, hly - s * 0.18, s * 0.2, s * 0.28, s * 0.28, roof)}
-      {box('hr', hrx, hry - s * 0.18, s * 0.2, s * 0.28, '#D3D8DE')}
-      {roofOn('hrr', hrx, hry - s * 0.18, s * 0.2, s * 0.28, s * 0.28, roof)}
-      {tower('tf', fx, fy, s * 0.13, s * 0.42, STONE, roof)}
     </>);
   }
   if (kind === 'fort') {
@@ -240,6 +224,25 @@ function building(kind: PieceKind, cx: number, cy: number, s: number, tag: strin
     {roofOn('b', cx + s * 0.22, cy + s * 0.08, s * 0.28, 0, s * 0.35, '#9AA4B1')}
   </>);
 }
+
+/** One building on the map. Remembered, so scrolling, typing and taps only draw what changed. */
+const Building = memo(function Building({ id, kind, cx, cy, s, tag, faded }: { id: string; kind: PieceKind; cx: number; cy: number; s: number; tag: string; faded: boolean }) {
+  const seed = [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  return <G opacity={faded ? 0.4 : 1}>{building(kind, cx, cy, s, tag, id, seed)}</G>;
+});
+
+/** The name (and, zoomed in, the X:Y) under a building. Remembered like Building. */
+const PieceTag = memo(function PieceTag({ left, top, width, fs, label, color, bold, xy }: { left: number; top: number; width: number; fs: number; label: string; color: string | null; bold: boolean; xy: string | null }) {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left, top, width, alignItems: 'center' }}>
+      <Text style={[st.pieceText, st.plate, { fontSize: fs }, bold && { fontWeight: '800' }]} numberOfLines={1}>
+        {color ? <Text style={{ color }}>{'\u25C6 '}</Text> : null}
+        {label}
+      </Text>
+      {xy ? <Text style={[st.pieceXY, st.plate]}>{xy}</Text> : null}
+    </View>
+  );
+});
 
 /** Half the on-screen width of one tile's diamond, per unit of TILE at 100% zoom. */
 const ISO = 0.7;
@@ -607,8 +610,11 @@ export default function HivePlanner() {
 
   const hasRef = !!(hive.ref.x || hive.ref.y);
   // Tiles covered by a piece, so trees are left off them (one lookup per tile instead of scanning every piece).
-  const occupied = new Set<number>();
-  for (const p of hive.pieces) for (let dc = 0; dc < p.size; dc++) for (let dr = 0; dr < p.size; dr++) occupied.add((p.col + dc) * 1000 + p.row + dr);
+  const occupied = cached('occupied', [hive.pieces], () => {
+    const set = new Set<number>();
+    for (const p of hive.pieces) for (let dc = 0; dc < p.size; dc++) for (let dr = 0; dr < p.size; dr++) set.add((p.col + dc) * 1000 + p.row + dr);
+    return set;
+  });
   const hall = hasRef ? tileOf(hive, CENTER.x, CENTER.y) : null;
   const hc = hall ? Math.round(hall.col) : 0, hr = hall ? Math.round(hall.row) : 0;
   // The grid is the game's own 1×1 tiles, so every edge (forest, Fort, Gate, outposts) falls on a line. Every 10th
@@ -625,9 +631,18 @@ export default function HivePlanner() {
     return { x0, y0, x1, y1, c0: clampC(Math.min(...cs.map((t) => t.col)) - 1, hive.cols), c1: clampC(Math.max(...cs.map((t) => t.col)) + 2, hive.cols), r0: clampC(Math.min(...cs.map((t) => t.row)) - 1, hive.rows), r1: clampC(Math.max(...cs.map((t) => t.row)) + 2, hive.rows) };
   })();
   const every = zoom < 0.08 ? 20 : zoom < 0.15 ? 10 : zoom < 0.3 ? 2 : 1;
-  const lines: { pts: string; major: boolean }[] = [];
-  for (let c = vis.c0; c <= vis.c1; c++) if (half(c, hc) % every === 0) lines.push({ pts: `${P(c, vis.r0)} ${P(c, vis.r1)}`, major: every > 1 || half(c, hc) % 10 === 0 });
-  for (let r = vis.r0; r <= vis.r1; r++) if (half(r, hr) % every === 0) lines.push({ pts: `${P(vis.c0, r)} ${P(vis.c1, r)}`, major: every > 1 || half(r, hr) % 10 === 0 });
+  const gridPath = cached('grid', [vis.c0, vis.c1, vis.r0, vis.r1, every, hc, hr, A, hive.rows], () => {
+    let d = '';
+    for (let c = vis.c0; c <= vis.c1; c++) if (half(c, hc) % every === 0) d += `M${P(c, vis.r0)}L${P(c, vis.r1)}`;
+    for (let r = vis.r0; r <= vis.r1; r++) if (half(r, hr) % every === 0) d += `M${P(vis.c0, r)}L${P(vis.c1, r)}`;
+    return d;
+  });
+  /** The middle of a piece, in map pixels. */
+  const middle = (p: HivePiece) => ({ cx: (p.col - p.row + hive.rows) * A, cy: ((p.col + p.row + p.size) * A) / 2 });
+  // Pieces on screen (plus a margin for tall buildings), drawn back to front.
+  const shown = cached('shown', [hive.pieces, vis.x0, vis.x1, vis.y0, vis.y1, A, hive.rows], () => hive.pieces
+    .filter((p) => { const { cx, cy } = middle(p); return cx > vis.x0 - 5 * A && cx < vis.x1 + 5 * A && cy > vis.y0 - 3 * A && cy < vis.y1 + 7 * A; })
+    .sort((a, b) => (a.col + a.row + a.size) - (b.col + b.row + b.size)));
 
   // Tiles on screen right now (plus a margin), so trees fill the whole visible forest without drawing the off-screen part.
   // Inverts P(): c - r = x / A - rows, c + r = 2y / A.
@@ -644,6 +659,45 @@ export default function HivePlanner() {
     }
     return out;
   };
+  // Trees across the forest's open tiles and ripples on the lake. Each row is a few big shapes instead of several per tree.
+  const scenery = cached('scenery', [!!hall && !hive.flat && zoom >= 0.3, occupied, hc, hr, vis.x0, vis.x1, vis.y0, vis.y1, A, hive.rows], () => {
+    if (!hall || hive.flat || zoom < 0.3) return null;
+    const layers: { fill: string; d: string; line?: boolean }[] = [];
+    const circle = (x: number, y: number, r: number) => `M${x - r},${y}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0Z`;
+    // Zoomed out: one simple tree per tile (none overlap, so all rows are one shape); closer: two trees with trunks, row by row.
+    const full = zoom >= 0.6;
+    let row = NaN, trunk = '', dark = '', darker = '', light = '', water = '';
+    const endRow = () => {
+      if (trunk) layers.push({ fill: '#3B2F25', d: trunk });
+      if (dark) layers.push({ fill: '#1F4A28', d: dark });
+      if (darker) layers.push({ fill: '#24552E', d: darker });
+      if (light) layers.push({ fill: '#3A7442', d: light });
+      trunk = dark = darker = light = '';
+    };
+    for (const [c, r] of visibleTiles()) {
+      const u = c - hc, v = r - hr;
+      const lake = u >= ZONE.lake.from && u <= ZONE.lake.to && v >= ZONE.lake.from && v <= ZONE.lake.to;
+      const forest = !lake && u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to;
+      if ((!forest && !lake) || occupied.has(c * 1000 + r)) continue;
+      const x = (c - r + hive.rows) * A, y = ((c + r + 1) * A) / 2;
+      const h = ((c * 73856093) ^ (r * 19349663)) >>> 0;
+      if (lake) { if (h % 5 === 0) water += `M${x - A * 0.35},${y}L${x - A * 0.12},${y - A * 0.08}L${x + A * 0.12},${y}L${x + A * 0.35},${y - A * 0.08}`; continue; }
+      if (full && c + r !== row) { endRow(); row = c + r; }
+      for (const j of full ? [0, 1] : [0]) {
+        const hh = (h >>> (j * 5)) & 1023;
+        const rr = A * (0.24 + (hh % 4) * 0.035);
+        const tx = x + ((hh % 9) - 4) * A * 0.09 + (j ? A * 0.25 : -A * 0.2), ty = y + (((hh >> 4) % 5) - 2) * A * 0.06 + (j ? A * 0.08 : -A * 0.05);
+        const leaf = full ? circle(tx, ty - rr * 0.9, rr) : circle(x, y - A * 0.3, A * 0.42);
+        if (hh % 3) dark += leaf; else darker += leaf;
+        if (!full) continue;
+        trunk += `M${tx - A * 0.035},${ty - A * 0.04}h${A * 0.07}v${A * 0.16}h${-A * 0.07}Z`;
+        light += circle(tx - rr * 0.32, ty - rr * 1.2, rr * 0.5);
+      }
+    }
+    endRow();
+    if (water) layers.unshift({ fill: '#7FA8E0', d: water, line: true });
+    return layers;
+  });
 
   return (
     <View style={{ flex: 1, flexDirection: desktop ? 'row' : 'column', backgroundColor: palette.bg }}>
@@ -831,7 +885,7 @@ export default function HivePlanner() {
                   // A clear line where the grass ends, so the edge of the map is obvious when you reach it.
                   return <Polygon points={quad(hc + ZONE.forest.from - g, hr + ZONE.forest.from - g, hc + ZONE.forest.to + 1 + g, hr + ZONE.forest.to + 1 + g)} fill={MAP.light.bg} stroke="#334155" strokeWidth={4} />;
                 })() : <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : MAP.light.bg} stroke="#64748B" strokeWidth={4} />}
-                {lines.map((l, i) => <Polyline key={i} points={l.pts} stroke={hive.dark ? m.major : GRID.minor} strokeWidth={0.6} fill="none" />)}
+                <Path d={gridPath} stroke={hive.dark ? m.major : GRID.minor} strokeWidth={0.6} fill="none" />
                 {editing && !('piece' in editing) ? (() => {
                   // Outline of the tiles the new piece will cover (nudged inside the plan like the save does).
                   const sz = previewSize, pc0 = Math.min(editing.col, hive.cols - sz), pr0 = Math.min(editing.row, hive.rows - sz);
@@ -872,7 +926,7 @@ export default function HivePlanner() {
                 {greenShapes.map((g, i) => g.rect
                   ? <Polygon key={`o${i}`} points={g.rect} fill={palette.success} fillOpacity={0.1} stroke={palette.success} strokeWidth={2} />
                   : <G key={`o${i}`}><Path d={g.fill} fill={palette.success} fillOpacity={0.1} /><Path d={g.edge} stroke={palette.success} strokeWidth={2} fill="none" /></G>)}
-                {hive.pieces.map((p) => {
+                {shown.map((p) => {
                   const fill = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? m.member : KIND_FILL[p.kind];
                   const isRef = hive.ref.col === p.col && hive.ref.row === p.row;
                   const stroke = hitIds.has(p.id) ? m.text : isRef ? palette.cyan : fill;
@@ -882,36 +936,12 @@ export default function HivePlanner() {
                     stroke={hive.flat && !hitIds.has(p.id) && !isRef ? 'rgba(15,23,42,0.6)' : stroke} strokeWidth={hitIds.has(p.id) ? 3 : isRef ? 2.5 : 1.5} />;
                 })}
                 {/* Trees across the forest's open tiles and ripples on the lake, drawn back to front. */}
-                {hall && !hive.flat && zoom >= 0.3 ? visibleTiles().map(([c, r]) => {
-                  const i = `${c}_${r}`;
-                  const u = c - hc, v = r - hr;
-                  const inLake = u >= ZONE.lake.from && u <= ZONE.lake.to && v >= ZONE.lake.from && v <= ZONE.lake.to;
-                  const inForest = !inLake && u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to;
-                  if ((!inForest && !inLake) || occupied.has(c * 1000 + r)) return null;
-                  const [x, y] = P(c + 0.5, r + 0.5).split(',').map(Number) as [number, number];
-                  const h = ((c * 73856093) ^ (r * 19349663)) >>> 0;
-                  if (inLake) return h % 5 === 0 ? <Polyline key={`w${i}`} points={`${x - A * 0.35},${y} ${x - A * 0.12},${y - A * 0.08} ${x + A * 0.12},${y} ${x + A * 0.35},${y - A * 0.08}`} stroke="#7FA8E0" strokeWidth={1} fill="none" /> : null;
-                  // Zoomed out: one simple tree per tile (far fewer shapes to draw); closer: two trees with trunks.
-                  const full = zoom >= 0.6;
-                  const trees = (full ? [0, 1] : [0]).map((j) => {
-                    const hh = (h >>> (j * 5)) & 1023;
-                    const tx = x + ((hh % 9) - 4) * A * 0.09 + (j ? A * 0.25 : -A * 0.2), ty = y + (((hh >> 4) % 5) - 2) * A * 0.06 + (j ? A * 0.08 : -A * 0.05);
-                    const rr = A * (0.24 + (hh % 4) * 0.035);
-                    if (!full) return <Circle key={j} cx={x} cy={y - A * 0.3} r={A * 0.42} fill={hh % 3 ? '#1F4A28' : '#24552E'} />;
-                    return <Fragment key={j}>
-                      <Rect x={tx - A * 0.035} y={ty - A * 0.04} width={A * 0.07} height={A * 0.16} fill="#3B2F25" />
-                      <Circle cx={tx} cy={ty - rr * 0.9} r={rr} fill={hh % 3 ? '#1F4A28' : '#24552E'} />
-                      <Circle cx={tx - rr * 0.32} cy={ty - rr * 1.2} r={rr * 0.5} fill="#3A7442" />
-                    </Fragment>;
-                  });
-                  return <Fragment key={`t${i}`}>{trees}</Fragment>;
-                }) : null}
-                {zoom >= 0.2 ? [...hive.pieces].sort((a, b) => (a.col + a.row + a.size) - (b.col + b.row + b.size)).map((p) => {
-                  const [cx, cy] = P(p.col + p.size / 2, p.row + p.size / 2).split(',').map(Number) as [number, number];
-                  const tag = p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? '#94A3B8' : '#2563EB';
-                  const seed = [...p.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
-                  if (hive.flat) return null; // 2D: flat coloured tiles; the name tags below sit in the middle instead
-                  return <G key={`b${p.id}`} opacity={moving?.id === p.id ? 0.4 : 1}>{building(p.kind, cx, cy, p.size * A * 0.8, tag, p.id, seed)}</G>;
+                {scenery?.map((l, i) => <Path key={`t${i}`} d={l.d} {...(l.line ? { stroke: l.fill, strokeWidth: 1, fill: 'none' } : { fill: l.fill })} />)}
+                {/* 2D shows flat coloured tiles only; the name tags below sit in the middle instead. */}
+                {zoom >= 0.2 && !hive.flat ? shown.map((p) => {
+                  const { cx, cy } = middle(p);
+                  return <Building key={`b${p.id}`} id={p.id} kind={p.kind} cx={cx} cy={cy} s={p.size * A * 0.8} faded={moving?.id === p.id}
+                    tag={p.color ? HIVE_COLOR_HEX[p.color] : p.kind === 'member' ? '#94A3B8' : '#2563EB'} />;
                 }) : null}
                 {hall ? LANDMARKS.map((l) => {
                   const t = tileOf(hive, l.x, l.y);
@@ -954,21 +984,15 @@ export default function HivePlanner() {
                 </View>
               );
             }) : null}
-            {zoom >= 0.4 ? hive.pieces.filter((p) => p.size > 1).map((p) => {
-              const [cx, cy] = P(p.col + p.size / 2, p.row + p.size / 2).split(',').map(Number) as [number, number];
+            {zoom >= 0.4 ? shown.filter((p) => p.size > 1).map((p) => {
+              const { cx, cy } = middle(p);
               // 2D: larger tags centred on the tile (the full diamond width is free); 3D: tags at the foot of the building.
               const w = p.size * A * (hive.flat ? 2 : 1.5);
               const xy = coordsOf(hive, p.col, p.row);
               const fs = Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom * (hive.flat ? (p.kind === 'member' ? 1.35 : 1.1) : 1)));
-              return (
-                <View key={`t${p.id}`} pointerEvents="none" style={{ position: 'absolute', left: cx - w / 2, top: hive.flat ? cy - fs * 0.8 - (zoom >= 0.9 ? fs * 0.5 : 0) : cy + p.size * A * 0.12, width: w, alignItems: 'center' }}>
-                  <Text style={[st.pieceText, st.plate, { fontSize: fs }, p.kind !== 'member' && { fontWeight: '800' }]} numberOfLines={1}>
-                    {p.color ? <Text style={{ color: HIVE_COLOR_HEX[p.color] }}>{'\u25C6 '}</Text> : null}
-                    {p.kind === 'member' ? p.name : (SHORT_LABEL[p.kind] ?? KIND_LABELS[p.kind]).toUpperCase()}
-                  </Text>
-                  {zoom >= 0.9 ? <Text style={[st.pieceXY, st.plate]}>{xy.x}:{xy.y}</Text> : null}
-                </View>
-              );
+              return <PieceTag key={`t${p.id}`} left={cx - w / 2} top={hive.flat ? cy - fs * 0.8 - (zoom >= 0.9 ? fs * 0.5 : 0) : cy + p.size * A * 0.12} width={w} fs={fs}
+                label={p.kind === 'member' ? p.name ?? '' : (SHORT_LABEL[p.kind] ?? KIND_LABELS[p.kind]).toUpperCase()} color={p.color ? HIVE_COLOR_HEX[p.color] : null} bold={p.kind !== 'member'}
+                xy={zoom >= 0.9 ? `${xy.x}:${xy.y}` : null} />;
             }) : null}
           </View>
           </View>
