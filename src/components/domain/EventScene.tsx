@@ -6,7 +6,7 @@
 import { memo, useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, AppState, Image, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { video } from '@/lib/video';
 import { useAppStore } from '@/store/useAppStore';
 import { shouldPlay, motionWanted } from '@/lib/sceneMotion';
 import type { SceneStem } from '@/lib/eventScenes';
@@ -20,7 +20,7 @@ export const EventScene = memo(function EventScene({ stem, style, control = 'bot
   const [reduced, setReduced] = useState(false);
   const [focused, setFocused] = useState(true);
   const [active, setActive] = useState(AppState.currentState === 'active');
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(!video);
   const [shown, setShown] = useState(false);
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduced).catch(() => undefined);
@@ -41,6 +41,7 @@ export const EventScene = memo(function EventScene({ stem, style, control = 'bot
 });
 
 function Player({ stem, play, onFail, onShown }: { stem: SceneStem; play: boolean; onFail: () => void; onShown: (v: boolean) => void }) {
+  const { useVideoPlayer, VideoView } = video!;
   const player = useVideoPlayer(SCENE_VIDEOS[stem], (p) => { p.loop = true; p.muted = true; p.audioMixingMode = 'mixWithOthers'; });
   const [ready, setReady] = useState(false);
   useEffect(() => {

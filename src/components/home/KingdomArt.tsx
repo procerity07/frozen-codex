@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, AppState, Image, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { video } from '@/lib/video';
 import type { KingdomPhase } from '@/lib/kingdom';
 import { KINGDOM_STILLS, KINGDOM_VIDEOS } from './kingdomAssets';
 
@@ -39,12 +39,13 @@ export function KingdomArt({ phase, motion, instant, onPlaying, onFailed }: King
     <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[fill, { overflow: 'hidden' }]}>
       {prev ? <Image source={KINGDOM_STILLS[prev]} style={fill} resizeMode="cover" /> : null}
       <Animated.Image source={KINGDOM_STILLS[shown]} style={[fill, { opacity: fade }]} resizeMode="cover" />
-      {motion && !prev ? <Player key={shown} phase={shown} play={active && focused} onPlaying={onPlaying} onFailed={onFailed} /> : null}
+      {video && motion && !prev ? <Player key={shown} phase={shown} play={active && focused} onPlaying={onPlaying} onFailed={onFailed} /> : null}
     </View>
   );
 }
 
 function Player({ phase, play, onPlaying, onFailed }: { phase: KingdomPhase; play: boolean; onPlaying: (p: boolean) => void; onFailed: () => void }) {
+  const { useVideoPlayer, VideoView } = video!;
   const player = useVideoPlayer(KINGDOM_VIDEOS[phase], (p) => { p.loop = true; p.muted = true; p.audioMixingMode = 'mixWithOthers'; });
   const [ready, setReady] = useState(false);
   useEffect(() => {

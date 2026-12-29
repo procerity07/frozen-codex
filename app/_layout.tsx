@@ -2,7 +2,7 @@ import '@/lib/webAlert';
 import { useEffect, useState } from 'react';
 import { startAutoSync } from '@/services/deviceSync';
 import { ActivityIndicator, AppState, Image, Platform, Pressable, Text, UIManager, View } from 'react-native';
-import { Stack, router, useNavigationContainerRef, usePathname } from 'expo-router';
+import { Stack, router, useNavigationContainerRef, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import * as Font from 'expo-font';
 import { Cinzel_700Bold } from '@expo-google-fonts/cinzel/700Bold';
 import { StatusBar } from 'expo-status-bar';
@@ -24,6 +24,7 @@ import { configureTranslation, protectTerms } from '@/i18n/autoTranslate';
 import { useRecentTools } from '@/store/useRecentTools';
 import { useWebLayout } from '@/lib/layout';
 import { DesktopSidebar } from '@/components/domain/DesktopSidebar';
+import whatsNew from '@/data/whatsNew.json';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
@@ -114,6 +115,20 @@ if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getEle
   el.id = 'fc-focus-css';
   el.textContent = ':focus-visible{outline:2px solid #38BDF8 !important;outline-offset:2px;border-radius:6px}@media (hover:hover){[role=button]:hover,a:hover{filter:brightness(1.15)}[role=button],a{cursor:pointer}}';
   document.head.appendChild(el);
+}
+
+/** Shown when a page fails to draw. Without it the Android app would close, with nothing to report. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => { SplashScreen.hideAsync().catch(() => undefined); }, []);
+  const where = Platform.OS === 'web' ? `Website ${(globalThis as { __fcBuild?: string }).__fcBuild ?? ''}` : `App v${whatsNew.version} · Android ${Platform.Version}`;
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xxl, backgroundColor: palette.bg }}>
+      <Text style={type.heading}>Something went wrong</Text>
+      <Text style={[type.bodySecondary, { textAlign: 'center' }]}>Your saved data is still on this device. If this keeps happening, please send us a screenshot of this page.</Text>
+      <Text noTranslate selectable style={[type.caption, { textAlign: 'center' }]}>{`${where}\n${error.message}`}</Text>
+      <Button label="Try again" onPress={() => { void retry(); }} />
+    </View>
+  );
 }
 
 export default function RootLayout() {
