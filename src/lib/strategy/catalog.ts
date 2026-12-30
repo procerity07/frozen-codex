@@ -89,7 +89,6 @@ export function formatQty(item: StrategyItem, n: number): string {
  */
 export interface KnownOverlap { eventId: string; day: BagDayKey; categories: CategoryId[]; rule: string }
 export const KNOWN_OVERLAPS: KnownOverlap[] = [
-  { eventId: 'forbidden-treasures-arms-race', day: 'AR3', categories: ['gear'], rule: 'Gear Essence spent scores; overlaps Arms Race Day 3.' },
   { eventId: 'festival-enhance-gear', day: 'AR3', categories: ['gear'], rule: 'Gear enhancement on Arms Race Day 3 counts for both.' },
   { eventId: 'diamond-redeem-shop', day: 'AR6', categories: ['diamonds'], rule: 'Diamonds spent here count towards Arms Race Days 6–7 (Diamond Consumption).' },
 ];

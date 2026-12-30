@@ -18,7 +18,7 @@ export const cycleDays: CycleEventDays[] = [
     days: [
       { day: 1, weekday: 'Mon', theme: 'Hero Upgrade', scoring: ['Hero shards: 5★ 20,000 · 4★ 8,000 · 3★ 2,000 · 2★ 500 each. Omni Hero Shards, shards from regular 3★–5★ hero cards and shards from recruiting all count', 'Bond Gifts T1 75 · T2 375 · T3 750 · T4 9,375 · T5 18,750', 'Mythic Hero Choice Cards, Realm Cards and Hero Plaza exchanges: 0'] },
       { day: 2, weekday: 'Tue', theme: 'Development + Rune & Holystone', scoring: ['Construction/Research power', 'Rune & Holystone materials'] },
-      { day: 3, weekday: 'Wed', theme: 'Enhance Gear', scoring: ['Gear Essence spent', 'Forbidden Treasures overlap'] },
+      { day: 3, weekday: 'Wed', theme: 'Enhance Gear', scoring: ['Gear materials you obtain: 1★ Gear Essence 100 · Gear Energy Spinel 1,000 · Gear Energy Crystal 5,000 · Gear Arcane Core 50,000', '3★ Combat Gear 30,000 · 4★ 150,000 · 5★ 500,000', 'Lucky Coin 20,000 (Forbidden Treasures runs the same day)', 'Ascending gear and salvaging: 0'] },
       { day: 4, weekday: 'Thu', theme: 'Dragon Points & Totem', scoring: ['Dragon EXP', 'Totem materials'] },
       { day: 5, weekday: 'Fri', theme: 'Draconic Stone & Glory', scoring: ['Draconic Stone EXP', 'Marks of Glory'] },
       { day: 6, weekday: 'Sat', theme: 'Consume Diamond', scoring: ['+1 per Diamond spent (in-game)', 'Auction House spending +0', 'One race across Sat and Sun: 10 phases, 750 to 56,250 points'] },
