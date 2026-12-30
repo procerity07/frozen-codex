@@ -6,10 +6,12 @@ import { loadShops } from '@/services/content';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { Platform } from 'react-native';
 import { Stack, router, type Href } from 'expo-router';
+import { MessageCircleQuestion } from 'lucide-react-native';
 import { Field, haptic } from '@/components/ui';
 import { searchEverything, type ResultKind, type SearchSources } from '@/lib/globalSearch';
 import { palette, space, type } from '@/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { handoff } from '@/lib/helper';
 import { SEARCHABLE_TOOLS } from '@/lib/toolCatalog';
 import { EventPoster } from '@/components/domain/EventPoster';
 
@@ -101,6 +103,12 @@ export default function SearchScreen() {
             <Pressable onPress={() => { setRecent([]); AsyncStorage.removeItem(RECENT_KEY).catch(() => undefined); }} accessibilityRole="button" hitSlop={8}><Text style={[type.caption, { color: palette.cyan, marginTop: space.sm }]}>Clear recent searches</Text></Pressable>
           </View>
         ) : <Text style={[type.bodySecondary, { marginTop: space.lg }]}>{q.trim().length < 2 ? 'Type at least 2 letters. Tools, heroes, events, guides, authors, shop items and Sophia answers.' : 'Nothing found.'}</Text>}
+        ListFooterComponent={results.length ? undefined : (
+          <Pressable onPress={() => { haptic(); handoff.q = q.trim().length < 2 ? '' : q.trim(); router.push('/tools/helper'); }} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44, marginTop: space.sm }}>
+            <MessageCircleQuestion size={16} color={palette.cyan} />
+            <Text style={[type.body, { color: palette.cyan }]}>{q.trim().length < 2 ? 'Or ask a question' : 'Ask it as a question'}</Text>
+          </Pressable>
+        )}
         renderItem={({ item, index }) => (
           <Pressable onPress={() => { haptic(); remember(q); router.push(item.href as Href); }} style={({ pressed }) => [{ paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: palette.border }, index === sel && { backgroundColor: palette.surface }, pressed && { opacity: 0.7 }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>

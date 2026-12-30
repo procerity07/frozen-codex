@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, FlaskConical, Gauge, Gift, LayoutGrid, Library, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, Users } from 'lucide-react-native';
+import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, FlaskConical, Gauge, Gift, LayoutGrid, Library, Mail, MessageCircleQuestion, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, Users } from 'lucide-react-native';
 
 export interface Tool { label: string; sub: string; icon: LucideIcon; href: Href; keys?: string;
   /** Reached from another tool in its category, so it isn't listed there; search, pins and recent tools still find it. */
@@ -11,6 +11,7 @@ export interface ToolGroup { title: string; blurb: string; art?: WorkshopArt; to
 /** Only tools that exist in the app; each opens its screen (or the right view of a screen). */
 export const GROUPS: ToolGroup[] = [
   { title: 'Everyday', blurb: 'Gift codes, quiz answers and alarms', tools: [
+    { label: 'Ask the Codex', sub: 'Type a question, get an answer', icon: MessageCircleQuestion, href: '/tools/helper', keys: 'help helper assistant question chat ask' },
     { label: 'Gift Codes', sub: 'Copy and redeem codes', icon: Gift, href: '/tools/gift-codes', keys: 'redeem rewards' },
     { label: "Sophia's Test", sub: 'Find quiz answers', icon: Brain, href: '/tools/sophia', keys: 'quiz question' },
     { label: 'My Alarms', sub: 'Event alarms and reminders', icon: Bell, href: '/tools/reminders', keys: 'notifications reminder' },
