@@ -43,13 +43,13 @@ export function ItemGuide({ bare, query = '' }: { bare?: boolean; query?: string
               const it = parseItem(p);
               return (
                 <View key={p} style={{ flexGrow: 1, flexBasis: 160, minWidth: 0, backgroundColor: palette.surface, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, padding: space.sm }}>
-                  {it.name ? <Text style={[type.body, { color: palette.gold, fontWeight: '700' }]}>{it.name}</Text> : null}
-                  <Text style={[type.body, { marginTop: it.name ? 2 : 0 }]}>{it.what[0]?.toUpperCase()}{it.what.slice(1)}</Text>
+                  <Text style={[type.body, { color: palette.gold, fontWeight: '700' }]}>{it.name || 'Special Note'}</Text>
+                  <Text style={[type.body, { marginTop: 2 }]}>{it.what[0]?.toUpperCase()}{it.what.slice(1)}</Text>
                   {(() => { const f = it.name ? facts(it.name) : { cur: undefined, score: undefined }; return (<>
                     {f.cur ? <Text style={[type.caption, { marginTop: 4, color: f.cur.expires ? palette.warning : palette.success }]}>{f.cur.expires ? 'Disappears when its event ends' : 'Kept after its event ends'}</Text> : null}
                     {f.score ? <Text style={[type.caption, { marginTop: 4, color: palette.cyan }]} onPress={() => router.setParams({ view: 'scoring', item: f.score!.id } as never)} accessibilityRole="link">Where it scores ›</Text> : null}
                   </>); })()}
-                  {it.from ? <View style={{ alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(56,189,248,0.12)' }}><Text style={[type.caption, { color: palette.cyan }]}>From: {it.from}</Text></View> : null}
+                  {it.from ? <View style={{ alignSelf: 'flex-start', maxWidth: '100%', marginTop: 6, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm, backgroundColor: 'rgba(56,189,248,0.12)' }}><Text style={[type.caption, { color: palette.cyan }]}>From: {it.from}</Text></View> : null}
                 </View>
               );
             })}
