@@ -24,6 +24,7 @@ import { RUNE_NAMES } from '@/lib/equipFocus';
 import { ArmouryBanner, KindEmblem, PieceArt } from './art';
 import { Inspector } from './Inspector';
 import { DraconicStonesPage } from './Draconic';
+import { LordInfo } from './LordInfo';
 import { Inventory, PlannerPage, type PlannerTab } from './Planner';
 import { ArmHeading, EventOpportunities, LevelBox, MaterialCards, PieceTile, Progress, StarControl, troopTint, useActivePlan, useEquip, useNum } from './parts';
 import type { TroopFocus } from '@/types/game';
@@ -40,18 +41,29 @@ export function RoyalArmoury({ detailed, initial }: { detailed: (kind: EquipKind
   useEffect(() => { if (initial && (ARMOURY_SECTIONS as readonly string[]).includes(initial)) setPrefs({ section: initial }); }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (s: ArmourySection) => { haptic(); setPrefs({ section: s }); };
   const [ptab, setPtab] = useState<PlannerTab>('plan');
+  const [lordPiece, setLordPiece] = useState<string | null>(null);
+  const lord = section === 'overview' || section === 'planner' ? null : section;
   const focus = useAppStore((s) => s.troopFocus);
   const body = (
     <>
       {section === 'overview' ? <Overview go={go} wide={wide} /> : null}
       {section === 'planner' ? <PlannerPage focus={focus} wide={wide} tab={ptab} setTab={setPtab} /> : null}
-      {section === 'draconic' ? <DraconicStonesPage wide={layout === 'wide'} /> : null}
-      {section !== 'overview' && section !== 'planner' && section !== 'draconic' ? <CategoryPage kind={section} wide={layout === 'wide'} detailed={detailed} /> : null}
+      {lord ? (
+        <>
+          <LordInfo section={lord} go={go} onPiece={setLordPiece} />
+          <InspectorSheet open={lordPiece} onClose={() => setLordPiece(null)} order={lord === 'draconic' ? [] : piecesOf(lord).map((p) => p.key)} onSelect={setLordPiece} />
+          <View style={{ marginTop: space.md }}>
+            <CollapsibleSection title={lord === 'draconic' ? 'All stones and wiki numbers' : 'Levels, costs and planning'} subtitle={lord === 'draconic' ? 'Edit every stone in one list, with stats and costs' : 'Quick edit, targets, materials and detailed calculations'} icon={ListChecks} id={`armoury.lord.${lord}`} initiallyOpen={false}>
+              {lord === 'draconic' ? <DraconicStonesPage wide={layout === 'wide'} /> : <CategoryPage kind={lord} wide={layout === 'wide'} detailed={detailed} />}
+            </CollapsibleSection>
+          </View>
+        </>
+      ) : null}
     </>
   );
   return (
     <View>
-      <Header section={section} />
+      {lord ? null : <Header section={section} />}
       {wide ? (
         <View style={{ flexDirection: 'row', gap: space.lg, alignItems: 'flex-start', marginTop: space.sm }}>
           <SideNav section={section} go={go} openInventory={() => { setPtab('inventory'); go('planner'); }} openSaved={() => { setPtab('saved'); go('planner'); }} />
@@ -59,9 +71,9 @@ export function RoyalArmoury({ detailed, initial }: { detailed: (kind: EquipKind
         </View>
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: space.sm }}>
+          {lord ? null : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: space.sm }}>
             {ARMOURY_SECTIONS.map((s) => <Chip key={s} label={SECTION_LABEL[s]} active={section === s} color={palette.amethyst} onPress={() => go(s)} />)}
-          </ScrollView>
+          </ScrollView>}
           {body}
         </>
       )}

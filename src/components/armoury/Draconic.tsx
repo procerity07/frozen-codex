@@ -37,7 +37,7 @@ export function DraconicStonesPage({ wide }: { wide: boolean }) {
   );
 }
 
-function SlotCard({ slot, entry, onChange }: { slot: DraconicSlot; entry?: { q?: DraconicQuality; lv?: number; st?: number }; onChange: (p: { q?: DraconicQuality; lv?: number; st?: number }) => void }) {
+export function SlotCard({ slot, entry, onChange }: { slot: DraconicSlot; entry?: { q?: DraconicQuality; lv?: number; st?: number }; onChange: (p: { q?: DraconicQuality; lv?: number; st?: number }) => void }) {
   const q = entry?.q; const lv = entry?.lv; const st = entry?.st;
   const row = statRow(q, lv, st);
   const step = (d: 1 | -1) => { haptic(); const v = st === undefined ? (d > 0 ? 4 : undefined) : st + d; onChange({ st: v === undefined || v < 1 ? undefined : Math.min(DRACONIC_STARS_TOP, v) }); };
