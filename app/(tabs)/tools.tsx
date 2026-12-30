@@ -12,6 +12,8 @@ import { palette, radius, space, type } from '@/theme';
 
 const matches = (t: Tool, term: string) => `${t.label} ${t.sub} ${t.keys ?? ''}`.toLowerCase().includes(term);
 
+const listed = (g: ToolGroup) => g.tools.filter((t) => !t.inside);
+
 /** The Royal Workshop: find a tool, your pinned and recent tools, then illustrated categories. */
 export default function ToolsHub() {
   const [q, setQ] = useState('');
@@ -32,7 +34,8 @@ export default function ToolsHub() {
   const recent = recentList.map((r) => findTool(r.label)).filter((t): t is Tool => !!t && !pinnedSet.has(t.label) && !everyday!.tools.includes(t)).slice(0, 4);
   const limit = wide ? 6 : 4;
   const shownPinned = allPinned ? pinned : pinned.slice(0, limit);
-  const results = term ? [...new Map(ALL_TOOLS.filter((t) => matches(t, term)).map((t) => [t.label, t])).values()] : [];
+  // Two entries for the same screen (a tool and the page it sits in) show once.
+  const results = term ? ALL_TOOLS.filter((t) => matches(t, term)).filter((t, i, all) => all.findIndex((x) => x.href === t.href) === i) : [];
 
   return (
     <Screen wide>
@@ -112,7 +115,7 @@ function CategoryRow({ g, open, onToggle }: { g: ToolGroup; open: boolean; onTog
         </View>
         <Chevron size={18} color={palette.textSecondary} />
       </Pressable>
-      {open ? <View style={{ marginTop: space.sm }}><Grid tools={g.tools} wide={false} /></View> : null}
+      {open ? <View style={{ marginTop: space.sm }}><Grid tools={listed(g)} wide={false} /></View> : null}
     </View>
   );
 }
@@ -129,7 +132,7 @@ function CategoryCard({ g }: { g: ToolGroup }) {
         </View>
       </View>
       <View style={{ marginTop: space.sm, gap: 2 }}>
-        {g.tools.map((t) => <CatLink key={t.label} t={t} />)}
+        {listed(g).map((t) => <CatLink key={t.label} t={t} />)}
       </View>
     </View>
   );

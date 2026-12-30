@@ -37,9 +37,12 @@ export function RoyalArmoury({ detailed, initial }: { detailed: (kind: EquipKind
   const setPrefs = useAppStore((s) => s.setArmouryPrefs);
   const layout = useWebLayout();
   const wide = layout === 'wide' || layout === 'compact';
-  const section: ArmourySection = (ARMOURY_SECTIONS as readonly string[]).includes(prefs?.section ?? '') ? (prefs!.section as ArmourySection) : 'overview';
+  const saved: ArmourySection = (ARMOURY_SECTIONS as readonly string[]).includes(prefs?.section ?? '') ? (prefs!.section as ArmourySection) : 'gear';
+  // Opens on Lord Info: the equipment tab used last, or Gear. Overview and the planner show once chosen here or by a link.
+  const [chosen, setChosen] = useState(!!initial && (ARMOURY_SECTIONS as readonly string[]).includes(initial));
+  const section: ArmourySection = !chosen && (saved === 'overview' || saved === 'planner') ? 'gear' : saved;
   useEffect(() => { if (initial && (ARMOURY_SECTIONS as readonly string[]).includes(initial)) setPrefs({ section: initial }); }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
-  const go = (s: ArmourySection) => { haptic(); setPrefs({ section: s }); };
+  const go = (s: ArmourySection) => { haptic(); setChosen(true); setPrefs({ section: s }); };
   const [ptab, setPtab] = useState<PlannerTab>('plan');
   const [lordPiece, setLordPiece] = useState<string | null>(null);
   const lord = section === 'overview' || section === 'planner' ? null : section;

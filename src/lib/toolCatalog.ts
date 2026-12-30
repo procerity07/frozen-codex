@@ -2,7 +2,9 @@ import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, FlaskConical, Gauge, Gift, LayoutGrid, Library, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, Users } from 'lucide-react-native';
 
-export interface Tool { label: string; sub: string; icon: LucideIcon; href: Href; keys?: string }
+export interface Tool { label: string; sub: string; icon: LucideIcon; href: Href; keys?: string;
+  /** Reached from another tool in its category, so it isn't listed there; search, pins and recent tools still find it. */
+  inside?: boolean }
 export type WorkshopArt = 'kingdom-development' | 'heroes-formations' | 'alliance' | 'events' | 'knowledge-library';
 export interface ToolGroup { title: string; blurb: string; art?: WorkshopArt; tools: Tool[] }
 
@@ -13,14 +15,15 @@ export const GROUPS: ToolGroup[] = [
     { label: "Sophia's Test", sub: 'Find quiz answers', icon: Brain, href: '/tools/sophia', keys: 'quiz question' },
     { label: 'My Alarms', sub: 'Event alarms and reminders', icon: Bell, href: '/tools/reminders', keys: 'notifications reminder' },
   ] },
-  { title: 'Castle & Gear', art: 'kingdom-development', blurb: 'Citadel, buildings, research, dragon, gear and build times', tools: [
-    { label: 'Citadel Planner', sub: 'Your next Citadel level: order, time and costs', icon: Castle, href: '/tools/citadel', keys: 'kingdom development upgrade resources cost growth citadel planner' },
-    { label: 'Buildings', sub: 'Edit building levels, bulk updates and targets', icon: Building2, href: '/tools/buildings', keys: 'kingdom development upgrade levels growth my buildings' },
-    { label: 'Research', sub: 'Institute research costs, time and power to your goals', icon: FlaskConical, href: '/tools/research', keys: 'kingdom development institute research tech science economy combat defense apocalypse war rage contest formations unit tactics' },
-    { label: 'Building reference', sub: 'Cost tables, descriptions and unlocks', icon: Library, href: '/progression?view=Citadel%20%26%20Buildings' as Href, keys: 'kingdom development citadel levels building costs growth table' },
+  { title: 'Castle & Gear', art: 'kingdom-development', blurb: 'Citadel, buildings, research, equipment, dragon and build times', tools: [
+    { label: 'Kingdom Development', sub: 'Citadel Planner, Buildings, Research and cost tables', icon: Castle, href: '/tools/citadel', keys: 'upgrade resources growth' },
+    { label: 'Royal Armoury', sub: 'Gear, runes, totems, holystones and draconic stones, with the scanner', icon: Shield, href: '/progression?view=Equipment' as Href, keys: 'equipment gear rune totem holystone essence upgrade planner materials inventory stars growth' },
+    { label: 'Citadel Planner', sub: 'Your next Citadel level: order, time and costs', icon: Castle, href: '/tools/citadel', keys: 'kingdom development upgrade resources cost growth citadel planner', inside: true },
+    { label: 'Buildings', sub: 'Edit building levels, bulk updates and targets', icon: Building2, href: '/tools/buildings', keys: 'kingdom development upgrade levels growth my buildings', inside: true },
+    { label: 'Research', sub: 'Institute research costs, time and power to your goals', icon: FlaskConical, href: '/tools/research', keys: 'kingdom development institute research tech science economy combat defense apocalypse war rage contest formations unit tactics', inside: true },
+    { label: 'Building reference', sub: 'Cost tables, descriptions and unlocks', icon: Library, href: '/progression?view=Citadel%20%26%20Buildings' as Href, keys: 'kingdom development citadel levels building costs growth table', inside: true },
     { label: 'Dragon & Glory', sub: 'Dragon, Draconic Stones, Lair cost cuts and Building Glory', icon: Flame, href: '/progression?view=Dragon%20%26%20Glory' as Href, keys: 'dragon draconic stones lair glory growth' },
-    { label: 'Royal Armoury', sub: 'Gear, runes, totems and holystones', icon: Shield, href: '/progression?view=Equipment' as Href, keys: 'equipment gear rune totem holystone essence upgrade planner materials inventory stars growth' },
-    { label: 'Scan equipment', sub: 'Read levels from screenshots', icon: ScanLine, href: '/tools/scan-equipment', keys: 'screenshot ocr' },
+    { label: 'Scan equipment', sub: 'Read levels from screenshots', icon: ScanLine, href: '/tools/scan-equipment', keys: 'screenshot ocr', inside: true },
     { label: 'Time calculator', sub: 'Any build, research, training or healing time with your speed bonuses', icon: Gauge, href: '/tools/bonuses', keys: 'time duration speed calculator bonus buff temporary preset research healing training construction my bonuses' },
   ] },
   { title: 'Heroes & Troops', art: 'heroes-formations', blurb: 'Your heroes, comparison, marches and training', tools: [
