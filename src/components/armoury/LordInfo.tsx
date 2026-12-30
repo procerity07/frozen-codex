@@ -14,7 +14,7 @@ import { PIECE_BY_KEY, affordability, groupsOf, piecesOf, type ArmourySection, t
 import { SLOTS } from '@/lib/equipFocus';
 import { DRACONIC_SLOTS, type DraconicQuality } from '@/data/seed/draconicStones';
 import { setSlot } from '@/lib/draconic';
-import { palette, radius, space, type } from '@/theme';
+import { palette, radius, space, troopColors } from '@/theme';
 import { artFor } from './art';
 import { SlotCard } from './Draconic';
 import { useActivePlan, useEquip } from './parts';
@@ -45,6 +45,29 @@ const ICONS: Record<string, SlotIcon> = {
   Bear: glyph('M5 8a2.500 2.500 0 1 1 3-3.500 9 9 0 0 1 8 0A2.500 2.500 0 1 1 19 8c1.500 3 1 7-2 10l-3 3h-4l-3-3C4 15 3.500 11 5 8z M8.500 11l1.500 .7 M15.500 11l-1.500 .7 M10 16h4l-2 2z'),
   Wolf: glyph('M4 2l4.500 4.500h7L20 2l1 10-4 3-2.500 6h-5L7 15l-4-3z M8 10.500l2.500 1.500 M16 10.500l-2.500 1.500 M10.500 18h3l-1.500 1.500z'),
 };
+
+/** One symbol per troop type: a warrior's crested helmet, a bow, a horse, and all three helped at once. */
+const TROOP_ICON: Record<string, SlotIcon> = {
+  Infantry: glyph('M4 12C3 5 9 2 14 2.500c4 .5 6.500 3 6.500 7 M7 12a6 6 0 0 1 12 0v4l-3 6h-2.500v-6l3-3.500H11v3.500l1 6H9.500L7 17z'),
+  Archer: glyph('M6 3c9 1 14 6 15 15 M6 3l15 15 M3.500 20.500L18.500 5.500 M14 5.500h4.500V10 M3.500 20.500v-4 M3.500 20.500h4'),
+  Cavalry: glyph('M8 21h11c0-6 1-9-1-13-1.500-3-4-4-6-4.500V2L9.500 4.500C7 6 5 10 4 13l2 2.500 3-1.500c1.500 0 2.500-.5 3.500-1.500 0 3-4.500 4-4.500 8.500z M10 8.500h.01 M15.500 7c1.500 3 2 6 1.500 10'),
+  Troop: glyph('M12 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z M6 20c0-4 2.500-6.500 6-6.500s6 2.500 6 6.500z M5 11.500a2.500 2.500 0 1 1 1-4.500 M19 11.500a2.500 2.500 0 1 0-1-4.500 M2 18c0-2 1-3.500 2.500-4 M22 18c0-2-1-3.500-2.500-4'),
+};
+const troopTone = (t: string) => (troopColors as Record<string, string>)[t] ?? '#D9C2FF';
+
+/** The troop a piece is for: gear by the troop that gets its ATK, runes and totems by their own troop. */
+const troopOf = (p: Piece): string | undefined => (p.kind === 'gear' ? p.attack : p.kind === 'rune' ? p.short : p.kind === 'totem' ? p.troops[0] : undefined);
+
+/** Troop symbol and name under a slot, so the type never depends on colour alone. */
+function TroopTag({ troop, atk }: { troop: string; atk?: boolean }) {
+  const Icon = TROOP_ICON[troop]!; const tone = troopTone(troop);
+  return (
+    <View style={[st.tag, { borderColor: tone }]}>
+      {atk ? <Icon size={13} color={tone} strokeWidth={2} /> : null}
+      <Text style={[st.tagText, { color: tone }]} numberOfLines={1}>{troop === 'Troop' ? 'All troops' : troop}</Text>
+    </View>
+  );
+}
 
 /** 1 to 5 gold stars; from 6★ on, one red star per star above 5 (as the game shows them). */
 function Stars({ n, size = 11 }: { n?: number; size?: number }) {
@@ -94,7 +117,7 @@ const LEFT = ['Weapon', 'Shield', 'Armour'];
 const RIGHT = ['Helm', 'Ring', 'Boots'];
 
 function GearScene({ onPiece }: { onPiece: (key: string) => void }) {
-  const col = (items: string[]) => <View style={{ gap: 14 }}>{items.map((i) => <Slot key={i} p={PIECE_BY_KEY[`gear.Gear.${i}`]!} label={i} onPress={onPiece} />)}</View>;
+  const col = (items: string[]) => <View style={{ gap: 10 }}>{items.map((i) => <Slot key={i} p={PIECE_BY_KEY[`gear.Gear.${i}`]!} label={i} onPress={onPiece} />)}</View>;
   return (
     <Backdrop source={HALL} position={{ left: '70%', top: '50%' }} glow="#F0A43A">
       <View style={st.gearCols}>{col(LEFT)}{col(RIGHT)}</View>
@@ -110,9 +133,11 @@ function Slot({ p, label: item, onPress }: { p: Piece; label: string; onPress: (
   const lv = e.levels?.[p.key]; const stars = e.stars?.[p.key];
   const ready = lv !== undefined && affordability(p, e, inv ?? {}, plan).status === 'ready';
   const { icon, tone } = artFor(p);
-  const Icon = ICONS[p.item] ?? icon;
+  const troop = troopOf(p);
+  const Icon = (p.kind === 'rune' && troop ? TROOP_ICON[troop] : undefined) ?? ICONS[p.item] ?? icon;
   return (
-    <Pressable onPress={() => { haptic(); onPress(p.key); }} accessibilityRole="button" accessibilityLabel={`${p.name}: ${lv === undefined ? 'not entered' : `level ${lv}`}${stars ? `, ${stars} stars` : ''}${ready ? ', you have the materials for the next level' : ''}`}
+    <View style={{ alignItems: 'center', gap: 3 }}>
+    <Pressable onPress={() => { haptic(); onPress(p.key); }} accessibilityRole="button" accessibilityLabel={`${p.name}: ${lv === undefined ? 'not entered' : `level ${lv}`}${stars ? `, ${stars} stars` : ''}${ready ? ', you have the materials for the next level' : ''}${troop ? `. ${troop === 'Troop' ? 'All troops' : troop}${p.kind === 'gear' ? ' ATK' : ''}` : ''}`}
       style={({ pressed }) => [st.slot, small && { width: 66, height: 72 }, { borderColor: lv === undefined ? palette.border : tone, opacity: pressed ? 0.8 : 1 }]}>
       <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} viewBox="0 0 100 100" preserveAspectRatio="none">
         <Defs><RadialGradient id={`ls${item}`} cx="50%" cy="50%" r="60%"><Stop offset="0" stopColor={tone} stopOpacity={lv === undefined ? 0.08 : 0.5} /><Stop offset="1" stopColor="#05080F" stopOpacity="0" /></RadialGradient></Defs>
@@ -123,6 +148,8 @@ function Slot({ p, label: item, onPress }: { p: Piece; label: string; onPress: (
       <View style={st.slotFoot}>{lv === undefined ? <Text style={st.slotName}>{item}</Text> : <Stars n={stars} />}</View>
       {ready ? <View style={st.ready}><ArrowUp size={12} color="#04130A" strokeWidth={3} /></View> : null}
     </Pressable>
+    {troop ? <TroopTag troop={troop} atk={p.kind !== 'rune'} /> : null}
+    </View>
   );
 }
 
@@ -190,6 +217,13 @@ function Backdrop({ source, position, glow, children }: { source: number; positi
 
 // ---------------------------------------------------------------- Draconic Stones
 
+/** Whose ATK a stone raises, as a small symbol on its corner. */
+function TroopBadge({ stat }: { stat: string }) {
+  const troop = stat.split(' ')[0]!;
+  const Icon = TROOP_ICON[troop]; const tone = troopTone(troop);
+  return Icon ? <View style={[st.badge, { borderColor: tone }]}><Icon size={14} color={tone} strokeWidth={2} /></View> : null;
+}
+
 /** Clockwise from the top right, as on the in-game wheel. */
 const WHEEL: { id: string; icon: LucideIcon }[] = [
   { id: 'frigid', icon: Snowflake }, { id: 'fiery', icon: Flame }, { id: 'lightning', icon: Zap }, { id: 'hurricane', icon: Wind },
@@ -230,7 +264,7 @@ function DraconicScene() {
             const tone = d?.q ? QUALITY_TONE[d.q] : undefined;
             const known = !!d && (d.q !== undefined || d.lv !== undefined || d.st !== undefined);
             return (
-              <Pressable key={w.id} onPress={() => { haptic(); setOpen(w.id); }} accessibilityRole="button" accessibilityLabel={`${s.name} stone: ${known ? [d.q, d.lv !== undefined ? `level ${d.lv}` : '', d.st ? `${d.st} stars` : ''].filter(Boolean).join(', ') : 'not entered'}`}
+              <Pressable key={w.id} onPress={() => { haptic(); setOpen(w.id); }} accessibilityRole="button" accessibilityLabel={`${s.name} stone: ${known ? [d.q, d.lv !== undefined ? `level ${d.lv}` : '', d.st ? `${d.st} stars` : '', s.stats[0]].filter(Boolean).join(', ') : 'not entered'}`}
                 style={({ pressed }) => ({ position: 'absolute', left: c + r * Math.cos(a) - STONE / 2, top: c + r * Math.sin(a) - STONE / 2, width: STONE, height: STONE, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
                 <Svg width={STONE} height={STONE} viewBox="0 0 100 100" style={StyleSheet.absoluteFill}>
                   <Defs><LinearGradient id={`lh${w.id}`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={tone ?? '#26324A'} stopOpacity="0.95" /><Stop offset="1" stopColor={tone ?? '#141C2B'} stopOpacity={tone ? 0.35 : 1} /></LinearGradient></Defs>
@@ -240,6 +274,7 @@ function DraconicScene() {
                 </Svg>
                 <View style={st.above}>{known ? <w.icon size={26} color="#fff" strokeWidth={2} /> : <Plus size={18} color={palette.textSecondary} />}</View>
                 {known ? null : <Text style={[st.slotName, st.above, { fontSize: 10 }]}>{s.name}</Text>}
+                {known ? <TroopBadge stat={s.stats[0]} /> : null}
                 {d?.lv !== undefined ? <Text style={[st.level, { left: 2, top: -2 }]} noTranslate>{`+${d.lv}`}</Text> : null}
                 {d?.st ? <View style={{ position: 'absolute', bottom: -2, left: -8, right: -8 }}><Stars n={d.st} size={12} /></View> : null}
               </Pressable>
@@ -267,6 +302,9 @@ const st = StyleSheet.create({
   level: { zIndex: 1, position: 'absolute', top: 2, left: 5, color: '#FFD36B', fontWeight: '800', fontSize: 14, textShadowColor: '#000', textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } },
   slotFoot: { position: 'absolute', bottom: 4, left: 0, right: 0, alignItems: 'center' },
   slotName: { fontSize: 11, color: palette.textSecondary, fontWeight: '600' },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1, borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1, backgroundColor: 'rgba(5,8,15,0.85)' },
+  tagText: { fontSize: 11, fontWeight: '700' },
+  badge: { zIndex: 1, position: 'absolute', top: 0, right: -3, width: 22, height: 22, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#070C16' },
   ready: { position: 'absolute', top: -7, right: -7, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.success },
   tabs: { flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.border, backgroundColor: palette.surface },
   tab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1, borderRightWidth: StyleSheet.hairlineWidth, borderColor: palette.border },
