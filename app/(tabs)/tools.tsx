@@ -26,11 +26,13 @@ export default function ToolsHub() {
   const term = q.trim().toLowerCase();
   const pinned = [...new Map((favsSet || favs.length ? favs : DEFAULT_FAVOURITES).map((l) => findTool(l)).filter((t): t is Tool => !!t).map((t) => [t.label, t])).values()];
   const pinnedSet = new Set(pinned.map((t) => t.label));
-  const recent = recentList.map((r) => findTool(r.label)).filter((t): t is Tool => !!t && !pinnedSet.has(t.label)).slice(0, 4);
+  const [everyday, ...cats] = GROUPS;
+  // Each tool shows once above the categories: a pinned one isn't repeated under Everyday.
+  const everydayTools = everyday!.tools.filter((t) => !pinnedSet.has(t.label));
+  const recent = recentList.map((r) => findTool(r.label)).filter((t): t is Tool => !!t && !pinnedSet.has(t.label) && !everyday!.tools.includes(t)).slice(0, 4);
   const limit = wide ? 6 : 4;
   const shownPinned = allPinned ? pinned : pinned.slice(0, limit);
   const results = term ? [...new Map(ALL_TOOLS.filter((t) => matches(t, term)).map((t) => [t.label, t])).values()] : [];
-  const [everyday, ...cats] = GROUPS;
 
   return (
     <Screen wide>
@@ -54,8 +56,7 @@ export default function ToolsHub() {
 
         {recent.length ? (<><Heading title="Recent" /><Grid tools={recent} wide={wide} /></>) : null}
 
-        <Heading title={everyday!.title} />
-        <Grid tools={everyday!.tools} wide={wide} />
+        {everydayTools.length ? (<><Heading title={everyday!.title} /><Grid tools={everydayTools} wide={wide} /></>) : null}
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.lg, marginBottom: space.sm }}>
           <Text style={[type.caption, { color: palette.gold, fontSize: 14 }]}>Categories</Text>

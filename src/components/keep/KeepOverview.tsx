@@ -58,20 +58,20 @@ export const KeepOverview = memo(function KeepOverview({ cols }: { cols: number 
   );
 });
 
-/** Districts open existing tools. Places without a tool yet (research, treasury) are left out until one exists. */
+/** Districts open existing tools, named as they are in Tools with the district's own name below. Places without a tool yet (research, treasury) are left out until one exists. */
 export const DISTRICTS: { id: string; name: string; does: string; icon: LucideIcon; href: Href }[] = [
-  { id: 'central-keep', name: 'Central Keep', does: 'Citadel Planner', icon: Castle, href: '/tools/citadel' },
-  { id: 'construction-yard', name: 'Construction Yard', does: 'Buildings and reference', icon: Building2, href: '/tools/buildings' },
-  { id: 'barracks', name: 'Barracks', does: 'Troop training', icon: Dumbbell, href: '/tools/training' },
-  { id: 'royal-armoury', name: 'Royal Armoury', does: 'Equipment and targets', icon: Shield, href: '/progression?view=Equipment' as Href },
-  { id: 'hall-of-legends', name: 'Hall of Legends', does: 'Hero collection', icon: Crown, href: '/heroes' },
-  { id: 'war-room', name: 'War Room', does: 'Hive planner', icon: LayoutGrid, href: '/tools/hive' },
-  { id: 'heralds-tower', name: "Herald's Tower", does: 'Alliance mail', icon: Mail, href: '/tools/alliance-mail' },
-  { id: 'dragon-lair', name: 'Dragon Lair', does: 'Dragon & Glory', icon: Flame, href: '/progression?view=Dragon%20%26%20Glory' as Href },
-  { id: 'muster-ground', name: 'Muster Ground', does: 'March planner', icon: Flag, href: '/tools/march' },
-  { id: 'scriptorium', name: 'Scriptorium', does: 'Guide library', icon: BookOpen, href: '/tools/guides?view=Guides' as Href },
-  { id: 'celestial-chamber', name: 'Celestial Chamber', does: 'Bonds and hero tools', icon: Heart, href: '/heroes?view=Reference' as Href },
-  { id: 'counting-house', name: 'Clock Tower', does: 'Time calculator', icon: Gauge, href: '/tools/bonuses' },
+  { id: 'central-keep', name: 'Citadel Planner', does: 'Central Keep', icon: Castle, href: '/tools/citadel' },
+  { id: 'construction-yard', name: 'Buildings', does: 'Construction Yard', icon: Building2, href: '/tools/buildings' },
+  { id: 'barracks', name: 'Troop training', does: 'Barracks', icon: Dumbbell, href: '/tools/training' },
+  { id: 'royal-armoury', name: 'Royal Armoury', does: 'Gear, runes, totems, holystones', icon: Shield, href: '/progression?view=Equipment' as Href },
+  { id: 'hall-of-legends', name: 'Heroes', does: 'Hall of Legends', icon: Crown, href: '/heroes' },
+  { id: 'war-room', name: 'Hive Planner', does: 'War Room', icon: LayoutGrid, href: '/tools/hive' },
+  { id: 'heralds-tower', name: 'Alliance mail', does: "Herald's Tower", icon: Mail, href: '/tools/alliance-mail' },
+  { id: 'dragon-lair', name: 'Dragon & Glory', does: 'Dragon Lair', icon: Flame, href: '/progression?view=Dragon%20%26%20Glory' as Href },
+  { id: 'muster-ground', name: 'March planner', does: 'Muster Ground', icon: Flag, href: '/tools/march' },
+  { id: 'scriptorium', name: 'Guides', does: 'Scriptorium', icon: BookOpen, href: '/tools/guides?view=Guides' as Href },
+  { id: 'celestial-chamber', name: 'Bonds and hero tools', does: 'Celestial Chamber', icon: Heart, href: '/heroes?view=Reference' as Href },
+  { id: 'counting-house', name: 'Time calculator', does: 'Clock Tower', icon: Gauge, href: '/tools/bonuses' },
 ];
 
 export function KeepDistricts({ cols }: { cols: number }) {

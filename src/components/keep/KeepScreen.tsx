@@ -22,8 +22,8 @@ import { KingdomStatistics, RoyalChronicle, TrophyRoom } from './KeepLegacy';
 import { KeepShare } from './KeepShare';
 import { useCitadelLevel, useKeep } from './useKeepData';
 
-/** Sections that start folded on phones; `keep.folded` lists the sections the player flipped from their default. */
-const START_FOLDED = ['legacy'];
+/** Sections that start folded; `keep.folded` lists the sections the player flipped from their default. */
+const START_FOLDED = ['legacy', 'shortcuts'];
 function Panel({ id, title, icon: Icon, children, foldable, subtitle }: { id: string; title: string; icon: LucideIcon; children: ReactNode; foldable: boolean; subtitle?: string }) {
   const folded = START_FOLDED.includes(id) !== useKeep().folded.includes(id);
   const setKeep = useAppStore((s) => s.setKeep);
@@ -135,7 +135,7 @@ export const KeepScreen = perProfile(function KeepPage() {
       )}
     </Panel>
   );
-  const districts = <Panel id="districts" title="Kingdom Districts" icon={Map} foldable={fold} subtitle="Each opens the tool for that part of your kingdom"><KeepDistricts cols={phone ? 2 : 3} /></Panel>;
+  const districts = <Panel id="shortcuts" title="Kingdom Districts" icon={Map} foldable subtitle="Shortcuts to your tools"><KeepDistricts cols={phone ? 2 : 3} /></Panel>;
   const court = <Panel id="court" title="The Royal Court" icon={Crown} foldable={fold}><RoyalCourt wide={wide} /></Panel>;
   // Loaded only when opened: achievements, chronicle and charts.
   const legacy = (

@@ -13,7 +13,7 @@ export const TOUR_STEPS: { tab: string; href: Href; title: string; text: string 
   { tab: 'My Castle', href: '/profile', title: 'My Castle', text: 'The Royal Keep: your castle, goals, buildings, heroes, achievements and history. Switch profiles and change your avatar at the top; Settings holds backups and transfer codes.' },
   { tab: 'Heroes', href: '/heroes', title: 'Heroes', text: 'All Heroes lists every hero; My Heroes is your own list (tick heroes, or scan screenshots of your hero grid). Each hero page has Info (skills, how to get, stats), My hero, Curio, Soulfice and Bonds tabs.' },
   { tab: 'Events', href: '/events', title: 'Events', text: 'This Week shows the whole week at a glance. All Events has quick filters like Live now and Ending soon. Each event has Points, Rewards, Rules and Info tabs, plus alarms and My Alarms.' },
-  { tab: 'Tools', href: '/tools', title: 'Tools', text: 'The Royal Workshop: every tool in one place. Kingdom Development (Citadel and buildings), the Royal Armoury, Item Codex, alliance tools, guides and more. Star a tool to pin it.' },
+  { tab: 'Tools', href: '/tools', title: 'Tools', text: 'The Royal Workshop: every tool in one place. Castle & Gear, Heroes & Troops, Alliance, Events & Items, and Guides & Shops. Star a tool to pin it.' },
 ];
 
 const TAB_BAR_HEIGHT = 60;

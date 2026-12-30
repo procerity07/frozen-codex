@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, FlaskConical, Gauge, Gift, LayoutGrid, Library, Mail, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, Users } from 'lucide-react-native';
 
 export interface Tool { label: string; sub: string; icon: LucideIcon; href: Href; keys?: string }
-export type WorkshopArt = 'kingdom-development' | 'royal-armoury' | 'heroes-formations' | 'alliance' | 'events' | 'item-codex' | 'knowledge-library' | 'time-calculator';
+export type WorkshopArt = 'kingdom-development' | 'heroes-formations' | 'alliance' | 'events' | 'knowledge-library';
 export interface ToolGroup { title: string; blurb: string; art?: WorkshopArt; tools: Tool[] }
 
 /** Only tools that exist in the app; each opens its screen (or the right view of a screen). */
@@ -13,18 +13,17 @@ export const GROUPS: ToolGroup[] = [
     { label: "Sophia's Test", sub: 'Find quiz answers', icon: Brain, href: '/tools/sophia', keys: 'quiz question' },
     { label: 'My Alarms', sub: 'Event alarms and reminders', icon: Bell, href: '/tools/reminders', keys: 'notifications reminder' },
   ] },
-  { title: 'Kingdom Development', art: 'kingdom-development', blurb: 'Citadel Planner, Buildings, Research, reference and Dragon', tools: [
+  { title: 'Castle & Gear', art: 'kingdom-development', blurb: 'Citadel, buildings, research, dragon, gear and build times', tools: [
     { label: 'Citadel Planner', sub: 'Your next Citadel level: order, time and costs', icon: Castle, href: '/tools/citadel', keys: 'kingdom development upgrade resources cost growth citadel planner' },
     { label: 'Buildings', sub: 'Edit building levels, bulk updates and targets', icon: Building2, href: '/tools/buildings', keys: 'kingdom development upgrade levels growth my buildings' },
     { label: 'Research', sub: 'Institute research costs, time and power to your goals', icon: FlaskConical, href: '/tools/research', keys: 'kingdom development institute research tech science economy combat defense apocalypse war rage contest formations unit tactics' },
     { label: 'Building reference', sub: 'Cost tables, descriptions and unlocks', icon: Library, href: '/progression?view=Citadel%20%26%20Buildings' as Href, keys: 'kingdom development citadel levels building costs growth table' },
     { label: 'Dragon & Glory', sub: 'Dragon, Draconic Stones, Lair cost cuts and Building Glory', icon: Flame, href: '/progression?view=Dragon%20%26%20Glory' as Href, keys: 'dragon draconic stones lair glory growth' },
-  ] },
-  { title: 'Royal Armoury', art: 'royal-armoury', blurb: 'Gear, runes, totems, holystones and the scanner', tools: [
     { label: 'Royal Armoury', sub: 'Gear, runes, totems and holystones', icon: Shield, href: '/progression?view=Equipment' as Href, keys: 'equipment gear rune totem holystone essence upgrade planner materials inventory stars growth' },
     { label: 'Scan equipment', sub: 'Read levels from screenshots', icon: ScanLine, href: '/tools/scan-equipment', keys: 'screenshot ocr' },
+    { label: 'Time calculator', sub: 'Any build, research, training or healing time with your speed bonuses', icon: Gauge, href: '/tools/bonuses', keys: 'time duration speed calculator bonus buff temporary preset research healing training construction my bonuses' },
   ] },
-  { title: 'Heroes & Formations', art: 'heroes-formations', blurb: 'My Heroes, roster setup, comparison, marches and training', tools: [
+  { title: 'Heroes & Troops', art: 'heroes-formations', blurb: 'Your heroes, comparison, marches and training', tools: [
     { label: 'My Heroes', sub: 'The heroes you own', icon: Crown, href: '/heroes?view=Mine' as Href, keys: 'roster owned' },
     { label: 'Manage Hero Roster', sub: 'Add or update many heroes at once, or scan', icon: Users, href: '/tools/roster-setup', keys: 'roster scan screenshot bulk setup' },
     { label: 'Compare heroes', sub: 'Two heroes side by side, as you own them', icon: Columns2, href: '/tools/compare', keys: 'compare versus vs hero which' },
@@ -32,40 +31,35 @@ export const GROUPS: ToolGroup[] = [
     { label: 'Troop training', sub: 'Cost and time to train troops', icon: Dumbbell, href: '/tools/training', keys: 'train troops soldiers resources speed' },
     { label: 'Matchups', sub: 'Troop and element counters', icon: Swords, href: '/heroes?view=Reference' as Href, keys: 'counter troop triangle element' },
   ] },
-  { title: 'Alliance', art: 'alliance', blurb: 'Hive Planner, Conquest of Lords planner, Alliance Mail and alliance times', tools: [
+  { title: 'Alliance', art: 'alliance', blurb: 'Hive Planner, Conquest of Lords and alliance mail', tools: [
     { label: 'Hive Planner', sub: 'Plan your alliance hive', icon: LayoutGrid, href: '/tools/hive', keys: 'alliance map castles' },
     { label: 'Conquest of Lords planner', sub: 'Sign-ups, captains and shifts for the Hall of Might', icon: Crown, href: '/cl' as Href, keys: 'conquest lords hall of might spire captain rally shift sign up signup garrison' },
     { label: 'Alliance mail', sub: 'Design mail, bulletins and chat messages', icon: Mail, href: '/tools/alliance-mail', keys: 'mail message discord announcement bulletin chat designer' },
-    { label: 'Alliance events', sub: 'Your alliance times and schedule', icon: Users, href: '/events?view=All%20Events' as Href, keys: 'infernal gate showdown' },
   ] },
-  { title: 'Events', art: 'events', blurb: 'Calendar, alarms and scoring', tools: [
-    { label: 'Event calendar', sub: 'Every event and when it runs', icon: CalendarDays, href: '/events?view=All%20Events' as Href, keys: 'schedule calendar all events' },
+  { title: 'Events & Items', art: 'events', blurb: 'Calendar, what to save or spend, and what items do', tools: [
+    { label: 'Event calendar', sub: 'Every event, when it runs and your alliance times', icon: CalendarDays, href: '/events?view=All%20Events' as Href, keys: 'schedule calendar all alliance events infernal gate showdown' },
     { label: 'Event scoring', sub: 'Which event days give points for an item', icon: Gauge, href: '/tools/items?view=scoring' as Href, keys: 'spend save score points speedup diamond essence where items score' },
-  ] },
-  { title: 'Item Codex', art: 'item-codex', blurb: 'What items do and which ones expire', tools: [
+    { label: 'Personal Strategy', sub: 'What to save and spend for your events, with a daily briefing', icon: Target, href: '/tools/strategy' as Href, keys: 'strategy save spend saving spending protect reserve briefing ace lord arms race readiness plan' },
     { label: 'Item Codex', sub: 'What items do, which expire and where they score', icon: Package, href: '/tools/items', keys: 'bag inventory items explained items that expire expiry currency where items score' },
     { label: 'Expiring items', sub: 'Event currencies to spend or keep', icon: Package, href: '/tools/items?view=expiring' as Href, keys: 'expiry currency save spend items that expire' },
   ] },
-  { title: 'Knowledge Library', art: 'knowledge-library', blurb: "Guides, shops, Sophia's Test and community data", tools: [
+  { title: 'Guides & Shops', art: 'knowledge-library', blurb: 'Player guides, what shops sell, and sending in data', tools: [
     { label: 'The Codex Library', sub: 'Community guides by players', icon: BookOpen, href: '/tools/guides?view=Guides' as Href, keys: 'learn guides game guides authors guide library' },
     { label: 'Shops', sub: 'What each shop sells', icon: ShoppingCart, href: '/tools/guides?view=Shops' as Href, keys: 'buy store' },
     { label: 'Build the Codex', sub: 'Send screenshots of missing game data', icon: Database, href: '/tools/build-the-codex', keys: 'missing unverified data gaps contribute screenshot help verify community' },
-  ] },
-  { title: 'Planning & Calculators', art: 'time-calculator', blurb: 'Time calculator with your speed bonuses', tools: [
-    { label: 'Personal Strategy', sub: 'What to save and spend for your events, with a daily briefing', icon: Target, href: '/tools/strategy' as Href, keys: 'strategy save spend saving spending protect reserve briefing ace lord arms race readiness plan' },
-    { label: 'Time calculator', sub: 'Any build, research, training or healing time with your speed bonuses', icon: Gauge, href: '/tools/bonuses', keys: 'time duration speed calculator bonus buff temporary preset research healing training construction my bonuses' },
   ] },
 ];
 
 export const ALL_TOOLS: Tool[] = GROUPS.flatMap((g) => g.tools);
 /** Entries no longer shown in the Workshop but still saved in favourites or recent tools. */
 const LEGACY: Tool[] = [
+  { label: 'Alliance events', sub: 'Your alliance times and schedule', icon: Users, href: '/events?view=All%20Events' as Href, keys: 'infernal gate showdown' },
   { label: 'Search', sub: 'Heroes, events, guides and items', icon: Search, href: '/tools/search', keys: 'find' },
   { label: 'Settings', sub: 'Profile, notifications, language, backup', icon: Settings, href: '/tools/settings', keys: 'backup import export language transfer link devices profile profiles notifications alarms restore' },
   { label: 'My Castle', sub: 'The Royal Keep', icon: Castle, href: '/profile' as Href, keys: 'account castle profile keep my castle royal keep' },
 ];
 /** Everything search can open: the Workshop tools plus Settings and My Castle, which are reached from elsewhere in the app. */
-export const SEARCHABLE_TOOLS: Tool[] = [...ALL_TOOLS, ...LEGACY.filter((t) => t.label !== 'Search')];
+export const SEARCHABLE_TOOLS: Tool[] = [...ALL_TOOLS, ...LEGACY.filter((t) => t.label !== 'Search' && t.label !== 'Alliance events')];
 /** Old tool names saved in favourites and recent tools, mapped to their current names. */
 export const RENAMED: Record<string, string> = {
   'Game Guides': 'The Codex Library', Equipment: 'Royal Armoury', 'My bonuses': 'Time calculator',
