@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { RotateCcw } from 'lucide-react-native';
 import type { BagDayKey, BagItem } from '@/types/game';
-import { aceLordDayPhases, aceLordPhases, armsRaceDayPhases, armsRacePhases, bagDayLabels, bagItems } from '@/data/seed';
+import { aceLordDayPhases, aceLordPhases, armsRaceDayPhases, bagDayLabels, bagItems } from '@/data/seed';
 import { elementColors, palette, space, type } from '@/theme';
 import { Accordion, Badge, Button, Card, Chip, ChipRow, ConfidenceNote, NumberField, ProgressBar, ProgressRing, Row, SectionHeader, Table } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -31,8 +31,9 @@ export function PointsPlanner({ prefix, initialDay }: { prefix: 'AL' | 'AR'; ini
   const isAL = day.startsWith('AL');
   const isAR = day.startsWith('AR');
   const dayNo = Number(day.slice(2));
-  const phases = isAL ? aceLordDayPhases[dayNo] ?? aceLordPhases : armsRaceDayPhases[dayNo] ?? armsRacePhases;
-  const progress = phaseProgress(earned + result.total, phases);
+  // Arms Race Days 2 to 6 have no recorded phase list: show none rather than the generic placeholder as if it were this day's.
+  const phases = isAL ? aceLordDayPhases[dayNo] ?? aceLordPhases : armsRaceDayPhases[dayNo] ?? [];
+  const progress = phases.length ? phaseProgress(earned + result.total, phases) : null;
   // Reverse: from points already earned, how many of one item reach a chosen phase.
   const [targetPhase, setTargetPhase] = useState<number | null>(null);
   const target = phases.find((p) => p.phase === targetPhase) ?? phases.find((p) => p.points > earned) ?? null;
@@ -55,9 +56,9 @@ export function PointsPlanner({ prefix, initialDay }: { prefix: 'AL' | 'AR'; ini
             <Text style={type.caption}>Points from your bag</Text>
             <Text style={[type.numberLarge, { color: palette.cyan }]}>{fmtFull(result.total)}</Text>
           </View>
-          {isAL || isAR ? <ProgressRing ratio={progress.ratio} label={`${Math.round(progress.ratio * 100)}%`} sub={`Phase ${progress.reached.length}/${phases.length}`} color={isAL ? palette.gold : palette.cyan} /> : null}
+          {progress ? <ProgressRing ratio={progress.ratio} label={`${Math.round(progress.ratio * 100)}%`} sub={`Phase ${progress.reached.length}/${phases.length}`} color={isAL ? palette.gold : palette.cyan} /> : null}
         </Row>
-        {isAL || isAR ? (
+        {progress ? (
           <>
             <View style={{ marginTop: space.md }}><NumberField label={`Points already earned on Day ${dayNo}`} value={earned} onChange={setEarned} /></View>
             <Text style={[type.bodySecondary, { marginTop: space.sm }]}>
@@ -67,7 +68,7 @@ export function PointsPlanner({ prefix, initialDay }: { prefix: 'AL' | 'AR'; ini
         ) : null}
       </Card>
 
-      {(isAL || isAR) && target ? (
+      {progress && target ? (
         <>
           <SectionHeader title="Items needed for a phase" />
           <Card>
@@ -90,7 +91,8 @@ export function PointsPlanner({ prefix, initialDay }: { prefix: 'AL' | 'AR'; ini
         </>
       ) : null}
 
-      {isAL || isAR ? (
+      {isAR && !progress ? <Text style={[type.caption, { marginTop: space.sm }]}>{`The phase rewards for Arms Race Day ${dayNo} are not recorded yet, so no phase progress is shown. Item points above are still calculated.`}</Text> : null}
+      {progress ? (
         <>
           <SectionHeader title={isAL ? 'Ace Lord phases' : 'Arms Race phases'} />
           <Card>

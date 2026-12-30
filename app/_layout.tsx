@@ -12,7 +12,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import { getDb } from '@/db/client';
-import { profileUnreadable, useAppStore } from '@/store/useAppStore';
+import { profileUnreadable, useAppStore, useSaveFailed } from '@/store/useAppStore';
 import { palette, space, type } from '@/theme';
 import { Button } from '@/components/ui';
 import { Home } from 'lucide-react-native';
@@ -187,7 +187,7 @@ export default function RootLayout() {
     // Any change that moves alarms (cycle or rotation week, alarms on/off, lead time, alliance times, reminders,
     // a backup or share code, switching profile, Personal Strategy settings) re-syncs them shortly after.
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const pick = (x: ReturnType<typeof useAppStore.getState>) => [x.aceLordAnchorWeek, x.rotationAnchorWeek, x.alarms, x.alarmLeadMinutes, x.allianceTimes, x.reminders, x.activeProfile, x.strategy];
+    const pick = (x: ReturnType<typeof useAppStore.getState>) => [x.aceLordAnchorWeek, x.rotationAnchorWeek, x.alarms, x.alarmLeadMinutes, x.allianceTimes, x.reminders, x.activeProfile, x.strategy, x.cycleConfirmed];
     let prev = pick(useAppStore.getState());
     const unsub = useAppStore.subscribe((x) => {
       const next = pick(x);
@@ -218,6 +218,7 @@ export default function RootLayout() {
         <View style={{ flex: 1, paddingBottom: keyboard }}>
         <StatusBar style="light" />
         <RecentToolTracker ready={state === 'ready'} />
+        <SaveFailedNotice />
         {state === 'ready' ? (
           <Stack
             screenOptions={{
@@ -253,6 +254,17 @@ export default function RootLayout() {
       </SafeAreaProvider>
       </View>
     </GestureHandlerRootView>
+  );
+}
+
+/** Shown only when the device could not save the profile (storage full or blocked), so progress isn't lost silently. */
+function SaveFailedNotice() {
+  const failed = useSaveFailed();
+  if (!failed) return null;
+  return (
+    <View accessibilityRole="alert" style={{ backgroundColor: palette.surface, borderBottomWidth: 1, borderBottomColor: palette.warning, paddingVertical: space.xs, paddingHorizontal: space.md }}>
+      <Text style={[type.caption, { color: palette.warning, textAlign: 'center' }]}>Your latest changes could not be saved on this device (storage may be full or blocked). Free up space, and back up your profile in Settings › Backup & Transfer.</Text>
+    </View>
   );
 }
 

@@ -10,10 +10,10 @@ import { Field, haptic } from '@/components/ui';
 import { searchEverything, type ResultKind, type SearchSources } from '@/lib/globalSearch';
 import { palette, space, type } from '@/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ALL_TOOLS } from '@/lib/toolCatalog';
+import { SEARCHABLE_TOOLS } from '@/lib/toolCatalog';
 import { EventPoster } from '@/components/domain/EventPoster';
 
-const TOOLS = ALL_TOOLS.filter((t) => t.label !== 'Search').map((t) => ({ label: t.label, sub: t.sub, href: String(t.href), keys: t.keys }));
+const TOOLS = SEARCHABLE_TOOLS.filter((t) => t.label !== 'Search').map((t) => ({ label: t.label, sub: t.sub, href: String(t.href), keys: t.keys }));
 /** Recent searches, kept on this device only. */
 const RECENT_KEY = 'frozen-codex-recent-searches';
 

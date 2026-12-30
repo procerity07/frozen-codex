@@ -29,6 +29,9 @@ import { DEFAULT_ART_PREFS } from '@/lib/artPrefs';
 import { palette, rarityColors, rarityLabels, tint } from '@/theme';
 import { HERO_TABLES } from '@/components/heroes/heroTables';
 
+/** A stable empty list: a selector must not return a new array on every call. */
+const NO_ITEMS: string[] = [];
+
 const TABLES = HERO_TABLES;
 const BG = '#05080F';
 const GOLD = '#D9B45A';
@@ -63,7 +66,7 @@ export function ArtViewer(p: ArtViewerProps) {
 function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, onClose, onClearFilters }: ArtViewerProps) {
   const { width: W, height: H } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const favs = useAppStore((s) => s.favouriteHeroes ?? []);
+  const favs = useAppStore((s) => s.favouriteHeroes ?? NO_ITEMS);
   const toggleFav = useAppStore((s) => s.toggleFavouriteHero);
   const prefs = { ...DEFAULT_ART_PREFS, ...useAppStore((s) => s.artPrefs) };
   const setPrefs = useAppStore((s) => s.setArtPrefs);

@@ -61,9 +61,11 @@ export const ALL_TOOLS: Tool[] = GROUPS.flatMap((g) => g.tools);
 /** Entries no longer shown in the Workshop but still saved in favourites or recent tools. */
 const LEGACY: Tool[] = [
   { label: 'Search', sub: 'Heroes, events, guides and items', icon: Search, href: '/tools/search', keys: 'find' },
-  { label: 'Settings', sub: 'Profile, notifications, language, backup', icon: Settings, href: '/tools/settings', keys: 'backup import export language' },
-  { label: 'My Castle', sub: 'The Royal Keep', icon: Castle, href: '/profile' as Href, keys: 'account castle profile keep' },
+  { label: 'Settings', sub: 'Profile, notifications, language, backup', icon: Settings, href: '/tools/settings', keys: 'backup import export language transfer link devices profile profiles notifications alarms restore' },
+  { label: 'My Castle', sub: 'The Royal Keep', icon: Castle, href: '/profile' as Href, keys: 'account castle profile keep my castle royal keep' },
 ];
+/** Everything search can open: the Workshop tools plus Settings and My Castle, which are reached from elsewhere in the app. */
+export const SEARCHABLE_TOOLS: Tool[] = [...ALL_TOOLS, ...LEGACY.filter((t) => t.label !== 'Search')];
 /** Old tool names saved in favourites and recent tools, mapped to their current names. */
 export const RENAMED: Record<string, string> = {
   'Game Guides': 'The Codex Library', Equipment: 'Royal Armoury', 'My bonuses': 'Time calculator',

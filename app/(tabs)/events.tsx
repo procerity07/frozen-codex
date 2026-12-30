@@ -21,6 +21,9 @@ import { doubleDipPlan } from '@/lib/planner';
 import { nextRun } from '@/lib/todayEvents';
 import { cancelEventAlarm, ensurePermission, scheduleEventAlarm } from '@/services/notifications';
 
+/** A stable empty list: a selector must not return a new array on every call. */
+const NO_ITEMS: string[] = [];
+
 const VIEWS = ['This Week', 'Schedule', 'All Events'] as const;
 const CATS: EventCategory[] = ['Core Cycle', 'Weekly', 'Alliance', 'Cross-Realm War', 'Mini-Game', 'Recruitment & Seasonal'];
 
@@ -116,7 +119,7 @@ function Registry() {
   const allianceTimes = useAppStore((s) => s.allianceTimes);
   const [rows, setRows] = useState<GameEvent[]>([]);
   const alarms = useAppStore((s) => s.alarms);
-  const starred = useAppStore((s) => s.favouriteEvents ?? []);
+  const starred = useAppStore((s) => s.favouriteEvents ?? NO_ITEMS);
   const setAlarm = useAppStore((s) => s.setAlarm);
   const lead = useAppStore((s) => s.alarmLeadMinutes);
 

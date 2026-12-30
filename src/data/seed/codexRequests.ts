@@ -40,7 +40,7 @@ const fixed: CodexRequest[] = [
   },
   {
     id: 'citadel-41-45-requirements', category: 'Citadel', title: 'Citadel Lv. 41–45: upgrade requirements and costs', activity: 'building', status: 'done', priority: 2,
-    detail: 'Requirements and costs for Citadel Lv. 41 to 45 come from community tables and have not been seen in a screenshot.',
+    detail: 'Citadel Lv. 42 → 43 is confirmed in-game (Dec 2026). The other levels from 41 to 45 come from a player cost calculator and have not been seen in a screenshot.',
     why: 'The Citadel Planner and Buildings use these to plan the late game.',
     where: 'Tap your Citadel → Upgrade, at Citadel Lv. 40 to 44. Any one of these levels helps.',
     capture: ['The current and next Citadel level (for example 41 → 42)', 'Every required building and the level it needs', 'The food, wood, stone, iron, Gold Statue and other item costs', 'The upgrade time'],

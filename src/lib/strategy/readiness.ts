@@ -9,7 +9,7 @@
  * - Point values marked as estimates are shown as estimates. Days that score actions rather than saved items say so.
  */
 import type { BagDayKey, PhaseReward } from '@/types/game';
-import { aceLordDayPhases, aceLordPhases, armsRaceDayPhases, armsRacePhases, bagDayLabels } from '@/data/seed';
+import { aceLordDayPhases, aceLordPhases, armsRaceDayPhases, bagDayLabels } from '@/data/seed';
 import { formatQty, reserveInUnits, strategyItems, type StrategyItem } from './catalog';
 import { normaliseStrategy, type StrategySettings } from './types';
 import { ruleFor } from './engine';
@@ -40,9 +40,10 @@ export interface Readiness { prefix: 'AL' | 'AR'; days: ReadyDay[]; overall: num
 
 const DAYS: Record<'AL' | 'AR', BagDayKey[]> = { AL: ['AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7'], AR: ['AR1', 'AR2', 'AR3', 'AR4', 'AR5', 'AR6'] };
 
+/** Recorded phase rewards for a day. Arms Race Days 2 to 6 have none recorded yet, so they return an empty list (never a placeholder). */
 export function phasesFor(key: BagDayKey): PhaseReward[] {
   const n = Number(key.slice(2));
-  return key.startsWith('AL') ? aceLordDayPhases[n] ?? aceLordPhases : armsRaceDayPhases[n] ?? armsRacePhases;
+  return key.startsWith('AL') ? aceLordDayPhases[n] ?? aceLordPhases : armsRaceDayPhases[n] ?? [];
 }
 
 /** Which day of the cycle each item is counted on, or null when the player's rules keep it out. */

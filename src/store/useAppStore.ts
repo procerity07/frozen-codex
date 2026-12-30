@@ -3,7 +3,8 @@ import { EMPTY_BONUS_SETTINGS, type BonusSettings } from '@/lib/bonuses';
 import { EMPTY_PREFS, type CodexPrefs } from '@/lib/codex';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { useSyncExternalStore } from 'react';
 import { onOtherTabChange } from '@/lib/otherTabs';
 import type { TroopFocus } from '@/types/game';
 import type { RosterEntry } from '@/lib/roster';
@@ -359,6 +360,24 @@ function freshProfile(): Partial<PersistedState> {
 /** Raise with a new step in `migrate`. Open website tabs on an older version reload when they see a newer one. */
 const STORE_VERSION = 4;
 
+/** Saved profile storage that reports a failed write (device full, browser over quota) instead of failing silently. */
+let saveFailed = false;
+const saveListeners = new Set<() => void>();
+function setSaveFailed(v: boolean) { if (saveFailed !== v) { saveFailed = v; saveListeners.forEach((l) => l()); } }
+const guardedStorage: StateStorage = {
+  getItem: (name) => AsyncStorage.getItem(name),
+  setItem: async (name, value) => {
+    try { await AsyncStorage.setItem(name, value); setSaveFailed(false); } catch { setSaveFailed(true); }
+  },
+  removeItem: (name) => AsyncStorage.removeItem(name),
+};
+/** Plain read of the same flag (for tests and non-React code). */
+export const saveDidFail = () => saveFailed;
+/** True while the latest attempt to save the profile on this device failed. */
+export function useSaveFailed(): boolean {
+  return useSyncExternalStore((l) => { saveListeners.add(l); return () => { saveListeners.delete(l); }; }, () => saveFailed, () => false);
+}
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
@@ -533,11 +552,15 @@ export const useAppStore = create<AppState>()(
         const v3: Record<string, string> = { 'Game Guides': 'The Codex Library', Equipment: 'Royal Armoury', 'My bonuses': 'Time calculator', 'Items explained': 'Item Codex', 'Items that expire': 'Expiring items', 'Where items score': 'Event scoring' };
         if (from < 3 && Array.isArray(st.favouriteTools)) st.favouriteTools = [...new Set(st.favouriteTools.map((l) => v3[l] ?? l))];
         // v4: the shorter Home (sections stay available in Customise Home).
-        if (from < 4) st.homeLayout = simplifyLayout(st.homeLayout);
+        if (from < 4) {
+          st.homeLayout = simplifyLayout(st.homeLayout);
+          // The other profiles keep their own copy of the layout: bring those up to date too.
+          if (st.profileData) st.profileData = Object.fromEntries(Object.entries(st.profileData).map(([id, d]) => [id, d && typeof d === 'object' && 'homeLayout' in d ? { ...d, homeLayout: simplifyLayout((d as { homeLayout?: HomeLayout }).homeLayout) } : d])) as typeof st.profileData;
+        }
         return st as AppState;
       },
-      storage: createJSONStorage(() => AsyncStorage),
-      onRehydrateStorage: () => (_state, error) => { if (error && typeof document !== 'undefined') void openWithoutSaved(); },
+      storage: createJSONStorage(() => guardedStorage),
+      onRehydrateStorage: () => (_state, error) => { if (error) void openWithoutSaved(); },
       partialize: (s) => {
         const out: Record<string, unknown> = {};
         for (const k of Object.keys(defaultState) as (keyof PersistedState)[]) out[k] = s[k];
@@ -562,15 +585,23 @@ function reloadOnce() {
   window.location.reload();
 }
 
-// Website: when the browser blocks saved data, or the saved copy is damaged, the site still opens instead of loading
+// Website and Android: when the device blocks saved data, or the saved copy is damaged, the app still opens instead of loading
 // forever. A damaged copy is set aside first, so the next change doesn't replace the only one.
 let savedUnreadable: () => void = () => undefined;
-/** Resolves if the saved profile can't be read (website only). */
+/** Resolves if the saved profile can't be read (website and Android). */
 export const profileUnreadable = new Promise<void>((resolve) => { savedUnreadable = resolve; });
 async function openWithoutSaved() {
   try {
-    const raw = await AsyncStorage.getItem('frozen-codex-profile');
-    if (raw) await AsyncStorage.setItem('frozen-codex-profile-damaged', raw);
+    // A read that fails only once (a busy device) must not lose the profile: try again before opening without it.
+    let raw: string | null = null;
+    for (let i = 0; i < 3; i++) {
+      try { raw = await AsyncStorage.getItem('frozen-codex-profile'); break; } catch { await new Promise((r) => setTimeout(r, 300)); }
+    }
+    if (raw) {
+      // Never replace an earlier damaged copy: a second, different incident gets its own key, and an identical one adds nothing.
+      const first = await AsyncStorage.getItem('frozen-codex-profile-damaged');
+      if (first !== raw) await AsyncStorage.setItem(first ? `frozen-codex-profile-damaged-${Date.now()}` : 'frozen-codex-profile-damaged', raw);
+    }
   } catch { /* saved data is blocked: nothing to set aside */ }
   savedUnreadable();
 }

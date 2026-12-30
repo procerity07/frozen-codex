@@ -25,6 +25,9 @@ import { useAppStore } from '@/store/useAppStore';
 import { bondExpBetween, bondGiftPlan, curioCost, fmtFull } from '@/lib/calculators';
 import { civilBonuses, clampEntry, enhancementLabel, promotionStatus, requiredEnhancementForBond, type CivilBonus } from '@/lib/roster';
 
+/** A stable empty list: a selector must not return a new array on every call. */
+const NO_ITEMS: string[] = [];
+
 const ELEMENTS: Element[] = ['Fire', 'Ice', 'Nature', 'Light', 'Dark'];
 const RARITIES: Rarity[] = [6, 5, 4, 3, 2];
 const UNITS: UnitType[] = ['Infantry', 'Cavalry', 'Archer', 'All-round', 'Civil'];
@@ -62,7 +65,7 @@ function Codex() {
   const roster = useAppStore((s) => s.roster);
   const [own, setOwn] = useState<'all' | 'owned' | 'missing'>('all');
   const [showFilters, setShowFilters] = useState(false);
-  const favs = useAppStore((s) => s.favouriteHeroes ?? []);
+  const favs = useAppStore((s) => s.favouriteHeroes ?? NO_ITEMS);
   const savedPrefs = useAppStore((s) => s.artPrefs);
   const artPrefs = { ...DEFAULT_ART_PREFS, ...savedPrefs };
   const setArtPrefs = useAppStore((s) => s.setArtPrefs);

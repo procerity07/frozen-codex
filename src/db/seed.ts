@@ -158,5 +158,8 @@ export async function seedDatabase(db: SQLiteDatabase) {
     await upsertSophia(db, sophiaQuestions, 'seed');
     await upsertGiftCodes(db, giftCodes, 'seed');
     await db.runAsync("INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_version', ?)", String(SEED_VERSION));
+    // The reseed above replaced pack-supplied gift-code status and Sophia answers with the bundled copy, so forget which pack
+    // was merged: the next sync merges the current pack again instead of reporting "up to date".
+    await db.runAsync("DELETE FROM meta WHERE key IN ('ota_version', 'ota_checked_at')");
   });
 }

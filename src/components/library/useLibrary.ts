@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Platform, Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/store/useAppStore';
 import { useEvents } from '@/store/useLiveData';
 import { isEventOn, upcomingEventStarts } from '@/lib/schedule';
@@ -46,7 +47,10 @@ function whenText(start: Date, now: Date): string {
 export function useRecommendations(max = 6) {
   const lib = useLib();
   const events = useEvents();
-  const s = useAppStore();
+  const s = useAppStore(useShallow((x) => ({
+    aceLordAnchorWeek: x.aceLordAnchorWeek, rotationAnchorWeek: x.rotationAnchorWeek, citadel: x.citadel, realm: x.realm, troopFocus: x.troopFocus,
+    castles: x.castles, hives: x.hives, roster: x.roster,
+  })));
   return useMemo(() => {
     const now = new Date();
     const anchors = { aceLordAnchorWeek: s.aceLordAnchorWeek, rotationAnchorWeek: s.rotationAnchorWeek };

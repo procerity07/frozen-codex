@@ -69,6 +69,15 @@ export const armsRaceDayPhases: Record<number, PhaseReward[]> = {
 };
 
 export const aceLordDayPhases: Record<number, PhaseReward[]> = {
+  // Day 2 (Path to Development): same point thresholds as Day 1; phases 1-4 give 6x 60m speedups (in-game, 2026-11-24). The other rewards were not recorded.
+  2: [
+    { phase: 1, points: 15000, reward: '6x 60m Speedup (other rewards not recorded)' },
+    { phase: 2, points: 30000, reward: '6x 60m Speedup (other rewards not recorded)' },
+    { phase: 3, points: 60000, reward: '6x 60m Speedup (other rewards not recorded)' },
+    { phase: 4, points: 120000, reward: '6x 60m Speedup (other rewards not recorded)' },
+    { phase: 5, points: 300000, reward: 'Rewards not recorded' },
+    { phase: 6, points: 600000, reward: 'Rewards not recorded' },
+  ],
   4: [
     { phase: 1, points: 15000, reward: '6x 60m Speedup, 150,000 Food, 150,000 Wood' },
     { phase: 2, points: 30000, reward: '6x 60m Speedup, 150,000 Food, 150,000 Wood' },

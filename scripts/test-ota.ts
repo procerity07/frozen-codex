@@ -144,5 +144,14 @@ for (const [why, v] of [['items missing', { ...shop, items: undefined }], ['bad 
   ok(JSON.parse(row('heroes', 'id', hero.id)!.data).notes === 'fixed note', 'valid records in a mixed pack are applied');
   ok(JSON.parse(row('heroes', 'id', seed.heroes[1]!.id)!.data).element === seed.heroes[1]!.element, 'the invalid record in a mixed pack is not applied');
 
+  // A reseed (new app version) restores the bundled gift-code status and Sophia answers, so it must also forget which online pack was merged:
+  // otherwise the next sync says "up to date" and the corrections stay lost.
+  await upsertGiftCodes(sdb, [{ code: seed.giftCodes[0]!.code, rewards: 'Gems', addedOn: '2026-12-01', status: 'active' }], 'ota');
+  await sdb.runAsync("INSERT OR REPLACE INTO meta (key, value) VALUES ('ota_version', '999'), ('ota_checked_at', '2026-12-01T00:00:00.000Z')");
+  await sdb.runAsync("UPDATE meta SET value = '0' WHERE key = 'seed_version'");
+  await seedDatabase(sdb);
+  ok(!row('meta', 'key', 'ota_version') && !row('meta', 'key', 'ota_checked_at'), 'a reseed forgets the merged online pack version so the pack is merged again');
+  ok(row('meta', 'key', 'seed_version')!.value === String(seed.SEED_VERSION), 'the seed version is recorded after a reseed');
+
   console.log(`OTA validation passed: ${checks} checks`);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -38,6 +38,8 @@ export interface PlanState extends Anchors {
   reminders: Reminder[];
   /** Personal Strategy settings of the active profile (optional strategy notifications). */
   strategy?: Partial<StrategySettings> | null;
+  /** Whether the player confirmed which event week it is. When explicitly false, week-based strategy notifications are not sent as facts. */
+  cycleConfirmed?: boolean;
 }
 
 const EVENT_DAYS = 28;

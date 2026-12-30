@@ -130,8 +130,11 @@ export function buildBriefing(inp: BriefingInput): Briefing {
     if (left > 2 * DAY || left <= 0) continue;
     if (v.verdict === 'use') items.push({ id: `exp:${v.item.id}`, section: 'urgent', title: `Use ${v.item.name} before it expires`, why: `Its event ends ${fmtDays(left)}. ${v.reason}`, rank: 0, action: { label: 'Open event', href: `/event/${v.item.expiresWith}` }, minutes: 3, spends: false, sig: `${v.expiresAt}`, boundary: v.expiresAt, confidence: 'community' });
   }
+  // The strategy item for an expiring event item already says it: don't repeat it as Today's Focus "Spend your …".
+  const expiring = v2.filter((v) => v.expiresAt && v.verdict === 'use' && v.expiresAt - t > 0 && v.expiresAt - t <= 2 * DAY).map((v) => v.item.name.toLowerCase());
   for (const f of inp.focus) {
     if (f.priority !== 1) continue;
+    if (f.id.startsWith('expire:') && expiring.some((n) => f.title.toLowerCase().includes(n))) continue;
     items.push({ id: `focus:${f.id}`, section: 'urgent', title: f.title, why: f.why, rank: 1, action: f.action, minutes: 3, spends: false, sig: f.deadline ? String(f.deadline) : '', boundary: f.boundary, confidence: f.confidence === 'player' ? 'player' : f.confidence === 'verified' ? 'verified' : 'community' });
   }
 

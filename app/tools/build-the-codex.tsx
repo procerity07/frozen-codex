@@ -21,9 +21,9 @@ function ContributionRow({ c, onPick }: { c: Contribution; onPick: (r: CodexRequ
   const status = thanked ? 'done' as const : 'verify' as const;
   return (
     <Pressable onPress={() => { if (!thanked && c.open) onPick(c.open); }} disabled={thanked || !c.open} accessibilityRole={thanked || !c.open ? undefined : 'button'} style={({ pressed }) => [{ paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.border }, pressed && { opacity: 0.7 }]}>
-      <Row gap={space.sm} style={{ alignItems: 'flex-start' }}>
+      <Row gap={space.sm} style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <Camera size={16} color={palette.textMuted} style={{ marginTop: 2 }} />
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 160 }}>
           <Text style={type.body}>{c.title}</Text>
           <Text style={type.caption}>{c.category} · Sent {day(c.sentAt)} · {STATE_LINE[c.state]}</Text>
           <Text style={[type.caption, { marginTop: 2 }, c.state !== 'waiting' && { color: palette.success }]}>{CONTRIBUTION_TEXT[c.state]}</Text>
@@ -37,9 +37,9 @@ function ContributionRow({ c, onPick }: { c: Contribution; onPick: (r: CodexRequ
 function RequestRow({ r, onPick, sent }: { r: CodexRequest; onPick: (r: CodexRequest) => void; sent?: string }) {
   return (
     <Pressable onPress={() => onPick(r)} accessibilityRole="button" style={({ pressed }) => [{ paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.border }, pressed && { opacity: 0.7 }]}>
-      <Row gap={space.sm} style={{ alignItems: 'flex-start' }}>
+      <Row gap={space.sm} style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <Camera size={16} color={sent ? palette.textMuted : palette.cyan} style={{ marginTop: 2 }} />
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 160 }}>
           <Text style={type.body}>{r.title}</Text>
           <Text style={type.caption}>{r.category}{sent ? ` · sent ${sent.slice(0, 10)}, waiting for review` : ''}</Text>
           <Text style={[type.caption, { marginTop: 2 }]}>{r.detail}{r.evidence ? ` ${r.evidence}` : ''}{r.verifiedOn ? ` Last checked ${r.verifiedOn}.` : ''}{r.variant ? ` Applies to: ${r.variant}.` : ''}</Text>

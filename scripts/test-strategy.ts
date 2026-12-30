@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { events } from '../src/data/seed/events';
 import { eventCurrencies, checklistTemplate } from '../src/data/seed';
 import { evaluateStrategy, overrideEnd, type StrategyInput } from '../src/lib/strategy/engine';
-import { readiness } from '../src/lib/strategy/readiness';
+import { phasesFor, readiness } from '../src/lib/strategy/readiness';
 import { applyStrategyToCouncil } from '../src/lib/strategy/adapters';
 import { reserveInUnits } from '../src/lib/strategy/catalog';
 import { DEFAULT_STRATEGY, type StrategySettings } from '../src/lib/strategy/types';
@@ -362,5 +362,36 @@ test('hero shards read simply and are grouped in save lines', () => {
   const save = v.items.filter((x) => x.verdict === 'save');
   assert.ok(!/Omni/.test(groupNames(save)));
 });
+
+// ---- Audit regressions ----
+test('phases: Arms Race days without a recorded list show none (never the generic placeholder); Ace Lord Day 2 keeps only what was confirmed', () => {
+  for (const d of ['AR2', 'AR3', 'AR4', 'AR5', 'AR6'] as const) assert.equal(phasesFor(d).length, 0, `${d} has no recorded phase list`);
+  assert.equal(phasesFor('AR1').length, 10);
+  const al1 = phasesFor('AL1'); const al2 = phasesFor('AL2');
+  assert.deepEqual(al2.map((p) => p.points), al1.map((p) => p.points), 'Day 2 uses the same thresholds as Day 1');
+  assert.ok(al2.every((p) => !/Food|Wood|Diamond|Stone|Iron|Healing/.test(p.reward)), 'no Day 1 rewards are shown for Day 2');
+  assert.ok(al2.slice(0, 4).every((p) => /^6x 60m Speedup/.test(p.reward)), 'phases 1-4 are the confirmed 6 speedups');
+});
+test('notifications: an unconfirmed event week sends no week-based strategy notifications', () => {
+  const on = S({ ...accept, briefing: { ...DEFAULT_BRIEFING, notify: { ...DEFAULT_BRIEFING.notify, briefing: true, mode: true, upcoming: true, scoring: true, tomorrow: true, evening: false }, maxPerDay: 3, quiet: { on: false, from: '23:00', to: '07:00' } } });
+  const sure = planStrategy(on, { ...anchors, cycleConfirmed: true }, events, D('2026-12-28T09:00Z'));
+  assert.ok(sure.some((p) => p.title === 'Spending mode'), 'confirmed: the mode change is announced');
+  const unsure = planStrategy(on, { ...anchors, cycleConfirmed: false }, events, D('2026-12-28T09:00Z'));
+  assert.ok(unsure.length > 0 && unsure.some((p) => p.id.startsWith('strat:brief:')), 'the daily briefing reminder is still sent');
+  assert.ok(!unsure.some((p) => /Spending mode|Saving mode|starts in 24 hours|^Now:|^Tomorrow:/.test(p.title)), 'no mode, start, scoring-day or tomorrow notice for a predicted week');
+  assert.ok(unsure.filter((p) => p.id.startsWith('strat:brief:')).every((p) => p.title === 'Your briefing' && !/Keep your items/.test(p.body)));
+});
+test('briefing: an expiring event item is not repeated as Today\'s Focus', () => {
+  const inv = { 'cur:divination-crystals': 500 };
+  const focus = [{ id: 'expire:divination-crystals:1', priority: 1, title: 'Spend your Divination Crystals', why: 'Any left when Feast of Destiny ends is lost.', deadline: 0, boundary: 0, source: 'x', confidence: 'community', action: { label: 'Open event', href: '/event/feast-of-destiny' } }];
+  const when = '2026-12-30T09:00Z';
+  const v = evaluateStrategy({ now: D(when), anchors, cycleConfirmed: true, events, settings: accept, troopFocus: 'Cavalry', inventory: inv, liveEnds: [{ eventId: 'feast-of-destiny', end: D(when).getTime() + 86_400_000 }] });
+  const mk = (f: unknown) => buildBriefing({ view: v, now: D(when), localMinutes: 9 * 60, prefs: normaliseStrategy(accept).briefing, state: {}, checklist: { template: checklistTemplate, done: {}, castleId: 'main' }, focus: f as never, troopFocus: 'Cavalry', durations: {} });
+  assert.equal(mk([]).sections.urgent.filter((i) => /Divination Crystals/.test(i.title)).length, 1, 'the strategy line is there without a focus item');
+  const urgent = mk(focus).sections.urgent;
+  assert.equal(urgent.filter((i) => /Divination Crystals/.test(i.title)).length, 1, 'with the matching Today\'s Focus item there is still only one line');
+  assert.ok(urgent.some((i) => i.id === 'exp:cur:divination-crystals'), 'and it is the strategy line');
+});
+
 console.log(`strategy: ${sc.length} scenarios (${invariants} item checks) and ${n} tests passed`);
 
