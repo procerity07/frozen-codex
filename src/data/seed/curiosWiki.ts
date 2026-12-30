@@ -57,7 +57,7 @@ export const curioLegion: { enhancement: number; stars: number; pct: number }[] 
   { enhancement: 10, stars: 5, pct: 13 },
   { enhancement: 10, stars: 6, pct: 23 },
   { enhancement: 10, stars: 7, pct: 38 },
-  { enhancement: 11, stars: 5, pct: 145 },
+  { enhancement: 11, stars: 5, pct: 14.5 }, // was 145 (a missing decimal point); in-game 5★ Elf's Wing +11 shows Troop ATK/DEF/HP +14.5% (Dec 2026)
   { enhancement: 11, stars: 6, pct: 24.5 },
   { enhancement: 11, stars: 7, pct: 39.5 },
   { enhancement: 12, stars: 5, pct: 16 },
