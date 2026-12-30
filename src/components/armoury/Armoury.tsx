@@ -1,6 +1,6 @@
 /**
  * THE ROYAL ARMOURY — Inspect. Plan. Upgrade.
- * Overview, Gear, Runes, Totems, Holystones and the Upgrade Planner. Reads and writes the existing equipment
+ * Overview, Gear, Runes, Totems, Holystones, Draconic Stones and the Upgrade Planner. Reads and writes the existing equipment
  * keys (citadel.pieceLevels / pieceStars / equipGoals) and troopFocus; the original detailed calculators are
  * kept in full under "Detailed calculations" on every category page.
  */
@@ -23,11 +23,12 @@ import {
 import { RUNE_NAMES } from '@/lib/equipFocus';
 import { ArmouryBanner, KindEmblem, PieceArt } from './art';
 import { Inspector } from './Inspector';
+import { DraconicStonesPage } from './Draconic';
 import { Inventory, PlannerPage, type PlannerTab } from './Planner';
 import { ArmHeading, EventOpportunities, LevelBox, MaterialCards, PieceTile, Progress, StarControl, troopTint, useActivePlan, useEquip, useNum } from './parts';
 import type { TroopFocus } from '@/types/game';
 
-const SECTION_LABEL: Record<ArmourySection, string> = { overview: 'Overview', gear: 'Gear', rune: 'Runes', totem: 'Totems', holystone: 'Holystones', planner: 'Upgrade Planner' };
+const SECTION_LABEL: Record<ArmourySection, string> = { overview: 'Overview', gear: 'Gear', rune: 'Runes', totem: 'Totems', holystone: 'Holystones', draconic: 'Draconic Stones', planner: 'Upgrade Planner' };
 const scan = (kind?: EquipKind) => router.push((kind ? `/tools/scan-equipment?kind=${kind}` : '/tools/scan-equipment') as never);
 
 export function RoyalArmoury({ detailed, initial }: { detailed: (kind: EquipKind) => ReactNode; initial?: string }) {
@@ -44,7 +45,8 @@ export function RoyalArmoury({ detailed, initial }: { detailed: (kind: EquipKind
     <>
       {section === 'overview' ? <Overview go={go} wide={wide} /> : null}
       {section === 'planner' ? <PlannerPage focus={focus} wide={wide} tab={ptab} setTab={setPtab} /> : null}
-      {section !== 'overview' && section !== 'planner' ? <CategoryPage kind={section} wide={layout === 'wide'} detailed={detailed} /> : null}
+      {section === 'draconic' ? <DraconicStonesPage wide={layout === 'wide'} /> : null}
+      {section !== 'overview' && section !== 'planner' && section !== 'draconic' ? <CategoryPage kind={section} wide={layout === 'wide'} detailed={detailed} /> : null}
     </>
   );
   return (

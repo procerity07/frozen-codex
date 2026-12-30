@@ -14,6 +14,8 @@ import { cleanAllianceTime, type AllianceTime } from '@/lib/allianceTimes';
 import type { Reminder } from '@/lib/reminders';
 import type { BuildBonuses } from '@/lib/calculators';
 import type { AppState, CurioChoice } from '@/store/useAppStore';
+import { DRACONIC_QUALITIES } from '@/data/seed/draconicStones';
+import { DRACONIC_LIMITS, type DraconicEntry, type DraconicStones } from '@/lib/draconic';
 import { ARMOURY_SECTIONS, MATERIALS, PLAN_LIMITS, STAR_TOP, type ArmouryInventory, type ArmouryPlan, type ArmouryPlans, type ArmouryPrefs, type PlanTarget } from '@/lib/armoury';
 import { APPRECIATIONS, LIBRARY_LIMITS as LL, type LibraryPrefs, type LibraryState } from '@/lib/library';
 
@@ -200,6 +202,7 @@ const armouryPlans = obj<ArmouryPlans>({
   active: str(40),
 }, { plans: [] }, ['active']);
 const armouryInventory: Schema<ArmouryInventory> = rec(obj({ n: num(0, 1e12), t: num(0, 1e14) }), MATERIALS.length + 20) as Schema<ArmouryInventory>;
+const draconicStones: Schema<DraconicStones> = rec(obj<DraconicEntry>({ q: oneOf(DRACONIC_QUALITIES), lv: num(0, DRACONIC_LIMITS.level), st: num(0, 12) }, undefined, ['q', 'lv', 'st']), 12) as Schema<DraconicStones>;
 const armouryPrefs = obj<ArmouryPrefs>({ section: oneOf(ARMOURY_SECTIONS), view: oneOf(['visual', 'quick'] as const), compact: bool, relevantOnly: bool, hideInventory: bool },
   { section: 'overview', view: 'visual', compact: true, relevantOnly: false, hideInventory: false });
 const libraryPrefs = obj<LibraryPrefs>({ view: oneOf(['shelf', 'list'] as const), textScale: num(0.8, 1.6, false) }, { view: 'shelf', textScale: 1 });
@@ -284,6 +287,7 @@ export function profileSchema(heroes: Pick<Hero, 'id' | 'rarity'>[]) {
     armouryPlans,
     armouryInventory,
     armouryPrefs,
+    draconicStones,
     eventMotion: oneOf(['auto', 'on', 'off'] as const),
     kingdomMotion: oneOf(['auto', 'on', 'off'] as const),
     cycleConfirmed: bool,

@@ -18,6 +18,7 @@ import type { CurioQuality, MyCode } from '@/types/game';
 import { DEFAULT_LAYOUT, move, normaliseLayout, simplifyLayout, type HomeLayout } from '@/lib/homeLayout';
 import { DEFAULT_ART_PREFS, type ArtPrefs } from '@/lib/artPrefs';
 import type { EventMotion } from '@/lib/sceneMotion';
+import { EMPTY_DRACONIC, type DraconicStones } from '@/lib/draconic';
 import { DEFAULT_ARMOURY_PREFS, EMPTY_PLANS, type ArmouryInventory, type ArmouryPlans, type ArmouryPrefs } from '@/lib/armoury';
 import { DEFAULT_LIBRARY_PREFS, EMPTY_LIBRARY, withLibraryDefaults, type LibraryPrefs, type LibraryState } from '@/lib/library';
 
@@ -122,6 +123,9 @@ export interface AppState {
   armouryInventory: ArmouryInventory;
   /** Armoury display choices for this device (last section, visual or quick edit, number style). */
   armouryPrefs: ArmouryPrefs;
+  /** Draconic Stones the player recorded for this profile, by slot (quality, enhance level, ascended stars). */
+  draconicStones: DraconicStones;
+  updateDraconicStones: (op: (d: DraconicStones) => DraconicStones) => void;
   updateArmouryPlans: (op: (p: ArmouryPlans) => ArmouryPlans) => void;
   updateArmouryInventory: (op: (i: ArmouryInventory) => ArmouryInventory) => void;
   setArmouryPrefs: (p: Partial<ArmouryPrefs>) => void;
@@ -306,6 +310,7 @@ export const defaultState: PersistedState = {
   armouryPlans: EMPTY_PLANS,
   armouryInventory: {},
   armouryPrefs: DEFAULT_ARMOURY_PREFS,
+  draconicStones: EMPTY_DRACONIC,
   eventMotion: 'auto' as EventMotion,
   kingdomMotion: 'auto' as EventMotion,
   cycleConfirmed: false,
@@ -370,6 +375,7 @@ export const useAppStore = create<AppState>()(
       updateLibrary: (op) => set({ library: op(withLibraryDefaults(get().library)) }),
       setLibraryPrefs: (p) => set({ libraryPrefs: { ...DEFAULT_LIBRARY_PREFS, ...get().libraryPrefs, ...p } }),
       updateArmouryPlans: (op) => set({ armouryPlans: op({ ...EMPTY_PLANS, ...get().armouryPlans }) }),
+      updateDraconicStones: (op) => set({ draconicStones: op({ ...get().draconicStones }) }),
       updateArmouryInventory: (op) => set({ armouryInventory: op({ ...get().armouryInventory }) }),
       setEventMotion: (eventMotion) => set({ eventMotion }),
       setKingdomMotion: (kingdomMotion) => set({ kingdomMotion }),

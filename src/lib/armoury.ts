@@ -169,7 +169,7 @@ export type ArmouryInventory = Record<string, InvEntry>;
 export interface ArmouryPrefs { section: string; view: 'visual' | 'quick'; compact: boolean; relevantOnly: boolean; hideInventory: boolean }
 export const DEFAULT_ARMOURY_PREFS: ArmouryPrefs = { section: 'overview', view: 'visual', compact: true, relevantOnly: false, hideInventory: false };
 export const PLAN_LIMITS = { plans: 30, name: 60, note: 300 };
-export const ARMOURY_SECTIONS = ['overview', 'gear', 'rune', 'totem', 'holystone', 'planner'] as const;
+export const ARMOURY_SECTIONS = ['overview', 'gear', 'rune', 'totem', 'holystone', 'draconic', 'planner'] as const;
 export type ArmourySection = (typeof ARMOURY_SECTIONS)[number];
 
 /** Category goal as the existing planner reads it: equipGoals[kind], else the top of the data, never below the lowest tracked level. */
