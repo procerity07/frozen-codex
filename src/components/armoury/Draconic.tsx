@@ -8,7 +8,7 @@ import {
   DRACONIC_ASCEND_SHARDS, DRACONIC_ENHANCE_EXP, DRACONIC_QUALITIES, DRACONIC_REFINEMENT, DRACONIC_SHARD_WORTH, DRACONIC_SLOTS, DRACONIC_STARS_TOP, DRACONIC_STATS,
   type DraconicQuality, type DraconicSlot,
 } from '@/data/seed/draconicStones';
-import { DRACONIC_LIMITS, entered, setSlot, starLabel, statRow } from '@/lib/draconic';
+import { DRACONIC_LIMITS, DRACONIC_QUALITY_COLOR, entered, setSlot, starLabel, statRow } from '@/lib/draconic';
 import { fmtFull } from '@/lib/calculators';
 import { ArmHeading, LevelBox } from './parts';
 
@@ -49,7 +49,7 @@ export function SlotCard({ slot, entry, onChange }: { slot: DraconicSlot; entry?
   );
   const tableFor = q ? DRACONIC_STATS[q] : undefined;
   return (
-    <Card style={{ padding: space.md }} accent={q ? palette.amethyst : undefined}>
+    <Card style={{ padding: space.md }} accent={q ? DRACONIC_QUALITY_COLOR[q] : undefined}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={[type.heading, { flex: 1, color: palette.text }]}>{slot.name}</Text>
         <Badge label={`Dragon Lv. ${slot.dragonLevel}`} />
@@ -57,7 +57,7 @@ export function SlotCard({ slot, entry, onChange }: { slot: DraconicSlot; entry?
       <Text style={type.caption}>{slot.stats.join(' · ')}</Text>
       <Text style={[type.caption, { marginTop: space.sm, color: palette.textSecondary, fontWeight: '700' }]}>Quality</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
-        {DRACONIC_QUALITIES.map((x) => <Chip key={x} label={x} active={q === x} color={palette.amethyst} onPress={() => { haptic(); onChange({ q: q === x ? undefined : x }); }} />)}
+        {DRACONIC_QUALITIES.map((x) => <Chip key={x} label={x} active={q === x} color={DRACONIC_QUALITY_COLOR[x]} onPress={() => { haptic(); onChange({ q: q === x ? undefined : x }); }} />)}
       </View>
       <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.sm, alignItems: 'flex-end' }}>
         <View style={{ flex: 1 }}>

@@ -25,3 +25,6 @@ export function setSlot(d: DraconicStones | undefined, id: string, patch: Partia
   if (Object.keys(e).length) next[id] = e; else delete next[id];
   return next;
 }
+
+/** Stone colour by quality, as in the game: Common green, Uncommon blue, Superb purple, Epic yellow, Legendary red. */
+export const DRACONIC_QUALITY_COLOR: Record<DraconicQuality, string> = { Common: '#3DDC5B', Uncommon: '#3FA9FF', Superb: '#B26BFF', Epic: '#FFC21F', Legendary: '#EF4444' };

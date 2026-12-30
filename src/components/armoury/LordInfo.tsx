@@ -13,7 +13,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { PIECE_BY_KEY, affordability, groupsOf, piecesOf, type ArmourySection, type EquipKind, type Piece } from '@/lib/armoury';
 import { SLOTS } from '@/lib/equipFocus';
 import { DRACONIC_SLOTS, type DraconicQuality } from '@/data/seed/draconicStones';
-import { setSlot } from '@/lib/draconic';
+import { DRACONIC_QUALITY_COLOR, setSlot } from '@/lib/draconic';
 import { palette, radius, space, troopColors } from '@/theme';
 import { artFor } from './art';
 import { SlotCard } from './Draconic';
@@ -229,7 +229,7 @@ const WHEEL: { id: string; icon: LucideIcon }[] = [
   { id: 'frigid', icon: Snowflake }, { id: 'fiery', icon: Flame }, { id: 'lightning', icon: Zap }, { id: 'hurricane', icon: Wind },
   { id: 'meteor', icon: Cloudy }, { id: 'hydro', icon: Droplet }, { id: 'nature', icon: Leaf }, { id: 'wild', icon: Trees },
 ];
-const QUALITY_TONE: Record<DraconicQuality, string> = { Common: '#A8B3C7', Uncommon: '#3DDC5B', Superb: '#3FA9FF', Epic: '#B26BFF', Legendary: '#FFB52E' };
+const QUALITY_TONE = DRACONIC_QUALITY_COLOR;
 const WHEEL_SIZE = 300;
 const STONE = 66;
 const HEX = '50,2 92,26 92,74 50,98 8,74 8,26';
