@@ -25,8 +25,15 @@ const recover = `(function(){var busy=false;function fix(){if(busy)return;var k=
 let build = '';
 try { build = require('child_process').execSync('git log -1 --abbrev=7 --format="%cs %h"', { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* built without git: the page just says "website" */ }
 if (!/^[\d-]+ [\da-f]+$/.test(build)) build = '';
+// A fingerprint of the app's own files, so an open page can tell when a newer version is out. Automatic gift-code
+// updates, tests and notes are left out: they are no reason to ask anyone to reload.
+let app = '';
+try {
+  const files = require('child_process').execSync("git ls-files -s -- app src assets public app.json package-lock.json ':!src/data/seed/autoCodes.json' ':!src/data/seed/autoCodesMeta.json'", { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+  if (files.length) app = require('crypto').createHash('sha256').update(files).digest('hex').slice(0, 12);
+} catch { /* built without git: the page never asks for a reload */ }
 const page = path.join(out, 'index.html');
 const html = fs.readFileSync(page, 'utf8');
 if (!html.includes('<head>')) throw new Error('web-postbuild: no <head> in index.html');
-fs.writeFileSync(page, html.replace('<head>', () => `<head>\n    <script>window.__fcBuild=${JSON.stringify(build)};${recover}</script>`));
+fs.writeFileSync(page, html.replace('<head>', () => `<head>\n    <script>window.__fcBuild=${JSON.stringify(build)};window.__fcApp=${JSON.stringify(app)};${recover}</script>`));
 console.log('web-postbuild: added page recovery script');

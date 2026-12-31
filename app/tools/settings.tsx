@@ -21,6 +21,7 @@ import { ensurePermission, refreshAlarms, scheduleDailyReset } from '@/services/
 import { SmartReminders } from '@/components/domain/SmartReminders';
 import { SEED_VERSION } from '@/data/seed';
 import { checkForAppUpdate, CURRENT_VERSION, VERSION_LABEL, type UpdateCheck } from '@/services/appUpdate';
+import { canRestart, restartApp } from '@/services/restart';
 import { openDownload } from '@/components/domain/UpdateBanner';
 import { hasWhatsNew, WhatsNewSheet } from '@/components/domain/Dashboard';
 import { FeedbackCard } from '@/components/domain/FeedbackCard';
@@ -211,6 +212,13 @@ export default function SettingsScreen() {
         {hasWhatsNew() ? <View style={{ marginTop: space.sm }}><Button icon={Sparkles} variant="ghost" label={`What's new in v${CURRENT_VERSION}`} onPress={() => setNotesOpen(true)} /></View> : null}
       </Card>
       </>) : null}
+      {canRestart ? (
+        <Card style={{ marginTop: space.md }}>
+          <Text style={type.body}>{Platform.OS === 'web' ? 'Reload Frozen Codex' : 'Restart the app'}</Text>
+          <Text style={type.caption}>Use this if something looks stuck. It also switches to a newer version if one is ready. Your saved data stays.</Text>
+          <View style={{ marginTop: space.md }}><Button icon={RefreshCw} variant="secondary" label={Platform.OS === 'web' ? 'Reload now' : 'Restart now'} onPress={() => { restartApp().catch(() => Alert.alert('Could not restart', 'Close the app fully and open it again.')); }} /></View>
+        </Card>
+      ) : null}
       <WhatsNewSheet open={notesOpen} onClose={() => setNotesOpen(false)} />
 
       <SectionHeader title="Game data updates" icon={Database} subtitle="The latest heroes, events, codes and answers, no app download needed" />

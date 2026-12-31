@@ -23,6 +23,7 @@ import { autoSync, DEFAULT_MANIFEST_URL } from '@/db/ota';
 import { configureTranslation, protectTerms } from '@/i18n/autoTranslate';
 import { useRecentTools } from '@/store/useRecentTools';
 import { useWebLayout } from '@/lib/layout';
+import { RestartBar } from '@/components/domain/RestartBar';
 import { DesktopSidebar } from '@/components/domain/DesktopSidebar';
 import whatsNew from '@/data/whatsNew.json';
 
@@ -250,6 +251,7 @@ export default function RootLayout() {
             )}
           </View>
         )}
+        {state === 'ready' ? <RestartBar /> : null}
         </View>
       </SafeAreaProvider>
       </View>

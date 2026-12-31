@@ -82,3 +82,6 @@ export function notesToBlocks(md: string): NoteBlock[] {
   }
   return blocks;
 }
+
+/** The fingerprint scripts/web-postbuild.js puts in the website's page, or '' when the text isn't that page. */
+export const readAppId = (html: string): string => /window\.__fcApp="([\da-f]{12})"/.exec(html)?.[1] ?? '';
