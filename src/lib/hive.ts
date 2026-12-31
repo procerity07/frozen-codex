@@ -100,6 +100,13 @@ export const GRASS_R = 400;
  * of tiles, so their edges fall on the 2×2 castle grid.
  */
 export const ZONE = { lake: { from: -6, to: 5 }, forest: { from: -20, to: 20 } };
+/**
+ * Lakes out on the grass, in the same tile directions from the Hall of Might (u, v). Nobody can move there.
+ * Read from in-game teleport screens (Realm 453): 239:499, 238:500, 237:501, 240:498 on one side, 246:504, 245:505,
+ * 244:506, 243:507 on the other and 245:499 are all open, and the 5×5 between them (242:498 to 242:506, 238:502 to
+ * 246:502) is the lake with its rocks and shore.
+ */
+export const LAKES = [{ u0: -30, v0: -5, u1: -26, v1: -1 }] as const;
 /** Legend steps (X and Y added) from the Hall for the forest band, rounded. */
 export const ZONE_R = { hall: 12, forest: 40 };
 /** Map zone of a coordinate. */
@@ -167,6 +174,13 @@ export function inForest(h: Hive, col: number, row: number, size: number): boole
   return col - hc <= F.to && col + size - 1 - hc >= F.from && row - hr <= F.to && row + size - 1 - hr >= F.from;
 }
 
+/** True when any tile of a size×size piece at col/row is in one of the lakes out on the grass. */
+export function inLake(h: Hive, col: number, row: number, size: number): boolean {
+  if (!h.world || !(h.ref.x || h.ref.y)) return false;
+  const hall = tileOf(h, CENTER.x, CENTER.y), u = col - Math.round(hall.col), v = row - Math.round(hall.row);
+  return LAKES.some((l) => u <= l.u1 && u + size - 1 >= l.u0 && v <= l.v1 && v + size - 1 >= l.v0);
+}
+
 /** True when a piece of `size` fits at col/row inside the plan without overlapping others (except `ignoreId`)
  *  and without touching the forest or lake. */
 /** The other alliance's area covering this tile, if any. */
@@ -216,7 +230,7 @@ export const inTerrain = (h: Hive, col: number, row: number, size: number) => (h
 
 export function canPlace(h: Hive, col: number, row: number, size: number, ignoreId?: string): boolean {
   if (col < 0 || row < 0 || col + size > h.cols || row + size > h.rows) return false;
-  if (inForest(h, col, row, size)) return false;
+  if (inForest(h, col, row, size) || inLake(h, col, row, size)) return false;
   if (inOther(h, col, row, size)) return false;
   if (inTerrain(h, col, row, size)) return false;
   // On the world grid, the grass reaches past the realm's east and west edges: nothing can go there.
@@ -681,6 +695,7 @@ function placeHive(h: Hive, area: Area, what: LayoutWhat, count: number | undefi
     if (otherAt(h, c, r) || terrainAt(h, c, r)) return false; // another alliance's hive, or terrain
     if (!hasRef) return true;
     const u = c - hc, v = r - hr;
+    if (h.world && LAKES.some((l) => u >= l.u0 && u <= l.u1 && v >= l.v0 && v <= l.v1)) return false;
     return !(u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to);
   };
   const free = (col: number, row: number, size: number) => {
@@ -1096,7 +1111,7 @@ function placeHive(h: Hive, area: Area, what: LayoutWhat, count: number | undefi
       const sh = low - edge;
       if (sh > 0) {
         const keptT = new Set<number>(); kept.forEach((p) => { for (let c = 0; c < p.size; c++) for (let r = 0; r < p.size; r++) keptT.add(key(p.col + c, p.row + r)); });
-        const ok = out.every((p) => { for (let c = 0; c < p.size; c++) for (let r = 0; r < p.size; r++) { const cc = p.col + c - aw[0] * sh, rr = p.row + r - aw[1] * sh; if (fz(cc, rr) || otherAt(h, cc, rr) || terrainAt(h, cc, rr) || keptT.has(key(cc, rr)) || cc < a.col0 || rr < a.row0 || cc >= a.col1 || rr >= a.row1) return false; } return true; });
+        const ok = out.every((p) => { for (let c = 0; c < p.size; c++) for (let r = 0; r < p.size; r++) { const cc = p.col + c - aw[0] * sh, rr = p.row + r - aw[1] * sh; if (fz(cc, rr) || inLake(h, cc, rr, 1) || otherAt(h, cc, rr) || terrainAt(h, cc, rr) || keptT.has(key(cc, rr)) || cc < a.col0 || rr < a.row0 || cc >= a.col1 || rr >= a.row1) return false; } return true; });
         if (ok) for (let i = 0; i < out.length; i++) out[i] = { ...out[i]!, col: out[i]!.col - aw[0] * sh, row: out[i]!.row - aw[1] * sh };
       }
     }
