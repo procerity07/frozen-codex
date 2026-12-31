@@ -17,13 +17,14 @@ export function Card({ children, style, accent }: { children: ReactNode; style?:
   return <FadeInView style={[s.card, accent ? { borderLeftWidth: 3, borderLeftColor: accent } : null, style]}>{children}</FadeInView>;
 }
 
+/** Android can measure a title slightly too narrow and then drop its last word, so there it gets two spare spaces. */
 export function SectionHeader({ title, subtitle, icon: Icon, right }: { title: string; subtitle?: string; icon?: LucideIcon; right?: ReactNode }) {
   return (
     <View style={s.sectionHeader}>
       {Icon ? <View style={s.sectionIcon}><Icon size={16} color={palette.gold} strokeWidth={2} /></View> : <View style={s.sectionDiamond} />}
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <Text style={[type.heading, { flexShrink: 1, paddingRight: 2 }]} textBreakStrategy="simple">{title}</Text>
+          <Text style={[type.heading, { flexShrink: 1, paddingRight: 2 }]} textBreakStrategy="simple">{Platform.OS === 'android' ? `${title}  ` : title}</Text>
           <View style={s.sectionLine} />
         </View>
         {subtitle ? <Text style={[type.caption, { marginTop: 2 }]}>{subtitle}</Text> : null}

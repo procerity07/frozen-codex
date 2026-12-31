@@ -8,7 +8,7 @@ import { Button, Card, NumberField, Row, Screen, SectionHeader, Segmented } from
 import { ElementEmblem } from '@/components/ui/Emblems';
 import { SPECIALTY } from '@/data/seed/heroProgression';
 import { GUIDE_HREF } from '@/lib/library';
-import { COLS, COMBOS, comboSpots, countStones, emptyBoard, forType, LAYOUTS, missing, nextSteps, prove, search, STONE_NAME, STONES, totals, TYPES, type Board, type Layout, type NextStep, type Stock, type Stone, type TroopType } from '@/lib/specialty';
+import { COLS, ROWS, COMBOS, comboSpots, countStones, emptyBoard, forType, LAYOUTS, missing, nextSteps, prove, search, STONE_NAME, STONES, totals, TYPES, type Board, type Layout, type NextStep, type Stock, type Stone, type TroopType } from '@/lib/specialty';
 import { useAppStore } from '@/store/useAppStore';
 import { elementColors, palette, radius, space, tint, type } from '@/theme';
 
@@ -38,8 +38,8 @@ function MiniBoard({ layout, have, onPress }: { layout: Layout; have: Stock | nu
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Use this layout: ${layout.name}. ${who.join('. ')}`}
       style={({ pressed }) => ({ flexDirection: 'row', gap: space.md, alignItems: 'center', padding: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface, opacity: pressed ? 0.8 : 1 })}>
-      <View style={{ width: COLS * 17, flexDirection: 'row', flexWrap: 'wrap' }}>
-        {layout.board.map((s, i) => <View key={i} style={{ padding: 1 }}><Cell stone={s} size={15} /></View>)}
+      <View>
+        {Array.from({ length: ROWS }, (_, r) => <View key={r} style={{ flexDirection: 'row' }}>{layout.board.slice(r * COLS, (r + 1) * COLS).map((s, c) => <View key={c} style={{ padding: 1 }}><Cell stone={s} size={15} /></View>)}</View>)}
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[type.body, { fontWeight: '700' }]}>{layout.name}</Text>
@@ -123,12 +123,13 @@ function SpecialtyScreen() {
             );
           })}
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: space.md, maxWidth: 460, width: '100%', alignSelf: 'center' }}>
-          {board.map((s, i) => (
-            <Pressable key={i} onPress={() => tap(i)} accessibilityRole="button" accessibilityLabel={`Row ${Math.floor(i / COLS) + 1}, column ${(i % COLS) + 1}: ${s ? STONE_NAME[s] : 'empty'}`} style={{ width: `${100 / COLS}%`, padding: 2 }}>
+        {/* One row at a time: with squares that wrap, some phones round them too wide and the 7th drops to the next row. */}
+        <View style={{ marginTop: space.md, maxWidth: 460, width: '100%', alignSelf: 'center' }}>
+          {Array.from({ length: ROWS }, (_, r) => <View key={r} style={{ flexDirection: 'row' }}>{board.slice(r * COLS, (r + 1) * COLS).map((s, c) => { const i = r * COLS + c; return (
+            <Pressable key={i} onPress={() => tap(i)} accessibilityRole="button" accessibilityLabel={`Row ${Math.floor(i / COLS) + 1}, column ${(i % COLS) + 1}: ${s ? STONE_NAME[s] : 'empty'}`} style={{ flex: 1, padding: 2 }}>
               <Cell stone={s} size="100%" on={lit.has(i)} />
             </Pressable>
-          ))}
+          ); })}</View>)}
         </View>
         <Row gap={8} style={{ marginTop: space.md, flexWrap: 'wrap' }}>
           <Button compact variant="secondary" label="Clear the board" disabled={!board.some(Boolean)} onPress={() => replace(emptyBoard())} />
