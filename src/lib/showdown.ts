@@ -9,7 +9,7 @@ import { TIER_POWER } from '@/lib/training';
 export type QuestGroup = 'Activities' | 'Materials and shards' | 'Power and speedups' | 'Spend' | 'Gather' | 'Transport' | 'Packs and mystery';
 /** values: items that each count for an amount · count: one running total · trips: a total carried by marches · dens: rallies and stamina. */
 export type QuestKind = 'values' | 'count' | 'trips' | 'dens' | 'mystery';
-export interface QuestSize { need: number; pts: number; personal: boolean; /** Time limit in hours, from in-game screenshots in the player guides. */ hours?: number; /** Only listed in a player guide, not on the wiki or a screenshot. */ guide?: boolean; /** Typed in by the player from their card. */ own?: boolean }
+export interface QuestSize { need: number; pts: number; personal: boolean; /** Time limit in hours, from in-game screenshots in the player guides. */ hours?: number; /** The time limit is from Puzzles & Survival, see SISTER_HOURS. */ sister?: boolean; /** Only listed in a player guide, not on the wiki or a screenshot. */ guide?: boolean; /** Only listed for Puzzles & Survival. */ sisterQuest?: boolean; /** Typed in by the player from their card. */ own?: boolean }
 export interface ValueItem { key: string; label: string; value: number }
 export interface QuestInfo {
   /** Saved with a player's progress, so a code never changes or moves to another quest. */
@@ -27,6 +27,8 @@ const materials = (name: string, made: string, stars: [number, number, number], 
     ...(core ? [{ key: 'core', label: core, value: 50000 }] : []),
     ...stars.map((value, i) => ({ key: `s${i + 3}`, label: `${i + 3}★ ${made}`, value }))];
 };
+/** Points per hero shard. Puzzles & Survival lists these, and 50 5★ or 125 4★ shards for 1,000,000 (Part 1 guide) gives the same values. */
+const SHARDS: [number, number][] = [[5, 20000], [4, 8000], [3, 2000], [2, 500]];
 const GET = { group: 'Materials and shards', ask: 'What you can collect', hint: "Count what you'll open or claim after accepting the quest." } as const;
 const MATERIAL_NOTE = "Item values are the ones the wiki lists in every other event. Its Showdown page doesn't repeat them, so tap ⓘ on the quest in-game if you want to check.";
 const DONE = 'Done so far';
@@ -39,14 +41,14 @@ const SAVED_TIP = 'It comes back slowly, so this suits a big saved stock.';
 export const QUEST_INFO: QuestInfo[] = [
   { code: 1, id: 'arena', name: 'Arena Challenge', short: 'Arena Challenge', group: 'Activities', kind: 'count', unit: 'challenges', ask: DONE, tips: ['Every kind of challenge counts, win or lose.'] },
   { code: 2, id: 'dens', name: 'Rally on Monster dens', short: 'Monster Dens', group: 'Activities', kind: 'dens', unit: 'rallies', ask: DONE, tips: ['Joining a rally counts, even one you joined before you accepted the quest.'] },
-  { code: 3, id: 'help', name: 'Help Allies', short: 'Help Allies', group: 'Activities', kind: 'count', unit: 'helps', ask: DONE, tips: ['Ask a teammate with a healing quest to heal 2 or 3 troops at a time, so there are always requests to answer.'] },
+  { code: 3, id: 'help', name: 'Help Allies', short: 'Help Allies', group: 'Activities', kind: 'count', unit: 'helps', ask: DONE, note: 'Leaders: keep Help Allies quests on the board, unless they give fewer than 113 points.', tips: ['Ask a teammate with a healing quest to heal 2 or 3 troops at a time, so there are always requests to answer.'] },
   { code: 4, id: 'market', name: 'Black Market', short: 'Black Market', group: 'Activities', kind: 'count', unit: 'purchases', ask: DONE },
   { code: 5, id: 'heal', name: 'Heal Units', short: 'Heal Units', group: 'Activities', kind: 'count', unit: 'units', ask: DONE, tips: ['Heal 2 or 3 troops at a time to give a teammate requests for a Help Allies quest.'] },
   { code: 6, id: 'gear', name: 'Get Gear Materials', short: 'Gear Materials', kind: 'values', first: 3, ...GET, items: materials('Gear', 'Combat Gear', [30000, 150000, 500000], 'Gear Arcane Core'), tips: [GET_TIP], note: MATERIAL_NOTE },
   { code: 7, id: 'rune', name: 'Get Rune Materials', short: 'Rune Materials', kind: 'values', first: 3, ...GET, items: [...materials('Rune', 'Rune', [5000, 50000, 200000], 'Runic Arcane Core'), { key: 'troopCrystal', label: 'Troop Rune Energy Crystal', value: 3000 }], tips: [GET_TIP], note: MATERIAL_NOTE },
   { code: 8, id: 'totem', name: 'Get Totem Materials', short: 'Totem Materials', kind: 'values', first: 3, ...GET, items: materials('Totem', 'Totem', [15000, 60000, 300000]), tips: [GET_TIP], note: MATERIAL_NOTE },
   { code: 9, id: 'holystone', name: 'Get Holystone Materials', short: 'Holystone Materials', kind: 'values', first: 3, ...GET, items: materials('Holystone', 'Holystone', [20000, 100000, 500000]), tips: [GET_TIP], note: MATERIAL_NOTE },
-  { code: 10, id: 'shards', name: 'Get Hero Shard', short: 'Hero Shards', group: 'Materials and shards', kind: 'count', ask: 'Progress shown on the quest', tips: ['Accept the quest first, then claim your hero shard rewards.', 'For the 1,000,000 quest, have about 50 5★ and 125 4★ shards ready.'], note: "What each shard counts for in Showdown isn't recorded yet: other events use different values. A screenshot of the ⓘ on this quest would fill the gap." },
+  { code: 10, id: 'shards', name: 'Get Hero Shard', short: 'Hero Shards', group: 'Materials and shards', kind: 'values', first: 3, ask: 'What you can collect', hint: "Count the shards you'll get after accepting the quest.", items: SHARDS.map(([s, value]) => ({ key: `h${s}`, label: `${s}★ hero shard`, value })), tips: ['Accept the quest first, then claim your hero shard rewards.', 'For the 1,000,000 quest you need 50 5★ shards or 125 4★ shards.'], note: 'Shard values are from Puzzles & Survival, and they match the amounts in the player guide. Tap ⓘ on the quest in-game if you want to check.' },
   { code: 11, id: 'troops', name: 'Improve Troop Power', short: 'Troop Power', group: 'Power and speedups', kind: 'values', first: 5, ask: "Troops you'll train", hint: 'Every troop type gives the same power at the same tier.', items: TIER_POWER.map((value, i) => ({ key: `t${i + 1}`, label: `T${i + 1} troops`, value })).reverse(), note: 'Counts newly trained troops at their full power.', tips: ['Some players train a lower tier early and promote it during the quest. It is not confirmed how much that counts, so try a small batch first.'] },
   { code: 12, id: 'research-power', name: 'Improve Research Power', short: 'Research Power', group: 'Power and speedups', kind: 'count', unit: 'power', ask: DONE, tips: ["Compare the power it needs with the speedups it costs. A big project can finish it in one go."] },
   { code: 13, id: 'building-power', name: 'Improve Building Power', short: 'Building Power', group: 'Power and speedups', kind: 'count', unit: 'power', ask: DONE, tips: ['Match it to an upgrade you already planned.'] },
@@ -71,20 +73,40 @@ export const QUEST_HOURS: Record<string, number> = {
   'dens:1:76': 12, 'market:12:100': 72, 'arena:2:60': 12, 'stamina:1000:136': 96, 'diamonds:50000:169': 4,
 };
 
+/**
+ * Time limits from the sister game Puzzles & Survival, only where its amount and points are the same as here. Nine of the
+ * ten limits seen on in-game cards here are in its list too, all with the same time. Kept apart and labelled in the app.
+ */
+export const SISTER_HOURS: Record<string, number> = {
+  'help:35:85': 48, 'help:35:127': 24, 'help:35:150': 24, 'help:50:180': 48, 'help:75:210': 72, 'help:100:164': 96,
+  'market:8:122': 24, 'market:32:175': 96, 'market:10:150': 24, 'market:12:180': 48, 'market:15:210': 72,
+  ...Object.fromEntries(['gear', 'rune', 'totem', 'holystone'].flatMap((q) => [[`${q}:200000:80`, 18], [`${q}:200000:120`, 12], [`${q}:400000:113`, 24], [`${q}:800000:176`, 30]])),
+  'shards:120000:120': 12, 'shards:240000:113': 24, 'shards:480000:176': 30, 'shards:1000000:240': 96,
+  ...Object.fromEntries(([['food', 1], ['wood', 1], ['stone', 5], ['iron', 20]] as const).flatMap(([r, d]) => ([[1200000, 89, 6], [2400000, 106, 11], [4800000, 138, 22], [7200000, 143, 72], [7200000, 172, 33]] as const).map(([n, p, h]) => [`gather-${r}:${n / d}:${p}`, h]))),
+  'transport-any:12000000:63': 6, 'transport-any:36000000:110': 12, 'speedup:60:78': 24, 'speedup:200:121': 36, 'speedup:320:157': 48,
+  'ap:450:73': 48, 'ap:900:100': 72, 'ap:1500:134': 96, 'arena:5:78': 24, 'arena:12:133': 48, 'dens:2:97': 24, 'dens:4:140': 36, 'dens:6:184': 48,
+  'diamonds:12000:114': 2, 'diamonds:25000:132': 3, 'diamonds:100000:240': 96,
+};
+/** Sizes only Puzzles & Survival lists, for the two quests a Puzzles & Chaos player list also names at 180 points and up: [quest id, amount, points]. */
+export const SISTER_SIZES: [string, number, number][] = [['help', 35, 150], ['help', 50, 180], ['help', 75, 210], ['market', 10, 150], ['market', 12, 180], ['market', 15, 210]];
+
 /** The guide's "Hidden 240-point quests" that the wiki doesn't list, or lists with another amount: [quest id, amount]. */
 export const GUIDE_240: [string, number][] = [['gear', 800000], ['rune', 800000], ['totem', 800000], ['holystone', 800000], ['building-power', 300000], ['troops', 3150000], ['pack-diamonds', 15000]];
 
 const digits = (t: string) => Number(t.replace(/[^\d]/g, ''));
 const TABLE = EVENT_REWARD_TABLES['alliance-showdown'] ?? [];
 
+const timeLimit = (id: string, need: number, pts: number): { hours?: number; sister?: boolean } => {
+  const k = `${id}:${need}:${pts}`;
+  return QUEST_HOURS[k] ? { hours: QUEST_HOURS[k] } : SISTER_HOURS[k] ? { hours: SISTER_HOURS[k], sister: true } : {};
+};
 export function readQuests(lines: string[]): { quests: Quest[]; unknown: string[] } {
   const quests: Quest[] = QUEST_INFO.map((q) => ({ ...q, sizes: [] }));
   const unknown: string[] = [];
   const add = (name: string, need: number, pts: number, personal: boolean) => {
     const q = quests.find((x) => x.name === name);
     if (!q || !(pts > 0)) { unknown.push(name); return; }
-    const hours = QUEST_HOURS[`${q.id}:${need}:${pts}`];
-    q.sizes.push({ need, pts, personal, ...(hours ? { hours } : {}) });
+    q.sizes.push({ need, pts, personal, ...timeLimit(q.id, need, pts) });
   };
   for (const line of lines) {
     const personal = /^Personal quests \((\d+) points each\): (.*)$/.exec(line);
@@ -103,6 +125,7 @@ export function readQuests(lines: string[]): { quests: Quest[]; unknown: string[
     }
   }
   for (const [id, need] of GUIDE_240) quests.find((q) => q.id === id)?.sizes.push({ need, pts: 240, personal: true, guide: true });
+  for (const [id, need, pts] of SISTER_SIZES) quests.find((q) => q.id === id)?.sizes.push({ need, pts, personal: false, sisterQuest: true, ...timeLimit(id, need, pts) });
   for (const q of quests) q.sizes.sort((a, b) => a.need - b.need || a.pts - b.pts);
   return { quests: quests.filter((q) => q.sizes.length), unknown };
 }
