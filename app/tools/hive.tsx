@@ -18,7 +18,7 @@ import { shareText } from '@/components/ui/shareText';
 import { showMessage } from '@/components/ui/showMessage';
 import {
   canPlace, inForest, inLandform, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
-  CENTER, GRASS_R, LANDMARKS, LANDFORMS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, unplaced,
+  CENTER, GRASS_R, LANDMARKS, LANDFORMS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, namesOverLimit, MAX_LIST_NAMES, pieceAt, putPiece, removePiece, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
   applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, MAX_OUTPOSTS, outpostCount, WORLD_HALF, type Area, type LayoutWhat,
   clearMoved, removeStray, otherAt, terrainAt, inTerrain, addTerrain, toggleTerrainTile, TERRAIN_NAMES, MAX_TERRAIN,
@@ -1289,7 +1289,7 @@ function MembersSheet({ open, hive, onClose, onSave, onTemplate, onFill }: { ope
     <BottomSheet visible={open} onClose={onClose} title="Alliance members" subtitle={`${hive.members.length} listed · ${waiting.length} not placed yet`}>
       <Text style={type.caption}>Paste your member list, one name per line (or separated by commas). Placed names drop off the "not placed" list.</Text>
       <TextInput value={text} onChangeText={setText} multiline placeholder={'Crisa\nSemiX\n~-Ice-~'} placeholderTextColor={palette.textMuted} style={[type.body, st.textarea]} autoCapitalize="none" />
-      <Button label="Save list" onPress={() => { const members = parseMembers(text); setText(members.join('\n')); onSave({ ...hive, members }); onClose(); }} />
+      <Button label="Save list" onPress={() => { const over = namesOverLimit(text); const members = parseMembers(text); setText(members.join('\n')); onSave({ ...hive, members }); onClose(); if (over) Alert.alert('List shortened', `A list holds at most ${MAX_LIST_NAMES} names. The last ${over} ${over === 1 ? 'name was' : 'names were'} left out.`); }} />
       {hive.members.length > MAX_MEMBERS ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>Alliances hold at most {MAX_MEMBERS} members, so only the first {MAX_MEMBERS} names are laid out.</Text> : null}
       <SectionHeader title="How list order works" subtitle="Strongest at the top" />
       <Text style={type.caption}>Put your strongest players at the top of the list. When the planner lays out castles, the first names go right beside the gate and the rest follow ring by ring outwards, so weaker players and farms end up at the back. Castles are kept inside outpost territory (the green lines) and castles are packed right up against the fort, with one row of castles between the fort and the gate. Move anyone afterwards by tapping their castle.</Text>

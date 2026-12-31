@@ -1,6 +1,6 @@
 /** Hive auto layout: 20 areas round the map (forest sides, corners, open ground) and the rules every layout must keep. */
 import assert from 'node:assert/strict';
-import { autoLayout, newHive, tileOf, inForest, inLandform, outpostAreas, gateRing, MAX_OUTPOSTS, type Hive, canPlace, addTerrain, toggleTerrainTile, terrainAt, exportCode, importCode, migrateHive, undoHive } from '../src/lib/hive';
+import { autoLayout, newHive, tileOf, inForest, inLandform, outpostAreas, gateRing, MAX_OUTPOSTS, type Hive, canPlace, addTerrain, toggleTerrainTile, terrainAt, exportCode, importCode, migrateHive, undoHive, parseMembers, namesOverLimit, MAX_LIST_NAMES } from '../src/lib/hive';
 
 let n = 0; const t = (name: string, f: () => void) => { f(); n++; console.log(`ok ${name}`); };
 const w0 = newHive('f'); const hall = tileOf(w0, 267, 533); const hc = Math.round(hall.col), hr = Math.round(hall.row);
@@ -219,5 +219,13 @@ t('undo takes back one change and keeps what another tab or device changed since
   const removed = { ...h0, pieces: [] };
   assert.deepEqual(undoHive({ ...removed, pieces: [p('bob', 8)] }, h0, removed).pieces.map((x) => x.id), ['bob', 'old']);
   assert.deepEqual(undoHive({ ...h1, pieces: [p('old', 0), p('ann', 30)] }, h0, h1).pieces.map((x) => [x.id, x.col]), [['old', 0], ['ann', 30]]);
+});
+t('a member list is cut at the limit and says how many names were left out', () => {
+  const names = (k: number) => Array.from({ length: k }, (_, i) => `P${i + 1}`).join('\n');
+  assert.equal(parseMembers(names(MAX_LIST_NAMES)).length, MAX_LIST_NAMES);
+  assert.equal(namesOverLimit(names(MAX_LIST_NAMES)), 0);
+  assert.equal(parseMembers(names(MAX_LIST_NAMES + 7)).length, MAX_LIST_NAMES);
+  assert.equal(namesOverLimit(names(MAX_LIST_NAMES + 7)), 7);
+  assert.equal(namesOverLimit(`${names(MAX_LIST_NAMES)}\np1\n P2 `), 0); // repeats are not extra names
 });
 console.log(`Hive: ${n} tests passed (slowest layout ${slowest} ms)`);

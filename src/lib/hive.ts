@@ -323,16 +323,27 @@ export function resize(h: Hive, cols: number, rows: number): Hive {
 export const placedNames = (h: Hive) => new Set(h.pieces.filter((p) => p.kind === 'member' && p.name).map((p) => p.name!.toLowerCase()));
 export const unplaced = (h: Hive) => { const p = placedNames(h); return h.members.filter((m) => !p.has(m.toLowerCase())); };
 
-/** Splits pasted text (one name per line, or comma-separated) into unique names. */
-export function parseMembers(text: string): string[] {
+/** The member list keeps at most this many names. */
+export const MAX_LIST_NAMES = 300;
+
+/** All the unique names in pasted text (one per line, or comma-separated), before the list limit. */
+function allNames(text: string): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of text.split(/[\n,;]+/)) {
     const n = raw.trim().slice(0, 40);
     if (n && !seen.has(n.toLowerCase())) { seen.add(n.toLowerCase()); out.push(n); }
   }
-  return out.slice(0, 300);
+  return out;
 }
+
+/** Splits pasted text (one name per line, or comma-separated) into unique names. */
+export function parseMembers(text: string): string[] {
+  return allNames(text).slice(0, MAX_LIST_NAMES);
+}
+
+/** How many names in the pasted text are past the list limit and so left out. */
+export const namesOverLimit = (text: string) => Math.max(0, allNames(text).length - MAX_LIST_NAMES);
 
 export function findName(h: Hive, query: string): HivePiece[] {
   const q = query.trim().toLowerCase();
