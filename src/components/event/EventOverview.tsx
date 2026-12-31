@@ -106,7 +106,7 @@ export function EventOverview() {
 
       {ev.id === 'alliance-showdown' ? (
         <Panel accent={palette.gold} style={{ marginTop: space.md }}>
-          <Text style={type.heading}>Showdown helper</Text>
+          <Text style={type.heading}>Showdown Helper</Text>
           <Text style={[type.bodySecondary, { marginVertical: space.sm }]}>Pick the quest you took and see how much you need to finish it.</Text>
           <View style={{ flexDirection: 'row' }}><TextAction label="Open the helper" icon={ListChecks} primary onPress={() => router.push('/tools/showdown' as Href)} /></View>
         </Panel>

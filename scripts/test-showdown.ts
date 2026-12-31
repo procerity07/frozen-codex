@@ -1,4 +1,4 @@
-/** Showdown helper: the quest list matches the event table, the sums are right, and saved progress survives odd input. */
+/** Showdown Helper: the quest list matches the event table, the sums are right, and saved progress survives odd input. */
 import assert from 'node:assert/strict';
 import { EVENT_REWARD_TABLES } from '../src/data/seed/eventRewardTables';
 import { cycleDays } from '../src/data/seed';

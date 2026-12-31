@@ -1,5 +1,5 @@
 /**
- * Showdown helper (pure logic, testable in Node). Quests, points and phase needs are read from the Alliance Showdown
+ * Showdown Helper (pure logic, testable in Node). Quests, points and phase needs are read from the Alliance Showdown
  * reward table, so they are written down once. Progress is saved as plain numbers in savedCalcs (`showdown` and
  * `showdownHave`), which backups and linked devices already carry.
  */

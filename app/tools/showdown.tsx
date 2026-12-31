@@ -10,7 +10,7 @@ function ShowdownScreen() {
   const q = questById(quest);
   return (
     <Screen wide scrollTop>
-      <Stack.Screen options={{ title: q ? q.name : 'Showdown helper' }} />
+      <Stack.Screen options={{ title: q ? q.name : 'Showdown Helper' }} />
       {q ? <ShowdownQuest key={q.id} quest={q} /> : <ShowdownHome />}
     </Screen>
   );

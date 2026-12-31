@@ -1,4 +1,4 @@
-/** Showdown helper: pick the quest you took and see how much of what finishes it, and track points and attempts. */
+/** Showdown Helper: pick the quest you took and see how much of what finishes it, and track points and attempts. */
 import { useState, type ReactNode } from 'react';
 import { Alert, Platform, Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';

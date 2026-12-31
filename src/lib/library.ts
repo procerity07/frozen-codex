@@ -465,7 +465,7 @@ export const WEBSITE = 'https://frozen-codex.pages.dev';
 export const TOOL_LINKS: Record<ToolLink, { label: string; sub: string; href: string }> = {
   events: { label: 'Event calendar', sub: 'Upcoming event dates', href: '/events' },
   itemScoring: { label: 'Where items score', sub: 'Which event days give points for an item', href: '/tools/item-scoring' },
-  showdown: { label: 'Showdown helper', sub: 'What your quest needs, and your points', href: '/tools/showdown' },
+  showdown: { label: 'Showdown Helper', sub: 'What your quest needs, and your points', href: '/tools/showdown' },
   itemExpiry: { label: 'Items that expire', sub: 'Event currencies to spend or keep', href: '/tools/item-expiry' },
   march: { label: 'March planner', sub: 'Recommended march from your heroes', href: '/tools/march' },
   compare: { label: 'Compare heroes', sub: 'Two heroes side by side', href: '/tools/compare' },

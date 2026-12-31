@@ -38,7 +38,7 @@ export const GROUPS: ToolGroup[] = [
   { title: 'Alliance', art: 'alliance', blurb: 'Hive Planner, Conquest of Lords, Showdown and alliance mail', tools: [
     { label: 'Hive Planner', sub: 'Plan your alliance hive', icon: LayoutGrid, href: '/tools/hive', keys: 'alliance map castles' },
     { label: 'Conquest of Lords planner', sub: 'Sign-ups, captains and shifts for the Hall of Might', icon: Crown, href: '/cl' as Href, keys: 'conquest lords hall of might spire captain rally shift sign up signup garrison' },
-    { label: 'Showdown helper', sub: 'What your Alliance Showdown quest needs, and your points', icon: ListChecks, href: '/tools/showdown' as Href, keys: 'alliance showdown quest task materials calculator points phase attempts' },
+    { label: 'Showdown Helper', sub: 'What your Alliance Showdown quest needs, and your points', icon: ListChecks, href: '/tools/showdown' as Href, keys: 'alliance showdown quest task materials calculator points phase attempts' },
     { label: 'Alliance mail', sub: 'Design mail, bulletins and chat messages', icon: Mail, href: '/tools/alliance-mail', keys: 'mail message discord announcement bulletin chat designer' },
   ] },
   { title: 'Events & Items', art: 'events', blurb: 'Calendar, what to save or spend, and what items do', tools: [
