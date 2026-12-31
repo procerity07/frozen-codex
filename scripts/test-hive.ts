@@ -1,6 +1,6 @@
 /** Hive auto layout: 20 areas round the map (forest sides, corners, open ground) and the rules every layout must keep. */
 import assert from 'node:assert/strict';
-import { autoLayout, newHive, tileOf, inForest, outpostAreas, MAX_OUTPOSTS, type Hive, canPlace, addTerrain, toggleTerrainTile, terrainAt, exportCode, importCode, migrateHive, undoHive } from '../src/lib/hive';
+import { autoLayout, newHive, tileOf, inForest, outpostAreas, gateRing, MAX_OUTPOSTS, type Hive, canPlace, addTerrain, toggleTerrainTile, terrainAt, exportCode, importCode, migrateHive, undoHive } from '../src/lib/hive';
 
 let n = 0; const t = (name: string, f: () => void) => { f(); n++; console.log(`ok ${name}`); };
 const w0 = newHive('f'); const hall = tileOf(w0, 267, 533); const hc = Math.round(hall.col), hr = Math.round(hall.row);
@@ -74,6 +74,24 @@ for (const k of [10, 35, 50, 100]) t(`beside the Hall of Might, ${k} members: ou
   const lay = autoLayout(withMembers(k), box(-20, -20), 'all');
   const r = rules(lay.hive, k);
   assert.ok(r.outpostsBuiltInsideGreen && r.outpostsApart && r.outpostLimit, JSON.stringify(r));
+});
+
+// Strongest first: nobody further down the list sits in a ring closer to the gate, wherever the hive goes.
+const ringsInOrder = (h: Hive, k: number) => {
+  const g = h.pieces.find((p) => p.kind === 'gate')!; const ring = new Map(h.pieces.filter((p) => p.kind === 'member').map((p) => [p.name, gateRing(p, g)]));
+  const list = Array.from({ length: k }, (_, i) => ring.get(`P${i + 1}`)!);
+  assert.ok(list.every((r) => r !== undefined), 'every member is placed'); assert.deepEqual(list, [...list].sort((a, b) => a - b));
+};
+t('names go ring by ring outwards from the gate in every layout', () => {
+  for (const [, dc, dr, k] of [...cases, ['beside the Hall', -20, -20, 50] as const]) ringsInOrder(autoLayout(withMembers(k), box(dc, dr), 'all').hive, k);
+});
+t('castles only: names go round the gate already there, and castles outside the area stay put', () => {
+  const b = box(-20, -15 - S); const base = autoLayout(withMembers(60), b, 'buildings').hive;
+  ringsInOrder(autoLayout(base, b, 'castles').hive, 60);
+  const far = { id: 'far', kind: 'member' as const, col: b.col0 - 6, row: b.row0 - 6, size: 2, name: 'P1' };
+  const lay = autoLayout({ ...base, pieces: [...base.pieces, far] }, b, 'castles').hive;
+  assert.deepEqual(lay.pieces.find((p) => p.name === 'P1'), far);
+  assert.equal(new Set(lay.pieces.map((p) => `${p.col},${p.row}`)).size, lay.pieces.length, 'no two pieces share a spot');
 });
 
 t('members setting overrides the list length', () => {

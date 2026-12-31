@@ -10,7 +10,7 @@ export const hivePlannerGuide: Guide = {
     subtitle: 'Planning Your Hive',
     tagline: 'The Map, Member Lists, Automatic Layouts, Moving Castles & Sharing Plans',
     author: 'Frozen Codex',
-    updated: '12 December 2026',
+    updated: '31 December 2026',
     footer: 'Written for Frozen Codex. Check a couple of castles against the in-game X:Y before your alliance moves.',
   },
   sections: [
@@ -48,7 +48,7 @@ export const hivePlannerGuide: Guide = {
       { ul: [
         'The Fort (3×3) has castles packed right round it, with no gap.',
         'The hive is one solid shape with no gaps inside it: any spare tiles sit on its outer edge, at the sides or the back. The Gate never touches the Fort or an outpost: it is closed in by castles on every side, and those go to the first (strongest) names on your list. The Fort can sit anywhere in the hive, and its 15×15 territory and the outposts\' together cover every castle.',
-        'The Gate faces the forest (or south-east), and after the castles round the Gate, your list fills the block row by row from the front, along the forest edge first.',
+        'The Gate faces the forest (or south-east), and after the castles round the Gate, your list carries on ring by ring outwards, so the weakest castles end up furthest from the Gate.',
         'When the hive is beside the forest, the front castles sit on the forest edge (or at most one tile from it) and a small hive slides right up to it. Anywhere else the hive sits in the middle of the area you picked. Nothing is ever placed in the forest.',
         'Pieces are placed in this order of importance: Fort, Gate, outposts, member castles, then the Gather, Warehouse and Hospital together at the back.',
         'Set Members in your alliance (it starts from your member list, or 100 without one). Only the outposts needed to cover that many castles are placed, up to 5, counting the Fort\'s own 15×15 territory: a small alliance needs fewer (at least 2, as the castles round the Gate and the Fort take more room than the Fort\'s green alone can cover). Every building and castle stays inside the territory. As in the game, each outpost sits inside existing green: the first ones inside the Fort\'s square, the rest branching out from those. An outpost can sit near the forest: its green stops at the forest edge.',

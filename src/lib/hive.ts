@@ -557,7 +557,7 @@ export function importCode(text: string, id: string): Hive {
 
 /** Alliances hold at most 100 members. */
 export const MAX_MEMBERS = 100;
-/** Name given to an unnamed castle spot; the number is its place in the list order (1 = front row, by the forest). */
+/** Name given to an unnamed castle spot; the number is its place in the list order (1 = nearest the gate). */
 export const spotName = (n: number) => `Spot ${n}`;
 const SPOT_RE = /^Spot (\d+)$/;
 
@@ -582,7 +582,7 @@ function gateStep(h: Hive, cx: number, cy: number): [number, number] {
  *   castle sits inside outpost territory.
  * - 'buildings': the alliance buildings only, with outposts covering the ground the castles will need.
  * - 'castles': castles only, around the plan's existing gate (or fort), kept inside existing outpost territory.
- * Castles take names from the member list in order; spots beyond the list are named "Spot N" to rename later.
+ * Castles take names from the member list in order, nearest the gate first; spots beyond the list are named "Spot N" to rename later.
  * Never builds on the forest or lake; pieces outside the area are kept.
  */
 /** Every arrangement (with each square in turn on the gate) of 5 territory squares that touch side by side (all pentominoes, every turn and flip). */
@@ -613,6 +613,30 @@ const PATTERNS: HivePattern[] = [
 ];
 
 export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?: number, opts: { lane?: boolean } = {}): LayoutResult {
+  const res = placeHive(h, area, what, count, opts);
+  return res.ok ? { ...res, hive: strongestByGate(res.hive, new Set(h.pieces)) } : res;
+}
+
+/**
+ * Gives the castles just laid out to the member list in order of distance from the gate (the fort when there is no
+ * gate): the castles touching it first, then ring by ring outwards. Castles that were already there stay put.
+ */
+function strongestByGate(h: Hive, before: ReadonlySet<HivePiece>): Hive {
+  const hub = h.pieces.find((p) => p.kind === 'gate') ?? h.pieces.find((p) => p.kind === 'fort');
+  const fresh = h.pieces.filter((p) => p.kind === 'member' && !before.has(p));
+  if (!hub || fresh.length < 2) return h;
+  const mid = hub.size / 2, [sc, sr] = gateStep(h, hub.col + mid, hub.row + mid);
+  const spots = fresh.map((p) => {
+    const dc = p.col + p.size / 2 - hub.col - mid, dr = p.row + p.size / 2 - hub.row - mid;
+    return { col: p.col, row: p.row, ring: gateRing(p, hub), d: Math.hypot(dc, dr), front: dc * sc + dr * sr };
+  }).sort((p, q) => p.ring - q.ring || p.d - q.d || q.front - p.front || p.col - q.col || p.row - q.row);
+  const to = new Map(fresh.map((p, i) => [p, spots[i]!]));
+  return { ...h, pieces: h.pieces.map((p) => { const s = to.get(p); return s ? { ...p, col: s.col, row: s.row } : p; }) };
+}
+/** How many castles deep a piece sits from the gate: 0 touches it (corners included), then 1 for the next two tiles out, and so on. */
+export const gateRing = (p: HivePiece, hub: HivePiece) => Math.ceil(Math.max(hub.col - p.col - p.size, p.col - hub.col - hub.size, hub.row - p.row - p.size, p.row - hub.row - hub.size, 0) / 2);
+
+function placeHive(h: Hive, area: Area, what: LayoutWhat, count: number | undefined, opts: { lane?: boolean }): LayoutResult {
   const a = { col0: Math.max(0, area.col0), row0: Math.max(0, area.row0), col1: Math.min(h.cols, area.col1), row1: Math.min(h.rows, area.row1) };
   const hasRef = !!(h.ref.x || h.ref.y);
   const hall = hasRef ? tileOf(h, CENTER.x, CENTER.y) : { col: 0, row: 0 };
@@ -709,7 +733,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
    * Full hive as a block, like a hand-drawn alliance plan (front = the forest, or the Hall side):
    * two castle rows along the front, the gate, one castle row, the fort, then the remaining rows. The gate is closed
    * in by castles on every side (the first, strongest names; never an outpost), and it never touches the fort. Placed in order of importance: fort, gate, outposts,
-   * member castles, then gather / warehouse / hospital in the back corner. Castles are numbered row by row from the front.
+   * member castles, then gather / warehouse / hospital in the back corner. Names are given out afterwards, nearest the gate first (strongestByGate).
    */
   function blockLayout(PAT: HivePattern): LayoutResult | null {
     const gs = gateStep(h, (a.col0 + a.col1) / 2, (a.row0 + a.row1) / 2);
@@ -1020,7 +1044,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     const forBuildings = backNear.slice(0, Math.max(0, pick0.length - want));
     const pick = pick0.filter((sl) => !forBuildings.includes(sl)).slice(0, want);
     const extra = outside.filter((sl) => !must.includes(sl) && !forestTerr(sl)).sort((p, q) => (inHalf(cov, q) ? 1 : 0) - (inHalf(cov, p) ? 1 : 0)).slice(0, Math.max(0, want - pick.length)); // half inside green first
-    // The first (strongest) names go right round the gate, on every side; then row by row from the front.
+    // Spots right round the gate first, then row by row from the front (strongestByGate gives out the names).
     const castleSlots = [...pick, ...extra].sort((p, q) => (byGate(q) ? 1 : 0) - (byGate(p) ? 1 : 0) || frontOrder(p, q));
     // Buildings never in the front rows: swap any such spot with the back-most castle.
     const bSlots = [...[...forBuildings].sort((p, q) => q.v - p.v), ...slots.filter((sl) => !ring2(sl) && !castleSlots.includes(sl) && !forBuildings.includes(sl) && !used.has(sl)).sort((p, q) => (inCov(cov, q) ? 1 : 0) - (inCov(cov, p) ? 1 : 0) || q.v - p.v)].slice(0, 3);
@@ -1281,7 +1305,7 @@ export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?
     pick.forEach((s) => mark(s.col, s.row, 2));
     const extra = pick.length < want ? firstFree(want - pick.length) : [];
     uncovered = anyOutpost ? extra.length : 0;
-    // Numbered in rows from the front (the forest, or the gate side): row by row outwards, left to right in each row.
+    // In rows from the front (the forest, or the gate side); strongestByGate gives out the names afterwards.
     const front = (q: { col: number; row: number }) => -((q.col + 1) * step[0] + (q.row + 1) * step[1]);
     const along = (q: { col: number; row: number }) => (q.col + 1) * step[1] - (q.row + 1) * step[0];
     const order = (p: { col: number; row: number }, q: { col: number; row: number }) => Math.round(front(p) / 2) - Math.round(front(q) / 2) || along(p) - along(q);
