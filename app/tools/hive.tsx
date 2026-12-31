@@ -17,8 +17,8 @@ import { MAX_HIVES } from '@/lib/backupSchema';
 import { shareText } from '@/components/ui/shareText';
 import { showMessage } from '@/components/ui/showMessage';
 import {
-  canPlace, inForest, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
-  CENTER, GRASS_R, LANDMARKS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, unplaced,
+  canPlace, inForest, inLandform, coordsOf, DEFAULT_OUTPOST_TILES, exportCode, findName, HIVE_COLOR_HEX, HIVE_COLORS, importCode, KIND_LABELS, KIND_SIZE,
+  CENTER, GRASS_R, LANDMARKS, LANDFORMS, ZONE, MAP_X, ZONE_R, tileOf, MAP_Y, MEMBER_COLOR, zoneOf, migrateHive, offMap, newHive, outpostAreas, parseMembers, pieceAt, putPiece, removePiece, unplaced,
   type Hive, type HiveColor, type HivePiece, type PieceKind,
   applyTemplate, autoLayout, fillSpots, MAX_MEMBERS, MAX_OUTPOSTS, outpostCount, WORLD_HALF, type Area, type LayoutWhat,
   clearMoved, removeStray, otherAt, terrainAt, inTerrain, addTerrain, toggleTerrainTile, TERRAIN_NAMES, MAX_TERRAIN,
@@ -534,6 +534,7 @@ export default function HivePlanner() {
     if (col < 0 || row < 0 || col >= hive.cols || row >= hive.rows) return;
     haptic();
     if (area === 'start' && areaFor === 'terrain') {
+      if (inLandform(hive, col, row, 1)) return; // already a lake or mountain
       // Terrain mode: each tap marks one square, or clears it if it is already terrain.
       const next = toggleTerrainTile(hive, col, row, terrainName);
       if (next) commit(next); else Alert.alert('Terrain limit', `A plan can hold ${MAX_TERRAIN} terrain pieces. Drag across bigger areas to mark them in one go.`);
@@ -584,6 +585,7 @@ export default function HivePlanner() {
           layoutWhat !== 'castles' ? `Gate facing ${hasRef ? 'the forest' : 'the front'} with castles on every side, a row of castles, then the fort; gather with warehouse and hospital, and ${res.outposts} outpost${res.outposts === 1 ? '' : 's'}.` : '',
           layoutWhat !== 'buildings' ? `${res.castles} castle${res.castles === 1 ? '' : 's'} in list order, strongest nearest the gate${res.castles > waiting.length ? ' (spots past your list are named "Spot 1", "Spot 2"… to rename or fill later)' : ''}.` : '',
           res.uncovered ? `${res.uncovered} castle${res.uncovered === 1 ? ' is' : 's are'} outside outpost territory. You can have at most ${MAX_OUTPOSTS} outposts, so try a more compact area or move castles closer together.` : '',
+          res.buildingsOut ? `${res.buildingsOut} building${res.buildingsOut === 1 ? ' is' : 's are'} outside outpost territory: there is no room left beside the lake or mountain. Try a different area.` : '',
           res.short ? `${res.short} did not fit.` : '',
           layoutWhat !== 'buildings' && res.room ? `Room inside green for ${Math.min(res.room, MAX_MEMBERS)} castle${res.room === 1 ? '' : 's'} with these outposts, so the alliance can grow.` : '',
           'Anything already in the area is replaced, except tiles you marked blocked (Undo brings it back).',
@@ -599,7 +601,7 @@ export default function HivePlanner() {
       const c = Math.min(col, hive.cols - moving.size);
       const r = Math.min(row, hive.rows - moving.size);
       const next = putPiece(hive, { ...moving, col: c, row: r });
-      if (!next) { Alert.alert('No room there', inForest(hive, c, r, moving.size) ? 'Nothing can be built in the forest or the lake. Pick a spot on the grass.' : `A ${KIND_LABELS[moving.kind].toLowerCase()} needs ${moving.size}×${moving.size} free tiles.`); return; }
+      if (!next) { Alert.alert('No room there', inForest(hive, c, r, moving.size) || inLandform(hive, c, r, moving.size) ? 'Nothing can be built in the forest, on a lake or on a mountain. Pick a spot on the grass.' : `A ${KIND_LABELS[moving.kind].toLowerCase()} needs ${moving.size}×${moving.size} free tiles.`); return; }
       commit(next);
       setMoving(null);
       return;
@@ -676,7 +678,7 @@ export default function HivePlanner() {
     };
     for (const [c, r] of visibleTiles()) {
       const u = c - hc, v = r - hr;
-      const lake = u >= ZONE.lake.from && u <= ZONE.lake.to && v >= ZONE.lake.from && v <= ZONE.lake.to;
+      const lake = (u >= ZONE.lake.from && u <= ZONE.lake.to && v >= ZONE.lake.from && v <= ZONE.lake.to) || LANDFORMS.some((l) => l.kind === 'lake' && u >= l.u0 && u <= l.u1 && v >= l.v0 && v <= l.v1);
       const forest = !lake && u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to;
       if ((!forest && !lake) || occupied.has(c * 1000 + r)) continue;
       const x = (c - r + hive.rows) * A, y = ((c + r + 1) * A) / 2;
@@ -751,10 +753,11 @@ export default function HivePlanner() {
           <Row style={{ marginTop: 4, flexWrap: 'wrap' }} gap={8}>
             <Row gap={4}><View style={[st.dot, { backgroundColor: MAP.light.bg }]} /><Text style={type.caption}>Grass: 400 out from the forest</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: FOREST }]} /><Text style={type.caption}>Dark green: forest ({ZONE_R.hall + 2}–{ZONE_R.forest} from the Hall)</Text></Row>
-            <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Lake around the Hall of Might</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: HALL }]} /><Text style={type.caption}>Blue: water, nobody can move there</Text></Row>
+            <Row gap={4}><View style={[st.dot, { backgroundColor: TERRAIN }]} /><Text style={type.caption}>Grey peak: mountain, nobody can move there</Text></Row>
             <Row gap={4}><View style={[st.dot, { backgroundColor: SPIRE }]} /><Text style={type.caption}>Hall and spires</Text></Row>
             {hive.others?.length ? <Row gap={4}><View style={[st.dot, { backgroundColor: '#8B5E3C' }]} /><Text style={type.caption}>Brown: other alliances' hives</Text></Row> : null}
-            {hive.terrain?.length ? <Row gap={4}><View style={[st.dot, { backgroundColor: TERRAIN }]} /><Text style={type.caption}>Grey with mountains: terrain nobody can move to</Text></Row> : null}
+            {hive.terrain?.length ? <Row gap={4}><View style={[st.dot, { backgroundColor: TERRAIN }]} /><Text style={type.caption}>Grey squares: terrain you marked</Text></Row> : null}
           </Row>
         ) : null}
         {offMap(hive) ? <Text style={[type.caption, { color: palette.warning, marginTop: 4 }]}>{offMap(hive)} Check the coordinates in Plan settings.</Text> : null}
@@ -897,6 +900,21 @@ export default function HivePlanner() {
                   <Polygon points={quad(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={hive.dark ? m.bg : MAP.light.bg} />
                   <Polygon points={quad(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={FOREST} fillOpacity={hive.dark ? 0.6 : 0.62} stroke="#1F4D2A" strokeWidth={2} />
                   <Polygon points={quad(hc + ZONE.lake.from, hr + ZONE.lake.from, hc + ZONE.lake.to + 1, hr + ZONE.lake.to + 1)} fill={HALL} fillOpacity={0.85} stroke="#0F2D5E" strokeWidth={2} />
+                  {LANDFORMS.map((l) => {
+                    const water = l.kind === 'lake';
+                    const base = <Polygon key={`${l.u0}:${l.v0}`} points={quad(hc + l.u0, hr + l.v0, hc + l.u1 + 1, hr + l.v1 + 1)} fill={water ? HALL : TERRAIN} fillOpacity={water && hive.dark ? 0.85 : 1} stroke={water ? '#0F2D5E' : TERRAIN_EDGE} strokeWidth={2} />;
+                    if (water) return base;
+                    // One big snow-capped peak filling the block.
+                    const c = hc + (l.u0 + l.u1 + 1) / 2, rr = hr + (l.v0 + l.v1 + 1) / 2, n = ((l.u1 - l.u0 + l.v1 - l.v0 + 2) / 2) * A;
+                    const x = (c - rr + hive.rows) * A, y = ((c + rr) * A) / 2;
+                    const at = (dx: number, dy: number) => `${x + dx * n},${y + dy * n}`;
+                    return <G key={`${l.u0}:${l.v0}`}>
+                      {base}
+                      <Polygon points={[at(-0.78, 0.08), at(-0.3, -0.38), at(-0.05, -0.62), at(0.22, -0.32), at(0.78, 0.08), at(0, 0.36)].join(' ')} fill="#8A94A6" stroke={TERRAIN_EDGE} strokeWidth={1} strokeLinejoin="round" />
+                      <Polygon points={[at(-0.05, -0.62), at(0.22, -0.32), at(0.78, 0.08), at(0, 0.36), at(0.04, -0.2)].join(' ')} fill="#5B6678" />
+                      <Polygon points={[at(-0.05, -0.62), at(0.22, -0.32), at(0.1, -0.24), at(0.01, -0.34), at(-0.1, -0.22), at(-0.3, -0.38)].join(' ')} fill="#F8FAFC" />
+                    </G>;
+                  })}
                 </> : null}
                 {hive.world ? (() => {
                   // The realm ends at X 1 and X 533 (straight up-and-down lines at this angle): past them is blank.
@@ -1021,6 +1039,7 @@ export default function HivePlanner() {
             <Svg width={MW} height={MH} pointerEvents="none">
               <Polygon points={q4(0, 0, hive.cols, hive.rows)} fill={hive.dark ? '#1E293B' : MAP.light.bg} stroke="#94A3B8" strokeWidth={1} />
               {hall ? <Polygon points={q4(hc + ZONE.forest.from, hr + ZONE.forest.from, hc + ZONE.forest.to + 1, hr + ZONE.forest.to + 1)} fill={FOREST_MINI} /> : null}
+              {hall ? LANDFORMS.map((l) => <Polygon key={`${l.u0}:${l.v0}`} points={q4(hc + l.u0, hr + l.v0, hc + l.u1 + 1, hr + l.v1 + 1)} fill={l.kind === 'lake' ? HALL : TERRAIN} />) : null}
               {hive.pieces.length ? <Polygon points={q4(extent.c0, extent.r0, extent.c1, extent.r1)} fill="#FACC15" /> : null}
               <Rect x={vx} y={vy} width={vw} height={vh} fill="rgba(56,189,248,0.15)" stroke="#38BDF8" strokeWidth={1.5} />
             </Svg>
@@ -1091,7 +1110,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
   const c = coordsOf(hive, col, row);
   const sz = KIND_SIZE[kind];
   const moved = !!existing && (col !== existing.col || row !== existing.row);
-  const blockedByForest = (!existing || moved) && inForest(hive, Math.min(col, hive.cols - sz), Math.min(row, hive.rows - sz), sz);
+  const blockedByForest = (!existing || moved) && (inForest(hive, Math.min(col, hive.cols - sz), Math.min(row, hive.rows - sz), sz) || inLandform(hive, Math.min(col, hive.cols - sz), Math.min(row, hive.rows - sz), sz));
   const blockedByTerrain = (!existing || moved) && !blockedByForest && inTerrain(hive, Math.min(col, hive.cols - sz), Math.min(row, hive.rows - sz), sz);
   const suggestions = waiting.filter((m) => !name || m.toLowerCase().includes(name.toLowerCase())).slice(0, 12);
 
@@ -1102,7 +1121,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
     const pr = existing && !moved ? row : Math.min(row, hive.rows - size);
     if (xyProblem) { Alert.alert('Check the coordinates', xyProblem); return; }
     if (kind === 'member' && !name.trim()) { Alert.alert('Add a name', 'Type the member name or pick one from your list.'); return; }
-    if (!canPlace(hive, pc, pr, size, existing?.id)) { Alert.alert('No room here', inForest(hive, pc, pr, size) ? 'Nothing can be built in the forest or the lake. Pick a spot on the grass.' : inTerrain(hive, pc, pr, size) ? 'Part of this spot is terrain nobody can move to. Pick open ground.' : `A ${KIND_LABELS[kind].toLowerCase()} needs ${size}×${size} free tiles. Move or clear what is in the way.`); return; }
+    if (!canPlace(hive, pc, pr, size, existing?.id)) { Alert.alert('No room here', inForest(hive, pc, pr, size) || inLandform(hive, pc, pr, size) ? 'Nothing can be built in the forest, on a lake or on a mountain. Pick a spot on the grass.' : inTerrain(hive, pc, pr, size) ? 'Part of this spot is terrain nobody can move to. Pick open ground.' : `A ${KIND_LABELS[kind].toLowerCase()} needs ${size}×${size} free tiles. Move or clear what is in the way.`); return; }
     if (kind === 'outpost' && existing?.kind !== 'outpost' && outpostCount(hive) >= MAX_OUTPOSTS) { Alert.alert('Outpost limit', `An alliance can have at most ${MAX_OUTPOSTS} outposts. Move or remove one first.`); return; }
     const next = putPiece(hive, { id: existing?.id, kind, col: pc, row: pr, name, color });
     if (next) onSave(next);
@@ -1110,7 +1129,7 @@ function PieceSheet({ hive, editing, waiting, onSizeChange, onClose, onSave, onM
 
   return (
     <BottomSheet visible onClose={onClose} title={existing ? (existing.kind === 'member' ? existing.name ?? 'Castle' : KIND_LABELS[existing.kind]) : 'Place on the map'} subtitle={`X:${c.x} Y:${c.y}${hive.ref.x || hive.ref.y ? ` · ${zoneOf(c.x, c.y)}` : ''}`}>
-      {blockedByForest ? <Text style={[type.body, { color: palette.danger, marginBottom: space.sm }]}>This is forest. Nothing can be built in the forest or the lake: tap a spot on the grass instead.</Text> : null}
+      {blockedByForest ? <Text style={[type.body, { color: palette.danger, marginBottom: space.sm }]}>Nothing can be built in the forest, on a lake or on a mountain: tap a spot on the grass instead.</Text> : null}
       {blockedByTerrain ? <Text style={[type.body, { color: palette.danger, marginBottom: space.sm }]}>A {KIND_LABELS[kind].toLowerCase()} here would cover terrain nobody can move to. Pick open ground, or a smaller piece.</Text> : null}
       <Text style={type.caption}>{existing ? 'Move to X:Y (top-left tile)' : 'Place at X:Y (top-left tile)'}</Text>
       <Row>
@@ -1331,11 +1350,12 @@ function RealmOverview({ hive }: { hive: Hive }) {
         <Rect x={0.5} y={0.5} width={W - 1} height={H - 1} fill="none" stroke="#94A3B8" />
         <Polygon points={dia(ZONE_R.forest)} fill={FOREST} fillOpacity={0.85} stroke={FOREST} />
         <Polygon points={dia(ZONE_R.hall)} fill={HALL} fillOpacity={0.85} stroke={HALL} />
+        {LANDFORMS.map((l) => <Polygon key={`${l.u0}:${l.v0}`} fill={l.kind === 'lake' ? HALL : TERRAIN} points={([[l.u0, l.v0, 0, -1], [l.u1, l.v0, 1, 0], [l.u1, l.v1, 0, 1], [l.u0, l.v1, -1, 0]] as const).map(([u, v, x, y]) => P(CENTER.x + u - v + x, CENTER.y + u + v + y)).join(' ')} />)}
         <Circle cx={CENTER.x * k} cy={CENTER.y * k} r={2} fill="#0F172A" />
         {set ? <Polygon points={cs.map((c) => P(c.x, c.y)).join(' ')} fill="#F59E0B" stroke="#B45309" strokeWidth={1.5} /> : null}
       </Svg>
       <Text style={[type.caption, { marginTop: 4, textAlign: 'center' }]}>
-        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Grass: from the forest's edge out 400 on every side. Dark green: forest. Blue: lake around the Hall of Might. {set ? `Orange: your hive (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Your hive shows in orange once you place something.'}
+        Whole realm (X 1–{MAP_X.max}, Y 1–{MAP_Y.max}, top is Y 1, drawn at the game's angle). Grass: from the forest's edge out 400 on every side. Dark green: forest. Blue: water. Grey: mountains. {set ? `Orange: your hive (X ${x0}–${x1}, Y ${y0}–${y1}).` : 'Your hive shows in orange once you place something.'}
       </Text>
     </View>
   );
