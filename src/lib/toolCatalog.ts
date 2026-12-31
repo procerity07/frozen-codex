@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, FlaskConical, Gauge, Gift, LayoutGrid, Library, ListChecks, Mail, MessageCircleQuestion, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, Users } from 'lucide-react-native';
+import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, FlaskConical, Gauge, Gem, Gift, LayoutGrid, Library, ListChecks, Mail, MessageCircleQuestion, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, Users } from 'lucide-react-native';
 
 export interface Tool { label: string; sub: string; icon: LucideIcon; href: Href; keys?: string;
   /** Reached from another tool in its category, so it isn't listed there; search, pins and recent tools still find it. */
@@ -30,6 +30,7 @@ export const GROUPS: ToolGroup[] = [
   { title: 'Heroes & Troops', art: 'heroes-formations', blurb: 'Your heroes, comparison, marches and training', tools: [
     { label: 'My Heroes', sub: 'The heroes you own', icon: Crown, href: '/heroes?view=Mine' as Href, keys: 'roster owned' },
     { label: 'Manage Hero Roster', sub: 'Add or update many heroes at once, or scan', icon: Users, href: '/tools/roster-setup', keys: 'roster scan screenshot bulk setup' },
+    { label: 'Hero Specialty', sub: 'Plan the stone board and see its bonuses', icon: Gem, href: '/tools/specialty' as Href, keys: 'speciality specialty stones board tiles pattern layout calculator fire ice nature light dark troop attack' },
     { label: 'Compare heroes', sub: 'Two heroes side by side, as you own them', icon: Columns2, href: '/tools/compare', keys: 'compare versus vs hero which' },
     { label: 'March planner', sub: 'Recommended march from your heroes', icon: Flag, href: '/tools/march', keys: 'march team formation lineup battle' },
     { label: 'Troop training', sub: 'Cost and time to train troops', icon: Dumbbell, href: '/tools/training', keys: 'train troops soldiers resources speed' },
