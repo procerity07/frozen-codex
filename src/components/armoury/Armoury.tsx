@@ -32,7 +32,7 @@ import type { TroopFocus } from '@/types/game';
 const SECTION_LABEL: Record<ArmourySection, string> = { overview: 'Overview', gear: 'Gear', rune: 'Runes', totem: 'Totems', holystone: 'Holystones', draconic: 'Draconic Stones', planner: 'Upgrade Planner' };
 const scan = (kind?: EquipKind) => router.push((kind ? `/tools/scan-equipment?kind=${kind}` : '/tools/scan-equipment') as never);
 
-export function RoyalArmoury({ detailed, initial }: { detailed: (kind: EquipKind) => ReactNode; initial?: string }) {
+export function RoyalArmoury({ detailed, initial, gearSet }: { detailed: (kind: EquipKind) => ReactNode; initial?: string; /** Gear set to open on: build, tech or train. */ gearSet?: string }) {
   const prefs = useAppStore((s) => s.armouryPrefs);
   const setPrefs = useAppStore((s) => s.setArmouryPrefs);
   const layout = useWebLayout();
@@ -53,7 +53,7 @@ export function RoyalArmoury({ detailed, initial }: { detailed: (kind: EquipKind
       {section === 'planner' ? <PlannerPage focus={focus} wide={wide} tab={ptab} setTab={setPtab} /> : null}
       {lord ? (
         <>
-          <LordInfo section={lord} go={go} onPiece={setLordPiece} />
+          <LordInfo section={lord} go={go} onPiece={setLordPiece} gearSet={gearSet} />
           <InspectorSheet open={lordPiece} onClose={() => setLordPiece(null)} order={lord === 'draconic' ? [] : piecesOf(lord).map((p) => p.key)} onSelect={setLordPiece} />
           <View style={{ marginTop: space.md }}>
             <CollapsibleSection title={lord === 'draconic' ? 'All stones and wiki numbers' : 'Levels, costs and planning'} subtitle={lord === 'draconic' ? 'Edit every stone in one list, with stats and costs' : 'Quick edit, targets, materials and detailed calculations'} icon={ListChecks} id={`armoury.lord.${lord}`} initiallyOpen={false}>

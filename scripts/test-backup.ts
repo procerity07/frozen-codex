@@ -19,11 +19,11 @@ const good = { app: 'frozen-codex', schema: 1, exportedAt: '', profile: { ...bas
   realm: { number: '456', ageWeeks: 30, server: '456', lordName: 'Lord' }, alarmLeadMinutes: 10, claimedCodes: ['A1'],
   roster: { [h5.id]: { stars: 6, level: 200, enhancement: 5, bond: 40 } },
   reminders: [{ id: 'r1', title: 'Shield', days: [0, 3], time: '20:00', zone: 'utc', enabled: true }],
-  citadel: { from: 15, to: 25, owned: { food: 1000 }, bonuses: { civilSpeedPct: 10, builderGearPct: 0, vipPct: 0, institutePct: 0, costReductionPct: 0 } },
+  citadel: { from: 15, to: 25, owned: { food: 1000 }, setGear: { 'tech.hand': 6 }, bonuses: { civilSpeedPct: 10, builderGearPct: 0, vipPct: 0, institutePct: 0, costReductionPct: 0 } },
 } };
 let r = v(good);
 ok(r.warnings.length === 0, `good backup has no warnings: ${r.warnings.join('; ')}`);
-ok(r.data.roster[h5.id].stars === 6 && r.data.reminders.length === 1 && r.data.citadel.owned.food === 1000, 'good values kept');
+ok(r.data.roster[h5.id].stars === 6 && r.data.reminders.length === 1 && r.data.citadel.owned.food === 1000 && r.data.citadel.setGear?.['tech.hand'] === 6, 'good values kept');
 
 // Old unwrapped profile (schema 0) is migrated.
 r = v({ ...base, realm: { number: '1', ageWeeks: 2, server: '1', lordName: 'x' }, hapticsOn: false });

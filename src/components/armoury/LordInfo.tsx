@@ -7,16 +7,18 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { ArrowUp, Calculator, Cloudy, Droplet, Flame, LayoutGrid, Leaf, Plus, ScanLine, Snowflake, Star, Trees, Wind, Zap, type LucideIcon } from 'lucide-react-native';
+import { ArrowUp, Calculator, Cloudy, Droplet, Flame, Footprints, Gem, LayoutGrid, Leaf, PenTool, Plus, ScanLine, Scroll, Shirt, Snowflake, Star, Sword, Trees, Wand, Watch, Wind, Zap, type LucideIcon } from 'lucide-react-native';
 import { BottomSheet, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { PIECE_BY_KEY, affordability, groupsOf, piecesOf, type ArmourySection, type EquipKind, type Piece } from '@/lib/armoury';
+import { SET_GEAR, pieceName, wornStars, type SetGearId, type SetGearSlot } from '@/lib/setGear';
 import { SLOTS } from '@/lib/equipFocus';
 import { DRACONIC_SLOTS, type DraconicQuality } from '@/data/seed/draconicStones';
 import { DRACONIC_QUALITY_COLOR, setSlot } from '@/lib/draconic';
 import { palette, radius, space, troopColors } from '@/theme';
 import { artFor } from './art';
 import { SlotCard } from './Draconic';
+import { SetGearSheet, SetGearTotals, SetGearUse } from './SetGear';
 import { useActivePlan, useEquip } from './parts';
 
 const HALL = require('../../../assets/codex/hall-of-legends-mobile.webp');
@@ -77,12 +79,13 @@ function Stars({ n, size = 11 }: { n?: number; size?: number }) {
   return <View style={{ flexDirection: 'row', justifyContent: 'center' }}>{Array.from({ length: red ? n - 5 : n }, (_, i) => <Star key={i} size={size} color={c} fill={c} />)}</View>;
 }
 
-export function LordInfo({ section, go, onPiece }: { section: EquipKind | 'draconic'; go: (s: ArmourySection) => void; onPiece: (key: string) => void }) {
+export function LordInfo({ section, go, onPiece, gearSet }: { section: EquipKind | 'draconic'; go: (s: ArmourySection) => void; onPiece: (key: string) => void; gearSet?: string }) {
+  const [kit, setKit] = useState<Kit>(gearSet && gearSet in SET_GEAR ? (gearSet as SetGearId) : 'combat');
   const small = useSmall();
   return (
     <View style={st.frame}>
       <View style={{ height: SCENE_H }}>
-        {section === 'gear' ? <GearScene onPiece={onPiece} /> : section === 'draconic' ? <DraconicScene /> : <SetScene key={section} kind={section} onPiece={onPiece} />}
+        {section === 'gear' ? <GearScene onPiece={onPiece} kit={kit} setKit={setKit} /> : section === 'draconic' ? <DraconicScene /> : <SetScene key={section} kind={section} onPiece={onPiece} />}
         <View style={st.titleRow} pointerEvents="box-none">
           <View style={st.title}><Text style={st.titleText} accessibilityRole="header">Lord Info</Text></View>
           <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -103,6 +106,7 @@ export function LordInfo({ section, go, onPiece }: { section: EquipKind | 'draco
           );
         })}
       </View>
+      {section === 'gear' && kit !== 'combat' ? <View style={{ padding: space.md, backgroundColor: palette.surface }}><SetGearTotals set={kit} footer={<SetGearUse set={kit} />} /></View> : null}
     </View>
   );
 }
@@ -116,11 +120,58 @@ function Round({ icon: Icon, label, onPress }: { icon: LucideIcon; label: string
 const LEFT = ['Weapon', 'Shield', 'Armour'];
 const RIGHT = ['Helm', 'Ring', 'Boots'];
 
-function GearScene({ onPiece }: { onPiece: (key: string) => void }) {
+type Kit = 'combat' | SetGearId;
+const KITS: { id: Kit; label: string }[] = [{ id: 'combat', label: 'Combat' }, { id: 'build', label: 'Builder' }, { id: 'tech', label: 'Tech' }, { id: 'train', label: 'Training' }];
+const SET_LEFT: SetGearSlot[] = ['hand', 'offhand', 'body'];
+const SET_RIGHT: SetGearSlot[] = ['head', 'ring', 'boots'];
+const HAT = glyph('M2 18c3-2 17-2 20 0-3 3-17 3-20 0z M6 16.500L10 7c1-2.500 4-4 7-3-2 .5-2.500 1.500-2 3l3 9.500 M7.500 13c3 1.500 6 1.500 9 0');
+const SET_ICON: Record<SetGearId, Record<SetGearSlot, SlotIcon>> = {
+  build: { hand: (p) => <Sword {...p} />, offhand: (p) => <Wand {...p} />, body: (p) => <Shirt {...p} />, head: HAT, ring: (p) => <Gem {...p} />, boots: (p) => <Footprints {...p} /> },
+  tech: { hand: (p) => <Scroll {...p} />, offhand: (p) => <PenTool {...p} />, body: (p) => <Shirt {...p} />, head: HAT, ring: (p) => <Gem {...p} />, boots: (p) => <Footprints {...p} /> },
+  train: { hand: (p) => <Scroll {...p} />, offhand: (p) => <Watch {...p} />, body: (p) => <Shirt {...p} />, head: ICONS.Helm!, ring: (p) => <Gem {...p} />, boots: (p) => <Footprints {...p} /> },
+};
+
+/** Builder, Tech or Training gear in the same six places as combat gear. */
+function SetGearCols({ set }: { set: SetGearId }) {
+  const worn = useAppStore((s) => s.citadel.setGear);
+  const [open, setOpen] = useState<SetGearSlot | null>(null);
+  const small = useSmall();
+  const col = (slots: SetGearSlot[]) => (
+    <View style={{ gap: 8 }}>
+      {slots.map((slot) => {
+        const n = wornStars(worn, set, slot); const Icon = SET_ICON[set][slot]; const label = SET_GEAR[set].slots[slot].label;
+        return (
+          <View key={slot} style={{ alignItems: 'center', gap: 3, width: small ? 92 : 104 }}>
+            <Pressable onPress={() => { haptic(); setOpen(slot); }} accessibilityRole="button" accessibilityLabel={`${label}: ${n ? `${n}★ ${pieceName(set, slot, n)}` : 'not entered'}`}
+              style={({ pressed }) => [st.slot, small && { width: 66, height: 72 }, { borderColor: n ? palette.gold : palette.border, opacity: pressed ? 0.8 : 1 }]}>
+              <View style={st.above}><Icon size={34} color={n ? '#F4E7C3' : palette.textMuted} strokeWidth={1.5} /></View>
+              <View style={st.slotFoot}>{n ? <Stars n={n} /> : <Text style={st.slotName}>{label}</Text>}</View>
+            </Pressable>
+            {/* Room for two lines on every slot, so both columns line up. */}
+            <View style={{ minHeight: 26 }}>{n ? <Text style={st.pieceName} numberOfLines={3}>{pieceName(set, slot, n)}</Text> : null}</View>
+          </View>
+        );
+      })}
+    </View>
+  );
+  return (
+    <>
+      <View style={[st.gearCols, { paddingHorizontal: 4 }]}>{col(SET_LEFT)}{col(SET_RIGHT)}</View>
+      <SetGearSheet set={set} slot={open} onClose={() => setOpen(null)} />
+    </>
+  );
+}
+
+function GearScene({ onPiece, kit, setKit }: { onPiece: (key: string) => void; kit: Kit; setKit: (k: Kit) => void }) {
   const col = (items: string[]) => <View style={{ gap: 10 }}>{items.map((i) => <Slot key={i} p={PIECE_BY_KEY[`gear.Gear.${i}`]!} label={i} onPress={onPiece} />)}</View>;
   return (
     <Backdrop source={HALL} position={{ left: '70%', top: '50%' }} glow="#F0A43A">
-      <View style={st.gearCols}>{col(LEFT)}{col(RIGHT)}</View>
+      {kit === 'combat' ? <View style={st.gearCols}>{col(LEFT)}{col(RIGHT)}</View> : <SetGearCols key={kit} set={kit} />}
+      <View style={[st.sets, { paddingBottom: 8 }]} accessibilityRole="tablist">
+        {KITS.map((k) => (
+          <HexTab key={k.id} on={k.id === kit} onPress={() => setKit(k.id)}><Text style={[st.setText, st.above, { color: k.id === kit ? '#fff' : palette.text }]} numberOfLines={1}>{k.label}</Text></HexTab>
+        ))}
+      </View>
     </Backdrop>
   );
 }
@@ -167,6 +218,17 @@ function SetIcon({ item, color }: { item: string; color: string }) {
   return <View style={st.above}><Icon size={20} color={color} strokeWidth={1.8} /></View>;
 }
 
+function HexTab({ on, dim, label, onPress, children }: { on: boolean; dim?: boolean; label?: string; onPress: () => void; children: ReactNode }) {
+  return (
+    <Pressable onPress={() => { haptic(); onPress(); }} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label} style={st.setBtn}>
+      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} viewBox="0 0 100 40" preserveAspectRatio="none">
+        <Polygon points="10,1 90,1 99,20 90,39 10,39 1,20" fill={on ? '#2C6E92' : '#1A2438'} fillOpacity={dim && !on ? 0.7 : 0.95} stroke={on ? palette.cyan : '#46566F'} strokeWidth="1.2" />
+      </Svg>
+      {children}
+    </Pressable>
+  );
+}
+
 function SetScene({ kind, onPiece }: { kind: Exclude<EquipKind, 'gear'>; onPiece: (key: string) => void }) {
   const groups = groupsOf(kind);
   const [group, setGroup] = useState(groups[0]!);
@@ -182,12 +244,9 @@ function SetScene({ kind, onPiece }: { kind: Exclude<EquipKind, 'gear'>; onPiece
           const on = g === group;
           const any = piecesOf(kind).some((p) => p.group === g && e.levels?.[p.key] !== undefined);
           return (
-            <Pressable key={g} onPress={() => { haptic(); setGroup(g); }} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={kind === 'rune' ? `${SLOTS[gi]} runes` : g} style={st.setBtn}>
-              <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} viewBox="0 0 100 40" preserveAspectRatio="none">
-                <Polygon points="10,1 90,1 99,20 90,39 10,39 1,20" fill={on ? '#2C6E92' : '#1A2438'} fillOpacity={any || on ? 0.95 : 0.7} stroke={on ? palette.cyan : '#46566F'} strokeWidth="1.2" />
-              </Svg>
+            <HexTab key={g} on={on} dim={!any} label={kind === 'rune' ? `${SLOTS[gi]} runes` : g} onPress={() => setGroup(g)}>
               {kind === 'rune' ? <SetIcon item={SLOTS[gi]!} color={on ? '#fff' : any ? palette.text : palette.textSecondary} /> : <Text style={[st.setText, st.above, { color: on ? '#fff' : any ? palette.text : palette.textSecondary }]} numberOfLines={1}>{g.replace(/^Set /, '')}</Text>}
-            </Pressable>
+            </HexTab>
           );
         })}
       </View>
@@ -301,6 +360,7 @@ const st = StyleSheet.create({
   above: { zIndex: 1 },
   level: { zIndex: 1, position: 'absolute', top: 2, left: 5, color: '#FFD36B', fontWeight: '800', fontSize: 14, textShadowColor: '#000', textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } },
   slotFoot: { position: 'absolute', bottom: 4, left: 0, right: 0, alignItems: 'center' },
+  pieceName: { fontSize: 11, lineHeight: 13, color: palette.text, fontWeight: '600', textAlign: 'center', backgroundColor: 'rgba(5,8,15,0.8)', borderRadius: 4, paddingHorizontal: 4, overflow: 'hidden' },
   slotName: { fontSize: 11, color: palette.textSecondary, fontWeight: '600' },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1, borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1, backgroundColor: 'rgba(5,8,15,0.85)' },
   tagText: { fontSize: 11, fontWeight: '700' },

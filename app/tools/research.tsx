@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { DevTabs } from '@/components/domain/DevTabs';
+import { SetGearTotals } from '@/components/armoury/SetGear';
 import { CodexAsk } from '@/components/domain/BuildTheCodex';
 import { research, type ResearchItem } from '@/data/seed';
 import { palette, space, type } from '@/theme';
 import { Button, Card, Chip, Screen, SectionHeader, Stepper } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { fmt } from '@/lib/calculators';
+import { gearCut, researchCostWith, sameStars } from '@/lib/setGear';
 import { formatDurationShort } from '@/lib/time';
 
 const MAT_ORDER = ['food', 'wood', 'stone', 'iron', 'ancientTome', 'inscription', 'documentFragment', 'apocalypseResearchMaterial'] as const;
@@ -16,28 +18,28 @@ const MAT_LABEL: Record<string, string> = {
   inscription: 'Inscription', documentFragment: 'Document Fragment', apocalypseResearchMaterial: 'Apocalypse Research Material',
 };
 
-type Totals = { cost: Record<string, number>; seconds: number; power: number; institute: number };
+type Totals = { cost: Record<string, number>; /** Costs without Tech gear. */ full: Record<string, number>; seconds: number; power: number; institute: number };
 
 /** Adds up every level above `from` up to `to` for one item. */
-function addRange(t: Totals, item: ResearchItem, from: number, to: number) {
+function addRange(t: Totals, item: ResearchItem, from: number, to: number, cut: ReturnType<typeof gearCut>) {
   for (const l of item.levels) {
     if (l.level <= from || l.level > to) continue;
-    for (const [k, v] of Object.entries(l.cost)) t.cost[k] = (t.cost[k] ?? 0) + v;
+    for (const [k, v] of Object.entries(l.cost)) { t.cost[k] = (t.cost[k] ?? 0) + researchCostWith(v, k, cut); t.full[k] = (t.full[k] ?? 0) + v; }
     t.seconds += l.seconds; t.power += l.power; t.institute = Math.max(t.institute, l.institute);
   }
 }
 
 function TotalsCard({ title, t, speed }: { title: string; t: Totals; speed: number }) {
-  const mats = MAT_ORDER.filter((k) => t.cost[k]);
+  const mats = MAT_ORDER.filter((k) => t.full[k]);
   return (
     <Card>
       <Text style={[type.body, { fontWeight: '700', color: palette.gold }]}>{title}</Text>
       {t.seconds === 0 ? <Text style={[type.caption, { marginTop: 4 }]}>Nothing to research yet. Raise a goal above your current level.</Text> : (
         <View style={{ marginTop: space.xs, gap: 2 }}>
           {mats.map((k) => (
-            <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
               <Text style={type.bodySecondary}>{MAT_LABEL[k]}</Text>
-              <Text style={type.body}>{fmt(t.cost[k]!)}</Text>
+              <Text style={[type.body, { flexShrink: 1, textAlign: 'right' }]}>{fmt(t.cost[k]!)}{t.cost[k]! < t.full[k]! ? <Text style={type.caption}>{`  was ${fmt(t.full[k]!)}`}</Text> : null}</Text>
             </View>
           ))}
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
@@ -66,14 +68,15 @@ export default function ResearchScreen() {
   const now = c.researchLevels ?? {};
   const goal = c.researchGoals ?? {};
   const speed = c.researchSpeedPct ?? 0;
+  const cut = gearCut(c.setGear, 'tech');
   const [cat, setCat] = useState(research.categories[0]!.id);
   const items = useMemo(() => research.items.filter((i) => i.category === cat), [cat]);
   const max = (i: ResearchItem) => i.levels[i.levels.length - 1]?.level ?? 0;
   const goalOf = (i: ResearchItem) => Math.max(goal[i.id] ?? 0, now[i.id] ?? 0);
 
   const sum = (list: ResearchItem[]) => {
-    const t: Totals = { cost: {}, seconds: 0, power: 0, institute: 0 };
-    for (const i of list) addRange(t, i, now[i.id] ?? 0, goalOf(i));
+    const t: Totals = { cost: {}, full: {}, seconds: 0, power: 0, institute: 0 };
+    for (const i of list) addRange(t, i, now[i.id] ?? 0, goalOf(i), cut);
     return t;
   };
   const catTotals = sum(items);
@@ -95,6 +98,16 @@ export default function ResearchScreen() {
           <Stepper label="Research speed bonus %" value={speed} min={0} max={500} step={5} onChange={(n) => set({ researchSpeedPct: n })} />
         </View>
         <Text style={[type.caption, { marginTop: space.sm }]}>Costs and times have not been checked in-game by Frozen Codex. Times are before speed bonuses unless you enter one. Saved on this device; back it up in Settings.</Text>
+      </Card>
+
+      <Card style={{ marginBottom: space.md }}>
+        <SetGearTotals set="tech" footer={
+          <View style={{ marginTop: space.sm, gap: space.sm }}>
+            {sameStars(c.setGear, 'tech') === 7 ? <Text style={type.caption}>The +120% isn’t added for you: include it in the research speed bonus above.</Text> : null}
+            <Text style={type.caption}>Costs on this page take the percentage off first, then the flat cut, as the game does for buildings.</Text>
+            <Button compact variant="secondary" label="Choose piece by piece in the Royal Armoury" onPress={() => router.push('/progression?view=Equipment&armoury=gear&set=tech' as never)} />
+          </View>
+        } />
       </Card>
 
       {/* Wraps instead of scrolling sideways, so all 12 trees are visible and reachable with a mouse too. */}

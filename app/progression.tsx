@@ -35,7 +35,7 @@ const relevant = (focus: TroopFocus, f: TroopFocus | string) => focus === 'All' 
 
 export default function ProgressionScreen() {
   const profile = useAppStore((s) => s.activeProfile);
-  const params = useLocalSearchParams<{ view?: string; armoury?: string }>();
+  const params = useLocalSearchParams<{ view?: string; armoury?: string; set?: string }>();
   const [view, setView] = useState<View_>('Citadel & Buildings');
   useEffect(() => { if (params.view && (VIEWS as readonly string[]).includes(params.view)) setView(params.view as View_); }, [params.view]);
   const focus = useAppStore((s) => s.troopFocus);
@@ -45,7 +45,7 @@ export default function ProgressionScreen() {
       <Stack.Screen options={{ title: TITLE[view] }} />
       {view === 'Citadel & Buildings' ? <DevTabs current="reference" /> : null}
       {view === 'Citadel & Buildings' && <DetailView essential={<MyProgressCard />} advanced={<CitadelView />} advancedLabel="Citadel levels, building costs and what each building does" />}
-      {view === 'Equipment' && <RoyalArmoury key={profile} initial={params.armoury} detailed={(k) => (k === 'gear' ? <GearView focus={focus} /> : k === 'rune' ? <RunesView focus={focus} /> : k === 'totem' ? <TotemsView focus={focus} /> : <HolystonesView />)} />}
+      {view === 'Equipment' && <RoyalArmoury key={profile} initial={params.armoury} gearSet={params.set} detailed={(k) => (k === 'gear' ? <GearView focus={focus} /> : k === 'rune' ? <RunesView focus={focus} /> : k === 'totem' ? <TotemsView focus={focus} /> : <HolystonesView />)} />}
       {view === 'Dragon & Glory' && <DetailView essential={<DragonView focus={focus} part="summary" />} advanced={<><DragonView focus={focus} part="details" /><GloryView focus={focus} /></>} advancedLabel="Draconic Stones, Lair cost cuts and Building Glory" />}
       <CodexAsk records={view === 'Equipment' ? ['gear', 'rune', 'totem', 'holystone'] : view === 'Dragon & Glory' ? ['dragon', 'glory'] : ['citadel', 'buildings']} />
     </Screen>
