@@ -268,11 +268,11 @@ async function applyMerged(merged: Units, profileId: string, before: string, sam
   if (changed.size) {
     const patch: Record<string, unknown> = {};
     for (const k of changed) if (k in checked) patch[k] = checked[k];
-    // Each device keeps its own dark/2D view of a plan, read now so a change made during the sync is kept.
-    if (Array.isArray(patch.hives)) patch.hives = (patch.hives as { id: string; dark?: boolean; flat?: boolean; moved?: unknown }[]).map((h) => {
-      const { dark: _d, flat: _f, moved: _m, ...plan } = h;
+    // Each device keeps its own dark/2D/coordinates view of a plan, read now so a change made during the sync is kept.
+    if (Array.isArray(patch.hives)) patch.hives = (patch.hives as { id: string; dark?: boolean; flat?: boolean; coords?: boolean; moved?: unknown }[]).map((h) => {
+      const { dark: _d, flat: _f, coords: _c, moved: _m, ...plan } = h;
       const mine = st.hives.find((x) => x.id === h.id);
-      return { ...plan, ...(mine?.dark ? { dark: true } : {}), ...(mine?.flat ? { flat: true } : {}), ...(mine?.moved ? { moved: mine.moved } : {}) };
+      return { ...plan, ...(mine?.dark ? { dark: true } : {}), ...(mine?.flat ? { flat: true } : {}), ...(mine?.coords ? { coords: true } : {}), ...(mine?.moved ? { moved: mine.moved } : {}) };
     });
     applying = true;
     try { useAppStore.setState(patch as Partial<PersistedState>); } finally { applying = false; }

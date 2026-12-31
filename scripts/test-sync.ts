@@ -245,8 +245,8 @@ ok(stampLocal({ 'roster/a': 2 }, offlineSeen, 5_000, { 'roster/a': 99_000 })['ro
 ok(stampLocal({ 'roster/a': 2 }, offlineSeen, 5_000, { 'roster/a': 10 })['roster/a']!.t === 1_001, 'an edit is always later than the change it replaces');
 
 // Hive dark/flat view settings stay on each device.
-const hv = splitUnits({ hives: [{ id: 'h1', name: 'A', dark: true, flat: true, pieces: [] }] }, ['hives']);
-ok(!JSON.stringify(hv).includes('dark') && !JSON.stringify(hv).includes('flat'), 'hive dark and flat views are not synced');
+const hv = splitUnits({ hives: [{ id: 'h1', name: 'A', dark: true, flat: true, coords: true, pieces: [] }] }, ['hives']);
+ok(!JSON.stringify(hv).includes('dark') && !JSON.stringify(hv).includes('flat') && !JSON.stringify(hv).includes('coords'), 'hive dark, flat and coordinate views are not synced');
 const hv2 = splitUnits({ hives: [{ id: 'h1', name: 'A', pieces: [] }] }, ['hives']);
 ok(fingerprint(hv) === fingerprint(hv2), 'switching a hive view does not count as a change to sync');
 

@@ -172,10 +172,10 @@ export function splitUnits(data: Record<string, unknown>, keys: readonly string[
     if ((BY_ITEM as readonly string[]).includes(k)) {
       if (k === 'hives') {
         if (!Array.isArray(v)) continue;
-        // How a plan is shown (dark background, 2D view) belongs to each device and isn't synced.
-        v.forEach((h: { id?: unknown; dark?: unknown; flat?: unknown }, i: number) => {
+        // How a plan is shown (dark background, 2D view, coordinates) belongs to each device and isn't synced.
+        v.forEach((h: { id?: unknown; dark?: unknown; flat?: unknown; coords?: unknown }, i: number) => {
           if (!h || typeof h.id !== 'string') return;
-          const { dark: _d, flat: _f, moved: _m, ...plan } = h as typeof h & { moved?: unknown };
+          const { dark: _d, flat: _f, coords: _c, moved: _m, ...plan } = h as typeof h & { moved?: unknown };
           out[`hives/${h.id}`] = { ...plan, _order: i };
         });
       } else if (k === 'checklist') {
@@ -344,8 +344,8 @@ export function upgradeUnits(units: Units, protocol: number): Units {
 export function stripViewPrefs(units: Units): Units {
   let out: Units | null = null;
   for (const [u, r] of Object.entries(units)) {
-    if (!u.startsWith('hives/') || !isMap(r.v) || !('dark' in r.v || 'flat' in r.v || 'moved' in r.v)) continue;
-    const { dark: _d, flat: _f, moved: _m, ...plan } = r.v as Record<string, unknown>;
+    if (!u.startsWith('hives/') || !isMap(r.v) || !('dark' in r.v || 'flat' in r.v || 'coords' in r.v || 'moved' in r.v)) continue;
+    const { dark: _d, flat: _f, coords: _c, moved: _m, ...plan } = r.v as Record<string, unknown>;
     (out ??= { ...units })[u] = { ...r, v: plan };
   }
   return out ?? units;

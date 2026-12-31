@@ -37,6 +37,8 @@ export interface Hive {
   dark?: boolean;
   /** Flat 2D view (coloured tiles with names) instead of 3D buildings. Kept on this phone only. */
   flat?: boolean;
+  /** X:Y written on every square. Kept on this phone only. */
+  coords?: boolean;
   /** Pieces an app update couldn't put back (the rules changed and there was no room). Kept, never deleted,
    *  until the player places or removes them. */
   stray?: StrayPiece[];
@@ -489,7 +491,7 @@ function migratePlan(raw: unknown): Hive {
   const name = typeof h.name === 'string' && h.name.trim() ? h.name.trim().slice(0, 40) : 'Hive';
   const ref = (typeof h.ref === 'object' && h.ref ? h.ref : {}) as Record<string, unknown>;
   const members = Array.isArray(h.members) ? parseMembers(h.members.filter((m) => typeof m === 'string').join('\n')) : [];
-  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}), ...(h.flat === true ? { flat: true } : {}), ...(Array.isArray(h.stray) && h.stray.length ? { stray: readStray(h.stray) } : {}), ...(Array.isArray(h.moved) && h.moved.length ? { moved: readMoved(h.moved) } : {}), ...(Array.isArray(h.others) && h.others.length ? { others: readOthers(h.others) } : {}), ...(Array.isArray(h.terrain) && h.terrain.length ? { terrain: readOthers(h.terrain, 'Unavailable', MAX_TERRAIN) } : {}) };
+  const base = { v: 2 as const, id, name, yDown: h.yDown !== false, members, legend: normalizeLegend(h.legend), outpostTiles: clamp(Number(h.outpostTiles ?? DEFAULT_OUTPOST_TILES), 2, 40), ...(h.dark === true ? { dark: true } : {}), ...(h.flat === true ? { flat: true } : {}), ...(h.coords === true ? { coords: true } : {}), ...(Array.isArray(h.stray) && h.stray.length ? { stray: readStray(h.stray) } : {}), ...(Array.isArray(h.moved) && h.moved.length ? { moved: readMoved(h.moved) } : {}), ...(Array.isArray(h.others) && h.others.length ? { others: readOthers(h.others) } : {}), ...(Array.isArray(h.terrain) && h.terrain.length ? { terrain: readOthers(h.terrain, 'Unavailable', MAX_TERRAIN) } : {}) };
   const refXY = { x: clamp(Number(ref.x), 0, MAP_X.max), y: clamp(Number(ref.y), 0, MAP_Y.max) };
 
   if (Array.isArray(h.cells)) {

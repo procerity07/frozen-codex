@@ -9,7 +9,7 @@ import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, 
 import { Stack } from 'expo-router';
 import Svg, { Circle, Defs, G, Image as SvgImage, Line, Path, Pattern, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { useIsFocused } from 'expo-router';
-import { Box, BoxSelect, Flag, Mountain, Copy, Download, Hand, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, PanelRightClose, PanelRightOpen, ZoomIn, ZoomOut } from 'lucide-react-native';
+import { Box, BoxSelect, Flag, Mountain, Copy, Download, Hand, Hash, LayoutGrid, Maximize, Moon, Move, Plus, Search, Settings2, Share2, Sun, Trash, Undo2, Users, X, PanelRightClose, PanelRightOpen, ZoomIn, ZoomOut } from 'lucide-react-native';
 import { palette, radius, space, tint, type } from '@/theme';
 import { BottomSheet, Button, Chip, ChipRow, Field, NumberField, Row, Screen, SectionHeader, haptic } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -41,7 +41,7 @@ const MAP = {
 /** Shorter map labels so building names fit on a 2×2 piece; the edit sheet keeps the full name. */
 const SHORT_LABEL: Partial<Record<PieceKind, string>> = { warehouse: 'Warehouse', hospital: 'Hospital', gather: 'Gather' };
 /** Grid ink: translucent so it reads on the realm, forest and lake colours alike. */
-const GRID = { minor: 'rgba(10,30,15,0.26)', major: 'rgba(10,30,15,0.26)', cell: 'rgba(10,30,15,0.06)' };
+const GRID = { strong: 'rgba(10,30,15,0.5)', minor: 'rgba(10,30,15,0.26)', major: 'rgba(10,30,15,0.26)', cell: 'rgba(10,30,15,0.06)' };
 /** Zone colours picked to look like the in-game realm map: dark pine forest, deep blue lake. */
 const FOREST = '#2E6B3C';
 /** Terrain nobody can move to: grey stone, hatched, so it never reads as forest, grass or another alliance. */
@@ -244,6 +244,52 @@ const PieceTag = memo(function PieceTag({ left, top, width, fs, label, color, bo
   );
 });
 
+/** Numbers for the squares, drawn as simple pen strokes (5 wide, 10 high): one shape holds every number on screen,
+ *  which stays quick where thousands of separate text labels would not. */
+const DIGITS: Record<string, number[][]> = {
+  0: [[1.2, 0, 3.8, 0, 5, 1.4, 5, 8.6, 3.8, 10, 1.2, 10, 0, 8.6, 0, 1.4, 1.2, 0]],
+  1: [[0.8, 2.2, 3, 0, 3, 10]],
+  2: [[0, 1.8, 1.2, 0, 3.8, 0, 5, 1.5, 5, 3.5, 0, 10, 5, 10]],
+  3: [[0, 1.2, 1.2, 0, 3.8, 0, 5, 1.3, 5, 3.6, 3.7, 4.8, 2, 4.8], [3.7, 4.8, 5, 6.2, 5, 8.7, 3.8, 10, 1.2, 10, 0, 8.8]],
+  4: [[3.8, 10, 3.8, 0, 0, 7, 5, 7]],
+  5: [[4.6, 0, 0.6, 0, 0.2, 4.5, 3.6, 4.2, 5, 5.5, 5, 8.5, 3.6, 10, 1.2, 10, 0, 8.9]],
+  6: [[4.7, 1, 3.6, 0, 1.4, 0, 0, 1.6, 0, 8.5, 1.2, 10, 3.8, 10, 5, 8.6, 5, 6, 3.8, 4.6, 1.2, 4.6, 0, 5.8]],
+  7: [[0, 0, 5, 0, 1.8, 10]],
+  8: [[1.2, 4.7, 0, 3.4, 0, 1.3, 1.2, 0, 3.8, 0, 5, 1.3, 5, 3.4, 3.8, 4.7, 1.2, 4.7, 0, 6.1, 0, 8.7, 1.2, 10, 3.8, 10, 5, 8.7, 5, 6.1, 3.8, 4.7]],
+  9: [[0.3, 9, 1.4, 10, 3.6, 10, 5, 8.4, 5, 1.5, 3.8, 0, 1.2, 0, 0, 1.4, 0, 4, 1.2, 5.4, 3.8, 5.4, 5, 4.2]],
+  ':': [[0.6, 3, 0.6, 3.2], [0.6, 7.6, 0.6, 7.8]],
+};
+const GAP = 2.2;
+const digitWidth = (ch: string) => (ch === ':' ? 1.2 : 5) + GAP;
+/** Each number as strokes at `k` pixels per unit, starting at its top left and ending where the next one starts. */
+const digitStrokes = (k: number) => Object.fromEntries(Object.entries(DIGITS).map(([ch, strokes]) => {
+  let d = '', x = 0, y = 0;
+  const to = (op: string, nx: number, ny: number) => { const a = Math.round(nx * k * 10) / 10, b = Math.round(ny * k * 10) / 10; d += `${op}${+(a - x).toFixed(1)},${+(b - y).toFixed(1)}`; x = a; y = b; };
+  for (const s of strokes) for (let i = 0; i < s.length; i += 2) to(i ? 'l' : 'm', s[i]!, s[i + 1]!);
+  to('m', digitWidth(ch), 0);
+  return [ch, d];
+})) as Record<string, string>;
+/** Zoomed out further than this the numbers would be too small to read, so they are left off. */
+const COORD_ZOOM = 0.8;
+/** Size in pixels of one block of numbers. */
+const BLOCK = 320;
+const CoordBlock = memo(function CoordBlock({ bx, by, pad, pen, ink, open, blocked, edges }: { bx: number; by: number; pad: number; pen: number; ink: string; open: string; blocked: string; edges: string }) {
+  const x = bx * BLOCK - pad, y = by * BLOCK - pad, size = BLOCK + 2 * pad;
+  return (
+    // Its own layer on the web, so the browser moves it while scrolling instead of drawing it again.
+    <View pointerEvents="none" style={[{ position: 'absolute', left: x, top: y, width: size, height: size }, Platform.OS === 'web' && ({ willChange: 'transform' } as object)]}>
+      <Svg width={size} height={size} viewBox={`${x} ${y} ${size} ${size}`}>
+        {blocked ? <>
+          <Path d={edges} fill="none" stroke="#FFFFFF" strokeOpacity={0.5} strokeWidth={0.8} />
+          <Path d={blocked} fill="none" stroke="#0B1F14" strokeOpacity={0.75} strokeWidth={pen * 3} strokeLinejoin="round" strokeLinecap="round" />
+          <Path d={blocked} fill="none" stroke="#FFFFFF" strokeWidth={pen} strokeLinejoin="round" strokeLinecap="round" />
+        </> : null}
+        {open ? <Path d={open} fill="none" stroke={ink} strokeWidth={pen} strokeLinejoin="round" strokeLinecap="round" /> : null}
+      </Svg>
+    </View>
+  );
+});
+
 /** Half the on-screen width of one tile's diamond, per unit of TILE at 100% zoom. */
 const ISO = 0.7;
 const UNDO_MAX = 30;
@@ -431,7 +477,7 @@ export default function HivePlanner() {
     // Only the map goes back: names, colours and the member list aren't map changes.
     // Changes made meanwhile in another tab or on a linked device stay.
     const prev = undoHive(hive, last.before, last.after);
-    saveHive({ ...prev, name: hive.name, legend: hive.legend, members: hive.members, yDown: hive.yDown, outpostTiles: hive.outpostTiles, dark: hive.dark, flat: hive.flat }); };
+    saveHive({ ...prev, name: hive.name, legend: hive.legend, members: hive.members, yDown: hive.yDown, outpostTiles: hive.outpostTiles, dark: hive.dark, flat: hive.flat, coords: hive.coords }); };
   const canUndo = history.length > 0 && history[history.length - 1]!.before.id === hive.id;
   const m = hive.dark ? MAP.dark : MAP.light;
   // What to show: the plan's pieces, or (empty plan) the grass just south of the forest.
@@ -661,6 +707,46 @@ export default function HivePlanner() {
     }
     return out;
   };
+  // X:Y on every square on screen, except where a castle or building stands (its name tag shows it). White on forest,
+  // water and mountains, where the squares are outlined too because the grid is drawn underneath them.
+  // Drawn in blocks that stay put while the map scrolls, so only the blocks coming into view are new work.
+  const showCoords = !!hive.coords && zoom >= COORD_ZOOM;
+  const coordBlocks = cached('coords', [showCoords, hive.pieces, hive.ref, hive.yDown, !!hive.flat, !!hall && !hive.dark, A, hive.rows, hive.cols], () => {
+    const hidden = new Set<number>();
+    if (showCoords) for (const p of hive.pieces) if (p.size > 1) {
+      for (let dc = 0; dc < p.size; dc++) for (let dr = 0; dr < p.size; dr++) hidden.add((p.col + dc) * 1000 + p.row + dr);
+      // 3D buildings rise over the squares behind them.
+      if (!hive.flat) for (let dc = -p.size; dc < p.size; dc++) for (let dr = -p.size; dr < p.size; dr++) {
+        const across = Math.abs(dc - dr), up = p.size - 1 - dc - dr; // half-squares sideways and up from the middle of the building
+        if (across < p.size && up > 0 && up <= p.size * (across < 1 ? 2.3 : 1.2)) hidden.add((p.col + dc) * 1000 + p.row + dr);
+      }
+    }
+    return { hidden, glyph: digitStrokes((A * 0.25) / 10), made: new Map<string, { open: string; blocked: string; edges: string }>() };
+  });
+  const coordBlock = (bx: number, by: number) => {
+    const id = `${bx}:${by}`, had = coordBlocks.made.get(id);
+    if (had) return had;
+    const k = (A * 0.25) / 10, g = GRASS_R / 2;
+    let open = '', blocked = '', edges = '';
+    for (let sum = Math.floor((2 * by * BLOCK) / A) - 1; sum <= Math.ceil((2 * (by + 1) * BLOCK) / A); sum++) for (let dif = Math.floor((bx * BLOCK) / A - hive.rows); dif <= Math.ceil(((bx + 1) * BLOCK) / A - hive.rows); dif++) {
+      if ((sum + dif) % 2) continue;
+      const c = (sum + dif) / 2, r = (sum - dif) / 2, x = (dif + hive.rows) * A, y = ((sum + 1) * A) / 2;
+      if (Math.floor(x / BLOCK) !== bx || Math.floor(y / BLOCK) !== by) continue; // each square belongs to one block
+      if (c < 0 || r < 0 || c >= hive.cols || r >= hive.rows || coordBlocks.hidden.has(c * 1000 + r)) continue;
+      const u = c - hc, v = r - hr;
+      if (hall && !hive.dark && (u < ZONE.forest.from - g || v < ZONE.forest.from - g || u > ZONE.forest.to + g || v > ZONE.forest.to + g)) continue;
+      const at = coordsOf(hive, c, r), text = `${at.x}:${at.y}`;
+      let w = -GAP; for (const ch of text) w += digitWidth(ch);
+      let d = `M${(x - (w * k) / 2).toFixed(1)},${(y - 5 * k).toFixed(1)}`;
+      for (const ch of text) d += coordBlocks.glyph[ch] ?? '';
+      if (hall && ((u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to) || LANDFORMS.some((l) => u >= l.u0 && u <= l.u1 && v >= l.v0 && v <= l.v1))) {
+        blocked += d; edges += `M${P(c, r)}L${P(c + 1, r)}L${P(c + 1, r + 1)}L${P(c, r + 1)}Z`;
+      } else open += d;
+    }
+    const made = { open, blocked, edges };
+    coordBlocks.made.set(id, made);
+    return made;
+  };
   // Trees across the forest's open tiles and ripples on the lake. Each row is a few big shapes instead of several per tree.
   const scenery = cached('scenery', [!!hall && !hive.flat && zoom >= 0.3, occupied, hc, hr, vis.x0, vis.x1, vis.y0, vis.y1, A, hive.rows], () => {
     if (!hall || hive.flat || zoom < 0.3) return null;
@@ -726,6 +812,11 @@ export default function HivePlanner() {
           <IconPill icon={ZoomIn} a11y="Zoom in" onPress={() => step(1.25)} />
           <IconPill icon={Maximize} label="Fit" onPress={fit} />
           <IconPill icon={hive.flat ? Box : LayoutGrid} label={hive.flat ? '3D' : '2D'} a11y={hive.flat ? 'Show 3D buildings' : 'Show flat 2D map with names'} onPress={() => saveHive({ ...hive, flat: !hive.flat })} />
+          <IconPill icon={Hash} label="X:Y" a11y={hive.coords ? 'Hide the coordinates on the squares' : 'Show the coordinates on the squares'} active={!!hive.coords} onPress={() => {
+            // Turning them on zooms in to where they can be read.
+            if (!hive.coords && zoom < COORD_ZOOM) { pendingCenter.current = centerTile(); setZoom(1.4); }
+            saveHive({ ...hive, coords: !hive.coords });
+          }} />
           <IconPill icon={Hand} a11y={hand ? 'Stop dragging the map' : 'Drag the map'} active={hand} onPress={() => setHand(!hand)} />
           <IconPill icon={BoxSelect} a11y="Choose an area for the hive" active={!!area && areaFor === 'layout'} onPress={() => { setAreaFor('layout'); setArea(area && areaFor === 'layout' ? null : 'start'); }} />
           <IconPill icon={Flag} a11y="Mark another alliance's hive" active={!!area && areaFor === 'other'} onPress={() => { setAreaFor('other'); setArea(area && areaFor === 'other' ? null : 'start'); }} />
@@ -739,7 +830,7 @@ export default function HivePlanner() {
           </> : null}
         </Row>
         <Row style={{ marginTop: 4, justifyContent: 'space-between' }}>
-          <Text style={type.caption}>{Math.round(zoom * 100)}% zoom · {placed} castle{placed === 1 ? '' : 's'}</Text>
+          <Text style={[type.caption, { flexShrink: 1 }]}>{Math.round(zoom * 100)}% zoom · {placed} castle{placed === 1 ? '' : 's'}{hive.coords && !showCoords ? ' · zoom in to see X:Y' : ''}</Text>
           <Pressable onPress={() => setShowKey((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showKey }} hitSlop={8}>
             <Text style={[type.caption, { color: palette.cyan }]}>{showKey ? 'Hide map key ▴' : 'Map key ▾'}</Text>
           </Pressable>
@@ -888,7 +979,7 @@ export default function HivePlanner() {
                   // A clear line where the grass ends, so the edge of the map is obvious when you reach it.
                   return <Polygon points={quad(hc + ZONE.forest.from - g, hr + ZONE.forest.from - g, hc + ZONE.forest.to + 1 + g, hr + ZONE.forest.to + 1 + g)} fill={MAP.light.bg} stroke="#334155" strokeWidth={4} />;
                 })() : <Polygon points={quad(0, 0, hive.cols, hive.rows)} fill={hive.dark ? 'rgba(255,255,255,0.03)' : MAP.light.bg} stroke="#64748B" strokeWidth={4} />}
-                <Path d={gridPath} stroke={hive.dark ? m.major : GRID.minor} strokeWidth={0.6} fill="none" />
+                <Path d={gridPath} stroke={hive.dark ? m.major : showCoords ? GRID.strong : GRID.minor} strokeWidth={showCoords ? 1 : 0.6} fill="none" />
                 {editing && !('piece' in editing) ? (() => {
                   // Outline of the tiles the new piece will cover (nudged inside the plan like the save does).
                   const sz = previewSize, pc0 = Math.min(editing.col, hive.cols - sz), pr0 = Math.min(editing.row, hive.rows - sz);
@@ -972,6 +1063,14 @@ export default function HivePlanner() {
                 }) : null}
               </Svg>
             </Pressable>
+            {showCoords ? (() => {
+              const out: React.ReactNode[] = [], pen = Math.max(0.9, 0.034 * A);
+              for (let bx = Math.floor(vis.x0 / BLOCK); bx * BLOCK < vis.x1; bx++) for (let by = Math.floor(vis.y0 / BLOCK); by * BLOCK < vis.y1; by++) {
+                const b = coordBlock(bx, by);
+                if (b.open || b.blocked) out.push(<CoordBlock key={`xy${bx}:${by}`} bx={bx} by={by} pad={Math.ceil(A)} pen={pen} ink={hive.dark ? '#FFFFFF' : '#0F172A'} {...b} />);
+              }
+              return out;
+            })() : null}
             {hand ? (
               <View style={[StyleSheet.absoluteFill, { cursor: 'grab' } as object]}
                 onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false}
@@ -1008,9 +1107,9 @@ export default function HivePlanner() {
               const w = p.size * A * (hive.flat ? 2 : 1.5);
               const xy = coordsOf(hive, p.col, p.row);
               const fs = Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom * (hive.flat ? (p.kind === 'member' ? 1.35 : 1.1) : 1)));
-              return <PieceTag key={`t${p.id}`} left={cx - w / 2} top={hive.flat ? cy - fs * 0.8 - (zoom >= 0.9 ? fs * 0.5 : 0) : cy + p.size * A * 0.12} width={w} fs={fs}
+              return <PieceTag key={`t${p.id}`} left={cx - w / 2} top={hive.flat ? cy - fs * 0.8 - (zoom >= 0.9 || showCoords ? fs * 0.5 : 0) : cy + p.size * A * 0.12} width={w} fs={fs}
                 label={p.kind === 'member' ? p.name ?? '' : (SHORT_LABEL[p.kind] ?? KIND_LABELS[p.kind]).toUpperCase()} color={p.color ? HIVE_COLOR_HEX[p.color] : null} bold={p.kind !== 'member'}
-                xy={zoom >= 0.9 ? `${xy.x}:${xy.y}` : null} />;
+                xy={zoom >= 0.9 || showCoords ? `${xy.x}:${xy.y}` : null} />;
             }) : null}
           </View>
           </View>
