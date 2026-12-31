@@ -8,8 +8,7 @@ import { Button, Card, NumberField, ProgressBar, Row, SectionHeader, Segmented, 
 import { fmtFull } from '@/lib/calculators';
 import { useDesktop } from '@/lib/layout';
 import { GUIDE_HREF } from '@/lib/library';
-import { averageNeeded, clearHave, DEN_STAMINA, dropActive, endQuest, GROUP_ORDER, GUIDE, LEAGUES, needOf, phaseFor, QUESTS, readProgress, removeDone, setLeague, startOver, takeQuest, tripsLeft, valueProgress, type Progress, type Quest, type QuestSize } from '@/lib/showdown';
-import { formatDuration } from '@/lib/time';
+import { averageNeeded, clearHave, DEN_STAMINA, dropActive, endQuest, GROUP_ORDER, GUIDE, LEAGUES, MAX_OWN_POINTS, needOf, ownSize, phaseFor, QUESTS, readProgress, removeDone, setLeague, startOver, takeQuest, tripsLeft, valueProgress, type Progress, type Quest, type QuestSize } from '@/lib/showdown';
 import { useAppStore } from '@/store/useAppStore';
 import { useNow } from '@/store/useNow';
 import { palette, radius, space, type } from '@/theme';
@@ -26,7 +25,8 @@ const showConfirm = (title: string, body: string, yes: string, ok: () => void) =
 };
 const questHref = (id: string) => `/tools/showdown?quest=${id}` as Href;
 const hours = (h: number) => (h < 24 ? `${h} hours` : `${Math.floor(h / 24)} day${h >= 48 ? 's' : ''}${h % 24 ? ` ${h % 24} hours` : ''}`);
-const sizeText = (q: Quest, s: QuestSize) => (q.kind === 'mystery' ? 'Mystery quest' : q.id === 'speedup' ? `${s.need} hours` : `${fmtFull(s.need)}${q.unit ? ` ${s.need === 1 ? (q.id === 'dens' ? 'rally' : q.unit) : q.unit}` : ''}`);
+const isWorth = (q: Quest) => q.kind === 'values' && q.group === 'Materials and shards';
+const sizeText = (q: Quest, s: QuestSize) => (q.kind === 'mystery' ? 'Mystery quest' : q.id === 'speedup' ? `${s.need} hours` : isWorth(q) ? `${fmtFull(s.need)} worth` : `${fmtFull(s.need)}${q.unit ? ` ${s.need === 1 ? (q.id === 'dens' ? 'rally' : q.unit) : q.unit}` : ''}`);
 const amountText = (q: Quest, n: number) => (q.id === 'speedup' ? `${fmtFull(Math.round((n / 60) * 10) / 10)}h` : fmtFull(n));
 
 function useShowdown() {
@@ -42,8 +42,9 @@ function useShowdown() {
   return { now, progress, have: have ?? {}, change, setHave, finish };
 }
 
+const leftText = (ms: number) => { const m = Math.ceil(ms / 60_000); const h = Math.floor(m / 60); return h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : h ? `${h}h ${m % 60}m` : `${m}m`; };
 const TimeLeft = ({ ends, now }: { ends?: number; now: Date }) => (ends === undefined ? <Text style={type.caption}>Check the time limit on the quest in-game.</Text>
-  : <Text style={[type.caption, { color: ends > now.getTime() ? palette.textSecondary : palette.warning }]}>{ends > now.getTime() ? `About ${formatDuration(ends - now.getTime())} left` : 'The time limit has passed'}</Text>);
+  : <Text style={[type.caption, { color: ends > now.getTime() ? palette.textSecondary : palette.warning }]}>{ends > now.getTime() ? `About ${leftText(ends - now.getTime())} left` : 'The time limit has passed'}</Text>);
 
 const GuideLink = () => (
   <Pressable onPress={() => router.push(GUIDE_HREF(GUIDE.id) as Href)} accessibilityRole="link" hitSlop={8}><Text style={[type.caption, { color: palette.cyan }]}>From the Alliance Showdown guides by {GUIDE.author}</Text></Pressable>
@@ -143,7 +144,7 @@ function Summary({ quest, size, total, left }: { quest: Quest; size: QuestSize; 
         <Stat label={left ? 'Still needed' : 'Ready'} value={left ? amountText(quest, left) : 'Enough'} color={left ? palette.warning : palette.success} align="right" />
       </Row>
       <View style={{ marginTop: space.md, marginBottom: space.xs }}><ProgressBar ratio={total / need} color={left ? palette.cyan : palette.success} /></View>
-      <Text style={type.caption}>The quest needs {amountText(quest, need)}{quest.unit ? ` ${quest.unit}` : ''}.</Text>
+      <Text style={type.caption}>The quest needs {amountText(quest, need)}{isWorth(quest) ? ' worth of materials' : ''}{quest.unit ? ` ${quest.unit}` : ''}.</Text>
     </Card>
   );
 }
@@ -158,7 +159,7 @@ function Work({ quest, size, have, setHave }: { quest: Quest; size: QuestSize; h
     const r = valueProgress(quest, size.need, get);
     const items = quest.items ?? [];
     const shown = items.filter((i, n) => more || n < (quest.first ?? 99) || get(i.key));
-    const each = (v: number) => (quest.id === 'speedup' ? '' : `${fmtFull(v)} each`);
+    const each = (v: number) => (quest.id === 'speedup' ? '' : `Worth ${fmtFull(v)} each`);
     return (
       <Split left={<>
         <SectionHeader title={quest.ask} subtitle={quest.hint} />
@@ -171,10 +172,11 @@ function Work({ quest, size, have, setHave }: { quest: Quest; size: QuestSize; h
         <Summary quest={quest} size={size} total={r.total} left={r.left} />
         {r.left ? (
           <Card>
-            <Text style={[type.heading, { marginBottom: space.xs }]}>To finish, any one of these</Text>
-            {r.finish.filter((i) => shown.some((x) => x.key === i.key)).map((i) => (
-              <Row key={i.key} style={{ justifyContent: 'space-between', paddingVertical: 5 }}><Text style={[type.body, { flex: 1 }]}>{i.label}</Text><Text style={[type.number, { color: palette.gold }]}>{fmtFull(i.count)}</Text></Row>
+            <Text style={[type.heading, { marginBottom: space.xs }]}>To finish, get one of these</Text>
+            {r.finish.filter((i) => shown.some((x) => x.key === i.key)).map((i, n) => (
+              <Row key={i.key} style={{ justifyContent: 'space-between', paddingVertical: 5 }}><Text style={[type.body, { flex: 1 }]}>{n ? <Text style={{ color: palette.textMuted }}>or  </Text> : null}{i.label}</Text><Text style={[type.number, { color: palette.gold }]}>{fmtFull(i.count)}</Text></Row>
             ))}
+            <Text style={[type.caption, { marginTop: 4 }]}>Or a mix. Add them above and this updates.</Text>
           </Card>
         ) : null}
       </>} />
@@ -220,7 +222,9 @@ export function ShowdownQuest({ quest }: { quest: Quest }) {
   const { now, progress: p, have, change, setHave, finish } = useShowdown();
   const mine = p.active?.quest.id === quest.id ? p.active : undefined;
   const [picked, setPicked] = useState<QuestSize | undefined>(quest.sizes.length === 1 ? quest.sizes[0] : undefined);
-  const size = mine?.size ?? picked;
+  const [own, setOwn] = useState<{ need?: number; pts?: number } | undefined>();
+  const typed = own ? ownSize(quest, own.need, own.pts) : undefined;
+  const size = mine?.size ?? (own ? typed : picked);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/tools/showdown' as Href));
   const personalNote = size?.personal ? 'This is a personal (star) quest. You can accept 5 of these a day.' : '';
   return (
@@ -236,18 +240,27 @@ export function ShowdownQuest({ quest }: { quest: Quest }) {
           <SectionHeader title="How much does it ask for?" subtitle="Match the amount and points on your quest card" />
           <View style={{ gap: space.sm }}>
             {quest.sizes.map((s) => {
-              const on = size === s;
+              const on = !own && size === s;
               return (
-                <Pressable key={`${s.need}-${s.pts}`} onPress={() => setPicked(s)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${sizeText(quest, s)}, ${s.pts} points`}
+                <Pressable key={`${s.need}-${s.pts}`} onPress={() => { setOwn(undefined); setPicked(s); }} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${sizeText(quest, s)}, ${s.pts} points`}
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: on ? palette.gold : palette.border, backgroundColor: on ? palette.goldDim : palette.surface, opacity: pressed ? 0.8 : 1 })}>
                   <View style={{ flex: 1 }}>
                     <Text style={[type.body, { fontWeight: '700' }]}>{sizeText(quest, s)}</Text>
-                    {s.personal || s.hours ? <Text style={type.caption}>{[s.personal ? 'Personal quest' : '', s.hours ? `${hours(s.hours)} to finish` : ''].filter(Boolean).join(' · ')}</Text> : null}
+                    {s.personal || s.hours ? <Text style={type.caption}>{[s.personal ? 'Personal quest' : '', s.guide ? 'From a player guide, not confirmed in-game' : '', s.hours ? `${hours(s.hours)} to finish` : ''].filter(Boolean).join(' · ')}</Text> : null}
                   </View>
                   <Text style={[type.number, { color: palette.gold, fontSize: 18 }]}>{s.pts} pts</Text>
                 </Pressable>
               );
             })}
+            {quest.kind === 'mystery' ? null : own ? (
+              <Card accent={palette.gold}>
+                <Text style={type.heading}>From your card</Text>
+                <Box label="Amount it asks for" sub={quest.id === 'speedup' ? 'In hours' : quest.unit ?? 'As shown in-game'}><NumberField name="Amount it asks for" value={own.need} max={1e9} onChange={(need) => setOwn({ ...own, need })} /></Box>
+                <Box label="Points it gives" sub="For example 210 or 240"><NumberField name="Points it gives" value={own.pts} max={MAX_OWN_POINTS} onChange={(pts) => setOwn({ ...own, pts })} /></Box>
+              </Card>
+            ) : (
+              <Button variant="secondary" label="My card shows something else" onPress={() => { setPicked(undefined); setOwn({}); }} />
+            )}
           </View>
           {quest.sizes.some((s) => !s.hours) ? <Text style={[type.caption, { marginTop: space.sm }]}>Where no time limit is shown, it isn't recorded yet. Check your card in-game.</Text> : null}
         </>

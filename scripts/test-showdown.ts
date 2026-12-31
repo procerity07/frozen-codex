@@ -11,14 +11,14 @@ const lines = EVENT_REWARD_TABLES['alliance-showdown']!.find((g) => g.title === 
 t('every quest and size in the event table is read', () => {
   const { quests, unknown } = S.readQuests(lines);
   assert.deepEqual(unknown, []); assert.equal(quests.length, S.QUEST_INFO.length); assert.equal(quests.length, 31);
-  assert.equal(quests.reduce((k, x) => k + x.sizes.length, 0), (lines.join('\n').match(/ pts/g) ?? []).length + 7);
+  assert.equal(quests.reduce((k, x) => k + x.sizes.length, 0), (lines.join('\n').match(/ pts/g) ?? []).length + 7 + S.GUIDE_240.length);
 });
 t('codes and ids are unique and never change', () => {
   assert.equal(new Set(S.QUEST_INFO.map((x) => x.code)).size, 31); assert.equal(new Set(S.QUEST_INFO.map((x) => x.id)).size, 31);
   assert.equal(S.QUEST_INFO.map((x) => `${x.code}:${x.id}`).join(' '), '1:arena 2:dens 3:help 4:market 5:heal 6:gear 7:rune 8:totem 9:holystone 10:shards 11:troops 12:research-power 13:building-power 14:research 15:speedup 16:stamina 17:ap 18:coins 19:diamonds 20:gather-food 21:gather-wood 22:gather-stone 23:gather-iron 24:transport-food 25:transport-wood 26:transport-stone 27:transport-iron 28:transport-any 29:packs 30:pack-diamonds 31:mystery');
 });
 t('sizes keep points, personal quests and time limits', () => {
-  assert.deepEqual(q('gear').sizes.map((x) => [x.need, x.pts, x.hours]), [[200000, 80, undefined], [200000, 120, 12], [400000, 113, undefined], [800000, 176, 30]]);
+  assert.deepEqual(q('gear').sizes.map((x) => [x.need, x.pts, x.hours]), [[200000, 80, undefined], [200000, 120, 12], [400000, 113, undefined], [800000, 176, 30], [800000, 240, undefined]]);
   assert.deepEqual(q('speedup').sizes.at(-1), { need: 480, pts: 240, personal: true, hours: 96 });
   assert.equal(q('transport-food').sizes[0]!.need, 3000000);
   const used = S.QUESTS.flatMap((x) => x.sizes.map((s) => `${x.id}:${s.need}:${s.pts}`));
@@ -68,6 +68,14 @@ t('an earlier Showdown is cleared, the league stays', () => {
   const s = S.endQuest(S.takeQuest({ league: 3 }, q('help'), q('help').sizes[0]!, NOW), true, NOW);
   assert.equal(S.readProgress(s, NOW + 6 * 24 * H).points, 85); const later = S.readProgress(s, NOW + 28 * 24 * H);
   assert.equal(later.points, 0); assert.equal(later.league, 3);
+});
+t('a quest typed in from the card works like a listed one', () => {
+  const gear = q('gear'); const own = S.ownSize(gear, 600000, 210)!;
+  assert.deepEqual(own, { need: 600000, pts: 210, personal: false, own: true }); assert.equal(S.ownSize(gear, 800000, 176), gear.sizes[3]);
+  for (const [a, b] of [[0, 210], [5, 0], [undefined, 210], [5, undefined], [NaN, 210], [5, 501], [2e9, 210]] as const) assert.equal(S.ownSize(gear, a, b), undefined);
+  assert.equal(S.ownSize(q('mystery'), 5, 210), undefined);
+  let s = S.takeQuest(undefined, gear, own, NOW); assert.equal(S.readProgress(s, NOW).active!.size.pts, 210); assert.equal(S.readProgress(s, NOW).active!.ends, undefined);
+  s = S.endQuest(s, true, NOW); assert.equal(S.readProgress(s, NOW).points, 210);
 });
 t('damaged saves never crash', () => {
   for (const s of [undefined, {}, { league: 99 }, { league: 1.5 }, { q: 999, need: 1, pts: 1, at: 1 }, { q: 6, need: 5, pts: 5, at: NOW }, { r0: -6176, r1: 999999, r2: NaN }]) { const p = S.readProgress(s as never, NOW); assert.ok(S.LEAGUES[p.league]); S.phaseFor(p.points || 0, p.league); }

@@ -9,7 +9,7 @@ import { TIER_POWER } from '@/lib/training';
 export type QuestGroup = 'Activities' | 'Materials and shards' | 'Power and speedups' | 'Spend' | 'Gather' | 'Transport' | 'Packs and mystery';
 /** values: items that each count for an amount · count: one running total · trips: a total carried by marches · dens: rallies and stamina. */
 export type QuestKind = 'values' | 'count' | 'trips' | 'dens' | 'mystery';
-export interface QuestSize { need: number; pts: number; personal: boolean; /** Time limit in hours, from in-game screenshots in the player guides. */ hours?: number }
+export interface QuestSize { need: number; pts: number; personal: boolean; /** Time limit in hours, from in-game screenshots in the player guides. */ hours?: number; /** Only listed in a player guide, not on the wiki or a screenshot. */ guide?: boolean; /** Typed in by the player from their card. */ own?: boolean }
 export interface ValueItem { key: string; label: string; value: number }
 export interface QuestInfo {
   /** Saved with a player's progress, so a code never changes or moves to another quest. */
@@ -71,6 +71,9 @@ export const QUEST_HOURS: Record<string, number> = {
   'dens:1:76': 12, 'market:12:100': 72, 'arena:2:60': 12, 'stamina:1000:136': 96, 'diamonds:50000:169': 4,
 };
 
+/** The guide's "Hidden 240-point quests" that the wiki doesn't list, or lists with another amount: [quest id, amount]. */
+export const GUIDE_240: [string, number][] = [['gear', 800000], ['rune', 800000], ['totem', 800000], ['holystone', 800000], ['building-power', 300000], ['troops', 3150000], ['pack-diamonds', 15000]];
+
 const digits = (t: string) => Number(t.replace(/[^\d]/g, ''));
 const TABLE = EVENT_REWARD_TABLES['alliance-showdown'] ?? [];
 
@@ -99,6 +102,7 @@ export function readQuests(lines: string[]): { quests: Quest[]; unknown: string[
       if (s) add(m[1]!, digits(s[1]!), Number(s[2]), false); else unknown.push(`${m[1]}: ${part}`);
     }
   }
+  for (const [id, need] of GUIDE_240) quests.find((q) => q.id === id)?.sizes.push({ need, pts: 240, personal: true, guide: true });
   for (const q of quests) q.sizes.sort((a, b) => a.need - b.need || a.pts - b.pts);
   return { quests: quests.filter((q) => q.sizes.length), unknown };
 }
@@ -128,6 +132,14 @@ export function phaseFor(points: number, league: number): { phase: number; next?
   const phase = top.filter((p) => points >= p).length;
   const need = top[phase];
   return need === undefined ? { phase } : { phase, next: { phase: phase + 1, need, left: need - points } };
+}
+
+export const MAX_OWN_POINTS = 500;
+/** A quest size the list doesn't have, typed in from the card. A listed one is returned when it matches. */
+export function ownSize(q: Quest, need: number | undefined, pts: number | undefined): QuestSize | undefined {
+  const n = Math.round(need ?? 0); const p = Math.round(pts ?? 0);
+  if (q.kind === 'mystery' || !(n > 0 && n <= 1e9) || !(p > 0 && p <= MAX_OWN_POINTS)) return undefined;
+  return q.sizes.find((s) => s.need === n && s.pts === p) ?? { need: n, pts: p, personal: false, own: true };
 }
 
 const amount = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x > 0 ? x : 0);
@@ -177,7 +189,7 @@ export function readProgress(saved: Saved | undefined, now: number): Progress {
     done.push({ slot, quest: questByCode(Math.floor(Math.abs(v) / 1000)), pts, ok: pts > 0 });
   }
   const quest = questByCode(s.q);
-  const size = quest?.sizes.find((x) => x.need === s.need && x.pts === s.pts);
+  const size = quest && (quest.sizes.find((x) => x.need === s.need && x.pts === s.pts) ?? ownSize(quest, s.need, s.pts));
   return {
     league, done, points: done.reduce((t, d) => t + d.pts, 0),
     ...(quest && size && s.at ? { active: { quest, size, at: s.at, ...(size.hours ? { ends: s.at + size.hours * HOUR } : {}) } } : {}),
