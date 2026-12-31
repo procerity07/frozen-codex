@@ -161,7 +161,7 @@ function SpecialtyScreen() {
       <Card>
         {steps.slice(0, 5).map((x) => {
           const short = total ? x.stones.flatMap(([s, c]) => (c > left[s] ? [[s, c - Math.max(0, left[s])] as [Stone, number]] : [])) : [];
-          const name = `${x.combo.who === 'Troop' ? 'All troops' : x.combo.who} ${x.combo.stat} +${x.combo.pct}%`;
+          const name = `${x.combo.who === 'Troop' ? 'All troops' : x.combo.who} ${x.combo.stat} +${x.combo.pct}% (${x.combo.down ? 'Down' : 'Across'})`;
           return (
             <Row key={x.combo.id} gap={8} style={{ paddingVertical: 6, alignItems: 'center' }}>
               <View style={{ flex: 1, minWidth: 0 }}>
