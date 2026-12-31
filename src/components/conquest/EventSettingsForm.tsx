@@ -80,7 +80,7 @@ export function EventSettingsForm({ initial, isNew, submitLabel, busy, onSubmit 
         <Row style={{ flexWrap: 'wrap' }}>{FILLS.map(([id, t, x]) => <Choice key={id} title={t} text={x} on={s.fill === id} onPress={() => upd({ fill: id })} />)}</Row>
         <Pressable onPress={() => { haptic(); upd({ capCounts: !s.capCounts }); }} accessibilityRole="checkbox" accessibilityState={{ checked: s.capCounts }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
           <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: s.capCounts ? palette.gold : palette.borderStrong, backgroundColor: s.capCounts ? palette.gold : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{s.capCounts ? <Check size={16} color={palette.bg} /> : null}</View>
-          <Text style={[type.body, { flex: 1 }]}>The captain's own march counts towards the rally size</Text>
+          <Text style={[type.body, { flex: 1 }]}>Count the captain's own march inside the rally size (in the game it is added on top, so leave this off)</Text>
         </Pressable>
       </Card>
       <LookSettings s={s} onChange={(look) => upd({ look })} />

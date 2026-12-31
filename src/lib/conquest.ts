@@ -31,7 +31,7 @@ export interface Settings {
   layout: Layout;
   rank: Rank;
   fill: Fill;
-  /** Whether the captain's own march takes up part of their rally size. */
+  /** Whether the captain's own march takes up part of their rally size. In the game it does not (the building shows march / (march + rally size)), so this is off unless an organiser turns it on. */
   capCounts: boolean;
   /** How the copied alliance mail and bulletin text look in the game. Missing on older events: DEFAULT_LOOK. */
   look?: Look;
@@ -102,7 +102,7 @@ export interface Live { absent: string[]; holdMin: number; at: number }
 
 export const READY_CHECKS = ['Speed-ups and resources saved for retraining', 'I will be online at the start of my shift'] as const;
 
-export const DEFAULT_SETTINGS: Settings = { title: 'Conquest of Lords', date: '', start: '12:00', closeDays: 1, closesAt: null, layout: 'type', rank: 'tier', fill: 'tight', capCounts: true };
+export const DEFAULT_SETTINGS: Settings = { title: 'Conquest of Lords', date: '', start: '12:00', closeDays: 1, closesAt: null, layout: 'type', rank: 'tier', fill: 'tight', capCounts: false };
 
 // ---------- numbers ----------
 
@@ -539,7 +539,7 @@ export type Spot = { kind: 'captain'; b: BuildingId } | { kind: 'member'; b: Bui
  * Moves a person within one shift. Making someone captain sends the old captain to reserves. A building already
  * holding 8 takes nobody more. The buildings they left and joined get their sends worked out again.
  */
-export function movePerson(plan: Plan, shift: 0 | 1, id: string, to: Spot, capCounts = true): Plan {
+export function movePerson(plan: Plan, shift: 0 | 1, id: string, to: Spot, capCounts = false): Plan {
   if (to.kind === 'member') { const t = plan.shifts[shift].buildings.find((x) => x.id === to.b); if (t && !t.members.includes(id) && t.members.length + (t.captain && t.captain !== id ? 1 : 0) >= MAX_PER_BUILDING) return plan; }
   const sp: ShiftPlan = JSON.parse(JSON.stringify(plan.shifts[shift]));
   const touched = new Set<BuildingId>(sp.buildings.filter((b) => b.captain === id || b.members.includes(id)).map((b) => b.id));
@@ -574,7 +574,7 @@ export function spotOf(sp: ShiftPlan, id: string): Spot | null {
   return sp.reserves.includes(id) ? { kind: 'reserve' } : null;
 }
 /** Adds new sign-ups to reserves and drops people who withdrew, keeping every hand-made move. */
-export function refreshPeople(plan: Plan, entries: Entry[], capCounts = true): Plan {
+export function refreshPeople(plan: Plan, entries: Entry[], capCounts = false): Plan {
   const shifts = plan.shifts.map((sp, i) => {
     // Only people still signed up for this shift stay on it (someone may have changed their shifts).
     const ids = new Set(entries.filter((e) => e.shifts[i]).map((e) => e.id));

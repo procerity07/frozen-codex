@@ -7,7 +7,8 @@ import {
 
 let n = 0;
 const test = (name: string, fn: () => void) => { fn(); n++; void name; };
-const S: Settings = { ...DEFAULT_SETTINGS, date: '2027-01-02', start: '12:00' };
+// The older scenarios below were written for the opt-in mode where the captain's march uses up part of the rally size; the default is tested separately at the end.
+const S: Settings = { ...DEFAULT_SETTINGS, capCounts: true, date: '2027-01-02', start: '12:00' };
 const e = (id: string, troop: Entry['troop'], tier: number, march: number, rally = 0, shifts: [boolean, boolean] = [true, true], den = 40): Entry =>
   ({ id, name: id, tag: 'FRZ', troop, tier, march, den, captain: rally > 0, rally, shifts, ready: [true, true] });
 
@@ -39,7 +40,9 @@ test('closing time', () => {
 test('a plan stays the same when checked against the same sign-ups', () => {
   const list = [e('a', 'Infantry', 11, 300, 1900), e('b', 'Cavalry', 11, 320, 1700), e('c', 'Archer', 10, 280, 1500), ...Array.from({ length: 40 }, (_, i) => e(`m${i}`, (['Infantry', 'Cavalry', 'Archer'] as const)[i % 3]!, 8 + (i % 4), 200 + i * 5))];
   const p = autoSort(list, S);
-  assert.equal(JSON.stringify(refreshPeople(p, list, S.capCounts).shifts), JSON.stringify(p.shifts));
+  // Who sends how much is what matters, not the order the names were added in.
+  const canon = (v: unknown) => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
+  assert.equal(canon(refreshPeople(p, list, S.capCounts).shifts), canon(p.shifts));
 });
 test('times', () => {
   assert.equal(shiftTimes(S, 0), '12:00 – 15:00 UTC'); assert.equal(shiftTimes(S, 1), '15:00 – 18:00 UTC');
@@ -116,10 +119,10 @@ test('auto-sort: tight fill gets closer than strongest-first', () => {
   const caps = [e('C', 'Infantry', 12, 500, 1500)];
   const pool = [e('a', 'Infantry', 12, 600), e('b', 'Infantry', 9, 500), e('c', 'Infantry', 9, 500)];
   // The Infantry captain takes the Hall (best captain); its room is 1500 - 500 = 1000.
-  const hallTight = autoSort([...caps, ...pool], { ...S, fill: 'tight' }).shifts[0].buildings.find((b) => b.id === 'hall')!;
+  const hallTight = autoSort([...caps, ...pool], { ...S, fill: 'tight', capCounts: true }).shifts[0].buildings.find((b) => b.id === 'hall')!;
   // b + c fill the 1m exactly at full march, so nobody needs to send less... but a still waits, so all three share it.
   assert.deepEqual([...hallTight.members].sort(), ['a', 'b', 'c']);
-  const p = autoSort([...caps, ...pool], { ...S, fill: 'tight' });
+  const p = autoSort([...caps, ...pool], { ...S, fill: 'tight', capCounts: true });
   const l = loadOf(hallTight, p.people, true);
   assert.equal(l.used, 1500, 'rally used exactly'); assert.ok(Object.keys(hallTight.send ?? {}).length >= 2, 'some send less');
   for (const v of Object.values(hallTight.send ?? {})) assert.ok(v >= 10 && Number.isInteger(v), 'sends are whole thousands, at least 10k');
@@ -333,5 +336,16 @@ test('mail and bulletin text follow the look', () => {
   assert.equal(cleanLook({ title: 'h9', titleColor: 'zzz', colors: 'yes' }).title, 'h2');
   assert.equal(cleanLook({ titleColor: '3498db' }).titleColor, '3498DB');
   assert.equal(gameLength('abc'), 3); assert.equal(gameLength('Привет'), 12); assert.equal(gameLength('Ivan Иван'), 13);
+});
+test('rally size does not include the captain\'s own march (default)', () => {
+  assert.equal(DEFAULT_SETTINGS.capCounts, false);
+  // In the game a spire with a 750,000 rally size and a 164,000 captain march reads 164,000 / 914,000.
+  assert.equal(roomFor({ rally: 750, march: 164 }, DEFAULT_SETTINGS.capCounts), 750);
+  const D: Settings = { ...DEFAULT_SETTINGS, date: '2027-01-02', start: '12:00' };
+  const p = autoSort([e('C', 'Archer', 12, 164, 750), ...Array.from({ length: 8 }, (_, i) => e('a' + i, 'Archer', 9, 100))], D);
+  const b = p.shifts[0].buildings.find((x) => x.captain === 'C')!;
+  const l = loadOf(b, p.people, D.capCounts);
+  assert.equal(l.cap, 750); assert.ok(l.used <= 750 && l.used >= 700, `joiners fill the rally size on their own (used ${l.used})`);
+  assert.equal(loadOf(b, p.people, true).used, l.used + 164, 'opting in adds the captain\'s march');
 });
 console.log(`conquest: ${n} tests passed`);

@@ -105,7 +105,7 @@ export function SignupForm({ settings, initial, submitLabel, busy, onSubmit }: {
         {captain ? (
           <>
             <Field label="Rally size" value={rally} onChangeText={setRally} placeholder="e.g. 1.9m or 1,900,000" autoCapitalize="none" />
-            <Text style={type.caption}>How many troops your building holds. Captains are chosen by tier, rally size and Monster Den. Heroes that raise rally size help.{draft.rally ? ` Read as ${fmtTroops(draft.rally)}.` : ''}</Text>
+            <Text style={type.caption}>How many other players' troops can join your rally. Your own march is not part of it. Captains are chosen by tier, rally size and Monster Den. Heroes that raise rally size help.{draft.rally ? ` Read as ${fmtTroops(draft.rally)}.` : ''}</Text>
             <Field label="Strongest Monster Den you can solo" value={den} onChangeText={(t) => setDen(t.replace(/\D/g, ''))} placeholder="Level, e.g. 45" keyboardType="number-pad" maxLength={3} />
             <Text style={type.caption}>Shows real fighting strength better than power does.</Text>
           </>
