@@ -11,18 +11,26 @@ const lines = EVENT_REWARD_TABLES['alliance-showdown']!.find((g) => g.title === 
 t('every quest and size in the event table is read', () => {
   const { quests, unknown } = S.readQuests(lines);
   assert.deepEqual(unknown, []); assert.equal(quests.length, S.QUEST_INFO.length); assert.equal(quests.length, 31);
-  assert.equal(quests.reduce((k, x) => k + x.sizes.length, 0), (lines.join('\n').match(/ pts/g) ?? []).length + 7 + S.GUIDE_240.length);
+  assert.equal(quests.reduce((k, x) => k + x.sizes.length, 0), (lines.join('\n').match(/ pts/g) ?? []).length + 7 + S.GUIDE_240.length + S.SISTER_SIZES.length);
 });
 t('codes and ids are unique and never change', () => {
   assert.equal(new Set(S.QUEST_INFO.map((x) => x.code)).size, 31); assert.equal(new Set(S.QUEST_INFO.map((x) => x.id)).size, 31);
   assert.equal(S.QUEST_INFO.map((x) => `${x.code}:${x.id}`).join(' '), '1:arena 2:dens 3:help 4:market 5:heal 6:gear 7:rune 8:totem 9:holystone 10:shards 11:troops 12:research-power 13:building-power 14:research 15:speedup 16:stamina 17:ap 18:coins 19:diamonds 20:gather-food 21:gather-wood 22:gather-stone 23:gather-iron 24:transport-food 25:transport-wood 26:transport-stone 27:transport-iron 28:transport-any 29:packs 30:pack-diamonds 31:mystery');
 });
 t('sizes keep points, personal quests and time limits', () => {
-  assert.deepEqual(q('gear').sizes.map((x) => [x.need, x.pts, x.hours]), [[200000, 80, undefined], [200000, 120, 12], [400000, 113, undefined], [800000, 176, 30], [800000, 240, undefined]]);
+  assert.deepEqual(q('gear').sizes.map((x) => [x.need, x.pts, x.hours]), [[200000, 80, 18], [200000, 120, 12], [400000, 113, 24], [800000, 176, 30], [800000, 240, undefined]]);
   assert.deepEqual(q('speedup').sizes.at(-1), { need: 480, pts: 240, personal: true, hours: 96 });
   assert.equal(q('transport-food').sizes[0]!.need, 3000000);
   const used = S.QUESTS.flatMap((x) => x.sizes.map((s) => `${x.id}:${s.need}:${s.pts}`));
-  for (const k of Object.keys(S.QUEST_HOURS)) assert.ok(used.includes(k), k);
+  for (const k of [...Object.keys(S.QUEST_HOURS), ...Object.keys(S.SISTER_HOURS)]) assert.ok(used.includes(k), k);
+});
+t('hero shards add up to the amounts in the Part 1 guide', () => {
+  for (const [k, n] of [['h5', 50], ['h4', 125]] as const) assert.equal(S.valueProgress(q('shards'), 1000000, (x) => (x === k ? n : 0)).left, 0);
+});
+t('time limits from the other game never replace one seen in-game', () => {
+  for (const [k, h] of Object.entries(S.QUEST_HOURS)) if (S.SISTER_HOURS[k]) assert.equal(S.SISTER_HOURS[k], h, k);
+  const gear = q('gear').sizes; assert.equal(gear[1]!.sister, undefined); assert.equal(gear[2]!.sister, true);
+  assert.deepEqual(q('help').sizes.find((x) => x.pts === 210), { need: 75, pts: 210, personal: false, sisterQuest: true, hours: 72, sister: true });
 });
 t('phase needs match the table', () => {
   assert.equal(S.PHASE_PERSONAL.length, 30); assert.equal(S.PHASE_PERSONAL[14], 290); assert.equal(S.PHASE_PERSONAL[18], 400);

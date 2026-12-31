@@ -144,7 +144,7 @@ function Summary({ quest, size, total, left }: { quest: Quest; size: QuestSize; 
         <Stat label={left ? 'Still needed' : 'Ready'} value={left ? amountText(quest, left) : 'Enough'} color={left ? palette.warning : palette.success} align="right" />
       </Row>
       <View style={{ marginTop: space.md, marginBottom: space.xs }}><ProgressBar ratio={total / need} color={left ? palette.cyan : palette.success} /></View>
-      <Text style={type.caption}>The quest needs {amountText(quest, need)}{isWorth(quest) ? ' worth of materials' : ''}{quest.unit ? ` ${quest.unit}` : ''}.</Text>
+      <Text style={type.caption}>The quest needs {amountText(quest, need)}{isWorth(quest) ? ` worth of ${quest.id === 'shards' ? 'shards' : 'materials'}` : ''}{quest.unit ? ` ${quest.unit}` : ''}.</Text>
     </Card>
   );
 }
@@ -246,7 +246,7 @@ export function ShowdownQuest({ quest }: { quest: Quest }) {
                   style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: on ? palette.gold : palette.border, backgroundColor: on ? palette.goldDim : palette.surface, opacity: pressed ? 0.8 : 1 })}>
                   <View style={{ flex: 1 }}>
                     <Text style={[type.body, { fontWeight: '700' }]}>{sizeText(quest, s)}</Text>
-                    {s.personal || s.hours ? <Text style={type.caption}>{[s.personal ? 'Personal quest' : '', s.guide ? 'From a player guide, not confirmed in-game' : '', s.hours ? `${hours(s.hours)} to finish` : ''].filter(Boolean).join(' · ')}</Text> : null}
+                    {s.personal || s.hours ? <Text style={type.caption}>{[s.personal ? 'Personal quest' : '', s.guide ? 'From a player guide, not confirmed in-game' : '', s.hours ? `${hours(s.hours)} to finish${s.sister ? '*' : ''}` : '', s.sisterQuest ? 'Seen in Puzzles & Survival, not confirmed here' : ''].filter(Boolean).join(' · ')}</Text> : null}
                   </View>
                   <Text style={[type.number, { color: palette.gold, fontSize: 18 }]}>{s.pts} pts</Text>
                 </Pressable>
@@ -262,7 +262,7 @@ export function ShowdownQuest({ quest }: { quest: Quest }) {
               <Button variant="secondary" label="My card shows something else" onPress={() => { setPicked(undefined); setOwn({}); }} />
             )}
           </View>
-          {quest.sizes.some((s) => !s.hours) ? <Text style={[type.caption, { marginTop: space.sm }]}>Where no time limit is shown, it isn't recorded yet. Check your card in-game.</Text> : null}
+          {quest.kind !== 'mystery' ? <Text style={[type.caption, { marginTop: space.sm }]}>{quest.sizes.some((s) => s.sister) ? '* From Puzzles & Survival, which has the same quest. ' : ''}{quest.sizes.some((s) => !s.hours) ? "Where no time limit is shown, it isn't recorded yet. " : ''}Check the time on your card in-game.</Text> : null}
         </>
       )}
 
