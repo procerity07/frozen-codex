@@ -19,7 +19,7 @@ export const cycleDays: CycleEventDays[] = [
       { day: 1, weekday: 'Mon', theme: 'Hero Upgrade', scoring: ['Hero shards: 5★ 20,000 · 4★ 8,000 · 3★ 2,000 · 2★ 500 each. Omni Hero Shards, shards from regular 3★–5★ hero cards and shards from recruiting all count', 'Bond Gifts T1 75 · T2 375 · T3 750 · T4 9,375 · T5 18,750', 'Mythic Hero Choice Cards, Realm Cards and Hero Plaza exchanges: 0'] },
       { day: 2, weekday: 'Tue', theme: 'Development + Rune & Holystone', scoring: ['Construction/Research power', 'Rune & Holystone materials'] },
       { day: 3, weekday: 'Wed', theme: 'Enhance Gear', scoring: ['Gear materials you obtain: 1★ Gear Essence 100 · Gear Energy Spinel 1,000 · Gear Energy Crystal 5,000 · Gear Arcane Core 50,000', '3★ Combat Gear 30,000 · 4★ 150,000 · 5★ 500,000', 'Lucky Coin 20,000 (Forbidden Treasures runs the same day)', 'Ascending gear and salvaging: 0'] },
-      { day: 4, weekday: 'Thu', theme: 'Dragon Points & Totem', scoring: ['Dragon EXP', 'Totem materials'] },
+      { day: 4, weekday: 'Thu', theme: 'Dragon Points & Totem', scoring: ['Dragon points, counted when you use the items: 100 Dragon Civil Pts 40 · 100 Dragon Military Pts 40 · 100 Adv. Dragon Military Pts 120', 'Totem materials you get: 1★ Totem Essence 100 · Totem Energy Spinel 1,000 · Totem Energy Crystal 5,000 · Totem Energy Stone 1,000 · Totem Arcane Core 50,000', '3★ Totem 15,000 · 4★ 60,000 · 5★ 300,000 · Totem spell scrolls 7,500,000', 'Lucky Coin 20,000', 'Ascending and salvaging totems: 0'] },
       { day: 5, weekday: 'Fri', theme: 'Draconic Stone & Glory', scoring: ['Draconic Stone EXP', 'Marks of Glory'] },
       { day: 6, weekday: 'Sat', theme: 'Consume Diamond', scoring: ['+1 per Diamond spent (in-game)', 'Auction House spending +0', 'One race across Sat and Sun: 10 phases, 750 to 56,250 points'] },
       { day: 7, weekday: 'Sun', theme: 'Consume Diamond', scoring: ['+1 per Diamond spent (in-game)', 'Auction House spending +0', 'One race across Sat and Sun: 10 phases, 750 to 56,250 points'] },
@@ -164,7 +164,9 @@ export const bagItems: BagItem[] = [
   b('speedUniversal', 'Universal Speedup', 'Speedups', 'minute', { AL4: 15, AL7: 15 }, ['AL4']),
   { ...b('draconicExp', 'Draconic Holy Water', 'Dragon', 'water', { AL5: 100, AR5: 100 }, ['AL5', 'AR5']), scoresOnObtain: true },
   b('refineCrest', 'Refinement Crest', 'Dragon', 'crest', { AL5: 1200 }, ['AL5']),
-  b('dragonExp', 'Dragon EXP', 'Dragon', '100 EXP', { AR4: 15 }),
+  // Arms Race Day 4 (in-game, 2026-12-31): Civil and Military Pts score the same; Dragon EXP isn't on the list.
+  b('dragonPts', 'Dragon Civil and Military Pts', 'Dragon', '100 pts', { AR4: 40 }, ['AR4'], 'Counts when you use Dragon Pts items, so saved ones can wait for this day.'),
+  b('dragonAdvPts', 'Adv. Dragon Military Pts', 'Dragon', '100 pts', { AR4: 120 }, ['AR4'], 'Counts when you use Dragon Pts items, so saved ones can wait for this day.'),
   b('gearEssence', 'Gear Essence', 'Essences', 'essence', { AL6: 100, AR3: 100 }, ['AL6', 'AR3']),
   b('gearSpinel', 'Gear Energy Spinel', 'Essences', 'spinel', { AL6: 1000, AR3: 1000 }, ['AL6', 'AR3']),
   b('gearCrystal', 'Gear Energy Crystal', 'Essences', 'crystal', { AL6: 5000, AR3: 5000 }, ['AL6', 'AR3']),
@@ -172,8 +174,10 @@ export const bagItems: BagItem[] = [
   b('runeSpinel', 'Rune Spinel', 'Essences', 'spinel', { AL6: 1000, AR2: 1000 }, ['AL6', 'AR2']),
   b('runeCrystal', 'Rune Crystal', 'Essences', 'crystal', { AL6: 5000, AR2: 5000 }, ['AL6', 'AR2']),
   b('totemEssence', 'Totem Essence', 'Essences', 'essence', { AL6: 100, AR4: 100 }, ['AL6', 'AR4']),
+  b('totemSpinel', 'Totem Energy Spinel', 'Essences', 'spinel', { AL6: 1000, AR4: 1000 }, ['AL6', 'AR4']),
+  b('totemCrystal', 'Totem Energy Crystal', 'Essences', 'crystal', { AL6: 5000, AR4: 5000 }, ['AL6', 'AR4']),
   b('holyEssence', 'Holystone Essence', 'Essences', 'essence', { AL6: 100 }, ['AL6']),
-  b('arcaneCore', 'Arcane Core (Runic/Totemic)', 'Essences', 'core', { AL6: 50000, AR2: 50000 }, ['AL6', 'AR2']),
+  b('arcaneCore', 'Arcane Core (Runic/Totemic)', 'Essences', 'core', { AL6: 50000, AR2: 50000, AR4: 50000 }, ['AL6', 'AR2', 'AR4'], 'Arms Race counts Runic cores on Day 2 and Totem cores on Day 4.'),
 ];
 
 export const bagDayLabels: Record<string, string> = {

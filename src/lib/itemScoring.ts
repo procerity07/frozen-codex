@@ -14,11 +14,11 @@ export const SCORE_ITEMS: ScoreItem[] = [
   { id: 'stamina', name: 'Stamina', match: /stamina/i, royal: /stamina/i },
   { id: 'ap', name: 'AP', match: /\bAP\b/, royal: /\bAP\b/ },
   { id: 'lucky-star', name: 'Lucky Star Coins', match: /lucky star coin/i, currency: 'lucky-star-coins' },
-  { id: 'draconic', name: 'Draconic Stone & shards', match: /draconic stone/i, royal: /draconic stone/i },
+  { id: 'draconic', name: 'Draconic Stone & shards', match: /draconic stone|holy water|dragon language/i, royal: /draconic stone/i },
   { id: 'gear', name: 'Gear Essence', match: /\bgear\b/i, royal: /gear/i },
   { id: 'rune', name: 'Rune & Holystone materials', match: /rune|holystone|holy stone/i, royal: /rune|holystone/i },
   { id: 'totem', name: 'Totem materials', match: /totem/i, royal: /totem/i },
-  { id: 'dragon', name: 'Dragon EXP items', match: /dragon exp|dragon language/i, royal: /dragon pts/i },
+  { id: 'dragon', name: 'Dragon Civil & Military Pts', match: /dragon (civil|military) pts/i, royal: /dragon pts/i },
   { id: 'diamonds', name: 'Diamonds', match: /diamond spent|per diamond/i, royal: /diamond consumption/i },
   { id: 'glory', name: 'Marks of Glory', match: /marks of glory/i },
 ];

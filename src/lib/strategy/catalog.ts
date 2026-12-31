@@ -11,7 +11,7 @@ export type CategoryId = 'speedups' | 'shards' | 'scrolls' | 'bond' | 'stamina-a
 
 export const CATEGORY_LABEL: Record<CategoryId, string> = {
   speedups: 'Speedups', shards: 'Hero shards', scrolls: 'Recruitment scrolls & tickets', bond: 'Bond Gifts', 'stamina-ap': 'Stamina & AP',
-  draconic: 'Draconic Stone materials', dragon: 'Dragon EXP', gear: 'Gear materials', rune: 'Rune materials', totem: 'Totem materials',
+  draconic: 'Draconic Stone materials', dragon: 'Dragon Civil and Military Pts', gear: 'Gear materials', rune: 'Rune materials', totem: 'Totem materials',
   holystone: 'Holystone materials', arcane: 'Arcane Cores', diamonds: 'Diamonds', 'event-items': 'Expiring event items',
 };
 export const CATEGORIES = Object.keys(CATEGORY_LABEL) as CategoryId[];
@@ -20,9 +20,9 @@ const BAG_CATEGORY: Record<string, CategoryId> = {
   omni5: 'shards', omni4: 'shards', omni3: 'shards', omni2: 'shards', timeless: 'scrolls', deluxe: 'scrolls',
   bond1: 'bond', bond2: 'bond', bond3: 'bond', bond4: 'bond', bond5: 'bond', stamina: 'stamina-ap', ap: 'stamina-ap',
   speedBuild: 'speedups', speedResearch: 'speedups', speedTrain: 'speedups', speedUniversal: 'speedups',
-  draconicExp: 'draconic', refineCrest: 'draconic', dragonExp: 'dragon',
+  draconicExp: 'draconic', refineCrest: 'draconic', dragonPts: 'dragon', dragonAdvPts: 'dragon',
   gearEssence: 'gear', gearSpinel: 'gear', gearCrystal: 'gear', runeEssence: 'rune', runeSpinel: 'rune', runeCrystal: 'rune',
-  totemEssence: 'totem', holyEssence: 'holystone', arcaneCore: 'arcane',
+  totemEssence: 'totem', totemSpinel: 'totem', totemCrystal: 'totem', holyEssence: 'holystone', arcaneCore: 'arcane',
 };
 
 export interface StrategyItem {

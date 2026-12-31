@@ -1,6 +1,6 @@
 {
-  "version": 238,
-  "publishedAt": "2026-12-31T02:53:25.119Z",
+  "version": 239,
+  "publishedAt": "2026-12-31T20:10:19.977Z",
   "packs": {
     "heroes": [
       {
@@ -17695,33 +17695,6 @@
         ]
       },
       {
-        "id": "scoring-ar4",
-        "category": "Events",
-        "activity": "event",
-        "title": "Arms Race D4 · Dragon & Totem: confirm point values",
-        "status": "verify",
-        "priority": 1,
-        "detail": "Points per item are estimated for: Dragon EXP.",
-        "evidence": "Dragon EXP: 15 per 100 EXP",
-        "why": "The Points Planner and item scoring use these to tell you what to save for this day.",
-        "where": "Arms Race → Day 4 → tap the (i) or the points list.",
-        "capture": [
-          "The day number and its theme",
-          "Each item with its points",
-          "The whole list (scroll and take more than one if needed)"
-        ],
-        "shots": "One to three screenshots, to show the whole list.",
-        "records": [
-          "bag-points",
-          "bag:AR4",
-          "event:arms-race"
-        ],
-        "added": "2026-12-14",
-        "dataKeys": [
-          "armsRace.day4.points"
-        ]
-      },
-      {
         "id": "enhance-gear-36-40",
         "category": "Equipment",
         "activity": "equipment",
@@ -18183,6 +18156,7 @@
       "armsRace.day1.points",
       "armsRace.day2.points",
       "armsRace.day3.points",
+      "armsRace.day4.points",
       "armsRace.day5.points",
       "armsRace.day6.points",
       "army-expansion.recurrence",

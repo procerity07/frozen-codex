@@ -19,7 +19,7 @@ const anchors = { aceLordAnchorWeek: AL, rotationAnchorWeek: 0 };
 // Dates: off week (Arms Race 28 Dec–3 Jan), Ace Lord 4–10 Jan.
 const D = (s: string) => new Date(s);
 const S = (p: Partial<StrategySettings>): StrategySettings => ({ ...DEFAULT_STRATEGY, configured: true, ...p });
-const whale = { speedUniversal: 50000, speedTrain: 20000, speedBuild: 9000, speedResearch: 9000, omni5: 40, omni4: 80, bond5: 30, bond4: 60, stamina: 900, gearEssence: 20000, runeEssence: 8000, dragonExp: 400, diamonds: 30000, refineCrest: 50, timeless: 12, deluxe: 30 };
+const whale = { speedUniversal: 50000, speedTrain: 20000, speedBuild: 9000, speedResearch: 9000, omni5: 40, omni4: 80, bond5: 30, bond4: 60, stamina: 900, gearEssence: 20000, runeEssence: 8000, dragonPts: 400, diamonds: 30000, refineCrest: 50, timeless: 12, deluxe: 30 };
 const small = { speedUniversal: 600, speedTrain: 240, omni5: 1, bond3: 20, stamina: 120 };
 const partial = { speedUniversal: 12000, omni5: 6 }; // the rest unknown
 
@@ -44,7 +44,7 @@ for (const [w, m] of [['2027-01-05T10:00Z', 'saving'], ['2027-01-10T10:00Z', 'pr
 add({ name: 'Both cycles: Ace Lord Day 1, shards and bond gifts', when: '2027-01-04T10:00Z', s: S({ preset: 'both' }), inv: whale, expect: (v) => id(v, 'omni5').verdict === 'use' && id(v, 'bond5').verdict === 'use' ? null : `omni5 ${id(v, 'omni5').verdict}` });
 add({ name: 'Both cycles: Arms Race Day 2, build/research speedups', when: '2027-01-12T10:00Z', s: S({ preset: 'both' }), inv: whale, expect: (v) => id(v, 'speedBuild').verdict === 'use' ? null : `speedBuild ${id(v, 'speedBuild').verdict}: ${id(v, 'speedBuild').reason}` });
 add({ name: 'Both cycles: Arms Race Day 2 holds training speedups for Ace Lord Day 4 only under max-score', when: '2027-01-12T10:00Z', s: S({ preset: 'both' }), inv: whale, expect: (v) => ['use', 'check'].includes(id(v, 'speedTrain').verdict) ? null : `speedTrain ${id(v, 'speedTrain').verdict}` });
-add({ name: 'Both cycles: Arms Race Day 4 dragon EXP', when: '2027-01-14T10:00Z', s: S({ preset: 'both' }), inv: whale, expect: (v) => ['use', 'check'].includes(id(v, 'dragonExp').verdict) ? null : `dragonExp ${id(v, 'dragonExp').verdict}` });
+add({ name: 'Both cycles: Arms Race Day 4 dragon points', when: '2027-01-14T10:00Z', s: S({ preset: 'both' }), inv: whale, expect: (v) => ['use', 'check'].includes(id(v, 'dragonPts').verdict) ? null : `dragonPts ${id(v, 'dragonPts').verdict}` });
 // 17–19 Save everything
 for (const w of ['2027-01-04T10:00Z', '2027-01-07T10:00Z', '2027-01-12T10:00Z']) add({ name: `Save everything ${w.slice(0, 10)}`, when: w, s: S({ preset: 'save-all' }), inv: whale, expect: (v) => v.mode !== 'protected' ? `mode ${v.mode}` : v.items.some((x) => x.verdict === 'use' && !x.item.expiresWith) ? 'spending advice under save-all' : null });
 // 20–22 Never-spend & manual protection
