@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
-import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, FlaskConical, Gauge, Gift, LayoutGrid, Library, Mail, MessageCircleQuestion, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, Users } from 'lucide-react-native';
+import { Bell, BookOpen, Brain, Building2, CalendarDays, Castle, Columns2, Crown, Database, Dumbbell, Flag, Flame, FlaskConical, Gauge, Gift, LayoutGrid, Library, ListChecks, Mail, MessageCircleQuestion, Package, ScanLine, Search, Settings, Shield, ShoppingCart, Swords, Target, Users } from 'lucide-react-native';
 
 export interface Tool { label: string; sub: string; icon: LucideIcon; href: Href; keys?: string;
   /** Reached from another tool in its category, so it isn't listed there; search, pins and recent tools still find it. */
@@ -35,9 +35,10 @@ export const GROUPS: ToolGroup[] = [
     { label: 'Troop training', sub: 'Cost and time to train troops', icon: Dumbbell, href: '/tools/training', keys: 'train troops soldiers resources speed' },
     { label: 'Matchups', sub: 'Troop and element counters', icon: Swords, href: '/heroes?view=Reference' as Href, keys: 'counter troop triangle element' },
   ] },
-  { title: 'Alliance', art: 'alliance', blurb: 'Hive Planner, Conquest of Lords and alliance mail', tools: [
+  { title: 'Alliance', art: 'alliance', blurb: 'Hive Planner, Conquest of Lords, Showdown and alliance mail', tools: [
     { label: 'Hive Planner', sub: 'Plan your alliance hive', icon: LayoutGrid, href: '/tools/hive', keys: 'alliance map castles' },
     { label: 'Conquest of Lords planner', sub: 'Sign-ups, captains and shifts for the Hall of Might', icon: Crown, href: '/cl' as Href, keys: 'conquest lords hall of might spire captain rally shift sign up signup garrison' },
+    { label: 'Showdown helper', sub: 'What your Alliance Showdown quest needs, and your points', icon: ListChecks, href: '/tools/showdown' as Href, keys: 'alliance showdown quest task materials calculator points phase attempts' },
     { label: 'Alliance mail', sub: 'Design mail, bulletins and chat messages', icon: Mail, href: '/tools/alliance-mail', keys: 'mail message discord announcement bulletin chat designer' },
   ] },
   { title: 'Events & Items', art: 'events', blurb: 'Calendar, what to save or spend, and what items do', tools: [

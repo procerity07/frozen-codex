@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { Calculator, Coins, Gift, ListOrdered, Package, Target } from 'lucide-react-native';
+import { Calculator, Coins, Gift, ListChecks, ListOrdered, Package, Target } from 'lucide-react-native';
 import { heroes } from '@/data/seed';
 import { utcToLocalLabel } from '@/lib/time';
 import { cycleLabel } from '@/components/domain/EventHeader';
@@ -103,6 +103,14 @@ export function EventOverview() {
     <View>
       <CurrentObjective />
       {caps.allianceTimed ? <View style={{ marginTop: space.md }}><AllianceTimeCard ev={ev} /></View> : null}
+
+      {ev.id === 'alliance-showdown' ? (
+        <Panel accent={palette.gold} style={{ marginTop: space.md }}>
+          <Text style={type.heading}>Showdown helper</Text>
+          <Text style={[type.bodySecondary, { marginVertical: space.sm }]}>Pick the quest you took and see how much you need to finish it.</Text>
+          <View style={{ flexDirection: 'row' }}><TextAction label="Open the helper" icon={ListChecks} primary onPress={() => router.push('/tools/showdown' as Href)} /></View>
+        </Panel>
+      ) : null}
 
       <Heading title="About this event" />
       <MoreText text={ev.summary} style={type.body} />

@@ -156,11 +156,11 @@ t('guides appear in every topic they belong to, as the same guide', () => {
   const farm = c.byId.get('gathering-pixelking')!;
   assert.deepEqual(farm.topics.map((x) => x.id), ['resources', 'farming']);
 });
-t('Alliance Showdown collection lists all four guides independently, grouped by author', () => {
+t('Alliance Showdown collection lists all five guides independently, grouped by author', () => {
   const col = subjectCollections().find((x) => x.subject.id === 'alliance-showdown')!;
-  assert.equal(col.entries.length, 4);
+  assert.equal(col.entries.length, 5);
   assert.deepEqual(col.byAuthor.map((g) => g.author.name), ['K302 [EGM] XA', 'LakotaDM']);
-  assert.deepEqual(col.byAuthor[0]!.entries.map((e) => e.guide.id), ['alliance-showdown-xa', 'alliance-showdown-part2-xa']);
+  assert.deepEqual(col.byAuthor[0]!.entries.map((e) => e.guide.id), ['alliance-showdown-xa', 'alliance-showdown-part2-xa', 'alliance-showdown-part3-xa']);
   assert.deepEqual(col.byAuthor[1]!.entries.map((e) => e.guide.id).sort(), ['alliance-showdown-no-hoarding-lakotadm', 'alliance-showdown-optimization-lakotadm']);
   for (const x of subjectCollections()) assert.ok(x.entries.length >= 2);
 });
@@ -176,7 +176,7 @@ t('series are ordered, single-author and navigable', () => {
 });
 t('author pages hold exactly their own guides', () => {
   assert.equal(authorEntries('lakotadm').length, 3);
-  assert.equal(authorEntries('k302-egm-xa').length, 4);
+  assert.equal(authorEntries('k302-egm-xa').length, 5);
   assert.equal(authorEntries('pixelking').length, 2);
   assert.equal(authorEntries('bestsmoky').length, guides.filter((g) => g.doc?.author === 'Bestsmoky').length);
   for (const a of authors) for (const e of authorEntries(a.id)) assert.equal(e.author.id, a.id);
@@ -228,7 +228,7 @@ t('filters and sorting', () => {
   assert.deepEqual(f.audience, ['beginner']); assert.deepEqual(f.playstyle, ['low-spend']); assert.equal(f.series, true);
   assert.ok(filterEntries(c.entries, { audience: 'beginner' }, EMPTY_LIBRARY).every((e) => e.meta.audience === 'beginner'));
   assert.ok(filterEntries(c.entries, { community: true }, EMPTY_LIBRARY).every((e) => e.community));
-  assert.deepEqual(filterEntries(c.entries, { series: true }, EMPTY_LIBRARY).map((e) => e.guide.id).sort(), ['alliance-showdown-part2-xa', 'alliance-showdown-xa']);
+  assert.deepEqual(filterEntries(c.entries, { series: true }, EMPTY_LIBRARY).map((e) => e.guide.id).sort(), ['alliance-showdown-part2-xa', 'alliance-showdown-part3-xa', 'alliance-showdown-xa']);
   const lib = ops.toggleBookmark('vip')(ops.saveProgress('dragon', 2, 30, 1)(ops.setDone('arena', true, 1)(EMPTY_LIBRARY)));
   assert.deepEqual(filterEntries(c.entries, { state: 'bookmarked' }, lib).map((e) => e.guide.id), ['vip']);
   assert.deepEqual(filterEntries(c.entries, { state: 'reading' }, lib).map((e) => e.guide.id), ['dragon']);
@@ -313,7 +313,7 @@ t('recommendations: valid guides, reasons, fairness, completed and dismissed ski
   assert.ok(r.length >= 4);
   for (const x of r) assert.ok(c.byId.get(x.entry.guide.id) === x.entry);
   const sd = r.filter((x) => x.rule === 'event');
-  assert.equal(sd.length, 4); assert.ok(sd.every((x) => x.why === 'Because Alliance Showdown starts in 2 days'));
+  assert.equal(sd.length, 5); assert.ok(sd.every((x) => x.why === 'Because Alliance Showdown starts in 2 days'));
   assert.notEqual(r[0]!.entry.author.id, r[1]!.entry.author.id, 'authors take turns');
   const done = ops.setDone('alliance-showdown-xa', true, 1)(ops.dismissRecommendation('alliance-showdown-optimization-lakotadm')(EMPTY_LIBRARY));
   const r2 = recommend({ lib: done, upcoming: up }, 6).map((x) => x.entry.guide.id);

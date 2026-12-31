@@ -4,6 +4,7 @@ import { iceboundGuide } from './guideIcebound';
 import { eventPagesGuide } from './guideEventPages';
 import { showdownGuide } from './guideShowdown';
 import { showdownPart2Guide } from './guideShowdownPart2';
+import { showdownPart3Guide } from './guideShowdownPart3';
 import { mapAppearanceGuide } from './guideMapAppearance';
 import { speedupsGuide } from './guideSpeedups';
 import { farmAccountGuide } from './guideFarmAccount';
@@ -479,6 +480,7 @@ export const guides: Guide[] = [
   eventPagesGuide,
   showdownGuide,
   showdownPart2Guide,
+  showdownPart3Guide,
   mapAppearanceGuide,
   speedupsGuide,
   farmAccountGuide,

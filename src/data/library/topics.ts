@@ -42,7 +42,7 @@ export const subjects: GuideSubject[] = [
 
 /** Multi-part guides by one author. Parts stay separate publications. */
 export const series: GuideSeries[] = [
-  { id: 'alliance-showdown-xa', title: 'Alliance Showdown', authorId: 'k302-egm-xa', parts: ['alliance-showdown-xa', 'alliance-showdown-part2-xa'] },
+  { id: 'alliance-showdown-xa', title: 'Alliance Showdown', authorId: 'k302-egm-xa', parts: ['alliance-showdown-xa', 'alliance-showdown-part2-xa', 'alliance-showdown-part3-xa'] },
 ];
 
 /** Editorial picks for Discover. Empty = fair daily rotation across every community author. Guide content is unaffected. */

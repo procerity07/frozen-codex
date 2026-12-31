@@ -72,7 +72,7 @@ export type GuidePlaystyle = 'low-spend';
 
 /** Frozen Codex tools a guide can point to after the original text ends. Only tools that exist. */
 export type ToolLink =
-  | 'events' | 'itemScoring' | 'itemExpiry' | 'march' | 'compare' | 'heroes' | 'equipment' | 'citadel'
+  | 'events' | 'showdown' | 'itemScoring' | 'itemExpiry' | 'march' | 'compare' | 'heroes' | 'equipment' | 'citadel'
   | 'buildings' | 'training' | 'hive' | 'allianceMail' | 'bonuses' | 'settings' | 'shop:alliance' | 'gifts';
 
 /** Library record for one guide. `id` is the guide's own id (unchanged). */
