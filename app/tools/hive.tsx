@@ -904,7 +904,7 @@ export default function HivePlanner() {
                     const base = <Polygon key={`${l.u0}:${l.v0}`} points={quad(hc + l.u0, hr + l.v0, hc + l.u1 + 1, hr + l.v1 + 1)} fill={water ? HALL : TERRAIN} fillOpacity={water && hive.dark ? 0.85 : 1} stroke={water ? '#0F2D5E' : TERRAIN_EDGE} strokeWidth={2} />;
                     if (water) return base;
                     // One big snow-capped peak filling the block.
-                    const c = hc + (l.u0 + l.u1 + 1) / 2, rr = hr + (l.v0 + l.v1 + 1) / 2, n = (l.u1 - l.u0 + 1) * A;
+                    const c = hc + (l.u0 + l.u1 + 1) / 2, rr = hr + (l.v0 + l.v1 + 1) / 2, n = ((l.u1 - l.u0 + l.v1 - l.v0 + 2) / 2) * A;
                     const x = (c - rr + hive.rows) * A, y = ((c + rr) * A) / 2;
                     const at = (dx: number, dy: number) => `${x + dx * n},${y + dy * n}`;
                     return <G key={`${l.u0}:${l.v0}`}>

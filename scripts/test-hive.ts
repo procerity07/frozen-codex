@@ -47,7 +47,7 @@ function rules(h: Hive, want: number) {
 }
 
 const cases: [string, number, number, number][] = [
-  ['forest north', -20, -15 - S, 100], ['forest south', -20, 15, 85], ['forest west', -15 - S, -20, 75], ['forest east', 15, -20, 60],
+  ['forest north', -20, -15 - S, 90], ['forest south', -20, 15, 100], ['forest west', -15 - S, -20, 75], ['forest east', 15, -20, 60],
   ['forest north-west', -25 - S, -25 - S, 50], ['forest north-east', 25, -25 - S, 40], ['forest south-west', -25 - S, 25, 30], ['forest south-east', 25, 25, 20],
   ['open far north', -20, -150, 100], ['open far south', -20, 105, 90], ['open far west', -150, -20, 80], ['open far east', 105, -20, 70],
   ['open north-west', -140, -140, 65], ['open north-east', 95, -140, 55], ['open south-west', -140, 95, 45], ['open south-east', 95, 95, 35],
@@ -143,6 +143,17 @@ t('auto layout keeps clear of terrain', () => {
   assert.deepEqual(over.map((p) => p.kind), []);
   assert.equal(lay.hive.terrain?.length, 1, 'terrain itself is kept');
 });
+t('narrow areas never put two pieces on one spot', () => {
+  for (const [dc, dr, cw, ch] of [[21, -30, 20, 47], [-42, -47, 20, 47], [-42, -47, 47, 20], [-51, -26, 47, 47]] as const) {
+    const h = autoLayout(withMembers(100), { col0: hc + dc, row0: hr + dr, col1: hc + dc + cw, row1: hr + dr + ch }, 'all').hive;
+    assert.ok(h.pieces.every((p) => canPlace(h, p.col, p.row, p.size, p.id)), `${dc},${dr} ${cw}x${ch}`);
+  }
+});
+t('100 members on the crowded ground north of the forest: at most 3 outside the green, and it says so', () => {
+  const lay = autoLayout(withMembers(100), box(-20, -15 - S), 'all');
+  const bad = Object.entries(rules(lay.hive, 100)).filter(([k, v]) => !v && k !== 'allInGreen').map(([k]) => k);
+  assert.deepEqual(bad, []); assert.ok(lay.uncovered <= 3, String(lay.uncovered));
+});
 t('a layout between the two lakes keeps every castle in the green', () => {
   const w = { ...newHive('w'), members: Array.from({ length: 100 }, (_, i) => `P${i}`) };
   const m = tileOf(w, 256, 489), c = Math.round(m.col), r = Math.round(m.row);
@@ -156,12 +167,15 @@ t('lakes and mountains: open where the game lets you teleport, blocked between, 
   const at = (x: number, y: number) => { const p = tileOf(w0, x, y); return inLandform(w0, p.col, p.row, 1); };
   for (const [x, y] of [[240, 498], [239, 499], [238, 500], [237, 501], [245, 499], [246, 504], [245, 505], [244, 506], [243, 507],
     [268, 480], [269, 481], [270, 480], [271, 479], [272, 478], [273, 477], [274, 476], [275, 475], [274, 474], [272, 472], [271, 471], [269, 471], [268, 472], [267, 473], [266, 474], [265, 475], [265, 477],
-    [279, 485], [278, 484], [277, 483], [278, 482], [280, 480], [282, 480], [283, 481], [284, 482], [285, 483], [284, 484], [282, 486], [280, 486], [281, 487]]) assert.equal(at(x!, y!), false, `${x}:${y} is open`);
+    [279, 485], [278, 484], [277, 483], [278, 482], [280, 480], [282, 480], [283, 481], [284, 482], [285, 483], [284, 484], [282, 486], [280, 486], [281, 487],
+    [306, 504], [307, 505], [311, 501], [306, 498], [307, 497], [309, 499], [305, 499], [304, 500], [303, 501], [304, 502],
+    [307, 489], [309, 487], [311, 489], [312, 490], [313, 493], [312, 494], [311, 495], [306, 496], [305, 495], [304, 494],
+    [308, 528], [309, 527], [310, 526], [312, 524], [310, 530], [313, 531], [314, 532], [315, 529], [317, 531], [318, 530], [319, 529], [316, 526], [313, 523], [315, 523], [320, 526]]) assert.equal(at(x!, y!), false, `${x}:${y} is open`);
   let wet = 0; for (let c = hc - 60; c < hc + 60; c++) for (let r = hr - 60; r < hr + 60; r++) if (inLandform(w0, c, r, 1)) wet++;
-  assert.equal(wet, 54); for (const [x, y] of [[242, 502], [242, 498], [242, 506], [238, 502], [246, 502], [270, 472], [271, 473], [269, 479], [266, 476], [273, 475], [281, 481], [279, 483], [283, 483], [281, 485]]) assert.equal(at(x!, y!), true, `${x}:${y} is blocked`);
+  assert.equal(wet, 99); for (const [x, y] of [[242, 502], [242, 498], [242, 506], [238, 502], [246, 502], [270, 472], [271, 473], [269, 479], [266, 476], [273, 475], [281, 481], [279, 483], [283, 483], [281, 485], [307, 499], [305, 501], [309, 501], [307, 503], [309, 489], [312, 492], [305, 493], [308, 496], [313, 525], [310, 528], [315, 527], [312, 530], [317, 527], [316, 528], [318, 528], [317, 529]]) assert.equal(at(x!, y!), true, `${x}:${y} is blocked`);
   const mid = tileOf(w0, 242, 502);
   assert.equal(canPlace(w0, mid.col, mid.row, 2), false);
-  for (const [dc, dr, k] of [[-20 - S, -25, 100], [-50, -25, 60], [-20 - S, -5, 40], [-20 - S, -45, 100], [-50, -52, 100], [-45, -45, 60], [-41, -57, 80]] as const) {
+  for (const [dc, dr, k] of [[-20 - S, -25, 100], [-50, -25, 60], [-20 - S, -5, 40], [-20 - S, -45, 100], [-50, -52, 100], [-45, -45, 60], [-41, -57, 80], [-18, -58, 60]] as const) {
     const h = autoLayout(withMembers(k), box(dc, dr), 'all').hive; const P = h.pieces;
     assert.ok(P.every((p) => !inLandform(h, p.col, p.row, p.size)), 'nothing on a lake or mountain');
     assert.equal(P.filter((p) => p.kind === 'member').length, k, 'everyone is placed'); ringsInOrder(h, k);

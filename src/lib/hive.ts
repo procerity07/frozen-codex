@@ -104,12 +104,18 @@ export const ZONE = { lake: { from: -6, to: 5 }, forest: { from: -20, to: 20 } }
  * Lakes and mountains out on the grass, in the same tile directions from the Hall of Might (u, v). Nobody can move
  * there. Each was read from in-game teleport screens (Realm 453): the tiles round it are open, the block between them
  * is not. In order: the lake 242:498 to 242:506 (5×5); the lake 270:472 to 269:479 (4×5; the game's own teleport
- * preview marks 270:472 and 271:473 as blocked); the mountain 281:481 to 281:485 (3×3).
+ * preview marks 270:472 and 271:473 as blocked); the mountain 281:481 to 281:485 (3×3); the mountain 307:499 to
+ * 307:503 (3×3; its lower right side was not tapped, the edge there comes from the matching picture); the lake
+ * 309:489 to 308:496 (4×5); the big mountain 313:525 to 312:530 (3×4); the small one 317:527 to 317:529 (2×2).
  */
 export const LANDFORMS: readonly { kind: 'lake' | 'mountain'; u0: number; v0: number; u1: number; v1: number }[] = [
   { kind: 'lake', u0: -30, v0: -5, u1: -26, v1: -1 },
   { kind: 'lake', u0: -29, v0: -32, u1: -26, v1: -28 },
   { kind: 'mountain', u0: -19, v0: -33, u1: -17, v1: -31 },
+  { kind: 'mountain', u0: 3, v0: -37, u1: 5, v1: -35 },
+  { kind: 'lake', u0: -1, v0: -43, u1: 2, v1: -39 },
+  { kind: 'mountain', u0: 19, v0: -27, u1: 21, v1: -24 },
+  { kind: 'mountain', u0: 22, v0: -28, u1: 23, v1: -27 },
 ];
 /** Legend steps (X and Y added) from the Hall for the forest band, rounded. */
 export const ZONE_R = { hall: 12, forest: 40 };
@@ -631,11 +637,51 @@ const PATTERNS: HivePattern[] = [
 ];
 
 export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?: number, opts: { lane?: boolean } = {}): LayoutResult {
-  const res = placeHive(h, area, what, count, opts);
-  if (!res.ok) return res;
   const before = new Set(h.pieces);
-  const tidy = nearLandform(h, area) ? intoTerritory(res, area, before) : res;
-  return { ...tidy, hive: strongestByGate(tidy.hive, before) };
+  const lay = (a: Area) => {
+    const res = placeHive(h, a, what, count, opts);
+    return res.ok && nearLandform(h, area) ? intoTerritory(res, a, before) : res;
+  };
+  let best = lay(area);
+  if (what === 'all' && best.ok && nearLandform(h, area)) {
+    // Something blocks part of the area: when the hive doesn't fit neatly round it, try the clear ground beside it.
+    let bestOut = leftOut(best, before);
+    for (const a of clearSides(h, area, best.castles)) {
+      if (bestOut < 5) break; // every castle is in the green and has its place
+      const res = lay(a), out = res.ok ? leftOut(res, before) : Infinity;
+      if (out < bestOut) { best = res; bestOut = out; }
+    }
+  }
+  return best.ok ? { ...best, hive: strongestByGate(best.hive, before) } : best;
+}
+
+/** How far a layout falls short: castles with no spot count most, then castles outside the green, then buildings (the gate may stand
+ * outside) and anything but castles close to the gate. */
+function leftOut(res: LayoutResult, before: ReadonlySet<HivePiece>): number {
+  const g = outpostAreas(res.hive);
+  const covered = (p: HivePiece) => { for (let i = 0; i < p.size; i++) for (let j = 0; j < p.size; j++) if (!g.some((t) => p.col + i >= t.col0 && p.col + i <= t.col1 && p.row + j >= t.row0 && p.row + j <= t.row1)) return false; return true; };
+  const out = res.hive.pieces.filter((p) => !before.has(p) && p.kind !== 'gate' && !covered(p));
+  const crowding = res.hive.pieces.filter((p) => !before.has(p) && besideGate(res.hive, p)).length;
+  return res.short * 1000 + crowding * 5 + out.reduce((n, p) => n + (p.kind === 'member' ? 10 : 1), 0);
+}
+
+/** Anything but a castle within the two rows of castles kept round the gate. */
+function besideGate(h: Hive, p: { kind: string; col: number; row: number; size: number }): boolean {
+  const g = h.pieces.find((q) => q.kind === 'gate');
+  return !!g && p.kind !== 'member' && p.kind !== 'gate' && p.col + p.size > g.col - 4 && p.col < g.col + g.size + 4 && p.row + p.size > g.row - 4 && p.row < g.row + g.size + 4;
+}
+
+/** Up to three parts of the area beside a lake or mountain that are big enough for the hive, the clearest first. */
+function clearSides(h: Hive, a: Area, castles: number): Area[] {
+  const hall = tileOf(h, CENTER.x, CENTER.y), hc = Math.round(hall.col), hr = Math.round(hall.row);
+  const at = LANDFORMS.map((l) => ({ col0: hc + l.u0, col1: hc + l.u1 + 1, row0: hr + l.v0, row1: hr + l.v1 + 1 }));
+  const hits = (b: Area) => at.filter((l) => l.col0 < b.col1 && l.col1 > b.col0 && l.row0 < b.row1 && l.row1 > b.row0);
+  const size = (b: Area) => (b.col1 - b.col0) * (b.row1 - b.row0);
+  return hits(a)
+    .flatMap((l) => [{ ...a, col1: l.col0 }, { ...a, col0: l.col1 }, { ...a, row1: l.row0 }, { ...a, row0: l.row1 }])
+    .filter((b) => Math.min(b.col1 - b.col0, b.row1 - b.row0) >= 16 && size(b) >= castles * 9.5)
+    .sort((x, y) => hits(x).length - hits(y).length || size(y) - size(x))
+    .slice(0, 3);
 }
 
 const nearLandform = (h: Hive, a: Area) => { for (let c = a.col0; c < a.col1; c++) for (let r = a.row0; r < a.row1; r++) if (inLandform(h, c, r, 1)) return true; return false; };
@@ -658,7 +704,7 @@ function intoTerritory(res: LayoutResult, a: Area, before: ReadonlySet<HivePiece
     for (const k of green) {
       const col = Math.floor(k / 1000), row = k % 1000;
       if (col < a.col0 || row < a.row0 || col + 2 > a.col1 || row + 2 > a.row1 || !covered(col, row, 2)) continue;
-      if (taken.has(k) || taken.has(key(col + 1, row)) || taken.has(key(col, row + 1)) || taken.has(key(col + 1, row + 1)) || !canPlace(h, col, row, 2, p.id)) continue;
+      if (taken.has(k) || taken.has(key(col + 1, row)) || taken.has(key(col, row + 1)) || taken.has(key(col + 1, row + 1)) || !canPlace(h, col, row, 2, p.id) || besideGate(h, { ...p, col, row })) continue;
       let n = 0;
       for (let i = 0; i < 2; i++) n += Number(taken.has(key(col + i, row - 1))) + Number(taken.has(key(col + i, row + 2))) + Number(taken.has(key(col - 1, row + i))) + Number(taken.has(key(col + 2, row + i)));
       const d = Math.hypot(col - fort!.col, row - fort!.row);
@@ -1098,7 +1144,7 @@ function placeHive(h: Hive, area: Area, what: LayoutWhat, count: number | undefi
     const backNear = b0 ? [b0, ...backFirst.slice(1).filter((sl) => sl.v >= b0.v - 2).sort((p, q) => (Math.abs(p.v - b0.v) * 1.5 + Math.abs(p.u - b0.u)) - (Math.abs(q.v - b0.v) * 1.5 + Math.abs(q.u - b0.u))), ...backFirst.slice(1).filter((sl) => sl.v < b0.v - 2)] : backFirst;
     const forBuildings = backNear.slice(0, Math.max(0, pick0.length - want));
     const pick = pick0.filter((sl) => !forBuildings.includes(sl)).slice(0, want);
-    const extra = outside.filter((sl) => !must.includes(sl) && !forestTerr(sl)).sort((p, q) => (inHalf(cov, q) ? 1 : 0) - (inHalf(cov, p) ? 1 : 0)).slice(0, Math.max(0, want - pick.length)); // half inside green first
+    const extra = outside.filter((sl) => !must.includes(sl) && !pick.includes(sl) && !forBuildings.includes(sl) && !forestTerr(sl)).sort((p, q) => (inHalf(cov, q) ? 1 : 0) - (inHalf(cov, p) ? 1 : 0)).slice(0, Math.max(0, want - pick.length)); // half inside green first
     // Spots right round the gate first, then row by row from the front (strongestByGate gives out the names).
     const castleSlots = [...pick, ...extra].sort((p, q) => (byGate(q) ? 1 : 0) - (byGate(p) ? 1 : 0) || frontOrder(p, q));
     // Buildings never in the front rows: swap any such spot with the back-most castle.
