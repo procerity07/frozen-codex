@@ -1,10 +1,8 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Pressable, ScrollView, View, type ScrollViewProps } from 'react-native';
 import { ArrowUp } from 'lucide-react-native';
 import { palette, space } from '@/theme';
 import { useDesktop } from '@/lib/layout';
-import { useUi } from '@/store/useUi';
-import { foldStep, type FoldTrack } from '@/lib/barFold';
 
 /** Scrollable page. `scrollTop` shows a floating ↑ button after scrolling down a long page. */
 export type Scroller = { scrollTo: (o: { y: number; animated?: boolean }) => void; scrollToEnd?: (o?: { animated?: boolean }) => void };
@@ -15,21 +13,13 @@ export function Screen({ children, sticky, scrollTop, scrollRef, wide, onScroll,
   const own = useRef<Scroller | null>(null);
   const ref = scrollRef ?? own;
   const [showTop, setShowTop] = useState(false);
-  // Phones: fold the top bar's troop row while scrolling down, unfold on scroll up or near the top.
-  const fold = useRef<FoldTrack>({ anchor: 0, at: 0 });
-  useEffect(() => { useUi.getState().setBarCompact(false); }, []);
-  const trackBar = (y: number) => {
-    if (desktop) return;
-    const ui = useUi.getState();
-    ui.setBarCompact(foldStep(fold.current, ui.barCompact, y, Date.now()));
-  };
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       {sticky}
       <ScrollView
         ref={ref as never}
         scrollEventThrottle={64}
-        onScroll={(e) => { onScroll?.(e); trackBar(e.nativeEvent.contentOffset.y); if (scrollTop) { const y = e.nativeEvent.contentOffset.y; if (y > 900 !== showTop) setShowTop(y > 900); } }}
+        onScroll={(e) => { onScroll?.(e); if (scrollTop) { const y = e.nativeEvent.contentOffset.y; if (y > 900 !== showTop) setShowTop(y > 900); } }}
         style={{ flex: 1 }}
         contentContainerStyle={[{ paddingHorizontal: desktop ? space.xl : space.lg, paddingBottom: 48, paddingTop: sticky ? space.xs : space.md }, desktop ? { width: '100%', maxWidth: wide ? 1320 : 1000, alignSelf: 'center' } : null]}
         keyboardShouldPersistTaps="handled"

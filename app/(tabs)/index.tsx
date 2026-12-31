@@ -1,6 +1,4 @@
-import { useCallback, useRef, useState, type ReactElement } from 'react';
-import { useFocusEffect } from 'expo-router';
-import { useUi } from '@/store/useUi';
+import { useState, type ReactElement } from 'react';
 import { View } from 'react-native';
 import { space } from '@/theme';
 import { Screen } from '@/components/ui';
@@ -36,9 +34,6 @@ export default function HomeScreen() {
   const [customise, setCustomise] = useState(false);
   const { all, main, side } = arrange(layout);
   // While the banner (with its reset and cycle) is on screen, the top bar hides its duplicates; restored on scroll or leaving Home.
-  const setBannerVisible = useUi((x) => x.setHomeBannerVisible);
-  const bannerBottom = useRef(400);
-  useFocusEffect(useCallback(() => { setBannerVisible(true); return () => setBannerVisible(false); }, [setBannerVisible]));
 
   // Once Personal Strategy is set up, the Daily Briefing takes Today's Focus's place (it includes its items).
   const strategyOn = useStrategyConfigured();
@@ -56,11 +51,11 @@ export default function HomeScreen() {
   };
 
   return (
-    <Screen scrollTop wide onScroll={(e) => setBannerVisible(e.nativeEvent.contentOffset.y < bannerBottom.current - 40)}>
+    <Screen scrollTop wide>
       <UpdateBanner />
       <AutoWhatsNew />
       <DiscordPopup />
-      <View onLayout={(e) => { bannerBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}><KingdomBanner onCustomise={() => setCustomise(true)} /></View>
+      <KingdomBanner onCustomise={() => setCustomise(true)} />
       <ThankYouNote />
       {layout.compactShortcuts ? <CompactShortcuts max={desktop ? 6 : 4} /> : null}
       {desktop ? (
