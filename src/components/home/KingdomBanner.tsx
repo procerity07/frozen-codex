@@ -22,6 +22,7 @@ import { palette, radius, space, type } from '@/theme';
 import { KINGDOM_RATIO } from './kingdomAssets';
 import { KingdomArt } from './KingdomArt';
 import { useKingdomPhase, useStillsPreferred } from './useKingdomClock';
+import { NEW_YEAR_GREETING, NEW_YEAR_WISH, NewYearFireworks, newYearShowing } from './NewYear';
 
 const NAVY = '#0A1428';
 const IVORY = '#F6EEDC';
@@ -73,6 +74,7 @@ export const KingdomBanner = memo(function KingdomBanner({ onCustomise }: { onCu
       <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ minHeight: h, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: GOLD_BORDER, backgroundColor: NAVY, marginBottom: space.md, justifyContent: 'center' }}>
         {art}
         <Fade dir="x" />
+        <NewYearFireworks />
         <View style={{ maxWidth: '55%', minWidth: 280, paddingHorizontal: space.xl, paddingVertical: space.lg }}><Copy big /></View>
         {toggle}
       </View>
@@ -84,6 +86,7 @@ export const KingdomBanner = memo(function KingdomBanner({ onCustomise }: { onCu
       <View style={{ width: '100%', aspectRatio: KINGDOM_RATIO / 1.2, minHeight: 120, maxHeight: 180 }}>
         {art}
         <Fade dir="y" />
+        <NewYearFireworks />
         {toggle}
       </View>
       <View style={{ paddingHorizontal: space.md, paddingBottom: space.md, marginTop: -space.sm }}><Copy /></View>
@@ -114,11 +117,14 @@ function Copy({ big }: { big?: boolean }) {
   const day = useNow(60_000);
   const returning = !!s.citadel?.levelSet || s.heroes > 0;
   const w = welcome({ name: s.name, citadelLevel: s.citadel?.from, citadelSet: s.citadel?.levelSet, troopFocus: s.troopFocus, cycle: s.confirmed ? cycleForDate(day, s.anchor) : undefined, hour: day.getHours(), realm: s.realm, returning });
+  // Until the end of 1 January the greeting line says Happy New Year and a wish goes under the timers.
+  const newYear = newYearShowing(day.getTime());
   return (
     <View style={{ gap: 4 }}>
+      {newYear && !w.heading ? <Text style={[type.caption, { color: palette.gold, letterSpacing: 3, fontWeight: '700' }]}>{NEW_YEAR_GREETING.toUpperCase()}</Text> : null}
       {w.heading ? (
         <>
-          <Text style={[type.caption, { color: palette.gold, letterSpacing: 3, fontWeight: '700' }]}>{w.greeting}</Text>
+          <Text style={[type.caption, { color: palette.gold, letterSpacing: 3, fontWeight: '700' }]}>{newYear ? NEW_YEAR_GREETING.toUpperCase() : w.greeting}</Text>
           <Text accessibilityRole="header" style={{ fontFamily: 'Cinzel_700Bold', color: IVORY, fontSize: big ? 38 : 28, lineHeight: big ? 46 : 34 }}>{w.heading}</Text>
         </>
       ) : (
@@ -129,6 +135,7 @@ function Copy({ big }: { big?: boolean }) {
         <ResetLine />
         <CycleLine />
       </View>
+      {newYear ? <Text style={[type.body, { color: IVORY, marginTop: 6 }]}>{NEW_YEAR_WISH}</Text> : null}
     </View>
   );
 }
