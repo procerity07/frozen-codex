@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, Text, View, TextInput, Pressable } from 'react-native';
-import { Trash2 } from 'lucide-react-native';
+import { Smartphone, Trash2 } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { palette, space, type } from '@/theme';
 import { Button, Chip, Field, Card, IconButton, hapticSuccess } from '@/components/ui';
 import { useDesktop } from '@/lib/layout';
 import { EmojiPicker, WithSprites } from './GameEmojis';
+import { ReceivedCard, SendToPhone, useReceivedMail } from './MailToPhone';
+import type { MailLink } from '@/lib/mailLink';
 import { useAppStore } from '@/store/useAppStore';
 import { mailTemplates } from '@/lib/mailTemplates';
 import {
@@ -65,6 +67,8 @@ function Designer({ draftKey }: { draftKey: string }) {
   const [emojis, setEmojis] = useState(false);
   const [spacedPick, setSpacedPick] = useState<Partial<Record<Destination, boolean>>>({});
   const [inputs, setInputs] = useState({ tag: '', time: '', target: '', extra: '' });
+  const received = useReceivedMail();
+  const [sending, setSending] = useState<MailLink | null>(null);
   const selection = useRef({ start: 0, end: 0 });
   const forwardDelete = useRef(false);
   const past = useRef<Draft[]>([]),
@@ -154,8 +158,10 @@ function Designer({ draftKey }: { draftKey: string }) {
       setValues({});
       setTab('Create');
       selection.current = { start: 0, end: 0 };
+      return true;
     } catch (e) {
       tell((e as Error).message);
+      return false;
     }
   }
   function template(title: string, text: string) {
@@ -218,19 +224,23 @@ function Designer({ draftKey }: { draftKey: string }) {
       await Clipboard.setStringAsync(text);
       hapticSuccess();
       setStatus(label + ' copied.');
+      return true;
     } catch {
       setStatus('Clipboard unavailable. Select and copy the output manually.');
+      return false;
     }
   }
-  const preview = (
+  const show = (draft: Draft, to: Destination) => {
+  const game = to !== 'Discord' && to !== 'Plain';
+  return (
     <Text
       noTranslate
       selectable
       style={[type.body, { backgroundColor: palette.bg, padding: 12, borderRadius: 10, minHeight: 96 }]}
     >
-      {!filled.text
+      {!draft.text
         ? 'Your preview will appear here.'
-        : runs(filled).map(({ text, ink }, i) => (
+        : runs(draft).map(({ text, ink }, i) => (
             <Text
               key={i}
               noTranslate
@@ -238,20 +248,46 @@ function Designer({ draftKey }: { draftKey: string }) {
                 // Headings are green (h1), blue (h2) or orange (h3) in the game unless coloured.
                 opacity: game && ink.color === INVISIBLE ? 0.3 : 1,
                 color: game ? ((ink.color === INVISIBLE ? palette.text : ink.color) ?? (ink.heading ? (ink.size === 'h1' ? '#2ECC71' : ink.size === 'h2' ? '#3498DB' : '#E67E22') : palette.text)) : palette.text,
-                fontWeight: (game || dest === 'Discord') && (ink.bold || ink.heading) ? 'bold' : 'normal',
+                fontWeight: (game || to === 'Discord') && (ink.bold || ink.heading) ? 'bold' : 'normal',
                 fontStyle: game && ink.italic ? 'italic' : 'normal',
                 textDecorationLine: game && ink.underline ? 'underline' : 'none',
                 fontSize: game && ink.heading ? (ink.size === 'h1' ? 24 : ink.size === 'h2' ? 21 : 19) : game && (ink.sub || ink.sup) ? 11 : 14,
                 lineHeight: game && ink.heading ? (ink.size === 'h1' ? 32 : ink.size === 'h2' ? 28 : 26) : 21,
               }}
             >
-              {game && dest !== 'Mail' ? <WithSprites text={text} /> : plainEmojis(text)}
+              {game && to !== 'Mail' ? <WithSprites text={text} /> : plainEmojis(text)}
             </Text>
           ))}
     </Text>
   );
+  };
+  const preview = show(filled, dest);
   return (
     <View style={stack}>
+      {received.mail ? (
+        <ReceivedCard
+          key={received.mail.code}
+          mail={received.mail}
+          preview={show(received.mail.draft, received.mail.dest)}
+          onCopy={(text) => copy(text, 'Message')}
+          onEdit={() => {
+            const m = received.mail!;
+            if (!load(m.code, m.name)) return;
+            setDest(m.dest);
+            setSpacedPick({ ...spacedPick, [m.dest]: m.spaced });
+            setLimits({ ...limits, [m.dest]: m.limit ? String(m.limit) : '' });
+            received.done();
+            if (d.text) tell('Your earlier message was replaced. Undo brings it back.');
+          }}
+          onClose={received.done}
+        />
+      ) : received.broken ? (
+        <Card style={stack}>
+          <Text style={type.body}>This link is damaged or was cut short. Copy the whole link again.</Text>
+          <Button compact variant="secondary" label="Close" onPress={received.done} />
+        </Card>
+      ) : null}
+      <SendToPhone mail={sending} onClose={() => setSending(null)} />
       <View style={row}>
         {['Create', 'Templates', 'My Designs', 'Guide'].map((t) => (
           <Chip
@@ -554,6 +590,9 @@ function Designer({ draftKey }: { draftKey: string }) {
                     }
                     onPress={() => copy(part, parts.length === 1 ? dest : 'Part ' + (i + 1))}
                   />
+                  {i === 0 && filled.text.trim() ? (
+                    <Button variant="secondary" icon={Smartphone} label="Send to phone" onPress={() => setSending({ code: encode(filled, 'Bulletin'), dest, spaced, limit, name: name.trim() })} />
+                  ) : null}
                   <Text noTranslate selectable style={type.caption}>
                     {part}
                   </Text>
