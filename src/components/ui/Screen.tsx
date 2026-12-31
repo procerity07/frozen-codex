@@ -4,6 +4,7 @@ import { ArrowUp } from 'lucide-react-native';
 import { palette, space } from '@/theme';
 import { useDesktop } from '@/lib/layout';
 import { useUi } from '@/store/useUi';
+import { foldStep, type FoldTrack } from '@/lib/barFold';
 
 /** Scrollable page. `scrollTop` shows a floating ↑ button after scrolling down a long page. */
 export type Scroller = { scrollTo: (o: { y: number; animated?: boolean }) => void; scrollToEnd?: (o?: { animated?: boolean }) => void };
@@ -15,14 +16,12 @@ export function Screen({ children, sticky, scrollTop, scrollRef, wide, onScroll,
   const ref = scrollRef ?? own;
   const [showTop, setShowTop] = useState(false);
   // Phones: fold the top bar's troop row while scrolling down, unfold on scroll up or near the top.
-  const lastY = useRef(0);
+  const fold = useRef<FoldTrack>({ anchor: 0, at: 0 });
   useEffect(() => { useUi.getState().setBarCompact(false); }, []);
   const trackBar = (y: number) => {
     if (desktop) return;
-    const d = y - lastY.current;
-    if (Math.abs(d) < 12 && y > 40) return;
-    lastY.current = y;
-    useUi.getState().setBarCompact(y > 80 && d > 0);
+    const ui = useUi.getState();
+    ui.setBarCompact(foldStep(fold.current, ui.barCompact, y, Date.now()));
   };
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
