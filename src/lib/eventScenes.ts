@@ -63,6 +63,8 @@ export const EVENT_SCENES: Record<string, SceneStem> = {
   'sophias-test': 'astrology',
   'lucky-flip': 'treasure',
   'lucky-spin': 'astrology',
+  'era-of-five-gods': 'astrology',
+  '7-day-sign-in-gift': 'feast',
   'glorys-gift-roulette': 'treasure',
   'tundra-ruins': 'citadel',
   'feast-of-destiny': 'feast',

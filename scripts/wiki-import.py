@@ -1,6 +1,7 @@
 """Imports reference data from the Puzzles & Chaos Wiki into src/data/seed/wikiReference.ts.
 
-    python3 scripts/wiki-import.py
+    python3 scripts/wiki-import.py                  # everything
+    python3 scripts/wiki-import.py wiki-skins ...   # only these guides; the rest of the file stays as it is
 
 Fetches every article through the wiki's own API, then writes:
   - wikiHeroStats / wikiRageRegen: per-hero values, used in heroes.ts only where the app has none
@@ -52,9 +53,16 @@ TOPICS = [
      "pages": {"Refinement": None, "Gear": ["Gear Enhancement Master", "Gear Refinement"], "Rune": ["Rune Enhancement Master", "Rune Refinement"], "Totem": ["Totem Enhancement Master", "Totem Refinement"], "Draconic Stone": ["Draconic Stone Refinement", "Shard Worth"], "Glory Level": ["Glory Refinement"]}},
     {"id": "wiki-resource-sites", "title": "Resource Sites", "tagline": "Castle resource site costs and output, gathering heroes and avoiding attacks",
      "pages": {"Castle Resource Sites": None, "Resource Sites": None}},
+    {"id": "wiki-skins", "title": "Hero, Castle and March Skins", "tagline": "What each skin adds, its stars, and where it comes from",
+     "pages": {"Hero Skin": ["Overview"], "Map Appearance": ["Castle Skin", "March"]}, "merge": True},
     {"id": "wiki-limited-events", "title": "Horcrux, Valiant Conquest and Chaos Descends", "tagline": "How points work and the rewards in these limited events",
      "pages": {"Horcrux": None, "Valiant Conquest": None, "Vengeful Chaos Descends": None}},
 ]
+# Footnotes under a wiki table that the table needs to make sense.
+NOTES = {
+    "Nursery Greenhouse · Cellar · Level up": "Archer crops raise Archer damage against Cavalry, Cavalry crops raise Cavalry damage against Infantry, "
+                                              "and Infantry crops raise Infantry damage against Archers.",
+}
 CHARGE = {"very fast": "Very Fast", "fast": "Fast", "medium": "Medium", "slow": "Slow"}
 
 
@@ -103,6 +111,13 @@ def tidy(cols, rows):
     rows = [(r + [""] * width)[:width] for r in rows if any(c.strip() for c in r)]
     keep = [i for i in range(width) if cols[i].strip() or any(r[i].strip() for r in rows)]
     return [cols[i] for i in keep], [[r[i] for i in keep] for r in rows]
+
+
+def merge_repeats(cols, rows):
+    """Join columns that share a header into one, each value once (a cell spanning two columns is read twice)."""
+    names = list(dict.fromkeys(cols))
+    at = [[i for i, c in enumerate(cols) if c == n] for n in names]
+    return names, [[" · ".join(dict.fromkeys(r[i] for i in idx if r[i].strip())) for idx in at] for r in rows]
 
 
 def day(ts: str) -> str:
@@ -157,10 +172,15 @@ def topic_sections(topic, P):
             cols, rows = tidy(cols, rows)
             if not rows:
                 continue
+            if topic.get("merge"):
+                cols, rows = merge_repeats(cols, rows)
+            cols = [c.replace(" / / ", " / ") for c in cols]
             found = True
             # The full heading path, so sections with the same last heading stay distinguishable.
             heading = " · ".join([page] + [s for s in sec.split(" > ") if s and s != page])
             block = {"table": [cols] + rows} if any(cols) else {"table": rows}
+            if heading in NOTES:
+                sections.append({"heading": heading, "points": [], "blocks": [{"note": NOTES[heading], "title": "About the damage bonus"}]})
             if sections and sections[-1]["heading"] == heading:
                 sections[-1]["blocks"].append(block)  # several tables under one heading: one section
             else:
@@ -189,7 +209,23 @@ def hero_values(P):
     return dict(sorted(stats.items())), dict(sorted(rage.items()))
 
 
+def update_only(ids):
+    """Rebuild the named guides and leave everything else in the file untouched."""
+    text = OUT.read_text()
+    head, body = text.split("export const wikiGuides: Guide[] = ")
+    guides = {g["id"]: g for g in json.loads(body.rstrip().rstrip(";"))}
+    P, today = fetch_pages(), datetime.now(timezone.utc).date()
+    for topic in TOPICS:
+        if topic["id"] in ids:
+            guides[topic["id"]] = build_guide(topic, *topic_sections(topic, P), today)
+    ordered = [guides[t["id"]] for t in TOPICS if t["id"] in guides]
+    OUT.write_text(head + "export const wikiGuides: Guide[] = " + json.dumps(ordered, ensure_ascii=False, indent=1) + ";\n")
+    print("Updated " + ", ".join(ids))
+
+
 def main():
+    if len(sys.argv) > 1:
+        return update_only(sys.argv[1:])
     print("Fetching the wiki…")
     P = fetch_pages()
     fetched = datetime.now(timezone.utc).date()

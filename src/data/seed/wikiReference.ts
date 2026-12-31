@@ -3765,8 +3765,8 @@ export const wikiGuides: Guide[] = [
    "subtitle": "Community Wiki Data",
    "tagline": "Upgrade effects, unlocks, shops and rewards for each building",
    "author": "Puzzles & Chaos Wiki",
-   "updated": "21 December 2026",
-   "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 21 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back."
+   "updated": "31 December 2026",
+   "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 31 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back."
   },
   "sections": [
    {
@@ -3785,7 +3785,7 @@ export const wikiGuides: Guide[] = [
        ],
        [
         "Arena",
-        "2026-09-23"
+        "2026-12-21"
        ],
        [
         "Artifact Altar",
@@ -3829,7 +3829,7 @@ export const wikiGuides: Guide[] = [
        ],
        [
         "Nursery Greenhouse",
-        "2026-12-03"
+        "2026-12-30"
        ],
        [
         "Parade Ground",
@@ -3973,55 +3973,87 @@ export const wikiGuides: Guide[] = [
       "table": [
        [
         "Item",
-        "Cost (Arena Badge - Royal)"
+        "Redeemable",
+        "Cost (Arena Badge - Royal)",
+        "Refresh Rate"
        ],
        [
         "Riddle Silver Chest",
-        "5,000"
+        "10",
+        "5,000",
+        "Weekly"
        ],
        [
         "Troop Rune Essence",
-        "30"
+        "100",
+        "30",
+        "Daily"
        ],
        [
         "1,000-EXP Potion",
-        "25"
+        "80",
+        "25",
+        "Daily"
        ],
        [
         "Gerolin Shard",
-        "150"
+        "30",
+        "150",
+        "Daily"
        ],
        [
         "Tooka Shard",
-        "1,200"
+        "10",
+        "1,200",
+        "Daily"
        ],
        [
         "Epic Hero Covenant",
-        "1,500"
+        "2",
+        "1,500",
+        "Daily"
        ],
        [
         "Regal Recruit Ticket",
-        "2,000"
+        "Unlimited",
+        "2,000",
+        "N/A"
+       ],
+       [
+        "Gold Statue",
+        "500",
+        "500",
+        "Weekly"
        ],
        [
         "Arcane Barrier (2-hr)",
-        "300"
+        "1",
+        "300",
+        "Daily"
        ],
        [
         "Build Speedup 60-min",
-        "300"
+        "10",
+        "300",
+        "Daily"
        ],
        [
         "Research Speedup 60-min",
-        "300"
+        "10",
+        "300",
+        "Daily"
        ],
        [
         "Training Speedup 60-min",
-        "300"
+        "Unlimited",
+        "300",
+        "N/A"
        ],
        [
         "Heal Speedup 60-min",
-        "200"
+        "Unlimited",
+        "200",
+        "N/A"
        ]
       ]
      }
@@ -4035,47 +4067,69 @@ export const wikiGuides: Guide[] = [
       "table": [
        [
         "Item",
-        "Cost (Arena Badge - Apex)"
+        "Redeemable",
+        "Cost (Arena Badge - Apex)",
+        "Refresh Rate"
        ],
        [
         "3 ★ Troop Rune",
-        "1,000"
+        "6",
+        "1,000",
+        "Daily"
        ],
        [
         "Troop Rune Energy Spinel",
-        "50"
+        "Unlimited",
+        "50",
+        "N/A"
        ],
        [
         "Rune Energy Spinel",
-        "50"
+        "Unlimited",
+        "50",
+        "N/A"
        ],
        [
         "Troop Rune Essence",
-        "5"
+        "Unlimited",
+        "5",
+        "N/A"
        ],
        [
         "Rune Energy Crystal",
-        "500"
+        "Unlimited",
+        "500",
+        "N/A"
        ],
        [
         "Troop Rune Energy Crystal",
-        "500"
+        "10",
+        "500",
+        "Daily"
        ],
        [
         "10,000-EXP Potion",
-        "30"
+        "10",
+        "30",
+        "Daily"
        ],
        [
         "100,000 Dragon EXP",
-        "120"
+        "30",
+        "120",
+        "Weekly"
        ],
        [
         "10,000 Dragon Civil Pt",
-        "60"
+        "15",
+        "60",
+        "Weekly"
        ],
        [
         "10,000 Dragon Military Pt",
-        "60"
+        "15",
+        "60",
+        "Weekly"
        ]
       ]
      }
@@ -4197,47 +4251,69 @@ export const wikiGuides: Guide[] = [
       "table": [
        [
         "Item",
-        "Cost (Arena Badge - Commander)"
+        "Redeemable",
+        "Cost (Arena Badge - Commander)",
+        "Refresh Rate"
        ],
        [
         "Kujo Mamoru Shard",
-        "5,000"
+        "Unlimited",
+        "5,000",
+        "N/A"
        ],
        [
         "Diamond Chest",
-        "1"
+        "2000",
+        "1",
+        "Biweekly"
        ],
        [
         "Deluxe Recruit Ticket",
-        "2,500"
+        "Unlimited",
+        "2,500",
+        "N/A"
        ],
        [
         "Random Teleport",
-        "500"
+        "5",
+        "500",
+        "Biweekly"
        ],
        [
         "50K Food",
-        "50"
+        "20",
+        "50",
+        "Daily"
        ],
        [
         "500K Food",
-        "400"
+        "5",
+        "400",
+        "Daily"
        ],
        [
         "50K Wood",
-        "50"
+        "20",
+        "50",
+        "Daily"
        ],
        [
         "500K Wood",
-        "400"
+        "5",
+        "400",
+        "Daily"
        ],
        [
         "100K Stones",
-        "500"
+        "10",
+        "500",
+        "Daily"
        ],
        [
         "25K Iron",
-        "500"
+        "10",
+        "500",
+        "Daily"
        ]
       ]
      }
@@ -8253,7 +8329,7 @@ export const wikiGuides: Guide[] = [
        ],
        [
         "54",
-        "",
+        "26,500",
         "6",
         "6",
         "106%"
@@ -8686,41 +8762,86 @@ export const wikiGuides: Guide[] = [
     "points": [],
     "blocks": [
      {
+      "note": "Archer crops raise Archer damage against Cavalry, Cavalry crops raise Cavalry damage against Infantry, and Infantry crops raise Infantry damage against Archers.",
+      "title": "About the damage bonus"
+     },
+     {
       "table": [
        [
         "Level",
-        "Amount",
+        "Crop EXP",
         "Attributes / (Inf/Cav/Arch ATK, DEF, HP)",
+        "Attributes / (XX Dmg Against XX Up*)",
         "Power"
        ],
        [
         "1",
         "15,000",
         "+7.5%",
+        "-",
         "100,000"
        ],
        [
         "2",
         "55,000",
         "+15%",
+        "-",
         "200,000"
        ],
        [
         "3",
         "205,000",
         "+25%",
+        "-",
         "400,000"
        ],
        [
         "4",
         "505,000",
         "+40%",
+        "-",
         "600,000"
        ],
        [
         "5",
         "955,000",
         "+60%",
+        "-",
+        ""
+       ],
+       [
+        "6",
+        "",
+        "+80%",
+        "-",
+        ""
+       ],
+       [
+        "7",
+        "",
+        "+100%",
+        "-",
+        ""
+       ],
+       [
+        "8",
+        "",
+        "+150%",
+        "+2%",
+        ""
+       ],
+       [
+        "9",
+        "",
+        "+200%",
+        "+4%",
+        ""
+       ],
+       [
+        "10",
+        "",
+        "+300%",
+        "+10%",
         ""
        ]
       ]
@@ -26291,6 +26412,2069 @@ export const wikiGuides: Guide[] = [
         "80,000",
         "20,000",
         "-"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wiki-skins",
+  "title": "Hero, Castle and March Skins",
+  "summary": "What each skin adds, its stars, and where it comes from · Puzzles & Chaos Wiki",
+  "doc": {
+   "kicker": "Wiki Reference",
+   "subtitle": "Community Wiki Data",
+   "tagline": "What each skin adds, its stars, and where it comes from",
+   "author": "Puzzles & Chaos Wiki",
+   "updated": "31 December 2026",
+   "footer": "Copied from the Puzzles & Chaos Wiki (puzzlesandchaos.wiki.gg) on 31 December 2026, licensed CC BY-SA 4.0. Not checked in-game by Frozen Codex: check the live game before spending something you cannot get back."
+  },
+  "sections": [
+   {
+    "heading": "About this data",
+    "points": [],
+    "blocks": [
+     {
+      "note": "These tables are copied from the community Puzzles & Chaos Wiki and have not been checked in-game by Frozen Codex. Values can differ by realm and change with game updates. If a screenshot from the game shows something different, the game is right.",
+      "title": "Wiki data, not yet checked in-game"
+     },
+     {
+      "table": [
+       [
+        "Wiki page",
+        "Last edited"
+       ],
+       [
+        "Hero Skin",
+        "2026-12-26"
+       ],
+       [
+        "Map Appearance",
+        "2026-12-28"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Hero Skin · Overview",
+    "points": [],
+    "blocks": [
+     {
+      "table": [
+       [
+        "Hero",
+        "Name",
+        "Cost",
+        "Legion Attribute (Passive)",
+        "Hero Attribute"
+       ],
+       [
+        "Aerposia",
+        "Eclipse End",
+        "1,000 Eclipse End Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Anastasia",
+        "Anastasia's Secret",
+        "2,000 Anastasia's Secret Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Angelita",
+        "Six-Winged Oracle",
+        "1,000 Six-Winged Oracle Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Angelita",
+        "Scorching Divine Retribution",
+        "2,000 Scorching Divine Retribution Skin Shard",
+        "Troop ATK +20% · Troop Capacity +10,000",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Apan",
+        "Oriental Fury",
+        "1,000 Hero Skin Shard",
+        "Infantry DEF +10% · Infantry ATK +10%",
+        "DEF +5% · HP +5% · ATK +5%"
+       ],
+       [
+        "Aurora",
+        "Jungle Nightmare",
+        "1,000 Hero Skin Shard",
+        "Rally Size + 100,000 · Rally Attack +10%",
+        "DEF +5% · HP +5% · ATK +5%"
+       ],
+       [
+        "Boyd",
+        "Metal Storm",
+        "1,000 Hero Skin Shard",
+        "Cavalry ATK + 10% · Cavalry DEF +10%",
+        "DEF +5% · HP +5% · ATK +5%"
+       ],
+       [
+        "Boyd",
+        "Boyd's Spring",
+        "2,000 Boyd's Spring Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Carrion",
+        "Dawn Nightmare",
+        "1,000 Dawn Nightmare Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Carvell",
+        "Dawn Blade",
+        "2,000 Dawn Blade Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +10% · ATK +10%"
+       ],
+       [
+        "Celeya",
+        "Radiant King",
+        "2,000 Radiant King Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +10% · ATK +10%"
+       ],
+       [
+        "Dimina",
+        "Land of Abundance",
+        "2,000 Land of Abundance Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Echo",
+        "Boreal Watcher",
+        "2,000 Boreal Watcher Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Edith",
+        "Permafrost Spear",
+        "2,000 Permafrost Spear Skin Shard",
+        "Troop ATK +20% · Troop Capacity +10,000",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Edmund",
+        "Vengeful Knight",
+        "2,000 Vengeful Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · HP +5% · ATK +10%"
+       ],
+       [
+        "Eric",
+        "Lord of the Lost Souls",
+        "1,000 Lord of the Lost Souls Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Eris",
+        "Heretic Angel",
+        "2,000 Heretic Angel Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · HP +5% · ATK +5%"
+       ],
+       [
+        "Fiona",
+        "Dragon Tamer",
+        "3,000 Hero Skin Shard",
+        "Troop DEF +12% · Troop HP +12%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Freya",
+        "Forest Queen",
+        "2,000 Forest Queen Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +10% · ATK +10%"
+       ],
+       [
+        "Grimhand",
+        "King Silverarm",
+        "2,000 King Silverarm Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +10% · ATK +10%"
+       ],
+       [
+        "Guan Yu",
+        "Martian Saint",
+        "2,000 Martian Saint Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +10% · ATK +10%"
+       ],
+       [
+        "Herukab",
+        "Sky Guardian",
+        "2,000 Sky Guardian Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Isabella",
+        "Spirit Shaman",
+        "2,000 Spirit Shaman Skin Shard",
+        "Troop DEF +15% · Troop HP +15% · Rally Size +50,000",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Kaira",
+        "Fate Envoy",
+        "2,000 Fate Envoy Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Kanye",
+        "Sunlit Legendary",
+        "2,000 Sunlit Legendary Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +10% · ATK +10%"
+       ],
+       [
+        "Khaos",
+        "Oblivion Lord",
+        "2,000 Oblivion Lord Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Khaos",
+        "World-Ending Chaos",
+        "2,000 World-Ending Chaos Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Kujo Mamoru",
+        "Ghost Warrior",
+        "3,000 Hero Skin Shard",
+        "Troop DEF +12% · Troop HP +12%",
+        "DEF +5% · HP +5% · ATK +5%"
+       ],
+       [
+        "Leona",
+        "Maiden of Light",
+        "2,000 Maiden of Light Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · HP +5% · ATK +5%"
+       ],
+       [
+        "Leora",
+        "Arcane Oracle",
+        "1,000 Arcane Oracle Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Lexis",
+        "Winter Queen",
+        "2,000 Winter Queen Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Moleg",
+        "Lord of Conflagration",
+        "2,000 Lord of Conflagration Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Neptune",
+        "Frost Warlord",
+        "2,000 Frost Warlord Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Norris",
+        "Midnight Plague",
+        "1,000 Hero Skin Shard",
+        "Archer DEF +10% · Archer ATK +10%",
+        "DEF +5% · HP +5% · ATK +5%"
+       ],
+       [
+        "Norris",
+        "Silvermoon Earl",
+        "2,000 Silvermoon Earl Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Ocularion",
+        "Oculus Demon King",
+        "2,000 Oculus Demon King Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Oichi",
+        "Cherry Blossom Storm",
+        "2,000 Cherry Blossom Storm Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Patty",
+        "Dark River Phantom",
+        "2,000 Nile Phantom Shard",
+        "Troop ATK +20% · Troop Dmg Taken Down +5%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Rodriguez",
+        "King of Snowland",
+        "3,000 Hero Skin Shard",
+        "Troop DEF +12% · Troop HP +12%",
+        "DEF +5% · HP +5% · ATK +5%"
+       ],
+       [
+        "Saya",
+        "Heart of Shadow",
+        "200 Hero Skin Shard",
+        "Construction Speed +2% · Wishing Pool +2 Wishes",
+        "DEF +5% · HP +5% · ATK +5%"
+       ],
+       [
+        "Sea Goddess",
+        "Avatar of Water",
+        "2,000 Avatar of Water Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Selantia",
+        "Falling Moon Chapter",
+        "2,000 Falling Moon Chapter Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Setemos",
+        "Desert Reaper",
+        "2,000 Desert Reaper Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Sirius",
+        "Ashen Land Lord",
+        "1,000 Ashen Land Lord Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Sirona",
+        "Watcher of the Dark Moon",
+        "2,000 Watcher of the Dark Moon Skin Shard",
+        "Troop DEF +15% · Troop HP +15% · Rally Size +50,000",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Sodoma",
+        "Christmas Messenger",
+        "1,000 Christmas Messenger Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +5%"
+       ],
+       [
+        "Snowball & Ivy",
+        "Christmas Yeti",
+        "1,000 Christmas Yeti Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Snowball & Ivy",
+        "Ice Beast",
+        "2,000 Ice Beast Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Tala",
+        "Serene Grove Queen",
+        "2,000 Serene Grove Queen Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Tamamo Mae",
+        "Phantom Moon Fox",
+        "2,000 Phantom Moon Fox Skin Shard",
+        "Troop ATK +10% · Troop HP +10%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Tania",
+        "Sweetheart",
+        "2,000 Sweetheart Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Tania",
+        "Smug Wavebreaker",
+        "2,000 Smug Wavebreaker",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Tutanhet",
+        "Adjuctor",
+        "2,000 Adjuctor Skin Shard",
+        "Troop DEF +12% · Troop HP +12%",
+        "DEF +5% · HP +5% · ATK +5%"
+       ],
+       [
+        "Velosa",
+        "Lost Lands",
+        "1,000 Lost Lands Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Violette",
+        "Crimson Mist",
+        "2,000 Crimson Mist Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Violette",
+        "Cheerleader",
+        "2,000 Cheerleader Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Vynora",
+        "Silver Moon Veil",
+        "2,000 Silver Moon Veil Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Wu Kong",
+        "Chosen One",
+        "2,000 Chosen One Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ],
+       [
+        "Zumera",
+        "Nether Envoy",
+        "2,000 Nether Envoy Skin Shard",
+        "Troop DEF +6% · Troop HP +6%",
+        "DEF +5% · ATK +10%"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Map Appearance · Castle Skin",
+    "points": [],
+    "blocks": [
+     {
+      "table": [
+       [
+        "Name",
+        "Stars",
+        "Attributes",
+        "Availability"
+       ],
+       [
+        "Supreme Frost Fortress",
+        "12",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Horcrux Special Event"
+       ],
+       [
+        "Overlord's Domain",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        "Horcrux Special Event"
+       ],
+       [
+        "Supreme Eternal Kingdom",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        "Horcrux Special Event"
+       ],
+       [
+        "Supreme Abyssal Dragon Lair",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        "Horcrux Special Event"
+       ],
+       [
+        "Supreme Emerald Dream",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        "Horcrux Special Event"
+       ],
+       [
+        "Supreme Triumphant Grounds",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        "Era of Five Gods, Citadel Level Rush"
+       ],
+       [
+        "Supreme Serpent Oracle City",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        "Era of Five Gods, Citadel Level Rush"
+       ],
+       [
+        "Supreme Scarlet Elephant City",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        "Era of Five Gods, Citadel Level Rush"
+       ],
+       [
+        "Supreme Shadow Wolf City",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        "Era of Five Gods, Citadel Level Rush"
+       ],
+       [
+        "Supreme Frostbear Fortress",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        "Era of Five Gods, Citadel Level Rush"
+       ],
+       [
+        "Supreme Bone Emperor's Domain",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        ""
+       ],
+       [
+        "Supreme Goldtree City",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        "Era of Five Gods"
+       ],
+       [
+        "Supreme Giant Turtle City",
+        "12",
+        "Archer ATK +20% · Cavalry ATK +20% · Infantry ATK +20%",
+        "Era of Five Gods"
+       ],
+       [
+        "Iron Blood Throne",
+        "10",
+        "Troop ATK +20% · Troop HP +20%",
+        "Appearance Redeem Shop"
+       ],
+       [
+        "Frost Fortress",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Era of Five Gods, Pass Event"
+       ],
+       [
+        "Christmas Fantasy",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        ""
+       ],
+       [
+        "Legendary Castle",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Auction Frenzy, Pass Event, AP Event"
+       ],
+       [
+        "City of Darkness",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "Frozen City",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event, Pass Event"
+       ],
+       [
+        "Overload's Domain",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "Night of Celebrations",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event, Combination Event, Auction Frenzy"
+       ],
+       [
+        "Summer Coral City",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event, Combination Event"
+       ],
+       [
+        "City of Corruption",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "City of Chaos",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "Eternal Kingdom",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Era of Five Gods, Pass Event"
+       ],
+       [
+        "Abyssal Dragon Lair",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Era of Five Gods, Pass Event"
+       ],
+       [
+        "Chaos Citadel",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "Awakening of the Lion",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "City of Joy",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        ""
+       ],
+       [
+        "Atlas' Wall",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "Emerald Dream",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Era of Five Gods, Pass Event"
+       ],
+       [
+        "Eternal Night Moon",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "City of Tides",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Combination Event, Top Up Rewards"
+       ],
+       [
+        "Triumphant Grounds",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Era of Five Gods, Horcrux Special Event, Citadel Level Rush"
+       ],
+       [
+        "Zodiac",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "City of Laughter",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Dream Wonderland",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Combination Event"
+       ],
+       [
+        "Serpent Oracle City",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Era of Five Gods, Horcrux Special Event, Citadel Level Rush"
+       ],
+       [
+        "Legendary Autumn Fort",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards, Combination Event"
+       ],
+       [
+        "High King's Royal City",
+        "10",
+        "Troop ATK +30% · Troop DEF +30%",
+        ""
+       ],
+       [
+        "Ice Kingdom",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event, Combination Event"
+       ],
+       [
+        "Scarlet Elephant City",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Era of Five Gods, Horcrux Special Event, Citadel Level Rush"
+       ],
+       [
+        "Silverwing Lair",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "City of Tiris",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Aethera Royal Court",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Heartflame Court",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "Golden Dragon Palace of the Nine Heavens",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards, Combination Event"
+       ],
+       [
+        "Blossom Hall",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Shadow Wolf City",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Era of Five Gods, Horcrux Special Event, Citadel Level Rush"
+       ],
+       [
+        "Pegasus Emerald City",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "City of Nyx",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "Phantom Sea Throne",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Combination Event"
+       ],
+       [
+        "Frostbear Fortress",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Era of Five Gods, Horcrux Special Event, Citadel Level Rush"
+       ],
+       [
+        "Pantheon",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        ""
+       ],
+       [
+        "Lost Civilization City",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Glory Arena",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Golden Knight Clock Tower",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Festival Collection (Treasure Event)"
+       ],
+       [
+        "Goldtree City",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Era of Five Gods"
+       ],
+       [
+        "Giant Turtle City",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Era of Five Gods"
+       ],
+       [
+        "Plumecrown Capital",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Combination Event"
+       ],
+       [
+        "Gingerbread Man Realm",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Combination Event"
+       ],
+       [
+        "Everwinter Sanctuary",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Icebound Court (Treasure Event)"
+       ],
+       [
+        "Bone Emperor's Domain",
+        "10",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        ""
+       ],
+       [
+        "City of Thebes",
+        "8",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Apocalypse All-Star"
+       ],
+       [
+        "Throne of Ullr",
+        "8",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        ""
+       ],
+       [
+        "Eaglecrest War Court",
+        "8",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        ""
+       ],
+       [
+        "Easter Fort",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Auction Frenzy, Top Up Rewards, Pass Event, Pyramid Event"
+       ],
+       [
+        "Mid-summer Castle",
+        "6",
+        "Troop DEF +10% · Troop HP +10%",
+        "Stamina Event, Stamina Summon Event, Auction Frenzy, Arcane Puzzle"
+       ],
+       [
+        "Warmonger's Castle",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event, Stamina Event, Auction Frenzy, Arcane Puzzle, Apocalypse All-Star"
+       ],
+       [
+        "Spooky Castle",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Auction Frenzy, Pyramid Event, Combination Event"
+       ],
+       [
+        "Harvest Season",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Auction Frenzy, Pyramid Event, Arcane Puzzle"
+       ],
+       [
+        "Light of Order",
+        "6",
+        "Archer DEF +10% · Cavalry DEF +10% · Infantry DEF +10%",
+        "Apex Arena"
+       ],
+       [
+        "Savage Honor",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Commander Arena"
+       ],
+       [
+        "Year of the Dragon",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event, Stamina Event, Stamina Summon Event, Combination Event, Arcane Puzzle, Apocalypse All-Star"
+       ],
+       [
+        "Summit City",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event, Auction Frenzy, Pass Event, Top Up Rewards, Combination Event, Apocalypse All-Star"
+       ],
+       [
+        "Paradise Within",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Auction Frenzy, Top Up Rewards"
+       ],
+       [
+        "Lava Fortress",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event, Top Up Rewards"
+       ],
+       [
+        "Sunny Nest",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Appearance Redeem Shop, Stamina Event"
+       ],
+       [
+        "Seabreeze Castle",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event, Auction Frenzy, Top Up Rewards"
+       ],
+       [
+        "Rose Castle",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event, Top Up Rewards, Auction Frenzy"
+       ],
+       [
+        "Miracle Lion City",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event, Top Up Rewards"
+       ],
+       [
+        "Furnace Fort",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Auction Frenzy, Pass Event"
+       ],
+       [
+        "Christmas Town",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Auction Frenzy, Top Up Rewards"
+       ],
+       [
+        "Chang'An Blossoms",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards, Pass Event, Stamina Event"
+       ],
+       [
+        "New Year's Clock Tower",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards, Auction Frenzy, Stamina Event"
+       ],
+       [
+        "Serene Castle",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards, Auction Frenzy"
+       ],
+       [
+        "Land of Slumber",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards, Auction Frenzy"
+       ],
+       [
+        "Emerald Fortress",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event, Top Up Rewards, Auction Frenzy"
+       ],
+       [
+        "City in the Woods",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Combination Event, Pass Event, Auction Frenzy"
+       ],
+       [
+        "Moonshadow City",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards, Pass Event"
+       ],
+       [
+        "Gloom City",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards, Auction Frenzy"
+       ],
+       [
+        "Sweet Paradise",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards, Auction Frenzy"
+       ],
+       [
+        "City of Whispers",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Combination Event"
+       ],
+       [
+        "Styx Treasury",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Stygian Altar",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Aquarius: Starstream City",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event, Stamina Event, Top Up Rewards"
+       ],
+       [
+        "Whitesong Sky Tower",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event, Stamina Event, Top Up Rewards"
+       ],
+       [
+        "Shadow Oath Court",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event, Top Up Rewards"
+       ],
+       [
+        "Astral City",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Carnival Town",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event, Top Up Rewards"
+       ],
+       [
+        "Withered Wish Chapel",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Haunted House Horror",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards, Pass Event"
+       ],
+       [
+        "Ruins Castle",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event, Top Up Rewards"
+       ],
+       [
+        "Coronation Spire",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "Sunflower Manor",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event, Top Up Rewards"
+       ],
+       [
+        "Harvest Manor",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Castle of Abundance",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards, Pass Event"
+       ],
+       [
+        "Holiday Manor",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "Pine Manor",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Windmill Fishing Port",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Snow Clock Tower",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "Dragon's Winter Fortress",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event"
+       ],
+       [
+        "Frostmark Fortress",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event"
+       ],
+       [
+        "Twin Phoenix City",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event"
+       ],
+       [
+        "Phoenix Fortress",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event"
+       ],
+       [
+        "Deepwood Swamp City",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event"
+       ],
+       [
+        "City of Secret Prayers",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event"
+       ],
+       [
+        "Sakura Residence",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Pass Event"
+       ],
+       [
+        "Egg Manor",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Combination Event, Stamina Event"
+       ],
+       [
+        "Wild Totem Town",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event"
+       ],
+       [
+        "Lucky Town",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event"
+       ],
+       [
+        "City of Spring",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        ""
+       ],
+       [
+        "Early Summer: City of Vows",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Violet Manor",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Summon Event"
+       ],
+       [
+        "City of Grace",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event"
+       ],
+       [
+        "City of Wonder",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event"
+       ],
+       [
+        "Poseidon Bay Paradise",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event"
+       ],
+       [
+        "Football City",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event"
+       ],
+       [
+        "Demon Lord's Fortress",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "AP Event"
+       ],
+       [
+        "Radiant Fortress",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event"
+       ],
+       [
+        "Festival Temporal City",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        ""
+       ],
+       [
+        "Beasthowl Camp",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event"
+       ],
+       [
+        "Bloodvine Manor",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event"
+       ],
+       [
+        "Witch's Spire",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Top Up Rewards"
+       ],
+       [
+        "Flamecrown Citadel",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        "Stamina Event"
+       ],
+       [
+        "Forgehold",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        ""
+       ],
+       [
+        "Honeyvine Citadel",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        ""
+       ],
+       [
+        "Northern Longhall",
+        "6",
+        "Archer ATK +10% · Cavalry ATK +10% · Infantry ATK +10%",
+        ""
+       ],
+       [
+        "Winter Fortress",
+        "2",
+        "Troop DEF +1% · Troop HP +1%",
+        ""
+       ],
+       [
+        "Dragon Ascension",
+        "2",
+        "Archer ATK +1% · Cavalry ATK +1% · Infantry ATK +1%",
+        ""
+       ],
+       [
+        "Ancient Grace",
+        "2",
+        "Archer ATK +1% · Cavalry ATK +1% · Infantry ATK +1%",
+        ""
+       ],
+       [
+        "Snowy Night",
+        "2",
+        "Archer ATK +1% · Cavalry ATK +1% · Infantry ATK +1%",
+        ""
+       ],
+       [
+        "Maple Manor",
+        "2",
+        "Archer ATK +1% · Cavalry ATK +1% · Infantry ATK +1%",
+        ""
+       ],
+       [
+        "Jubilant Fortress",
+        "2",
+        "Archer ATK +1% · Cavalry ATK +1% · Infantry ATK +1%",
+        ""
+       ],
+       [
+        "Festive City",
+        "2",
+        "Archer ATK +1% · Cavalry ATK +1% · Infantry ATK +1%",
+        ""
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Map Appearance · March",
+    "points": [],
+    "blocks": [
+     {
+      "table": [
+       [
+        "Name",
+        "Stars",
+        "Attributes",
+        "Availability"
+       ],
+       [
+        "Felicity",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Combination Event, Pass Event"
+       ],
+       [
+        "Black Mist Vessel",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event, Horcrux Special Event"
+       ],
+       [
+        "Lux Dragon",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Auction Frenzy, Pass Event, Dragon Special Event"
+       ],
+       [
+        "Lava Stone Tyrant",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Auction Frenzy, Pass Event"
+       ],
+       [
+        "Lisbeth",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event, Horcrux Special Event, Dragon Special Event"
+       ],
+       [
+        "Theseus' Airship",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event, Horcrux Special Event"
+       ],
+       [
+        "Three-Headed Dragon",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event, Auction Frenzy, Horcrux Special Event"
+       ],
+       [
+        "Nian Beast",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "AP Event"
+       ],
+       [
+        "Flying Nimbus",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Silver Radiance Flying Lion",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Magic Rabbit Shepherd",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Moontrace Sylvette",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Lamp Genie",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Combination Event, Auction Frenzy, Dragon Special Event"
+       ],
+       [
+        "Tide Hunter",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Combination Event"
+       ],
+       [
+        "Stygian Cerberus",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Riftlux King Leo",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Scorpio Soulchain Blade",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Dragon Knight",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Combination Event, Pass Event"
+       ],
+       [
+        "Nutcracker March",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Swamp Frey",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Decayed Pumpkin Knight",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Goblin Demolition Squad",
+        "8",
+        "March Speed +2% · Troop ATK +2% · Troop Dmg Taken Down +5%",
+        ""
+       ],
+       [
+        "Great Maple Tree Talanis",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Winterhorn Uhl",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event, Combination Event"
+       ],
+       [
+        "Magic Rabbit Bell Knight",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Chosen One",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards, Pass Event"
+       ],
+       [
+        "Elder Dominator",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Frostwind Sky Lord",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Smile of the Mountains",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Tia Windwar",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Ravenmare Lord",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Raging Leviathan",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Glory of Victory",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Combination Event"
+       ],
+       [
+        "Radiant Angel",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Dolphin Enchantress",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Drunken Lance",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Primal Warcry",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Crimson Countess",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Golden Wheat Pilgrimage",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Wheatcrown",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Magma Sentinel",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Snowbrew Emissary",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "Frostworn Knight",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        "Pass Event"
+       ],
+       [
+        "The Muspel",
+        "8",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Stellar Herald",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Auction Frenzy, Combination Event, Arcane Puzzle"
+       ],
+       [
+        "Dark Guard",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Appearance Redeem Shop, Astrology, Auction Frenzy, Pyramid Event, Apocalypse All-Star"
+       ],
+       [
+        "Christmas Sleigh",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Auction Frenzy"
+       ],
+       [
+        "Christmas Reindeer",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Appearance Redeem Shop, Top Up Rewards, Apocalypse All-Star"
+       ],
+       [
+        "Lord Snowman",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Stamina Event, Top Up Rewards, Apocalypse All-Star"
+       ],
+       [
+        "Dwarf Army",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Top Up Rewards, Dwarf's Treasury, Arcane Puzzle"
+       ],
+       [
+        "Goat Knight",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Top Up Rewards, Dwarf's Treasury, Arcane Puzzle"
+       ],
+       [
+        "Draconic Mage",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Stamina Event, Top Up Rewards, Auction Frenzy, Pyramid Event, Arcane Puzzle"
+       ],
+       [
+        "Hell Rider",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Auction Frenzy, Top Up Rewards, Pyramid Event, Astrology, Arcane Puzzle"
+       ],
+       [
+        "Stone Specter",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Stamina Event, Arcane Puzzle, Auction Frenzy, Top Up Rewards, Pyramid Event"
+       ],
+       [
+        "Gryphon of Order",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Stamina Event, Arcane Puzzle, Top Up Rewards, Auction Frenzy"
+       ],
+       [
+        "Duck Pirate",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards, Auction Frenzy"
+       ],
+       [
+        "Forest Deer Lord",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Stamina Summon Event, Astrology, Top Up Rewards, Auction Frenzy"
+       ],
+       [
+        "Forest Fairy",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Stamina Summon Event, Auction Frenzy, Top Up Rewards"
+       ],
+       [
+        "Moonshadow Tiger",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Top Up Rewards"
+       ],
+       [
+        "Master Brewer",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards, Arcane Puzzle"
+       ],
+       [
+        "Tundra Giant Wolf",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards, Arcane Puzzle"
+       ],
+       [
+        "Time Wheel Guardian",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Top Up Rewards, Auction Frenzy"
+       ],
+       [
+        "Minotaurus",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Top Up Rewards, Auction Frenzy"
+       ],
+       [
+        "Golden Coast Cavalry",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Auction Frenzy, Top Up Rewards, Dwarf's Treasury"
+       ],
+       [
+        "Forest Watcher",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Stamina Summon Event, Auction Frenzy, Top Up Rewards"
+       ],
+       [
+        "Ashes of Night",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Top Up Rewards, Pass Event"
+       ],
+       [
+        "Paper Crane",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Stamina Summon Event, Top Up Rewards"
+       ],
+       [
+        "Crusty Crab",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards"
+       ],
+       [
+        "Styx Barge",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards"
+       ],
+       [
+        "Stygian Oathkeeper",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards"
+       ],
+       [
+        "Aries: The Spiral Horn",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Stamina Summon Event, Arcane Puzzle, Top Up Rewards"
+       ],
+       [
+        "Taurus Follower",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Dwarf's Treasury, Top Up Rewards"
+       ],
+       [
+        "World-Trodded Whiskers",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Combination Event, Top Up Rewards"
+       ],
+       [
+        "Northern Cavalry",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Stamina Summon Event, Top Up Rewards, Auction Frenzy, Pyramid Event"
+       ],
+       [
+        "Juggling Artist",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards"
+       ],
+       [
+        "Penitent Healer",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "AP Event, Top Up Rewards"
+       ],
+       [
+        "Flying Witch",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards, Pass Event"
+       ],
+       [
+        "Storm Captain",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Stamina Summon Event, Top Up Rewards"
+       ],
+       [
+        "Autumn Forest Hunter",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards"
+       ],
+       [
+        "Wheatfield Watcher",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Top Up Rewards"
+       ],
+       [
+        "Chef Tucker",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards, Pass Event"
+       ],
+       [
+        "Skiing Luke",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "AP Event, Astrology, Pass Event"
+       ],
+       [
+        "Winter Guardian",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards"
+       ],
+       [
+        "Caroling Fang",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "AP Event"
+       ],
+       [
+        "Christmas Fisherman",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Sharpclaw Dragon",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Stamina Event, Arcane Puzzle"
+       ],
+       [
+        "Cupid",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Combination Event"
+       ],
+       [
+        "Hel, Molten Slag Demon",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "AP Event, Astrology"
+       ],
+       [
+        "Lucky Awakening Lion",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Combination Event"
+       ],
+       [
+        "Scorching Shadow Firefox",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology"
+       ],
+       [
+        "Riftback Leopard",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Arcane Puzzle"
+       ],
+       [
+        "Mire Whispering Glen",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Armorflame Beetle",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology"
+       ],
+       [
+        "Hundred Blossom Crane",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology"
+       ],
+       [
+        "Eggbearer Peter",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards"
+       ],
+       [
+        "Grom Ironbolt",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Wild Shaman",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology"
+       ],
+       [
+        "Fluffy-Tail Knight",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Top Up Rewards"
+       ],
+       [
+        "Fairy Dragon",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Arcane Puzzle"
+       ],
+       [
+        "Soulrend Owl",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology, Top Up Rewards"
+       ],
+       [
+        "Hermit Crab",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Stamina Event"
+       ],
+       [
+        "Emperor Goldpincer Klaus",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology"
+       ],
+       [
+        "Crocodile Soldier",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology"
+       ],
+       [
+        "Tiger Vanguard",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Stamina Event"
+       ],
+       [
+        "Abyssal Charge",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "AP Event"
+       ],
+       [
+        "Quicksand Knight",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Fethered Chocobo",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology"
+       ],
+       [
+        "Boar Rush",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "AP Event"
+       ],
+       [
+        "Frostwolf Warlord",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Astrology"
+       ],
+       [
+        "Meowitch",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Stamina Event"
+       ],
+       [
+        "Rune Warbear",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Rooster Vanguard",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "Stamina Event"
+       ],
+       [
+        "Candy Sentinel",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        ""
+       ],
+       [
+        "Winter Soldier",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        "AP Event"
+       ],
+       [
+        "Shieldbreaker",
+        "3",
+        "March Speed +2% · Troop ATK +2%",
+        ""
        ]
       ]
      }

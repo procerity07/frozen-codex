@@ -69,7 +69,7 @@ export const guideMeta: GuideMeta[] = [
   // ---- Puzzles & Chaos Wiki (generated Wiki Reference guides) ----
   { id: 'wiki-troops', authorId: 'puzzles-chaos-wiki', contentVersion: 2, contentUpdated: '2026-12-21', topics: ['combat'], keywords: ['troops', 'tiers', 'training', 'camp', 'vehicle'], added: '2026-12-19' },
   { id: 'wiki-troop-boosts', authorId: 'puzzles-chaos-wiki', contentVersion: 2, contentUpdated: '2026-12-21', topics: ['combat', 'heroes'], keywords: ['troop capacity', 'rally size', 'troop attributes'], added: '2026-12-19' },
-  { id: 'wiki-building-effects', authorId: 'puzzles-chaos-wiki', contentVersion: 2, contentUpdated: '2026-12-21', topics: ['castle'], keywords: ['buildings', 'upgrade effect', 'arena', 'artifact altar', 'black market', 'hero plaza'], added: '2026-12-19' },
+  { id: 'wiki-building-effects', authorId: 'puzzles-chaos-wiki', contentVersion: 3, contentUpdated: '2026-12-31', topics: ['castle'], keywords: ['buildings', 'upgrade effect', 'arena', 'artifact altar', 'black market', 'hero plaza', 'nursery', 'greenhouse', 'cellar', 'crops'], added: '2026-12-19' },
   { id: 'wiki-monsters', authorId: 'puzzles-chaos-wiki', contentVersion: 2, contentUpdated: '2026-12-21', topics: ['combat'], keywords: ['monster', 'monster den', 'stamina', 'rewards'], added: '2026-12-19' },
   { id: 'wiki-hero-level-up', authorId: 'puzzles-chaos-wiki', contentVersion: 2, contentUpdated: '2026-12-21', topics: ['heroes'], keywords: ['hero level', 'level up', 'specialty', 'patterns'], added: '2026-12-19' },
   { id: 'wiki-vip-lord', authorId: 'puzzles-chaos-wiki', contentVersion: 2, contentUpdated: '2026-12-21', topics: ['mechanics'], keywords: ['vip', 'lord level', 'avatar frame'], added: '2026-12-19' },
@@ -79,5 +79,6 @@ export const guideMeta: GuideMeta[] = [
   { id: 'wiki-items', authorId: 'puzzles-chaos-wiki', contentVersion: 2, contentUpdated: '2026-12-21', topics: ['mechanics'], keywords: ['items', 'bag', 'hero cards', 'speedups', 'chests'], added: '2026-12-19' },
   { id: 'wiki-refinement', authorId: 'puzzles-chaos-wiki', topics: ['equipment'], keywords: ['refinement', 'refinement crest', 'enhancement master', 'gear', 'runes', 'totems', 'draconic stone', 'glory'], added: '2026-12-21' },
   { id: 'wiki-resource-sites', authorId: 'puzzles-chaos-wiki', topics: ['resources', 'farming'], keywords: ['resource sites', 'castle resource sites', 'gathering', 'output'], added: '2026-12-21' },
+  { id: 'wiki-skins', authorId: 'puzzles-chaos-wiki', topics: ['heroes', 'castle'], keywords: ['hero skin', 'castle skin', 'march skin', 'skins', 'map appearance', 'stars', 'troop attack'], added: '2026-12-31' },
   { id: 'wiki-limited-events', authorId: 'puzzles-chaos-wiki', topics: ['events'], keywords: ['horcrux', 'soulfice', 'valiant conquest', 'chaos descends', 'rewards'], added: '2026-12-21' },
 ];

@@ -1,6 +1,6 @@
 {
-  "version": 235,
-  "publishedAt": "2026-12-30T03:20:11.534Z",
+  "version": 238,
+  "publishedAt": "2026-12-31T02:53:25.119Z",
   "packs": {
     "heroes": [
       {
@@ -10398,7 +10398,7 @@
           "Day 7 Path of Eternity (build / research / training speedup)"
         ],
         "id": "ace-lord",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -10521,7 +10521,7 @@
           }
         ],
         "id": "arms-race",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -10572,7 +10572,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -10624,7 +10624,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -10675,7 +10675,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -10726,7 +10726,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -10777,7 +10777,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -10829,7 +10829,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -10868,7 +10868,7 @@
           "Personal Rank rewards (Curio scroll cards, plus 10K Hero EXP potions and 60m speedups): #1 30 · #2 25 · #3 20 · Top 1% 15 · Top 2% 12 · Top 5% 10 · Top 10% 8 · Top 30% 6 · Top 50% 4 · Top 75% 3 · Last 25% 2"
         ],
         "id": "curio-event",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -10919,7 +10919,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -10946,7 +10946,7 @@
           "The phase and rank tables for this event are not recorded yet. A screenshot would fill them in."
         ],
         "id": "dragon-crystal",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -10972,7 +10972,7 @@
           "The phase and rank tables for this event are not recorded yet. A screenshot would fill them in."
         ],
         "id": "royal-treasure",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11013,7 +11013,7 @@
           "The wiki Royal Arms Race page says Thu–Sun; its Events grid shows Thursday only."
         ],
         "id": "royal-arms-race",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11060,7 +11060,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11116,7 +11116,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11157,7 +11157,7 @@
           }
         ],
         "id": "army-expansion",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11200,7 +11200,7 @@
           "Elemental Seal III rank (top 50 of the realm; Diamond chests, 5,000 Dragon EXP, Dragon Military and Civil Pts): No.1 6 Chests, 40 EXP 5K, 50 Military 2K, 50 Civil 2K · No.2 5 Chests, 32 EXP 5K, 40 Military 2K, 40 Civil 2K · No.3 4 Chests, 24 EXP 5K, 30 Military 2K, 30 Civil 2K · No.4–10 3 Chests, 16 EXP 5K, 80 Military 500, 80 Civil 500 · No.11–20 2 Chests, 12 EXP 5K, 60 Military 500, 60 Civil 500 · No.21–50 1 Chests, 8 EXP 5K, 40 Military 500, 40 Civil 500"
         ],
         "id": "elemental-seal-i-ii-iii",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11237,7 +11237,7 @@
           "Rank rewards: No.1 150x 1,000-EXP Potion, 50x 100K Lord EXP, 3 Deluxe Recruit Tickets · No.2 100, 40, 2 Deluxe · No.3 75, 30, 1 Deluxe · No.4–10 50, 25x 100K Lord EXP, 2 Regal Recruit Tickets · No.11–20 35, 200x 10K Lord EXP, 1 Regal · No.21–50 20, 150x 10K Lord EXP, 1 Basic Recruit Ticket."
         ],
         "id": "lich-attack",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11274,7 +11274,7 @@
           "Phase 7 (180) is out of reach on free daily quests alone: it needs daily quest points that come from spending (packs)."
         ],
         "id": "personal-activity",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11315,7 +11315,7 @@
           }
         ],
         "id": "gather-resources",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11357,7 +11357,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11466,7 +11466,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11506,7 +11506,7 @@
           "Alliance Fortress Boss defence at the end. If your alliance wins, everyone defending the Fortress gets extra rewards."
         ],
         "id": "undead-scourge",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11555,7 +11555,7 @@
           "Time Coins are spent in the Time Shop."
         ],
         "id": "oblivion-war",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11598,7 +11598,7 @@
           "Personal ranking: top 100 members. Alliance ranking: top 50 in the local Battle Division."
         ],
         "id": "strike-out",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11633,7 +11633,7 @@
           "Runs every other Saturday, always in Arms Race week (the same week as Realm Expedition)."
         ],
         "id": "fort-contest",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11641,13 +11641,13 @@
         "featuredHeroes": [],
         "currencies": [],
         "tips": [
-          "Kill the highest level your alliance can clear in time: Lv. 25 gives 7 Regal tickets and over 4x the coins of Lv. 1.",
-          "Damage rewards jump at 10,001 (first 4★ crystals) and 500,001 (first red-star crystals); top tier at 12,000,001.",
+          "Kill the highest level your alliance can clear in time: Lv. 25 gives 7 Regal tickets and over 4x the coins of Lv. 1, and Lv. 30 gives 9 tickets and over 6x (wiki).",
+          "Damage rewards jump at 10,001 (first 4★ crystals) and 500,001 (first red-star crystals); the top step is over 100,000,000 (wiki).",
           "Coordinate the 71-hour cooldown so the strongest rally leaders are free on gate days."
         ],
         "rewards": [
           "Recruit Tickets (Regal from Lv. 10)",
-          "Alliance Coins (1,800 at Lv. 1 to 8,000 at Lv. 25)",
+          "Alliance Coins (1,800 at Lv. 1 to 12,000 at Lv. 30)",
           "Damage rewards: blue crystals (1★, 4★ and red-star), Alliance Coins, 150K Food, 150K Wood, 30K Stone and 7,500 Iron packs"
         ],
         "confidence": "verified",
@@ -11659,7 +11659,7 @@
           "Tue",
           "Fri"
         ],
-        "summary": "Rally the Infernal Emissary Lv. 1–25 (20k to 120M HP) with your alliance within the time limit.",
+        "summary": "Rally the Infernal Emissary Lv. 1–30 (20K to 400M HP) with your alliance within the time limit.",
         "rules": [
           "Opened by the alliance: in-game the Event Center says it \"Can be opened manually by Alliance Leader and Officials\", so the start time depends on your alliance. Set your alliance time in the app for accurate reminders.",
           "Rally the Infernal Gate with allies within the time limit; defeating the Infernal Emissary gives every alliance member a kill reward (once per 71 hours).",
@@ -11667,11 +11667,36 @@
           "Each Lord has a 71-hour cooldown for taking part.",
           "Lords who take part and then leave the alliance cannot take part again after returning.",
           "Monsters cycle Lich, Arachnid Queen, Leviathan, Dragon, Sandworm King (Lv. 1–5, 6–10 and so on).",
-          "Kill rewards (in-game): Lv. 1–9 give 2–6 Recruit Tickets and 1,800–3,050 Alliance Coins (+150 per level); Lv. 10 gives 2 Regal Recruit Tickets and 3,200 coins; Lv. 11–15 give 2–4 Regal tickets and 3,400–4,200 coins (+200 per level); Lv. 16–20 give 4–5 Regal tickets and 4,500–5,700 coins (+300 per level); Lv. 21–25 give 5–7 Regal tickets and 6,000–8,000 coins (+500 per level).",
-          "Damage rewards when the gate closes, by your total damage to the Emissary and Infernal Monsters (in-game; crystals by star, Alliance Coins, and \"Nx\" = N each of the 150K Food, 150K Wood, 30K Stone and 7,500 Iron packs): 1–2,000: 25 1★, 1,000 coins, 1x each resource pack; 2,001–5,000: 50 1★, 2,100 coins, 2x; 5,001–10,000: 75 1★, 3,200 coins, 3x; 10,001–15,000: 5 4★, 100 1★, 4,300 coins, 4x; 15,001–30,000: 8 4★, 150 1★, 5,400 coins, 5x; 30,001–60,000: 10 4★, 200 1★, 7,000 coins, 6x; 60,001–130,000: 15 4★, 250 1★, 10,000 coins, 7x; 130,001–300,000: 20 4★, 300 1★, 12,000 coins, 8x; 300,001–500,000: 26 4★, 350 1★, 14,000 coins, 9x; 500,001–700,000: 2 red-star, 35 4★, 400 1★, 16,000 coins, 10x; 700,001–900,000: 2 red-star, 42 4★, 450 1★, 18,000 coins, 12x; 900,001–1.15M: 3 red-star, 50 4★, 500 1★, 20,000 coins, 14x; 1.15M–1.6M: 3 red-star, 60 4★, 550 1★, 22,000 coins, 16x; 1.6M–2.45M: 4 red-star, 70 4★, 600 1★, 25,000 coins, 18x; 2.45M–3.5M: 4 red-star, 80 4★, 650 1★, 28,000 coins, 20x; 3.5M–4.15M: 5 red-star, 95 4★, 700 1★, 31,000 coins, 22x; 4.15M–5.64M: 5 red-star, 110 4★, 750 1★, 34,000 coins, 24x; 5.64M–7.38M: 6 red-star, 122 4★, 800 1★, 37,000 coins, 26x; 7.38M–12M: 6 red-star, 140 4★, 850 1★, 40,000 coins, 28x; 12M+: 8 red-star, 165 4★, 900 1★, 45,000 coins, 35x."
+          "Kill rewards (in-game): Lv. 1–9 give 2–6 Recruit Tickets and 1,800–3,050 Alliance Coins (+150 per level); Lv. 10 gives 2 Regal Recruit Tickets and 3,200 coins; Lv. 11–15 give 2–4 Regal tickets and 3,400–4,200 coins (+200 per level); Lv. 16–20 give 4–5 Regal tickets and 4,500–5,700 coins (+300 per level); Lv. 21–25 give 5–7 Regal tickets and 6,000–8,000 coins (+500 per level). Lv. 26–30 (wiki): 7–9 tickets and 8,800–12,000 coins (+800 per level).",
+          "Damage rewards when the gate closes, by your total damage to the Emissary and Infernal Monsters (in-game; crystals by star, Alliance Coins, and \"Nx\" = N each of the 150K Food, 150K Wood, 30K Stone and 7,500 Iron packs): 1–2,000: 25 1★, 1,000 coins, 1x each resource pack; 2,001–5,000: 50 1★, 2,100 coins, 2x; 5,001–10,000: 75 1★, 3,200 coins, 3x; 10,001–15,000: 5 4★, 100 1★, 4,300 coins, 4x; 15,001–30,000: 8 4★, 150 1★, 5,400 coins, 5x; 30,001–60,000: 10 4★, 200 1★, 7,000 coins, 6x; 60,001–130,000: 15 4★, 250 1★, 10,000 coins, 7x; 130,001–300,000: 20 4★, 300 1★, 12,000 coins, 8x; 300,001–500,000: 26 4★, 350 1★, 14,000 coins, 9x; 500,001–700,000: 2 red-star, 35 4★, 400 1★, 16,000 coins, 10x; 700,001–900,000: 2 red-star, 42 4★, 450 1★, 18,000 coins, 12x; 900,001–1.15M: 3 red-star, 50 4★, 500 1★, 20,000 coins, 14x; 1.15M–1.6M: 3 red-star, 60 4★, 550 1★, 22,000 coins, 16x; 1.6M–2.45M: 4 red-star, 70 4★, 600 1★, 25,000 coins, 18x; 2.45M–3.5M: 4 red-star, 80 4★, 650 1★, 28,000 coins, 20x; 3.5M–4.15M: 5 red-star, 95 4★, 700 1★, 31,000 coins, 22x; 4.15M–5.64M: 5 red-star, 110 4★, 750 1★, 34,000 coins, 24x; 5.64M–7.38M: 6 red-star, 122 4★, 800 1★, 37,000 coins, 26x; 7.38M–12M: 6 red-star, 140 4★, 850 1★, 40,000 coins, 28x; 12M–16M: 8 red-star, 165 4★, 900 1★, 45,000 coins, 35x. The wiki lists 10 more steps above that, up to 100M+."
         ],
         "id": "infernal-gate",
-        "revision": 106
+        "rewardGroups": [
+          {
+            "title": "Infernal Emissary HP",
+            "summary": "Levels 1–30 (wiki)",
+            "lines": [
+              "HP: Lv. 1 20,000 · Lv. 2 40,000 · Lv. 3 60,000 · Lv. 4 150,000 · Lv. 5 300,000 · Lv. 6 450,000 · Lv. 7 600,000 · Lv. 8 800,000 · Lv. 9 1,000,000 · Lv. 10 2,000,000 · Lv. 11 4,000,000 · Lv. 12 6,000,000 · Lv. 13 9,000,000 · Lv. 14 12,000,000 · Lv. 15 15,000,000 · Lv. 16 20,000,000 · Lv. 17 25,000,000 · Lv. 18 30,000,000 · Lv. 19 40,000,000 · Lv. 20 50,000,000 · Lv. 21 60,000,000 · Lv. 22 70,000,000 · Lv. 23 80,000,000 · Lv. 24 100,000,000 · Lv. 25 120,000,000 · Lv. 26 160,000,000 · Lv. 27 200,000,000 · Lv. 28 260,000,000 · Lv. 29 320,000,000 · Lv. 30 400,000,000"
+            ]
+          },
+          {
+            "title": "Kill rewards Lv. 26–30",
+            "summary": "For every alliance member (wiki)",
+            "lines": [
+              "Kill rewards: Lv. 26 7x tickets, 8,800 Alliance Coins · Lv. 27 7x tickets, 9,600 Alliance Coins · Lv. 28 8x tickets, 10,400 Alliance Coins · Lv. 29 8x tickets, 11,200 Alliance Coins · Lv. 30 9x tickets, 12,000 Alliance Coins",
+              "The tickets are the same kind as at Lv. 21–25."
+            ]
+          },
+          {
+            "title": "Damage rewards above 12M",
+            "summary": "By your own total damage (wiki)",
+            "lines": [
+              "Damage dealt: 12M–16M: 8x Totem Energy Crystal, 165x Totem Energy Spinel, 900x 1★ Totem Essence, 45,000 Alliance Coins, 35x each resource pack · 16M–21M: 8x Totem Energy Crystal, 190x Totem Energy Spinel, 950x 1★ Totem Essence, 50,000 Alliance Coins, 42x each resource pack · 21M–27M: 10x Totem Energy Crystal, 215x Totem Energy Spinel, 1,000x 1★ Totem Essence, 55,000 Alliance Coins, 49x each resource pack · 27M–34M: 10x Totem Energy Crystal, 240x Totem Energy Spinel, 1,050x 1★ Totem Essence, 60,000 Alliance Coins, 56x each resource pack · 34M–42M: 12x Totem Energy Crystal, 265x Totem Energy Spinel, 1,100x 1★ Totem Essence, 65,000 Alliance Coins, 63x each resource pack · 42M–51M: 12x Totem Energy Crystal, 290x Totem Energy Spinel, 1,150x 1★ Totem Essence, 70,000 Alliance Coins, 70x each resource pack · 51M–61M: 14x Totem Energy Crystal, 315x Totem Energy Spinel, 1,200x 1★ Totem Essence, 75,000 Alliance Coins, 77x each resource pack · 61M–72M: 14x Totem Energy Crystal, 340x Totem Energy Spinel, 1,250x 1★ Totem Essence, 80,000 Alliance Coins, 84x each resource pack · 72M–85M: 16x Totem Energy Crystal, 365x Totem Energy Spinel, 1,300x 1★ Totem Essence, 85,000 Alliance Coins, 91x each resource pack · 85M–100M: 16x Totem Energy Crystal, 390x Totem Energy Spinel, 1,350x 1★ Totem Essence, 90,000 Alliance Coins, 98x each resource pack · 100M+: 18x Totem Energy Crystal, 415x Totem Energy Spinel, 1,400x 1★ Totem Essence, 95,000 Alliance Coins, 105x each resource pack",
+              "Each resource pack: 150K Food, 150K Wood, 30K Stone, 7,500 Iron"
+            ]
+          }
+        ],
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11715,7 +11740,7 @@
           "Loop chest: 25 Small Resources Chests + 25 Adv. Material Chests every 250 points after 4,000."
         ],
         "id": "resource-supply",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11744,7 +11769,7 @@
           "How often it returns, its rules and rewards are not recorded yet."
         ],
         "id": "holystone-upgrades",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11787,7 +11812,7 @@
           "Loop chest: 2 Hero Covenant Chests every 250 points after 4,000. A Hero Covenant Chest lets you pick a 5★ hero shard (Mythic Hero Covenant III, Legendary Hero Covenant IV or VI)."
         ],
         "id": "hero-upgrades",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11830,7 +11855,7 @@
           "Loop chest: 3 Wishing Candles every 250 points after 4,000."
         ],
         "id": "improve-draconic-stone",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -11872,7 +11897,7 @@
           "Every challenge quest also gives 10 Small Resources Chests."
         ],
         "id": "gear-enhancement",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12026,7 +12051,7 @@
           }
         ],
         "id": "alliance-trial",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12066,7 +12091,7 @@
           "To join: Alliance page, then Alliance Event, then Alliance Party."
         ],
         "id": "alliance-party",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12099,6 +12124,7 @@
           "Strong monsters then appear several times near the castle of the officer who started it.",
           "You have 20 minutes to beat as many monsters as you can.",
           "The more your alliance beats, the better the rewards.",
+          "The rewards for each wave also grow with your Alliance Gift level: Lv. 1–10, Lv. 11 and Lv. 12 or higher each have their own list (wiki).",
           "Your troops are not wounded or killed by these monsters.",
           "Every march takes a fixed 30 seconds to arrive and 30 seconds to come back, wherever your castle is.",
           "You must have been in the alliance for at least 1 day to take part."
@@ -12106,14 +12132,28 @@
         "id": "alliance-defense",
         "rewardGroups": [
           {
-            "title": "Rewards by wave",
+            "title": "Rewards by wave: Alliance Gift Lv. 1–10",
             "summary": "All 15 waves (wiki)",
             "lines": [
-              "Waves: Wave 1: 62x 1★ Rune Essence, 12x 500 Lord EXP, 124x 1K Food, 124x 1K Wood · Wave 2: 25x 500 Lord EXP, 136x 1K Food, 136x 1K Wood · Wave 3: 12x Mark of Glory, 37x 500 Lord EXP, 149x 1K Food, 149x 1K Wood · Wave 4: 62x 1★ Rune Essence, 50x 500 Lord EXP, 161x 1K Food, 161x 1K Wood · Wave 5: 62x 500 Lord EXP, 174x 1K Food, 174x 1K Wood · Wave 6: 12x Mark of Glory, 74x 500 Lord EXP, 186x 1K Food, 186x 1K Wood, 186x 200 Stone · Wave 7: 124x 1★ Rune Essence, 87x 500 Lord EXP, 211x 1K Food, 211x 1K Wood, 211x 200 Stone · Wave 8: 99x 500 Lord EXP, 236x 1K Food, 236x 1K Wood, 236x 200 Stone · Wave 9: 12x Mark of Glory, 112x 500 Lord EXP, 260x 1K Food, 260x 1K Wood, 260x 200 Stone · Wave 10: 248x 1★ Rune Essence, 124x 500 Lord EXP, 310x 1K Food, 310x 1K Wood, 310x 200 Stone · Wave 11: 136x 500 Lord EXP, 360x 1K Food, 360x 1K Wood, 360x 200 Stone, 360x 50 Iron · Wave 12: 25x Mark of Glory, 149x 500 Lord EXP, 409x 1K Food, 409x 1K Wood, 409x 200 Stone, 409x 50 Iron · Wave 13: 372x 1★ Rune Essence, 161x 500 Lord EXP, 459x 1K Food, 459x 1K Wood, 459x 200 Stone, 459x 50 Iron · Wave 14: 174x 500 Lord EXP, 508x 1K Food, 508x 1K Wood, 508x 200 Stone, 508x 50 Iron · Wave 15: 25x Mark of Glory, 186x 500 Lord EXP, 558x 1K Food, 558x 1K Wood, 558x 200 Stone, 558x 50 Iron"
+              "Waves: Wave 1: 75x 1★ Rune Essence, 10x Rune Energy Spinel, 25x 500 Lord EXP, 250x 1K Food, 250x 1K Wood · Wave 2: 50x 500 Lord EXP, 275x 1K Food, 275x 1K Wood · Wave 3: 25x Mark of Glory, 75x 500 Lord EXP, 300x 1K Food, 300x 1K Wood · Wave 4: 75x 1★ Rune Essence, 10x Rune Energy Spinel, 100x 500 Lord EXP, 325x 1K Food, 325x 1K Wood · Wave 5: 125x 500 Lord EXP, 350x 1K Food, 350x 1K Wood · Wave 6: 25x Mark of Glory, 150x 500 Lord EXP, 375x 1K Food, 375x 1K Wood, 375x 200 Stone · Wave 7: 150x 1★ Rune Essence, 20x Rune Energy Spinel, 175x 500 Lord EXP, 425x 1K Food, 425x 1K Wood, 425x 200 Stone · Wave 8: 200x 500 Lord EXP, 475x 1K Food, 475x 1K Wood, 475x 200 Stone · Wave 9: 25x Mark of Glory, 225x 500 Lord EXP, 525x 1K Food, 525x 1K Wood, 525x 200 Stone · Wave 10: 300x 1★ Rune Essence, 50x Rune Energy Spinel, 250x 500 Lord EXP, 625x 1K Food, 625x 1K Wood, 625x 200 Stone · Wave 11: 275x 500 Lord EXP, 725x 1K Food, 725x 1K Wood, 725x 200 Stone, 725x 50 Iron · Wave 12: 50x Mark of Glory, 300x 500 Lord EXP, 825x 1K Food, 825x 1K Wood, 825x 200 Stone, 825x 50 Iron · Wave 13: 450x 1★ Rune Essence, 50x Rune Energy Spinel, 325x 500 Lord EXP, 925x 1K Food, 925x 1K Wood, 925x 200 Stone, 925x 50 Iron · Wave 14: 350x 500 Lord EXP, 1,025x 1K Food, 1,025x 1K Wood, 1,025x 200 Stone, 1,025x 50 Iron · Wave 15: 50x Mark of Glory, 375x 500 Lord EXP, 1,125x 1K Food, 1,125x 1K Wood, 1,125x 200 Stone, 1,125x 50 Iron"
+            ]
+          },
+          {
+            "title": "Rewards by wave: Alliance Gift Lv. 11",
+            "summary": "All 15 waves (wiki)",
+            "lines": [
+              "Waves: Wave 1: 125x 1★ Rune Essence, 20x Rune Energy Spinel, 100x 500 Lord EXP, 325x 1K Food, 325x 1K Wood · Wave 2: 125x 500 Lord EXP, 350x 1K Food, 350x 1K Wood · Wave 3: 25x Mark of Glory, 150x 500 Lord EXP, 375x 1K Food, 375x 1K Wood, 375x 200 Stone · Wave 4: 175x 1★ Rune Essence, 30x Rune Energy Spinel, 175x 500 Lord EXP, 425x 1K Food, 425x 1K Wood, 425x 200 Stone · Wave 5: 200x 500 Lord EXP, 475x 1K Food, 475x 1K Wood, 475x 200 Stone · Wave 6: 30x Mark of Glory, 225x 500 Lord EXP, 525x 1K Food, 525x 1K Wood, 525x 200 Stone · Wave 7: 350x 1★ Rune Essence, 40x Rune Energy Spinel, 250x 500 Lord EXP, 625x 1K Food, 625x 1K Wood, 625x 200 Stone · Wave 8: 275x 500 Lord EXP, 725x 1K Food, 725x 1K Wood, 725x 200 Stone, 725x 50 Iron · Wave 9: 50x Mark of Glory, 300x 500 Lord EXP, 825x 1K Food, 825x 1K Wood, 825x 200 Stone, 825x 50 Iron · Wave 10: 550x 1★ Rune Essence, 60x Rune Energy Spinel, 325x 500 Lord EXP, 925x 1K Food, 925x 1K Wood, 925x 200 Stone, 925x 50 Iron · Wave 11: 350x 500 Lord EXP, 1,025x 1K Food, 1,025x 1K Wood, 1,025x 200 Stone, 1,025x 50 Iron · Wave 12: 65x Mark of Glory, 375x 500 Lord EXP, 1,125x 1K Food, 1,125x 1K Wood, 1,125x 200 Stone, 1,125x 50 Iron · Wave 13: 650x 1★ Rune Essence, 65x Rune Energy Spinel, 395x 500 Lord EXP, 1,235x 1K Food, 1,235x 1K Wood, 1,235x 200 Stone, 1,235x 50 Iron · Wave 14: 415x 500 Lord EXP, 1,345x 1K Food, 1,345x 1K Wood, 1,345x 200 Stone, 1,345x 50 Iron · Wave 15: 80x Mark of Glory, 435x 500 Lord EXP, 1,455x 1K Food, 1,455x 1K Wood, 1,455x 200 Stone, 1,455x 50 Iron"
+            ]
+          },
+          {
+            "title": "Rewards by wave: Alliance Gift Lv. 12 and up",
+            "summary": "All 15 waves (wiki)",
+            "lines": [
+              "Waves: Wave 1: 185x 1★ Rune Essence, 30x Rune Energy Spinel, 150x 500 Lord EXP, 485x 1K Food, 485x 1K Wood · Wave 2: 185x 500 Lord EXP, 525x 1K Food, 525x 1K Wood · Wave 3: 35x Mark of Glory, 225x 500 Lord EXP, 560x 1K Food, 560x 1K Wood, 560x 200 Stone · Wave 4: 260x 1★ Rune Essence, 45x Rune Energy Spinel, 260x 500 Lord EXP, 635x 1K Food, 635x 1K Wood, 635x 200 Stone · Wave 5: 300x 500 Lord EXP, 710x 1K Food, 710x 1K Wood, 710x 200 Stone · Wave 6: 40x Mark of Glory, 335x 500 Lord EXP, 785x 1K Food, 785x 1K Wood, 785x 200 Stone · Wave 7: 525x 1★ Rune Essence, 60x Rune Energy Spinel, 375x 500 Lord EXP, 935x 1K Food, 935x 1K Wood, 935x 200 Stone · Wave 8: 410x 500 Lord EXP, 1,085x 1K Food, 1,085x 1K Wood, 1,085x 200 Stone, 1,085x 50 Iron · Wave 9: 75x Mark of Glory, 450x 500 Lord EXP, 1,235x 1K Food, 1,235x 1K Wood, 1,235x 200 Stone, 1,235x 50 Iron · Wave 10: 825x 1★ Rune Essence, 90x Rune Energy Spinel, 485x 500 Lord EXP, 1,385x 1K Food, 1,385x 1K Wood, 1,385x 200 Stone, 1,385x 50 Iron · Wave 11: 525x 500 Lord EXP, 1,535x 1K Food, 1,535x 1K Wood, 1,535x 200 Stone, 1,535x 50 Iron · Wave 12: 95x Mark of Glory, 560x 500 Lord EXP, 1,685x 1K Food, 1,685x 1K Wood, 1,685x 200 Stone, 1,685x 50 Iron · Wave 13: 975x 1★ Rune Essence, 95x Rune Energy Spinel, 590x 500 Lord EXP, 1,850x 1K Food, 1,850x 1K Wood, 1,850x 200 Stone, 1,850x 50 Iron · Wave 14: 620x 500 Lord EXP, 2,015x 1K Food, 2,015x 1K Wood, 2,015x 200 Stone, 2,015x 50 Iron · Wave 15: 120x Mark of Glory, 650x 500 Lord EXP, 2,180x 1K Food, 2,180x 1K Wood, 2,180x 200 Stone, 2,180x 50 Iron"
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12167,7 +12207,7 @@
           "Points (current difficulty, in-game): outer-ring outposts (Forest of Life, Mushroom Jungle, Origin Outpost, Boneyard) give 2,880,000 Alliance and 2,880,000 Personal points each; inner-ring outposts (Gold Plains, Amethyst Pit, Lionheart Fort, Demon Sealing Altar, Ancient Ruins, Dawnlight Harbor, Demonlord Cave, Obsidian Fortress) have stronger enemies and give 3,456,000 Alliance and 3,456,000 Personal points each; the Evil Dragon King Castle has extremely strong enemies and gives 1,088,640 Alliance points and unlimited Personal points."
         ],
         "id": "shadow-expedition",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12192,7 +12232,7 @@
           "Deploy dragons to nodes; brackets resolve automatically."
         ],
         "id": "dragon-arena-clash",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "12:00",
@@ -12247,7 +12287,7 @@
           "Trophies when your Realm is successfully invaded (whatever else you capture): Bronze +250, Silver −150, Gold −250, Platinum −300, Diamond −400, Legend −500."
         ],
         "id": "conquest-of-lords",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "10:00",
@@ -12295,7 +12335,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12344,7 +12384,7 @@
           "Rank rewards: No.1: avatar frame, 10 5★ Omni Hero Shards, 50 Small Resources Chests, 200 + 200 Dragon 500-pt items · No.2: avatar frame, 7 shards, 30 chests, 150 + 150 Dragon items · No.3: avatar frame, 5 shards, 20 chests, 100 + 100 Dragon items · No.4–10: avatar frame, 4 shards, 15 chests, 60 + 60 Dragon items · No.11–20: 3 red hero cards, 10 chests, 50 + 50 Dragon items · No.21–40: 2 red hero cards, 5 chests, 40 + 40 Dragon items · No.41–80: 1 red hero card, 3 chests, 20 + 20 Dragon items"
         ],
         "id": "scorching-front",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12395,7 +12435,7 @@
           "Legendary Medal in total: 340 Lexis shards, a 4★ cloak item, chests and essences, with more EXP potions and skill books straight away."
         ],
         "id": "evernight-frost-crown",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12434,7 +12474,7 @@
           "Rewards include Frost Crown Shards for the Evernight Frost Crown pass."
         ],
         "id": "frostcrown-trial",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12472,7 +12512,7 @@
           "Winter Beast Fang: earned by taking part; spent in the Frost Whisper Market. The item said it expires 12 Dec 2026 23:59:59."
         ],
         "id": "rally-to-the-snow-realm",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12532,7 +12572,7 @@
           }
         ],
         "id": "frost-whisper-market",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12570,7 +12610,7 @@
           "Rewards include Chat Background Everwinter Sanctuary, Chat Bubble Everwinter Frostcrown and the permanent Castle Skin Everwinter Sanctuary."
         ],
         "id": "icebound-court",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12603,7 +12643,7 @@
           "Rules and rewards are not recorded yet."
         ],
         "id": "snowbrew-journey",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12679,7 +12719,7 @@
           }
         ],
         "id": "monthly-trial-sacred-awakening",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12714,7 +12754,7 @@
           "Gear enhancement on Arms Race Day 3 counts for both."
         ],
         "id": "festival-enhance-gear",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12754,7 +12794,7 @@
           "Chances: 1 tier unlocked: T1 100% · 2 tiers: T1 71.4%, T2 28.6% · 3 tiers: T1 67.1%, T2 26.9%, T3 6% · 4 tiers: T1 66.81%, T2 26.79%, T3 6%, T4 0.4%"
         ],
         "id": "secret-treasure-cabin",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12796,7 +12836,7 @@
           "New 6★ citadel skin this round: Honeyvine Citadel."
         ],
         "id": "gingerbread-secret-recipe",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12835,7 +12875,7 @@
           "Shop: 5,000 recipes + 500 globes Honeyvine Citadel skin, 6★ (1) · 10 recipes + 1 globe Christmas Chest (2,000) · 250 recipes + 25 globes 3★ crystal (3) · 200 recipes + 20 globes chest (3) · 20 recipes Candelabra for Secret Treasure Cabin (200) · 3,000 recipes 6★ citadel skin (1) · 10 recipes Christmas Chest Key (10) · 1,000 recipes chest (3) · 5 recipes EXP book (20) · 20 recipes hero card (10) · 10 recipes red hero card (10) · 25 recipes gem chest (100) · 25 recipes 5★ gem chest (100) · 25 recipes red-star gem chest (100) · 20 recipes red-star cube (50) · 5 recipes 60m speedup (15) · 2 recipes Gold Dragon Statue (unlimited) · 1 globe 10 Christmas Recipes (unlimited)"
         ],
         "id": "christmas-reindeer-shop",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12948,7 +12988,7 @@
           }
         ],
         "id": "alliance-conquest",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -12981,7 +13021,7 @@
           "Alliance help button available."
         ],
         "id": "sophias-test",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13029,7 +13069,7 @@
           "Choice chests: Energy Crystal Choice Chest = 2 Gear, Rune, Totem or Holystone Energy Crystals · Ascension Choice Chest = 10 Energy Spinels of one type · Enhancement Choice Chest = 100 1★ essence of one type · Arcane Crystal Core Choice Chest = 1 Gear, Runic, Totemic or Holystone Arcane Core · Adv. Material Chest = 10 Ancient Tomes, 10 Inscriptions, 10 Document Fragments or 1 Gold Statue"
         ],
         "id": "lucky-flip",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13073,7 +13113,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13122,7 +13162,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13183,7 +13223,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13241,7 +13281,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13304,7 +13344,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13363,7 +13403,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13401,7 +13441,7 @@
           "Special items: L10 Avatar Frame Selection Card: pick Set Sail, Arctic Crystal or Brew Miracle (permanent) or a 5,000-Diamond chest · L13 Nameplate Selection Card: pick Winter Rose, Consecrated Frost or Christmas Warmth (1★, permanent) or a 5,000-Diamond chest · L15 Basic Ambience Selection Card: pick Early Winter Snow, Flame Chalice or Knight’s Rose Sonnet (3★, permanent) or a 15,000-Diamond chest · L17 Ranger’s Snowboots, a 3★ treasure (Lv. 3: Archer HP +15%; full set Troop ATK, DEF and HP +75%) · L20 Basic March Selection Card: pick Tundra Giant Wolf, Master Brewer or Sharpclaw Dragon (3★, permanent) or a 15,000-Diamond chest"
         ],
         "id": "arcane-puzzle",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13436,7 +13476,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13474,7 +13514,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13512,7 +13552,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13567,7 +13607,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13649,7 +13689,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13685,7 +13725,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13736,7 +13776,7 @@
           }
         ],
         "id": "recruit-trial-monthly-trial",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13792,7 +13832,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13829,6 +13869,7 @@
           "Lv. 1–4 drop 5 event items and Lv. 5–10 drop 10, so the drop per Stamina is the same.",
           "A Lv. 10 monster is as strong as a Lv. 50 Monster Den.",
           "Lasts 3 days, with a top 500 ranking.",
+          "29–31 Dec 2026: Rally! Quicksand Knight. The Quicksand Knight appears on the world map and drops Chrono Hourglasses for the event shop (wiki).",
           "Stamina Cost Down, for example from Fiona, and Hunt Focus lower the cost."
         ],
         "id": "stamina-event",
@@ -13849,6 +13890,13 @@
             ]
           },
           {
+            "title": "Quicksand Knight shop",
+            "summary": "From the 29–31 Dec 2026 run (wiki)",
+            "lines": [
+              "Price in Chrono Hourglasses: Candy Sentinel march (limit 1) 600 · A New Beginning ambience (limit 1) 400 · Adventurer Badge for the Pass Event (limit 200) 5 · Glory Codex (limit 5) 50 · Year of the Dragon castle skin (limit 1) 800 · Revitalizing Stone Choice Chest (limit 10) 10 · Arcane Crystal Core Choice Chest (limit 10) 25 · Riddle Silver Chest (limit 10) 20 · Mythic Hero Choice Card III (limit 10) 8 · Mythic Hero Covenant (limit 10) 4 · Astronomy Tome (limit 20) 10 · Curio Spinel (limit 200) 4 · Curio Crystal (limit 50) 10 · Resource Choice Chest (limit 10) 2 · Speedup 60m (limit 20) 1 · Mark of Glory (no limit) 3"
+            ]
+          },
+          {
             "title": "Recent top shop items",
             "summary": "The shop changes every run (wiki)",
             "lines": [
@@ -13858,7 +13906,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13906,7 +13954,7 @@
             ]
           }
         ],
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13934,7 +13982,7 @@
           "2026 so far: Valentines Day 9–15 Feb, Chinese New Year 16–22 Feb, Cherry Blossom Festival 23–29 Mar, Spring’s Flourishing Festival 30 Mar–5 Apr, Early Summer Dreamscape 25–30 May, Ocean Festival 15–21 Jun, Football Cup 6–12 Jul, Festive Moment 31 Aug–6 Sep, Masquerade Ball 14–20 Sep, Trick or treat 26 Oct–1 Nov, Season of Gratitude 23–29 Nov, Christmas Carnival 21–27 Dec."
         ],
         "id": "seasonal-combination-events",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -13959,14 +14007,16 @@
           "Sat",
           "Sun"
         ],
-        "summary": "Pass with a free track and two paid ones. Event items raise your pass level.",
+        "summary": "Also called Pass Event. Pass with a free track and two paid ones. Event items raise your pass level.",
         "rules": [
           "There is a 3-day version and a 14-day version.",
           "Use event items to raise your pass. Each one has a chance to count 2, 5 or 10 times.",
           "14-day version, event items per day: up to 25 from daily quests. Packs give more.",
           "3-day version, event items per day: up to 50 from rallies on the event building, 30 from the Mesdi Portal and 5 from the Arena. Packs give more.",
           "After the last day there is one more day to claim what you earned, but you cannot earn more.",
-          "The pass rewards can change a little each time."
+          "The pass rewards can change a little each time, and by realm.",
+          "Recent 14-day passes (wiki): Tamamo-no-Mae, reporting for duty! 17–30 Nov 2026 · Evernight Frost Crown 7–20 Dec 2026",
+          "Recent 3-day passes (wiki): Golden Frostbrew 7–9 Dec 2026 · Oath of Frost 14–16 Dec 2026 · Warm Winter! A Song for a Snowy Night 28–30 Dec 2026"
         ],
         "id": "battle-pass",
         "rewardGroups": [
@@ -14011,9 +14061,160 @@
             "lines": [
               "Levels: L1 135x Energy Crystal Choice Chest · L2 300x 1★ Rune Essence · L3 300x 1★ Totem Essence · L4 300x 1★ Gear Essence · L5 300x 1★ Holystone Essence · L6 1,000-Diamond chest · L7 20x 5,000 Dragon EXP · L8 20x 2,000 Dragon Civil Pts · L9 20x 2,000 Dragon Military Pts · L10 5,000-Diamond chest · L11 30x Training Speedup 60m · L12 1x Adv. Ability Chest II · L13 30x Build Speedup 60m · L14 30x Research Speedup 60m · L15 1x Adv. Ability Chest II · L16 135x Energy Crystal Choice Chest · L17 50x Mark of Glory · L18 20x 5★ Omni Hero Shard · L19 20x Curio Material Choice Chest · L20 20x Mythic Hero Covenant · L21 50x 5,000 Dragon EXP · L22 50x Mark of Glory · L23 50x 2,000 Dragon Civil Pts · L24 1x Adv. Ability Chest II · L25 50x 2,000 Dragon Military Pts · L26 100x Curio Material Choice Chest · L27 1x Legendary Draconic Stone Choice Chest · L28 20x Incomplete Magic Infusion Scroll · L29 5x Adv. Ability Chest II · L30 Permanent Map Appearance Selection Card (Specified for each events) · L31 15x Mark of Glory Selection Box · L33 10x Adv. Dragon Material Chest II · L34 30x 5★ Omni Hero Shard · L35 15x Mark of Glory Selection Box · L36 50x Curio Material Choice Chest · L37 15x Adv. Dragon Material Chest II · L38 30x 5★ Omni Hero Shard · L39 15x Mark of Glory Selection Box · L40 300x Curio Material Choice Chest"
             ]
+          },
+          {
+            "title": "14-day pass: rank rewards",
+            "summary": "Top 1,000 with more than 4,500 points (wiki)",
+            "lines": [
+              "Rank rewards: No.1 Permanent event skin, Superb Curio Scroll Chest, 1,000x 1★ Gear Essence, 1,000x 1★ Rune Essence, 1,000x 1★ Totem Essence, 1,000x 1★ Holystone Essence · No.2 Permanent event skin, Superb Curio Scroll Chest, 1,000x 1★ Gear Essence, 1,000x 1★ Rune Essence, 1,000x 1★ Totem Essence · No.3–5 Permanent event skin, Superb Curio Scroll Chest, 800x 1★ Gear Essence, 800x 1★ Rune Essence, 800x 1★ Totem Essence · No.6–10 Event skin for 60 days, Curio Scroll Chest, 500x 1★ Gear Essence, 500x 1★ Rune Essence, 500x 1★ Totem Essence · No.11–20 Event skin for 30 days, Curio Scroll Chest, 500x 1★ Gear Essence, 500x 1★ Rune Essence, 500x 1★ Totem Essence · No.21–50 3,000-Diamond chest, 300x 1★ Gear Essence, 300x 1★ Rune Essence, 300x 1★ Totem Essence · No.51–100 2,000-Diamond chest, 300x 1★ Gear Essence, 300x 1★ Rune Essence, 300x 1★ Totem Essence · No.101–300 1,000-Diamond chest, 200x 1★ Gear Essence, 200x 1★ Rune Essence, 200x 1★ Totem Essence · No.301–500 500-Diamond chest, 100x 1★ Gear Essence, 100x 1★ Rune Essence, 100x 1★ Totem Essence · No.501–1000 300-Diamond chest, 100x 1★ Gear Essence, 100x 1★ Rune Essence",
+              "Reaching 16,000 points gives the No.3–5 reward even if your rank is lower."
+            ]
+          },
+          {
+            "title": "3-day pass: rank rewards",
+            "summary": "Top 500 (wiki)",
+            "lines": [
+              "Rank rewards: No.1 Permanent event skin, 1x Superb Curio Scroll Chest III, 1,000x 1★ Gear Essence, 1,000x 1★ Rune Essence, 1,000x 1★ Totem Essence, 1,000x 1★ Holystone Essence · No.2 Permanent event skin, 1x Superb Curio Scroll Chest III, 1,000x 1★ Gear Essence, 1,000x 1★ Rune Essence, 1,000x 1★ Totem Essence · No.3 Permanent event skin, 2x Curio Scroll Chest II, 800x 1★ Gear Essence, 800x 1★ Rune Essence, 800x 1★ Totem Essence · No.4–5 Permanent event skin, 1x Curio Scroll Chest II, 500x 1★ Gear Essence, 500x 1★ Rune Essence, 500x 1★ Totem Essence · No.6–10 Event skin for 60 days, 1x Curio Scroll Chest II, 500x 1★ Gear Essence, 500x 1★ Rune Essence, 500x 1★ Totem Essence · No.11–20 Event skin for 30 days, 300x 1★ Gear Essence, 300x 1★ Rune Essence, 300x 1★ Totem Essence · No.21–50 2,000-Diamond chest, 300x 1★ Gear Essence, 300x 1★ Rune Essence, 300x 1★ Totem Essence · No.51–100 1,000-Diamond chest, 200x 1★ Gear Essence, 200x 1★ Rune Essence, 200x 1★ Totem Essence · No.101–300 500-Diamond chest, 100x 1★ Gear Essence, 100x 1★ Rune Essence, 100x 1★ Totem Essence · No.301–500 300-Diamond chest, 100x 1★ Gear Essence, 100x 1★ Rune Essence"
+            ]
           }
         ],
-        "revision": 106
+        "revision": 107
+      },
+      {
+        "startUtc": "00:00",
+        "durationHours": 168,
+        "featuredHeroes": [],
+        "currencies": [],
+        "tips": [
+          "The first two daily chests need only 2 and 10 draws."
+        ],
+        "rewards": [
+          "Tamamo Mae shards",
+          "Giant Turtle City castle skin",
+          "Apocalypse Codex",
+          "Curio chests"
+        ],
+        "confidence": "community",
+        "name": "Era of Five Gods",
+        "category": "Recruitment & Seasonal",
+        "cadence": "Limited-time draw event (28 Dec 2026 – 3 Jan 2027)",
+        "cycleWeek": "Both",
+        "days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ],
+        "window": {
+          "from": "2026-12-28",
+          "until": "2027-01-04"
+        },
+        "summary": "Spin a prize wheel for points, daily chests and rank rewards. This run is called Mystic Forest Trip.",
+        "rules": [
+          "Every draw gives points, with a chance of a Crit for extra points.",
+          "Points unlock 10 reward steps, from 15 to 4,500 points.",
+          "Eight daily chests open at 2, 10, 30, 50, 75, 100, 150 and 200 draws.",
+          "There are two rankings: your Battle Division and all servers. Rank rewards are given when the event is settled.",
+          "Earlier runs: 13–19 Jul 2026 and 5–11 Oct 2026.",
+          "What a draw costs is not recorded yet."
+        ],
+        "id": "era-of-five-gods",
+        "rewardGroups": [
+          {
+            "title": "Point rewards",
+            "summary": "10 steps from 15 to 4,500 points (wiki)",
+            "lines": [
+              "Points: 15 points 10x Small Resources Chest, 20x Speedup 5m · 45 points 5,000-Diamond chest, 20x Speedup 60m · 70 points 200x Mark of Glory, 100x Refinement Crest · 100 points 100x Energy Crystal Choice Chest, 100x Ascension Choice Chest · 200 points 20x Apocalypse Codex, 20x Curio Material Choice Chest · 500 points 25x Apocalypse Codex, 2x Ability Selection Chest III · 1,000 points 10x Mythic Hero Covenant III, 50x 1,000-EXP Potion · 1,500 points 35x Apocalypse Codex, 3x Ability Selection Chest III · 2,600 points 1x Superb Exquisite Weapon Scroll Selection Chest, 4x Ability Selection Chest III · 4,500 points Epic Castle Selection Card for a permanent castle skin (choose Triumphant Grounds / Serpent Oracle City / Scarlet Elephant City / Shadow Wolf City / Frostbear Fortress / 50,000-Diamond chest), 5x Ability Selection Chest III"
+            ]
+          },
+          {
+            "title": "Daily chests",
+            "summary": "By draws (wiki)",
+            "lines": [
+              "Draws: 2 draws 10x Small Resources Chest, 8x Speedup 60m · 10 draws 10x Tome Chest, 30x Mark of Glory · 30 draws 25x Ascension Choice Chest, 25x Enhancement Choice Chest · 50 draws 2x Apocalypse Codex, 1x Adv. Ability Chest · 75 draws 10x 5★ Omni Hero Shard, 10x Tome Chest · 100 draws 3x Apocalypse Codex, 1x Adv. Ability Chest · 150 draws 1x Common Exquisite Weapon Scroll Selection Chest, 20x Curio Material Choice Chest · 200 draws 5x Apocalypse Codex, 2x Adv. Ability Chest"
+            ]
+          },
+          {
+            "title": "Chance per draw",
+            "summary": "Wiki",
+            "lines": [
+              "Chances: 1x Adv. Curio Scroll Chest 1% · 10x Tamamo Mae Shard 1% · 1x Tamamo Mae Shard 1.5% · 10x King's Hero Choice Card IV 1% · 1x King's Hero Choice Card IV 1.5% · 4x Arcane Crystal Core Choice Chest 2% · 25x Energy Crystal Choice Chest 2% · 25x Ascension Choice Chest 2% · 25x Enhancement Choice Chest 3% · 5x Revitalizing Stone Choice Chest 3% · 2x Legendary Hero Covenant IV 2% · 2x Mythic Hero Covenant III 4% · 2x 5★ Omni Hero Shard 2% · 1x Mark of Glory Selection Chest 3% · 1x Tome Chest 3% · 50x Nursery EXP 2% · 10x Adv. Material Chest 2% · 1x Riddle Silver Chest 6% · 2x Adv. Dragon Material Chest 6% · 2x Curio Material Choice Chest 10% · 400x Draconic Holy Water 8% · 2x Epic Harvest Basket 6% · 10x Small Resources Chest 8% · 100x Heroic Soul Sand 10% · 10x Gold Statue 10%"
+            ]
+          },
+          {
+            "title": "Battle Division rank",
+            "summary": "Top 300 (wiki)",
+            "lines": [
+              "Rank rewards: No.1 Giant Turtle City castle skin, 100x Speedup 60m, 1,000x 1★ Gear Essence, 1,000x 1★ Rune Essence, 1,000x 1★ Totem Essence, 1,000x 1★ Holystone Essence · No.2 Giant Turtle City castle skin, 100x Speedup 60m, 800x 1★ Gear Essence, 800x 1★ Rune Essence, 800x 1★ Totem Essence, 800x 1★ Holystone Essence · No.3 Giant Turtle City castle skin, 80x Speedup 60m, 800x 1★ Gear Essence, 800x 1★ Rune Essence, 800x 1★ Totem Essence, 800x 1★ Holystone Essence · No.4–5 Giant Turtle City castle skin, 50x Speedup 60m, 500x 1★ Gear Essence, 500x 1★ Rune Essence, 500x 1★ Totem Essence, 500x 1★ Holystone Essence · No.6–10 Giant Turtle City castle skin for 60 days, 50x Speedup 60m, 300x 1★ Gear Essence, 300x 1★ Rune Essence, 300x 1★ Totem Essence, 300x 1★ Holystone Essence · No.11–20 Giant Turtle City castle skin for 30 days, 30x Speedup 60m, 300x 1★ Gear Essence, 300x 1★ Rune Essence, 300x 1★ Totem Essence, 300x 1★ Holystone Essence · No.21–50 2,000-Diamond chest, 100x 1★ Gear Essence, 100x 1★ Rune Essence, 100x 1★ Totem Essence, 100x 1★ Holystone Essence · No.51–100 1,000-Diamond chest, 100x 1★ Gear Essence, 100x 1★ Rune Essence, 100x 1★ Totem Essence · No.101–300 500-Diamond chest, 100x 1★ Gear Essence, 100x 1★ Rune Essence",
+              "Reaching 2,600 points gives the No.4–5 reward even if your rank is lower."
+            ]
+          },
+          {
+            "title": "Global rank",
+            "summary": "Top 500 (wiki)",
+            "lines": [
+              "Rank rewards: No.1 Supreme Giant Turtle City castle skin, 1x Superb Adv. Curio Scroll Chest, 50x Enhancement Choice Chest, 50x Ascension Choice Chest, 50x Energy Crystal Choice Chest, 100x Glory Codex · No.2 Supreme Giant Turtle City castle skin, 1x Superb Adv. Curio Scroll Chest, 35x Enhancement Choice Chest, 35x Ascension Choice Chest, 35x Energy Crystal Choice Chest, 80x Glory Codex · No.3 Supreme Giant Turtle City castle skin, 2x Curio Scroll Chest II, 35x Enhancement Choice Chest, 35x Ascension Choice Chest, 35x Energy Crystal Choice Chest, 50x Glory Codex · No.4–5 Supreme Giant Turtle City castle skin, 2x Curio Scroll Chest II, 20x Enhancement Choice Chest, 20x Ascension Choice Chest, 20x Energy Crystal Choice Chest, 30x Glory Codex · No.6–10 Supreme Giant Turtle City castle skin for 60 days, 1x Curio Scroll Chest II, 10x Enhancement Choice Chest, 10x Ascension Choice Chest, 10x Energy Crystal Choice Chest, 20x Glory Codex · No.11–20 Supreme Giant Turtle City castle skin for 30 days, 1x Curio Scroll Chest II, 5x Enhancement Choice Chest, 5x Ascension Choice Chest, 5x Energy Crystal Choice Chest, 10x Glory Codex · No.21–50 2,000-Diamond chest, 500x 1★ Gear Essence, 500x 1★ Rune Essence, 500x 1★ Totem Essence, 500x 1★ Holystone Essence · No.51–100 1,000-Diamond chest, 300x 1★ Gear Essence, 300x 1★ Rune Essence, 300x 1★ Totem Essence, 300x 1★ Holystone Essence · No.101–300 500-Diamond chest, 200x 1★ Gear Essence, 200x 1★ Rune Essence, 200x 1★ Totem Essence, 200x 1★ Holystone Essence · No.301–500 300-Diamond chest, 100x 1★ Gear Essence, 100x 1★ Rune Essence, 100x 1★ Totem Essence, 100x 1★ Holystone Essence",
+              "Reaching 6,500 points gives the No.6–10 reward even if your rank is lower."
+            ]
+          }
+        ],
+        "revision": 107
+      },
+      {
+        "startUtc": "00:00",
+        "durationHours": 24,
+        "featuredHeroes": [],
+        "currencies": [],
+        "tips": [
+          "Log in every day: missing one can cost you the guaranteed 7th chest."
+        ],
+        "rewards": [
+          "Permanent avatar frame, nameplate or ambience",
+          "60m speedups",
+          "Small Resources Chests"
+        ],
+        "confidence": "community",
+        "name": "7-Day Sign-In Gift",
+        "category": "Recruitment & Seasonal",
+        "cadence": "Alongside some holiday events",
+        "cycleWeek": "Random",
+        "days": [],
+        "summary": "Claim one Sign-In Chest a day. The 7th chest always gives the special reward.",
+        "rules": [
+          "The event runs for 7 days, and you sign in once each day.",
+          "Each sign-in gives 1 Sign-In Chest.",
+          "Open 7 chests and you are guaranteed the special reward, such as a permanent avatar frame, nameplate or ambience.",
+          "Recent runs: 26 Oct–1 Nov, 23–29 Nov and 21–27 Dec 2026.",
+          "The Diamond Shop sometimes sells a Sign-In Make Up Card for 1,000 Diamonds while a Combination Event is on."
+        ],
+        "id": "7-day-sign-in-gift",
+        "rewardGroups": [
+          {
+            "title": "Holiday Sign-In Chest, 21–27 Dec 2026",
+            "summary": "Chance per chest (wiki)",
+            "lines": [
+              "Chances: Permanent Avatar Frame Selection Card (choose Christmas Anniversary / Christmas Frosting / 5,000-Diamond chest) 0.5% · 7-day Avatar Frame Selection Card (choose Christmas Anniversary / Christmas Frosting / 5,000-Diamond chest) 4.5% · 10x Blitz Pass 15% · 10x Training Speedup 60m 15% · 20x 1,000-EXP Potion 15% · 10x Build Speedup 60m 15% · 1,000-Diamond chest 5% · 10x Research Speedup 60m 15% · 10x Small Resources Chest 15%"
+            ]
+          },
+          {
+            "title": "Thanksgiving Sign-In Chest, 23–29 Nov 2026",
+            "summary": "Chance per chest (wiki)",
+            "lines": [
+              "Chances: Permanent Nameplate Selection Card (choose Playful Elf / Autumn Forest Breeze / Dream Star / 5,000-Diamond chest) 1% · 3x Common Dice 20% · 10x Small Resources Chest 15% · 20x 1,000-EXP Potion 9% · 10x Blitz Pass 10% · 10x Research Speedup 60m 15% · 10x Training Speedup 60m 15% · 10x Build Speedup 60m 15%"
+            ]
+          },
+          {
+            "title": "Pumpkin Sign-In Chest, 26 Oct–1 Nov 2026",
+            "summary": "Chance per chest (wiki)",
+            "lines": [
+              "Chances: Permanent Basic Ambience Selection Card (choose Coastal Sunset / Everhush Raven / Autumn Gold Ode / 15,000-Diamond chest) 1% · 3x Common Dice 20% · 10x Small Resources Chest 15% · 20x 1,000-EXP Potion 9% · 10x Blitz Pass 10% · 10x Research Speedup 60m 15% · 10x Training Speedup 60m 15% · 10x Build Speedup 60m 15%"
+            ]
+          }
+        ],
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -14047,7 +14248,7 @@
           "The last step is usually 3,000,000, and 1,500,000 in the short Monday to Thursday runs."
         ],
         "id": "top-up-rewards",
-        "revision": 106
+        "revision": 107
       },
       {
         "startUtc": "00:00",
@@ -14074,7 +14275,7 @@
           "Winning bids in September 2026 went from 1,070,000 to 3,800,000."
         ],
         "id": "auction-frenzy",
-        "revision": 106
+        "revision": 107
       }
     ],
     "giftCodes": [
@@ -18111,6 +18312,7 @@
       "dragon.9.expToLevel",
       "elemental-seal-i-ii-iii.recurrence",
       "enhance-gear-event.recurrence",
+      "era-of-five-gods.recurrence",
       "evernight-frost-crown.recurrence",
       "feast-of-destiny.recurrence",
       "festival-enhance-gear.recurrence",
