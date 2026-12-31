@@ -101,12 +101,16 @@ export const GRASS_R = 400;
  */
 export const ZONE = { lake: { from: -6, to: 5 }, forest: { from: -20, to: 20 } };
 /**
- * Lakes out on the grass, in the same tile directions from the Hall of Might (u, v). Nobody can move there.
- * Read from in-game teleport screens (Realm 453): 239:499, 238:500, 237:501, 240:498 on one side, 246:504, 245:505,
- * 244:506, 243:507 on the other and 245:499 are all open, and the 5×5 between them (242:498 to 242:506, 238:502 to
- * 246:502) is the lake with its rocks and shore.
+ * Lakes and mountains out on the grass, in the same tile directions from the Hall of Might (u, v). Nobody can move
+ * there. Each was read from in-game teleport screens (Realm 453): the tiles round it are open, the block between them
+ * is not. In order: the lake 242:498 to 242:506 (5×5); the lake 270:472 to 269:479 (4×5; the game's own teleport
+ * preview marks 270:472 and 271:473 as blocked); the mountain 281:481 to 281:485 (3×3).
  */
-export const LAKES = [{ u0: -30, v0: -5, u1: -26, v1: -1 }] as const;
+export const LANDFORMS: readonly { kind: 'lake' | 'mountain'; u0: number; v0: number; u1: number; v1: number }[] = [
+  { kind: 'lake', u0: -30, v0: -5, u1: -26, v1: -1 },
+  { kind: 'lake', u0: -29, v0: -32, u1: -26, v1: -28 },
+  { kind: 'mountain', u0: -19, v0: -33, u1: -17, v1: -31 },
+];
 /** Legend steps (X and Y added) from the Hall for the forest band, rounded. */
 export const ZONE_R = { hall: 12, forest: 40 };
 /** Map zone of a coordinate. */
@@ -174,11 +178,11 @@ export function inForest(h: Hive, col: number, row: number, size: number): boole
   return col - hc <= F.to && col + size - 1 - hc >= F.from && row - hr <= F.to && row + size - 1 - hr >= F.from;
 }
 
-/** True when any tile of a size×size piece at col/row is in one of the lakes out on the grass. */
-export function inLake(h: Hive, col: number, row: number, size: number): boolean {
+/** True when any tile of a size×size piece at col/row is on one of the lakes or mountains out on the grass. */
+export function inLandform(h: Hive, col: number, row: number, size: number): boolean {
   if (!h.world || !(h.ref.x || h.ref.y)) return false;
   const hall = tileOf(h, CENTER.x, CENTER.y), u = col - Math.round(hall.col), v = row - Math.round(hall.row);
-  return LAKES.some((l) => u <= l.u1 && u + size - 1 >= l.u0 && v <= l.v1 && v + size - 1 >= l.v0);
+  return LANDFORMS.some((l) => u <= l.u1 && u + size - 1 >= l.u0 && v <= l.v1 && v + size - 1 >= l.v0);
 }
 
 /** True when a piece of `size` fits at col/row inside the plan without overlapping others (except `ignoreId`)
@@ -230,7 +234,7 @@ export const inTerrain = (h: Hive, col: number, row: number, size: number) => (h
 
 export function canPlace(h: Hive, col: number, row: number, size: number, ignoreId?: string): boolean {
   if (col < 0 || row < 0 || col + size > h.cols || row + size > h.rows) return false;
-  if (inForest(h, col, row, size) || inLake(h, col, row, size)) return false;
+  if (inForest(h, col, row, size) || inLandform(h, col, row, size)) return false;
   if (inOther(h, col, row, size)) return false;
   if (inTerrain(h, col, row, size)) return false;
   // On the world grid, the grass reaches past the realm's east and west edges: nothing can go there.
@@ -628,7 +632,43 @@ const PATTERNS: HivePattern[] = [
 
 export function autoLayout(h: Hive, area: Area, what: LayoutWhat = 'all', count?: number, opts: { lane?: boolean } = {}): LayoutResult {
   const res = placeHive(h, area, what, count, opts);
-  return res.ok ? { ...res, hive: strongestByGate(res.hive, new Set(h.pieces)) } : res;
+  if (!res.ok) return res;
+  const before = new Set(h.pieces);
+  const tidy = nearLandform(h, area) ? intoTerritory(res, area, before) : res;
+  return { ...tidy, hive: strongestByGate(tidy.hive, before) };
+}
+
+const nearLandform = (h: Hive, a: Area) => { for (let c = a.col0; c < a.col1; c++) for (let r = a.row0; r < a.row1; r++) if (inLandform(h, c, r, 1)) return true; return false; };
+
+/**
+ * A lake or mountain breaks up the usual block, which can leave castles and the small buildings outside the green. Moves each
+ * of those into a free spot inside it, the one with the most neighbours first, so the hive stays in one piece.
+ */
+function intoTerritory(res: LayoutResult, a: Area, before: ReadonlySet<HivePiece>): LayoutResult {
+  let h = res.hive;
+  const green = new Set<number>(), key = (c: number, r: number) => c * 1000 + r;
+  for (const t of outpostAreas(h)) for (let c = t.col0; c <= t.col1; c++) for (let r = t.row0; r <= t.row1; r++) green.add(key(c, r));
+  const covered = (c: number, r: number, size: number) => { for (let i = 0; i < size; i++) for (let j = 0; j < size; j++) if (!green.has(key(c + i, r + j))) return false; return true; };
+  const out = h.pieces.filter((p) => !before.has(p) && p.size === 2 && p.kind !== 'outpost' && !covered(p.col, p.row, 2));
+  const fort = h.pieces.find((p) => p.kind === 'fort') ?? h.pieces[0];
+  for (const p of out.sort((x, y) => Number(x.kind === 'member') - Number(y.kind === 'member'))) {
+    const taken = new Set<number>();
+    for (const q of h.pieces) if (q !== p) for (let i = 0; i < q.size; i++) for (let j = 0; j < q.size; j++) taken.add(key(q.col + i, q.row + j));
+    let best: { col: number; row: number; n: number; d: number } | null = null;
+    for (const k of green) {
+      const col = Math.floor(k / 1000), row = k % 1000;
+      if (col < a.col0 || row < a.row0 || col + 2 > a.col1 || row + 2 > a.row1 || !covered(col, row, 2)) continue;
+      if (taken.has(k) || taken.has(key(col + 1, row)) || taken.has(key(col, row + 1)) || taken.has(key(col + 1, row + 1)) || !canPlace(h, col, row, 2, p.id)) continue;
+      let n = 0;
+      for (let i = 0; i < 2; i++) n += Number(taken.has(key(col + i, row - 1))) + Number(taken.has(key(col + i, row + 2))) + Number(taken.has(key(col - 1, row + i))) + Number(taken.has(key(col + 2, row + i)));
+      const d = Math.hypot(col - fort!.col, row - fort!.row);
+      if (!best || n > best.n || (n === best.n && d < best.d)) best = { col, row, n, d };
+    }
+    if (!best) continue;
+    const to = best;
+    h = { ...h, pieces: h.pieces.map((q) => (q === p ? { ...q, col: to.col, row: to.row } : q)) };
+  }
+  return { ...res, hive: h, uncovered: h.pieces.filter((p) => !before.has(p) && p.kind === 'member' && !covered(p.col, p.row, 2)).length };
 }
 
 /**
@@ -695,7 +735,7 @@ function placeHive(h: Hive, area: Area, what: LayoutWhat, count: number | undefi
     if (otherAt(h, c, r) || terrainAt(h, c, r)) return false; // another alliance's hive, or terrain
     if (!hasRef) return true;
     const u = c - hc, v = r - hr;
-    if (h.world && LAKES.some((l) => u >= l.u0 && u <= l.u1 && v >= l.v0 && v <= l.v1)) return false;
+    if (h.world && LANDFORMS.some((l) => u >= l.u0 && u <= l.u1 && v >= l.v0 && v <= l.v1)) return false;
     return !(u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to);
   };
   const free = (col: number, row: number, size: number) => {
@@ -1111,7 +1151,7 @@ function placeHive(h: Hive, area: Area, what: LayoutWhat, count: number | undefi
       const sh = low - edge;
       if (sh > 0) {
         const keptT = new Set<number>(); kept.forEach((p) => { for (let c = 0; c < p.size; c++) for (let r = 0; r < p.size; r++) keptT.add(key(p.col + c, p.row + r)); });
-        const ok = out.every((p) => { for (let c = 0; c < p.size; c++) for (let r = 0; r < p.size; r++) { const cc = p.col + c - aw[0] * sh, rr = p.row + r - aw[1] * sh; if (fz(cc, rr) || inLake(h, cc, rr, 1) || otherAt(h, cc, rr) || terrainAt(h, cc, rr) || keptT.has(key(cc, rr)) || cc < a.col0 || rr < a.row0 || cc >= a.col1 || rr >= a.row1) return false; } return true; });
+        const ok = out.every((p) => { for (let c = 0; c < p.size; c++) for (let r = 0; r < p.size; r++) { const cc = p.col + c - aw[0] * sh, rr = p.row + r - aw[1] * sh; if (fz(cc, rr) || inLandform(h, cc, rr, 1) || otherAt(h, cc, rr) || terrainAt(h, cc, rr) || keptT.has(key(cc, rr)) || cc < a.col0 || rr < a.row0 || cc >= a.col1 || rr >= a.row1) return false; } return true; });
         if (ok) for (let i = 0; i < out.length; i++) out[i] = { ...out[i]!, col: out[i]!.col - aw[0] * sh, row: out[i]!.row - aw[1] * sh };
       }
     }

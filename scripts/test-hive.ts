@@ -1,6 +1,6 @@
 /** Hive auto layout: 20 areas round the map (forest sides, corners, open ground) and the rules every layout must keep. */
 import assert from 'node:assert/strict';
-import { autoLayout, newHive, tileOf, inForest, inLake, outpostAreas, gateRing, MAX_OUTPOSTS, type Hive, canPlace, addTerrain, toggleTerrainTile, terrainAt, exportCode, importCode, migrateHive, undoHive } from '../src/lib/hive';
+import { autoLayout, newHive, tileOf, inForest, inLandform, outpostAreas, gateRing, MAX_OUTPOSTS, type Hive, canPlace, addTerrain, toggleTerrainTile, terrainAt, exportCode, importCode, migrateHive, undoHive } from '../src/lib/hive';
 
 let n = 0; const t = (name: string, f: () => void) => { f(); n++; console.log(`ok ${name}`); };
 const w0 = newHive('f'); const hall = tileOf(w0, 267, 533); const hc = Math.round(hall.col), hr = Math.round(hall.row);
@@ -143,21 +143,32 @@ t('auto layout keeps clear of terrain', () => {
   assert.deepEqual(over.map((p) => p.kind), []);
   assert.equal(lay.hive.terrain?.length, 1, 'terrain itself is kept');
 });
-t('the lake: open where the game lets you teleport, water between, and layouts keep off it', () => {
-  const at = (x: number, y: number) => { const p = tileOf(w0, x, y); return inLake(w0, p.col, p.row, 1); };
-  for (const [x, y] of [[240, 498], [239, 499], [238, 500], [237, 501], [245, 499], [246, 504], [245, 505], [244, 506], [243, 507]]) assert.equal(at(x!, y!), false, `${x}:${y} is open`);
-  let wet = 0; for (let c = hc - 60; c < hc + 60; c++) for (let r = hr - 60; r < hr + 60; r++) if (inLake(w0, c, r, 1)) wet++;
-  assert.equal(wet, 25); for (const [x, y] of [[242, 502], [242, 498], [242, 506], [238, 502], [246, 502]]) assert.equal(at(x!, y!), true, `${x}:${y} is water`);
+t('a layout between the two lakes keeps every castle in the green', () => {
+  const w = { ...newHive('w'), members: Array.from({ length: 100 }, (_, i) => `P${i}`) };
+  const m = tileOf(w, 256, 489), c = Math.round(m.col), r = Math.round(m.row);
+  const res = autoLayout(w, { col0: c - 25, row0: r - 25, col1: c + 20, row1: r + 20 }, 'all');
+  assert.equal(res.hive.pieces.filter((p) => p.kind === 'member').length, 100);
+  assert.equal(res.uncovered, 0);
+  assert.ok(res.hive.pieces.every((p) => canPlace(res.hive, p.col, p.row, p.size, p.id)), 'no overlaps');
+});
+
+t('lakes and mountains: open where the game lets you teleport, blocked between, and layouts keep off them', () => {
+  const at = (x: number, y: number) => { const p = tileOf(w0, x, y); return inLandform(w0, p.col, p.row, 1); };
+  for (const [x, y] of [[240, 498], [239, 499], [238, 500], [237, 501], [245, 499], [246, 504], [245, 505], [244, 506], [243, 507],
+    [268, 480], [269, 481], [270, 480], [271, 479], [272, 478], [273, 477], [274, 476], [275, 475], [274, 474], [272, 472], [271, 471], [269, 471], [268, 472], [267, 473], [266, 474], [265, 475], [265, 477],
+    [279, 485], [278, 484], [277, 483], [278, 482], [280, 480], [282, 480], [283, 481], [284, 482], [285, 483], [284, 484], [282, 486], [280, 486], [281, 487]]) assert.equal(at(x!, y!), false, `${x}:${y} is open`);
+  let wet = 0; for (let c = hc - 60; c < hc + 60; c++) for (let r = hr - 60; r < hr + 60; r++) if (inLandform(w0, c, r, 1)) wet++;
+  assert.equal(wet, 54); for (const [x, y] of [[242, 502], [242, 498], [242, 506], [238, 502], [246, 502], [270, 472], [271, 473], [269, 479], [266, 476], [273, 475], [281, 481], [279, 483], [283, 483], [281, 485]]) assert.equal(at(x!, y!), true, `${x}:${y} is blocked`);
   const mid = tileOf(w0, 242, 502);
   assert.equal(canPlace(w0, mid.col, mid.row, 2), false);
-  for (const [dc, dr, k] of [[-20 - S, -25, 100], [-50, -25, 60], [-20 - S, -5, 40], [-20 - S, -45, 100]] as const) {
+  for (const [dc, dr, k] of [[-20 - S, -25, 100], [-50, -25, 60], [-20 - S, -5, 40], [-20 - S, -45, 100], [-50, -52, 100], [-45, -45, 60], [-41, -57, 80]] as const) {
     const h = autoLayout(withMembers(k), box(dc, dr), 'all').hive; const P = h.pieces;
-    assert.ok(P.every((p) => !inLake(h, p.col, p.row, p.size)), 'nothing on the water');
+    assert.ok(P.every((p) => !inLandform(h, p.col, p.row, p.size)), 'nothing on a lake or mountain');
     assert.equal(P.filter((p) => p.kind === 'member').length, k, 'everyone is placed'); ringsInOrder(h, k);
   }
   // A castle saved on the lake before the planner knew about it moves to the shore, and nothing is lost.
   const old = migrateHive(JSON.parse(JSON.stringify({ ...w0, pieces: [{ id: 'a', kind: 'member', col: mid.col, row: mid.row, size: 2, name: 'Wet' }] })));
-  const p = old.pieces.find((x) => x.name === 'Wet')!; assert.ok(p && !inLake(old, p.col, p.row, 2)); assert.equal(old.moved?.length, 1);
+  const p = old.pieces.find((x) => x.name === 'Wet')!; assert.ok(p && !inLandform(old, p.col, p.row, 2)); assert.equal(old.moved?.length, 1);
 });
 t('terrain travels in share codes and backups', () => {
   let h = addTerrain(w0, tbox, 'Mountain')!;
