@@ -707,21 +707,22 @@ export default function HivePlanner() {
     }
     return out;
   };
-  // X:Y on every square on screen, except where a castle or building stands (its name tag shows it). White on forest,
-  // water and mountains, where the squares are outlined too because the grid is drawn underneath them.
+  // X:Y on every square on screen, except under castles and buildings (their name tag shows it). White on forest,
+  // water and mountains, where the squares are outlined too because the grid is drawn underneath them, and white
+  // over the towers that rise in front of the squares behind a building.
   // Drawn in blocks that stay put while the map scrolls, so only the blocks coming into view are new work.
   const showCoords = !!hive.coords && zoom >= COORD_ZOOM;
   const coordBlocks = cached('coords', [showCoords, hive.pieces, hive.ref, hive.yDown, !!hive.flat, !!hall && !hive.dark, A, hive.rows, hive.cols], () => {
-    const hidden = new Set<number>();
+    const hidden = new Set<number>(), behind = new Set<number>();
     if (showCoords) for (const p of hive.pieces) if (p.size > 1) {
       for (let dc = 0; dc < p.size; dc++) for (let dr = 0; dr < p.size; dr++) hidden.add((p.col + dc) * 1000 + p.row + dr);
       // 3D buildings rise over the squares behind them.
       if (!hive.flat) for (let dc = -p.size; dc < p.size; dc++) for (let dr = -p.size; dr < p.size; dr++) {
         const across = Math.abs(dc - dr), up = p.size - 1 - dc - dr; // half-squares sideways and up from the middle of the building
-        if (across < p.size && up > 0 && up <= p.size * (across < 1 ? 2.3 : 1.2)) hidden.add((p.col + dc) * 1000 + p.row + dr);
+        if (across <= p.size && up > 0 && up <= p.size * (across < 1 ? 2.3 : 1.2)) behind.add((p.col + dc) * 1000 + p.row + dr);
       }
     }
-    return { hidden, glyph: digitStrokes((A * 0.25) / 10), made: new Map<string, { open: string; blocked: string; edges: string }>() };
+    return { hidden, behind, glyph: digitStrokes((A * 0.25) / 10), made: new Map<string, { open: string; blocked: string; edges: string }>() };
   });
   const coordBlock = (bx: number, by: number) => {
     const id = `${bx}:${by}`, had = coordBlocks.made.get(id);
@@ -741,7 +742,8 @@ export default function HivePlanner() {
       for (const ch of text) d += coordBlocks.glyph[ch] ?? '';
       if (hall && ((u >= ZONE.forest.from && u <= ZONE.forest.to && v >= ZONE.forest.from && v <= ZONE.forest.to) || LANDFORMS.some((l) => u >= l.u0 && u <= l.u1 && v >= l.v0 && v <= l.v1))) {
         blocked += d; edges += `M${P(c, r)}L${P(c + 1, r)}L${P(c + 1, r + 1)}L${P(c, r + 1)}Z`;
-      } else open += d;
+      } else if (coordBlocks.behind.has(c * 1000 + r)) blocked += d;
+      else open += d;
     }
     const made = { open, blocked, edges };
     coordBlocks.made.set(id, made);
@@ -1106,7 +1108,9 @@ export default function HivePlanner() {
               // 2D: larger tags centred on the tile (the full diamond width is free); 3D: tags at the foot of the building.
               const w = p.size * A * (hive.flat ? 2 : 1.5);
               const xy = coordsOf(hive, p.col, p.row);
-              const fs = Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom * (hive.flat ? (p.kind === 'member' ? 1.35 : 1.1) : 1)));
+              const full = Math.max(6, Math.round((SHORT_LABEL[p.kind] ? 8 : 10) * zoom * (hive.flat ? (p.kind === 'member' ? 1.35 : 1.1) : 1)));
+              // With the coordinates on, 2D names are smaller so they don't cover the numbers beside them.
+              const fs = hive.flat && showCoords ? Math.min(full, Math.max(7, Math.round(A * 0.4))) : full;
               return <PieceTag key={`t${p.id}`} left={cx - w / 2} top={hive.flat ? cy - fs * 0.8 - (zoom >= 0.9 || showCoords ? fs * 0.5 : 0) : cy + p.size * A * 0.12} width={w} fs={fs}
                 label={p.kind === 'member' ? p.name ?? '' : (SHORT_LABEL[p.kind] ?? KIND_LABELS[p.kind]).toUpperCase()} color={p.color ? HIVE_COLOR_HEX[p.color] : null} bold={p.kind !== 'member'}
                 xy={zoom >= 0.9 || showCoords ? `${xy.x}:${xy.y}` : null} />;
