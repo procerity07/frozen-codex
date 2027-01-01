@@ -485,6 +485,13 @@ export function ask(raw: string, c: HelperContext): HelperAnswer {
   const hero = ev ? undefined : heroNamed;
   const day = dayIn(q, c.now);
 
+  // "What is my best march for dens?" is worked out from the player's own heroes, so it isn't an opinion.
+  if (!heroNamed && !ev && has(q, /\b(march|marches|team|lineup|formation)\b/) && has(q, /\bdens?\b/)) {
+    return {
+      title: 'Your best march for dens', lines: ['Upload screenshots of your hero list, or tick the heroes you own, and the app shows your best march for each troop type with tips to make it stronger.'],
+      links: [{ label: 'Best march for dens', href: '/tools/den-march' }, { label: 'March planner', href: '/tools/march' }], found: true,
+    };
+  }
   // Opinions are left to players: no rankings or picks.
   if (has(q, /\btier ?list\b/) || (has(q, /\b(best|strongest|better|worth|meta|overpowered|op|recommend|should i (use|pick|get|build|upgrade|level))\b/) && (heroNamed || has(q, /\b(hero|heroes|lineup|formation|march|team|troop type|infantry|cavalry|archer)\b/)))) {
     return {

@@ -32,6 +32,7 @@ export const GROUPS: ToolGroup[] = [
     { label: 'Manage Hero Roster', sub: 'Add or update many heroes at once, or scan', icon: Users, href: '/tools/roster-setup', keys: 'roster scan screenshot bulk setup' },
     { label: 'Hero Specialty', sub: 'Plan the stone board and see its bonuses', icon: Gem, href: '/tools/specialty' as Href, keys: 'speciality specialty stones board tiles pattern layout calculator fire ice nature light dark troop attack' },
     { label: 'Compare heroes', sub: 'Two heroes side by side, as you own them', icon: Columns2, href: '/tools/compare', keys: 'compare versus vs hero which' },
+    { label: 'Best march for dens', sub: 'Upload your heroes and see your best marches', icon: Swords, href: '/tools/den-march' as Href, keys: 'what is my best march for dens den monster rally march team upload heroes screenshot scan lineup' },
     { label: 'March planner', sub: 'Recommended march from your heroes', icon: Flag, href: '/tools/march', keys: 'march team formation lineup battle' },
     { label: 'Troop training', sub: 'Cost and time to train troops', icon: Dumbbell, href: '/tools/training', keys: 'train troops soldiers resources speed' },
     { label: 'Matchups', sub: 'Troop and element counters', icon: Swords, href: '/heroes?view=Reference' as Href, keys: 'counter troop triangle element' },

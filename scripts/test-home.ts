@@ -120,15 +120,16 @@ t('old saves get defaults; unknown ids dropped; new sections inserted; focus nev
 });
 t('columns and mobile order', () => {
   // Default Home is the shorter one; every section still has a column when switched on.
-  assert.deepEqual(arrange(DEFAULT_LAYOUT).all, ['focus', 'checklist', 'events', 'kingdom', 'tools', 'community']);
+  assert.deepEqual(arrange(DEFAULT_LAYOUT).all, ['denMarch', 'focus', 'checklist', 'events', 'kingdom', 'tools', 'community']);
   const a = arrange({ ...DEFAULT_LAYOUT, hidden: [] });
-  assert.deepEqual(a.all, ['focus', 'checklist', 'events', 'council', 'kingdom', 'tools', 'community', 'realm']);
-  assert.deepEqual(a.main, ['focus', 'events', 'council', 'community']); assert.deepEqual(a.side, ['checklist', 'kingdom', 'tools', 'realm']);
+  assert.deepEqual(a.all, ['denMarch', 'focus', 'checklist', 'events', 'council', 'kingdom', 'tools', 'community', 'realm']);
+  assert.deepEqual(a.main, ['denMarch', 'focus', 'events', 'council', 'community']); assert.deepEqual(a.side, ['checklist', 'kingdom', 'tools', 'realm']);
 });
 t('saved layouts move to the shorter Home once, keeping the player order', () => {
   const l = simplifyLayout({ order: ['tools', 'focus'], hidden: ['community'], collapsed: [] });
   assert.deepEqual(l.hidden.sort(), ['community', 'council', 'realm']); assert.ok(l.collapsed.includes('checklist'));
-  assert.equal(l.order[0], 'tools');
+  // The den march card is new, so it goes first; the player's own order follows.
+  assert.deepEqual(l.order.slice(0, 2), ['denMarch', 'tools']); assert.ok(l.order.indexOf('tools') < l.order.indexOf('focus'));
 });
 t('move and goal ordering', () => {
   assert.deepEqual(move(['a', 'b', 'c'], 'c', -1), ['a', 'c', 'b']); assert.deepEqual(move(['a'], 'a', -1), ['a']);

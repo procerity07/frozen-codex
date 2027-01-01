@@ -2,7 +2,7 @@ import { affordable, trainingCost } from '../src/lib/training';
 import { formatDuration as fmtDur } from '../src/lib/time';
 import { skillsCheckedInGame } from '../src/lib/heroData';
 import { normalizeLegend, outpostAreas } from '../src/lib/hive';
-import { recommendMarch } from '../src/lib/march';
+import { denMarches, marchTips, recommendMarch } from '../src/lib/march';
 import { ascendCosts } from '../src/data/seed/progression';
 import { isRuleLine } from '../src/lib/eventSections';
 import { combineReads, findAnchors, parsePlus, slotRects, SCAN_STEPS } from '../src/lib/equipScan';
@@ -464,6 +464,24 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
   const four = seed.heroes.find((h) => h.rarity === 4 && h.unitType === 'Archer')!;
   const tie = recommendMarch(seed.heroes, { [four.id]: e(4, 100, 3), [five.id]: e(5, 100, 3) }, 'Archer', 'beginner').picks;
   ok(tie[0]?.hero.id === five.id, 'same enhancement: the higher-star hero ranks first');
+  {
+    // Tips: 3★/4★ heroes below +5 that are in the march or would get in at +5; never 5★ heroes or ones already +5.
+    const rt = { [H('Boyd').id]: e(5, 320, 6), [H('Tania').id]: e(5, 300, 3), [H('Ysera').id]: e(4, 200, 4), [H('Christina').id]: e(4, 200, 5), [H('Hannah').id]: e(3, 130, 2), [H('Selantia').id]: e(5, 150, 4) };
+    const tips = marchTips(seed.heroes, rt, 'Cavalry', 'advanced');
+    ok(tips.map((x) => x.hero.name).join() === 'Ysera,Hannah', 'march tips: only the 3★/4★ heroes below +5');
+    const y = tips[0]!, hn = tips[1]!;
+    ok(y.inMarch && y.replaces === null && y.shards === 75 && y.mainFrom === 300 && y.atk.length === 1 && y.atk[0]!.from === 40 && y.atk[0]!.to === 50, 'march tip: +4 → +5 costs 75 shards, troop skill 300% and Cavalry ATK 40% → 50%');
+    ok(!hn.inMarch && hn.replaces?.name === 'Tania' && hn.shards === 160, 'march tip: a hero outside the march names who it replaces');
+    const full = { ...rt, [H('Tania').id]: e(5, 300, 5), [H('Ysera').id]: e(4, 200, 5) };
+    ok(marchTips(seed.heroes, full, 'Cavalry', 'advanced').length === 0, 'march tips: none when the march is already +5');
+    ok(marchTips(seed.heroes, {}, 'Cavalry', 'advanced').length === 0, 'march tips: none without heroes');
+    const over = marchTips(seed.heroes, { ...full, [H('Tania').id]: e(5, 300, 4), [H('Capos').id]: e(4, 100, 5), [H('Hannah').id]: e(3, 71, 4) }, 'Cavalry', 'beginner').find((x) => x.hero.name === 'Hannah');
+    ok(over?.replaces?.name === 'Tania' && over.shards === 75, 'march tip: a 3★ taken to +5 beats a 5★ +4');
+    const den = denMarches(seed.heroes, { ...full, [H('Apan').id]: e(5, 100, 2), [civil.id]: e(5, 300, 8) });
+    ok(den.map((m) => m.type).join() === 'Cavalry,Infantry' && den[0]!.total > den[1]!.total && denMarches(seed.heroes, {}).length === 0, 'den marches: strongest first, only troop types the player has');
+    const pair = marchTips(seed.heroes, { [H('Boyd').id]: e(5, 320, 6), [H('Tania').id]: e(5, 300, 4), [H('Selantia').id]: e(5, 150, 5), [H('Christina').id]: e(4, 200, 5), [H('Ysera').id]: e(4, 132, 3), [H('Hannah').id]: e(3, 71, 2), [H('Sodoma').id]: e(5, 140, 2) }, 'Cavalry', 'beginner');
+    ok(pair.length === 2 && pair.every((x) => !pair.some((y) => y.hero.id === x.replaces?.id)), 'march tips never replace a hero another tip says to raise');
+  }
   const two = seed.heroes.find((h) => h.rarity === 2 && h.unitType === 'Cavalry');
   if (two) { const b = recommendMarch(seed.heroes, { [two.id]: e(2, 100, 5), [H('Boyd').id]: e(5, 100, 4) }, 'Cavalry', 'beginner').picks; ok(b[0]?.hero.name === 'Boyd', 'a 5-star +4 ranks above a 2-star +5'); }
   const same = seed.heroes.filter((h) => h.rarity === 5 && h.unitType === 'Archer').slice(0, 2);

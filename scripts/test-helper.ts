@@ -26,7 +26,7 @@ const expect: [string, RegExp][] = [
   ['gear 17 to 20', /^Gear \+17 to \+20.*84,000/], ['holystone 20 to 25', /estimates/], ['rune 4★ to 5★', /^Rune 4★ to 5★/], ['construction 1 level 5', /^Construction I level 5/], ['T11 camp level', /level 35 camp/],
   ['when should I use bond gifts', /^Bond Gifts: when they score/], ['save stamina?', /^Stamina: when they score/], ['Any gift codes?', /TESTNEW/], ['what beats cavalry', /Archer beats Cavalry/], ['fire vs ice', /Ice beats Fire/],
   ['who is Fiona', /^Fiona.*Fire hero/], ['fiona curio', /^Fiona's curio/], ['how do i get anastacia', /^Where to get Anastasia/], ['daily reset', /00:00 UTC/], ['At which level will Totem be unlocked in Weapon Forge?', /^Lv\. 16/],
-  ['how do i migrate realm', /Realm Migration/], ['new player tips', /New Player/], ['vip levels', /VIP Privileges/], ['hive planner', /^Hive Planner/], ['where do i scan my gear', /Scan equipment/], ['refund', /game's support/], ['hello', /^Ask me about the game/], ['who are you', /not an AI/],
+  ['how do i migrate realm', /Realm Migration/], ['new player tips', /New Player/], ['vip levels', /VIP Privileges/], ['hive planner', /^Hive Planner/], ['what is my best march for dens?', /^Your best march for dens/], ['best team for monster den', /^Your best march for dens/], ['where do i scan my gear', /Scan equipment/], ['refund', /game's support/], ['hello', /^Ask me about the game/], ['who are you', /not an AI/],
 ];
 for (const [q, re] of expect) { const a = all(q); ok(re.test(a), `"${q}" gave: ${a.slice(0, 160)}`); }
 for (const q of STARTERS) ok(go(q).found, `starter "${q}" has no answer`);

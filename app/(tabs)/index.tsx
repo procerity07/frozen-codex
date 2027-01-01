@@ -12,6 +12,7 @@ import { KingdomBanner } from '@/components/home/KingdomBanner';
 import { TodaysFocus } from '@/components/home/TodaysFocus';
 import { DailyBriefing } from '@/components/strategy/DailyBriefing';
 import { useStrategyConfigured } from '@/components/strategy/useStrategy';
+import { DenMarchLink } from '@/components/domain/DenMarchLink';
 import { ActiveEvents } from '@/components/home/ActiveEvents';
 import { ChecklistSection } from '@/components/home/ChecklistSection';
 import { WarCouncil } from '@/components/home/WarCouncil';
@@ -39,6 +40,7 @@ export default function HomeScreen() {
   const strategyOn = useStrategyConfigured();
   const render = (id: HomeSection): ReactElement | null => {
     switch (id) {
+      case 'denMarch': return <DenMarchLink key={id} />;
       case 'focus': return strategyOn ? <DailyBriefing key={id} /> : <TodaysFocus key={id} />;
       case 'events': return <ActiveEvents key={id} />;
       case 'checklist': return <ChecklistSection key={id} />;

@@ -15,7 +15,8 @@
  * - A buff skill only counts once the hero's level has reached its unlock level.
  */
 import type { Hero } from '@/types/game';
-import { clampEntry, enhancementLabel, type RosterEntry } from './roster';
+import { clampEntry, enhancementLabel, shardsBetween, type RosterEntry } from './roster';
+import { currentTier, parseTierText } from './tiers';
 
 export type MarchType = 'Infantry' | 'Cavalry' | 'Archer';
 export type MarchMode = 'beginner' | 'advanced';
@@ -115,8 +116,6 @@ export function recommendMarch(heroes: Hero[], roster: Record<string, RosterEntr
     core.slice(0, 5).forEach((o) => picks.push(pick(o, 'core')));
   }
 
-  const low = picks.filter((p) => p.entry.enhancement < 5 && p.role === 'core');
-  if (low.length) notes.push(`${low.map((p) => p.hero.name).join(', ')} ${low.length === 1 ? 'is' : 'are'} below +5. Reaching +5 raises the troop skill to 500%, the biggest single upgrade.`);
   // Every hero should have all troop skills unlocked: say who needs levels, and for what.
   for (const p of picks) {
     if (!p.locked.length) continue;
@@ -125,4 +124,73 @@ export function recommendMarch(heroes: Hero[], roster: Record<string, RosterEntr
   }
   if (picks.length < 5) notes.push(`Add more ${type} heroes (or a hybrid / Troop ATK hero of another type) to fill all five slots.`);
   return { type, mode, picks, notes };
+}
+
+export interface MarchTip {
+  hero: Hero;
+  entry: RosterEntry;
+  /** Shards from the current enhancement to +5. */
+  shards: number;
+  mainFrom: number;
+  /** ATK skills that help the chosen troop type, now and at +5 (only values the app has). */
+  atk: { skill: string; from: number; to: number }[];
+  /** The hero it would push out of the march; null when it is already in it or fills an empty slot. */
+  replaces: Hero | null;
+  inMarch: boolean;
+}
+
+/**
+ * 3★ and 4★ heroes worth taking to +5 for this march: already in it, or good enough at +5 to get in over a hero below +5.
+ * In order: each tip assumes the ones above it are done, so two tips never fight over the same place.
+ * 5★ and higher heroes are left out because their shards are much harder to get.
+ */
+export function marchTips(heroes: Hero[], roster: Record<string, RosterEntry>, type: MarchType, mode: MarchMode, limit = 3): MarchTip[] {
+  const tips: MarchTip[] = [];
+  let have = roster;
+  while (tips.length < limit) {
+    const best = nextTip(heroes, have, type, mode);
+    if (!best) break;
+    tips.push(best);
+    have = { ...have, [best.hero.id]: { ...best.entry, enhancement: 5 } };
+  }
+  return tips;
+}
+
+/** The tip that adds the most troop skill for each shard (then more stars, then higher level), or null. */
+function nextTip(heroes: Hero[], roster: Record<string, RosterEntry>, type: MarchType, mode: MarchMode): MarchTip | null {
+  const now = recommendMarch(heroes, roster, type, mode).picks;
+  const tips: { tip: MarchTip; gain: number }[] = [];
+  for (const hero of heroes) {
+    if (!roster[hero.id] || !isMilitary(hero) || (hero.rarity !== 3 && hero.rarity !== 4)) continue;
+    const entry = clampEntry(hero, roster[hero.id]);
+    if (entry.enhancement >= 5) continue;
+    const then = recommendMarch(heroes, { ...roster, [hero.id]: { ...entry, enhancement: 5 } }, type, mode).picks;
+    if (!then.some((p) => p.hero.id === hero.id)) continue;
+    const inMarch = now.some((p) => p.hero.id === hero.id);
+    const out = inMarch ? undefined : now.find((p) => !then.some((q) => q.hero.id === p.hero.id));
+    const mainFrom = mainSkillPct(entry.enhancement);
+    const gain = MAIN_SKILL_PCT[5]! - (out ? out.mainPct : inMarch ? mainFrom : 0);
+    if (gain <= 0) continue;
+    const atk = heroBuffs(hero, entry.level).filter((b) => b.unlocked && b.stat === 'ATK' && (b.target === type || b.target === 'Troop')).flatMap((b) => {
+      const grid = parseTierText(hero.marchSkills.find((m) => m.name === b.skill)?.description ?? '');
+      const to = grid ? currentTier(grid, entry.stars, 5) : null;
+      const from = grid ? currentTier(grid, entry.stars, entry.enhancement) : null;
+      return from !== null && to !== null && to > from ? [{ skill: b.skill, from, to }] : [];
+    });
+    tips.push({ tip: { hero, entry, shards: shardsBetween(entry.enhancement, 5), mainFrom, atk, replaces: out?.hero ?? null, inMarch }, gain });
+  }
+  return tips.sort((a, b) => b.gain / b.tip.shards - a.gain / a.tip.shards || b.tip.entry.stars - a.tip.entry.stars || b.tip.entry.level - a.tip.entry.level)[0]?.tip ?? null;
+}
+
+export interface RankedMarch { type: MarchType; total: number }
+/**
+ * The troop types the player has heroes for, strongest hybrid march first: most added-up troop skill, then stars.
+ * Monster Dens only activate four troop skills of one type, so the hybrid formation is the one for dens.
+ */
+export function denMarches(heroes: Hero[], roster: Record<string, RosterEntry>): RankedMarch[] {
+  return MARCH_TYPES.map((type) => ({ type, picks: recommendMarch(heroes, roster, type, 'advanced').picks }))
+    .filter((m) => m.picks.some((p) => p.role === 'core'))
+    .map((m) => ({ type: m.type, total: m.picks.reduce((t, p) => t + p.mainPct, 0), stars: m.picks.reduce((t, p) => t + p.entry.stars, 0) }))
+    .sort((a, b) => b.total - a.total || b.stars - a.stars)
+    .map(({ type, total }) => ({ type, total }));
 }

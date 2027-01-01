@@ -2,15 +2,15 @@
  * Home layout preferences (stored per player profile). Older saves have none and get the defaults, so existing
  * players see the new Home without any setup. Unknown or removed section ids are dropped when read.
  */
-export type HomeSection = 'focus' | 'events' | 'checklist' | 'council' | 'kingdom' | 'tools' | 'community' | 'realm';
-export const HOME_SECTIONS: readonly HomeSection[] = ['focus', 'checklist', 'events', 'council', 'kingdom', 'tools', 'community', 'realm'];
+export type HomeSection = 'denMarch' | 'focus' | 'events' | 'checklist' | 'council' | 'kingdom' | 'tools' | 'community' | 'realm';
+export const HOME_SECTIONS: readonly HomeSection[] = ['denMarch', 'focus', 'checklist', 'events', 'council', 'kingdom', 'tools', 'community', 'realm'];
 export const SECTION_LABEL: Record<HomeSection, string> = {
-  focus: "Today's Focus", events: 'Active Events', checklist: 'Daily Checklist', council: 'The War Council', kingdom: 'My Kingdom', tools: 'My Tools', community: 'Build the Codex', realm: 'Realm information',
+  denMarch: 'Best march for dens', focus: "Today's Focus", events: 'Active Events', checklist: 'Daily Checklist', council: 'The War Council', kingdom: 'My Kingdom', tools: 'My Tools', community: 'Build the Codex', realm: 'Realm information',
 };
 /** Today's Focus is the core of Home and cannot be hidden; every other section can. */
 export const REQUIRED: readonly HomeSection[] = ['focus'];
 /** Desktop: main column (8/12) and secondary column (4/12). */
-export const MAIN: readonly HomeSection[] = ['focus', 'events', 'council', 'community'];
+export const MAIN: readonly HomeSection[] = ['denMarch', 'focus', 'events', 'council', 'community'];
 
 export interface HomeLayout {
   order: string[]; hidden: string[]; collapsed: string[]; compactShortcuts: boolean;
