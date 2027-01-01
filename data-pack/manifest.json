@@ -1,6 +1,6 @@
 {
-  "version": 239,
-  "publishedAt": "2026-12-31T20:10:19.977Z",
+  "version": 241,
+  "publishedAt": "2027-01-01T10:46:26.739Z",
   "packs": {
     "heroes": [
       {
@@ -10398,7 +10398,7 @@
           "Day 7 Path of Eternity (build / research / training speedup)"
         ],
         "id": "ace-lord",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -10521,7 +10521,7 @@
           }
         ],
         "id": "arms-race",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -10572,7 +10572,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -10624,7 +10624,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -10675,7 +10675,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -10726,7 +10726,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -10777,7 +10777,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -10829,7 +10829,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -10868,7 +10868,7 @@
           "Personal Rank rewards (Curio scroll cards, plus 10K Hero EXP potions and 60m speedups): #1 30 · #2 25 · #3 20 · Top 1% 15 · Top 2% 12 · Top 5% 10 · Top 10% 8 · Top 30% 6 · Top 50% 4 · Top 75% 3 · Last 25% 2"
         ],
         "id": "curio-event",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -10919,7 +10919,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -10946,7 +10946,7 @@
           "The phase and rank tables for this event are not recorded yet. A screenshot would fill them in."
         ],
         "id": "dragon-crystal",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -10972,7 +10972,7 @@
           "The phase and rank tables for this event are not recorded yet. A screenshot would fill them in."
         ],
         "id": "royal-treasure",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11013,7 +11013,7 @@
           "The wiki Royal Arms Race page says Thu–Sun; its Events grid shows Thursday only."
         ],
         "id": "royal-arms-race",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11060,7 +11060,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11116,7 +11116,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11157,7 +11157,7 @@
           }
         ],
         "id": "army-expansion",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11200,7 +11200,7 @@
           "Elemental Seal III rank (top 50 of the realm; Diamond chests, 5,000 Dragon EXP, Dragon Military and Civil Pts): No.1 6 Chests, 40 EXP 5K, 50 Military 2K, 50 Civil 2K · No.2 5 Chests, 32 EXP 5K, 40 Military 2K, 40 Civil 2K · No.3 4 Chests, 24 EXP 5K, 30 Military 2K, 30 Civil 2K · No.4–10 3 Chests, 16 EXP 5K, 80 Military 500, 80 Civil 500 · No.11–20 2 Chests, 12 EXP 5K, 60 Military 500, 60 Civil 500 · No.21–50 1 Chests, 8 EXP 5K, 40 Military 500, 40 Civil 500"
         ],
         "id": "elemental-seal-i-ii-iii",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11237,7 +11237,7 @@
           "Rank rewards: No.1 150x 1,000-EXP Potion, 50x 100K Lord EXP, 3 Deluxe Recruit Tickets · No.2 100, 40, 2 Deluxe · No.3 75, 30, 1 Deluxe · No.4–10 50, 25x 100K Lord EXP, 2 Regal Recruit Tickets · No.11–20 35, 200x 10K Lord EXP, 1 Regal · No.21–50 20, 150x 10K Lord EXP, 1 Basic Recruit Ticket."
         ],
         "id": "lich-attack",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11274,7 +11274,7 @@
           "Phase 7 (180) is out of reach on free daily quests alone: it needs daily quest points that come from spending (packs)."
         ],
         "id": "personal-activity",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11315,7 +11315,7 @@
           }
         ],
         "id": "gather-resources",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11357,7 +11357,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11466,7 +11466,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11506,7 +11506,7 @@
           "Alliance Fortress Boss defence at the end. If your alliance wins, everyone defending the Fortress gets extra rewards."
         ],
         "id": "undead-scourge",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11555,7 +11555,7 @@
           "Time Coins are spent in the Time Shop."
         ],
         "id": "oblivion-war",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11598,7 +11598,7 @@
           "Personal ranking: top 100 members. Alliance ranking: top 50 in the local Battle Division."
         ],
         "id": "strike-out",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11633,7 +11633,7 @@
           "Runs every other Saturday, always in Arms Race week (the same week as Realm Expedition)."
         ],
         "id": "fort-contest",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11696,7 +11696,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11740,7 +11740,7 @@
           "Loop chest: 25 Small Resources Chests + 25 Adv. Material Chests every 250 points after 4,000."
         ],
         "id": "resource-supply",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11769,7 +11769,7 @@
           "How often it returns, its rules and rewards are not recorded yet."
         ],
         "id": "holystone-upgrades",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11812,7 +11812,7 @@
           "Loop chest: 2 Hero Covenant Chests every 250 points after 4,000. A Hero Covenant Chest lets you pick a 5★ hero shard (Mythic Hero Covenant III, Legendary Hero Covenant IV or VI)."
         ],
         "id": "hero-upgrades",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11855,7 +11855,7 @@
           "Loop chest: 3 Wishing Candles every 250 points after 4,000."
         ],
         "id": "improve-draconic-stone",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -11897,7 +11897,7 @@
           "Every challenge quest also gives 10 Small Resources Chests."
         ],
         "id": "gear-enhancement",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12051,7 +12051,7 @@
           }
         ],
         "id": "alliance-trial",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12091,7 +12091,7 @@
           "To join: Alliance page, then Alliance Event, then Alliance Party."
         ],
         "id": "alliance-party",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12153,7 +12153,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12207,7 +12207,7 @@
           "Points (current difficulty, in-game): outer-ring outposts (Forest of Life, Mushroom Jungle, Origin Outpost, Boneyard) give 2,880,000 Alliance and 2,880,000 Personal points each; inner-ring outposts (Gold Plains, Amethyst Pit, Lionheart Fort, Demon Sealing Altar, Ancient Ruins, Dawnlight Harbor, Demonlord Cave, Obsidian Fortress) have stronger enemies and give 3,456,000 Alliance and 3,456,000 Personal points each; the Evil Dragon King Castle has extremely strong enemies and gives 1,088,640 Alliance points and unlimited Personal points."
         ],
         "id": "shadow-expedition",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12232,7 +12232,7 @@
           "Deploy dragons to nodes; brackets resolve automatically."
         ],
         "id": "dragon-arena-clash",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "12:00",
@@ -12287,7 +12287,7 @@
           "Trophies when your Realm is successfully invaded (whatever else you capture): Bronze +250, Silver −150, Gold −250, Platinum −300, Diamond −400, Legend −500."
         ],
         "id": "conquest-of-lords",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "10:00",
@@ -12335,7 +12335,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12384,7 +12384,7 @@
           "Rank rewards: No.1: avatar frame, 10 5★ Omni Hero Shards, 50 Small Resources Chests, 200 + 200 Dragon 500-pt items · No.2: avatar frame, 7 shards, 30 chests, 150 + 150 Dragon items · No.3: avatar frame, 5 shards, 20 chests, 100 + 100 Dragon items · No.4–10: avatar frame, 4 shards, 15 chests, 60 + 60 Dragon items · No.11–20: 3 red hero cards, 10 chests, 50 + 50 Dragon items · No.21–40: 2 red hero cards, 5 chests, 40 + 40 Dragon items · No.41–80: 1 red hero card, 3 chests, 20 + 20 Dragon items"
         ],
         "id": "scorching-front",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12435,7 +12435,7 @@
           "Legendary Medal in total: 340 Lexis shards, a 4★ cloak item, chests and essences, with more EXP potions and skill books straight away."
         ],
         "id": "evernight-frost-crown",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12474,7 +12474,7 @@
           "Rewards include Frost Crown Shards for the Evernight Frost Crown pass."
         ],
         "id": "frostcrown-trial",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12512,7 +12512,7 @@
           "Winter Beast Fang: earned by taking part; spent in the Frost Whisper Market. The item said it expires 12 Dec 2026 23:59:59."
         ],
         "id": "rally-to-the-snow-realm",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12572,7 +12572,7 @@
           }
         ],
         "id": "frost-whisper-market",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12610,7 +12610,7 @@
           "Rewards include Chat Background Everwinter Sanctuary, Chat Bubble Everwinter Frostcrown and the permanent Castle Skin Everwinter Sanctuary."
         ],
         "id": "icebound-court",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12643,7 +12643,7 @@
           "Rules and rewards are not recorded yet."
         ],
         "id": "snowbrew-journey",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12719,7 +12719,7 @@
           }
         ],
         "id": "monthly-trial-sacred-awakening",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12754,7 +12754,7 @@
           "Gear enhancement on Arms Race Day 3 counts for both."
         ],
         "id": "festival-enhance-gear",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12794,7 +12794,7 @@
           "Chances: 1 tier unlocked: T1 100% · 2 tiers: T1 71.4%, T2 28.6% · 3 tiers: T1 67.1%, T2 26.9%, T3 6% · 4 tiers: T1 66.81%, T2 26.79%, T3 6%, T4 0.4%"
         ],
         "id": "secret-treasure-cabin",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12836,7 +12836,7 @@
           "New 6★ citadel skin this round: Honeyvine Citadel."
         ],
         "id": "gingerbread-secret-recipe",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12875,7 +12875,7 @@
           "Shop: 5,000 recipes + 500 globes Honeyvine Citadel skin, 6★ (1) · 10 recipes + 1 globe Christmas Chest (2,000) · 250 recipes + 25 globes 3★ crystal (3) · 200 recipes + 20 globes chest (3) · 20 recipes Candelabra for Secret Treasure Cabin (200) · 3,000 recipes 6★ citadel skin (1) · 10 recipes Christmas Chest Key (10) · 1,000 recipes chest (3) · 5 recipes EXP book (20) · 20 recipes hero card (10) · 10 recipes red hero card (10) · 25 recipes gem chest (100) · 25 recipes 5★ gem chest (100) · 25 recipes red-star gem chest (100) · 20 recipes red-star cube (50) · 5 recipes 60m speedup (15) · 2 recipes Gold Dragon Statue (unlimited) · 1 globe 10 Christmas Recipes (unlimited)"
         ],
         "id": "christmas-reindeer-shop",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -12988,7 +12988,7 @@
           }
         ],
         "id": "alliance-conquest",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13021,7 +13021,7 @@
           "Alliance help button available."
         ],
         "id": "sophias-test",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13069,7 +13069,7 @@
           "Choice chests: Energy Crystal Choice Chest = 2 Gear, Rune, Totem or Holystone Energy Crystals · Ascension Choice Chest = 10 Energy Spinels of one type · Enhancement Choice Chest = 100 1★ essence of one type · Arcane Crystal Core Choice Chest = 1 Gear, Runic, Totemic or Holystone Arcane Core · Adv. Material Chest = 10 Ancient Tomes, 10 Inscriptions, 10 Document Fragments or 1 Gold Statue"
         ],
         "id": "lucky-flip",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13113,7 +13113,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13162,7 +13162,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13223,7 +13223,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13281,7 +13281,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13344,7 +13344,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13403,11 +13403,11 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
-        "durationHours": 72,
+        "durationHours": 24,
         "featuredHeroes": [],
         "currencies": [
           "Arcane Puzzle tools"
@@ -13423,16 +13423,12 @@
         "confidence": "community",
         "name": "Arcane Puzzle",
         "category": "Mini-Game",
-        "cadence": "Runs alongside Timeless Heroes Recruitment, ending Monday (seen in both week types)",
-        "cycleWeek": "Both",
-        "days": [
-          "Fri",
-          "Sat",
-          "Sun"
-        ],
-        "summary": "Puzzle board alongside Timeless Heroes Recruitment (Christmas tiles in December).",
+        "cadence": "Random (some weekends, not every week)",
+        "cycleWeek": "Random",
+        "days": [],
+        "summary": "Match-3 puzzle board that gives Timeless Heroes Recruitment Scrolls (Christmas tiles in December).",
         "rules": [
-          "Seen in the Festival Event tab on 4 Dec 2026 (Arms Race week), ending 7 Dec 00:00 UTC; also seen in Ace Lord week.",
+          "Seen in the Festival Event tab on 4 Dec 2026 (Arms Race week), ending 7 Dec 00:00 UTC; also seen in Ace Lord week. Not running on Friday 1 Jan 2027, so check the Festival Event tab.",
           "How it works (in-game): tap cards to put them in the slots below; 3 matching cards in the slots clear. Clear every card to beat the level; if the slots fill up, you fail.",
           "Three tools: Discard moves the first 3 cards in the slots to a discard area (up to 4 stacks); Withdraw returns the last card you placed; Refresh shuffles every card on the field. Tools do not expire.",
           "Attempts: up to 10; one comes back every 30 minutes.",
@@ -13441,7 +13437,7 @@
           "Special items: L10 Avatar Frame Selection Card: pick Set Sail, Arctic Crystal or Brew Miracle (permanent) or a 5,000-Diamond chest · L13 Nameplate Selection Card: pick Winter Rose, Consecrated Frost or Christmas Warmth (1★, permanent) or a 5,000-Diamond chest · L15 Basic Ambience Selection Card: pick Early Winter Snow, Flame Chalice or Knight’s Rose Sonnet (3★, permanent) or a 15,000-Diamond chest · L17 Ranger’s Snowboots, a 3★ treasure (Lv. 3: Archer HP +15%; full set Troop ATK, DEF and HP +75%) · L20 Basic March Selection Card: pick Tundra Giant Wolf, Master Brewer or Sharpclaw Dragon (3★, permanent) or a 15,000-Diamond chest"
         ],
         "id": "arcane-puzzle",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13476,7 +13472,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13514,7 +13510,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13552,7 +13548,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13607,11 +13603,11 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
-        "durationHours": 96,
+        "durationHours": 24,
         "featuredHeroes": [
           "fiona",
           "tania",
@@ -13641,19 +13637,14 @@
         "confidence": "community",
         "name": "Timeless Heroes Limited Recruitment",
         "category": "Recruitment & Seasonal",
-        "cadence": "Recurring, ends around the start of the week (seen in both week types)",
-        "cycleWeek": "Both",
-        "days": [
-          "Fri",
-          "Sat",
-          "Sun",
-          "Mon"
-        ],
+        "cadence": "Random (not every week; runs seen so far ended around Monday)",
+        "cycleWeek": "Random",
+        "days": [],
         "summary": "Recruitment for 5★ heroes with Timeless Scrolls. Four hero pools take turns.",
         "rules": [
           "In-game Event Center, Monday 7 Dec 2026 about 21:42 UTC: Time Left 02:17:41, so this run ends Tuesday 8 Dec 00:00 UTC (end of Monday).",
           "In-game Event Center, Monday 21 Dec 2026 (Ace Lord week): Time Left 08:05:33, so this run ends Tuesday 22 Dec 00:00 UTC (end of Monday).",
-          "In-game: seen ending Monday in Ace Lord week (23 Nov 2026) and Arms Race week (ends 7 Dec 2026 00:00 UTC, shown on Friday with 2d 23h left).",
+          "In-game: seen ending Monday in Ace Lord week (23 Nov 2026) and Arms Race week (ends 7 Dec 2026 00:00 UTC, shown on Friday with 2d 23h left). Not running on Friday 1 Jan 2027, so check the in-game Events list.",
           "Timeless Scrolls do NOT expire. They come from Tundra Ruins and Arcane Puzzle.",
           "If you recruit a hero you already own, you get their shards instead.",
           "These recruits do not give recruitment points."
@@ -13689,7 +13680,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13725,7 +13716,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13776,7 +13767,7 @@
           }
         ],
         "id": "recruit-trial-monthly-trial",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13832,7 +13823,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13906,7 +13897,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13954,7 +13945,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -13982,7 +13973,7 @@
           "2026 so far: Valentines Day 9–15 Feb, Chinese New Year 16–22 Feb, Cherry Blossom Festival 23–29 Mar, Spring’s Flourishing Festival 30 Mar–5 Apr, Early Summer Dreamscape 25–30 May, Ocean Festival 15–21 Jun, Football Cup 6–12 Jul, Festive Moment 31 Aug–6 Sep, Masquerade Ball 14–20 Sep, Trick or treat 26 Oct–1 Nov, Season of Gratitude 23–29 Nov, Christmas Carnival 21–27 Dec."
         ],
         "id": "seasonal-combination-events",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -14078,7 +14069,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -14161,7 +14152,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -14214,7 +14205,7 @@
             ]
           }
         ],
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -14248,7 +14239,7 @@
           "The last step is usually 3,000,000, and 1,500,000 in the short Monday to Thursday runs."
         ],
         "id": "top-up-rewards",
-        "revision": 107
+        "revision": 108
       },
       {
         "startUtc": "00:00",
@@ -14275,7 +14266,7 @@
           "Winning bids in September 2026 went from 1,070,000 to 3,800,000."
         ],
         "id": "auction-frenzy",
-        "revision": 107
+        "revision": 108
       }
     ],
     "giftCodes": [
@@ -18151,7 +18142,6 @@
       "alliance-showdown.recurrence",
       "alliance-trial.recurrence",
       "ancient-prologue-arms-race.recurrence",
-      "arcane-puzzle.recurrence",
       "arms-race.recurrence",
       "armsRace.day1.points",
       "armsRace.day2.points",
@@ -18627,7 +18617,6 @@
       "snowbrew-journey.recurrence",
       "sophias-test.recurrence",
       "strike-out.recurrence",
-      "timeless-heroes-limited-recruitment.recurrence",
       "top-up-rewards.recurrence",
       "totem.enhance.10.essence",
       "totem.enhance.11.essence",
