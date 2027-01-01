@@ -1,6 +1,6 @@
 {
-  "version": 241,
-  "publishedAt": "2027-01-01T10:46:26.739Z",
+  "version": 242,
+  "publishedAt": "2027-01-01T10:53:55.404Z",
   "packs": {
     "heroes": [
       {
@@ -17882,16 +17882,16 @@
         ]
       },
       {
-        "id": "enhance-holystone-21-25",
+        "id": "enhance-holystone-21-22",
         "category": "Equipment",
         "activity": "equipment",
-        "title": "Holystone Enhance +20 → +21 to +24 → +25",
+        "title": "Holystone Enhance +20 → +21 and +21 → +22",
         "status": "verify",
         "priority": 1,
-        "detail": "The 1★ Holystone Essence needed for each step, +20 → +21 to +24 → +25, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +21 21,500 · +22 24,300 · +23 27,400 · +24 30,900 · +25 34,800.",
+        "detail": "The 1★ Holystone Essence needed for each step, +20 → +21 and +21 → +22, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +21 22,200 · +22 25,800.",
         "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Holystone → tap a piece at +20 to +24 → Enhance.",
+        "where": "Lord Info → Holystone → tap a piece at +20 to +21 → Enhance.",
         "capture": [
           "The piece's name and star rating",
           "The current and next Enhance level (for example +15 → +16)",
@@ -17907,7 +17907,7 @@
         "match": {
           "equipKind": "holystone",
           "equipLevelMin": 20,
-          "equipLevelMax": 24
+          "equipLevelMax": 21
         },
         "legacyIds": [
           "enhance-holystone"
@@ -17915,23 +17915,20 @@
         "added": "2026-12-21",
         "dataKeys": [
           "holystone.enhance.21.essence",
-          "holystone.enhance.22.essence",
-          "holystone.enhance.23.essence",
-          "holystone.enhance.24.essence",
-          "holystone.enhance.25.essence"
+          "holystone.enhance.22.essence"
         ]
       },
       {
-        "id": "enhance-holystone-26-30",
+        "id": "enhance-holystone-25-29",
         "category": "Equipment",
         "activity": "equipment",
-        "title": "Holystone Enhance +25 → +26 to +29 → +30",
+        "title": "Holystone Enhance +24 → +25 to +28 → +29",
         "status": "verify",
-        "priority": 2,
-        "detail": "The 1★ Holystone Essence needed for each step, +25 → +26 to +29 → +30, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +26 39,200 · +27 44,200 · +28 49,800 · +29 56,200 · +30 63,300.",
+        "priority": 1,
+        "detail": "The 1★ Holystone Essence needed for each step, +24 → +25 to +28 → +29, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +25 39,000 · +26 43,600 · +27 48,600 · +28 54,200 · +29 60,500.",
         "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Holystone → tap a piece at +25 to +29 → Enhance.",
+        "where": "Lord Info → Holystone → tap a piece at +24 to +28 → Enhance.",
         "capture": [
           "The piece's name and star rating",
           "The current and next Enhance level (for example +15 → +16)",
@@ -17946,32 +17943,32 @@
         ],
         "match": {
           "equipKind": "holystone",
-          "equipLevelMin": 25,
-          "equipLevelMax": 29
+          "equipLevelMin": 24,
+          "equipLevelMax": 28
         },
         "legacyIds": [
           "enhance-holystone"
         ],
         "added": "2026-12-21",
         "dataKeys": [
+          "holystone.enhance.25.essence",
           "holystone.enhance.26.essence",
           "holystone.enhance.27.essence",
           "holystone.enhance.28.essence",
-          "holystone.enhance.29.essence",
-          "holystone.enhance.30.essence"
+          "holystone.enhance.29.essence"
         ]
       },
       {
-        "id": "enhance-holystone-31-35",
+        "id": "enhance-holystone-30-34",
         "category": "Equipment",
         "activity": "equipment",
-        "title": "Holystone Enhance +30 → +31 to +34 → +35",
+        "title": "Holystone Enhance +29 → +30 to +33 → +34",
         "status": "verify",
         "priority": 2,
-        "detail": "The 1★ Holystone Essence needed for each step, +30 → +31 to +34 → +35, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +31 71,400 · +32 80,500 · +33 90,700 · +34 102,300 · +35 115,300.",
+        "detail": "The 1★ Holystone Essence needed for each step, +29 → +30 to +33 → +34, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +30 67,500 · +31 75,200 · +32 83,900 · +33 93,600 · +34 104,500.",
         "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Holystone → tap a piece at +30 to +34 → Enhance.",
+        "where": "Lord Info → Holystone → tap a piece at +29 to +33 → Enhance.",
         "capture": [
           "The piece's name and star rating",
           "The current and next Enhance level (for example +15 → +16)",
@@ -17986,7 +17983,47 @@
         ],
         "match": {
           "equipKind": "holystone",
-          "equipLevelMin": 30,
+          "equipLevelMin": 29,
+          "equipLevelMax": 33
+        },
+        "legacyIds": [
+          "enhance-holystone"
+        ],
+        "added": "2026-12-21",
+        "dataKeys": [
+          "holystone.enhance.30.essence",
+          "holystone.enhance.31.essence",
+          "holystone.enhance.32.essence",
+          "holystone.enhance.33.essence",
+          "holystone.enhance.34.essence"
+        ]
+      },
+      {
+        "id": "enhance-holystone-35",
+        "category": "Equipment",
+        "activity": "equipment",
+        "title": "Holystone Enhance +34 → +35",
+        "status": "verify",
+        "priority": 3,
+        "detail": "The 1★ Holystone Essence needed for this step is estimated. A screenshot of it helps.",
+        "evidence": "Estimated 1★ Essence: +35 116,500.",
+        "why": "Replaces estimates in the Holystone upgrade costs and the Royal Armoury totals.",
+        "where": "Lord Info → Holystone → tap a piece at +34 → Enhance.",
+        "capture": [
+          "The piece's name and star rating",
+          "The current and next Enhance level (for example +15 → +16)",
+          "The whole Enhance bar with the points needed (for example 0 / 82,000). The bar counts points: 10 per 1★ Essence",
+          "Any other material shown and its amount"
+        ],
+        "shots": "One screenshot per level.",
+        "noSpend": true,
+        "records": [
+          "holystone",
+          "enhance:holystone"
+        ],
+        "match": {
+          "equipKind": "holystone",
+          "equipLevelMin": 34,
           "equipLevelMax": 34
         },
         "legacyIds": [
@@ -17994,10 +18031,6 @@
         ],
         "added": "2026-12-21",
         "dataKeys": [
-          "holystone.enhance.31.essence",
-          "holystone.enhance.32.essence",
-          "holystone.enhance.33.essence",
-          "holystone.enhance.34.essence",
           "holystone.enhance.35.essence"
         ]
       },
@@ -18540,6 +18573,8 @@
       "holystone.enhance.19.essence",
       "holystone.enhance.2.essence",
       "holystone.enhance.20.essence",
+      "holystone.enhance.23.essence",
+      "holystone.enhance.24.essence",
       "holystone.enhance.3.essence",
       "holystone.enhance.36.essence",
       "holystone.enhance.39.essence",
