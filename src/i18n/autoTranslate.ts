@@ -6,6 +6,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
+import { fillTimes, keepsTimes, maskTimes } from './clock';
 
 interface MlTranslateNative {
   deviceLanguage(): string;
@@ -101,7 +102,8 @@ export async function configureTranslation(mode: TranslateMode, wifiOnly = false
   emit();
   try {
     const saved = await AsyncStorage.getItem(cacheKey(want));
-    if (saved) cache = new Map(Object.entries(JSON.parse(saved) as Record<string, string>));
+    // Older versions saved one entry per second of every countdown; those are dropped here.
+    if (saved) cache = new Map(Object.entries(JSON.parse(saved) as Record<string, string>).filter(([k]) => maskTimes(k).key === k));
     await native.ensureModel(want, wifiOnly);
     if (gen !== generation) return;
     status = 'ready';
@@ -126,9 +128,10 @@ export function shouldTranslate(text: string): boolean {
 /** Returns the translation if it is known; otherwise queues it and returns null. */
 export function lookup(text: string): string | null {
   if (status !== 'ready' || !target) return null;
-  const hit = cache.get(text);
-  if (hit != null) return hit;
-  pending.add(text);
+  const { key, times } = maskTimes(text);
+  const hit = cache.get(key);
+  if (hit != null) return fillTimes(hit, times);
+  pending.add(key);
   if (!flushTimer) flushTimer = setTimeout(flush, 60);
   return null;
 }
@@ -143,7 +146,10 @@ async function flush() {
   try {
     const out = await native.translate(batch.map(shield), tag);
     if (gen !== generation) return;
-    batch.forEach((b, i) => cache.set(b, unshield(out[i] ?? b)));
+    batch.forEach((b, i) => {
+      const t = unshield(out[i] ?? b);
+      cache.set(b, keepsTimes(t, maskTimes(b).times.length) ? t : b);
+    });
     scheduleSave(tag);
     emit();
   } catch {

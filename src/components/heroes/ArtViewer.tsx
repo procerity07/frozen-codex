@@ -18,8 +18,6 @@ import { Image } from 'expo-image';
 import { Asset } from 'expo-asset';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { ChevronLeft, ChevronRight, Expand, GalleryHorizontalEnd, Heart, Info, Maximize, Minimize, Pause, Play, RotateCcw, Shuffle, X, ZoomIn, ZoomOut } from 'lucide-react-native';
 import type { Hero } from '@/types/game';
@@ -28,6 +26,7 @@ import { ART_H, ART_W, SHOWCASE_INTERVALS, TRANSPARENCY, fitArt, resolveArt, shu
 import { DEFAULT_ART_PREFS } from '@/lib/artPrefs';
 import { palette, rarityColors, rarityLabels, tint } from '@/theme';
 import { HERO_TABLES } from '@/components/heroes/heroTables';
+import { ArtStage, type ArtStageHandle } from '@/components/heroes/ArtStage';
 
 /** A stable empty list: a selector must not return a new array on every call. */
 const NO_ITEMS: string[] = [];
@@ -36,7 +35,6 @@ const TABLES = HERO_TABLES;
 const BG = '#05080F';
 const GOLD = '#D9B45A';
 const IVORY = '#F3EBDD';
-const MAX_ZOOM = 4;
 const ZOOMBAR_H = 52;
 const isWeb = Platform.OS === 'web';
 
@@ -129,15 +127,11 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
   useEffect(() => { setShow((s) => (s.on ? { ...s, on: false } : s)); }, [scope]);
 
   // ---------------------------------------------------------------- zoom and pan
-  const scale = useSharedValue(1), saved = useSharedValue(1), tx = useSharedValue(0), ty = useSharedValue(0), stx = useSharedValue(0), sty = useSharedValue(0);
+  const artStage = useRef<ArtStageHandle>(null);
   const [zoomed, setZoomed] = useState(false);
-  const setZoom = useCallback((z: number) => {
-    const v = Math.min(MAX_ZOOM, Math.max(1, z));
-    scale.value = withTiming(v, { duration: reduced ? 0 : 180 }); saved.value = v;
-    if (v === 1) { tx.value = withTiming(0, { duration: reduced ? 0 : 180 }); ty.value = withTiming(0, { duration: reduced ? 0 : 180 }); stx.value = 0; sty.value = 0; }
-    setZoomed(v > 1);
-  }, [reduced]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { scale.value = 1; saved.value = 1; tx.value = 0; ty.value = 0; stx.value = 0; sty.value = 0; setZoomed(false); }, [hero?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const zoomBy = useCallback((d: number) => artStage.current?.zoomBy(d), []);
+  const resetZoom = () => artStage.current?.reset();
+  useEffect(() => { setZoomed(false); }, [hero?.id]);
 
   // ---------------------------------------------------------------- close, history, focus, scroll lock
   const closing = useRef(false);
@@ -177,14 +171,14 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
       // Escape reaches the Modal's onRequestClose (react-native-web handles it there).
       if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
-      else if (e.key === '+' || e.key === '=') setZoom(saved.value + 0.5);
-      else if (e.key === '-') setZoom(saved.value - 0.5);
-      else if (e.key === '0') setZoom(1);
+      else if (e.key === '+' || e.key === '=') zoomBy(0.5);
+      else if (e.key === '-') zoomBy(-0.5);
+      else if (e.key === '0') resetZoom();
       else if (e.key === ' ' && show.on && (e.target as HTMLElement)?.getAttribute?.('role') !== 'button') { e.preventDefault(); setShow((s) => ({ ...s, paused: !s.paused })); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, close, info, setZoom, show.on]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [go, close, info, zoomBy, show.on]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------------------------------------------------------------- fullscreen (web, when supported)
   const fsSupported = isWeb && typeof document !== 'undefined' && !!document.fullscreenEnabled;
@@ -218,40 +212,16 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
   // ---------------------------------------------------------------- gestures
   const onSwipe = useCallback((intent: ReturnType<typeof swipeIntent>) => { if (intent === 'next') go(1); else if (intent === 'prev') go(-1); else if (intent === 'close') close(); }, [go, close]);
   const toggleUi = useCallback(() => setUi((v) => !v), []);
-  const syncZoom = useCallback((v: number) => setZoomed(v > 1.01), []);
-  const pinch = Gesture.Pinch()
-    .onUpdate((e) => { scale.value = Math.min(MAX_ZOOM, Math.max(1, saved.value * e.scale)); })
-    .onEnd(() => { saved.value = scale.value; if (scale.value <= 1.01) { scale.value = withTiming(1); tx.value = withTiming(0); ty.value = withTiming(0); stx.value = 0; sty.value = 0; } runOnJS(syncZoom)(scale.value); });
-  const pan = Gesture.Pan().minDistance(8)
-    .onUpdate((e) => {
-      if (saved.value > 1.01) {
-        const mx = (box.width * (scale.value - 1)) / 2, my = (box.height * (scale.value - 1)) / 2;
-        tx.value = Math.min(mx, Math.max(-mx, stx.value + e.translationX)); ty.value = Math.min(my, Math.max(-my, sty.value + e.translationY));
-      }
-    })
-    .onEnd((e) => {
-      if (saved.value > 1.01) { stx.value = tx.value; sty.value = ty.value; return; }
-      runOnJS(onSwipe)(swipeIntent(e.translationX, e.translationY, e.velocityX, e.velocityY, false));
-    });
-  const dbl = Gesture.Tap().numberOfTaps(2).maxDuration(260).onEnd(() => {
-    const z = saved.value > 1.01 ? 1 : 2.5;
-    scale.value = withTiming(z, { duration: 180 }); saved.value = z;
-    if (z === 1) { tx.value = withTiming(0); ty.value = withTiming(0); stx.value = 0; sty.value = 0; }
-    runOnJS(syncZoom)(z);
-  });
-  const single = Gesture.Tap().numberOfTaps(1).maxDuration(250).requireExternalGestureToFail(dbl).onEnd(() => { runOnJS(toggleUi)(); });
-  const gesture = Gesture.Simultaneous(Gesture.Simultaneous(pinch, pan), Gesture.Exclusive(dbl, single));
-  const artStyle = useAnimatedStyle(() => ({ transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: scale.value }] }));
 
   // Mouse-wheel zoom on the artwork (web).
   const stage = useRef<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
   useEffect(() => {
     if (!isWeb) return;
     const el = stage.current as unknown as HTMLElement | null; if (!el) return;
-    const wheel = (e: WheelEvent) => { e.preventDefault(); setZoom(saved.value + (e.deltaY < 0 ? 0.25 : -0.25)); };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 0.25 : -0.25); };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
-  }, [setZoom]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [zoomBy]);
 
   const fav = hero ? favs.includes(hero.id) : false;
   const announce = hero && !show.on ? `${hero.name}, ${idx + 1} of ${n}` : '';
@@ -259,7 +229,7 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
 
   return (
     <Modal visible transparent={false} animationType={reduced ? 'none' : 'fade'} onRequestClose={() => (info ? setInfo(false) : close())} statusBarTranslucent supportedOrientations={['portrait', 'landscape', 'landscape-left', 'landscape-right']}>
-      <GestureHandlerRootView style={{ flex: 1, backgroundColor: BG }}>
+      <View style={{ flex: 1, backgroundColor: BG }}>
         <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }} accessibilityViewIsModal aria-modal role="dialog" aria-label={`The Codex Collection${hero ? `: ${hero.name}` : ''}`}>
           {/* Vignette and a soft glow in the hero's rarity colour, both decorative. */}
           <Svg pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} accessible={false}>
@@ -293,9 +263,9 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
 
           {ui && zoomBar && hero && !missing ? (
             <View style={{ height: ZOOMBAR_H, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 }} accessibilityLabel="Zoom controls">
-              <Btn label="Zoom out" onPress={() => setZoom(saved.value - 0.5)} disabled={!zoomed}><ZoomOut size={16} color={IVORY} /></Btn>
-              <Btn label="Reset zoom" onPress={() => setZoom(1)} disabled={!zoomed}><RotateCcw size={16} color={IVORY} /></Btn>
-              <Btn label="Zoom in" onPress={() => setZoom(saved.value + 0.5)}><ZoomIn size={16} color={IVORY} /></Btn>
+              <Btn label="Zoom out" onPress={() => zoomBy(-0.5)} disabled={!zoomed}><ZoomOut size={16} color={IVORY} /></Btn>
+              <Btn label="Reset zoom" onPress={() => resetZoom()} disabled={!zoomed}><RotateCcw size={16} color={IVORY} /></Btn>
+              <Btn label="Zoom in" onPress={() => zoomBy(0.5)}><ZoomIn size={16} color={IVORY} /></Btn>
             </View>
           ) : null}
           <View ref={stage} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
@@ -311,9 +281,8 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
             ) : !hero ? (
               <EmptyCollection scope={scope} onAll={() => setScope('all')} onClose={close} onClearFilters={scope === 'context' ? onClearFilters : undefined} />
             ) : (
-              <GestureDetector gesture={gesture}>
-                <Animated.View style={[{ width: box.width, height: box.height, alignItems: 'center', justifyContent: 'center' }, artStyle]} collapsable={false}
-                  accessible={!!art.source} role="img" accessibilityLabel={art.source ? `${hero.name}, enhanced illustration` : undefined}>
+              <ArtStage heroId={hero.id} ref={artStage} width={box.width} height={box.height} reduced={reduced} onTap={toggleUi} onSwipe={onSwipe} onZoomed={setZoomed}
+                label={art.source ? `${hero.name}, enhanced illustration` : undefined}>
                   {art.source ? (
                     <Image source={art.source} recyclingKey={hero.id} contentFit="contain" transition={transition} cachePolicy="memory-disk" priority="high"
                       style={{ width: box.width, height: box.height, borderRadius: 6, pointerEvents: 'none' }} draggable={false} accessible={false} />
@@ -322,8 +291,7 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
                       <Text style={{ color: rc, fontSize: Math.max(48, box.width * 0.35), fontFamily: 'Cinzel_700Bold' }}>{hero.name.slice(0, 1)}</Text>
                     </View>
                   )}
-                </Animated.View>
-              </GestureDetector>
+              </ArtStage>
             )}
             {ui && n > 1 && W >= 600 ? (
               <>
@@ -366,7 +334,7 @@ function ViewerBody({ heroes, contextLabel, allHeroes, startId, startShowcase, o
             </View>
           ) : null}
         </View>
-      </GestureHandlerRootView>
+      </View>
     </Modal>
   );
 }
