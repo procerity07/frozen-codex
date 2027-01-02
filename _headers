@@ -1,0 +1,9 @@
+# Cloudflare Pages response headers.
+# Files under these folders have a content fingerprint in their name, so a changed file always gets a new name.
+# Phones keep them for a week. Not "immutable": a request for a file from an older version is answered with
+# index.html, and that wrong copy must not stick. index.html is left alone, so updates still show at once.
+/_expo/static/*
+  Cache-Control: public, max-age=604800
+
+/assets/*
+  Cache-Control: public, max-age=604800
