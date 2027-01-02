@@ -196,7 +196,7 @@ t('short lists show at most two of each series, lowest levels first', () => {
   const v = varied(forYou(codexRequests, { citadel: 36, heroStars: { khaos: 5 }, equipMaxByKind: { gear: 35, totem: 30 } }, EMPTY_PREFS, now));
   assert.ok(v.filter((q) => family(q) === 'enhance-totem').length <= 2);
   assert.ok(v.some((q) => q.id === 'enhance-gear-36-40'));
-  assert.equal(varied(totem)[0]!.id, 'enhance-totem-29-33');
+  assert.equal(varied(totem)[0]!.id, 'enhance-totem-30-32');
 });
 t('an older downloaded request list never replaces the newer built-in one', () => {
   const m = JSON.parse(require('node:fs').readFileSync('data-pack/manifest.json', 'utf8'));

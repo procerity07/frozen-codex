@@ -1,6 +1,6 @@
 {
-  "version": 242,
-  "publishedAt": "2027-01-01T10:53:55.404Z",
+  "version": 243,
+  "publishedAt": "2027-01-02T14:10:49.534Z",
   "packs": {
     "heroes": [
       {
@@ -17765,16 +17765,16 @@
         ]
       },
       {
-        "id": "enhance-totem-29-33",
+        "id": "enhance-totem-30-32",
         "category": "Totems",
         "activity": "equipment",
-        "title": "Totem Enhance +28 → +29 to +32 → +33",
+        "title": "Totem Enhance +29 → +30 to +31 → +32",
         "status": "verify",
         "priority": 2,
-        "detail": "The 1★ Totem Essence needed for each step, +28 → +29 to +32 → +33, is estimated. Any one of these steps helps.",
-        "evidence": "Estimated 1★ Essence: +29 48,000 · +30 52,000 · +31 56,000 · +32 60,000 · +33 64,000.",
+        "detail": "The 1★ Totem Essence needed for each step, +29 → +30 to +31 → +32, is estimated. Any one of these steps helps.",
+        "evidence": "Estimated 1★ Essence: +30 52,000 · +31 56,000 · +32 60,000.",
         "why": "Replaces estimates in the Totem upgrade costs and the Royal Armoury totals.",
-        "where": "Lord Info → Totem → tap a piece at +28 to +32 → Enhance.",
+        "where": "Lord Info → Totem → tap a piece at +29 to +31 → Enhance.",
         "capture": [
           "The piece's name and star rating",
           "The current and next Enhance level (for example +15 → +16)",
@@ -17789,19 +17789,17 @@
         ],
         "match": {
           "equipKind": "totem",
-          "equipLevelMin": 28,
-          "equipLevelMax": 32
+          "equipLevelMin": 29,
+          "equipLevelMax": 31
         },
         "legacyIds": [
           "enhance-totem"
         ],
         "added": "2026-12-21",
         "dataKeys": [
-          "totem.enhance.29.essence",
           "totem.enhance.30.essence",
           "totem.enhance.31.essence",
-          "totem.enhance.32.essence",
-          "totem.enhance.33.essence"
+          "totem.enhance.32.essence"
         ]
       },
       {
@@ -18673,7 +18671,9 @@
       "totem.enhance.26.essence",
       "totem.enhance.27.essence",
       "totem.enhance.28.essence",
+      "totem.enhance.29.essence",
       "totem.enhance.3.essence",
+      "totem.enhance.33.essence",
       "totem.enhance.4.essence",
       "totem.enhance.5.essence",
       "totem.enhance.6.essence",

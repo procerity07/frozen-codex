@@ -239,10 +239,10 @@ const runeUpgradeCosts: UpgradeCostRow[] = [
  * Level 1: zero placeholder; no cost supplied.
  * Level 13: 1,800 essence.
  * Level 21: 16,000 essence.
- * Levels 2–28: wiki Totem page. Levels 29–40: +4,000 essence per level (an extrapolation, not in-game values).
+ * Levels 2–28: wiki Totem page. Levels 29 and 33: in-game (Jan 2027). Levels 30–32 and 34–40: an old extrapolation, not in-game values.
  * In-game check (8★ Eagle Totem, Dec 2026): +26 → +27 needs 340,000 bar points (34,000 1★ Essence), power 2,520,000 → 2,720,000,
  * each stat +189.2% → +201.2%; +27 → +28 needs 350,000 (35,000), power 2,720,000 → 2,920,000, each stat +201.2% → +213.2%.
- * Levels 27 and 28 match the wiki. The extrapolated levels (29–40) look too high and are not verified.
+ * Levels 27 and 28 match the wiki. The extrapolation was too high at 29 (48,000) and 33 (64,000), so the remaining estimates are probably too high as well.
  *
  * Separate ascension requirements are not included.
  */
@@ -277,12 +277,12 @@ const totemUpgradeCosts: UpgradeCostRow[] = [
   { level: 26, essence: 33_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 27, essence: 34_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 28, essence: 35_000, spinel: 0, crystal: 0, arcaneCore: 0 },
-  { level: 29, essence: 48_000, spinel: 0, crystal: 0, arcaneCore: 0 },
+  { level: 29, essence: 36_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 30, essence: 52_000, spinel: 0, crystal: 0, arcaneCore: 0 },
 
   { level: 31, essence: 56_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 32, essence: 60_000, spinel: 0, crystal: 0, arcaneCore: 0 },
-  { level: 33, essence: 64_000, spinel: 0, crystal: 0, arcaneCore: 0 },
+  { level: 33, essence: 60_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 34, essence: 68_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 35, essence: 72_000, spinel: 0, crystal: 0, arcaneCore: 0 },
   { level: 36, essence: 76_000, spinel: 0, crystal: 0, arcaneCore: 0 },
@@ -412,6 +412,8 @@ export const runeInGame = [
 export const totemInGame = [
   'In-game (8★ Eagle Totem): +26 → +27 needs 340,000 bar points (34,000 1★ Totem Essence); power 2,520,000 → 2,720,000; each stat +189.2% → +201.2%.',
   'In-game (8★ Eagle Totem): +27 → +28 needs 350,000 bar points (35,000 1★ Totem Essence); power 2,720,000 → 2,920,000; each stat +201.2% → +213.2%.',
+  'In-game (8★ Wolf Totem): +28 → +29 needs 360,000 bar points (36,000 1★ Totem Essence); power 2,910,000 → 3,110,000; each stat +213.2% → +225.2%.',
+  'In-game (9★ Wolf Totem): +32 → +33 needs 600,000 bar points (60,000 1★ Totem Essence); power 3,930,000 → 4,120,000; each stat +311% → +323%. Costs for +29 → +32 and +33 → +40 are still estimates and probably too high.',
   'In-game (7★ Bear Totem): +19 → +20 needs 152,500 bar points (15,250 1★ Totem Essence, matching the table); power 1,085,000 → 1,285,000; each stat +90.7% → +97.7%.',
   'In-game (6★ Wolf Totem): +16 → +17 needs 60,000 bar points (6,000 1★ Totem Essence, matching the table); power 649,000 → 759,000; each stat +57% → +62.4%.',
   'In-game Magic Infusion 8★ → 9★ (Eagle Totem +30, Archer stats): 4,000 of a 4★ blue crystal, 1,600 of a 1★ blue crystal, 225 of a 4★ blue ornate crystal and 1 matching 4★ totem scroll; each stat +237.2% → +287%. Enhance level is kept. Item names not confirmed.',
