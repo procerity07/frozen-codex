@@ -50,6 +50,7 @@ export function EmojiPicker({ onInsert }: { onInsert: (tag: string) => void }) {
   return (
     <View style={{ gap: space.sm, minWidth: 0 }}>
       <Text style={type.heading}>Animations</Text>
+      <Text style={type.body}>Animations work in chat and alliance bulletins. They do not work in alliance mail.</Text>
       <View style={wrap}>
         {ANIMATIONS.map(([name, s]) => (
           <Chip key={name} label={name} leading={<Text style={{ fontSize: 16 }}><SpriteText {...s} /></Text>} onPress={() => onInsert(spriteTag(s))} />
@@ -84,7 +85,7 @@ export function EmojiPicker({ onInsert }: { onInsert: (tag: string) => void }) {
         ))}
       </View>
       <Text style={type.caption}>
-        Animations work in chat, but not in mail. Single emojis and bulletins aren&apos;t tested yet. Mail, Discord and Plain get a normal emoji instead.
+        Mail, Discord and Plain get a normal emoji instead. Single game emojis aren&apos;t tested yet.
       </Text>
     </View>
   );
