@@ -182,7 +182,8 @@ function nextTip(heroes: Hero[], roster: Record<string, RosterEntry>, type: Marc
   return tips.sort((a, b) => b.gain / b.tip.shards - a.gain / a.tip.shards || b.tip.entry.stars - a.tip.entry.stars || b.tip.entry.level - a.tip.entry.level)[0]?.tip ?? null;
 }
 
-export interface RankedMarch { type: MarchType; total: number }
+/** Troop skill that counts in dens, added up: `total` for the hybrid march, `same` for five of one type (its best four). */
+export interface RankedMarch { type: MarchType; total: number; same: number }
 /**
  * The troop types the player has heroes for, strongest hybrid march first: most added-up troop skill, then stars.
  * Monster Dens only activate four troop skills of one type, so the hybrid formation is the one for dens.
@@ -192,5 +193,5 @@ export function denMarches(heroes: Hero[], roster: Record<string, RosterEntry>):
     .filter((m) => m.picks.some((p) => p.role === 'core'))
     .map((m) => ({ type: m.type, total: m.picks.reduce((t, p) => t + p.mainPct, 0), stars: m.picks.reduce((t, p) => t + p.entry.stars, 0) }))
     .sort((a, b) => b.total - a.total || b.stars - a.stars)
-    .map(({ type, total }) => ({ type, total }));
+    .map(({ type, total }) => ({ type, total, same: recommendMarch(heroes, roster, type, 'beginner').picks.slice(0, 4).reduce((t, p) => t + p.mainPct, 0) }));
 }

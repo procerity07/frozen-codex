@@ -479,6 +479,7 @@ ok(searchEverything('boyd', seed.events)[0]?.title === 'Boyd' && searchEverythin
     ok(over?.replaces?.name === 'Tania' && over.shards === 75, 'march tip: a 3★ taken to +5 beats a 5★ +4');
     const den = denMarches(seed.heroes, { ...full, [H('Apan').id]: e(5, 100, 2), [civil.id]: e(5, 300, 8) });
     ok(den.map((m) => m.type).join() === 'Cavalry,Infantry' && den[0]!.total > den[1]!.total && denMarches(seed.heroes, {}).length === 0, 'den marches: strongest first, only troop types the player has');
+    ok(den[0]!.total === 2300 && den[0]!.same === 2000, 'den marches: the hybrid counts five troop skills, five of one type only four');
     const pair = marchTips(seed.heroes, { [H('Boyd').id]: e(5, 320, 6), [H('Tania').id]: e(5, 300, 4), [H('Selantia').id]: e(5, 150, 5), [H('Christina').id]: e(4, 200, 5), [H('Ysera').id]: e(4, 132, 3), [H('Hannah').id]: e(3, 71, 2), [H('Sodoma').id]: e(5, 140, 2) }, 'Cavalry', 'beginner');
     ok(pair.length === 2 && pair.every((x) => !pair.some((y) => y.hero.id === x.replaces?.id)), 'march tips never replace a hero another tip says to raise');
   }
